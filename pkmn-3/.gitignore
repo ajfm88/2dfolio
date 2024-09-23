@@ -1,0 +1,96 @@
+# Build outputs
+node_modules/
+dist/
+.vite/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Pokemon ROM (commercial binary, not redistributable)
+public/decomp/em/rom.gba
+public/decomp/**/rom.gba
+public/decomp/**/*.gba
+
+# byte-VM: compiled bytecode (node scripts/compile-scripts.cjs). COMMITTED (no longer ignored) so
+# that a clone of the repo boots WITHOUT the decomp — see the sharing with a friend (2026-07-12). Regenerable
+# on demand; re-gitignore after the sharing if the diff churn gets in the way.
+
+# External reference docs (PDFs/random)
+*.pdf
+
+# Reference videos (user's local files for visual comparison, not redistributable)
+*.mp4
+
+# Dev memos / audit notes (= local working docs, not part of the public repo).
+# README.md stays tracked as the project's public intro.
+AUDIT_*.md
+DEV_LOG.md
+ROADMAP.md
+*_NOTES.md
+*_SCRATCH.md
+
+# ─────────────────────────────────────────────────────────────────────────────
+# INTERNAL tooling & documentation — kept local, outside the public repo.
+# (the files stay on disk; they are only excluded from Git tracking)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Internal working docs (FILE-OPUS plans, audits, Fable5 legacy, checklists…)
+docs/
+audit-reports/
+CLAUDE.md
+.claude/
+
+# Internal AUDIT / PROBE / ANALYSIS 1:1 scripts (fidelity checks against the
+# decomp). NOT needed for the build or for asset generation: the pipelines
+# extract-* / gen-* / compile-* / render-* / transpile-callbacks stay tracked,
+# as do the scripts referenced by package.json.
+scripts/audit-*.cjs
+scripts/audit-*.mjs
+scripts/probe-*.mjs
+scripts/check-*.mjs
+scripts/validate-*
+scripts/analyze-*
+scripts/sweep-*
+scripts/qualify-*
+scripts/classify-*
+scripts/gfx-verify-*
+scripts/list-*
+scripts/cartograph-1to1.cjs
+scripts/find-import-cycle.cjs
+scripts/transpile-c.cjs
+scripts/decomp-index.cjs
+scripts/build-ts-symbol-index.cjs
+scripts/build-helper-bridge-manifest.mjs
+scripts/map-battle-dupes.cjs
+scripts/shop-callgraph-completeness.cjs
+scripts/reroute-from-bridge.cjs
+scripts/wf-spine-decycle-map.js
+scripts/dump-mist-pal.cjs
+scripts/apply-pokemon-c-qualifications.cjs
+scripts/m4a-oracle/
+scripts/m4a/analyze-wav.mjs
+scripts/m4a/spectrum-analyze.mjs
+scripts/m4a/M4A_DECOMP_SPEC.md
+
+# (obsolete: audit-reports/ is now ignored entirely above)
+audit-coverage.json

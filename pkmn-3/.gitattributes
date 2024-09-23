@@ -1,0 +1,12 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Added by pkmn-3 (DECISIONS #8): extracted binary assets must stay byte-exact. Many .bin files contain
+# no NUL byte, so text=auto would take them for text and could normalise bytes inside them.
+*.gbapal binary
+*.bin    binary
+*.pack   binary
+*.png    binary
+*.wav    binary
+*.gba    binary
+public/decomp/em/pokedex/cry_screen_bg binary
