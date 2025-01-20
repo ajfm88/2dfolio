@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-07-03",
+  "inputCount": 607,
+  "okCount": 484,
+  "skipCount": 123,
+  "totalStats": {
+    "ops": 64810,
+    "bytes": 627279,
+    "unknownOps": 0,
+    "unresolvedSymbols": 10888,
+    "labels": 11661
+  },
+  "topUnknownOps": {},
+  "durationMs": 894
+}
