@@ -1,0 +1,199 @@
+{
+  "_comment": "Allowlist for scripts/check-french.mjs. Each entry's regex (case-insensitive) is cut out of a fragment before the French test. 'paths' (optional globs) scopes an entry. excludePaths are not scanned for content. Every entry carries a reason.",
+  "entries": [
+    {
+      "regex": "pok[eé](?:mon|dex|nav|block|mart|\\s?ball|\\s?mart)?s?",
+      "flags": "i",
+      "reason": "The Pokemon family (Pokemon, POKeMON, Poke Ball, POKe BALL, POKe, Pokedex, PokeNav, PokeBlock, Pokemart, Poke Mart): English uses these spellings."
+    },
+    {
+      "regex": "LANGUAGE_[A-Z_]+",
+      "flags": "i",
+      "reason": "LANGUAGE_FRENCH and the other LANGUAGE_* constants stay (DECISIONS #11)."
+    },
+    {
+      "regex": "pokeemeraude",
+      "flags": "i",
+      "reason": "The repo name stays in citations (DECISIONS #12). The machine prefix D:/Projet 1/decomps/ is deliberately NOT allowed: C3 changes it to refs/."
+    },
+    {
+      "regex": "\\\\+[nlp]",
+      "paths": [
+        "public/decomp/em/**"
+      ],
+      "reason": "Line-control escapes glued to the next word: \\la, \\pOur, \\pAs read as French words."
+    },
+    {
+      "regex": "(?-i:\\b(?:[A-Z]+_)*DONT_[A-Z_]+)",
+      "reason": "decomp constants with DONT (FLAG_DONT_TRANSITION_MUSIC, CONTEST_EFFECT_DONT_EXCITE_AUDIENCE, ...)."
+    },
+    {
+      "regex": "(?-i:\\b(?:[A-Z]+_)+PAR\\b|(?<=PSN\\d?\\W{1,5})PAR\\d?\\b|\\bPAR(?==2)|^PAR$)",
+      "paths": [
+        "src/**",
+        "scripts/**",
+        "public/decomp/em/**"
+      ],
+      "reason": "The paralysis status code: PAR, PAL_STATUS_PAR, HOLD_EFFECT_CURE_PAR."
+    },
+    {
+      "regex": "(?-i:\\bLE\\b(?= (?:bytes?|integer|u32)\\b)|(?<=(?:\\bu16|\\bu32|RGB15|BGR555|\\]|\\bhp|\\bstatus|\\bbytes|GBA =) )LE\\b)",
+      "paths": [
+        "src/**",
+        "scripts/**"
+      ],
+      "reason": "Little-endian."
+    },
+    {
+      "regex": "(?-i:(?<=NW\\/|NW, )NE\\b)",
+      "paths": [
+        "src/**"
+      ],
+      "reason": "North-east."
+    },
+    {
+      "regex": "(?-i:(?<=all )SEs\\b)",
+      "paths": [
+        "src/**"
+      ],
+      "reason": "Sound effects."
+    },
+    {
+      "regex": "(?-i:(?<=FR\\/|official |pokeemerald )EN\\b|\\bEN\\b(?= species))",
+      "paths": [
+        "src/**",
+        "scripts/**"
+      ],
+      "reason": "English (language code)."
+    },
+    {
+      "regex": "(?-i:\\b[Cc]'s\\b)",
+      "paths": [
+        "src/**",
+        "include/**",
+        "harness/**"
+      ],
+      "reason": "The possessive of the C language (or of a .c file), not the French elision."
+    },
+    {
+      "regex": "\\bet al\\b|\\bde facto\\b",
+      "paths": [
+        "src/**",
+        "scripts/**"
+      ],
+      "reason": "Latin phrases used in English."
+    },
+    {
+      "regex": "AVANT GARDE",
+      "paths": [
+        "src/data/**",
+        "public/decomp/em/**"
+      ],
+      "reason": "pokeemerald's easy chat word."
+    },
+    {
+      "regex": "FARFETCH'D",
+      "paths": [
+        "public/decomp/em/**"
+      ],
+      "reason": "pokeemerald's species name."
+    },
+    {
+      "regex": "problemkaputt\\.de",
+      "paths": [
+        "harness/**"
+      ],
+      "reason": "The GBATEK web address."
+    },
+    {
+      "regex": "(?-i:ItemId/Aux)|aux fetch",
+      "paths": [
+        "src/engine/**"
+      ],
+      "reason": "Auxiliary."
+    },
+    {
+      "regex": "chantier-[\\w-]+|[\\w-]+-chantier[\\w-]*|CHANTIER-MOTEUR-100",
+      "paths": [
+        "src/**",
+        "harness/**"
+      ],
+      "reason": "File names of upstream's own design notes, cited as slugs (the files are not in the repo)."
+    },
+    {
+      "regex": "regi\\{ce,",
+      "paths": [
+        "src/battle_transition.ts"
+      ],
+      "reason": "Brace expansion of the file names regice/registeel/regirock."
+    },
+    {
+      "regex": "D:[\\\\/]+Projet 1[\\\\/]rom[\\\\/]\\S*",
+      "paths": [
+        "scripts/m4a-data/**"
+      ],
+      "reason": "Upstream's own ROM path in three sound tools that are never run here (no ROM, ever)."
+    },
+    {
+      "regex": "D:[\\\\/]+Projet 1[\\\\/]+decomps[\\\\/]+pokeemeraude",
+      "paths": [
+        "public/decomp/em/_summary.json"
+      ],
+      "reason": "Generated file: records where upstream ran the extractor."
+    },
+    {
+      "regex": "(?-i:^En\\s*$)",
+      "paths": [
+        "scripts/m4a-data/mid2agb.cjs"
+      ],
+      "reason": "MIDI/m4a note name (E natural)."
+    },
+    {
+      "regex": "'é'=27|\"À\" ghost|'É'|RÉMI",
+      "paths": [
+        "src/battle_message.ts",
+        "src/text.ts"
+      ],
+      "reason": "Charmap examples: the comment is about the accented glyph itself."
+    },
+    {
+      "regex": "héllo/àccénts€",
+      "paths": [
+        "src/save.ts"
+      ],
+      "reason": "Test string of the save codec's self-test: it must hold non-ASCII characters."
+    },
+    {
+      "regex": "\\ben masse\\b",
+      "paths": [
+        "public/decomp/em/**"
+      ],
+      "reason": "English phrase in pokeemerald's PARASECT Pokedex text."
+    },
+    {
+      "regex": "gText_Par\\b",
+      "paths": [
+        "public/decomp/em/multichoice-lists.json"
+      ],
+      "reason": "decomp label (PAR, paralysis)."
+    },
+    {
+      "regex": "sedimentary la\\.\\.\\.",
+      "paths": [
+        "public/decomp/em/master-index.json"
+      ],
+      "reason": "'layers', cut off by the extractor's preview length."
+    }
+  ],
+  "identifiers": {
+    "src/engine/battle/battle-devtools.ts": ["fr"],
+    "src/field_effect_helpers.ts": ["fr"],
+    "_reason": "Local variables: 'faint result' and 'frame', not French."
+  },
+  "excludePaths": [
+    { "glob": "public/decomp/em/ui/charmap.json", "reason": "Charmap: glyph names to bytes." },
+    { "glob": "public/decomp/em/ui/font-widths.json", "reason": "Font width table keyed by glyph." },
+    { "glob": "public/decomp/em/ui/fonts/**", "reason": "Font glyph tables." },
+    { "glob": "scripts/check-french.mjs", "reason": "The scanner itself: its French word lists and detector fixtures are data, not game or UI text. The baseline was made while the file was gitignored, so it never counted it." }
+  ]
+}

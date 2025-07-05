@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "totals": {
+  "gameText.encodeArg": 0,
+  "gameText.other": 0,
+  "comments.lines": 0,
+  "comments.blocks": 0,
+  "logsUi.literals": 0,
+  "logsUi.lines": 0,
+  "identifiers.names": 0,
+  "identifiers.paths": 0,
+  "docs.lines": 0,
+  "data.values": 0,
+  "docs.handWritten": 0,
+  "docs.generated": 0,
+  "gameText.total": 0
+ },
+ "files": {}
+}
