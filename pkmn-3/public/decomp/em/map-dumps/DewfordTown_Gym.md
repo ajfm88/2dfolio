@@ -1,0 +1,528 @@
+# DewfordTown_Gym
+
+## Metadata
+- **id**: `MAP_DEWFORD_TOWN_GYM`
+- **layout**: `LAYOUT_DEWFORD_TOWN_GYM`
+- **music**: `MUS_GYM`
+- **region_map_section**: `MAPSEC_DEWFORD_TOWN`
+- **weather**: `WEATHER_NONE`
+- **map_type**: `MAP_TYPE_INDOOR`
+- **battle_scene**: `MAP_BATTLE_SCENE_GYM`
+- **show_map_name**: `False`
+- **allow_cycling**: `False`
+- **allow_running**: `False`
+
+## Object events (8 NPCs)
+| local_id | gfx | x,y | mvmt | script | flag |
+|---|---|---|---|---|---|
+| `` | `OBJ_EVENT_GFX_BRAWLY` | 4,3 | `MOVEMENT_TYPE_FACE_DOWN` | `DewfordTown_Gym_EventScript_Brawly` | `0` |
+| `` | `OBJ_EVENT_GFX_BLACK_BELT` | 2,18 | `MOVEMENT_TYPE_FACE_UP` | `DewfordTown_Gym_EventScript_Takao` | `0` |
+| `` | `OBJ_EVENT_GFX_GIRL_3` | 15,3 | `MOVEMENT_TYPE_FACE_DOWN` | `DewfordTown_Gym_EventScript_Jocelyn` | `0` |
+| `` | `OBJ_EVENT_GFX_GIRL_3` | 12,25 | `MOVEMENT_TYPE_FACE_UP` | `DewfordTown_Gym_EventScript_Laura` | `0` |
+| `` | `OBJ_EVENT_GFX_MAN_2` | 5,24 | `MOVEMENT_TYPE_FACE_DOWN` | `DewfordTown_Gym_EventScript_GymGuide` | `0` |
+| `` | `OBJ_EVENT_GFX_BLACK_BELT` | 7,8 | `MOVEMENT_TYPE_FACE_RIGHT` | `DewfordTown_Gym_EventScript_Cristian` | `0` |
+| `` | `OBJ_EVENT_GFX_GIRL_3` | 16,9 | `MOVEMENT_TYPE_FACE_DOWN` | `DewfordTown_Gym_EventScript_Lilith` | `0` |
+| `` | `OBJ_EVENT_GFX_SAILOR` | 14,12 | `MOVEMENT_TYPE_FACE_RIGHT` | `DewfordTown_Gym_EventScript_Brenden` | `0` |
+
+## Warps (2)
+- #0 (5,27) → `MAP_DEWFORD_TOWN` warp #2
+- #1 (6,27) → `MAP_DEWFORD_TOWN` warp #2
+
+## BG events / signs (4)
+- (4,23) [sign] → `DewfordTown_Gym_EventScript_LeftGymStatue`
+- (7,23) [sign] → `DewfordTown_Gym_EventScript_RightGymStatue`
+- (4,24) [sign] → `DewfordTown_Gym_EventScript_LeftGymStatue`
+- (7,24) [sign] → `DewfordTown_Gym_EventScript_RightGymStatue`
+
+## Referenced flags (5)
+- `FLAG_BADGE02_GET`
+- `FLAG_DEFEATED_DEWFORD_GYM`
+- `FLAG_ENABLE_BRAWLY_MATCH_CALL`
+- `FLAG_ENABLE_ROXANNE_FIRST_CALL`
+- `FLAG_RECEIVED_TM_BULK_UP`
+
+## Referenced variables (6)
+- `VAR_0x8000`
+- `VAR_0x8001`
+- `VAR_0x8008`
+- `VAR_PETALBURG_GYM_STATE`
+- `VAR_RESULT`
+- `VAR_ROXANNE_CALL_STEP_COUNTER`
+
+## External labels called (resolved via _common.json or orphans)
+### UNRESOLVED
+- `Common_EventScript_PlayGymBadgeFanfare`
+### data/scripts/set_gym_trainers.inc
+- `Common_EventScript_SetGymTrainers`
+
+## Scripts (50)
+### DewfordTown_Gym_MapScripts
+```
+map_script MAP_SCRIPT_ON_TRANSITION, DewfordTown_Gym_OnTransition
+```
+### DewfordTown_Gym_OnTransition
+```
+call DewfordTown_Gym_EventScript_SetFlashLevel
+end
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel
+```
+goto_if_defeated TRAINER_BRAWLY_1, DewfordTown_Gym_EventScript_SetLightsOn
+call DewfordTown_Gym_EventScript_CountTrainersDefeated
+copyvar VAR_0x8001, VAR_0x8000
+goto_if_eq VAR_0x8000, 0, DewfordTown_Gym_EventScript_SetFlashLevel7
+goto_if_eq VAR_0x8000, 1, DewfordTown_Gym_EventScript_SetFlashLevel6
+goto_if_eq VAR_0x8000, 2, DewfordTown_Gym_EventScript_SetFlashLevel5
+goto_if_eq VAR_0x8000, 3, DewfordTown_Gym_EventScript_SetFlashLevel4
+goto_if_eq VAR_0x8000, 4, DewfordTown_Gym_EventScript_SetFlashLevel3
+goto_if_eq VAR_0x8000, 5, DewfordTown_Gym_EventScript_SetFlashLevel2
+goto DewfordTown_Gym_EventScript_SetFlashLevel1
+```
+### DewfordTown_Gym_EventScript_SetLightsOn
+```
+setflashlevel 0
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel1
+```
+setflashlevel 1
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel2
+```
+setflashlevel 2
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel3
+```
+setflashlevel 3
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel4
+```
+setflashlevel 4
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel5
+```
+setflashlevel 5
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel6
+```
+setflashlevel 6
+return
+```
+### DewfordTown_Gym_EventScript_SetFlashLevel7
+```
+setflashlevel 7
+return
+```
+### DewfordTown_Gym_EventScript_BrightenRoom
+```
+call DewfordTown_Gym_EventScript_CountTrainersDefeated
+nop1
+goto_if_eq VAR_0x8000, VAR_0x8001, DewfordTown_Gym_EventScript_NoLightChange
+copyvar VAR_0x8001, VAR_0x8000
+goto_if_eq VAR_0x8000, 1, DewfordTown_Gym_EventScript_AnimateFlash1Trainer
+goto_if_eq VAR_0x8000, 2, DewfordTown_Gym_EventScript_AnimateFlash2Trainers
+goto_if_eq VAR_0x8000, 3, DewfordTown_Gym_EventScript_AnimateFlash3Trainers
+goto_if_eq VAR_0x8000, 4, DewfordTown_Gym_EventScript_AnimateFlash4Trainers
+goto_if_eq VAR_0x8000, 5, DewfordTown_Gym_EventScript_AnimateFlash5Trainers
+goto_if_eq VAR_0x8000, 6, DewfordTown_Gym_EventScript_AnimateFlash6Trainers
+```
+### DewfordTown_Gym_EventScript_NoLightChange
+```
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlash1Trainer
+```
+playse SE_SWITCH
+animateflash 6
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlash2Trainers
+```
+playse SE_SWITCH
+animateflash 5
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlash3Trainers
+```
+playse SE_SWITCH
+animateflash 4
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlash4Trainers
+```
+playse SE_SWITCH
+animateflash 3
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlash5Trainers
+```
+playse SE_SWITCH
+animateflash 2
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlash6Trainers
+```
+playse SE_SWITCH
+animateflash 1
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_AnimateFlashFullBrightness
+```
+playse SE_SWITCH
+animateflash 0
+call DewfordTown_Gym_EventScript_SetFlashLevel
+return
+```
+### DewfordTown_Gym_EventScript_CountTrainersDefeated
+```
+setvar VAR_0x8000, 0
+goto_if_not_defeated TRAINER_TAKAO, DewfordTown_Gym_EventScript_CheckJocelyn
+addvar VAR_0x8000, 1
+```
+### DewfordTown_Gym_EventScript_CheckJocelyn
+```
+goto_if_not_defeated TRAINER_JOCELYN, DewfordTown_Gym_EventScript_CheckLaura
+addvar VAR_0x8000, 1
+```
+### DewfordTown_Gym_EventScript_CheckLaura
+```
+goto_if_not_defeated TRAINER_LAURA, DewfordTown_Gym_EventScript_CheckBrenden
+addvar VAR_0x8000, 1
+```
+### DewfordTown_Gym_EventScript_CheckBrenden
+```
+goto_if_not_defeated TRAINER_BRENDEN, DewfordTown_Gym_EventScript_CheckCristian
+addvar VAR_0x8000, 1
+```
+### DewfordTown_Gym_EventScript_CheckCristian
+```
+goto_if_not_defeated TRAINER_CRISTIAN, DewfordTown_Gym_EventScript_CheckLilith
+addvar VAR_0x8000, 1
+```
+### DewfordTown_Gym_EventScript_CheckLilith
+```
+goto_if_not_defeated TRAINER_LILITH, DewfordTown_Gym_EventScript_StopCountingTrainers
+addvar VAR_0x8000, 1
+```
+### DewfordTown_Gym_EventScript_StopCountingTrainers
+```
+return
+```
+### DewfordTown_Gym_EventScript_Brawly
+```
+trainerbattle_single TRAINER_BRAWLY_1, DewfordTown_Gym_Text_BrawlyIntro, DewfordTown_Gym_Text_BrawlyDefeat, DewfordTown_Gym_EventScript_BrawlyDefeated, NO_MUSIC
+specialvar VAR_RESULT, ShouldTryRematchBattle
+goto_if_eq VAR_RESULT, TRUE, DewfordTown_Gym_EventScript_BrawlyRematch
+goto_if_unset FLAG_RECEIVED_TM_BULK_UP, DewfordTown_Gym_EventScript_GiveBulkUp2
+msgbox DewfordTown_Gym_Text_BrawlyPostBattle, MSGBOX_DEFAULT
+release
+end
+```
+### DewfordTown_Gym_EventScript_BrawlyDefeated
+```
+call DewfordTown_Gym_EventScript_AnimateFlashFullBrightness
+message DewfordTown_Gym_Text_ReceivedKnuckleBadge
+waitmessage
+call Common_EventScript_PlayGymBadgeFanfare
+msgbox DewfordTown_Gym_Text_KnuckleBadgeInfoTakeThis, MSGBOX_DEFAULT
+setflag FLAG_DEFEATED_DEWFORD_GYM
+setflag FLAG_BADGE02_GET
+addvar VAR_PETALBURG_GYM_STATE, 1
+call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
+setvar VAR_0x8008, 2
+call Common_EventScript_SetGymTrainers
+call DewfordTown_Gym_EventScript_GiveBulkUp
+closemessage
+delay 30
+playfanfare MUS_REGISTER_MATCH_CALL
+msgbox DewfordTown_Gym_Text_RegisteredBrawly, MSGBOX_DEFAULT
+waitfanfare
+closemessage
+delay 30
+setflag FLAG_ENABLE_BRAWLY_MATCH_CALL
+setvar VAR_ROXANNE_CALL_STEP_COUNTER, 0
+setflag FLAG_ENABLE_ROXANNE_FIRST_CALL
+release
+end
+```
+### DewfordTown_Gym_EventScript_GiveBulkUp
+```
+giveitem ITEM_TM_BULK_UP
+goto_if_eq VAR_RESULT, 0, Common_EventScript_BagIsFull
+msgbox DewfordTown_Gym_Text_ExplainBulkUp, MSGBOX_DEFAULT
+setflag FLAG_RECEIVED_TM_BULK_UP
+return
+```
+### DewfordTown_Gym_EventScript_GiveBulkUp2
+```
+giveitem ITEM_TM_BULK_UP
+goto_if_eq VAR_RESULT, 0, Common_EventScript_ShowBagIsFull
+msgbox DewfordTown_Gym_Text_ExplainBulkUp, MSGBOX_DEFAULT
+setflag FLAG_RECEIVED_TM_BULK_UP
+release
+end
+```
+### DewfordTown_Gym_EventScript_BrawlyRematch
+```
+trainerbattle_rematch_double TRAINER_BRAWLY_1, DewfordTown_Gym_Text_BrawlyPreRematch, DewfordTown_Gym_Text_BrawlyRematchDefeat, DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons
+msgbox DewfordTown_Gym_Text_BrawlyPostRematch, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_Takao
+```
+trainerbattle_single TRAINER_TAKAO, DewfordTown_Gym_Text_TakaoIntro, DewfordTown_Gym_Text_TakaoDefeat, DewfordTown_Gym_EventScript_TakaoBrightenRoom
+msgbox DewfordTown_Gym_Text_TakaoPostBattle, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_TakaoBrightenRoom
+```
+call DewfordTown_Gym_EventScript_BrightenRoom
+release
+end
+```
+### DewfordTown_Gym_EventScript_Jocelyn
+```
+trainerbattle_single TRAINER_JOCELYN, DewfordTown_Gym_Text_JocelynIntro, DewfordTown_Gym_Text_JocelynDefeat, DewfordTown_Gym_EventScript_JocelynBrightenRoom
+msgbox DewfordTown_Gym_Text_JocelynPostBattle, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_JocelynBrightenRoom
+```
+call DewfordTown_Gym_EventScript_BrightenRoom
+release
+end
+```
+### DewfordTown_Gym_EventScript_Laura
+```
+trainerbattle_single TRAINER_LAURA, DewfordTown_Gym_Text_LauraIntro, DewfordTown_Gym_Text_LauraDefeat, DewfordTown_Gym_EventScript_LauraBrightenRoom
+msgbox DewfordTown_Gym_Text_LauraPostBattle, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_LauraBrightenRoom
+```
+call DewfordTown_Gym_EventScript_BrightenRoom
+release
+end
+```
+### DewfordTown_Gym_EventScript_Brenden
+```
+trainerbattle_single TRAINER_BRENDEN, DewfordTown_Gym_Text_BrendenIntro, DewfordTown_Gym_Text_BrendenDefeat, DewfordTown_Gym_EventScript_BrendenBrightenRoom
+msgbox DewfordTown_Gym_Text_BrendenPostBattle, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_BrendenBrightenRoom
+```
+call DewfordTown_Gym_EventScript_BrightenRoom
+release
+end
+```
+### DewfordTown_Gym_EventScript_Cristian
+```
+trainerbattle_single TRAINER_CRISTIAN, DewfordTown_Gym_Text_CristianIntro, DewfordTown_Gym_Text_CristianDefeat, DewfordTown_Gym_EventScript_CristianBrightenRoom
+msgbox DewfordTown_Gym_Text_CristianPostBattle, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_CristianBrightenRoom
+```
+call DewfordTown_Gym_EventScript_BrightenRoom
+release
+end
+```
+### DewfordTown_Gym_EventScript_Lilith
+```
+trainerbattle_single TRAINER_LILITH, DewfordTown_Gym_Text_LilithIntro, DewfordTown_Gym_Text_LilithDefeat, DewfordTown_Gym_EventScript_LilithBrightenRoom
+msgbox DewfordTown_Gym_Text_LilithPostBattle, MSGBOX_AUTOCLOSE
+end
+```
+### DewfordTown_Gym_EventScript_LilithBrightenRoom
+```
+call DewfordTown_Gym_EventScript_BrightenRoom
+release
+end
+```
+### DewfordTown_Gym_EventScript_GymGuide
+```
+lock
+faceplayer
+goto_if_set FLAG_DEFEATED_DEWFORD_GYM, DewfordTown_Gym_EventScript_GymGuidePostVictory
+msgbox DewfordTown_Gym_Text_GymGuideAdvice, MSGBOX_DEFAULT
+release
+end
+```
+### DewfordTown_Gym_EventScript_GymGuidePostVictory
+```
+msgbox DewfordTown_Gym_Text_GymGuidePostVictory, MSGBOX_DEFAULT
+release
+end
+```
+### DewfordTown_Gym_EventScript_LeftGymStatue
+```
+lockall
+goto_if_set FLAG_BADGE02_GET, DewfordTown_Gym_EventScript_GymStatueCertified
+goto DewfordTown_Gym_EventScript_GymStatue
+end
+```
+### DewfordTown_Gym_EventScript_RightGymStatue
+```
+lockall
+goto_if_set FLAG_BADGE02_GET, DewfordTown_Gym_EventScript_GymStatueCertified
+goto DewfordTown_Gym_EventScript_GymStatue
+end
+```
+### DewfordTown_Gym_EventScript_GymStatueCertified
+```
+msgbox DewfordTown_Gym_Text_GymStatueCertified, MSGBOX_DEFAULT
+releaseall
+end
+```
+### DewfordTown_Gym_EventScript_GymStatue
+```
+msgbox DewfordTown_Gym_Text_GymStatue, MSGBOX_DEFAULT
+releaseall
+end
+```
+
+## Texts (33)
+### DewfordTown_Gym_Text_GymGuideAdvice
+```
+Hey, how's it going, CHAMPION-\nbound {PLAYER}?\pDEWFORD's GYM LEADER BRAWLY commands\nFIGHTING-type POKéMON.\pGoing against him with NORMAL-type\nPOKéMON is asking for trouble.\pFIGHTING POKéMON will lay a serious\nsmack down on NORMAL POKéMON,\lso be careful!\pWhat's worse, the GYM is as dark as\nthe ocean floor.\pBut it will get brighter after defeating\nthe TRAINERS in your way.\pHey, okay, go for it!$
+```
+### DewfordTown_Gym_Text_GymGuidePostVictory
+```
+Whoah! It's turned too bright in here!\pYour future is bright, too!$
+```
+### DewfordTown_Gym_Text_TakaoIntro
+```
+Might is right!\nCome on!$
+```
+### DewfordTown_Gym_Text_TakaoDefeat
+```
+Not enough power…$
+```
+### DewfordTown_Gym_Text_TakaoPostBattle
+```
+Your skill overcame my strength!\nYour technique is commendable!$
+```
+### DewfordTown_Gym_Text_JocelynIntro
+```
+There's no need for BRAWLY to be\ninvolved!\pI'll crush you!$
+```
+### DewfordTown_Gym_Text_JocelynDefeat
+```
+But… How?\nHow could I lose so easily?$
+```
+### DewfordTown_Gym_Text_JocelynPostBattle
+```
+I'm not going to waste this loss.\nI'll use it to motivate me to train!\pOne day I'll become a GYM LEADER…\pNo, I'll become the POKéMON LEAGUE\nCHAMPION!$
+```
+### DewfordTown_Gym_Text_LauraIntro
+```
+Don't you dare brush me off!\nIt's not my fault if you cry!$
+```
+### DewfordTown_Gym_Text_LauraDefeat
+```
+Waaaaaaah!\nI lost!$
+```
+### DewfordTown_Gym_Text_LauraPostBattle
+```
+I battle in the dark to make my heart\nstronger.\pBut because it's so dark, I can never\nsee BRAWLY's face…$
+```
+### DewfordTown_Gym_Text_LilithIntro
+```
+Ufufu…\nAre you stumbling around in the dark?$
+```
+### DewfordTown_Gym_Text_LilithDefeat
+```
+Oh, you…\nI don't want to know you!$
+```
+### DewfordTown_Gym_Text_LilithPostBattle
+```
+You deserve to stay lost and end up\nback at the entrance again!$
+```
+### DewfordTown_Gym_Text_BrendenIntro
+```
+I'll show you the gumption of\na sailing man!$
+```
+### DewfordTown_Gym_Text_BrendenDefeat
+```
+How'd this happen?\nIt's not like me to lose this way!$
+```
+### DewfordTown_Gym_Text_BrendenPostBattle
+```
+Oh, aye! You're worthy of seeing\nour GYM LEADER.$
+```
+### DewfordTown_Gym_Text_CristianIntro
+```
+If you mean to pass, it has to be\nthrough me!$
+```
+### DewfordTown_Gym_Text_CristianDefeat
+```
+Grrrrr!\nVastly overpowered!$
+```
+### DewfordTown_Gym_Text_CristianPostBattle
+```
+You win!\nGo after that BADGE!$
+```
+### DewfordTown_Gym_Text_BrawlyIntro
+```
+I'm BRAWLY!\nDEWFORD's GYM LEADER!\pI've been churned in the rough waves\nof these parts, and I've grown tough\lin the pitch-black cave!\pSo you wanted to challenge me?\nLet me see what you're made of!$
+```
+### DewfordTown_Gym_Text_BrawlyDefeat
+```
+Whoah, wow! You made a much bigger\nsplash than I expected!\pYou swamped me!\pOkay, you've got me.\nTake this GYM BADGE!$
+```
+### DewfordTown_Gym_Text_ReceivedKnuckleBadge
+```
+{PLAYER} received the KNUCKLE BADGE\nfrom BRAWLY.$
+```
+### DewfordTown_Gym_Text_KnuckleBadgeInfoTakeThis
+```
+The KNUCKLE BADGE makes all POKéMON\nup to Level 30, even those you get in\ltrades, obey without question.\pAnd, you'll be able to use the HM move\nFLASH outside of battle.\pIf you'd like, use this TECHNICAL\nMACHINE, too.$
+```
+### DewfordTown_Gym_Text_ExplainBulkUp
+```
+That TM08 contains BULK UP.\pIt's a move that raises both ATTACK\nand DEFENSE stats.\p… … … … … …$
+```
+### DewfordTown_Gym_Text_RegisteredBrawly
+```
+Registered GYM LEADER BRAWLY\nin the POKéNAV.$
+```
+### DewfordTown_Gym_Text_BrawlyPostBattle
+```
+I can see your talent becoming a giant\nwave to cause a storm of astonishment\lamong TRAINERS one day!$
+```
+### DewfordTown_Gym_Text_GymStatue
+```
+DEWFORD TOWN POKéMON GYM$
+```
+### DewfordTown_Gym_Text_GymStatueCertified
+```
+DEWFORD TOWN POKéMON GYM\pBRAWLY'S CERTIFIED TRAINERS:\n{PLAYER}$
+```
+### DewfordTown_Gym_Text_BrawlyPreRematch
+```
+BRAWLY: A wave may draw back, but it\nalways returns to the shore.\pA giant wave of a talent like you…\nI knew you would return!\pShow me how much higher\nyou've gone!$
+```
+### DewfordTown_Gym_Text_BrawlyRematchDefeat
+```
+Wow!\nSwamped again!$
+```
+### DewfordTown_Gym_Text_BrawlyPostRematch
+```
+BRAWLY: Battling is vast and it's deep.\nYou can't see the bottom.\lIt's just like the sea of HOENN!$
+```
+### DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons
+```
+BRAWLY: A wave may draw back, but it\nalways returns to the shore.\pA giant wave of a talent like you…\nI knew you would return!\pOh? You only have one POKéMON\nthat can battle.\pI'm sorry, but I'd like you to come back\nwith at least two POKéMON.$
+```
