@@ -1,0 +1,109 @@
+{
+  "srcFile": "src/agb_flash_mx.c",
+  "count": 5,
+  "functions": {
+    "EraseFlashChip_MX": {
+      "returnType": "u16",
+      "signature": "u16 EraseFlashChip_MX(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 result;\n    u16 readFlash1Buffer[0x20];\n\n    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | gFlash->wait[0];\n\n    FLASH_WRITE(0x5555, 0xAA);\n    FLASH_WRITE(0x2AAA, 0x55);\n    FLASH_WRITE(0x5555, 0x80);\n    FLASH_WRITE(0x5555, 0xAA);\n    FLASH_WRITE(0x2AAA, 0x55);\n    FLASH_WRITE(0x5555, 0x10);\n\n    SetReadFlash1(readFlash1Buffer);\n\n    result = WaitForFlashWrite(3, FLASH_BASE, 0xFF);\n\n    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | WAITCNT_SRAM_8;\n\n    return result;",
+      "callsTo": [
+        "FLASH_WRITE",
+        "SetReadFlash1",
+        "WaitForFlashWrite"
+      ],
+      "lineCount": 19
+    },
+    "EraseFlashSector_MX": {
+      "returnType": "u16",
+      "signature": "u16 EraseFlashSector_MX(u16 sectorNum)",
+      "paramsRaw": "u16 sectorNum",
+      "paramsList": [
+        {
+          "name": "sectorNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 numTries;\n    u16 result;\n    u8 *addr;\n    u16 readFlash1Buffer[0x20];\n\n    if (sectorNum >= gFlash->sector.count)\n        return 0x80FF;\n\n    SwitchFlashBank(sectorNum / SECTORS_PER_BANK);\n    sectorNum %= SECTORS_PER_BANK;\n\n    numTries = 0;\n\ntry_erase:\n    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | gFlash->wait[0];\n\n    addr = FLASH_BASE + (sectorNum << gFlash->sector.shift);\n\n    FLASH_WRITE(0x5555, 0xAA);\n    FLASH_WRITE(0x2AAA, 0x55);\n    FLASH_WRITE(0x5555, 0x80);\n    FLASH_WRITE(0x5555, 0xAA);\n    FLASH_WRITE(0x2AAA, 0x55);\n    *addr = 0x30;\n\n    SetReadFlash1(readFlash1Buffer);\n\n    result = WaitForFlashWrite(2, addr, 0xFF);\n\n    if (!(result & 0xA000) || numTries > 3)\n        goto done;\n\n    numTries++;\n\n    goto try_erase;\n\ndone:\n    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | WAITCNT_SRAM_8;\n\n    return result;",
+      "callsTo": [
+        "FLASH_WRITE",
+        "SetReadFlash1",
+        "SwitchFlashBank",
+        "WaitForFlashWrite"
+      ],
+      "lineCount": 40
+    },
+    "ProgramFlashByte_MX": {
+      "returnType": "u16",
+      "signature": "u16 ProgramFlashByte_MX(u16 sectorNum, u32 offset, u8 data)",
+      "paramsRaw": "u16 sectorNum, u32 offset, u8 data",
+      "paramsList": [
+        {
+          "name": "sectorNum",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "offset",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "data",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 *addr;\n    u16 readFlash1Buffer[0x20];\n\n    if (offset >= gFlash->sector.size)\n        return 0x8000;\n\n    SwitchFlashBank(sectorNum / SECTORS_PER_BANK);\n    sectorNum %= SECTORS_PER_BANK;\n\n    addr = FLASH_BASE + (sectorNum << gFlash->sector.shift) + offset;\n\n    SetReadFlash1(readFlash1Buffer);\n\n    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | gFlash->wait[0];\n\n    FLASH_WRITE(0x5555, 0xAA);\n    FLASH_WRITE(0x2AAA, 0x55);\n    FLASH_WRITE(0x5555, 0xA0);\n    *addr = data;\n\n    return WaitForFlashWrite(1, addr, data);",
+      "callsTo": [
+        "FLASH_WRITE",
+        "SetReadFlash1",
+        "SwitchFlashBank",
+        "WaitForFlashWrite"
+      ],
+      "lineCount": 21
+    },
+    "ProgramByte": {
+      "returnType": "u16",
+      "signature": "static u16 ProgramByte(u8 *src, u8 *dest)",
+      "paramsRaw": "u8 *src, u8 *dest",
+      "paramsList": [
+        {
+          "name": "src",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "FLASH_WRITE(0x5555, 0xAA);\n    FLASH_WRITE(0x2AAA, 0x55);\n    FLASH_WRITE(0x5555, 0xA0);\n    *dest = *src;\n\n    return WaitForFlashWrite(1, dest, *src);",
+      "callsTo": [
+        "FLASH_WRITE",
+        "WaitForFlashWrite"
+      ],
+      "lineCount": 6
+    },
+    "ProgramFlashSector_MX": {
+      "returnType": "u16",
+      "signature": "u16 ProgramFlashSector_MX(u16 sectorNum, u8 *src)",
+      "paramsRaw": "u16 sectorNum, u8 *src",
+      "paramsList": [
+        {
+          "name": "sectorNum",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "src",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u16 result;\n    u8 *dest;\n    u16 readFlash1Buffer[0x20];\n\n    if (sectorNum >= gFlash->sector.count)\n        return 0x80FF;\n\n    result = EraseFlashSector_MX(sectorNum);\n\n    if (result != 0)\n        return result;\n\n    SwitchFlashBank(sectorNum / SECTORS_PER_BANK);\n    sectorNum %= SECTORS_PER_BANK;\n\n    SetReadFlash1(readFlash1Buffer);\n\n    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | gFlash->wait[0];\n\n    gFlashNumRemainingBytes = gFlash->sector.size;\n    dest = FLASH_BASE + (sectorNum << gFlash->sector.shift);\n\n    while (gFlashNumRemainingBytes > 0)\n    {\n        result = ProgramByte(src, dest);\n\n        if (result != 0)\n            break;\n\n        gFlashNumRemainingBytes--;\n        src++;\n        dest++;\n    }\n\n    return result;",
+      "callsTo": [
+        "EraseFlashSector_MX",
+        "ProgramByte",
+        "SetReadFlash1",
+        "SwitchFlashBank"
+      ],
+      "lineCount": 35
+    }
+  }
+}

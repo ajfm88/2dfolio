@@ -1,0 +1,509 @@
+{
+  "srcFile": "src/battle_anim_psychic.c",
+  "count": 27,
+  "functions": {
+    "AnimDefensiveWall": {
+      "returnType": "void",
+      "signature": "static void AnimDefensiveWall(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u8 isContest = IsContest();\n\n    if (GetBattlerSide(gBattleAnimAttacker) == B_SIDE_PLAYER || isContest)\n    {\n        sprite->oam.priority = 2;\n        sprite->subpriority = 200;\n    }\n\n    if (!isContest)\n    {\n        u8 battlerCopy;\n        u8 battler = battlerCopy = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);\n        u8 rank = GetBattlerSpriteBGPriorityRank(battler);\n        int var0 = 1;\n        u8 toBG_2 = (rank ^ var0) != 0;\n\n        if (IsBattlerSpriteVisible(battler))\n            MoveBattlerSpriteToBG(battler, toBG_2, FALSE);\n\n        battler = BATTLE_PARTNER(battlerCopy);\n        if (IsBattlerSpriteVisible(battler))\n            MoveBattlerSpriteToBG(battler, toBG_2 ^ var0, FALSE);\n    }\n\n    if (!isContest && IsDoubleBattle())\n    {\n        if (GetBattlerSide(gBattleAnimAttacker) == B_SIDE_PLAYER)\n        {\n            sprite->x = 72;\n            sprite->y = 80;\n        }\n        else\n        {\n            sprite->x = 176;\n            sprite->y = 40;\n        }\n    }\n    else\n    {\n        if (GetBattlerSide(gBattleAnimAttacker) != B_SIDE_PLAYER)\n            gBattleAnimArgs[0] = -gBattleAnimArgs[0];\n\n        sprite->x = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X) + gBattleAnimArgs[0];\n        sprite->y = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y) + gBattleAnimArgs[1];\n    }\n\n    sprite->data[0] = OBJ_PLTT_ID(IndexOfSpritePaletteTag(gBattleAnimArgs[2]));\n\n    if (isContest)\n    {\n        sprite->y += 9;\n        sprite->callback = AnimDefensiveWall_Step2;\n        sprite->callback(sprite);\n    }\n    else\n    {\n        sprite->callback = AnimDefensiveWall_Step1;\n    }",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "GetBattlerAtPosition",
+        "GetBattlerSide",
+        "GetBattlerSpriteBGPriorityRank",
+        "GetBattlerSpriteCoord",
+        "IndexOfSpritePaletteTag",
+        "IsBattlerSpriteVisible",
+        "IsContest",
+        "IsDoubleBattle",
+        "MoveBattlerSpriteToBG",
+        "OBJ_PLTT_ID"
+      ],
+      "lineCount": 58
+    },
+    "AnimDefensiveWall_Step1": {
+      "returnType": "void",
+      "signature": "static void AnimDefensiveWall_Step1(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u8 battler = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);\n    if (!sprite->data[7])\n    {\n        sprite->data[7] = 1;\n        return;\n    }\n\n    if (IsBattlerSpriteVisible(battler))\n        gSprites[gBattlerSpriteIds[battler]].invisible = TRUE;\n\n    battler = BATTLE_PARTNER(battler);\n    if (IsBattlerSpriteVisible(battler))\n        gSprites[gBattlerSpriteIds[battler]].invisible = TRUE;\n\n    sprite->callback = AnimDefensiveWall_Step2;\n    sprite->callback(sprite);",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "GetBattlerAtPosition",
+        "IsBattlerSpriteVisible"
+      ],
+      "lineCount": 16
+    },
+    "AnimDefensiveWall_Step2": {
+      "returnType": "void",
+      "signature": "static void AnimDefensiveWall_Step2(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(sprite->data[3], 16 - sprite->data[3]));\n    if (sprite->data[3] == 13)\n        sprite->callback = AnimDefensiveWall_Step3;\n    else\n        sprite->data[3]++;",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "SetGpuReg"
+      ],
+      "lineCount": 5
+    },
+    "AnimDefensiveWall_Step3": {
+      "returnType": "void",
+      "signature": "static void AnimDefensiveWall_Step3(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u16 color;\n    u16 startOffset;\n    int i;\n\n    if (++sprite->data[1] == 2)\n    {\n        sprite->data[1] = 0;\n        startOffset = sprite->data[0];\n        color = gPlttBufferFaded[startOffset + 8];\n\n        for (i = 8; i > 0; i--)\n            gPlttBufferFaded[startOffset + i] = gPlttBufferFaded[startOffset + i - 1];\n\n        gPlttBufferFaded[startOffset + 1] = color;\n\n        if (++sprite->data[2] == 16)\n            sprite->callback = AnimDefensiveWall_Step4;\n    }",
+      "callsTo": [],
+      "lineCount": 18
+    },
+    "AnimDefensiveWall_Step4": {
+      "returnType": "void",
+      "signature": "static void AnimDefensiveWall_Step4(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(sprite->data[3], 16 - sprite->data[3]));\n\n    if (--sprite->data[3] == -1)\n    {\n        if (!IsContest())\n        {\n            u8 battlerCopy;\n            u8 battler = battlerCopy = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);\n\n            if (IsBattlerSpriteVisible(battler))\n                gSprites[gBattlerSpriteIds[battler]].invisible = FALSE;\n\n            battler = BATTLE_PARTNER(battlerCopy);\n            if (IsBattlerSpriteVisible(battler))\n                gSprites[gBattlerSpriteIds[battler]].invisible = FALSE;\n        }\n\n        sprite->invisible = TRUE;\n        sprite->callback = AnimDefensiveWall_Step5;\n    }",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "BLDALPHA_BLEND",
+        "GetBattlerAtPosition",
+        "IsBattlerSpriteVisible",
+        "IsContest",
+        "SetGpuReg"
+      ],
+      "lineCount": 20
+    },
+    "AnimDefensiveWall_Step5": {
+      "returnType": "void",
+      "signature": "static void AnimDefensiveWall_Step5(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (!IsContest())\n    {\n        u8 battlerCopy;\n        u8 battler = battlerCopy = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);\n        u8 rank = GetBattlerSpriteBGPriorityRank(battler);\n        int var0 = 1;\n        bool8 toBG2 = (rank ^ var0) != 0;\n\n        if (IsBattlerSpriteVisible(battler))\n            ResetBattleAnimBg(toBG2);\n\n        battler = BATTLE_PARTNER(battlerCopy);\n        if (IsBattlerSpriteVisible(battler))\n            ResetBattleAnimBg(toBG2 ^ var0);\n    }\n\n    sprite->callback = DestroyAnimSprite;",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "GetBattlerAtPosition",
+        "GetBattlerSpriteBGPriorityRank",
+        "IsBattlerSpriteVisible",
+        "IsContest",
+        "ResetBattleAnimBg"
+      ],
+      "lineCount": 17
+    },
+    "AnimWallSparkle": {
+      "returnType": "void",
+      "signature": "static void AnimWallSparkle(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->data[0] == 0)\n    {\n        bool32 ignoreOffsets = gBattleAnimArgs[3];\n        bool8 respectMonPicOffsets = FALSE;\n        if (!ignoreOffsets)\n            respectMonPicOffsets = TRUE;\n\n        if (!IsContest() && IsDoubleBattle())\n        {\n            if (GetBattlerSide(gBattleAnimAttacker) == B_SIDE_PLAYER)\n            {\n                sprite->x = 72 - gBattleAnimArgs[0];\n                sprite->y = gBattleAnimArgs[1] + 80;\n            }\n            else\n            {\n                sprite->x = gBattleAnimArgs[0] + 176;\n                sprite->y = gBattleAnimArgs[1] + 40;\n            }\n        }\n        else\n        {\n            if (gBattleAnimArgs[2] == ANIM_ATTACKER)\n                InitSpritePosToAnimAttacker(sprite, respectMonPicOffsets);\n            else\n                InitSpritePosToAnimTarget(sprite, respectMonPicOffsets);\n        }\n\n        sprite->data[0]++;\n    }\n    else\n    {\n        if (sprite->animEnded || sprite->affineAnimEnded)\n            DestroySpriteAndMatrix(sprite);\n    }",
+      "callsTo": [
+        "DestroySpriteAndMatrix",
+        "GetBattlerSide",
+        "InitSpritePosToAnimAttacker",
+        "InitSpritePosToAnimTarget",
+        "IsContest",
+        "IsDoubleBattle"
+      ],
+      "lineCount": 35
+    },
+    "AnimBentSpoon": {
+      "returnType": "void",
+      "signature": "static void AnimBentSpoon(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->x = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X_2);\n    sprite->y = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y_PIC_OFFSET);\n\n    if (GetBattlerSide(gBattleAnimAttacker) != B_SIDE_PLAYER)\n    {\n        StartSpriteAnim(sprite, 1);\n        sprite->x -= 40;\n        sprite->y += 10;\n        sprite->data[1] = -1;\n    }\n    else\n    {\n        sprite->x += 40;\n        sprite->y -= 10;\n        sprite->data[1] = 1;\n    }\n\n    StoreSpriteCallbackInData6(sprite, DestroyAnimSprite);\n    sprite->callback = RunStoredCallbackWhenAnimEnds;",
+      "callsTo": [
+        "GetBattlerSide",
+        "GetBattlerSpriteCoord",
+        "StartSpriteAnim",
+        "StoreSpriteCallbackInData6"
+      ],
+      "lineCount": 19
+    },
+    "AnimQuestionMark": {
+      "returnType": "void",
+      "signature": "static void AnimQuestionMark(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "s16 x = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_WIDTH) /  2;\n    s16 y = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_HEIGHT) / -2;\n\n    if (GetBattlerSide(gBattleAnimAttacker) == B_SIDE_OPPONENT)\n        x = -x;\n\n    sprite->x = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X_2) + x;\n    sprite->y = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y_PIC_OFFSET) + y;\n\n    if (sprite->y < 16)\n        sprite->y = 16;\n\n    StoreSpriteCallbackInData6(sprite, AnimQuestionMark_Step1);\n    sprite->callback = RunStoredCallbackWhenAnimEnds;",
+      "callsTo": [
+        "GetBattlerSide",
+        "GetBattlerSpriteCoord",
+        "GetBattlerSpriteCoordAttr",
+        "StoreSpriteCallbackInData6"
+      ],
+      "lineCount": 14
+    },
+    "AnimQuestionMark_Step1": {
+      "returnType": "void",
+      "signature": "static void AnimQuestionMark_Step1(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;\n    sprite->affineAnims = sAffineAnims_QuestionMark;\n    sprite->data[0] = 0;\n    InitSpriteAffineAnim(sprite);\n    sprite->callback = AnimQuestionMark_Step2;",
+      "callsTo": [
+        "InitSpriteAffineAnim"
+      ],
+      "lineCount": 5
+    },
+    "AnimQuestionMark_Step2": {
+      "returnType": "void",
+      "signature": "static void AnimQuestionMark_Step2(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->data[0])\n    {\n    case 0:\n        if (sprite->affineAnimEnded)\n        {\n            FreeOamMatrix(sprite->oam.matrixNum);\n            sprite->oam.affineMode = ST_OAM_AFFINE_OFF;\n            sprite->data[1] = 18;\n            sprite->data[0]++;\n        }\n        break;\n    case 1:\n        if (--sprite->data[1] == -1)\n            DestroyAnimSprite(sprite);\n        break;\n    }",
+      "callsTo": [
+        "DestroyAnimSprite",
+        "FreeOamMatrix"
+      ],
+      "lineCount": 16
+    },
+    "AnimTask_MeditateStretchAttacker": {
+      "returnType": "void",
+      "signature": "void AnimTask_MeditateStretchAttacker(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n    u8 spriteId = GetAnimBattlerSpriteId(ANIM_ATTACKER);\n    task->data[0] = spriteId;\n    PrepareAffineAnimInTaskData(task, spriteId, sAffineAnim_MeditateStretchAttacker);\n    task->func = AnimTask_MeditateStretchAttacker_Step;",
+      "callsTo": [
+        "GetAnimBattlerSpriteId",
+        "PrepareAffineAnimInTaskData"
+      ],
+      "lineCount": 5
+    },
+    "AnimTask_MeditateStretchAttacker_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_MeditateStretchAttacker_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (!RunAffineAnimFromTaskData(&gTasks[taskId]))\n        DestroyAnimVisualTask(taskId);",
+      "callsTo": [
+        "DestroyAnimVisualTask",
+        "RunAffineAnimFromTaskData"
+      ],
+      "lineCount": 2
+    },
+    "AnimTask_Teleport": {
+      "returnType": "void",
+      "signature": "void AnimTask_Teleport(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n    u8 spriteId = GetAnimBattlerSpriteId(ANIM_ATTACKER);\n    task->data[0] = spriteId;\n    task->data[1] = 0;\n    task->data[2] = 0;\n    task->data[3] = GetBattlerSide(gBattleAnimAttacker) != B_SIDE_PLAYER ? 4 : 8;\n\n    PrepareAffineAnimInTaskData(task, task->data[0], sAffineAnim_Teleport);\n    task->func = AnimTask_Teleport_Step;",
+      "callsTo": [
+        "GetAnimBattlerSpriteId",
+        "GetBattlerSide",
+        "PrepareAffineAnimInTaskData"
+      ],
+      "lineCount": 9
+    },
+    "AnimTask_Teleport_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_Teleport_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n\n    switch (task->data[1])\n    {\n    case 0:\n        RunAffineAnimFromTaskData(task);\n        if (++task->data[2] > 19)\n            task->data[1]++;\n        break;\n    case 1:\n        if (task->data[3] != 0)\n        {\n            gSprites[task->data[0]].y2 -= 8;\n            task->data[3]--;\n        }\n        else\n        {\n            gSprites[task->data[0]].invisible = TRUE;\n            gSprites[task->data[0]].x = DISPLAY_WIDTH + 32;\n            ResetSpriteRotScale(task->data[0]);\n            DestroyAnimVisualTask(taskId);\n        }\n        break;\n    }",
+      "callsTo": [
+        "DestroyAnimVisualTask",
+        "ResetSpriteRotScale",
+        "RunAffineAnimFromTaskData"
+      ],
+      "lineCount": 24
+    },
+    "AnimTask_ImprisonOrbs": {
+      "returnType": "void",
+      "signature": "void AnimTask_ImprisonOrbs(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 var0, var1;\n\n    struct Task *task = &gTasks[taskId];\n\n    task->data[3] = 16;\n    task->data[4] = 0;\n    task->data[13] = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X_2);\n    task->data[14] = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y_PIC_OFFSET);\n\n    var0 = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_WIDTH) / 3;\n    var1 = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_HEIGHT) / 3;\n    task->data[12] = var0 > var1 ? var0 : var1;\n\n    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND);\n    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16, 0));\n\n    task->func = AnimTask_ImprisonOrbs_Step;",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "GetBattlerSpriteCoord",
+        "GetBattlerSpriteCoordAttr",
+        "SetGpuReg"
+      ],
+      "lineCount": 17
+    },
+    "AnimTask_ImprisonOrbs_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_ImprisonOrbs_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 i;\n    u8 spriteId;\n    struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        if (++task->data[1] > 8)\n        {\n            task->data[1] = 0;\n            spriteId = CreateSprite(&gImprisonOrbSpriteTemplate, task->data[13], task->data[14], 0);\n            task->data[task->data[2] + 8] = spriteId;\n            if (spriteId != MAX_SPRITES)\n            {\n                switch (task->data[2])\n                {\n                case 0:\n                    gSprites[spriteId].x2 = task->data[12];\n                    gSprites[spriteId].y2 = -task->data[12];\n                    break;\n                case 1:\n                    gSprites[spriteId].x2 = -task->data[12];\n                    gSprites[spriteId].y2 = task->data[12];\n                    break;\n                case 2:\n                    gSprites[spriteId].x2 = task->data[12];\n                    gSprites[spriteId].y2 = task->data[12];\n                    break;\n                case 3:\n                    gSprites[spriteId].x2 = -task->data[12];\n                    gSprites[spriteId].y2 = -task->data[12];\n                    break;\n                }\n            }\n\n            if (++task->data[2] == 5)\n                task->data[0]++;\n        }\n        break;\n    case 1:\n        if (task->data[1] & 1)\n            task->data[3]--;\n        else\n            task->data[4]++;\n\n        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(task->data[3], task->data[4]));\n        if (++task->data[1] == 32)\n        {\n            for (i = 8; i < 13; i++)\n            {\n                if (task->data[i] != MAX_SPRITES)\n                    DestroySprite(&gSprites[task->data[i]]);\n            }\n\n            task->data[0]++;\n        }\n        break;\n    case 2:\n        task->data[0]++;\n        break;\n    case 3:\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        DestroyAnimVisualTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "CreateSprite",
+        "DestroyAnimVisualTask",
+        "DestroySprite",
+        "SetGpuReg"
+      ],
+      "lineCount": 66
+    },
+    "AnimRedX_Step": {
+      "returnType": "void",
+      "signature": "static void AnimRedX_Step(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->data[1] > sprite->data[0] - 10)\n        sprite->invisible = sprite->data[1] & 1;\n\n    if (sprite->data[1] == sprite->data[0])\n        DestroyAnimSprite(sprite);\n\n    sprite->data[1]++;",
+      "callsTo": [
+        "DestroyAnimSprite"
+      ],
+      "lineCount": 7
+    },
+    "AnimRedX": {
+      "returnType": "void",
+      "signature": "static void AnimRedX(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (gBattleAnimArgs[0] == ANIM_ATTACKER)\n    {\n        sprite->x = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X_2);\n        sprite->y = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y_PIC_OFFSET);\n    }\n\n    sprite->data[0] = gBattleAnimArgs[1];\n    sprite->callback = AnimRedX_Step;",
+      "callsTo": [
+        "GetBattlerSpriteCoord"
+      ],
+      "lineCount": 8
+    },
+    "AnimTask_SkillSwap": {
+      "returnType": "void",
+      "signature": "void AnimTask_SkillSwap(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n\n    if (IsContest())\n    {\n        if (gBattleAnimArgs[0] == ANIM_TARGET)\n        {\n            task->data[10] = -10;\n            task->data[11] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_RIGHT) - 8;\n            task->data[12] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_TOP) + 8;\n            task->data[13] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_RIGHT) - 8;\n            task->data[14] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_TOP) + 8;\n        }\n        else\n        {\n            task->data[10] = 10;\n            task->data[11] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_LEFT) + 8;\n            task->data[12] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_BOTTOM) - 8;\n            task->data[13] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_LEFT) + 8;\n            task->data[14] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_BOTTOM) - 8;\n        }\n    }\n    else\n    {\n        if (gBattleAnimArgs[0] == 1)\n        {\n            task->data[10] = -10;\n            task->data[11] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_LEFT) + 8;\n            task->data[12] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_TOP) + 8;\n            task->data[13] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_LEFT) + 8;\n            task->data[14] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_TOP) + 8;\n        }\n        else\n        {\n            task->data[10] = 10;\n            task->data[11] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_RIGHT) - 8;\n            task->data[12] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_BOTTOM) - 8;\n            task->data[13] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_RIGHT) - 8;\n            task->data[14] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_BOTTOM) - 8;\n        }\n    }\n\n    task->data[1] = 6;\n    task->func = AnimTask_SkillSwap_Step;",
+      "callsTo": [
+        "GetBattlerSpriteCoordAttr",
+        "IsContest"
+      ],
+      "lineCount": 43
+    },
+    "AnimTask_SkillSwap_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_SkillSwap_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 spriteId;\n    struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        if (++task->data[1] > 6)\n        {\n            task->data[1] = 0;\n            spriteId = CreateSprite(&gSkillSwapOrbSpriteTemplate, task->data[11], task->data[12], 0);\n            if (spriteId != MAX_SPRITES)\n            {\n                gSprites[spriteId].data[0] = 16;\n                gSprites[spriteId].data[2] = task->data[13];\n                gSprites[spriteId].data[4] = task->data[14];\n                gSprites[spriteId].data[5] = task->data[10];\n\n                InitAnimArcTranslation(&gSprites[spriteId]);\n                StartSpriteAffineAnim(&gSprites[spriteId], task->data[2] & 3);\n            }\n\n            if (++task->data[2] == 12)\n                task->data[0]++;\n        }\n        break;\n    case 1:\n        if (++task->data[1] > 17)\n            DestroyAnimVisualTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "CreateSprite",
+        "DestroyAnimVisualTask",
+        "InitAnimArcTranslation",
+        "StartSpriteAffineAnim"
+      ],
+      "lineCount": 30
+    },
+    "AnimSkillSwapOrb": {
+      "returnType": "void",
+      "signature": "static void AnimSkillSwapOrb(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (TranslateAnimHorizontalArc(sprite))\n    {\n        FreeOamMatrix(sprite->oam.matrixNum);\n        DestroySprite(sprite);\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeOamMatrix",
+        "TranslateAnimHorizontalArc"
+      ],
+      "lineCount": 5
+    },
+    "AnimTask_ExtrasensoryDistortion": {
+      "returnType": "void",
+      "signature": "void AnimTask_ExtrasensoryDistortion(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 i;\n    u8 yOffset;\n    struct ScanlineEffectParams scanlineParams;\n    struct Task *task = &gTasks[taskId];\n\n    yOffset = GetBattlerYCoordWithElevation(gBattleAnimTarget);\n    task->data[14] = yOffset - 32;\n\n    switch (gBattleAnimArgs[0])\n    {\n    case 0:\n        task->data[11] = 2;\n        task->data[12] = 5;\n        task->data[13] = 64;\n        task->data[15] = yOffset + 32;\n        break;\n    case 1:\n        task->data[11] = 2;\n        task->data[12] = 5;\n        task->data[13] = 192;\n        task->data[15] = yOffset + 32;\n        break;\n    case 2:\n        task->data[11] = 4;\n        task->data[12] = 4;\n        task->data[13] = 0;\n        task->data[15] = yOffset + 32;\n        break;\n    }\n\n    if (task->data[14] < 0)\n        task->data[14] = 0;\n\n    if (GetBattlerSpriteBGPriorityRank(gBattleAnimTarget) == 1)\n    {\n        task->data[10] = gBattle_BG1_X;\n        scanlineParams.dmaDest = &REG_BG1HOFS;\n    }\n    else\n    {\n        task->data[10] = gBattle_BG2_X;\n        scanlineParams.dmaDest = &REG_BG2HOFS;\n    }\n\n    for (i = task->data[14]; i <= task->data[14] + 64; i++)\n    {\n        gScanlineEffectRegBuffers[0][i] = task->data[10];\n        gScanlineEffectRegBuffers[1][i] = task->data[10];\n    }\n\n    scanlineParams.dmaControl = SCANLINE_EFFECT_DMACNT_16BIT;\n    scanlineParams.initState = 1;\n    scanlineParams.unused9 = 0;\n    ScanlineEffect_SetParams(scanlineParams);\n    task->func = AnimTask_ExtrasensoryDistortion_Step;",
+      "callsTo": [
+        "GetBattlerSpriteBGPriorityRank",
+        "GetBattlerYCoordWithElevation",
+        "ScanlineEffect_SetParams"
+      ],
+      "lineCount": 55
+    },
+    "AnimTask_ExtrasensoryDistortion_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_ExtrasensoryDistortion_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 sineIndex, i;\n    struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        sineIndex = task->data[13];\n        i = task->data[14];\n        while (i <= task->data[15])\n        {\n            s16 var2 = (gSineTable[sineIndex] >> task->data[12]);\n            if (var2 > 0)\n                var2 += (task->data[1] & 3);\n            else if (var2 < 0)\n                var2 -= (task->data[1] & 3);\n\n            gScanlineEffectRegBuffers[0][i] = task->data[10] + var2;\n            gScanlineEffectRegBuffers[1][i] = task->data[10] + var2;\n            sineIndex += task->data[11];\n            i++;\n        }\n\n        if (++task->data[1] > 23)\n            task->data[0]++;\n        break;\n    case 1:\n        gScanlineEffect.state = 3;\n        task->data[0]++;\n        break;\n    case 2:\n        DestroyAnimVisualTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "DestroyAnimVisualTask"
+      ],
+      "lineCount": 33
+    },
+    "AnimTask_TransparentCloneGrowAndShrink": {
+      "returnType": "void",
+      "signature": "void AnimTask_TransparentCloneGrowAndShrink(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 spriteId;\n    s16 matrixNum;\n    struct Task *task = &gTasks[taskId];\n\n    matrixNum = AllocOamMatrix();\n    if (matrixNum == 0xFF)\n    {\n        DestroyAnimVisualTask(taskId);\n        return;\n    }\n\n    spriteId = CloneBattlerSpriteWithBlend(gBattleAnimArgs[0]);\n    if (spriteId < 0)\n    {\n        FreeOamMatrix(matrixNum);\n        DestroyAnimVisualTask(taskId);\n        return;\n    }\n\n    gSprites[spriteId].callback = SpriteCallbackDummy;\n    gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_DOUBLE;\n    gSprites[spriteId].oam.matrixNum = matrixNum;\n    gSprites[spriteId].affineAnimPaused = 1;\n    gSprites[spriteId].subpriority++;\n    SetSpriteRotScale(spriteId, 256, 256, 0);\n    CalcCenterToCornerVec(&gSprites[spriteId], gSprites[spriteId].oam.shape, gSprites[spriteId].oam.size, gSprites[spriteId].oam.affineMode);\n    task->data[13] = GetAnimBattlerSpriteId(gBattleAnimArgs[0]);\n    task->data[14] = matrixNum;\n    task->data[15] = spriteId;\n    task->func = AnimTask_TransparentCloneGrowAndShrink_Step;",
+      "callsTo": [
+        "AllocOamMatrix",
+        "CalcCenterToCornerVec",
+        "CloneBattlerSpriteWithBlend",
+        "DestroyAnimVisualTask",
+        "FreeOamMatrix",
+        "GetAnimBattlerSpriteId",
+        "SetSpriteRotScale"
+      ],
+      "lineCount": 30
+    },
+    "AnimTask_TransparentCloneGrowAndShrink_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_TransparentCloneGrowAndShrink_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        task->data[1] += 4;\n        task->data[2] = 256 - (gSineTable[task->data[1]] >> 1);\n        SetSpriteRotScale(task->data[15], task->data[2], task->data[2], 0);\n        SetBattlerSpriteYOffsetFromOtherYScale(task->data[15], task->data[13]);\n        if (task->data[1] == 48)\n            task->data[0]++;\n        break;\n    case 1:\n        task->data[1] -= 4;\n        task->data[2] = 256 - (gSineTable[task->data[1]] >> 1);\n        SetSpriteRotScale(task->data[15], task->data[2], task->data[2], 0);\n        SetBattlerSpriteYOffsetFromOtherYScale(task->data[15], task->data[13]);\n        if (task->data[1] == 0)\n            task->data[0]++;\n        break;\n    case 2:\n        DestroySpriteWithActiveSheet(&gSprites[task->data[15]]);\n        task->data[0]++;\n        break;\n    case 3:\n        FreeOamMatrix(task->data[14]);\n        DestroyAnimVisualTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "DestroyAnimVisualTask",
+        "DestroySpriteWithActiveSheet",
+        "FreeOamMatrix",
+        "SetBattlerSpriteYOffsetFromOtherYScale",
+        "SetSpriteRotScale"
+      ],
+      "lineCount": 29
+    },
+    "AnimPsychoBoost": {
+      "returnType": "void",
+      "signature": "static void AnimPsychoBoost(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->data[0])\n    {\n    case 0:\n        sprite->x = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X);\n        sprite->y = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y);\n\n        if (IsContest())\n            sprite->y += 12;\n\n        sprite->data[1] = 8;\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND);\n        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(sprite->data[1], 16 - sprite->data[1]));\n        sprite->data[0]++;\n        break;\n    case 1:\n        if (sprite->affineAnimEnded)\n        {\n            PlaySE12WithPanning(SE_M_TELEPORT, BattleAnimAdjustPanning(SOUND_PAN_ATTACKER));\n            ChangeSpriteAffineAnim(sprite, 1);\n            sprite->data[0]++;\n        }\n        break;\n    case 2:\n        if (sprite->data[2]++ > 1)\n        {\n            sprite->data[2] = 0;\n            sprite->data[1]--;\n            SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(sprite->data[1], 16 - sprite->data[1]));\n            if (sprite->data[1] == 0)\n            {\n                sprite->data[0]++;\n                sprite->invisible = TRUE;\n            }\n        }\n\n        sprite->data[3] += 0x380;\n        sprite->y2 -= sprite->data[3] >> 8;\n        sprite->data[3] &= 0xFF;\n        break;\n    case 3:\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        DestroyAnimSprite(sprite);\n        break;\n    }",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "BattleAnimAdjustPanning",
+        "ChangeSpriteAffineAnim",
+        "DestroyAnimSprite",
+        "GetBattlerSpriteCoord",
+        "IsContest",
+        "PlaySE12WithPanning",
+        "SetGpuReg"
+      ],
+      "lineCount": 45
+    }
+  }
+}

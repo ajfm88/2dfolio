@@ -1,0 +1,493 @@
+{
+  "srcFile": "src/battle_anim_dark.c",
+  "count": 25,
+  "functions": {
+    "AnimTask_AttackerFadeToInvisible": {
+      "returnType": "void",
+      "signature": "void AnimTask_AttackerFadeToInvisible(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "CMD_ARGS(stepDelay);\n\n    int battler;\n    gTasks[taskId].data[0] = cmd->stepDelay;\n    battler = gBattleAnimAttacker;\n    gTasks[taskId].data[1] = 16;\n    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16, 0));\n    if (GetBattlerSpriteBGPriorityRank(battler) == 1)\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1);\n    else\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG2);\n\n    gTasks[taskId].func = AnimTask_AttackerFadeToInvisible_Step;",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "CMD_ARGS",
+        "GetBattlerSpriteBGPriorityRank",
+        "SetGpuReg"
+      ],
+      "lineCount": 13
+    },
+    "AnimTask_AttackerFadeToInvisible_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_AttackerFadeToInvisible_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 blendA = gTasks[taskId].data[1] >> 8;\n    u8 blendB = gTasks[taskId].data[1];\n    if (gTasks[taskId].data[2] == (u8)gTasks[taskId].data[0])\n    {\n        blendA++;\n        blendB--;\n        gTasks[taskId].data[1] = BLDALPHA_BLEND(blendB, blendA);\n        SetGpuReg(REG_OFFSET_BLDALPHA, gTasks[taskId].data[1]);\n        gTasks[taskId].data[2] = 0;\n        if (blendA == 16)\n        {\n            gSprites[gBattlerSpriteIds[gBattleAnimAttacker]].invisible = TRUE;\n            DestroyAnimVisualTask(taskId);\n        }\n    }\n    else\n    {\n        gTasks[taskId].data[2]++;\n    }",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "DestroyAnimVisualTask",
+        "SetGpuReg"
+      ],
+      "lineCount": 19
+    },
+    "AnimTask_AttackerFadeFromInvisible": {
+      "returnType": "void",
+      "signature": "void AnimTask_AttackerFadeFromInvisible(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "CMD_ARGS(stepDelay);\n\n    gTasks[taskId].data[0] = cmd->stepDelay;\n    gTasks[taskId].data[1] = BLDALPHA_BLEND(0, 16);\n    gTasks[taskId].func = AnimTask_AttackerFadeFromInvisible_Step;\n    SetGpuReg(REG_OFFSET_BLDALPHA, gTasks[taskId].data[1]);",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "CMD_ARGS",
+        "SetGpuReg"
+      ],
+      "lineCount": 6
+    },
+    "AnimTask_AttackerFadeFromInvisible_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_AttackerFadeFromInvisible_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 blendA = gTasks[taskId].data[1] >> 8;\n    u8 blendB = gTasks[taskId].data[1];\n    if (gTasks[taskId].data[2] == (u8)gTasks[taskId].data[0])\n    {\n        blendA--;\n        blendB++;\n        gTasks[taskId].data[1] = (blendA << 8) | blendB;\n        SetGpuReg(REG_OFFSET_BLDALPHA, gTasks[taskId].data[1]);\n        gTasks[taskId].data[2] = 0;\n        if (blendA == 0)\n        {\n            SetGpuReg(REG_OFFSET_BLDCNT, 0);\n            SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n            DestroyAnimVisualTask(taskId);\n        }\n    }\n    else\n    {\n        gTasks[taskId].data[2]++;\n    }",
+      "callsTo": [
+        "DestroyAnimVisualTask",
+        "SetGpuReg"
+      ],
+      "lineCount": 20
+    },
+    "AnimTask_InitAttackerFadeFromInvisible": {
+      "returnType": "void",
+      "signature": "void AnimTask_InitAttackerFadeFromInvisible(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(0, 16));\n    if (GetBattlerSpriteBGPriorityRank(gBattleAnimAttacker) == 1)\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1);\n    else\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG2);\n\n    DestroyAnimVisualTask(taskId);",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "DestroyAnimVisualTask",
+        "GetBattlerSpriteBGPriorityRank",
+        "SetGpuReg"
+      ],
+      "lineCount": 7
+    },
+    "AnimUnusedBagSteal": {
+      "returnType": "void",
+      "signature": "static void AnimUnusedBagSteal(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[1] = GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_X_2);\n    sprite->data[2] = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X_2);\n    sprite->data[3] = GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_Y_PIC_OFFSET);\n    sprite->data[4] = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y_PIC_OFFSET);\n    sprite->data[0] = 0x7E;\n    InitSpriteDataForLinearTranslation(sprite);\n    sprite->data[3] = -sprite->data[1];\n    sprite->data[4] = -sprite->data[2];\n    sprite->data[6] = 0xFFD8;\n    sprite->callback = AnimUnusedBagSteal_Step;\n    sprite->callback(sprite);",
+      "callsTo": [
+        "GetBattlerSpriteCoord",
+        "InitSpriteDataForLinearTranslation"
+      ],
+      "lineCount": 11
+    },
+    "AnimUnusedBagSteal_Step": {
+      "returnType": "void",
+      "signature": "static void AnimUnusedBagSteal_Step(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[3] += sprite->data[1];\n    sprite->data[4] += sprite->data[2];\n    sprite->x2 = sprite->data[3] >> 8;\n    sprite->y2 = sprite->data[4] >> 8;\n    if (sprite->data[7] == 0)\n    {\n        sprite->data[3] += sprite->data[1];\n        sprite->data[4] += sprite->data[2];\n        sprite->x2 = sprite->data[3] >> 8;\n        sprite->y2 = sprite->data[4] >> 8;\n        sprite->data[0]--;\n    }\n\n    sprite->y2 += Sin(sprite->data[5], sprite->data[6]);\n    sprite->data[5] = (sprite->data[5] + 3) & 0xFF;\n    if (sprite->data[5] > 0x7F)\n    {\n        sprite->data[5] = 0;\n        sprite->data[6] += 20;\n        sprite->data[7]++;\n    }\n\n    if (--sprite->data[0] == 0)\n        DestroyAnimSprite(sprite);",
+      "callsTo": [
+        "DestroyAnimSprite",
+        "Sin"
+      ],
+      "lineCount": 24
+    },
+    "AnimBite": {
+      "returnType": "void",
+      "signature": "static void AnimBite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "CMD_ARGS(x, y, animation, xVelocity, yVelocity, halfDuration);\n\n    sprite->x += cmd->x;\n    sprite->y += cmd->y;\n    StartSpriteAffineAnim(sprite, cmd->animation);\n    sprite->data[0] = cmd->xVelocity;\n    sprite->data[1] = cmd->yVelocity;\n    sprite->data[2] = cmd->halfDuration;\n    sprite->callback = AnimBite_Step1;",
+      "callsTo": [
+        "CMD_ARGS",
+        "StartSpriteAffineAnim"
+      ],
+      "lineCount": 9
+    },
+    "AnimBite_Step1": {
+      "returnType": "void",
+      "signature": "static void AnimBite_Step1(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[4] += sprite->data[0];\n    sprite->data[5] += sprite->data[1];\n    sprite->x2 = sprite->data[4] >> 8;\n    sprite->y2 = sprite->data[5] >> 8;\n    if (++sprite->data[3] == sprite->data[2])\n        sprite->callback = AnimBite_Step2;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "AnimBite_Step2": {
+      "returnType": "void",
+      "signature": "static void AnimBite_Step2(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[4] -= sprite->data[0];\n    sprite->data[5] -= sprite->data[1];\n    sprite->x2 = sprite->data[4] >> 8;\n    sprite->y2 = sprite->data[5] >> 8;\n    if (--sprite->data[3] == 0)\n        DestroySpriteAndMatrix(sprite);",
+      "callsTo": [
+        "DestroySpriteAndMatrix"
+      ],
+      "lineCount": 6
+    },
+    "AnimTearDrop": {
+      "returnType": "void",
+      "signature": "static void AnimTearDrop(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "CMD_ARGS(relativeTo, type);\n\n    u8 battler;\n    s8 xOffset;\n\n    if (cmd->relativeTo == ANIM_ATTACKER)\n        battler = gBattleAnimAttacker;\n    else\n        battler = gBattleAnimTarget;\n\n    xOffset = 20;\n    sprite->oam.tileNum += 4;\n\n    switch (cmd->type)\n    {\n    case 0:\n        sprite->x = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_RIGHT) - 8;\n        sprite->y = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_TOP) + 8;\n        break;\n    case 1:\n        sprite->x = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_RIGHT) - 14;\n        sprite->y = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_TOP) + 16;\n        break;\n    case 2:\n        sprite->x = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_LEFT) + 8;\n        sprite->y = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_TOP) + 8;\n        StartSpriteAffineAnim(sprite, 1);\n        xOffset = -20;\n        break;\n    case 3:\n        sprite->x = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_LEFT) + 14;\n        sprite->y = GetBattlerSpriteCoordAttr(battler, BATTLER_COORD_ATTR_TOP) + 16;\n        StartSpriteAffineAnim(sprite, 1);\n        xOffset = -20;\n        break;\n    }\n\n    sprite->data[0] = 32;\n    sprite->data[2] = sprite->x + xOffset;\n    sprite->data[4] = sprite->y + 12;\n    sprite->data[5] = -12;\n\n    InitAnimArcTranslation(sprite);\n    sprite->callback = AnimTearDrop_Step;",
+      "callsTo": [
+        "CMD_ARGS",
+        "GetBattlerSpriteCoordAttr",
+        "InitAnimArcTranslation",
+        "StartSpriteAffineAnim"
+      ],
+      "lineCount": 44
+    },
+    "AnimTearDrop_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTearDrop_Step(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (TranslateAnimHorizontalArc(sprite))\n        DestroySpriteAndMatrix(sprite);",
+      "callsTo": [
+        "DestroySpriteAndMatrix",
+        "TranslateAnimHorizontalArc"
+      ],
+      "lineCount": 2
+    },
+    "AnimTask_MoveAttackerMementoShadow": {
+      "returnType": "void",
+      "signature": "void AnimTask_MoveAttackerMementoShadow(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct ScanlineEffectParams scanlineParams;\n    struct BattleAnimBgData animBg;\n    u16 i;\n    u8 pos;\n    int var0;\n    struct Task *task = &gTasks[taskId];\n\n    task->data[7] = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_Y) + 31;\n    task->data[6] = GetBattlerSpriteCoordAttr(gBattleAnimAttacker, BATTLER_COORD_ATTR_TOP) - 7;\n    task->data[5] = task->data[7];\n    task->data[4] = task->data[6];\n    task->data[13] = (task->data[7] - task->data[6]) << 8;\n\n    pos = GetBattlerSpriteCoord(gBattleAnimAttacker, BATTLER_COORD_X);\n    task->data[14] = pos - 32;\n    task->data[15] = pos + 32;\n\n    if (GetBattlerSide(gBattleAnimAttacker) == B_SIDE_PLAYER)\n        task->data[8] = -12;\n    else\n        task->data[8] = -64;\n\n    task->data[3] = GetBattlerSpriteBGPriorityRank(gBattleAnimAttacker);\n    if (task->data[3] == 1)\n    {\n        GetBattleAnimBg1Data(&animBg);\n        task->data[10] = gBattle_BG1_Y;\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1);\n        FillPalette(RGB_BLACK, BG_PLTT_ID(animBg.paletteId), PLTT_SIZE_4BPP);\n        scanlineParams.dmaDest = &REG_BG1VOFS;\n        var0 = WINOUT_WIN01_BG1;\n        if (!IsContest())\n            gBattle_BG2_X += DISPLAY_WIDTH;\n    }\n    else\n    {\n        task->data[10] = gBattle_BG2_Y;\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG2);\n        FillPalette(RGB_BLACK, BG_PLTT_ID(9), PLTT_SIZE_4BPP);\n        scanlineParams.dmaDest = &REG_BG2VOFS;\n        var0 = WINOUT_WIN01_BG2;\n        if (!IsContest())\n            gBattle_BG1_X += DISPLAY_WIDTH;\n    }\n\n    scanlineParams.dmaControl = SCANLINE_EFFECT_DMACNT_16BIT;\n    scanlineParams.initState = 1;\n    scanlineParams.unused9 = 0;\n    task->data[11] = 0;\n    task->data[12] = 16;\n    task->data[0] = 0;\n    task->data[1] = 0;\n    task->data[2] = 0;\n    SetAllBattlersSpritePriority(3);\n    for (i = 0; i < 112; i++)\n    {\n        gScanlineEffectRegBuffers[0][i] = task->data[10];\n        gScanlineEffectRegBuffers[1][i] = task->data[10];\n    }\n\n    ScanlineEffect_SetParams(scanlineParams);\n    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | (var0 ^ (WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR)));\n    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);\n    gBattle_WIN0H = (task->data[14] << 8) | task->data[15];\n    gBattle_WIN0V = DISPLAY_HEIGHT;\n\n    task->func = AnimTask_MoveAttackerMementoShadow_Step;",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "FillPalette",
+        "GetBattleAnimBg1Data",
+        "GetBattlerSide",
+        "GetBattlerSpriteBGPriorityRank",
+        "GetBattlerSpriteCoord",
+        "GetBattlerSpriteCoordAttr",
+        "IsContest",
+        "ScanlineEffect_SetParams",
+        "SetAllBattlersSpritePriority",
+        "SetGpuReg"
+      ],
+      "lineCount": 67
+    },
+    "AnimTask_MoveAttackerMementoShadow_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_MoveAttackerMementoShadow_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        if (++task->data[1] > 1)\n        {\n            task->data[1] = 0;\n            if (++task->data[2] & 1)\n            {\n                if (task->data[11] != 12)\n                    task->data[11]++;\n            }\n            else\n            {\n                if (task->data[12] != 8)\n                    task->data[12]--;\n            }\n\n            SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(task->data[11], task->data[12]));\n\n            if (task->data[11] == 12 && task->data[12] == 8)\n                task->data[0]++;\n        }\n        break;\n    case 1:\n        task->data[4] -= 8;\n        DoMementoShadowEffect(task);\n\n        if (task->data[4] < task->data[8])\n            task->data[0]++;\n        break;\n    case 2:\n        task->data[4] -= 8;\n        DoMementoShadowEffect(task);\n        task->data[14] += 4;\n        task->data[15] -= 4;\n\n        if (task->data[14] >= task->data[15])\n            task->data[14] = task->data[15];\n\n        gBattle_WIN0H = (task->data[14] << 8) | task->data[15];\n\n        if (task->data[14] == task->data[15])\n            task->data[0]++;\n        break;\n    case 3:\n        gScanlineEffect.state = 3;\n        task->data[0]++;\n        break;\n    case 4:\n        DestroyAnimVisualTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "DestroyAnimVisualTask",
+        "DoMementoShadowEffect",
+        "SetGpuReg"
+      ],
+      "lineCount": 54
+    },
+    "AnimTask_MoveTargetMementoShadow": {
+      "returnType": "void",
+      "signature": "void AnimTask_MoveTargetMementoShadow(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct BattleAnimBgData animBg;\n    struct ScanlineEffectParams scanlineParams;\n    u8 x;\n    u16 i;\n    struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        if (IsContest() == TRUE)\n        {\n            gBattle_WIN0H = 0;\n            gBattle_WIN0V = 0;\n            SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);\n            SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n            DestroyAnimVisualTask(taskId);\n        }\n        else\n        {\n            task->data[3] = GetBattlerSpriteBGPriorityRank(gBattleAnimTarget);\n            if (task->data[3] == 1)\n            {\n                SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1);\n                gBattle_BG2_X += DISPLAY_WIDTH;\n            }\n            else\n            {\n                SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG2);\n                gBattle_BG1_X += DISPLAY_WIDTH;\n            }\n\n            task->data[0]++;\n        }\n        break;\n    case 1:\n        if (task->data[3] == 1)\n        {\n            GetBattleAnimBg1Data(&animBg);\n            task->data[10] = gBattle_BG1_Y;\n            FillPalette(RGB_BLACK, BG_PLTT_ID(animBg.paletteId), PLTT_SIZE_4BPP);\n        }\n        else\n        {\n            task->data[10] = gBattle_BG2_Y;\n            FillPalette(RGB_BLACK, BG_PLTT_ID(9), PLTT_SIZE_4BPP);\n        }\n\n        SetAllBattlersSpritePriority(3);\n        task->data[0]++;\n        break;\n    case 2:\n        task->data[7] = GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_Y) + 31;\n        task->data[6] = GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_TOP) - 7;\n        task->data[13] = (task->data[7] - task->data[6]) << 8;\n        x = GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_X);\n        task->data[14] = x - 4;\n        task->data[15] = x + 4;\n\n        if (GetBattlerSide(gBattleAnimTarget) == B_SIDE_PLAYER)\n            task->data[8] = -12;\n        else\n            task->data[8] = -64;\n\n        task->data[4] = task->data[8];\n        task->data[5] = task->data[8];\n        task->data[11] = 12;\n        task->data[12] = 8;\n        task->data[0]++;\n        break;\n    case 3:\n        if (task->data[3] == 1)\n            scanlineParams.dmaDest = &REG_BG1VOFS;\n        else\n            scanlineParams.dmaDest = &REG_BG2VOFS;\n\n        for (i = 0; i < 112; i++)\n        {\n            gScanlineEffectRegBuffers[0][i] = task->data[10] + (159 - i);\n            gScanlineEffectRegBuffers[1][i] = task->data[10] + (159 - i);\n        }\n\n        scanlineParams.dmaControl = SCANLINE_EFFECT_DMACNT_16BIT;\n        scanlineParams.initState = 1;\n        scanlineParams.unused9 = 0;\n        ScanlineEffect_SetParams(scanlineParams);\n        task->data[0]++;\n        break;\n    case 4:\n        if (task->data[3] == 1)\n            SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | WINOUT_WIN01_BG0 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n        else\n            SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n\n        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);\n        gBattle_WIN0H = (task->data[14] << 8) | task->data[15];\n        gBattle_WIN0V = DISPLAY_HEIGHT;\n\n        task->data[0] = 0;\n        task->data[1] = 0;\n        task->data[2] = 0;\n        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(12, 8));\n        task->func = AnimTask_MoveTargetMementoShadow_Step;\n        break;\n    }",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "BLDALPHA_BLEND",
+        "DestroyAnimVisualTask",
+        "FillPalette",
+        "GetBattleAnimBg1Data",
+        "GetBattlerSide",
+        "GetBattlerSpriteBGPriorityRank",
+        "GetBattlerSpriteCoord",
+        "GetBattlerSpriteCoordAttr",
+        "IsContest",
+        "ScanlineEffect_SetParams",
+        "SetAllBattlersSpritePriority",
+        "SetGpuReg"
+      ],
+      "lineCount": 104
+    },
+    "AnimTask_MoveTargetMementoShadow_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_MoveTargetMementoShadow_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n\n    switch (task->data[0])\n    {\n    case 0:\n        task->data[5] += 8;\n        if (task->data[5] >=  task->data[7])\n            task->data[5] = task->data[7];\n\n        DoMementoShadowEffect(task);\n        if (task->data[5] == task->data[7])\n            task->data[0]++;\n        break;\n    case 1:\n        if (task->data[15] - task->data[14] < 0x40)\n        {\n            task->data[14] -= 4;\n            task->data[15] += 4;\n        }\n        else\n        {\n            task->data[1] = 1;\n        }\n\n        gBattle_WIN0H = (task->data[14] << 8) | task->data[15];\n        task->data[4] += 8;\n        if (task->data[4] >= task->data[6])\n            task->data[4] = task->data[6];\n\n        DoMementoShadowEffect(task);\n        if (task->data[4] == task->data[6] && task->data[1])\n        {\n            task->data[1] = 0;\n            task->data[0]++;\n        }\n        break;\n    case 2:\n        if (++task->data[1] > 1)\n        {\n            task->data[1] = 0;\n            task->data[2]++;\n            if (task->data[2] & 1)\n            {\n                if (task->data[11])\n                    task->data[11]--;\n            }\n            else\n            {\n                if (task->data[12] < 16)\n                    task->data[12]++;\n            }\n\n            SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(task->data[11], task->data[12]));\n            if (task->data[11] == 0 && task->data[12] == 16)\n                task->data[0]++;\n        }\n        break;\n    case 3:\n        gScanlineEffect.state = 3;\n        task->data[0]++;\n        break;\n    case 4:\n        gBattle_WIN0H = 0;\n        gBattle_WIN0V = 0;\n        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);\n        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n        DestroyAnimVisualTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "DestroyAnimVisualTask",
+        "DoMementoShadowEffect",
+        "SetGpuReg"
+      ],
+      "lineCount": 69
+    },
+    "DoMementoShadowEffect": {
+      "returnType": "void",
+      "signature": "static void DoMementoShadowEffect(struct Task *task)",
+      "paramsRaw": "struct Task *task",
+      "paramsList": [
+        {
+          "name": "task",
+          "typeRaw": "struct Task *"
+        }
+      ],
+      "body": "int var0, var1;\n    s16 var2;\n    s16 i;\n    int var4;\n\n    var2 = task->data[5] - task->data[4];\n    if (var2 != 0)\n    {\n        var0 = task->data[13] / var2;\n        var1 = task->data[6] << 8;\n\n        for (i = 0; i < task->data[4]; i++)\n        {\n            gScanlineEffectRegBuffers[gScanlineEffect.srcBuffer][i] = task->data[10] - (i - 159);\n        }\n\n        for (i = task->data[4]; i <= task->data[5]; i++)\n        {\n            if (i >= 0)\n            {\n                s16 var3 = (var1 >> 8) - i;\n                gScanlineEffectRegBuffers[gScanlineEffect.srcBuffer][i] = var3 + task->data[10];\n            }\n\n            var1 += var0;\n        }\n\n        var4 = task->data[10] - (i - 159);\n        for (i = i; i < task->data[7]; i++)\n        {\n            if (i >= 0)\n            {\n                gScanlineEffectRegBuffers[gScanlineEffect.srcBuffer][i] = var4;\n                var4--;\n            }\n        }\n    }\n    else\n    {\n        var4 = task->data[10] + 159;\n        for (i = 0; i < 112; i++)\n        {\n            gScanlineEffectRegBuffers[0][i] = var4;\n            gScanlineEffectRegBuffers[1][i] = var4;\n            var4--;\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 47
+    },
+    "SetAllBattlersSpritePriority": {
+      "returnType": "void",
+      "signature": "static void SetAllBattlersSpritePriority(u8 priority)",
+      "paramsRaw": "u8 priority",
+      "paramsList": [
+        {
+          "name": "priority",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 i;\n\n    for (i = 0; i < MAX_BATTLERS_COUNT; i++)\n    {\n        u8 spriteId = GetAnimBattlerSpriteId(i);\n        if (spriteId != SPRITE_NONE)\n            gSprites[spriteId].oam.priority = priority;\n    }",
+      "callsTo": [
+        "GetAnimBattlerSpriteId"
+      ],
+      "lineCount": 8
+    },
+    "AnimTask_InitMementoShadow": {
+      "returnType": "void",
+      "signature": "void AnimTask_InitMementoShadow(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 toBG2 = GetBattlerSpriteBGPriorityRank(gBattleAnimAttacker) ^ 1 ? 1 : 0;\n    MoveBattlerSpriteToBG(gBattleAnimAttacker, toBG2, TRUE);\n    gSprites[gBattlerSpriteIds[gBattleAnimAttacker]].invisible = FALSE;\n\n    if (IsBattlerSpriteVisible(BATTLE_PARTNER(gBattleAnimAttacker)))\n    {\n        MoveBattlerSpriteToBG(BATTLE_PARTNER(gBattleAnimAttacker), toBG2 ^ 1, TRUE);\n        gSprites[gBattlerSpriteIds[BATTLE_PARTNER(gBattleAnimAttacker)]].invisible = FALSE;\n    }\n\n    DestroyAnimVisualTask(taskId);",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "DestroyAnimVisualTask",
+        "GetBattlerSpriteBGPriorityRank",
+        "IsBattlerSpriteVisible",
+        "MoveBattlerSpriteToBG"
+      ],
+      "lineCount": 11
+    },
+    "AnimTask_MementoHandleBg": {
+      "returnType": "void",
+      "signature": "void AnimTask_MementoHandleBg(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "bool8 toBG2 = GetBattlerSpriteBGPriorityRank(gBattleAnimAttacker) ^ 1 ? TRUE : FALSE;\n    ResetBattleAnimBg(toBG2);\n\n    if (IsBattlerSpriteVisible(BATTLE_PARTNER(gBattleAnimAttacker)))\n        ResetBattleAnimBg(toBG2 ^ 1);\n\n    DestroyAnimVisualTask(taskId);",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "DestroyAnimVisualTask",
+        "GetBattlerSpriteBGPriorityRank",
+        "IsBattlerSpriteVisible",
+        "ResetBattleAnimBg"
+      ],
+      "lineCount": 7
+    },
+    "AnimClawSlash": {
+      "returnType": "void",
+      "signature": "static void AnimClawSlash(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "CMD_ARGS(x, y, animation);\n\n    sprite->x += cmd->x;\n    sprite->y += cmd->y;\n    StartSpriteAnim(sprite, cmd->animation);\n    sprite->callback = RunStoredCallbackWhenAnimEnds;\n    StoreSpriteCallbackInData6(sprite, DestroyAnimSprite);",
+      "callsTo": [
+        "CMD_ARGS",
+        "StartSpriteAnim",
+        "StoreSpriteCallbackInData6"
+      ],
+      "lineCount": 7
+    },
+    "AnimTask_MetallicShine": {
+      "returnType": "void",
+      "signature": "void AnimTask_MetallicShine(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "CMD_ARGS(permanent, useColor, color);\n\n    u16 species;\n    u8 spriteId;\n    u8 newSpriteId;\n    u16 paletteNum;\n    struct BattleAnimBgData animBg;\n    bool32 priorityChanged = FALSE;\n\n    gBattle_WIN0H = 0;\n    gBattle_WIN0V = 0;\n    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);\n    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | WINOUT_WIN01_BG0 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJWIN_ON);\n    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND | BLDCNT_TGT1_BG1);\n    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(8, 12));\n    SetAnimBgAttribute(1, BG_ANIM_PRIORITY, 0);\n    SetAnimBgAttribute(1, BG_ANIM_SCREEN_SIZE, 0);\n    if (!IsContest())\n        SetAnimBgAttribute(1, BG_ANIM_CHAR_BASE_BLOCK, 1);\n\n    if (IsDoubleBattle() && !IsContest())\n    {\n        if (GetBattlerPosition(gBattleAnimAttacker) == B_POSITION_OPPONENT_RIGHT || GetBattlerPosition(gBattleAnimAttacker) == B_POSITION_PLAYER_LEFT)\n        {\n            if (IsBattlerSpriteVisible(BATTLE_PARTNER(gBattleAnimAttacker)) == TRUE)\n            {\n                gSprites[gBattlerSpriteIds[BATTLE_PARTNER(gBattleAnimAttacker)]].oam.priority--;\n                SetAnimBgAttribute(1, BG_ANIM_PRIORITY, 1);\n                priorityChanged = TRUE;\n            }\n        }\n    }\n\n    if (IsContest())\n    {\n        species = gContestResources->moveAnim->species;\n    }\n    else\n    {\n        if (GetBattlerSide(gBattleAnimAttacker) != B_SIDE_PLAYER)\n            species = GetMonData(&gEnemyParty[gBattlerPartyIndexes[gBattleAnimAttacker]], MON_DATA_SPECIES);\n        else\n            species = GetMonData(&gPlayerParty[gBattlerPartyIndexes[gBattleAnimAttacker]], MON_DATA_SPECIES);\n    }\n\n    spriteId = GetAnimBattlerSpriteId(ANIM_ATTACKER);\n    newSpriteId = CreateInvisibleSpriteCopy(gBattleAnimAttacker, spriteId, species);\n\n    GetBattleAnimBg1Data(&animBg);\n    AnimLoadCompressedBgTilemap(animBg.bgId, gMetalShineTilemap);\n    AnimLoadCompressedBgGfx(animBg.bgId, gMetalShineGfx, animBg.tilesOffset);\n    LoadCompressedPalette(gMetalShinePalette, BG_PLTT_ID(animBg.paletteId), PLTT_SIZE_4BPP);\n\n    gBattle_BG1_X = -gSprites[spriteId].x + 96;\n    gBattle_BG1_Y = -gSprites[spriteId].y + 32;\n    paletteNum = 16 + gSprites[spriteId].oam.paletteNum;\n\n    if (cmd->useColor == 0)\n        SetGrayscaleOrOriginalPalette(paletteNum, FALSE);\n    else\n        BlendPalette(BG_PLTT_ID(paletteNum), 16, 11, cmd->color);\n\n    gTasks[taskId].data[0] = newSpriteId;\n    gTasks[taskId].data[1] = cmd->permanent;\n    gTasks[taskId].data[2] = cmd->useColor;\n    gTasks[taskId].data[3] = cmd->color;\n    gTasks[taskId].data[6] = priorityChanged;\n    gTasks[taskId].func = AnimTask_MetallicShine_Step;",
+      "callsTo": [
+        "AnimLoadCompressedBgGfx",
+        "AnimLoadCompressedBgTilemap",
+        "BATTLE_PARTNER",
+        "BG_PLTT_ID",
+        "BLDALPHA_BLEND",
+        "BlendPalette",
+        "CMD_ARGS",
+        "CreateInvisibleSpriteCopy",
+        "GetAnimBattlerSpriteId",
+        "GetBattleAnimBg1Data",
+        "GetBattlerPosition",
+        "GetBattlerSide",
+        "GetMonData",
+        "IsBattlerSpriteVisible",
+        "IsContest",
+        "IsDoubleBattle",
+        "LoadCompressedPalette",
+        "SetAnimBgAttribute",
+        "SetGpuReg",
+        "SetGpuRegBits",
+        "SetGrayscaleOrOriginalPalette"
+      ],
+      "lineCount": 69
+    },
+    "AnimTask_MetallicShine_Step": {
+      "returnType": "void",
+      "signature": "static void AnimTask_MetallicShine_Step(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct BattleAnimBgData animBg;\n    u16 paletteNum;\n    u8 spriteId;\n\n    gTasks[taskId].data[10] += 4;\n    gBattle_BG1_X -= 4;\n    if (gTasks[taskId].data[10] == 128)\n    {\n        gTasks[taskId].data[10] = 0;\n        gBattle_BG1_X += 128;\n        gTasks[taskId].data[11]++;\n        if (gTasks[taskId].data[11] == 2)\n        {\n            spriteId = GetAnimBattlerSpriteId(ANIM_ATTACKER);\n            paletteNum = 16 + gSprites[spriteId].oam.paletteNum;\n            if (gTasks[taskId].data[1] == 0)\n                SetGrayscaleOrOriginalPalette(paletteNum, TRUE);\n\n            DestroySprite(&gSprites[gTasks[taskId].data[0]]);\n            GetBattleAnimBg1Data(&animBg);\n            ClearBattleAnimBg(animBg.bgId);\n            if (gTasks[taskId].data[6] == 1)\n                gSprites[gBattlerSpriteIds[BATTLE_PARTNER(gBattleAnimAttacker)]].oam.priority++;\n        }\n        else if (gTasks[taskId].data[11] == 3)\n        {\n            gBattle_WIN0H = 0;\n            gBattle_WIN0V = 0;\n            SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ | WININ_WIN1_CLR);\n            SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WINOBJ_BG_ALL | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR | WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);\n            if (!IsContest())\n                SetAnimBgAttribute(1, BG_ANIM_CHAR_BASE_BLOCK, 0);\n\n            SetGpuReg(REG_OFFSET_DISPCNT, GetGpuReg(REG_OFFSET_DISPCNT) ^ DISPCNT_OBJWIN_ON);\n            SetGpuReg(REG_OFFSET_BLDCNT, 0);\n            SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n            DestroyAnimVisualTask(taskId);\n        }\n    }",
+      "callsTo": [
+        "BATTLE_PARTNER",
+        "ClearBattleAnimBg",
+        "DestroyAnimVisualTask",
+        "DestroySprite",
+        "GetAnimBattlerSpriteId",
+        "GetBattleAnimBg1Data",
+        "GetGpuReg",
+        "IsContest",
+        "SetAnimBgAttribute",
+        "SetGpuReg",
+        "SetGrayscaleOrOriginalPalette"
+      ],
+      "lineCount": 39
+    },
+    "AnimTask_SetGrayscaleOrOriginalPal": {
+      "returnType": "void",
+      "signature": "void AnimTask_SetGrayscaleOrOriginalPal(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "CMD_ARGS(battler, mode);\n\n    u8 spriteId;\n    u8 battler;\n    bool8 calcSpriteId = FALSE;\n    u8 position = B_POSITION_PLAYER_LEFT;\n\n    switch (cmd->battler)\n    {\n    case ANIM_ATTACKER:\n    case ANIM_TARGET:\n    case ANIM_ATK_PARTNER:\n    case ANIM_DEF_PARTNER:\n        spriteId = GetAnimBattlerSpriteId(cmd->battler);\n        break;\n    case ANIM_PLAYER_LEFT:\n        position = B_POSITION_PLAYER_LEFT;\n        calcSpriteId = TRUE;\n        break;\n    case ANIM_PLAYER_RIGHT:\n        position = B_POSITION_PLAYER_RIGHT;\n        calcSpriteId = TRUE;\n        break;\n    case ANIM_OPPONENT_LEFT:\n        position = B_POSITION_OPPONENT_LEFT;\n        calcSpriteId = TRUE;\n        break;\n    case ANIM_OPPONENT_RIGHT:\n        position = B_POSITION_OPPONENT_RIGHT;\n        calcSpriteId = TRUE;\n        break;\n    default:\n        spriteId = SPRITE_NONE;\n        break;\n    }\n\n    if (calcSpriteId)\n    {\n        battler = GetBattlerAtPosition(position);\n        if (IsBattlerSpriteVisible(battler))\n            spriteId = gBattlerSpriteIds[battler];\n        else\n            spriteId = SPRITE_NONE;\n    }\n\n    if (spriteId != SPRITE_NONE)\n        SetGrayscaleOrOriginalPalette(gSprites[spriteId].oam.paletteNum + 16, cmd->mode);\n\n    DestroyAnimVisualTask(taskId);",
+      "callsTo": [
+        "CMD_ARGS",
+        "DestroyAnimVisualTask",
+        "GetAnimBattlerSpriteId",
+        "GetBattlerAtPosition",
+        "IsBattlerSpriteVisible",
+        "SetGrayscaleOrOriginalPalette"
+      ],
+      "lineCount": 49
+    },
+    "GetIsDoomDesireHitTurn": {
+      "returnType": "void",
+      "signature": "void GetIsDoomDesireHitTurn(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gAnimMoveTurn < 2)\n        gBattleAnimArgs[ARG_RET_ID] = FALSE;\n\n    if (gAnimMoveTurn == 2)\n        gBattleAnimArgs[ARG_RET_ID] = TRUE;\n\n    DestroyAnimVisualTask(taskId);",
+      "callsTo": [
+        "DestroyAnimVisualTask"
+      ],
+      "lineCount": 7
+    }
+  }
+}
