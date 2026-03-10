@@ -1,0 +1,1484 @@
+{
+  "srcFile": "src/battle_setup.c",
+  "count": 92,
+  "functions": {
+    "Task_BattleStart": {
+      "returnType": "void",
+      "signature": "static void Task_BattleStart(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    switch (tState)\n    {\n    case 0:\n        if (!FldEffPoison_IsActive())  \n        {\n            BattleTransition_StartOnField(tTransition);\n            ClearMirageTowerPulseBlendEffect();\n            tState++;  \n        }\n        break;\n    case 1:\n        if (IsBattleTransitionDone() == TRUE)\n        {\n            CleanupOverworldWindowsAndTilemaps();\n            SetMainCallback2(CB2_InitBattle);\n            RestartWildEncounterImmunitySteps();\n            ClearPoisonStepCounter();\n            DestroyTask(taskId);\n        }\n        break;\n    }",
+      "callsTo": [
+        "BattleTransition_StartOnField",
+        "CleanupOverworldWindowsAndTilemaps",
+        "ClearMirageTowerPulseBlendEffect",
+        "ClearPoisonStepCounter",
+        "DestroyTask",
+        "FldEffPoison_IsActive",
+        "IsBattleTransitionDone",
+        "RestartWildEncounterImmunitySteps",
+        "SetMainCallback2"
+      ],
+      "lineCount": 23
+    },
+    "CreateBattleStartTask": {
+      "returnType": "void",
+      "signature": "static void CreateBattleStartTask(u8 transition, u16 song)",
+      "paramsRaw": "u8 transition, u16 song",
+      "paramsList": [
+        {
+          "name": "transition",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "song",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 taskId = CreateTask(Task_BattleStart, 1);\n\n    gTasks[taskId].tTransition = transition;\n    PlayMapChosenOrBattleBGM(song);",
+      "callsTo": [
+        "CreateTask",
+        "PlayMapChosenOrBattleBGM"
+      ],
+      "lineCount": 4
+    },
+    "BattleSetup_StartWildBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (GetSafariZoneFlag())\n        DoSafariBattle();\n    else\n        DoStandardWildBattle();",
+      "callsTo": [
+        "DoSafariBattle",
+        "DoStandardWildBattle",
+        "GetSafariZoneFlag"
+      ],
+      "lineCount": 4
+    },
+    "BattleSetup_StartBattlePikeWildBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartBattlePikeWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "DoBattlePikeWildBattle();",
+      "callsTo": [
+        "DoBattlePikeWildBattle"
+      ],
+      "lineCount": 1
+    },
+    "DoStandardWildBattle": {
+      "returnType": "void",
+      "signature": "static void DoStandardWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    FreezeObjectEvents();\n    StopPlayerAvatar();\n    gMain.savedCallback = CB2_EndWildBattle;\n    gBattleTypeFlags = 0;\n    if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n    {\n        VarSet(VAR_TEMP_PLAYING_PYRAMID_MUSIC, 0);\n        gBattleTypeFlags |= BATTLE_TYPE_PYRAMID;\n    }\n    CreateBattleStartTask(GetWildBattleTransition(), 0);\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "CurrentBattlePyramidLocation",
+        "FreezeObjectEvents",
+        "GetWildBattleTransition",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "StopPlayerAvatar",
+        "TryUpdateGymLeaderRematchFromWild",
+        "VarSet"
+      ],
+      "lineCount": 15
+    },
+    "BattleSetup_StartRoamerBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartRoamerBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    FreezeObjectEvents();\n    StopPlayerAvatar();\n    gMain.savedCallback = CB2_EndWildBattle;\n    gBattleTypeFlags = BATTLE_TYPE_ROAMER;\n    CreateBattleStartTask(GetWildBattleTransition(), 0);\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "FreezeObjectEvents",
+        "GetWildBattleTransition",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "StopPlayerAvatar",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 10
+    },
+    "DoSafariBattle": {
+      "returnType": "void",
+      "signature": "static void DoSafariBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    FreezeObjectEvents();\n    StopPlayerAvatar();\n    gMain.savedCallback = CB2_EndSafariBattle;\n    gBattleTypeFlags = BATTLE_TYPE_SAFARI;\n    CreateBattleStartTask(GetWildBattleTransition(), 0);",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "FreezeObjectEvents",
+        "GetWildBattleTransition",
+        "LockPlayerFieldControls",
+        "StopPlayerAvatar"
+      ],
+      "lineCount": 6
+    },
+    "DoBattlePikeWildBattle": {
+      "returnType": "void",
+      "signature": "static void DoBattlePikeWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    FreezeObjectEvents();\n    StopPlayerAvatar();\n    gMain.savedCallback = CB2_EndWildBattle;\n    gBattleTypeFlags = BATTLE_TYPE_PIKE;\n    CreateBattleStartTask(GetWildBattleTransition(), 0);\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "FreezeObjectEvents",
+        "GetWildBattleTransition",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "StopPlayerAvatar",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 10
+    },
+    "DoTrainerBattle": {
+      "returnType": "void",
+      "signature": "static void DoTrainerBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CreateBattleStartTask(GetTrainerBattleTransition(), 0);\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_TRAINER_BATTLES);\n    TryUpdateGymLeaderRematchFromTrainer();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "GetTrainerBattleTransition",
+        "IncrementGameStat",
+        "TryUpdateGymLeaderRematchFromTrainer"
+      ],
+      "lineCount": 4
+    },
+    "DoBattlePyramidTrainerHillBattle": {
+      "returnType": "void",
+      "signature": "static void DoBattlePyramidTrainerHillBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n        CreateBattleStartTask(GetSpecialBattleTransition(B_TRANSITION_GROUP_B_PYRAMID), 0);\n    else\n        CreateBattleStartTask(GetSpecialBattleTransition(B_TRANSITION_GROUP_TRAINER_HILL), 0);\n\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_TRAINER_BATTLES);\n    TryUpdateGymLeaderRematchFromTrainer();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "CurrentBattlePyramidLocation",
+        "GetSpecialBattleTransition",
+        "IncrementGameStat",
+        "TryUpdateGymLeaderRematchFromTrainer"
+      ],
+      "lineCount": 8
+    },
+    "StartWallyTutorialBattle": {
+      "returnType": "void",
+      "signature": "void StartWallyTutorialBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CreateMaleMon(&gEnemyParty[0], SPECIES_RALTS, 5);\n    LockPlayerFieldControls();\n    gMain.savedCallback = CB2_ReturnToFieldContinueScriptPlayMapMusic;\n    gBattleTypeFlags = BATTLE_TYPE_WALLY_TUTORIAL;\n    CreateBattleStartTask(B_TRANSITION_SLICE, 0);",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "CreateMaleMon",
+        "LockPlayerFieldControls"
+      ],
+      "lineCount": 5
+    },
+    "BattleSetup_StartScriptedWildBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartScriptedWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    gMain.savedCallback = CB2_EndScriptedWildBattle;\n    gBattleTypeFlags = 0;\n    CreateBattleStartTask(GetWildBattleTransition(), 0);\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "GetWildBattleTransition",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 8
+    },
+    "BattleSetup_StartLatiBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartLatiBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    gMain.savedCallback = CB2_EndScriptedWildBattle;\n    gBattleTypeFlags = BATTLE_TYPE_LEGENDARY;\n    CreateBattleStartTask(GetWildBattleTransition(), 0);\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "GetWildBattleTransition",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 8
+    },
+    "BattleSetup_StartLegendaryBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartLegendaryBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    gMain.savedCallback = CB2_EndScriptedWildBattle;\n    gBattleTypeFlags = BATTLE_TYPE_LEGENDARY;\n\n    switch (GetMonData(&gEnemyParty[0], MON_DATA_SPECIES, NULL))\n    {\n    default:\n    case SPECIES_GROUDON:\n        gBattleTypeFlags |= BATTLE_TYPE_GROUDON;\n        CreateBattleStartTask(B_TRANSITION_GROUDON, MUS_VS_KYOGRE_GROUDON);\n        break;\n    case SPECIES_KYOGRE:\n        gBattleTypeFlags |= BATTLE_TYPE_KYOGRE;\n        CreateBattleStartTask(B_TRANSITION_KYOGRE, MUS_VS_KYOGRE_GROUDON);\n        break;\n    case SPECIES_RAYQUAZA:\n        gBattleTypeFlags |= BATTLE_TYPE_RAYQUAZA;\n        CreateBattleStartTask(B_TRANSITION_RAYQUAZA, MUS_VS_RAYQUAZA);\n        break;\n    case SPECIES_DEOXYS:\n        CreateBattleStartTask(B_TRANSITION_BLUR, MUS_RG_VS_DEOXYS);\n        break;\n    case SPECIES_LUGIA:\n    case SPECIES_HO_OH:\n        CreateBattleStartTask(B_TRANSITION_BLUR, MUS_RG_VS_LEGEND);\n        break;\n    case SPECIES_MEW:\n        CreateBattleStartTask(B_TRANSITION_GRID_SQUARES, MUS_VS_MEW);\n        break;\n    }\n\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "GetMonData",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 35
+    },
+    "StartGroudonKyogreBattle": {
+      "returnType": "void",
+      "signature": "void StartGroudonKyogreBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LockPlayerFieldControls();\n    gMain.savedCallback = CB2_EndScriptedWildBattle;\n    gBattleTypeFlags = BATTLE_TYPE_LEGENDARY | BATTLE_TYPE_KYOGRE_GROUDON;\n\n    if (gGameVersion == VERSION_RUBY)\n        CreateBattleStartTask(B_TRANSITION_ANGLED_WIPES, MUS_VS_KYOGRE_GROUDON);  \n    else\n        CreateBattleStartTask(B_TRANSITION_RIPPLE, MUS_VS_KYOGRE_GROUDON);  \n\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 13
+    },
+    "StartRegiBattle": {
+      "returnType": "void",
+      "signature": "void StartRegiBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 transitionId;\n    u16 species;\n\n    LockPlayerFieldControls();\n    gMain.savedCallback = CB2_EndScriptedWildBattle;\n    gBattleTypeFlags = BATTLE_TYPE_LEGENDARY | BATTLE_TYPE_REGI;\n\n    species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES);\n    switch (species)\n    {\n    case SPECIES_REGIROCK:\n        transitionId = B_TRANSITION_REGIROCK;\n        break;\n    case SPECIES_REGICE:\n        transitionId = B_TRANSITION_REGICE;\n        break;\n    case SPECIES_REGISTEEL:\n        transitionId = B_TRANSITION_REGISTEEL;\n        break;\n    default:\n        transitionId = B_TRANSITION_GRID_SQUARES;\n        break;\n    }\n    CreateBattleStartTask(transitionId, MUS_VS_REGI);\n\n    IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n    IncrementGameStat(GAME_STAT_WILD_BATTLES);\n    IncrementDailyWildBattles();\n    TryUpdateGymLeaderRematchFromWild();",
+      "callsTo": [
+        "CreateBattleStartTask",
+        "GetMonData",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "LockPlayerFieldControls",
+        "TryUpdateGymLeaderRematchFromWild"
+      ],
+      "lineCount": 29
+    },
+    "CB2_EndWildBattle": {
+      "returnType": "void",
+      "signature": "static void CB2_EndWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CpuFill16(0, (void *)(BG_PLTT), BG_PLTT_SIZE);\n    ResetOamRange(0, 128);\n\n    if (IsPlayerDefeated(gBattleOutcome) == TRUE && CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE && !InBattlePike())\n    {\n        SetMainCallback2(CB2_WhiteOut);\n    }\n    else\n    {\n        SetMainCallback2(CB2_ReturnToField);\n        gFieldCallback = FieldCB_ReturnToFieldNoScriptCheckMusic;\n    }",
+      "callsTo": [
+        "CpuFill16",
+        "CurrentBattlePyramidLocation",
+        "InBattlePike",
+        "IsPlayerDefeated",
+        "ResetOamRange",
+        "SetMainCallback2"
+      ],
+      "lineCount": 12
+    },
+    "CB2_EndScriptedWildBattle": {
+      "returnType": "void",
+      "signature": "static void CB2_EndScriptedWildBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CpuFill16(0, (void *)(BG_PLTT), BG_PLTT_SIZE);\n    ResetOamRange(0, 128);\n\n    if (IsPlayerDefeated(gBattleOutcome) == TRUE)\n    {\n        if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n            SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n        else\n            SetMainCallback2(CB2_WhiteOut);\n    }\n    else\n    {\n        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n    }",
+      "callsTo": [
+        "CpuFill16",
+        "CurrentBattlePyramidLocation",
+        "IsPlayerDefeated",
+        "ResetOamRange",
+        "SetMainCallback2"
+      ],
+      "lineCount": 14
+    },
+    "BattleSetup_GetEnvironmentId": {
+      "returnType": "u8",
+      "signature": "u8 BattleSetup_GetEnvironmentId(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 tileBehavior;\n    s16 x, y;\n\n    PlayerGetDestCoords(&x, &y);\n    tileBehavior = MapGridGetMetatileBehaviorAt(x, y);\n\n    if (MetatileBehavior_IsTallGrass(tileBehavior))\n        return BATTLE_ENVIRONMENT_GRASS;\n    if (MetatileBehavior_IsLongGrass(tileBehavior))\n        return BATTLE_ENVIRONMENT_LONG_GRASS;\n    if (MetatileBehavior_IsSandOrDeepSand(tileBehavior))\n        return BATTLE_ENVIRONMENT_SAND;\n\n    switch (gMapHeader.mapType)\n    {\n    case MAP_TYPE_TOWN:\n    case MAP_TYPE_CITY:\n    case MAP_TYPE_ROUTE:\n        break;\n    case MAP_TYPE_UNDERGROUND:\n        if (MetatileBehavior_IsIndoorEncounter(tileBehavior))\n            return BATTLE_ENVIRONMENT_BUILDING;\n        if (MetatileBehavior_IsSurfableWaterOrUnderwater(tileBehavior))\n            return BATTLE_ENVIRONMENT_POND;\n        return BATTLE_ENVIRONMENT_CAVE;\n    case MAP_TYPE_INDOOR:\n    case MAP_TYPE_SECRET_BASE:\n        return BATTLE_ENVIRONMENT_BUILDING;\n    case MAP_TYPE_UNDERWATER:\n        return BATTLE_ENVIRONMENT_UNDERWATER;\n    case MAP_TYPE_OCEAN_ROUTE:\n        if (MetatileBehavior_IsSurfableWaterOrUnderwater(tileBehavior))\n            return BATTLE_ENVIRONMENT_WATER;\n        return BATTLE_ENVIRONMENT_PLAIN;\n    }\n    if (MetatileBehavior_IsDeepOrOceanWater(tileBehavior))\n        return BATTLE_ENVIRONMENT_WATER;\n    if (MetatileBehavior_IsSurfableWaterOrUnderwater(tileBehavior))\n        return BATTLE_ENVIRONMENT_POND;\n    if (MetatileBehavior_IsMountain(tileBehavior))\n        return BATTLE_ENVIRONMENT_MOUNTAIN;\n    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))\n    {\n         \n        if (MetatileBehavior_GetBridgeType(tileBehavior) != BRIDGE_TYPE_OCEAN)\n            return BATTLE_ENVIRONMENT_POND;\n\n        if (MetatileBehavior_IsBridgeOverWater(tileBehavior) == TRUE)\n            return BATTLE_ENVIRONMENT_WATER;\n    }\n    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_ROUTE113) && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ROUTE113))\n        return BATTLE_ENVIRONMENT_SAND;\n    if (GetSavedWeather() == WEATHER_SANDSTORM)\n        return BATTLE_ENVIRONMENT_SAND;\n\n    return BATTLE_ENVIRONMENT_PLAIN;",
+      "callsTo": [
+        "GetSavedWeather",
+        "MAP_GROUP",
+        "MAP_NUM",
+        "MapGridGetMetatileBehaviorAt",
+        "MetatileBehavior_GetBridgeType",
+        "MetatileBehavior_IsBridgeOverWater",
+        "MetatileBehavior_IsDeepOrOceanWater",
+        "MetatileBehavior_IsIndoorEncounter",
+        "MetatileBehavior_IsLongGrass",
+        "MetatileBehavior_IsMountain",
+        "MetatileBehavior_IsSandOrDeepSand",
+        "MetatileBehavior_IsSurfableWaterOrUnderwater",
+        "MetatileBehavior_IsTallGrass",
+        "PlayerGetDestCoords",
+        "TestPlayerAvatarFlags"
+      ],
+      "lineCount": 56
+    },
+    "GetBattleTransitionTypeByMap": {
+      "returnType": "u8",
+      "signature": "static u8 GetBattleTransitionTypeByMap(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 tileBehavior;\n    s16 x, y;\n\n    PlayerGetDestCoords(&x, &y);\n    tileBehavior = MapGridGetMetatileBehaviorAt(x, y);\n\n    if (GetFlashLevel())\n        return TRANSITION_TYPE_FLASH;\n\n    if (MetatileBehavior_IsSurfableWaterOrUnderwater(tileBehavior))\n        return TRANSITION_TYPE_WATER;\n\n    switch (gMapHeader.mapType)\n    {\n    case MAP_TYPE_UNDERGROUND:\n        return TRANSITION_TYPE_CAVE;\n    case MAP_TYPE_UNDERWATER:\n        return TRANSITION_TYPE_WATER;\n    default:\n        return TRANSITION_TYPE_NORMAL;\n    }",
+      "callsTo": [
+        "GetFlashLevel",
+        "MapGridGetMetatileBehaviorAt",
+        "MetatileBehavior_IsSurfableWaterOrUnderwater",
+        "PlayerGetDestCoords"
+      ],
+      "lineCount": 21
+    },
+    "GetSumOfPlayerPartyLevel": {
+      "returnType": "u16",
+      "signature": "static u16 GetSumOfPlayerPartyLevel(u8 numMons)",
+      "paramsRaw": "u8 numMons",
+      "paramsList": [
+        {
+          "name": "numMons",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 sum = 0;\n    int i;\n\n    for (i = 0; i < PARTY_SIZE; i++)\n    {\n        u32 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);\n\n        if (species != SPECIES_EGG && species != SPECIES_NONE && GetMonData(&gPlayerParty[i], MON_DATA_HP) != 0)\n        {\n            sum += GetMonData(&gPlayerParty[i], MON_DATA_LEVEL);\n            if (--numMons == 0)\n                break;\n        }\n    }\n    return sum;",
+      "callsTo": [
+        "GetMonData"
+      ],
+      "lineCount": 15
+    },
+    "GetSumOfEnemyPartyLevel": {
+      "returnType": "u8",
+      "signature": "static u8 GetSumOfEnemyPartyLevel(u16 opponentId, u8 numMons)",
+      "paramsRaw": "u16 opponentId, u8 numMons",
+      "paramsList": [
+        {
+          "name": "opponentId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "numMons",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 i;\n    u8 sum;\n    u32 count = numMons;\n\n    if (gTrainers[opponentId].partySize < count)\n        count = gTrainers[opponentId].partySize;\n\n    sum = 0;\n\n    switch (gTrainers[opponentId].partyFlags)\n    {\n    case 0:\n        {\n            const struct TrainerMonNoItemDefaultMoves *party;\n            party = gTrainers[opponentId].party.NoItemDefaultMoves;\n            for (i = 0; i < count; i++)\n                sum += party[i].lvl;\n        }\n        break;\n    case F_TRAINER_PARTY_CUSTOM_MOVESET:\n        {\n            const struct TrainerMonNoItemCustomMoves *party;\n            party = gTrainers[opponentId].party.NoItemCustomMoves;\n            for (i = 0; i < count; i++)\n                sum += party[i].lvl;\n        }\n        break;\n    case F_TRAINER_PARTY_HELD_ITEM:\n        {\n            const struct TrainerMonItemDefaultMoves *party;\n            party = gTrainers[opponentId].party.ItemDefaultMoves;\n            for (i = 0; i < count; i++)\n                sum += party[i].lvl;\n        }\n        break;\n    case F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM:\n        {\n            const struct TrainerMonItemCustomMoves *party;\n            party = gTrainers[opponentId].party.ItemCustomMoves;\n            for (i = 0; i < count; i++)\n                sum += party[i].lvl;\n        }\n        break;\n    }\n\n    return sum;",
+      "callsTo": [],
+      "lineCount": 46
+    },
+    "GetWildBattleTransition": {
+      "returnType": "u8",
+      "signature": "static u8 GetWildBattleTransition(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 transitionType = GetBattleTransitionTypeByMap();\n    u8 enemyLevel = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);\n    u8 playerLevel = GetSumOfPlayerPartyLevel(1);\n\n    if (enemyLevel < playerLevel)\n    {\n        if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n            return B_TRANSITION_BLUR;\n        else\n            return sBattleTransitionTable_Wild[transitionType][0];\n    }\n    else\n    {\n        if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n            return B_TRANSITION_GRID_SQUARES;\n        else\n            return sBattleTransitionTable_Wild[transitionType][1];\n    }",
+      "callsTo": [
+        "CurrentBattlePyramidLocation",
+        "GetBattleTransitionTypeByMap",
+        "GetMonData",
+        "GetSumOfPlayerPartyLevel"
+      ],
+      "lineCount": 18
+    },
+    "GetTrainerBattleTransition": {
+      "returnType": "u8",
+      "signature": "static u8 GetTrainerBattleTransition(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 minPartyCount;\n    u8 transitionType;\n    u8 enemyLevel;\n    u8 playerLevel;\n\n    if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)\n        return B_TRANSITION_CHAMPION;\n\n    if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_ELITE_FOUR)\n    {\n        if (gTrainerBattleOpponent_A == TRAINER_SIDNEY)\n            return B_TRANSITION_SIDNEY;\n        if (gTrainerBattleOpponent_A == TRAINER_PHOEBE)\n            return B_TRANSITION_PHOEBE;\n        if (gTrainerBattleOpponent_A == TRAINER_GLACIA)\n            return B_TRANSITION_GLACIA;\n        if (gTrainerBattleOpponent_A == TRAINER_DRAKE)\n            return B_TRANSITION_DRAKE;\n        return B_TRANSITION_CHAMPION;\n    }\n\n    if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_CHAMPION)\n        return B_TRANSITION_CHAMPION;\n\n    if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_TEAM_MAGMA\n        || gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_MAGMA_LEADER\n        || gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_MAGMA_ADMIN)\n        return B_TRANSITION_MAGMA;\n\n    if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_TEAM_AQUA\n        || gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_AQUA_LEADER\n        || gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_AQUA_ADMIN)\n        return B_TRANSITION_AQUA;\n\n    if (gTrainers[gTrainerBattleOpponent_A].doubleBattle == TRUE)\n        minPartyCount = 2;  \n    else\n        minPartyCount = 1;\n\n    transitionType = GetBattleTransitionTypeByMap();\n    enemyLevel = GetSumOfEnemyPartyLevel(gTrainerBattleOpponent_A, minPartyCount);\n    playerLevel = GetSumOfPlayerPartyLevel(minPartyCount);\n\n    if (enemyLevel < playerLevel)\n        return sBattleTransitionTable_Trainer[transitionType][0];\n    else\n        return sBattleTransitionTable_Trainer[transitionType][1];",
+      "callsTo": [
+        "GetBattleTransitionTypeByMap",
+        "GetSumOfEnemyPartyLevel",
+        "GetSumOfPlayerPartyLevel"
+      ],
+      "lineCount": 47
+    },
+    "GetSpecialBattleTransition": {
+      "returnType": "u8",
+      "signature": "u8 GetSpecialBattleTransition(s32 id)",
+      "paramsRaw": "s32 id",
+      "paramsList": [
+        {
+          "name": "id",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "u16 var;\n    u8 enemyLevel = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);\n    u8 playerLevel = GetSumOfPlayerPartyLevel(1);\n\n    if (enemyLevel < playerLevel)\n    {\n        switch (id)\n        {\n        case B_TRANSITION_GROUP_TRAINER_HILL:\n        case B_TRANSITION_GROUP_SECRET_BASE:\n        case B_TRANSITION_GROUP_E_READER:\n            return B_TRANSITION_POKEBALLS_TRAIL;\n        case B_TRANSITION_GROUP_B_PYRAMID:\n            return RANDOM_TRANSITION(sBattleTransitionTable_BattlePyramid);\n        case B_TRANSITION_GROUP_B_DOME:\n            return RANDOM_TRANSITION(sBattleTransitionTable_BattleDome);\n        }\n\n        if (VarGet(VAR_FRONTIER_BATTLE_MODE) != FRONTIER_MODE_LINK_MULTIS)\n            return RANDOM_TRANSITION(sBattleTransitionTable_BattleFrontier);\n    }\n    else\n    {\n        switch (id)\n        {\n        case B_TRANSITION_GROUP_TRAINER_HILL:\n        case B_TRANSITION_GROUP_SECRET_BASE:\n        case B_TRANSITION_GROUP_E_READER:\n            return B_TRANSITION_BIG_POKEBALL;\n        case B_TRANSITION_GROUP_B_PYRAMID:\n            return RANDOM_TRANSITION(sBattleTransitionTable_BattlePyramid);\n        case B_TRANSITION_GROUP_B_DOME:\n            return RANDOM_TRANSITION(sBattleTransitionTable_BattleDome);\n        }\n\n        if (VarGet(VAR_FRONTIER_BATTLE_MODE) != FRONTIER_MODE_LINK_MULTIS)\n            return RANDOM_TRANSITION(sBattleTransitionTable_BattleFrontier);\n    }\n\n    var = gSaveBlock2Ptr->frontier.trainerIds[gSaveBlock2Ptr->frontier.curChallengeBattleNum * 2 + 0]\n        + gSaveBlock2Ptr->frontier.trainerIds[gSaveBlock2Ptr->frontier.curChallengeBattleNum * 2 + 1];\n\n    return sBattleTransitionTable_BattleFrontier[var % ARRAY_COUNT(sBattleTransitionTable_BattleFrontier)];",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "GetMonData",
+        "GetSumOfPlayerPartyLevel",
+        "RANDOM_TRANSITION",
+        "VarGet"
+      ],
+      "lineCount": 43
+    },
+    "ChooseStarter": {
+      "returnType": "void",
+      "signature": "void ChooseStarter(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetMainCallback2(CB2_ChooseStarter);\n    gMain.savedCallback = CB2_GiveStarter;",
+      "callsTo": [
+        "SetMainCallback2"
+      ],
+      "lineCount": 2
+    },
+    "CB2_GiveStarter": {
+      "returnType": "void",
+      "signature": "static void CB2_GiveStarter(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 starterMon;\n\n    *GetVarPointer(VAR_STARTER_MON) = gSpecialVar_Result;\n    starterMon = GetStarterPokemon(gSpecialVar_Result);\n    ScriptGiveMon(starterMon, 5, ITEM_NONE, 0, 0, 0);\n    ResetTasks();\n    PlayBattleBGM();\n    SetMainCallback2(CB2_StartFirstBattle);\n    BattleTransition_Start(B_TRANSITION_BLUR);",
+      "callsTo": [
+        "BattleTransition_Start",
+        "GetStarterPokemon",
+        "GetVarPointer",
+        "PlayBattleBGM",
+        "ResetTasks",
+        "ScriptGiveMon",
+        "SetMainCallback2"
+      ],
+      "lineCount": 9
+    },
+    "CB2_StartFirstBattle": {
+      "returnType": "void",
+      "signature": "static void CB2_StartFirstBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdatePaletteFade();\n    RunTasks();\n\n    if (IsBattleTransitionDone() == TRUE)\n    {\n        gBattleTypeFlags = BATTLE_TYPE_FIRST_BATTLE;\n        gMain.savedCallback = CB2_EndFirstBattle;\n        FreeAllWindowBuffers();\n        SetMainCallback2(CB2_InitBattle);\n        RestartWildEncounterImmunitySteps();\n        ClearPoisonStepCounter();\n        IncrementGameStat(GAME_STAT_TOTAL_BATTLES);\n        IncrementGameStat(GAME_STAT_WILD_BATTLES);\n        IncrementDailyWildBattles();\n        TryUpdateGymLeaderRematchFromWild();\n    }",
+      "callsTo": [
+        "ClearPoisonStepCounter",
+        "FreeAllWindowBuffers",
+        "IncrementDailyWildBattles",
+        "IncrementGameStat",
+        "IsBattleTransitionDone",
+        "RestartWildEncounterImmunitySteps",
+        "RunTasks",
+        "SetMainCallback2",
+        "TryUpdateGymLeaderRematchFromWild",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 16
+    },
+    "CB2_EndFirstBattle": {
+      "returnType": "void",
+      "signature": "static void CB2_EndFirstBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Overworld_ClearSavedMusic();\n    SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);",
+      "callsTo": [
+        "Overworld_ClearSavedMusic",
+        "SetMainCallback2"
+      ],
+      "lineCount": 2
+    },
+    "TryUpdateGymLeaderRematchFromWild": {
+      "returnType": "void",
+      "signature": "static void TryUpdateGymLeaderRematchFromWild(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (GetGameStat(GAME_STAT_WILD_BATTLES) % 60 == 0)\n        UpdateGymLeaderRematch();",
+      "callsTo": [
+        "GetGameStat",
+        "UpdateGymLeaderRematch"
+      ],
+      "lineCount": 2
+    },
+    "TryUpdateGymLeaderRematchFromTrainer": {
+      "returnType": "void",
+      "signature": "static void TryUpdateGymLeaderRematchFromTrainer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (GetGameStat(GAME_STAT_TRAINER_BATTLES) % 20 == 0)\n        UpdateGymLeaderRematch();",
+      "callsTo": [
+        "GetGameStat",
+        "UpdateGymLeaderRematch"
+      ],
+      "lineCount": 2
+    },
+    "TrainerBattleLoadArg32": {
+      "returnType": "u32",
+      "signature": "static u32 TrainerBattleLoadArg32(const u8 *ptr)",
+      "paramsRaw": "const u8 *ptr",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "return T1_READ_32(ptr);",
+      "callsTo": [
+        "T1_READ_32"
+      ],
+      "lineCount": 1
+    },
+    "TrainerBattleLoadArg16": {
+      "returnType": "u16",
+      "signature": "static u16 TrainerBattleLoadArg16(const u8 *ptr)",
+      "paramsRaw": "const u8 *ptr",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "return T1_READ_16(ptr);",
+      "callsTo": [
+        "T1_READ_16"
+      ],
+      "lineCount": 1
+    },
+    "TrainerBattleLoadArg8": {
+      "returnType": "u8",
+      "signature": "static u8 TrainerBattleLoadArg8(const u8 *ptr)",
+      "paramsRaw": "const u8 *ptr",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "return T1_READ_8(ptr);",
+      "callsTo": [
+        "T1_READ_8"
+      ],
+      "lineCount": 1
+    },
+    "GetTrainerAFlag": {
+      "returnType": "u16",
+      "signature": "static u16 GetTrainerAFlag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return TRAINER_FLAGS_START + gTrainerBattleOpponent_A;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "GetTrainerBFlag": {
+      "returnType": "u16",
+      "signature": "static u16 GetTrainerBFlag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return TRAINER_FLAGS_START + gTrainerBattleOpponent_B;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "IsPlayerDefeated": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsPlayerDefeated(u32 battleOutcome)",
+      "paramsRaw": "u32 battleOutcome",
+      "paramsList": [
+        {
+          "name": "battleOutcome",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "switch (battleOutcome)\n    {\n    case B_OUTCOME_LOST:\n    case B_OUTCOME_DREW:\n        return TRUE;\n    case B_OUTCOME_WON:\n    case B_OUTCOME_RAN:\n    case B_OUTCOME_PLAYER_TELEPORTED:\n    case B_OUTCOME_MON_FLED:\n    case B_OUTCOME_CAUGHT:\n        return FALSE;\n    default:\n        return FALSE;\n    }",
+      "callsTo": [],
+      "lineCount": 14
+    },
+    "ResetTrainerOpponentIds": {
+      "returnType": "void",
+      "signature": "void ResetTrainerOpponentIds(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gTrainerBattleOpponent_A = 0;\n    gTrainerBattleOpponent_B = 0;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "InitTrainerBattleVariables": {
+      "returnType": "void",
+      "signature": "static void InitTrainerBattleVariables(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sTrainerBattleMode = 0;\n    if (gApproachingTrainerId == 0)\n    {\n        sTrainerAIntroSpeech = NULL;\n        sTrainerADefeatSpeech = NULL;\n        sTrainerABattleScriptRetAddr = NULL;\n    }\n    else\n    {\n        sTrainerBIntroSpeech = NULL;\n        sTrainerBDefeatSpeech = NULL;\n        sTrainerBBattleScriptRetAddr = NULL;\n    }\n    sTrainerObjectEventLocalId = 0;\n    sTrainerVictorySpeech = NULL;\n    sTrainerCannotBattleSpeech = NULL;\n    sTrainerBattleEndScript = NULL;",
+      "callsTo": [],
+      "lineCount": 17
+    },
+    "SetU8": {
+      "returnType": "void",
+      "signature": "static inline void SetU8(void *ptr, u8 value)",
+      "paramsRaw": "void *ptr, u8 value",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "void *"
+        },
+        {
+          "name": "value",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "*(u8 *)(ptr) = value;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetU16": {
+      "returnType": "void",
+      "signature": "static inline void SetU16(void *ptr, u16 value)",
+      "paramsRaw": "void *ptr, u16 value",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "void *"
+        },
+        {
+          "name": "value",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "*(u16 *)(ptr) = value;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetU32": {
+      "returnType": "void",
+      "signature": "static inline void SetU32(void *ptr, u32 value)",
+      "paramsRaw": "void *ptr, u32 value",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "void *"
+        },
+        {
+          "name": "value",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "*(u32 *)(ptr) = value;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetPtr": {
+      "returnType": "void",
+      "signature": "static inline void SetPtr(const void *ptr, const void *value)",
+      "paramsRaw": "const void *ptr, const void *value",
+      "paramsList": [
+        {
+          "name": "ptr",
+          "typeRaw": "const void *"
+        },
+        {
+          "name": "value",
+          "typeRaw": "const void *"
+        }
+      ],
+      "body": "*(const void **)(ptr) = value;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "TrainerBattleLoadArgs": {
+      "returnType": "void",
+      "signature": "static void TrainerBattleLoadArgs(const struct TrainerBattleParameter *specs, const u8 *data)",
+      "paramsRaw": "const struct TrainerBattleParameter *specs, const u8 *data",
+      "paramsList": [
+        {
+          "name": "specs",
+          "typeRaw": "const struct TrainerBattleParameter *"
+        },
+        {
+          "name": "data",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "while (1)\n    {\n        switch (specs->ptrType)\n        {\n        case TRAINER_PARAM_LOAD_VAL_8BIT:\n            SetU8(specs->varPtr, TrainerBattleLoadArg8(data));\n            data += 1;\n            break;\n        case TRAINER_PARAM_LOAD_VAL_16BIT:\n            SetU16(specs->varPtr, TrainerBattleLoadArg16(data));\n            data += 2;\n            break;\n        case TRAINER_PARAM_LOAD_VAL_32BIT:\n            SetU32(specs->varPtr, TrainerBattleLoadArg32(data));\n            data += 4;\n            break;\n        case TRAINER_PARAM_CLEAR_VAL_8BIT:\n            SetU8(specs->varPtr, 0);\n            break;\n        case TRAINER_PARAM_CLEAR_VAL_16BIT:\n            SetU16(specs->varPtr, 0);\n            break;\n        case TRAINER_PARAM_CLEAR_VAL_32BIT:\n            SetU32(specs->varPtr, 0);\n            break;\n        case TRAINER_PARAM_LOAD_SCRIPT_RET_ADDR:\n            SetPtr(specs->varPtr, data);\n            return;\n        }\n        specs++;\n    }",
+      "callsTo": [
+        "SetPtr",
+        "SetU16",
+        "SetU32",
+        "SetU8",
+        "TrainerBattleLoadArg16",
+        "TrainerBattleLoadArg32",
+        "TrainerBattleLoadArg8"
+      ],
+      "lineCount": 31
+    },
+    "SetMapVarsToTrainer": {
+      "returnType": "void",
+      "signature": "void SetMapVarsToTrainer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (sTrainerObjectEventLocalId != LOCALID_NONE)\n    {\n        gSpecialVar_LastTalked = sTrainerObjectEventLocalId;\n        gSelectedObjectEvent = GetObjectEventIdByLocalIdAndMap(sTrainerObjectEventLocalId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);\n    }",
+      "callsTo": [
+        "GetObjectEventIdByLocalIdAndMap"
+      ],
+      "lineCount": 5
+    },
+    "ConfigureAndSetUpOneTrainerBattle": {
+      "returnType": "void",
+      "signature": "void ConfigureAndSetUpOneTrainerBattle(u8 trainerObjEventId, const u8 *trainerScript)",
+      "paramsRaw": "u8 trainerObjEventId, const u8 *trainerScript",
+      "paramsList": [
+        {
+          "name": "trainerObjEventId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "trainerScript",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "gSelectedObjectEvent = trainerObjEventId;\n    gSpecialVar_LastTalked = gObjectEvents[trainerObjEventId].localId;\n    BattleSetup_ConfigureTrainerBattle(trainerScript + 1);\n    ScriptContext_SetupScript(EventScript_StartTrainerApproach);\n    LockPlayerFieldControls();",
+      "callsTo": [
+        "BattleSetup_ConfigureTrainerBattle",
+        "LockPlayerFieldControls",
+        "ScriptContext_SetupScript"
+      ],
+      "lineCount": 5
+    },
+    "ConfigureTwoTrainersBattle": {
+      "returnType": "void",
+      "signature": "void ConfigureTwoTrainersBattle(u8 trainerObjEventId, const u8 *trainerScript)",
+      "paramsRaw": "u8 trainerObjEventId, const u8 *trainerScript",
+      "paramsList": [
+        {
+          "name": "trainerObjEventId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "trainerScript",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "gSelectedObjectEvent = trainerObjEventId;\n    gSpecialVar_LastTalked = gObjectEvents[trainerObjEventId].localId;\n    BattleSetup_ConfigureTrainerBattle(trainerScript + 1);",
+      "callsTo": [
+        "BattleSetup_ConfigureTrainerBattle"
+      ],
+      "lineCount": 3
+    },
+    "SetUpTwoTrainersBattle": {
+      "returnType": "void",
+      "signature": "void SetUpTwoTrainersBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ScriptContext_SetupScript(EventScript_StartTrainerApproach);\n    LockPlayerFieldControls();",
+      "callsTo": [
+        "LockPlayerFieldControls",
+        "ScriptContext_SetupScript"
+      ],
+      "lineCount": 2
+    },
+    "GetTrainerFlagFromScriptPointer": {
+      "returnType": "bool32",
+      "signature": "bool32 GetTrainerFlagFromScriptPointer(const u8 *data)",
+      "paramsRaw": "const u8 *data",
+      "paramsList": [
+        {
+          "name": "data",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "u32 flag = TrainerBattleLoadArg16(data + 2);\n    return FlagGet(TRAINER_FLAGS_START + flag);",
+      "callsTo": [
+        "FlagGet",
+        "TrainerBattleLoadArg16"
+      ],
+      "lineCount": 2
+    },
+    "SetTrainerFacingDirection": {
+      "returnType": "void",
+      "signature": "void SetTrainerFacingDirection(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "struct ObjectEvent *objectEvent = &gObjectEvents[gSelectedObjectEvent];\n    SetTrainerMovementType(objectEvent, GetTrainerFacingDirectionMovementType(objectEvent->facingDirection));",
+      "callsTo": [
+        "GetTrainerFacingDirectionMovementType",
+        "SetTrainerMovementType"
+      ],
+      "lineCount": 2
+    },
+    "GetTrainerBattleMode": {
+      "returnType": "u8",
+      "signature": "u8 GetTrainerBattleMode(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return sTrainerBattleMode;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "GetTrainerFlag": {
+      "returnType": "bool8",
+      "signature": "bool8 GetTrainerFlag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n        return GetBattlePyramidTrainerFlag(gSelectedObjectEvent);\n    else if (InTrainerHill())\n        return GetHillTrainerFlag(gSelectedObjectEvent);\n    else\n        return FlagGet(GetTrainerAFlag());",
+      "callsTo": [
+        "CurrentBattlePyramidLocation",
+        "FlagGet",
+        "GetBattlePyramidTrainerFlag",
+        "GetHillTrainerFlag",
+        "GetTrainerAFlag",
+        "InTrainerHill"
+      ],
+      "lineCount": 6
+    },
+    "SetBattledTrainersFlags": {
+      "returnType": "void",
+      "signature": "static void SetBattledTrainersFlags(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gTrainerBattleOpponent_B != 0)\n        FlagSet(GetTrainerBFlag());\n    FlagSet(GetTrainerAFlag());",
+      "callsTo": [
+        "FlagSet",
+        "GetTrainerAFlag",
+        "GetTrainerBFlag"
+      ],
+      "lineCount": 3
+    },
+    "HasTrainerBeenFought": {
+      "returnType": "bool8",
+      "signature": "bool8 HasTrainerBeenFought(u16 trainerId)",
+      "paramsRaw": "u16 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return FlagGet(TRAINER_FLAGS_START + trainerId);",
+      "callsTo": [
+        "FlagGet"
+      ],
+      "lineCount": 1
+    },
+    "SetTrainerFlag": {
+      "returnType": "void",
+      "signature": "void SetTrainerFlag(u16 trainerId)",
+      "paramsRaw": "u16 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "FlagSet(TRAINER_FLAGS_START + trainerId);",
+      "callsTo": [
+        "FlagSet"
+      ],
+      "lineCount": 1
+    },
+    "ClearTrainerFlag": {
+      "returnType": "void",
+      "signature": "void ClearTrainerFlag(u16 trainerId)",
+      "paramsRaw": "u16 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "FlagClear(TRAINER_FLAGS_START + trainerId);",
+      "callsTo": [
+        "FlagClear"
+      ],
+      "lineCount": 1
+    },
+    "BattleSetup_StartTrainerBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartTrainerBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gNoOfApproachingTrainers == 2)\n        gBattleTypeFlags = (BATTLE_TYPE_DOUBLE | BATTLE_TYPE_TWO_OPPONENTS | BATTLE_TYPE_TRAINER);\n    else\n        gBattleTypeFlags = (BATTLE_TYPE_TRAINER);\n\n    if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n    {\n        VarSet(VAR_TEMP_PLAYING_PYRAMID_MUSIC, 0);\n        gBattleTypeFlags |= BATTLE_TYPE_PYRAMID;\n\n        if (gNoOfApproachingTrainers == 2)\n        {\n            FillFrontierTrainersParties(1);\n            ZeroMonData(&gEnemyParty[1]);\n            ZeroMonData(&gEnemyParty[2]);\n            ZeroMonData(&gEnemyParty[4]);\n            ZeroMonData(&gEnemyParty[5]);\n        }\n        else\n        {\n            FillFrontierTrainerParty(1);\n            ZeroMonData(&gEnemyParty[1]);\n            ZeroMonData(&gEnemyParty[2]);\n        }\n\n        MarkApproachingPyramidTrainersAsBattled();\n    }\n    else if (InTrainerHillChallenge())\n    {\n        gBattleTypeFlags |= BATTLE_TYPE_TRAINER_HILL;\n\n        if (gNoOfApproachingTrainers == 2)\n            FillHillTrainersParties();\n        else\n            FillHillTrainerParty();\n\n        SetHillTrainerFlag();\n    }\n\n    sNoOfPossibleTrainerRetScripts = gNoOfApproachingTrainers;\n    gNoOfApproachingTrainers = 0;\n    sShouldCheckTrainerBScript = FALSE;\n    gWhichTrainerToFaceAfterBattle = 0;\n    gMain.savedCallback = CB2_EndTrainerBattle;\n\n    if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InTrainerHillChallenge())\n        DoBattlePyramidTrainerHillBattle();\n    else\n        DoTrainerBattle();\n\n    ScriptContext_Stop();",
+      "callsTo": [
+        "CurrentBattlePyramidLocation",
+        "DoBattlePyramidTrainerHillBattle",
+        "DoTrainerBattle",
+        "FillFrontierTrainerParty",
+        "FillFrontierTrainersParties",
+        "FillHillTrainerParty",
+        "FillHillTrainersParties",
+        "InTrainerHillChallenge",
+        "MarkApproachingPyramidTrainersAsBattled",
+        "ScriptContext_Stop",
+        "SetHillTrainerFlag",
+        "VarSet",
+        "ZeroMonData"
+      ],
+      "lineCount": 51
+    },
+    "CB2_EndTrainerBattle": {
+      "returnType": "void",
+      "signature": "static void CB2_EndTrainerBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)\n    {\n        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n    }\n    else if (IsPlayerDefeated(gBattleOutcome) == TRUE)\n    {\n        if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InTrainerHillChallenge())\n            SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n        else\n            SetMainCallback2(CB2_WhiteOut);\n    }\n    else\n    {\n        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n        if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE && !InTrainerHillChallenge())\n        {\n            RegisterTrainerInMatchCall();\n            SetBattledTrainersFlags();\n        }\n    }",
+      "callsTo": [
+        "CurrentBattlePyramidLocation",
+        "InTrainerHillChallenge",
+        "IsPlayerDefeated",
+        "RegisterTrainerInMatchCall",
+        "SetBattledTrainersFlags",
+        "SetMainCallback2"
+      ],
+      "lineCount": 20
+    },
+    "CB2_EndRematchBattle": {
+      "returnType": "void",
+      "signature": "static void CB2_EndRematchBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)\n    {\n        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n    }\n    else if (IsPlayerDefeated(gBattleOutcome) == TRUE)\n    {\n        SetMainCallback2(CB2_WhiteOut);\n    }\n    else\n    {\n        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n        RegisterTrainerInMatchCall();\n        SetBattledTrainersFlags();\n        HandleRematchVarsOnBattleEnd();\n    }",
+      "callsTo": [
+        "HandleRematchVarsOnBattleEnd",
+        "IsPlayerDefeated",
+        "RegisterTrainerInMatchCall",
+        "SetBattledTrainersFlags",
+        "SetMainCallback2"
+      ],
+      "lineCount": 15
+    },
+    "BattleSetup_StartRematchBattle": {
+      "returnType": "void",
+      "signature": "void BattleSetup_StartRematchBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gBattleTypeFlags = BATTLE_TYPE_TRAINER;\n    gMain.savedCallback = CB2_EndRematchBattle;\n    DoTrainerBattle();\n    ScriptContext_Stop();",
+      "callsTo": [
+        "DoTrainerBattle",
+        "ScriptContext_Stop"
+      ],
+      "lineCount": 4
+    },
+    "ShowTrainerIntroSpeech": {
+      "returnType": "void",
+      "signature": "void ShowTrainerIntroSpeech(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)\n    {\n        if (gNoOfApproachingTrainers == 0 || gNoOfApproachingTrainers == 1)\n            CopyPyramidTrainerSpeechBefore(LocalIdToPyramidTrainerId(gSpecialVar_LastTalked));\n        else\n            CopyPyramidTrainerSpeechBefore(LocalIdToPyramidTrainerId(gObjectEvents[gApproachingTrainers[gApproachingTrainerId].objectEventId].localId));\n\n        ShowFieldMessageFromBuffer();\n    }\n    else if (InTrainerHillChallenge())\n    {\n        if (gNoOfApproachingTrainers == 0 || gNoOfApproachingTrainers == 1)\n            CopyTrainerHillTrainerText(TRAINER_HILL_TEXT_INTRO, LocalIdToHillTrainerId(gSpecialVar_LastTalked));\n        else\n            CopyTrainerHillTrainerText(TRAINER_HILL_TEXT_INTRO, LocalIdToHillTrainerId(gObjectEvents[gApproachingTrainers[gApproachingTrainerId].objectEventId].localId));\n\n        ShowFieldMessageFromBuffer();\n    }\n    else\n    {\n        ShowFieldMessage(GetIntroSpeechOfApproachingTrainer());\n    }",
+      "callsTo": [
+        "CopyPyramidTrainerSpeechBefore",
+        "CopyTrainerHillTrainerText",
+        "CurrentBattlePyramidLocation",
+        "GetIntroSpeechOfApproachingTrainer",
+        "InTrainerHillChallenge",
+        "LocalIdToHillTrainerId",
+        "LocalIdToPyramidTrainerId",
+        "ShowFieldMessage",
+        "ShowFieldMessageFromBuffer"
+      ],
+      "lineCount": 22
+    },
+    "ShowTrainerCantBattleSpeech": {
+      "returnType": "void",
+      "signature": "void ShowTrainerCantBattleSpeech(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ShowFieldMessage(GetTrainerCantBattleSpeech());",
+      "callsTo": [
+        "GetTrainerCantBattleSpeech",
+        "ShowFieldMessage"
+      ],
+      "lineCount": 1
+    },
+    "PlayTrainerEncounterMusic": {
+      "returnType": "void",
+      "signature": "void PlayTrainerEncounterMusic(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 trainerId;\n    u16 music;\n\n    if (gApproachingTrainerId == 0)\n        trainerId = gTrainerBattleOpponent_A;\n    else\n        trainerId = gTrainerBattleOpponent_B;\n\n    if (sTrainerBattleMode != TRAINER_BATTLE_CONTINUE_SCRIPT_NO_MUSIC\n        && sTrainerBattleMode != TRAINER_BATTLE_CONTINUE_SCRIPT_DOUBLE_NO_MUSIC)\n    {\n        switch (GetTrainerEncounterMusicId(trainerId))\n        {\n        case TRAINER_ENCOUNTER_MUSIC_MALE:\n            music = MUS_ENCOUNTER_MALE;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_FEMALE:\n            music = MUS_ENCOUNTER_FEMALE;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_GIRL:\n            music = MUS_ENCOUNTER_GIRL;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_INTENSE:\n            music = MUS_ENCOUNTER_INTENSE;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_COOL:\n            music = MUS_ENCOUNTER_COOL;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_AQUA:\n            music = MUS_ENCOUNTER_AQUA;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_MAGMA:\n            music = MUS_ENCOUNTER_MAGMA;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_SWIMMER:\n            music = MUS_ENCOUNTER_SWIMMER;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_TWINS:\n            music = MUS_ENCOUNTER_TWINS;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_ELITE_FOUR:\n            music = MUS_ENCOUNTER_ELITE_FOUR;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_HIKER:\n            music = MUS_ENCOUNTER_HIKER;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_INTERVIEWER:\n            music = MUS_ENCOUNTER_INTERVIEWER;\n            break;\n        case TRAINER_ENCOUNTER_MUSIC_RICH:\n            music = MUS_ENCOUNTER_RICH;\n            break;\n        default:\n            music = MUS_ENCOUNTER_SUSPICIOUS;\n        }\n        PlayNewMapMusic(music);\n    }",
+      "callsTo": [
+        "GetTrainerEncounterMusicId",
+        "PlayNewMapMusic"
+      ],
+      "lineCount": 57
+    },
+    "FirstBattleTrainerIdToRematchTableId": {
+      "returnType": "s32",
+      "signature": "static s32 FirstBattleTrainerIdToRematchTableId(const struct RematchTrainer *table, u16 trainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 trainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 0; i < REMATCH_TABLE_ENTRIES; i++)\n    {\n        if (table[i].trainerIds[0] == trainerId)\n            return i;\n    }\n\n    return -1;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "TrainerIdToRematchTableId": {
+      "returnType": "s32",
+      "signature": "static s32 TrainerIdToRematchTableId(const struct RematchTrainer *table, u16 trainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 trainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i, j;\n\n    for (i = 0; i < REMATCH_TABLE_ENTRIES; i++)\n    {\n        for (j = 0; j < REMATCHES_COUNT; j++)\n        {\n            if (table[i].trainerIds[j] == 0) break;  \n            if (table[i].trainerIds[j] == trainerId)\n                return i;\n        }\n    }\n\n    return -1;",
+      "callsTo": [],
+      "lineCount": 13
+    },
+    "IsRematchForbidden": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsRematchForbidden(s32 rematchTableId)",
+      "paramsRaw": "s32 rematchTableId",
+      "paramsList": [
+        {
+          "name": "rematchTableId",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "if (rematchTableId >= REMATCH_ELITE_FOUR_ENTRIES)\n        return TRUE;\n    else if (rematchTableId == REMATCH_WALLY_VR)\n        return !FlagGet(FLAG_DEFEATED_WALLY_VICTORY_ROAD);\n    else\n        return FALSE;",
+      "callsTo": [
+        "FlagGet"
+      ],
+      "lineCount": 6
+    },
+    "SetRematchIdForTrainer": {
+      "returnType": "void",
+      "signature": "static void SetRematchIdForTrainer(const struct RematchTrainer *table, u32 tableId)",
+      "paramsRaw": "const struct RematchTrainer *table, u32 tableId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "tableId",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 1; i < REMATCHES_COUNT; i++)\n    {\n        u16 trainerId = table[tableId].trainerIds[i];\n\n        if (trainerId == 0)\n            break;\n        if (!HasTrainerBeenFought(trainerId))\n            break;\n    }\n\n    gSaveBlock1Ptr->trainerRematches[tableId] = i;",
+      "callsTo": [
+        "HasTrainerBeenFought"
+      ],
+      "lineCount": 13
+    },
+    "UpdateRandomTrainerRematches": {
+      "returnType": "bool32",
+      "signature": "static bool32 UpdateRandomTrainerRematches(const struct RematchTrainer *table, u16 mapGroup, u16 mapNum)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 mapGroup, u16 mapNum",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "mapGroup",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mapNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i;\n    bool32 ret = FALSE;\n\n    for (i = 0; i <= REMATCH_SPECIAL_TRAINER_START; i++)\n    {\n        if (table[i].mapGroup == mapGroup && table[i].mapNum == mapNum && !IsRematchForbidden(i))\n        {\n            if (gSaveBlock1Ptr->trainerRematches[i] != 0)\n            {\n                 \n                ret = TRUE;\n            }\n            else if (FlagGet(TRAINER_REGISTERED_FLAGS_START + i)\n             && (Random() % 100) <= 30)   \n            {\n                SetRematchIdForTrainer(table, i);\n                ret = TRUE;\n            }\n        }\n    }\n\n    return ret;",
+      "callsTo": [
+        "FlagGet",
+        "IsRematchForbidden",
+        "Random",
+        "SetRematchIdForTrainer"
+      ],
+      "lineCount": 22
+    },
+    "UpdateRematchIfDefeated": {
+      "returnType": "void",
+      "signature": "void UpdateRematchIfDefeated(s32 rematchTableId)",
+      "paramsRaw": "s32 rematchTableId",
+      "paramsList": [
+        {
+          "name": "rematchTableId",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "if (HasTrainerBeenFought(gRematchTable[rematchTableId].trainerIds[0]) == TRUE)\n        SetRematchIdForTrainer(gRematchTable, rematchTableId);",
+      "callsTo": [
+        "HasTrainerBeenFought",
+        "SetRematchIdForTrainer"
+      ],
+      "lineCount": 2
+    },
+    "DoesSomeoneWantRematchIn_": {
+      "returnType": "bool32",
+      "signature": "static bool32 DoesSomeoneWantRematchIn_(const struct RematchTrainer *table, u16 mapGroup, u16 mapNum)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 mapGroup, u16 mapNum",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "mapGroup",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mapNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 0; i < REMATCH_TABLE_ENTRIES; i++)\n    {\n        if (table[i].mapGroup == mapGroup && table[i].mapNum == mapNum && gSaveBlock1Ptr->trainerRematches[i] != 0)\n            return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "IsRematchTrainerIn_": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsRematchTrainerIn_(const struct RematchTrainer *table, u16 mapGroup, u16 mapNum)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 mapGroup, u16 mapNum",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "mapGroup",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mapNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 0; i < REMATCH_TABLE_ENTRIES; i++)\n    {\n        if (table[i].mapGroup == mapGroup && table[i].mapNum == mapNum)\n            return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "IsFirstTrainerIdReadyForRematch": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsFirstTrainerIdReadyForRematch(const struct RematchTrainer *table, u16 firstBattleTrainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 firstBattleTrainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "firstBattleTrainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 tableId = FirstBattleTrainerIdToRematchTableId(table, firstBattleTrainerId);\n\n    if (tableId == -1)\n        return FALSE;\n    if (tableId >= MAX_REMATCH_ENTRIES)\n        return FALSE;\n    if (gSaveBlock1Ptr->trainerRematches[tableId] == 0)\n        return FALSE;\n\n    return TRUE;",
+      "callsTo": [
+        "FirstBattleTrainerIdToRematchTableId"
+      ],
+      "lineCount": 10
+    },
+    "IsTrainerReadyForRematch_": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsTrainerReadyForRematch_(const struct RematchTrainer *table, u16 trainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 trainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 tableId = TrainerIdToRematchTableId(table, trainerId);\n\n    if (tableId == -1)\n        return FALSE;\n    if (tableId >= MAX_REMATCH_ENTRIES)\n        return FALSE;\n    if (gSaveBlock1Ptr->trainerRematches[tableId] == 0)\n        return FALSE;\n\n    return TRUE;",
+      "callsTo": [
+        "TrainerIdToRematchTableId"
+      ],
+      "lineCount": 10
+    },
+    "GetRematchTrainerIdFromTable": {
+      "returnType": "u16",
+      "signature": "static u16 GetRematchTrainerIdFromTable(const struct RematchTrainer *table, u16 firstBattleTrainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 firstBattleTrainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "firstBattleTrainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "const struct RematchTrainer *trainerEntry;\n    s32 i;\n    s32 tableId = FirstBattleTrainerIdToRematchTableId(table, firstBattleTrainerId);\n\n    if (tableId == -1)\n        return FALSE;\n\n    trainerEntry = &table[tableId];\n    for (i = 1; i < REMATCHES_COUNT; i++)\n    {\n        if (trainerEntry->trainerIds[i] == 0)  \n            return trainerEntry->trainerIds[i - 1];\n        if (!HasTrainerBeenFought(trainerEntry->trainerIds[i]))\n            return trainerEntry->trainerIds[i];\n    }\n\n    return trainerEntry->trainerIds[REMATCHES_COUNT - 1];",
+      "callsTo": [
+        "FirstBattleTrainerIdToRematchTableId",
+        "HasTrainerBeenFought"
+      ],
+      "lineCount": 17
+    },
+    "GetLastBeatenRematchTrainerIdFromTable": {
+      "returnType": "u16",
+      "signature": "static u16 GetLastBeatenRematchTrainerIdFromTable(const struct RematchTrainer *table, u16 firstBattleTrainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 firstBattleTrainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "firstBattleTrainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "const struct RematchTrainer *trainerEntry;\n    s32 i;\n    s32 tableId = FirstBattleTrainerIdToRematchTableId(table, firstBattleTrainerId);\n\n    if (tableId == -1)\n        return FALSE;\n\n    trainerEntry = &table[tableId];\n    for (i = 1; i < REMATCHES_COUNT; i++)\n    {\n        if (trainerEntry->trainerIds[i] == 0)  \n            return trainerEntry->trainerIds[i - 1];\n        if (!HasTrainerBeenFought(trainerEntry->trainerIds[i]))\n            return trainerEntry->trainerIds[i - 1];\n    }\n\n    return trainerEntry->trainerIds[REMATCHES_COUNT - 1];",
+      "callsTo": [
+        "FirstBattleTrainerIdToRematchTableId",
+        "HasTrainerBeenFought"
+      ],
+      "lineCount": 17
+    },
+    "ClearTrainerWantRematchState": {
+      "returnType": "void",
+      "signature": "static void ClearTrainerWantRematchState(const struct RematchTrainer *table, u16 firstBattleTrainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 firstBattleTrainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "firstBattleTrainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 tableId = TrainerIdToRematchTableId(table, firstBattleTrainerId);\n\n    if (tableId != -1)\n        gSaveBlock1Ptr->trainerRematches[tableId] = 0;",
+      "callsTo": [
+        "TrainerIdToRematchTableId"
+      ],
+      "lineCount": 4
+    },
+    "GetTrainerMatchCallFlag": {
+      "returnType": "u32",
+      "signature": "static u32 GetTrainerMatchCallFlag(u32 trainerId)",
+      "paramsRaw": "u32 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 0; i < REMATCH_TABLE_ENTRIES; i++)\n    {\n        if (gRematchTable[i].trainerIds[0] == trainerId)\n            return TRAINER_REGISTERED_FLAGS_START + i;\n    }\n\n    return 0xFFFF;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "RegisterTrainerInMatchCall": {
+      "returnType": "void",
+      "signature": "static void RegisterTrainerInMatchCall(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (FlagGet(FLAG_HAS_MATCH_CALL))\n    {\n        u32 matchCallFlagId = GetTrainerMatchCallFlag(gTrainerBattleOpponent_A);\n        if (matchCallFlagId != 0xFFFF)\n            FlagSet(matchCallFlagId);\n    }",
+      "callsTo": [
+        "FlagGet",
+        "FlagSet",
+        "GetTrainerMatchCallFlag"
+      ],
+      "lineCount": 6
+    },
+    "WasSecondRematchWon": {
+      "returnType": "bool8",
+      "signature": "static bool8 WasSecondRematchWon(const struct RematchTrainer *table, u16 firstBattleTrainerId)",
+      "paramsRaw": "const struct RematchTrainer *table, u16 firstBattleTrainerId",
+      "paramsList": [
+        {
+          "name": "table",
+          "typeRaw": "const struct RematchTrainer *"
+        },
+        {
+          "name": "firstBattleTrainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 tableId = FirstBattleTrainerIdToRematchTableId(table, firstBattleTrainerId);\n\n    if (tableId == -1)\n        return FALSE;\n    if (!HasTrainerBeenFought(table[tableId].trainerIds[1]))\n        return FALSE;\n\n    return TRUE;",
+      "callsTo": [
+        "FirstBattleTrainerIdToRematchTableId",
+        "HasTrainerBeenFought"
+      ],
+      "lineCount": 8
+    },
+    "HasAtLeastFiveBadges": {
+      "returnType": "bool32",
+      "signature": "static bool32 HasAtLeastFiveBadges(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i, count;\n\n    for (count = 0, i = 0; i < ARRAY_COUNT(sBadgeFlags); i++)\n    {\n        if (FlagGet(sBadgeFlags[i]) == TRUE)\n        {\n            if (++count >= 5)\n                return TRUE;\n        }\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "FlagGet"
+      ],
+      "lineCount": 12
+    },
+    "IncrementRematchStepCounter": {
+      "returnType": "void",
+      "signature": "void IncrementRematchStepCounter(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (HasAtLeastFiveBadges())\n    {\n        if (gSaveBlock1Ptr->trainerRematchStepCounter >= STEP_COUNTER_MAX)\n            gSaveBlock1Ptr->trainerRematchStepCounter = STEP_COUNTER_MAX;\n        else\n            gSaveBlock1Ptr->trainerRematchStepCounter++;\n    }",
+      "callsTo": [
+        "HasAtLeastFiveBadges"
+      ],
+      "lineCount": 7
+    },
+    "IsRematchStepCounterMaxed": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsRematchStepCounterMaxed(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (HasAtLeastFiveBadges() && gSaveBlock1Ptr->trainerRematchStepCounter >= STEP_COUNTER_MAX)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "HasAtLeastFiveBadges"
+      ],
+      "lineCount": 4
+    },
+    "TryUpdateRandomTrainerRematches": {
+      "returnType": "void",
+      "signature": "void TryUpdateRandomTrainerRematches(u16 mapGroup, u16 mapNum)",
+      "paramsRaw": "u16 mapGroup, u16 mapNum",
+      "paramsList": [
+        {
+          "name": "mapGroup",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mapNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "if (IsRematchStepCounterMaxed() && UpdateRandomTrainerRematches(gRematchTable, mapGroup, mapNum) == TRUE)\n        gSaveBlock1Ptr->trainerRematchStepCounter = 0;",
+      "callsTo": [
+        "IsRematchStepCounterMaxed",
+        "UpdateRandomTrainerRematches"
+      ],
+      "lineCount": 2
+    },
+    "DoesSomeoneWantRematchIn": {
+      "returnType": "bool32",
+      "signature": "bool32 DoesSomeoneWantRematchIn(u16 mapGroup, u16 mapNum)",
+      "paramsRaw": "u16 mapGroup, u16 mapNum",
+      "paramsList": [
+        {
+          "name": "mapGroup",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mapNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return DoesSomeoneWantRematchIn_(gRematchTable, mapGroup, mapNum);",
+      "callsTo": [
+        "DoesSomeoneWantRematchIn_"
+      ],
+      "lineCount": 1
+    },
+    "IsRematchTrainerIn": {
+      "returnType": "bool32",
+      "signature": "bool32 IsRematchTrainerIn(u16 mapGroup, u16 mapNum)",
+      "paramsRaw": "u16 mapGroup, u16 mapNum",
+      "paramsList": [
+        {
+          "name": "mapGroup",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mapNum",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return IsRematchTrainerIn_(gRematchTable, mapGroup, mapNum);",
+      "callsTo": [
+        "IsRematchTrainerIn_"
+      ],
+      "lineCount": 1
+    },
+    "GetRematchTrainerId": {
+      "returnType": "u16",
+      "signature": "static u16 GetRematchTrainerId(u16 trainerId)",
+      "paramsRaw": "u16 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return GetRematchTrainerIdFromTable(gRematchTable, trainerId);",
+      "callsTo": [
+        "GetRematchTrainerIdFromTable"
+      ],
+      "lineCount": 1
+    },
+    "GetLastBeatenRematchTrainerId": {
+      "returnType": "u16",
+      "signature": "u16 GetLastBeatenRematchTrainerId(u16 trainerId)",
+      "paramsRaw": "u16 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return GetLastBeatenRematchTrainerIdFromTable(gRematchTable, trainerId);",
+      "callsTo": [
+        "GetLastBeatenRematchTrainerIdFromTable"
+      ],
+      "lineCount": 1
+    },
+    "ShouldTryRematchBattle": {
+      "returnType": "bool8",
+      "signature": "bool8 ShouldTryRematchBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (IsFirstTrainerIdReadyForRematch(gRematchTable, gTrainerBattleOpponent_A))\n        return TRUE;\n\n    return WasSecondRematchWon(gRematchTable, gTrainerBattleOpponent_A);",
+      "callsTo": [
+        "IsFirstTrainerIdReadyForRematch",
+        "WasSecondRematchWon"
+      ],
+      "lineCount": 4
+    },
+    "IsTrainerReadyForRematch": {
+      "returnType": "bool8",
+      "signature": "bool8 IsTrainerReadyForRematch(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return IsTrainerReadyForRematch_(gRematchTable, gTrainerBattleOpponent_A);",
+      "callsTo": [
+        "IsTrainerReadyForRematch_"
+      ],
+      "lineCount": 1
+    },
+    "HandleRematchVarsOnBattleEnd": {
+      "returnType": "void",
+      "signature": "static void HandleRematchVarsOnBattleEnd(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ClearTrainerWantRematchState(gRematchTable, gTrainerBattleOpponent_A);\n    SetBattledTrainersFlags();",
+      "callsTo": [
+        "ClearTrainerWantRematchState",
+        "SetBattledTrainersFlags"
+      ],
+      "lineCount": 2
+    },
+    "ShouldTryGetTrainerScript": {
+      "returnType": "void",
+      "signature": "void ShouldTryGetTrainerScript(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (sNoOfPossibleTrainerRetScripts > 1)\n    {\n        sNoOfPossibleTrainerRetScripts = 0;\n        sShouldCheckTrainerBScript = TRUE;\n        gSpecialVar_Result = TRUE;\n    }\n    else\n    {\n        sShouldCheckTrainerBScript = FALSE;\n        gSpecialVar_Result = FALSE;\n    }",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "CountBattledRematchTeams": {
+      "returnType": "u16",
+      "signature": "u16 CountBattledRematchTeams(u16 trainerId)",
+      "paramsRaw": "u16 trainerId",
+      "paramsList": [
+        {
+          "name": "trainerId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i;\n\n    if (HasTrainerBeenFought(gRematchTable[trainerId].trainerIds[0]) != TRUE)\n        return 0;\n\n    for (i = 1; i < REMATCHES_COUNT; i++)\n    {\n        if (gRematchTable[trainerId].trainerIds[i] == 0)\n            break;\n        if (!HasTrainerBeenFought(gRematchTable[trainerId].trainerIds[i]))\n            break;\n    }\n\n    return i;",
+      "callsTo": [
+        "HasTrainerBeenFought"
+      ],
+      "lineCount": 14
+    }
+  }
+}
