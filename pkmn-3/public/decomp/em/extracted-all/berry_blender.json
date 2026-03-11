@@ -1,0 +1,1538 @@
+{
+  "srcFile": "src/berry_blender.c",
+  "count": 78,
+  "functions": {
+    "UpdateHitPitch": {
+      "returnType": "void",
+      "signature": "static void UpdateHitPitch(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "m4aMPlayPitchControl(&gMPlayInfo_SE2, TRACKS_ALL, 2 * (sBerryBlender->speed - MIN_ARROW_SPEED));",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "VBlankCB_BerryBlender": {
+      "returnType": "void",
+      "signature": "static void VBlankCB_BerryBlender(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetBgPos();\n    SetBgAffine(2, sBerryBlender->bgAffineSrc.texX, sBerryBlender->bgAffineSrc.texY,\n                sBerryBlender->bgAffineSrc.scrX, sBerryBlender->bgAffineSrc.scrY,\n                sBerryBlender->bgAffineSrc.sx, sBerryBlender->bgAffineSrc.sy,\n                sBerryBlender->bgAffineSrc.alpha);\n    LoadOam();\n    ProcessSpriteCopyRequests();\n    TransferPlttBuffer();",
+      "callsTo": [
+        "LoadOam",
+        "ProcessSpriteCopyRequests",
+        "SetBgAffine",
+        "SetBgPos",
+        "TransferPlttBuffer"
+      ],
+      "lineCount": 8
+    },
+    "LoadBerryBlenderGfx": {
+      "returnType": "bool8",
+      "signature": "static bool8 LoadBerryBlenderGfx(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (sBerryBlender->loadGfxState)\n    {\n    case 0:\n        sBerryBlender->tilesBuffer = AllocZeroed(GetDecompressedDataSize(gBerryBlenderCenter_Gfx) + 100);\n        LZDecompressWram(gBerryBlenderCenter_Gfx, sBerryBlender->tilesBuffer);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 1:\n        CopyToBgTilemapBuffer(2, sBlenderCenter_Tilemap, 0x400, 0);\n        CopyBgTilemapBufferToVram(2);\n        LoadPalette(gBlenderCenter_Pal, BG_PLTT_ID(0), 8 * PLTT_SIZE_4BPP);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 2:\n        LoadBgTiles(2, sBerryBlender->tilesBuffer, GetDecompressedDataSize(gBerryBlenderCenter_Gfx), 0);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 3:\n        LZDecompressWram(gBerryBlenderOuter_Gfx, sBerryBlender->tilesBuffer);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 4:\n        LoadBgTiles(1, sBerryBlender->tilesBuffer, GetDecompressedDataSize(gBerryBlenderOuter_Gfx), 0);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 5:\n        LZDecompressWram(gBerryBlenderOuter_Tilemap, sBerryBlender->tilesBuffer);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 6:\n        CopyToBgTilemapBuffer(1, sBerryBlender->tilesBuffer, GetDecompressedDataSize(gBerryBlenderOuter_Tilemap), 0);\n        CopyBgTilemapBufferToVram(1);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 7:\n        LoadPalette(sBlenderOuter_Pal, BG_PLTT_ID(8), PLTT_SIZE_4BPP);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 8:\n        LoadSpriteSheet(&sSpriteSheet_PlayerArrow);\n        LoadSpriteSheet(&sSpriteSheet_Particles);\n        LoadSpriteSheet(&sSpriteSheet_ScoreSymbols);\n        sBerryBlender->loadGfxState++;\n        break;\n    case 9:\n        LoadSpriteSheet(&sSpriteSheet_CountdownNumbers);\n        LoadSpriteSheet(&sSpriteSheet_Start);\n        LoadSpritePalette(&sSpritePal_PlayerArrow);\n        LoadSpritePalette(&sSpritePal_BlenderMisc);\n        Free(sBerryBlender->tilesBuffer);\n        sBerryBlender->loadGfxState = 0;\n        return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "AllocZeroed",
+        "BG_PLTT_ID",
+        "CopyBgTilemapBufferToVram",
+        "CopyToBgTilemapBuffer",
+        "Free",
+        "GetDecompressedDataSize",
+        "LZDecompressWram",
+        "LoadBgTiles",
+        "LoadPalette",
+        "LoadSpritePalette",
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 55
+    },
+    "DrawBlenderBg": {
+      "returnType": "void",
+      "signature": "static void DrawBlenderBg(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);\n    CopyBgTilemapBufferToVram(0);\n    ShowBg(0);\n    ShowBg(1);\n    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);\n    ChangeBgX(0, 0, BG_COORD_SET);\n    ChangeBgY(0, 0, BG_COORD_SET);\n    ChangeBgX(1, 0, BG_COORD_SET);\n    ChangeBgY(1, 0, BG_COORD_SET);",
+      "callsTo": [
+        "ChangeBgX",
+        "ChangeBgY",
+        "CopyBgTilemapBufferToVram",
+        "FillBgTilemapBufferRect_Palette0",
+        "SetGpuRegBits",
+        "ShowBg"
+      ],
+      "lineCount": 9
+    },
+    "InitBerryBlenderWindows": {
+      "returnType": "void",
+      "signature": "static void InitBerryBlenderWindows(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (InitWindows(sWindowTemplates))\n    {\n        s32 i;\n\n        DeactivateAllTextPrinters();\n         \n        for (i = 0; i < WIN_RESULTS; i++)\n            FillWindowPixelBuffer(i, PIXEL_FILL(0));\n\n        FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);\n        Menu_LoadStdPalAt(BG_PLTT_ID(14));\n    }",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "DeactivateAllTextPrinters",
+        "FillBgTilemapBufferRect_Palette0",
+        "FillWindowPixelBuffer",
+        "InitWindows",
+        "Menu_LoadStdPalAt",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 12
+    },
+    "DoBerryBlending": {
+      "returnType": "void",
+      "signature": "void DoBerryBlending(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (sBerryBlender == NULL)\n        sBerryBlender = AllocZeroed(sizeof(*sBerryBlender));\n\n    sBerryBlender->gameEndState = 0;\n    sBerryBlender->mainState = 0;\n    sBerryBlender->gameEndState = 0;\n\n    InitLocalPlayers(gSpecialVar_0x8004);\n    SetMainCallback2(CB2_LoadBerryBlender);",
+      "callsTo": [
+        "AllocZeroed",
+        "InitLocalPlayers",
+        "SetMainCallback2"
+      ],
+      "lineCount": 9
+    },
+    "CB2_LoadBerryBlender": {
+      "returnType": "void",
+      "signature": "static void CB2_LoadBerryBlender(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i;\n\n    switch (sBerryBlender->mainState)\n    {\n    case 0:\n        SetGpuReg(REG_OFFSET_DISPCNT, 0);\n        ResetSpriteData();\n        FreeAllSpritePalettes();\n        SetVBlankCallback(NULL);\n        ResetBgsAndClearDma3BusyFlags(0);\n        InitBgsFromTemplates(1, sBgTemplates, ARRAY_COUNT(sBgTemplates));\n        SetBgTilemapBuffer(1, sBerryBlender->tilemapBuffers[0]);\n        SetBgTilemapBuffer(2, sBerryBlender->tilemapBuffers[1]);\n        LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(13));\n        LoadMessageBoxGfx(0, 0x14, BG_PLTT_ID(15));\n        InitBerryBlenderWindows();\n\n        sBerryBlender->mainState++;\n        sBerryBlender->maxProgressBarValue = 0;\n        sBerryBlender->progressBarValue = 0;\n        sBerryBlender->centerScale = 80;\n        sBerryBlender->bg_X = 0;\n        sBerryBlender->bg_Y = 0;\n        sBerryBlender->loadGfxState = 0;\n\n        UpdateBlenderCenter();\n        break;\n    case 1:\n        if (LoadBerryBlenderGfx())\n        {\n            for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n            {\n                sBerryBlender->playerArrowSpriteIds[i] = CreateSprite(&sSpriteTemplate_PlayerArrow, sPlayerArrowPos[i][0], sPlayerArrowPos[i][1], 1);\n                StartSpriteAnim(&gSprites[sBerryBlender->playerArrowSpriteIds[i]], i + 8);\n            }\n            if (gReceivedRemoteLinkPlayers && gWirelessCommType)\n            {\n                LoadWirelessStatusIndicatorSpriteGfx();\n                CreateWirelessStatusIndicatorSprite(0, 0);\n            }\n            SetVBlankCallback(VBlankCB_BerryBlender);\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 2:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);\n        UpdateBlenderCenter();\n        sBerryBlender->mainState++;\n        break;\n    case 3:\n        DrawBlenderBg();\n        if (!gPaletteFade.active)\n            sBerryBlender->mainState++;\n        break;\n    case 4:\n        if (PrintMessage(&sBerryBlender->textState, sText_BerryBlenderStart, GetPlayerTextSpeedDelay()))\n            sBerryBlender->mainState++;\n        break;\n    case 5:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);\n        sBerryBlender->mainState++;\n        break;\n    case 6:\n        if (!gPaletteFade.active)\n        {\n             \n            FreeAllWindowBuffers();\n            UnsetBgTilemapBuffer(2);\n            UnsetBgTilemapBuffer(1);\n            SetVBlankCallback(NULL);\n            ChooseBerryForMachine(StartBlender);\n\n            sBerryBlender->mainState = 0;\n        }\n        break;\n    }\n\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "AnimateSprites",
+        "BG_PLTT_ID",
+        "BeginNormalPaletteFade",
+        "BuildOamBuffer",
+        "ChooseBerryForMachine",
+        "CreateSprite",
+        "CreateWirelessStatusIndicatorSprite",
+        "DrawBlenderBg",
+        "FreeAllSpritePalettes",
+        "FreeAllWindowBuffers",
+        "GetPlayerTextSpeedDelay",
+        "InitBerryBlenderWindows",
+        "InitBgsFromTemplates",
+        "LoadBerryBlenderGfx",
+        "LoadMessageBoxGfx",
+        "LoadUserWindowBorderGfx",
+        "LoadWirelessStatusIndicatorSpriteGfx",
+        "PrintMessage",
+        "ResetBgsAndClearDma3BusyFlags",
+        "ResetSpriteData",
+        "RunTextPrinters",
+        "SetBgTilemapBuffer",
+        "SetGpuReg",
+        "SetVBlankCallback",
+        "StartSpriteAnim",
+        "UnsetBgTilemapBuffer",
+        "UpdateBlenderCenter",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 81
+    },
+    "SpriteCB_Berry": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Berry(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->sX += sprite->sXSpeed;\n    sprite->sY -= sprite->sYUpSpeed;\n    sprite->sY += sprite->sYDownSpeed;\n    sprite->sTargetY += sprite->sYDownSpeed;\n    sprite->sYUpSpeed--;\n\n    if (sprite->sTargetY < sprite->sY)\n    {\n        sprite->sBounceSpeed = sprite->sYUpSpeed = sprite->sBounceSpeed - 1;\n\n        if (++sprite->sBounces > 3)\n            DestroySprite(sprite);\n        else\n            PlaySE(SE_BALL_TRAY_EXIT);\n    }\n    sprite->x = sprite->sX;\n    sprite->y = sprite->sY;",
+      "callsTo": [
+        "DestroySprite",
+        "PlaySE"
+      ],
+      "lineCount": 17
+    },
+    "SetBerrySpriteData": {
+      "returnType": "void",
+      "signature": "static void SetBerrySpriteData(struct Sprite *sprite, s16 x, s16 y, s16 bounceSpeed, s16 xSpeed, s16 ySpeed)",
+      "paramsRaw": "struct Sprite *sprite, s16 x, s16 y, s16 bounceSpeed, s16 xSpeed, s16 ySpeed",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "bounceSpeed",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "xSpeed",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "ySpeed",
+          "typeRaw": "s16"
+        }
+      ],
+      "body": "sprite->sTargetY = y;\n    sprite->sX = x;\n    sprite->sY = y;\n    sprite->sBounceSpeed = bounceSpeed;\n    sprite->sYUpSpeed = 10;\n    sprite->sBounces = 0;\n    sprite->sXSpeed = xSpeed;\n    sprite->sYDownSpeed = ySpeed;\n    sprite->callback = SpriteCB_Berry;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "CreateBerrySprite": {
+      "returnType": "void",
+      "signature": "static void CreateBerrySprite(u16 itemId, u8 playerId)",
+      "paramsRaw": "u16 itemId, u8 playerId",
+      "paramsList": [
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "playerId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 spriteId = CreateSpinningBerrySprite(ITEM_TO_BERRY(itemId) - 1, 0, 80, playerId & 1);\n    SetBerrySpriteData(&gSprites[spriteId],\n                        sBerrySpriteData[playerId][0],\n                        sBerrySpriteData[playerId][1],\n                        sBerrySpriteData[playerId][2],\n                        sBerrySpriteData[playerId][3],\n                        sBerrySpriteData[playerId][4]);",
+      "callsTo": [
+        "CreateSpinningBerrySprite",
+        "ITEM_TO_BERRY",
+        "SetBerrySpriteData"
+      ],
+      "lineCount": 7
+    },
+    "ConvertItemToBlenderBerry": {
+      "returnType": "void",
+      "signature": "static void ConvertItemToBlenderBerry(struct BlenderBerry *berry, u16 itemId)",
+      "paramsRaw": "struct BlenderBerry *berry, u16 itemId",
+      "paramsList": [
+        {
+          "name": "berry",
+          "typeRaw": "struct BlenderBerry *"
+        },
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "const struct Berry *berryInfo = GetBerryInfo(ITEM_TO_BERRY(itemId));\n\n    berry->itemId = itemId;\n    StringCopy(berry->name, berryInfo->name);\n    berry->flavors[FLAVOR_SPICY] = berryInfo->spicy;\n    berry->flavors[FLAVOR_DRY] = berryInfo->dry;\n    berry->flavors[FLAVOR_SWEET] = berryInfo->sweet;\n    berry->flavors[FLAVOR_BITTER] = berryInfo->bitter;\n    berry->flavors[FLAVOR_SOUR] = berryInfo->sour;\n    berry->flavors[FLAVOR_COUNT] = berryInfo->smoothness;",
+      "callsTo": [
+        "GetBerryInfo",
+        "ITEM_TO_BERRY",
+        "StringCopy"
+      ],
+      "lineCount": 10
+    },
+    "InitLocalPlayers": {
+      "returnType": "void",
+      "signature": "static void InitLocalPlayers(u8 opponentsNum)",
+      "paramsRaw": "u8 opponentsNum",
+      "paramsList": [
+        {
+          "name": "opponentsNum",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "switch (opponentsNum)\n    {\n    case 0:  \n        gInGameOpponentsNo = 0;\n        break;\n    case 1:\n        gInGameOpponentsNo = 1;\n        sBerryBlender->numPlayers = 2;\n        StringCopy(gLinkPlayers[0].name, gSaveBlock2Ptr->playerName);\n\n        if (!FlagGet(FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER))\n            StringCopy(gLinkPlayers[1].name, sBlenderOpponentsNames[BLENDER_MASTER]);\n        else\n            StringCopy(gLinkPlayers[1].name, sBlenderOpponentsNames[BLENDER_MISTER]);\n\n        gLinkPlayers[0].language = GAME_LANGUAGE;\n        gLinkPlayers[1].language = GAME_LANGUAGE;\n        break;\n    case 2:\n        gInGameOpponentsNo = 2;\n        sBerryBlender->numPlayers = 3;\n        StringCopy(gLinkPlayers[0].name, gSaveBlock2Ptr->playerName);\n        StringCopy(gLinkPlayers[1].name, sBlenderOpponentsNames[BLENDER_DUDE]);\n        StringCopy(gLinkPlayers[2].name, sBlenderOpponentsNames[BLENDER_LASSIE]);\n\n        gLinkPlayers[0].language = GAME_LANGUAGE;\n        gLinkPlayers[1].language = GAME_LANGUAGE;\n        gLinkPlayers[2].language = GAME_LANGUAGE;\n        break;\n    case 3:\n        gInGameOpponentsNo = 3;\n        sBerryBlender->numPlayers = 4;\n        StringCopy(gLinkPlayers[0].name, gSaveBlock2Ptr->playerName);\n        StringCopy(gLinkPlayers[1].name, sBlenderOpponentsNames[BLENDER_MISS]);\n        StringCopy(gLinkPlayers[2].name, sBlenderOpponentsNames[BLENDER_LADDIE]);\n        StringCopy(gLinkPlayers[3].name, sBlenderOpponentsNames[BLENDER_LASSIE]);\n\n        gLinkPlayers[0].language = GAME_LANGUAGE;\n        gLinkPlayers[1].language = GAME_LANGUAGE;\n        gLinkPlayers[2].language = GAME_LANGUAGE;\n        gLinkPlayers[3].language = GAME_LANGUAGE;\n        break;\n    }",
+      "callsTo": [
+        "FlagGet",
+        "StringCopy"
+      ],
+      "lineCount": 43
+    },
+    "StartBlender": {
+      "returnType": "void",
+      "signature": "static void StartBlender(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i;\n\n    SetGpuReg(REG_OFFSET_DISPCNT, 0);\n    if (sBerryBlender == NULL)\n        sBerryBlender = AllocZeroed(sizeof(*sBerryBlender));\n\n    sBerryBlender->mainState = 0;\n    sBerryBlender->unk1 = 0;\n\n    for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        sBerryBlender->chosenItemId[i] = ITEM_NONE;\n\n    InitLocalPlayers(gSpecialVar_0x8004);\n\n    if (gSpecialVar_0x8004 == 0)\n        SetMainCallback2(CB2_StartBlenderLink);\n    else\n        SetMainCallback2(CB2_StartBlenderLocal);",
+      "callsTo": [
+        "AllocZeroed",
+        "InitLocalPlayers",
+        "SetGpuReg",
+        "SetMainCallback2"
+      ],
+      "lineCount": 18
+    },
+    "CB2_StartBlenderLink": {
+      "returnType": "void",
+      "signature": "static void CB2_StartBlenderLink(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i, j;\n\n    switch (sBerryBlender->mainState)\n    {\n    case 0:\n        InitBlenderBgs();\n        gLinkType = LINKTYPE_BERRY_BLENDER;\n        sBerryBlender->slowdownTimer = 0;\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            sBerryBlender->playerContinueResponses[i] = 0;\n            for (j = 0; j < NUM_SCORE_TYPES; j++)\n            {\n                sBerryBlender->scores[i][j] = 0;\n            }\n        }\n        sBerryBlender->playAgainState = 0;\n        sBerryBlender->maxRPM = 0;\n        sBerryBlender->loadGfxState = 0;\n        sBerryBlender->mainState++;\n        break;\n    case 1:\n        if (LoadBerryBlenderGfx())\n        {\n            sBerryBlender->mainState++;\n            UpdateBlenderCenter();\n        }\n        break;\n    case 2:\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            sBerryBlender->playerArrowSpriteIds2[i] = CreateSprite(&sSpriteTemplate_PlayerArrow, sPlayerArrowPos[i][0], sPlayerArrowPos[i][1], 1);\n            StartSpriteAnim(&gSprites[sBerryBlender->playerArrowSpriteIds2[i]], i + 8);\n        }\n        if (gReceivedRemoteLinkPlayers && gWirelessCommType)\n        {\n            LoadWirelessStatusIndicatorSpriteGfx();\n            CreateWirelessStatusIndicatorSprite(0, 0);\n        }\n        sBerryBlender->mainState++;\n        break;\n    case 3:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);\n        sBerryBlender->mainState++;\n        break;\n    case 4:\n        DrawBlenderBg();\n        if (!gPaletteFade.active)\n        {\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 5:\n        PrintMessage(&sBerryBlender->textState, sText_CommunicationStandby, 0);\n        sBerryBlender->mainState = 8;\n        sBerryBlender->framesToWait = 0;\n        break;\n    case 8:\n         \n        sBerryBlender->mainState++;\n        sBerryBlender->playerToThrowBerry = 0;\n        ConvertItemToBlenderBerry(&sBerryBlender->blendedBerries[0], gSpecialVar_ItemId);\n        memcpy(gBlockSendBuffer, &sBerryBlender->blendedBerries[0], sizeof(struct BlenderBerry));\n        SetLinkStandbyCallback();\n        sBerryBlender->framesToWait = 0;\n        break;\n    case 9:\n        if (IsLinkTaskFinished())\n        {\n            ResetBlockReceivedFlags();\n            if (GetMultiplayerId() == 0)\n                SendBlockRequest(BLOCK_REQ_SIZE_40);\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 10:\n        if (++sBerryBlender->framesToWait > 20)\n        {\n             \n            ClearDialogWindowAndFrameToTransparent(WIN_MSG, TRUE);\n            if (GetBlockReceivedStatus() == GetLinkPlayerCountAsBitFlags())\n            {\n                for (i = 0; i < GetLinkPlayerCount(); i++)\n                {\n                    memcpy(&sBerryBlender->blendedBerries[i], &gBlockRecvBuffer[i][0], sizeof(struct BlenderBerry));\n                    sBerryBlender->chosenItemId[i] = sBerryBlender->blendedBerries[i].itemId;\n                }\n\n                ResetBlockReceivedFlags();\n                sBerryBlender->mainState++;\n            }\n        }\n        break;\n    case 11:\n        sBerryBlender->numPlayers = GetLinkPlayerCount();\n\n         \n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            if (sBerryBlender->playerToThrowBerry == sPlayerIdMap[sBerryBlender->numPlayers - 2][i])\n            {\n                CreateBerrySprite(sBerryBlender->chosenItemId[sBerryBlender->playerToThrowBerry], i);\n                break;\n            }\n        }\n\n        sBerryBlender->framesToWait = 0;\n        sBerryBlender->mainState++;\n        sBerryBlender->playerToThrowBerry++;\n        break;\n    case 12:\n        if (++sBerryBlender->framesToWait > 60)\n        {\n            if (sBerryBlender->playerToThrowBerry >= sBerryBlender->numPlayers)\n            {\n                 \n                sBerryBlender->mainState++;\n                sBerryBlender->arrowPos = sArrowStartPos[sArrowStartPosIds[sBerryBlender->numPlayers - 2]] - ARROW_FALL_ROTATION;\n            }\n            else\n            {\n                 \n                sBerryBlender->mainState--;\n            }\n            sBerryBlender->framesToWait = 0;\n        }\n        break;\n    case 13:\n        if (IsLinkTaskFinished())\n        {\n            sBerryBlender->mainState++;\n            DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n            PlaySE(SE_FALL);\n            ShowBg(2);\n        }\n        break;\n    case 14:\n        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);\n        sBerryBlender->arrowPos += 0x200;\n        sBerryBlender->centerScale += 4;\n        if (sBerryBlender->centerScale > 255)\n        {\n            SetGpuRegBits(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(2));\n            sBerryBlender->mainState++;\n            sBerryBlender->centerScale = 256;\n            sBerryBlender->arrowPos = sArrowStartPos[sArrowStartPosIds[sBerryBlender->numPlayers - 2]];\n            sBerryBlender->framesToWait = 0;\n            PlaySE(SE_TRUCK_DOOR);\n            SetPlayerIdMaps();\n            PrintPlayerNames();\n        }\n        DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n        break;\n    case 15:\n        if (UpdateBlenderLandScreenShake())\n        {\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->mainState++;\n        }\n        DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n        break;\n    case 16:\n        CreateSprite(&sSpriteTemplate_CountdownNumbers, 120, -16, 3);\n        sBerryBlender->mainState++;\n        break;\n    case 17:\n         \n         \n        break;\n    case 18:\n        sBerryBlender->mainState++;\n        break;\n    case 19:\n        SetLinkStandbyCallback();\n        sBerryBlender->mainState++;\n        break;\n    case 20:\n        if (IsLinkTaskFinished())\n        {\n            SetBerryBlenderLinkCallback();\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 21:\n        sBerryBlender->speed = MIN_ARROW_SPEED;\n        sBerryBlender->gameFrameTime = 0;\n        SetMainCallback2(CB2_PlayBlender);\n        if (GetCurrentMapMusic() != MUS_CYCLING)\n        {\n            sBerryBlender->savedMusic = GetCurrentMapMusic();\n        }\n        PlayBGM(MUS_CYCLING);\n        break;\n    }\n\n    Blender_DummiedOutFunc(sBerryBlender->bg_X, sBerryBlender->bg_Y);\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BGCNT_PRIORITY",
+        "BeginNormalPaletteFade",
+        "Blender_DummiedOutFunc",
+        "BuildOamBuffer",
+        "ClearDialogWindowAndFrameToTransparent",
+        "ConvertItemToBlenderBerry",
+        "CreateBerrySprite",
+        "CreateSprite",
+        "CreateWirelessStatusIndicatorSprite",
+        "DrawBlenderBg",
+        "DrawBlenderCenter",
+        "GetBlockReceivedStatus",
+        "GetCurrentMapMusic",
+        "GetLinkPlayerCount",
+        "GetLinkPlayerCountAsBitFlags",
+        "GetMultiplayerId",
+        "InitBlenderBgs",
+        "IsLinkTaskFinished",
+        "LoadBerryBlenderGfx",
+        "LoadWirelessStatusIndicatorSpriteGfx",
+        "PlayBGM",
+        "PlaySE",
+        "PrintMessage",
+        "PrintPlayerNames",
+        "ResetBlockReceivedFlags",
+        "RunTasks",
+        "RunTextPrinters",
+        "SendBlockRequest",
+        "SetBerryBlenderLinkCallback",
+        "SetGpuRegBits",
+        "SetLinkStandbyCallback",
+        "SetMainCallback2",
+        "SetPlayerIdMaps",
+        "ShowBg",
+        "StartSpriteAnim",
+        "UpdateBlenderCenter",
+        "UpdateBlenderLandScreenShake",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 201
+    },
+    "InitBlenderBgs": {
+      "returnType": "void",
+      "signature": "static void InitBlenderBgs(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetGpuReg(REG_OFFSET_DISPCNT, 0);\n\n    ResetSpriteData();\n    FreeAllSpritePalettes();\n    ResetTasks();\n\n    SetVBlankCallback(VBlankCB_BerryBlender);\n\n    ResetBgsAndClearDma3BusyFlags(0);\n    InitBgsFromTemplates(1, sBgTemplates, ARRAY_COUNT(sBgTemplates));\n\n    SetBgTilemapBuffer(1, sBerryBlender->tilemapBuffers[0]);\n    SetBgTilemapBuffer(2, sBerryBlender->tilemapBuffers[1]);\n    LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(13));\n    LoadMessageBoxGfx(0, 0x14, BG_PLTT_ID(15));\n    InitBerryBlenderWindows();\n\n    sBerryBlender->unk0 = 0;\n    sBerryBlender->speed = 0;\n    sBerryBlender->arrowPos = 0;\n    sBerryBlender->maxRPM = 0;\n    sBerryBlender->bg_X = 0;\n    sBerryBlender->bg_Y = 0;",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BG_PLTT_ID",
+        "FreeAllSpritePalettes",
+        "InitBerryBlenderWindows",
+        "InitBgsFromTemplates",
+        "LoadMessageBoxGfx",
+        "LoadUserWindowBorderGfx",
+        "ResetBgsAndClearDma3BusyFlags",
+        "ResetSpriteData",
+        "ResetTasks",
+        "SetBgTilemapBuffer",
+        "SetGpuReg",
+        "SetVBlankCallback"
+      ],
+      "lineCount": 23
+    },
+    "GetArrowProximity": {
+      "returnType": "u8",
+      "signature": "static u8 GetArrowProximity(u16 arrowPos, u8 playerId)",
+      "paramsRaw": "u16 arrowPos, u8 playerId",
+      "paramsList": [
+        {
+          "name": "arrowPos",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "playerId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u32 pos = (arrowPos / 256) + 24;\n    u8 arrowId = sBerryBlender->playerIdToArrowId[playerId];\n    u32 hitRangeStart = sArrowHitRangeStart[arrowId];\n\n    if (pos >= hitRangeStart && pos < hitRangeStart + 48)\n    {\n        if (pos >= hitRangeStart + 20 && pos < hitRangeStart + 28)\n            return PROXIMITY_BEST;\n        else\n            return PROXIMITY_GOOD;\n    }\n\n    return PROXIMITY_MISS;",
+      "callsTo": [],
+      "lineCount": 13
+    },
+    "SetOpponentsBerryData": {
+      "returnType": "void",
+      "signature": "static void SetOpponentsBerryData(u16 playerBerryItemId, u8 playersNum, struct BlenderBerry *playerBerry)",
+      "paramsRaw": "u16 playerBerryItemId, u8 playersNum, struct BlenderBerry *playerBerry",
+      "paramsList": [
+        {
+          "name": "playerBerryItemId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "playersNum",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "playerBerry",
+          "typeRaw": "struct BlenderBerry *"
+        }
+      ],
+      "body": "u16 opponentSetId = 0;\n    u16 opponentBerryId;\n    u16 berryMasterDiff;\n    u16 i;\n\n    if (playerBerryItemId == ITEM_ENIGMA_BERRY)\n    {\n        for (i = 0; i < FLAVOR_COUNT; i++)\n        {\n            if (playerBerry->flavors[opponentSetId] > playerBerry->flavors[i])\n                opponentSetId = i;\n        }\n        opponentSetId += NUM_NPC_BERRIES;\n    }\n    else\n    {\n        opponentSetId = ITEM_TO_BERRY(playerBerryItemId) - 1;\n        if (opponentSetId >= NUM_NPC_BERRIES)\n            opponentSetId = (opponentSetId % NUM_NPC_BERRIES) + NUM_NPC_BERRIES;\n    }\n    for (i = 0; i < playersNum - 1; i++)\n    {\n        opponentBerryId = sOpponentBerrySets[opponentSetId][i];\n        berryMasterDiff = ITEM_TO_BERRY(playerBerryItemId) - ITEM_TO_BERRY(ITEM_SPELON_BERRY);\n        if (!FlagGet(FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER) && gSpecialVar_0x8004 == 1)\n        {\n            opponentSetId %= ARRAY_COUNT(sBerryMasterBerries);\n            opponentBerryId = sBerryMasterBerries[opponentSetId];\n\n             \n             \n            if (berryMasterDiff < ARRAY_COUNT(sBerryMasterBerries))\n                opponentBerryId -= ARRAY_COUNT(sBerryMasterBerries);\n        }\n        SetPlayerBerryData(i + 1, opponentBerryId + FIRST_BERRY_INDEX);\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "FlagGet",
+        "ITEM_TO_BERRY",
+        "SetPlayerBerryData"
+      ],
+      "lineCount": 36
+    },
+    "SetPlayerIdMaps": {
+      "returnType": "void",
+      "signature": "static void SetPlayerIdMaps(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i, j;\n\n    for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n    {\n        sBerryBlender->playerIdToArrowId[i] = NO_PLAYER;\n        sBerryBlender->arrowIdToPlayerId[i] = sPlayerIdMap[sBerryBlender->numPlayers - 2][i];\n    }\n    for (j = 0; j < BLENDER_MAX_PLAYERS; j++)\n    {\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            if (sBerryBlender->arrowIdToPlayerId[i] == j)\n                sBerryBlender->playerIdToArrowId[j] = i;\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 15
+    },
+    "PrintPlayerNames": {
+      "returnType": "void",
+      "signature": "static void PrintPlayerNames(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i, xPos;\n    u32 playerId = 0;\n    u8 text[20];\n\n    if (gReceivedRemoteLinkPlayers)\n        playerId = GetMultiplayerId();\n\n    for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n    {\n        if (sBerryBlender->arrowIdToPlayerId[i] != NO_PLAYER)\n        {\n            sBerryBlender->playerArrowSpriteIds[sBerryBlender->arrowIdToPlayerId[i]] = sBerryBlender->playerArrowSpriteIds2[i];\n            StartSpriteAnim(&gSprites[sBerryBlender->playerArrowSpriteIds[sBerryBlender->arrowIdToPlayerId[i]]], i);\n\n            text[0] = EOS;\n            StringCopy(text, gLinkPlayers[sBerryBlender->arrowIdToPlayerId[i]].name);\n            xPos = GetStringCenterAlignXOffset(FONT_NORMAL, text, 0x38);\n\n            if (playerId == sBerryBlender->arrowIdToPlayerId[i])\n                Blender_AddTextPrinter(i, text, xPos, 1, 0, 2);  \n            else\n                Blender_AddTextPrinter(i, text, xPos, 1, 0, 1);\n\n            PutWindowTilemap(i);\n            CopyWindowToVram(i, COPYWIN_FULL);\n        }\n    }",
+      "callsTo": [
+        "Blender_AddTextPrinter",
+        "CopyWindowToVram",
+        "GetMultiplayerId",
+        "GetStringCenterAlignXOffset",
+        "PutWindowTilemap",
+        "StartSpriteAnim",
+        "StringCopy"
+      ],
+      "lineCount": 27
+    },
+    "CB2_StartBlenderLocal": {
+      "returnType": "void",
+      "signature": "static void CB2_StartBlenderLocal(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i, j;\n\n    switch (sBerryBlender->mainState)\n    {\n    case 0:\n        SetWirelessCommType0();\n        InitBlenderBgs();\n        SetPlayerBerryData(0, gSpecialVar_ItemId);\n        ConvertItemToBlenderBerry(&sBerryBlender->blendedBerries[0], gSpecialVar_ItemId);\n        SetOpponentsBerryData(gSpecialVar_ItemId, sBerryBlender->numPlayers, &sBerryBlender->blendedBerries[0]);\n\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            sBerryBlender->playerContinueResponses[i] = 0;\n            for (j = 0; j < NUM_SCORE_TYPES; j++)\n            {\n                sBerryBlender->scores[i][j] = 0;\n            }\n        }\n\n        sBerryBlender->playAgainState = 0;\n        sBerryBlender->loadGfxState = 0;\n        gLinkType = LINKTYPE_BERRY_BLENDER;\n        sBerryBlender->mainState++;\n        break;\n    case 1:\n        if (LoadBerryBlenderGfx())\n        {\n            sBerryBlender->mainState++;\n            UpdateBlenderCenter();\n        }\n        break;\n    case 2:\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            sBerryBlender->playerArrowSpriteIds2[i] = CreateSprite(&sSpriteTemplate_PlayerArrow, sPlayerArrowPos[i][0], sPlayerArrowPos[i][1], 1);\n            StartSpriteAnim(&gSprites[sBerryBlender->playerArrowSpriteIds2[i]], i + 8);\n        }\n        sBerryBlender->mainState++;\n        break;\n    case 3:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);\n        sBerryBlender->mainState++;\n        sBerryBlender->framesToWait = 0;\n        break;\n    case 4:\n        if (++sBerryBlender->framesToWait == 2)\n            DrawBlenderBg();\n        if (!gPaletteFade.active)\n            sBerryBlender->mainState = 8;\n        break;\n    case 8:\n        sBerryBlender->mainState = 11;\n        sBerryBlender->playerToThrowBerry = 0;\n        break;\n    case 11:\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n             \n            u32 playerId = sPlayerIdMap[sBerryBlender->numPlayers - 2][i];\n            if (sBerryBlender->playerToThrowBerry == playerId)\n            {\n                CreateBerrySprite(sBerryBlender->chosenItemId[sBerryBlender->playerToThrowBerry], i);\n                break;\n            }\n        }\n        sBerryBlender->framesToWait = 0;\n        sBerryBlender->mainState++;\n        sBerryBlender->playerToThrowBerry++;\n        break;\n    case 12:\n        if (++sBerryBlender->framesToWait > 60)\n        {\n            if (sBerryBlender->playerToThrowBerry >= sBerryBlender->numPlayers)\n            {\n                 \n                sBerryBlender->arrowPos = sArrowStartPos[sArrowStartPosIds[sBerryBlender->numPlayers - 2]] - ARROW_FALL_ROTATION;\n                sBerryBlender->mainState++;\n            }\n            else\n            {\n                 \n                sBerryBlender->mainState--;\n            }\n            sBerryBlender->framesToWait = 0;\n        }\n        break;\n    case 13:\n        sBerryBlender->mainState++;\n        SetPlayerIdMaps();\n        PlaySE(SE_FALL);\n        DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n        ShowBg(2);\n        break;\n    case 14:\n        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);\n        sBerryBlender->arrowPos += 0x200;\n        sBerryBlender->centerScale += 4;\n        if (sBerryBlender->centerScale > 255)\n        {\n            sBerryBlender->mainState++;\n            sBerryBlender->centerScale = 256;\n            sBerryBlender->arrowPos = sArrowStartPos[sArrowStartPosIds[sBerryBlender->numPlayers - 2]];\n            SetGpuRegBits(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(2));\n            sBerryBlender->framesToWait = 0;\n            PlaySE(SE_TRUCK_DOOR);\n            PrintPlayerNames();\n        }\n        DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n        break;\n    case 15:\n        if (UpdateBlenderLandScreenShake())\n        {\n            sBerryBlender->mainState++;\n        }\n        DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n        break;\n    case 16:\n        CreateSprite(&sSpriteTemplate_CountdownNumbers, 120, -16, 3);\n        sBerryBlender->mainState++;\n        break;\n    case 17:\n         \n         \n        break;\n    case 18:\n        sBerryBlender->mainState++;\n        break;\n    case 19:\n        sBerryBlender->mainState++;\n        break;\n    case 20:\n        sBerryBlender->mainState++;\n        break;\n    case 21:\n        ResetLinkCmds();\n        sBerryBlender->speed = MIN_ARROW_SPEED;\n        sBerryBlender->gameFrameTime = 0;\n        sBerryBlender->perfectOpponents = FALSE;\n        sBerryBlender->slowdownTimer = 0;\n        SetMainCallback2(CB2_PlayBlender);\n\n        if (gSpecialVar_0x8004 == 1)\n        {\n            if (!FlagGet(FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER))\n                sBerryBlender->opponentTaskIds[0] = CreateTask(Task_HandleBerryMaster, 10);\n            else\n                sBerryBlender->opponentTaskIds[0] = CreateTask(sLocalOpponentTasks[0], 10);\n        }\n\n        if (gSpecialVar_0x8004 > 1)\n        {\n            for (i = 0; i < gSpecialVar_0x8004; i++)\n                sBerryBlender->opponentTaskIds[i] = CreateTask(sLocalOpponentTasks[i], 10 + i);\n        }\n\n        if (GetCurrentMapMusic() != MUS_CYCLING)\n            sBerryBlender->savedMusic = GetCurrentMapMusic();\n\n        PlayBGM(MUS_CYCLING);\n        PlaySE(SE_BERRY_BLENDER);\n        UpdateHitPitch();\n        break;\n    }\n\n    Blender_DummiedOutFunc(sBerryBlender->bg_X, sBerryBlender->bg_Y);\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BGCNT_PRIORITY",
+        "BeginNormalPaletteFade",
+        "Blender_DummiedOutFunc",
+        "BuildOamBuffer",
+        "ConvertItemToBlenderBerry",
+        "CreateBerrySprite",
+        "CreateSprite",
+        "CreateTask",
+        "DrawBlenderBg",
+        "DrawBlenderCenter",
+        "FlagGet",
+        "GetCurrentMapMusic",
+        "InitBlenderBgs",
+        "LoadBerryBlenderGfx",
+        "PlayBGM",
+        "PlaySE",
+        "PrintPlayerNames",
+        "ResetLinkCmds",
+        "RunTasks",
+        "RunTextPrinters",
+        "SetGpuRegBits",
+        "SetMainCallback2",
+        "SetOpponentsBerryData",
+        "SetPlayerBerryData",
+        "SetPlayerIdMaps",
+        "SetWirelessCommType0",
+        "ShowBg",
+        "StartSpriteAnim",
+        "UpdateBlenderCenter",
+        "UpdateBlenderLandScreenShake",
+        "UpdateHitPitch",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 171
+    },
+    "ResetLinkCmds": {
+      "returnType": "void",
+      "signature": "static void ResetLinkCmds(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i;\n    for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n    {\n        gSendCmd[BLENDER_COMM_INPUT_STATE] = 0;\n        gSendCmd[BLENDER_COMM_SCORE] = 0;\n        gRecvCmds[i][BLENDER_COMM_INPUT_STATE] = 0;\n        gRecvCmds[i][BLENDER_COMM_SCORE] = 0;\n    }",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "Task_OpponentMiss": {
+      "returnType": "void",
+      "signature": "static void Task_OpponentMiss(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if(++gTasks[taskId].tTimer > gTasks[taskId].tDelay)\n   {\n        gRecvCmds[gTasks[taskId].tPlayerId][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_MISS;\n        DestroyTask(taskId);\n   }",
+      "callsTo": [
+        "DestroyTask"
+      ],
+      "lineCount": 5
+    },
+    "CreateOpponentMissTask": {
+      "returnType": "void",
+      "signature": "static void CreateOpponentMissTask(u8 playerId, u8 delay)",
+      "paramsRaw": "u8 playerId, u8 delay",
+      "paramsList": [
+        {
+          "name": "playerId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "delay",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 taskId = CreateTask(Task_OpponentMiss, 80);\n    gTasks[taskId].tDelay = delay;\n    gTasks[taskId].tPlayerId = playerId;",
+      "callsTo": [
+        "CreateTask"
+      ],
+      "lineCount": 3
+    },
+    "Task_HandleOpponent1": {
+      "returnType": "void",
+      "signature": "static void Task_HandleOpponent1(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (GetArrowProximity(sBerryBlender->arrowPos, 1) == PROXIMITY_BEST)\n    {\n        if (!gTasks[taskId].tDidInput)\n        {\n            if (!sBerryBlender->perfectOpponents)\n            {\n                u8 rand = Random() / 655;\n                if (sBerryBlender->speed < 500)\n                {\n                    if (rand > 75)\n                        gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                    else\n                        gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n\n                     \n                    #ifndef BUGFIX\n                    gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                    #endif\n                }\n                else if (sBerryBlender->speed < 1500)\n                {\n                    if (rand > 80)\n                    {\n                        gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                    }\n                    else\n                    {\n                        u8 value = rand - 21;\n                        if (value < 60)\n                            gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                        else if (rand < 10)\n                            CreateOpponentMissTask(1, 5);\n                    }\n                }\n                else if (rand <= 90)\n                {\n                    u8 value = rand - 71;\n                    if (value < 20)\n                        gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                    else if (rand < 30)\n                        CreateOpponentMissTask(1, 5);\n                }\n                else\n                {\n                    gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                }\n            }\n            else\n            {\n                gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n            }\n\n            gTasks[taskId].tDidInput = TRUE;\n        }\n    }\n    else\n    {\n        gTasks[taskId].tDidInput = FALSE;\n    }",
+      "callsTo": [
+        "CreateOpponentMissTask",
+        "GetArrowProximity",
+        "Random"
+      ],
+      "lineCount": 59
+    },
+    "Task_HandleOpponent2": {
+      "returnType": "void",
+      "signature": "static void Task_HandleOpponent2(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u32 var1 = (sBerryBlender->arrowPos + 0x1800) & 0xFFFF;\n    u32 arrowId = sBerryBlender->playerIdToArrowId[2] & 0xFF;\n    if ((var1 >> 8) > sArrowHitRangeStart[arrowId] + 20 && (var1 >> 8) < sArrowHitRangeStart[arrowId] + 40)\n    {\n        if (!gTasks[taskId].tDidInput)\n        {\n            if (!sBerryBlender->perfectOpponents)\n            {\n                u8 rand = Random() / 655;\n                if (sBerryBlender->speed < 500)\n                {\n                    if (rand > 66)\n                        gRecvCmds[2][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                    else\n                        gRecvCmds[2][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                }\n                else\n                {\n                    u8 value;\n                    if (rand > 65)\n                        gRecvCmds[2][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                    value = rand - 41;\n                    if (value < 25)\n                        gRecvCmds[2][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                    if (rand < 10)\n                        CreateOpponentMissTask(2, 5);\n                }\n\n                gTasks[taskId].tDidInput = TRUE;\n            }\n            else\n            {\n                gRecvCmds[2][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                gTasks[taskId].tDidInput = TRUE;\n            }\n        }\n    }\n    else\n    {\n        gTasks[taskId].tDidInput = FALSE;\n    }",
+      "callsTo": [
+        "CreateOpponentMissTask",
+        "Random"
+      ],
+      "lineCount": 41
+    },
+    "Task_HandleOpponent3": {
+      "returnType": "void",
+      "signature": "static void Task_HandleOpponent3(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u32 var1 = (sBerryBlender->arrowPos + 0x1800) & 0xFFFF;\n    u32 arrowId = sBerryBlender->playerIdToArrowId[3] & 0xFF;\n    if ((var1 >> 8) > sArrowHitRangeStart[arrowId] + 20 && (var1 >> 8) < sArrowHitRangeStart[arrowId] + 40)\n    {\n        if (gTasks[taskId].data[0] == 0)\n        {\n            if (!sBerryBlender->perfectOpponents)\n            {\n                u8 rand = (Random() / 655);\n                if (sBerryBlender->speed < 500)\n                {\n                    if (rand > 88)\n                        gRecvCmds[3][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                    else\n                        gRecvCmds[3][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                }\n                else\n                {\n                    if (rand > 60)\n                    {\n                        gRecvCmds[3][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                    }\n                    else\n                    {\n                        s8 value = rand - 56;  \n                        u8 value2 = value;\n                        if (value2 < 5)\n                            gRecvCmds[3][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n                    }\n                    if (rand < 5)\n                        CreateOpponentMissTask(3, 5);\n                }\n                gTasks[taskId].tDidInput = TRUE;\n            }\n            else\n            {\n                gRecvCmds[3][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n                gTasks[taskId].tDidInput = TRUE;\n            }\n        }\n    }\n    else\n    {\n        gTasks[taskId].tDidInput = FALSE;\n    }",
+      "callsTo": [
+        "CreateOpponentMissTask",
+        "Random"
+      ],
+      "lineCount": 45
+    },
+    "Task_HandleBerryMaster": {
+      "returnType": "void",
+      "signature": "static void Task_HandleBerryMaster(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (GetArrowProximity(sBerryBlender->arrowPos, 1) == PROXIMITY_BEST)\n    {\n        if (!gTasks[taskId].tDidInput)\n        {\n            gRecvCmds[1][BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n            gTasks[taskId].tDidInput = TRUE;\n        }\n    }\n    else\n    {\n        gTasks[taskId].tDidInput = FALSE;\n    }",
+      "callsTo": [
+        "GetArrowProximity"
+      ],
+      "lineCount": 12
+    },
+    "CreateScoreSymbolSprite": {
+      "returnType": "void",
+      "signature": "static void CreateScoreSymbolSprite(u16 cmd, u8 arrowId)",
+      "paramsRaw": "u16 cmd, u8 arrowId",
+      "paramsList": [
+        {
+          "name": "cmd",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "arrowId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 spriteId;\n\n    spriteId = CreateSprite(&sSpriteTemplate_ScoreSymbols,\n                            sPlayerArrowPos[arrowId][0] - (10 * sPlayerArrowQuadrant[arrowId][0]),\n                            sPlayerArrowPos[arrowId][1] - (10 * sPlayerArrowQuadrant[arrowId][1]),\n                            1);\n    if (cmd == LINKCMD_BLENDER_SCORE_BEST)\n    {\n        StartSpriteAnim(&gSprites[spriteId], SCOREANIM_BEST_FLASH);\n        gSprites[spriteId].callback = SpriteCB_ScoreSymbolBest;\n        PlaySE(SE_ICE_STAIRS);\n    }\n    else if (cmd == LINKCMD_BLENDER_SCORE_GOOD)\n    {\n        StartSpriteAnim(&gSprites[spriteId], SCOREANIM_GOOD);\n        PlaySE(SE_SUCCESS);\n    }\n    else if (cmd == LINKCMD_BLENDER_SCORE_MISS)\n    {\n        StartSpriteAnim(&gSprites[spriteId], SCOREANIM_MISS);\n        PlaySE(SE_FAILURE);\n    }\n    CreateParticleSprites();",
+      "callsTo": [
+        "CreateParticleSprites",
+        "CreateSprite",
+        "PlaySE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 23
+    },
+    "UpdateSpeedFromHit": {
+      "returnType": "void",
+      "signature": "static void UpdateSpeedFromHit(u16 cmd)",
+      "paramsRaw": "u16 cmd",
+      "paramsList": [
+        {
+          "name": "cmd",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "UpdateHitPitch();\n    switch (cmd)\n    {\n    case LINKCMD_BLENDER_SCORE_BEST:\n        if (sBerryBlender->speed < 1500)\n        {\n            sBerryBlender->speed += (384 / sNumPlayersToSpeedDivisor[sBerryBlender->numPlayers]);\n        }\n        else\n        {\n            sBerryBlender->speed += (128 / sNumPlayersToSpeedDivisor[sBerryBlender->numPlayers]);\n            ShakeBgCoordForHit(&sBerryBlender->bg_X, (sBerryBlender->speed / 100) - 10);\n            ShakeBgCoordForHit(&sBerryBlender->bg_Y, (sBerryBlender->speed / 100) - 10);\n        }\n        break;\n    case LINKCMD_BLENDER_SCORE_GOOD:\n        if (sBerryBlender->speed < 1500)\n            sBerryBlender->speed += (256 / sNumPlayersToSpeedDivisor[sBerryBlender->numPlayers]);\n        break;\n    case LINKCMD_BLENDER_SCORE_MISS:\n        sBerryBlender->speed -= (256 / sNumPlayersToSpeedDivisor[sBerryBlender->numPlayers]);\n        if (sBerryBlender->speed < MIN_ARROW_SPEED)\n            sBerryBlender->speed = MIN_ARROW_SPEED;\n        break;\n    }",
+      "callsTo": [
+        "ShakeBgCoordForHit",
+        "UpdateHitPitch"
+      ],
+      "lineCount": 25
+    },
+    "CheckRecvCmdMatches": {
+      "returnType": "bool32",
+      "signature": "static bool32 CheckRecvCmdMatches(u16 recvCmd, u16 linkCmd, u16 rfuCmd)",
+      "paramsRaw": "u16 recvCmd, u16 linkCmd, u16 rfuCmd",
+      "paramsList": [
+        {
+          "name": "recvCmd",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "linkCmd",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "rfuCmd",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "if (gReceivedRemoteLinkPlayers && gWirelessCommType)\n    {\n        if ((recvCmd & RFUCMD_MASK) == rfuCmd)\n            return TRUE;\n    }\n    else\n    {\n        if (recvCmd == linkCmd)\n            return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 12
+    },
+    "UpdateOpponentScores": {
+      "returnType": "void",
+      "signature": "static void UpdateOpponentScores(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i;\n\n    if (gSpecialVar_0x8004 != 0)\n    {\n         \n        if (gSendCmd[BLENDER_COMM_SCORE] != 0)\n        {\n            gRecvCmds[0][BLENDER_COMM_SCORE] = gSendCmd[BLENDER_COMM_SCORE];\n            gRecvCmds[0][BLENDER_COMM_INPUT_STATE] = LINKCMD_BLENDER_SEND_KEYS;\n            gSendCmd[BLENDER_COMM_SCORE] = 0;\n        }\n\n         \n         \n        for (i = 1; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            if (gRecvCmds[i][BLENDER_COMM_SCORE] != 0)\n                gRecvCmds[i][BLENDER_COMM_INPUT_STATE] = LINKCMD_BLENDER_SEND_KEYS;\n        }\n    }\n    for (i = 0; i < sBerryBlender->numPlayers; i++)\n    {\n        if (CheckRecvCmdMatches(gRecvCmds[i][BLENDER_COMM_INPUT_STATE], LINKCMD_BLENDER_SEND_KEYS, RFUCMD_BLENDER_SEND_KEYS))\n        {\n            u32 arrowId = sBerryBlender->playerIdToArrowId[i];\n            if (gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_BEST)\n            {\n                UpdateSpeedFromHit(LINKCMD_BLENDER_SCORE_BEST);\n                sBerryBlender->progressBarValue += (sBerryBlender->speed / 55);\n                if (sBerryBlender->progressBarValue >= MAX_PROGRESS_BAR)\n                    sBerryBlender->progressBarValue = MAX_PROGRESS_BAR;\n                CreateScoreSymbolSprite(LINKCMD_BLENDER_SCORE_BEST, arrowId);\n                sBerryBlender->scores[i][SCORE_BEST]++;\n            }\n            else if (gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_GOOD)\n            {\n                UpdateSpeedFromHit(LINKCMD_BLENDER_SCORE_GOOD);\n                sBerryBlender->progressBarValue += (sBerryBlender->speed / 70);\n                CreateScoreSymbolSprite(LINKCMD_BLENDER_SCORE_GOOD, arrowId);\n                sBerryBlender->scores[i][SCORE_GOOD]++;\n            }\n            else if (gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_MISS)\n            {\n                CreateScoreSymbolSprite(LINKCMD_BLENDER_SCORE_MISS, arrowId);\n                UpdateSpeedFromHit(LINKCMD_BLENDER_SCORE_MISS);\n                if (sBerryBlender->scores[i][SCORE_MISS] < 999)\n                    sBerryBlender->scores[i][SCORE_MISS]++;\n            }\n\n             \n             \n            #ifdef BUGFIX\n            if (gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_MISS\n             || gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_BEST\n             || gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_GOOD)\n            #else\n            if (gRecvCmds[i][BLENDER_COMM_SCORE] == LINKCMD_BLENDER_SCORE_MISS\n             || gRecvCmds[BLENDER_COMM_SCORE][i] == LINKCMD_BLENDER_SCORE_BEST\n             || gRecvCmds[BLENDER_COMM_SCORE][i] == LINKCMD_BLENDER_SCORE_GOOD)\n            #endif\n            {\n                if (sBerryBlender->speed > 1500)\n                    m4aMPlayTempoControl(&gMPlayInfo_BGM, ((sBerryBlender->speed - 750) / 20) + 256);\n                else\n                    m4aMPlayTempoControl(&gMPlayInfo_BGM, 256);\n            }\n        }\n    }\n    if (gSpecialVar_0x8004 != 0)\n    {\n        for (i = 0; i < sBerryBlender->numPlayers; i++)\n        {\n            gRecvCmds[i][BLENDER_COMM_INPUT_STATE] = 0;\n            gRecvCmds[i][BLENDER_COMM_SCORE] = 0;\n        }\n    }",
+      "callsTo": [
+        "CheckRecvCmdMatches",
+        "CreateScoreSymbolSprite",
+        "UpdateSpeedFromHit"
+      ],
+      "lineCount": 76
+    },
+    "HandlePlayerInput": {
+      "returnType": "void",
+      "signature": "static void HandlePlayerInput(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 arrowId;\n    bool8 pressedA = FALSE;\n    u8 playerId = 0;\n\n    if (gReceivedRemoteLinkPlayers)\n        playerId = GetMultiplayerId();\n\n    arrowId = sBerryBlender->playerIdToArrowId[playerId];\n\n    if (sBerryBlender->gameEndState == 0)\n    {\n        if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A && JOY_NEW(A_BUTTON))\n        {\n            if (JOY_HELD_RAW(A_BUTTON | L_BUTTON) != (A_BUTTON | L_BUTTON))\n                pressedA = TRUE;\n        }\n        else if (JOY_NEW(A_BUTTON))\n        {\n            pressedA = TRUE;\n        }\n\n        if (pressedA)\n        {\n            u8 proximity;\n            StartSpriteAnim(&gSprites[sBerryBlender->playerArrowSpriteIds[sBerryBlender->arrowIdToPlayerId[arrowId]]], arrowId + 4);\n            proximity = GetArrowProximity(sBerryBlender->arrowPos, playerId);\n\n            if (proximity == PROXIMITY_BEST)\n                gSendCmd[BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_BEST;\n            else if (proximity == PROXIMITY_GOOD)\n                gSendCmd[BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_GOOD;\n            else\n                gSendCmd[BLENDER_COMM_SCORE] = LINKCMD_BLENDER_SCORE_MISS;\n        }\n    }\n    if (++sBerryBlender->slowdownTimer > 5)\n    {\n        if (sBerryBlender->speed > MIN_ARROW_SPEED)\n            sBerryBlender->speed--;\n        sBerryBlender->slowdownTimer = 0;\n    }\n\n    if (gEnableContestDebugging && JOY_NEW(L_BUTTON))\n        sBerryBlender->perfectOpponents ^= 1;",
+      "callsTo": [
+        "GetArrowProximity",
+        "GetMultiplayerId",
+        "JOY_HELD_RAW",
+        "JOY_NEW",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 44
+    },
+    "CB2_PlayBlender": {
+      "returnType": "void",
+      "signature": "static void CB2_PlayBlender(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdateBlenderCenter();\n\n    if (sBerryBlender->gameFrameTime < (99 * 60 * 60) + (59 * 60))  \n        sBerryBlender->gameFrameTime++;\n\n    HandlePlayerInput();\n    SetLinkDebugValues((u16)(sBerryBlender->speed), sBerryBlender->progressBarValue);\n    UpdateOpponentScores();\n    TryUpdateProgressBar(sBerryBlender->progressBarValue, MAX_PROGRESS_BAR);\n    UpdateRPM(sBerryBlender->speed);\n    RestoreBgCoords();\n    ProcessLinkPlayerCmds();\n    if (sBerryBlender->gameEndState == 0 && sBerryBlender->maxProgressBarValue >= MAX_PROGRESS_BAR)\n    {\n        sBerryBlender->progressBarValue = MAX_PROGRESS_BAR;\n        sBerryBlender->gameEndState = 1;\n        SetMainCallback2(CB2_EndBlenderGame);\n    }\n\n    Blender_DummiedOutFunc(sBerryBlender->bg_X, sBerryBlender->bg_Y);\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "Blender_DummiedOutFunc",
+        "BuildOamBuffer",
+        "HandlePlayerInput",
+        "ProcessLinkPlayerCmds",
+        "RestoreBgCoords",
+        "RunTasks",
+        "RunTextPrinters",
+        "SetLinkDebugValues",
+        "SetMainCallback2",
+        "TryUpdateProgressBar",
+        "UpdateBlenderCenter",
+        "UpdateOpponentScores",
+        "UpdatePaletteFade",
+        "UpdateRPM"
+      ],
+      "lineCount": 25
+    },
+    "Blender_DummiedOutFunc": {
+      "returnType": "void",
+      "signature": "static void Blender_DummiedOutFunc(s16 bgX, s16 bgY)",
+      "paramsRaw": "s16 bgX, s16 bgY",
+      "paramsList": [
+        {
+          "name": "bgX",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "bgY",
+          "typeRaw": "s16"
+        }
+      ],
+      "body": "",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "AreBlenderBerriesSame": {
+      "returnType": "bool8",
+      "signature": "static bool8 AreBlenderBerriesSame(struct BlenderBerry *berries, u8 a, u8 b)",
+      "paramsRaw": "struct BlenderBerry *berries, u8 a, u8 b",
+      "paramsList": [
+        {
+          "name": "berries",
+          "typeRaw": "struct BlenderBerry *"
+        },
+        {
+          "name": "a",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "b",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (berries[a].itemId != berries[b].itemId\n     || (StringCompare(berries[a].name, berries[b].name) == 0\n      && (berries[a].flavors[FLAVOR_SPICY] == berries[b].flavors[FLAVOR_SPICY]\n       && berries[a].flavors[FLAVOR_DRY] == berries[b].flavors[FLAVOR_DRY]\n       && berries[a].flavors[FLAVOR_SWEET] == berries[b].flavors[FLAVOR_SWEET]\n       && berries[a].flavors[FLAVOR_BITTER] == berries[b].flavors[FLAVOR_BITTER]\n       && berries[a].flavors[FLAVOR_SOUR] == berries[b].flavors[FLAVOR_SOUR]\n       && berries[a].flavors[FLAVOR_COUNT] == berries[b].flavors[FLAVOR_COUNT])))\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "StringCompare"
+      ],
+      "lineCount": 11
+    },
+    "CalculatePokeblockColor": {
+      "returnType": "u32",
+      "signature": "static u32 CalculatePokeblockColor(struct BlenderBerry *berries, s16 *_flavors, u8 numPlayers, u8 negativeFlavors)",
+      "paramsRaw": "struct BlenderBerry *berries, s16 *_flavors, u8 numPlayers, u8 negativeFlavors",
+      "paramsList": [
+        {
+          "name": "berries",
+          "typeRaw": "struct BlenderBerry *"
+        },
+        {
+          "name": "_flavors",
+          "typeRaw": "s16 *"
+        },
+        {
+          "name": "numPlayers",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "negativeFlavors",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 flavors[FLAVOR_COUNT + 1];\n    s32 i, j;\n    u8 numFlavors;\n\n    for (i = 0; i < FLAVOR_COUNT + 1; i++)\n        flavors[i] = _flavors[i];\n\n    j = 0;\n    for (i = 0; i < FLAVOR_COUNT; i++)\n    {\n        if (flavors[i] == 0)\n            j++;\n    }\n\n     \n     \n    if (j == FLAVOR_COUNT || negativeFlavors > 3)\n        return PBLOCK_CLR_BLACK;\n\n    for (i = 0; i < numPlayers; i++)\n    {\n        for (j = 0; j < numPlayers; j++)\n        {\n            if (berries[i].itemId == berries[j].itemId && i != j\n                && (berries[i].itemId != ITEM_ENIGMA_BERRY || AreBlenderBerriesSame(berries, i, j)))\n                    return PBLOCK_CLR_BLACK;\n        }\n    }\n\n    numFlavors = 0;\n    for (numFlavors = 0, i = 0; i < FLAVOR_COUNT; i++)\n    {\n        if (flavors[i] > 0)\n            numFlavors++;\n    }\n\n     \n    if (numFlavors > 3)\n        return PBLOCK_CLR_WHITE;\n\n    if (numFlavors == 3)\n        return PBLOCK_CLR_GRAY;\n\n    for (i = 0; i < FLAVOR_COUNT; i++)\n    {\n        if (flavors[i] > 50)\n            return PBLOCK_CLR_GOLD;\n    }\n\n     \n    if (numFlavors == 1 && flavors[FLAVOR_SPICY] > 0)\n        return PBLOCK_CLR_RED;\n    if (numFlavors == 1 && flavors[FLAVOR_DRY] > 0)\n        return PBLOCK_CLR_BLUE;\n    if (numFlavors == 1 && flavors[FLAVOR_SWEET] > 0)\n        return PBLOCK_CLR_PINK;\n    if (numFlavors == 1 && flavors[FLAVOR_BITTER] > 0)\n        return PBLOCK_CLR_GREEN;\n    if (numFlavors == 1 && flavors[FLAVOR_SOUR] > 0)\n        return PBLOCK_CLR_YELLOW;\n\n    if (numFlavors == 2)\n    {\n         \n        s32 idx = 0;\n        for (i = 0; i < FLAVOR_COUNT; i++)\n        {\n            if (flavors[i] > 0)\n                sPokeblockPresentFlavors[idx++] = i;\n        }\n         \n         \n        if (flavors[sPokeblockPresentFlavors[0]] >= flavors[sPokeblockPresentFlavors[1]])\n        {\n            if (sPokeblockPresentFlavors[0] == FLAVOR_SPICY)\n                return (sPokeblockPresentFlavors[1] << 16) | PBLOCK_CLR_PURPLE;\n            if (sPokeblockPresentFlavors[0] == FLAVOR_DRY)\n                return (sPokeblockPresentFlavors[1] << 16) | PBLOCK_CLR_INDIGO;\n            if (sPokeblockPresentFlavors[0] == FLAVOR_SWEET)\n                return (sPokeblockPresentFlavors[1] << 16) | PBLOCK_CLR_BROWN;\n            if (sPokeblockPresentFlavors[0] == FLAVOR_BITTER)\n                return (sPokeblockPresentFlavors[1] << 16) | PBLOCK_CLR_LITE_BLUE;\n            if (sPokeblockPresentFlavors[0] == FLAVOR_SOUR)\n                return (sPokeblockPresentFlavors[1] << 16) | PBLOCK_CLR_OLIVE;\n        }\n        else\n        {\n            if (sPokeblockPresentFlavors[1] == FLAVOR_SPICY)\n                return (sPokeblockPresentFlavors[0] << 16) | PBLOCK_CLR_PURPLE;\n            if (sPokeblockPresentFlavors[1] == FLAVOR_DRY)\n                return (sPokeblockPresentFlavors[0] << 16) | PBLOCK_CLR_INDIGO;\n            if (sPokeblockPresentFlavors[1] == FLAVOR_SWEET)\n                return (sPokeblockPresentFlavors[0] << 16) | PBLOCK_CLR_BROWN;\n            if (sPokeblockPresentFlavors[1] == FLAVOR_BITTER)\n                return (sPokeblockPresentFlavors[0] << 16) | PBLOCK_CLR_LITE_BLUE;\n            if (sPokeblockPresentFlavors[1] == FLAVOR_SOUR)\n                return (sPokeblockPresentFlavors[0] << 16) | PBLOCK_CLR_OLIVE;\n        }\n    }\n    return PBLOCK_CLR_NONE;",
+      "callsTo": [
+        "AreBlenderBerriesSame"
+      ],
+      "lineCount": 100
+    },
+    "Debug_SetMaxRPMStage": {
+      "returnType": "void",
+      "signature": "static void Debug_SetMaxRPMStage(s16 value)",
+      "paramsRaw": "s16 value",
+      "paramsList": [
+        {
+          "name": "value",
+          "typeRaw": "s16"
+        }
+      ],
+      "body": "sDebug_MaxRPMStage = value;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "Debug_SetGameTimeStage": {
+      "returnType": "void",
+      "signature": "static void Debug_SetGameTimeStage(s16 value)",
+      "paramsRaw": "s16 value",
+      "paramsList": [
+        {
+          "name": "value",
+          "typeRaw": "s16"
+        }
+      ],
+      "body": "sDebug_GameTimeStage = value;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "CalculatePokeblock": {
+      "returnType": "void",
+      "signature": "static void CalculatePokeblock(struct BlenderBerry *berries, struct Pokeblock *pokeblock, u8 numPlayers, u8 *flavors, u16 maxRPM)",
+      "paramsRaw": "struct BlenderBerry *berries, struct Pokeblock *pokeblock, u8 numPlayers, u8 *flavors, u16 maxRPM",
+      "paramsList": [
+        {
+          "name": "berries",
+          "typeRaw": "struct BlenderBerry *"
+        },
+        {
+          "name": "pokeblock",
+          "typeRaw": "struct Pokeblock *"
+        },
+        {
+          "name": "numPlayers",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "flavors",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "maxRPM",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 i, j;\n    s32 multiuseVar;\n    u8 numNegatives;\n\n    for (i = 0; i < FLAVOR_COUNT + 1; i++)\n        sPokeblockFlavors[i] = 0;\n\n     \n    for (i = 0; i < numPlayers; i++)\n    {\n        for (j = 0; j < FLAVOR_COUNT + 1; j++)\n            sPokeblockFlavors[j] += berries[i].flavors[j];\n    }\n\n     \n     \n     \n    multiuseVar = sPokeblockFlavors[0];\n    sPokeblockFlavors[FLAVOR_SPICY]  -= sPokeblockFlavors[FLAVOR_DRY];\n    sPokeblockFlavors[FLAVOR_DRY]    -= sPokeblockFlavors[FLAVOR_SWEET];\n    sPokeblockFlavors[FLAVOR_SWEET]  -= sPokeblockFlavors[FLAVOR_BITTER];\n    sPokeblockFlavors[FLAVOR_BITTER] -= sPokeblockFlavors[FLAVOR_SOUR];\n    sPokeblockFlavors[FLAVOR_SOUR]   -= multiuseVar;\n\n     \n    multiuseVar = 0;\n    for (i = 0; i < FLAVOR_COUNT; i++)\n    {\n        if (sPokeblockFlavors[i] < 0)\n        {\n            sPokeblockFlavors[i] = 0;\n            multiuseVar++;\n        }\n    }\n    numNegatives = multiuseVar;\n\n     \n    for (i = 0; i < FLAVOR_COUNT; i++)\n    {\n        if (sPokeblockFlavors[i] > 0)\n        {\n            if (sPokeblockFlavors[i] < multiuseVar)\n                sPokeblockFlavors[i] = 0;\n            else\n                sPokeblockFlavors[i] -= multiuseVar;\n        }\n    }\n\n    for (i = 0; i < FLAVOR_COUNT; i++)\n        sDebug_PokeblockFactorFlavors[i] = sPokeblockFlavors[i];\n\n     \n    sDebug_PokeblockFactorRPM = multiuseVar = maxRPM / 333 + 100;\n    for (i = 0; i < FLAVOR_COUNT; i++)\n    {\n        s32 remainder;\n        s32 flavor = sPokeblockFlavors[i];\n        flavor = (flavor * multiuseVar) / 10;\n        remainder = flavor % 10;\n        flavor /= 10;\n        if (remainder > 4)\n            flavor++;\n        sPokeblockFlavors[i] = flavor;\n    }\n\n    for (i = 0; i < FLAVOR_COUNT; i++)\n        sDebug_PokeblockFactorFlavorsAfterRPM[i] = sPokeblockFlavors[i];\n\n     \n    pokeblock->color = CalculatePokeblockColor(berries, &sPokeblockFlavors[0], numPlayers, numNegatives);\n    sPokeblockFlavors[FLAVOR_COUNT] = (sPokeblockFlavors[FLAVOR_COUNT] / numPlayers) - numPlayers;\n\n    if (sPokeblockFlavors[FLAVOR_COUNT] < 0)\n        sPokeblockFlavors[FLAVOR_COUNT] = 0;\n\n    if (pokeblock->color == PBLOCK_CLR_BLACK)\n    {\n         \n        multiuseVar = Random() % ARRAY_COUNT(sBlackPokeblockFlavorFlags);\n        for (i = 0; i < FLAVOR_COUNT; i++)\n        {\n            if ((sBlackPokeblockFlavorFlags[multiuseVar] >> i) & 1)\n                sPokeblockFlavors[i] = 2;\n            else\n                sPokeblockFlavors[i] = 0;\n        }\n    }\n\n    for (i = 0; i < FLAVOR_COUNT + 1; i++)\n    {\n        if (sPokeblockFlavors[i] > 255)\n            sPokeblockFlavors[i] = 255;\n    }\n\n    pokeblock->spicy  = sPokeblockFlavors[FLAVOR_SPICY];\n    pokeblock->dry    = sPokeblockFlavors[FLAVOR_DRY];\n    pokeblock->sweet  = sPokeblockFlavors[FLAVOR_SWEET];\n    pokeblock->bitter = sPokeblockFlavors[FLAVOR_BITTER];\n    pokeblock->sour   = sPokeblockFlavors[FLAVOR_SOUR];\n    pokeblock->feel   = sPokeblockFlavors[FLAVOR_COUNT];\n\n    for (i = 0; i < FLAVOR_COUNT + 1; i++)\n        flavors[i] = sPokeblockFlavors[i];",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "CalculatePokeblockColor",
+        "Random"
+      ],
+      "lineCount": 103
+    },
+    "Debug_SetStageVars": {
+      "returnType": "void",
+      "signature": "static void Debug_SetStageVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u32 frames = (u16)(sBerryBlender->gameFrameTime);\n    u16 maxRPM = sBerryBlender->maxRPM;\n    s16 stage = 0;\n\n    if (frames < 900)\n        stage = 5;\n    else if ((u16)(frames - 900) < 600)\n        stage = 4;\n    else if ((u16)(frames - 1500) < 600)\n        stage = 3;\n    else if ((u16)(frames - 2100) < 900)\n        stage = 2;\n    else if ((u16)(frames - 3300) < 300)\n        stage = 1;\n\n    Debug_SetGameTimeStage(stage);\n\n    stage = 0;\n    if (maxRPM <= 64)\n    {\n        if (maxRPM >= 50 && maxRPM < 100)\n            stage = -1;\n        else if (maxRPM >= 100 && maxRPM < 150)\n            stage = -2;\n        else if (maxRPM >= 150 && maxRPM < 200)\n            stage = -3;\n        else if (maxRPM >= 200 && maxRPM < 250)\n            stage = -4;\n        else if (maxRPM >= 250 && maxRPM < 300)\n            stage = -5;\n        else if (maxRPM >= 350 && maxRPM < 400)\n            stage = -6;\n        else if (maxRPM >= 400 && maxRPM < 450)\n            stage = -7;\n        else if (maxRPM >= 500 && maxRPM < 550)\n            stage = -8;\n        else if (maxRPM >= 550 && maxRPM < 600)\n            stage = -9;\n        else if (maxRPM >= 600)\n            stage = -10;\n    }\n\n    Debug_SetMaxRPMStage(stage);",
+      "callsTo": [
+        "Debug_SetGameTimeStage",
+        "Debug_SetMaxRPMStage"
+      ],
+      "lineCount": 43
+    },
+    "SendContinuePromptResponse": {
+      "returnType": "void",
+      "signature": "static void SendContinuePromptResponse(u16 *cmd)",
+      "paramsRaw": "u16 *cmd",
+      "paramsList": [
+        {
+          "name": "cmd",
+          "typeRaw": "u16 *"
+        }
+      ],
+      "body": "if (gReceivedRemoteLinkPlayers && gWirelessCommType)\n        *cmd = RFUCMD_SEND_PACKET;\n    else\n        *cmd = LINKCMD_SEND_PACKET;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "CB2_EndBlenderGame": {
+      "returnType": "void",
+      "signature": "static void CB2_EndBlenderGame(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i, j;\n\n    if (sBerryBlender->gameEndState < 3)\n        UpdateBlenderCenter();\n\n    GetMultiplayerId();  \n\n    switch (sBerryBlender->gameEndState)\n    {\n    case 1:\n        m4aMPlayTempoControl(&gMPlayInfo_BGM, 256);\n        for (i = 0; i < gSpecialVar_0x8004; i++)\n        {\n            DestroyTask(sBerryBlender->opponentTaskIds[i]);\n        }\n        sBerryBlender->gameEndState++;\n        break;\n    case 2:\n        sBerryBlender->speed -= 32;\n        if (sBerryBlender->speed <= 0)\n        {\n            ClearLinkCallback();\n            sBerryBlender->speed = 0;\n\n            if (gReceivedRemoteLinkPlayers)\n                sBerryBlender->gameEndState++;\n            else\n                sBerryBlender->gameEndState = 5;\n\n            sBerryBlender->mainState = 0;\n            m4aMPlayStop(&gMPlayInfo_SE2);\n        }\n        UpdateHitPitch();\n        break;\n    case 3:\n        if (GetMultiplayerId() != 0)\n        {\n            sBerryBlender->gameEndState++;\n        }\n        else if (IsLinkTaskFinished())\n        {\n            if (gReceivedRemoteLinkPlayers && gWirelessCommType)\n            {\n                sBerryBlender->gameBlock.timeRPM.time = sBerryBlender->gameFrameTime;\n                sBerryBlender->gameBlock.timeRPM.maxRPM = sBerryBlender->maxRPM;\n\n                for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n                {\n                    for (j = 0; j < NUM_SCORE_TYPES; j++)\n                        sBerryBlender->gameBlock.scores[i][j] = sBerryBlender->scores[i][j];\n                }\n\n                if (SendBlock(0, &sBerryBlender->gameBlock, sizeof(sBerryBlender->gameBlock)))\n                    sBerryBlender->gameEndState++;\n            }\n            else\n            {\n                sBerryBlender->smallBlock.time = sBerryBlender->gameFrameTime;\n                sBerryBlender->smallBlock.maxRPM = sBerryBlender->maxRPM;\n                if (SendBlock(0, &sBerryBlender->smallBlock, sizeof(sBerryBlender->smallBlock) + 32))\n                    sBerryBlender->gameEndState++;\n            }\n        }\n        break;\n    case 4:\n        if (GetBlockReceivedStatus())\n        {\n            ResetBlockReceivedFlags();\n            sBerryBlender->gameEndState++;\n\n            if (gReceivedRemoteLinkPlayers && gWirelessCommType)\n            {\n                struct BlenderGameBlock *receivedBlock = (struct BlenderGameBlock *)(&gBlockRecvBuffer);\n\n                sBerryBlender->maxRPM = receivedBlock->timeRPM.maxRPM;\n                sBerryBlender->gameFrameTime = receivedBlock->timeRPM.time;\n\n                for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n                {\n                    for (j = 0; j < NUM_SCORE_TYPES; j++)\n                        sBerryBlender->scores[i][j] = receivedBlock->scores[i][j];\n                }\n            }\n            else\n            {\n                struct TimeAndRPM *receivedBlock = (struct TimeAndRPM *)(&gBlockRecvBuffer);\n\n                sBerryBlender->maxRPM = receivedBlock->maxRPM;\n                sBerryBlender->gameFrameTime = receivedBlock->time;\n            }\n        }\n        break;\n    case 5:\n        if (PrintBlendingRanking())\n            sBerryBlender->gameEndState++;\n        break;\n    case 6:\n        if (PrintBlendingResults())\n        {\n            if (gInGameOpponentsNo == 0)\n                IncrementGameStat(GAME_STAT_POKEBLOCKS_WITH_FRIENDS);\n            else\n                IncrementGameStat(GAME_STAT_POKEBLOCKS);\n\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 7:\n        if (PrintMessage(&sBerryBlender->textState, sText_WouldLikeToBlendAnotherBerry, GetPlayerTextSpeedDelay()))\n            sBerryBlender->gameEndState++;\n        break;\n    case 9:\n        sBerryBlender->yesNoAnswer = 0;\n        CreateYesNoMenu(&sYesNoWindowTemplate_ContinuePlaying, 1, 0xD, 0);\n        sBerryBlender->gameEndState++;\n        break;\n    case 10:\n        switch (Menu_ProcessInputNoWrapClearOnChoose())\n        {\n        case 1:\n        case MENU_B_PRESSED:\n            sBerryBlender->yesNoAnswer = 1;\n            sBerryBlender->gameEndState++;\n            for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n            {\n                if (sBerryBlender->arrowIdToPlayerId[i] != NO_PLAYER)\n                {\n                    PutWindowTilemap(i);\n                    CopyWindowToVram(i, COPYWIN_FULL);\n                }\n            }\n            break;\n        case 0:\n            sBerryBlender->yesNoAnswer = 0;\n            sBerryBlender->gameEndState++;\n            for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n            {\n                if (sBerryBlender->arrowIdToPlayerId[i] != NO_PLAYER)\n                {\n                    PutWindowTilemap(i);\n                    CopyWindowToVram(i, COPYWIN_FULL);\n                }\n            }\n            break;\n        }\n        break;\n    case 11:\n        SendContinuePromptResponse(&gSendCmd[BLENDER_COMM_INPUT_STATE]);\n        if (sBerryBlender->yesNoAnswer == 0)\n        {\n            if (IsBagPocketNonEmpty(POCKET_BERRIES) == FALSE)\n            {\n                 \n                sBerryBlender->playAgainState = CANT_PLAY_NO_BERRIES;\n                gSendCmd[BLENDER_COMM_RESP] = LINKCMD_BLENDER_NO_BERRIES;\n            }\n            else if (GetFirstFreePokeblockSlot() == -1)\n            {\n                 \n                sBerryBlender->playAgainState = CANT_PLAY_NO_PKBLCK_SPACE;\n                gSendCmd[BLENDER_COMM_RESP] = LINKCMD_BLENDER_NO_PBLOCK_SPACE;\n            }\n            else\n            {\n                sBerryBlender->playAgainState = PLAY_AGAIN_YES;\n                gSendCmd[BLENDER_COMM_RESP] = LINKCMD_BLENDER_PLAY_AGAIN;\n            }\n            sBerryBlender->gameEndState++;\n        }\n        else\n        {\n            sBerryBlender->playAgainState = PLAY_AGAIN_NO;\n            gSendCmd[BLENDER_COMM_RESP] = LINKCMD_CONT_BLOCK;\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 12:\n        if (gInGameOpponentsNo)\n        {\n            SetMainCallback2(CB2_CheckPlayAgainLocal);\n            sBerryBlender->gameEndState = 0;\n            sBerryBlender->mainState = 0;\n        }\n        else\n        {\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 8:\n        sBerryBlender->gameEndState++;\n        break;\n    case 13:\n        if (PrintMessage(&sBerryBlender->textState, sText_CommunicationStandby, GetPlayerTextSpeedDelay()))\n        {\n            SetMainCallback2(CB2_CheckPlayAgainLink);\n            sBerryBlender->gameEndState = 0;\n            sBerryBlender->mainState = 0;\n        }\n        break;\n    }\n\n    RestoreBgCoords();\n    UpdateRPM(sBerryBlender->speed);\n    ProcessLinkPlayerCmds();\n    Blender_DummiedOutFunc(sBerryBlender->bg_X, sBerryBlender->bg_Y);\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "Blender_DummiedOutFunc",
+        "BuildOamBuffer",
+        "ClearLinkCallback",
+        "CopyWindowToVram",
+        "CreateYesNoMenu",
+        "DestroyTask",
+        "GetBlockReceivedStatus",
+        "GetFirstFreePokeblockSlot",
+        "GetMultiplayerId",
+        "GetPlayerTextSpeedDelay",
+        "IncrementGameStat",
+        "IsBagPocketNonEmpty",
+        "IsLinkTaskFinished",
+        "Menu_ProcessInputNoWrapClearOnChoose",
+        "PrintBlendingRanking",
+        "PrintBlendingResults",
+        "PrintMessage",
+        "ProcessLinkPlayerCmds",
+        "PutWindowTilemap",
+        "ResetBlockReceivedFlags",
+        "RestoreBgCoords",
+        "RunTasks",
+        "RunTextPrinters",
+        "SendBlock",
+        "SendContinuePromptResponse",
+        "SetMainCallback2",
+        "UpdateBlenderCenter",
+        "UpdateHitPitch",
+        "UpdatePaletteFade",
+        "UpdateRPM"
+      ],
+      "lineCount": 210
+    },
+    "LinkPlayAgainHandleSaving": {
+      "returnType": "bool8",
+      "signature": "static bool8 LinkPlayAgainHandleSaving(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (sBerryBlender->linkPlayAgainState)\n    {\n    case 0:\n        SetLinkStandbyCallback();\n        sBerryBlender->linkPlayAgainState = 1;\n        sBerryBlender->framesToWait = 0;\n        break;\n    case 1:\n        if (IsLinkTaskFinished())\n        {\n            sBerryBlender->linkPlayAgainState++;\n            gSoftResetDisabled = TRUE;\n        }\n        break;\n    case 2:\n        WriteSaveBlock2();\n        sBerryBlender->linkPlayAgainState++;\n        sBerryBlender->framesToWait = 0;\n        break;\n    case 3:\n        if (++sBerryBlender->framesToWait == 10)\n        {\n            SetLinkStandbyCallback();\n            sBerryBlender->linkPlayAgainState++;\n        }\n        break;\n    case 4:\n        if (IsLinkTaskFinished())\n        {\n            if (WriteSaveBlock1Sector())\n            {\n                sBerryBlender->linkPlayAgainState = 5;\n            }\n            else\n            {\n                sBerryBlender->framesToWait = 0;\n                sBerryBlender->linkPlayAgainState = 3;\n            }\n        }\n        break;\n    case 5:\n        sBerryBlender->linkPlayAgainState++;\n        sBerryBlender->framesToWait = 0;\n        break;\n    case 6:\n        if (++sBerryBlender->framesToWait > 5)\n        {\n            gSoftResetDisabled = FALSE;\n            return TRUE;\n        }\n        break;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "IsLinkTaskFinished",
+        "SetLinkStandbyCallback",
+        "WriteSaveBlock1Sector",
+        "WriteSaveBlock2"
+      ],
+      "lineCount": 54
+    },
+    "CB2_CheckPlayAgainLink": {
+      "returnType": "void",
+      "signature": "static void CB2_CheckPlayAgainLink(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (sBerryBlender->gameEndState)\n    {\n    case 0:\n        if (sBerryBlender->playerContinueResponses[0] == LINKCMD_SEND_LINK_TYPE)\n        {\n             \n            sBerryBlender->gameEndState = 5;\n        }\n        else if (sBerryBlender->playerContinueResponses[0] == LINKCMD_BLENDER_STOP)\n        {\n             \n            if (sBerryBlender->canceledPlayerCmd == LINKCMD_BLENDER_NO_BERRIES)\n                sBerryBlender->gameEndState = 2;\n            else if (sBerryBlender->canceledPlayerCmd == LINKCMD_BLENDER_NO_PBLOCK_SPACE)\n                sBerryBlender->gameEndState = 1;\n            else\n                sBerryBlender->gameEndState = 5;\n        }\n        break;\n    case 1:\n        sBerryBlender->gameEndState = 3;\n        StringCopy(gStringVar4, gLinkPlayers[sBerryBlender->canceledPlayerId].name);\n        StringAppendWithPlaceholder(gStringVar4, sText_ApostropheSPokeblockCaseIsFull, gStringVar4);  \n        break;\n    case 2:\n        sBerryBlender->gameEndState++;\n        StringCopy(gStringVar4, gLinkPlayers[sBerryBlender->canceledPlayerId].name);\n        StringAppendWithPlaceholder(gStringVar4, sText_HasNoBerriesToPut, gStringVar4);  \n        break;\n    case 3:\n        if (PrintMessage(&sBerryBlender->textState, gStringVar4, GetPlayerTextSpeedDelay()))\n        {\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 4:\n        if (++sBerryBlender->framesToWait > 60)\n            sBerryBlender->gameEndState = 5;\n        break;\n    case 5:\n        PrintMessage(&sBerryBlender->textState, gText_SavingDontTurnOff2, 0);\n        SetLinkStandbyCallback();\n        sBerryBlender->gameEndState++;\n        break;\n    case 6:\n        if (IsLinkTaskFinished())\n        {\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->gameEndState++;\n            sBerryBlender->linkPlayAgainState = 0;\n        }\n        break;\n    case 7:\n        if (LinkPlayAgainHandleSaving())\n        {\n            PlaySE(SE_SAVE);\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 8:\n        sBerryBlender->gameEndState++;\n        SetLinkStandbyCallback();\n        break;\n    case 9:\n        if (IsLinkTaskFinished())\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 10:\n        if (!gPaletteFade.active)\n        {\n            if (sBerryBlender->playerContinueResponses[0] == LINKCMD_SEND_LINK_TYPE)\n            {\n                FreeAllWindowBuffers();\n                UnsetBgTilemapBuffer(2);\n                UnsetBgTilemapBuffer(1);\n                FREE_AND_SET_NULL(sBerryBlender);\n                SetMainCallback2(DoBerryBlending);\n            }\n            else\n            {\n                sBerryBlender->framesToWait = 0;\n                sBerryBlender->gameEndState++;\n            }\n        }\n        break;\n    case 11:\n        if (++sBerryBlender->framesToWait > 30)\n        {\n            SetCloseLinkCallback();\n            sBerryBlender->gameEndState++;\n        }\n        break;\n    case 12:\n        if (!gReceivedRemoteLinkPlayers)\n        {\n            FREE_AND_SET_NULL(sBerryBlender);\n            SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n        }\n        break;\n    }\n\n    ProcessLinkPlayerCmds();\n    Blender_DummiedOutFunc(sBerryBlender->bg_X, sBerryBlender->bg_Y);\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BeginNormalPaletteFade",
+        "Blender_DummiedOutFunc",
+        "BuildOamBuffer",
+        "FREE_AND_SET_NULL",
+        "FreeAllWindowBuffers",
+        "GetPlayerTextSpeedDelay",
+        "IsLinkTaskFinished",
+        "LinkPlayAgainHandleSaving",
+        "PlaySE",
+        "PrintMessage",
+        "ProcessLinkPlayerCmds",
+        "RunTasks",
+        "RunTextPrinters",
+        "SetCloseLinkCallback",
+        "SetLinkStandbyCallback",
+        "SetMainCallback2",
+        "StringAppendWithPlaceholder",
+        "StringCopy",
+        "UnsetBgTilemapBuffer",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 112
+    },
+    "CB2_CheckPlayAgainLocal": {
+      "returnType": "void",
+      "signature": "static void CB2_CheckPlayAgainLocal(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (sBerryBlender->gameEndState)\n    {\n    case 0:\n        if (sBerryBlender->playAgainState == PLAY_AGAIN_YES || sBerryBlender->playAgainState == PLAY_AGAIN_NO)\n            sBerryBlender->gameEndState = 9;\n        if (sBerryBlender->playAgainState == CANT_PLAY_NO_BERRIES)\n            sBerryBlender->gameEndState = 2;\n        if (sBerryBlender->playAgainState == CANT_PLAY_NO_PKBLCK_SPACE)\n            sBerryBlender->gameEndState = 1;\n        break;\n    case 1:\n        sBerryBlender->gameEndState = 3;\n        sBerryBlender->textState = 0;\n        StringCopy(gStringVar4, sText_YourPokeblockCaseIsFull);\n        break;\n    case 2:\n        sBerryBlender->gameEndState++;\n        sBerryBlender->textState = 0;\n        StringCopy(gStringVar4, sText_RunOutOfBerriesForBlending);\n        break;\n    case 3:\n        if (PrintMessage(&sBerryBlender->textState, gStringVar4, GetPlayerTextSpeedDelay()))\n            sBerryBlender->gameEndState = 9;\n        break;\n    case 9:\n        BeginFastPaletteFade(3);\n        sBerryBlender->gameEndState++;\n        break;\n    case 10:\n        if (!gPaletteFade.active)\n        {\n            if (sBerryBlender->playAgainState == PLAY_AGAIN_YES)\n                SetMainCallback2(DoBerryBlending);\n            else\n                SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n\n            FreeAllWindowBuffers();\n            UnsetBgTilemapBuffer(2);\n            UnsetBgTilemapBuffer(1);\n            FREE_AND_SET_NULL(sBerryBlender);\n        }\n        break;\n    }\n\n    ProcessLinkPlayerCmds();\n    Blender_DummiedOutFunc(sBerryBlender->bg_X, sBerryBlender->bg_Y);\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BeginFastPaletteFade",
+        "Blender_DummiedOutFunc",
+        "BuildOamBuffer",
+        "FREE_AND_SET_NULL",
+        "FreeAllWindowBuffers",
+        "GetPlayerTextSpeedDelay",
+        "PrintMessage",
+        "ProcessLinkPlayerCmds",
+        "RunTasks",
+        "RunTextPrinters",
+        "SetMainCallback2",
+        "StringCopy",
+        "UnsetBgTilemapBuffer",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 51
+    },
+    "ProcessLinkPlayerCmds": {
+      "returnType": "void",
+      "signature": "static void ProcessLinkPlayerCmds(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gReceivedRemoteLinkPlayers)\n    {\n        if (CheckRecvCmdMatches(gRecvCmds[0][BLENDER_COMM_INPUT_STATE], LINKCMD_SEND_PACKET, RFUCMD_SEND_PACKET))\n        {\n            if (gRecvCmds[0][BLENDER_COMM_RESP] == LINKCMD_BLENDER_STOP)\n            {\n                 \n                switch (gRecvCmds[0][BLENDER_COMM_STOP_TYPE])\n                {\n                case LINKCMD_CONT_BLOCK:  \n                    sBerryBlender->canceledPlayerCmd = LINKCMD_CONT_BLOCK;\n                    sBerryBlender->canceledPlayerId = gRecvCmds[0][BLENDER_COMM_PLAYER_ID];\n                    break;\n                case LINKCMD_BLENDER_NO_BERRIES:\n                    sBerryBlender->canceledPlayerCmd = LINKCMD_BLENDER_NO_BERRIES;\n                    sBerryBlender->canceledPlayerId = gRecvCmds[0][BLENDER_COMM_PLAYER_ID];\n                    break;\n                case LINKCMD_BLENDER_NO_PBLOCK_SPACE:\n                    sBerryBlender->canceledPlayerCmd = LINKCMD_BLENDER_NO_PBLOCK_SPACE;\n                    sBerryBlender->canceledPlayerId = gRecvCmds[0][BLENDER_COMM_PLAYER_ID];\n                    break;\n                }\n\n                sBerryBlender->playerContinueResponses[0] = LINKCMD_BLENDER_STOP;\n            }\n            else if (gRecvCmds[0][BLENDER_COMM_RESP] == LINKCMD_SEND_LINK_TYPE)\n            {\n                 \n                sBerryBlender->playerContinueResponses[0] = LINKCMD_SEND_LINK_TYPE;\n            }\n        }\n\n         \n        if (GetMultiplayerId() == 0\n            && sBerryBlender->playerContinueResponses[0] != LINKCMD_BLENDER_STOP\n            && sBerryBlender->playerContinueResponses[0] != LINKCMD_SEND_LINK_TYPE)\n        {\n            u8 i;\n\n             \n            for (i = 0; i < GetLinkPlayerCount(); i++)\n            {\n                if (CheckRecvCmdMatches(gRecvCmds[i][BLENDER_COMM_INPUT_STATE], LINKCMD_SEND_PACKET, RFUCMD_SEND_PACKET))\n                {\n                    switch (gRecvCmds[i][BLENDER_COMM_RESP])\n                    {\n                    case LINKCMD_CONT_BLOCK:  \n                        sBerryBlender->playerContinueResponses[i] = LINKCMD_CONT_BLOCK;\n                        break;\n                    case LINKCMD_BLENDER_PLAY_AGAIN:  \n                        sBerryBlender->playerContinueResponses[i] = LINKCMD_BLENDER_PLAY_AGAIN;\n                        break;\n                    case LINKCMD_BLENDER_NO_BERRIES:\n                        sBerryBlender->playerContinueResponses[i] = LINKCMD_BLENDER_NO_BERRIES;\n                        break;\n                    case LINKCMD_BLENDER_NO_PBLOCK_SPACE:\n                        sBerryBlender->playerContinueResponses[i] = LINKCMD_BLENDER_NO_PBLOCK_SPACE;\n                        break;\n                    }\n                }\n            }\n\n             \n            for (i = 0; i < GetLinkPlayerCount(); i++)\n            {\n                if (sBerryBlender->playerContinueResponses[i] == 0)\n                    break;\n            }\n\n             \n            if (i == GetLinkPlayerCount())\n            {\n                 \n                for (i = 0; i < GetLinkPlayerCount(); i++)\n                {\n                    if (sBerryBlender->playerContinueResponses[i] != LINKCMD_BLENDER_PLAY_AGAIN)\n                        break;\n                }\n\n                 \n                SendContinuePromptResponse(&gSendCmd[BLENDER_COMM_INPUT_STATE]);\n                if (i == GetLinkPlayerCount())\n                {\n                     \n                    gSendCmd[BLENDER_COMM_RESP] = LINKCMD_SEND_LINK_TYPE;\n                }\n                else\n                {\n                     \n                    gSendCmd[BLENDER_COMM_RESP] = LINKCMD_BLENDER_STOP;\n                    gSendCmd[BLENDER_COMM_STOP_TYPE] = sBerryBlender->playerContinueResponses[i];\n                    gSendCmd[BLENDER_COMM_PLAYER_ID] = i;\n                }\n            }\n        }\n    }",
+      "callsTo": [
+        "CheckRecvCmdMatches",
+        "GetLinkPlayerCount",
+        "GetMultiplayerId",
+        "SendContinuePromptResponse"
+      ],
+      "lineCount": 96
+    },
+    "DrawBlenderCenter": {
+      "returnType": "void",
+      "signature": "static void DrawBlenderCenter(struct BgAffineSrcData *dest)",
+      "paramsRaw": "struct BgAffineSrcData *dest",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "struct BgAffineSrcData *"
+        }
+      ],
+      "body": "struct BgAffineSrcData affineSrc;\n\n    affineSrc.texX = (DISPLAY_WIDTH / 2) << 8;\n    affineSrc.texY = (DISPLAY_HEIGHT / 2) << 8;\n    affineSrc.scrX = DISPLAY_WIDTH / 2 - sBerryBlender->bg_X;\n    affineSrc.scrY = DISPLAY_HEIGHT / 2 - sBerryBlender->bg_Y;\n    affineSrc.sx = sBerryBlender->centerScale;\n    affineSrc.sy = sBerryBlender->centerScale;\n    affineSrc.alpha = sBerryBlender->arrowPos;\n\n    *dest = affineSrc;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "GetBlenderArrowPosition": {
+      "returnType": "u16",
+      "signature": "u16 GetBlenderArrowPosition(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return sBerryBlender->arrowPos;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "UpdateBlenderCenter": {
+      "returnType": "void",
+      "signature": "static void UpdateBlenderCenter(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 playerId = 0;\n\n    if (gReceivedRemoteLinkPlayers)\n        playerId = GetMultiplayerId();\n\n    if (gWirelessCommType && gReceivedRemoteLinkPlayers)\n    {\n        if (playerId == 0)\n        {\n            sBerryBlender->arrowPos += sBerryBlender->speed;\n            gSendCmd[BLENDER_COMM_PROGRESS_BAR] = sBerryBlender->progressBarValue;\n            gSendCmd[BLENDER_COMM_ARROW_POS] = sBerryBlender->arrowPos;\n            DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n        }\n        else\n        {\n            if ((gRecvCmds[0][BLENDER_COMM_INPUT_STATE] & RFUCMD_MASK) == RFUCMD_BLENDER_SEND_KEYS)\n            {\n                sBerryBlender->progressBarValue = gRecvCmds[0][BLENDER_COMM_PROGRESS_BAR];\n                sBerryBlender->arrowPos = gRecvCmds[0][BLENDER_COMM_ARROW_POS];\n                DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n            }\n        }\n    }\n    else\n    {\n        sBerryBlender->arrowPos += sBerryBlender->speed;\n        DrawBlenderCenter(&sBerryBlender->bgAffineSrc);\n    }",
+      "callsTo": [
+        "DrawBlenderCenter",
+        "GetMultiplayerId"
+      ],
+      "lineCount": 29
+    },
+    "SetBgPos": {
+      "returnType": "void",
+      "signature": "static void SetBgPos(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetGpuReg(REG_OFFSET_BG1HOFS, sBerryBlender->bg_X);\n    SetGpuReg(REG_OFFSET_BG1VOFS, sBerryBlender->bg_Y);\n\n    SetGpuReg(REG_OFFSET_BG0HOFS, sBerryBlender->bg_X);\n    SetGpuReg(REG_OFFSET_BG0VOFS, sBerryBlender->bg_Y);",
+      "callsTo": [
+        "SetGpuReg"
+      ],
+      "lineCount": 5
+    },
+    "SpriteCB_Particle": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Particle(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[2] += sprite->data[0];\n    sprite->data[3] += sprite->data[1];\n    sprite->x2 = sprite->data[2] / 8;\n    sprite->y2 = sprite->data[3] / 8;\n\n    if (sprite->animEnded)\n        DestroySprite(sprite);",
+      "callsTo": [
+        "DestroySprite"
+      ],
+      "lineCount": 7
+    },
+    "CreateParticleSprites": {
+      "returnType": "void",
+      "signature": "static void CreateParticleSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 limit = (Random() % 2) + 1;\n    s32 i;\n\n    for (i = 0; i < limit; i++)\n    {\n        u16 rand;\n        s32 x, y;\n        u8 spriteId;\n\n        rand = sBerryBlender->arrowPos + (Random() % 20);\n\n        x = gSineTable[(rand & 0xFF) + 64] / 4;\n        y = gSineTable[(rand & 0xFF)] / 4;\n\n        spriteId = CreateSprite(&sSpriteTemplate_Particles, x + 120, y + 80, 1);\n        gSprites[spriteId].data[0] = 16 - (Random() % 32);\n        gSprites[spriteId].data[1] = 16 - (Random() % 32);\n\n        gSprites[spriteId].callback = SpriteCB_Particle;\n    }",
+      "callsTo": [
+        "CreateSprite",
+        "Random"
+      ],
+      "lineCount": 20
+    },
+    "SpriteCB_ScoreSymbol": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_ScoreSymbol(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[0]++;\n    sprite->y2 = -(sprite->data[0] / 3);\n\n    if (sprite->animEnded)\n        DestroySprite(sprite);",
+      "callsTo": [
+        "DestroySprite"
+      ],
+      "lineCount": 5
+    },
+    "SpriteCB_ScoreSymbolBest": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_ScoreSymbolBest(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[0]++;\n    sprite->y2 = -(sprite->data[0] * 2);\n\n    if (sprite->y2 < -12)\n        sprite->y2 = -12;\n    if (sprite->animEnded)\n        DestroySprite(sprite);",
+      "callsTo": [
+        "DestroySprite"
+      ],
+      "lineCount": 7
+    },
+    "SetPlayerBerryData": {
+      "returnType": "void",
+      "signature": "static void SetPlayerBerryData(u8 playerId, u16 itemId)",
+      "paramsRaw": "u8 playerId, u16 itemId",
+      "paramsList": [
+        {
+          "name": "playerId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "sBerryBlender->chosenItemId[playerId] = itemId;\n    ConvertItemToBlenderBerry(&sBerryBlender->blendedBerries[playerId], itemId);",
+      "callsTo": [
+        "ConvertItemToBlenderBerry"
+      ],
+      "lineCount": 2
+    },
+    "SpriteCB_CountdownNumber": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_CountdownNumber(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->sState)\n    {\n    case 0:\n        sprite->sYPos += 8;\n        if (sprite->sYPos > DISPLAY_HEIGHT / 2 + 8)\n        {\n            sprite->sYPos = DISPLAY_HEIGHT / 2 + 8;\n            sprite->sState++;\n            PlaySE(SE_BALL_BOUNCE_1);\n        }\n        break;\n    case 1:\n        if (++sprite->sDelay > 20)\n        {\n            sprite->sState++;\n            sprite->sDelay = 0;\n        }\n        break;\n    case 2:\n        sprite->sYPos += 4;\n        if (sprite->sYPos > DISPLAY_HEIGHT + 16)\n        {\n            if (++sprite->sAnimId == 3)\n            {\n                DestroySprite(sprite);\n                CreateSprite(&sSpriteTemplate_Start, 120, -20, 2);\n            }\n            else\n            {\n                sprite->sState = 0;\n                sprite->sYPos = -16;\n                StartSpriteAnim(sprite, sprite->sAnimId);\n            }\n        }\n        break;\n    }\n\n    sprite->y2 = sprite->sYPos;",
+      "callsTo": [
+        "CreateSprite",
+        "DestroySprite",
+        "PlaySE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 38
+    },
+    "SpriteCB_Start": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Start(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->data[0])\n    {\n    case 0:\n        sprite->data[1] += 8;\n        if (sprite->data[1] > 92)\n        {\n            sprite->data[1] = 92;\n            sprite->data[0]++;\n            PlaySE(SE_PIN);\n        }\n        break;\n    case 1:\n        sprite->data[2] += 1;\n        if (sprite->data[2] > 20)\n            sprite->data[0]++;\n        break;\n    case 2:\n        sprite->data[1] += 4;\n        if (sprite->data[1] > DISPLAY_HEIGHT + 16)\n        {\n            sBerryBlender->mainState++;\n            DestroySprite(sprite);\n        }\n        break;\n    }\n\n    sprite->y2 = sprite->data[1];",
+      "callsTo": [
+        "DestroySprite",
+        "PlaySE"
+      ],
+      "lineCount": 27
+    },
+    "TryUpdateProgressBar": {
+      "returnType": "void",
+      "signature": "static void TryUpdateProgressBar(u16 current, u16 limit)",
+      "paramsRaw": "u16 current, u16 limit",
+      "paramsList": [
+        {
+          "name": "current",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "limit",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "if (sBerryBlender->maxProgressBarValue < current)\n    {\n        sBerryBlender->maxProgressBarValue += 2;\n        UpdateProgressBar(sBerryBlender->maxProgressBarValue, limit);\n    }",
+      "callsTo": [
+        "UpdateProgressBar"
+      ],
+      "lineCount": 5
+    },
+    "UpdateProgressBar": {
+      "returnType": "void",
+      "signature": "static void UpdateProgressBar(u16 value, u16 limit)",
+      "paramsRaw": "u16 value, u16 limit",
+      "paramsList": [
+        {
+          "name": "value",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "limit",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 amountFilled, maxFilledSegment, subSegmentsFilled, i;\n    u16 *vram;\n\n    vram = (u16 *)(BG_SCREEN_ADDR(12));\n    amountFilled = (value * 64) / limit;\n    maxFilledSegment = amountFilled / 8;\n\n     \n    for (i = 0; i < maxFilledSegment; i++)\n    {\n        vram[11 + i] = PROGRESS_BAR_FILLED_TOP;\n        vram[43 + i] = PROGRESS_BAR_FILLED_BOTTOM;\n    }\n\n     \n    subSegmentsFilled = amountFilled % 8;\n    if (subSegmentsFilled != 0)\n    {\n        vram[11 + i] = subSegmentsFilled + PROGRESS_BAR_EMPTY_TOP;\n        vram[43 + i] = subSegmentsFilled + PROGRESS_BAR_EMPTY_BOTTOM;\n        i++;\n    }\n\n     \n     \n    for (; i < 8; i++)\n    {\n        vram[11 + i] = PROGRESS_BAR_EMPTY_TOP;\n        vram[43 + i] = PROGRESS_BAR_EMPTY_BOTTOM;\n    }",
+      "callsTo": [
+        "BG_SCREEN_ADDR"
+      ],
+      "lineCount": 30
+    },
+    "ArrowSpeedToRPM": {
+      "returnType": "u32",
+      "signature": "static u32 ArrowSpeedToRPM(u16 speed)",
+      "paramsRaw": "u16 speed",
+      "paramsList": [
+        {
+          "name": "speed",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return 60 * 60 * 100 * speed / MAX_ARROW_POS;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "UpdateRPM": {
+      "returnType": "void",
+      "signature": "static void UpdateRPM(u16 speed)",
+      "paramsRaw": "u16 speed",
+      "paramsList": [
+        {
+          "name": "speed",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 i;\n    u8 digits[5];\n\n     \n    u32 currentRPM = ArrowSpeedToRPM(speed);\n    if (sBerryBlender->maxRPM < currentRPM)\n        sBerryBlender->maxRPM = currentRPM;\n\n     \n    for (i = 0; i < 5; i++)\n    {\n        digits[i] = currentRPM % 10;\n        currentRPM /= 10;\n    }\n    *((u16 *)(BG_SCREEN_ADDR(12) + 0x458)) = digits[4] + RPM_DIGIT;\n    *((u16 *)(BG_SCREEN_ADDR(12) + 0x45A)) = digits[3] + RPM_DIGIT;\n    *((u16 *)(BG_SCREEN_ADDR(12) + 0x45C)) = digits[2] + RPM_DIGIT;\n    *((u16 *)(BG_SCREEN_ADDR(12) + 0x460)) = digits[1] + RPM_DIGIT;\n    *((u16 *)(BG_SCREEN_ADDR(12) + 0x462)) = digits[0] + RPM_DIGIT;",
+      "callsTo": [
+        "ArrowSpeedToRPM",
+        "BG_SCREEN_ADDR"
+      ],
+      "lineCount": 19
+    },
+    "ShakeBgCoordForHit": {
+      "returnType": "void",
+      "signature": "static void ShakeBgCoordForHit(s16 *coord, u16 speed)",
+      "paramsRaw": "s16 *coord, u16 speed",
+      "paramsList": [
+        {
+          "name": "coord",
+          "typeRaw": "s16 *"
+        },
+        {
+          "name": "speed",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "if (*coord == 0)\n        *coord = (Random() % speed) - (speed / 2);",
+      "callsTo": [
+        "Random"
+      ],
+      "lineCount": 2
+    },
+    "RestoreBgCoord": {
+      "returnType": "void",
+      "signature": "static void RestoreBgCoord(s16 *coord)",
+      "paramsRaw": "s16 *coord",
+      "paramsList": [
+        {
+          "name": "coord",
+          "typeRaw": "s16 *"
+        }
+      ],
+      "body": "if (*coord < 0)\n        (*coord)++;\n    if (*coord > 0)\n        (*coord)--;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "RestoreBgCoords": {
+      "returnType": "void",
+      "signature": "static void RestoreBgCoords(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "RestoreBgCoord(&sBerryBlender->bg_X);\n    RestoreBgCoord(&sBerryBlender->bg_Y);",
+      "callsTo": [
+        "RestoreBgCoord"
+      ],
+      "lineCount": 2
+    },
+    "BlenderLandShakeBgCoord": {
+      "returnType": "void",
+      "signature": "static void BlenderLandShakeBgCoord(s16 *coord, u16 timer)",
+      "paramsRaw": "s16 *coord, u16 timer",
+      "paramsList": [
+        {
+          "name": "coord",
+          "typeRaw": "s16 *"
+        },
+        {
+          "name": "timer",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s32 strength;\n\n    if (timer < 10)\n        strength = 16;\n    else\n        strength = 8;\n\n    if (*coord == 0)\n    {\n        *coord = (Random() % strength) - (strength / 2);\n    }\n    else\n    {\n        if (*coord < 0)\n            (*coord)++;\n        if (*coord > 0)\n            (*coord)--;\n    }",
+      "callsTo": [
+        "Random"
+      ],
+      "lineCount": 18
+    },
+    "UpdateBlenderLandScreenShake": {
+      "returnType": "bool8",
+      "signature": "static bool8 UpdateBlenderLandScreenShake(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (sBerryBlender->framesToWait == 0)\n    {\n        sBerryBlender->bg_X = 0;\n        sBerryBlender->bg_Y = 0;\n    }\n\n    sBerryBlender->framesToWait++;\n    BlenderLandShakeBgCoord(&sBerryBlender->bg_X, sBerryBlender->framesToWait);\n    BlenderLandShakeBgCoord(&sBerryBlender->bg_Y, sBerryBlender->framesToWait);\n\n    if (sBerryBlender->framesToWait == 20)\n    {\n        sBerryBlender->bg_X = 0;\n        sBerryBlender->bg_Y = 0;\n        return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "BlenderLandShakeBgCoord"
+      ],
+      "lineCount": 18
+    },
+    "SpriteCB_PlayerArrow": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_PlayerArrow(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->x2 = -(sBerryBlender->bg_X);\n   sprite->y2 = -(sBerryBlender->bg_Y);",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "TryUpdateBerryBlenderRecord": {
+      "returnType": "void",
+      "signature": "static void TryUpdateBerryBlenderRecord(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gSaveBlock1Ptr->berryBlenderRecords[sBerryBlender->numPlayers - 2] < sBerryBlender->maxRPM)\n        gSaveBlock1Ptr->berryBlenderRecords[sBerryBlender->numPlayers - 2] = sBerryBlender->maxRPM;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "PrintBlendingResults": {
+      "returnType": "bool8",
+      "signature": "static bool8 PrintBlendingResults(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    s32 xPos, yPos;\n\n    struct Pokeblock pokeblock;\n    u8 flavors[FLAVOR_COUNT + 1];\n    u8 text[40];\n    u16 UNUSED berryIds[4];\n\n    switch (sBerryBlender->mainState)\n    {\n    case 0:\n        sBerryBlender->mainState++;\n        sBerryBlender->framesToWait = 17;\n        break;\n    case 1:\n        sBerryBlender->framesToWait -= 10;\n        if (sBerryBlender->framesToWait < 0)\n        {\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 2:\n        if (++sBerryBlender->framesToWait > 20)\n        {\n            for (i = 0; i < NUM_SCORE_TYPES; i++)\n                DestroySprite(&gSprites[sBerryBlender->scoreIconIds[i]]);\n\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 3:\n        {\n            u16 minutes, seconds;\n            u8 *txtPtr;\n\n            xPos = GetStringCenterAlignXOffset(FONT_NORMAL, sText_BlendingResults, 0xA8);\n            Blender_AddTextPrinter(WIN_RESULTS, sText_BlendingResults, xPos, 1, TEXT_SKIP_DRAW, 0);\n\n            if (sBerryBlender->numPlayers == BLENDER_MAX_PLAYERS)\n                yPos = 17;\n            else\n                yPos = 21;\n\n            for (i = 0; i < sBerryBlender->numPlayers; yPos += 16, i++)\n            {\n                u8 place = sBerryBlender->playerPlaces[i];\n\n                ConvertIntToDecimalStringN(sBerryBlender->stringVar, i + 1, STR_CONV_MODE_LEFT_ALIGN, 1);\n                StringAppend(sBerryBlender->stringVar, sText_Dot);\n                StringAppend(sBerryBlender->stringVar, gText_Space);\n                StringAppend(sBerryBlender->stringVar, gLinkPlayers[place].name);\n                Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, 8, yPos, TEXT_SKIP_DRAW, 3);\n\n                StringCopy(sBerryBlender->stringVar, sBerryBlender->blendedBerries[place].name);\n                ConvertInternationalString(sBerryBlender->stringVar, gLinkPlayers[place].language);\n                 \n                StringAppendWithPlaceholder(sBerryBlender->stringVar, sText_SpaceBerry, sBerryBlender->stringVar);\n                Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, 0x54, yPos, TEXT_SKIP_DRAW, 3);\n            }\n\n            Blender_AddTextPrinter(WIN_RESULTS, sText_MaximumSpeed, 0, 0x51, TEXT_SKIP_DRAW, 3);\n            ConvertIntToDecimalStringN(sBerryBlender->stringVar, sBerryBlender->maxRPM / 100, STR_CONV_MODE_RIGHT_ALIGN, 3);\n             \n            {\n                u8 comma[] = _(\",\");\n                StringAppend(sBerryBlender->stringVar, comma);\n            }\n\n\n            ConvertIntToDecimalStringN(text, sBerryBlender->maxRPM % 100, STR_CONV_MODE_LEADING_ZEROS, 2);\n            StringAppend(sBerryBlender->stringVar, text);\n            StringAppend(sBerryBlender->stringVar, sText_RPM);\n\n            xPos = GetStringRightAlignXOffset(FONT_NORMAL, sBerryBlender->stringVar, 0xA8);\n            Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, xPos, 0x51, TEXT_SKIP_DRAW, 3);\n            Blender_AddTextPrinter(WIN_RESULTS, sText_Time, 0, 0x61, TEXT_SKIP_DRAW, 3);\n\n            seconds = (sBerryBlender->gameFrameTime / 60) % 60;\n            minutes = (sBerryBlender->gameFrameTime / (60 * 60));\n\n            ConvertIntToDecimalStringN(sBerryBlender->stringVar, minutes, STR_CONV_MODE_LEADING_ZEROS, 2);\n            txtPtr = StringAppend(sBerryBlender->stringVar, sText_Min);\n\n            ConvertIntToDecimalStringN(txtPtr, seconds, STR_CONV_MODE_LEADING_ZEROS, 2);\n            StringAppend(sBerryBlender->stringVar, sText_Sec);\n\n            xPos = GetStringRightAlignXOffset(FONT_NORMAL, sBerryBlender->stringVar, 0xA8);\n            Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, xPos, 0x61, TEXT_SKIP_DRAW, 3);\n\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->mainState++;\n\n            CopyWindowToVram(WIN_RESULTS, COPYWIN_GFX);\n        }\n        break;\n    case 4:\n        if (JOY_NEW(A_BUTTON))\n            sBerryBlender->mainState++;\n        break;\n    case 5:\n        ClearStdWindowAndFrameToTransparent(WIN_RESULTS, TRUE);\n\n        for (i = 0; i < BLENDER_MAX_PLAYERS; i++)\n        {\n            if (sBerryBlender->chosenItemId[i] != 0)\n                berryIds[i] = sBerryBlender->chosenItemId[i] - FIRST_BERRY_INDEX;\n            if (sBerryBlender->arrowIdToPlayerId[i] != NO_PLAYER)\n            {\n                PutWindowTilemap(i);\n                CopyWindowToVram(i, COPYWIN_FULL);\n            }\n        }\n\n        Debug_SetStageVars();\n        CalculatePokeblock(sBerryBlender->blendedBerries, &pokeblock, sBerryBlender->numPlayers, flavors, sBerryBlender->maxRPM);\n        PrintMadePokeblockString(&pokeblock, sBerryBlender->stringVar);\n        TryAddContestLinkTvShow(&pokeblock, &sBerryBlender->tvBlender);\n\n        CreateTask(Task_PlayPokeblockFanfare, 6);\n        IncrementDailyBerryBlender();\n\n        RemoveBagItem(gSpecialVar_ItemId, 1);\n        AddPokeblock(&pokeblock);\n\n        sBerryBlender->textState = 0;\n        sBerryBlender->mainState++;\n        break;\n    case 6:\n        if (PrintMessage(&sBerryBlender->textState, sBerryBlender->stringVar, GetPlayerTextSpeedDelay()))\n        {\n            TryUpdateBerryBlenderRecord();\n            return TRUE;\n        }\n        break;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "AddPokeblock",
+        "Blender_AddTextPrinter",
+        "CalculatePokeblock",
+        "ClearStdWindowAndFrameToTransparent",
+        "ConvertIntToDecimalStringN",
+        "ConvertInternationalString",
+        "CopyWindowToVram",
+        "CreateTask",
+        "Debug_SetStageVars",
+        "DestroySprite",
+        "GetPlayerTextSpeedDelay",
+        "GetStringCenterAlignXOffset",
+        "GetStringRightAlignXOffset",
+        "IncrementDailyBerryBlender",
+        "JOY_NEW",
+        "PrintMadePokeblockString",
+        "PrintMessage",
+        "PutWindowTilemap",
+        "RemoveBagItem",
+        "StringAppend",
+        "StringAppendWithPlaceholder",
+        "StringCopy",
+        "TryAddContestLinkTvShow",
+        "TryUpdateBerryBlenderRecord"
+      ],
+      "lineCount": 139
+    },
+    "PrintMadePokeblockString": {
+      "returnType": "void",
+      "signature": "static void PrintMadePokeblockString(struct Pokeblock *pokeblock, u8 *dst)",
+      "paramsRaw": "struct Pokeblock *pokeblock, u8 *dst",
+      "paramsList": [
+        {
+          "name": "pokeblock",
+          "typeRaw": "struct Pokeblock *"
+        },
+        {
+          "name": "dst",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u8 text[12];\n    u8 flavorLvl, feel;\n\n    dst[0] = EOS;\n    StringCopy(dst, gPokeblockNames[pokeblock->color]);\n     \n    StringAppendWithPlaceholder(dst, sText_WasMade, dst);\n    StringAppend(dst, sText_NewLine);\n\n    flavorLvl = GetHighestPokeblocksFlavorLevel(pokeblock);\n    feel = GetPokeblocksFeel(pokeblock);\n\n    StringAppend(dst, sText_TheLevelIs);\n    ConvertIntToDecimalStringN(text, flavorLvl, STR_CONV_MODE_LEFT_ALIGN, 3);\n    StringAppend(dst, text);\n\n    StringAppend(dst, sText_TheFeelIs);\n    ConvertIntToDecimalStringN(text, feel, STR_CONV_MODE_LEFT_ALIGN, 3);\n    StringAppend(dst, text);\n\n    StringAppend(dst, sText_Dot2);\n    StringAppend(dst, sText_NewParagraph);",
+      "callsTo": [
+        "ConvertIntToDecimalStringN",
+        "GetHighestPokeblocksFlavorLevel",
+        "GetPokeblocksFeel",
+        "StringAppend",
+        "StringAppendWithPlaceholder",
+        "StringCopy"
+      ],
+      "lineCount": 22
+    },
+    "SortBasedOnPoints": {
+      "returnType": "void",
+      "signature": "static void SortBasedOnPoints(u8 *places, u8 playersNum, u32 *scores)",
+      "paramsRaw": "u8 *places, u8 playersNum, u32 *scores",
+      "paramsList": [
+        {
+          "name": "places",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "playersNum",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "scores",
+          "typeRaw": "u32 *"
+        }
+      ],
+      "body": "s32 i, j;\n\n    for (i = 0; i < playersNum; i++)\n    {\n        for (j = 0; j < playersNum; j++)\n        {\n            if (scores[places[i]] > scores[places[j]])\n            {\n                u8 temp;\n                SWAP(places[i], places[j], temp);\n            }\n        }\n    }",
+      "callsTo": [
+        "SWAP"
+      ],
+      "lineCount": 13
+    },
+    "SortScores": {
+      "returnType": "void",
+      "signature": "static void SortScores(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 playerId;\n    u8 i;\n    u8 places[BLENDER_MAX_PLAYERS];\n    u32 points[BLENDER_MAX_PLAYERS];\n\n    for (i = 0; i < sBerryBlender->numPlayers; i++)\n        places[i] = i;\n    for (i = 0; i < sBerryBlender->numPlayers; i++)\n    {\n        points[i] = 1000000 * sBerryBlender->scores[i][SCORE_BEST];\n        points[i] += 1000 * sBerryBlender->scores[i][SCORE_GOOD];\n        points[i] += 1000 - sBerryBlender->scores[i][SCORE_MISS];\n    }\n    SortBasedOnPoints(places, sBerryBlender->numPlayers, points);\n    for (i = 0; i < sBerryBlender->numPlayers; i++)\n        sBerryBlender->playerPlaces[i] = places[i];\n\n    if (!gReceivedRemoteLinkPlayers)\n        playerId = 0;\n    else\n        playerId = GetMultiplayerId();\n\n    for (i = 0; i < sBerryBlender->numPlayers; i++)\n    {\n        if (sBerryBlender->playerPlaces[i] == playerId)\n            sBerryBlender->ownRanking = i;\n    }",
+      "callsTo": [
+        "GetMultiplayerId",
+        "SortBasedOnPoints"
+      ],
+      "lineCount": 27
+    },
+    "PrintBlendingRanking": {
+      "returnType": "bool8",
+      "signature": "static bool8 PrintBlendingRanking(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    s32 xPos, yPos;\n\n    switch (sBerryBlender->mainState)\n    {\n    case 0:\n        sBerryBlender->mainState++;\n        sBerryBlender->framesToWait = 255;\n        break;\n    case 1:\n        sBerryBlender->framesToWait -= 10;\n        if (sBerryBlender->framesToWait < 0)\n        {\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 2:\n        if (++sBerryBlender->framesToWait > 20)\n        {\n            sBerryBlender->framesToWait = 0;\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 3:\n        DrawStdFrameWithCustomTileAndPalette(WIN_RESULTS, FALSE, 1, 0xD);\n        xPos = GetStringCenterAlignXOffset(FONT_NORMAL, sText_Ranking, 168);\n        Blender_AddTextPrinter(WIN_RESULTS, sText_Ranking, xPos, 1, TEXT_SKIP_DRAW, 0);\n\n        sBerryBlender->scoreIconIds[SCORE_BEST] = CreateSprite(&sSpriteTemplate_ScoreSymbols, 128, 52, 0);\n        StartSpriteAnim(&gSprites[sBerryBlender->scoreIconIds[SCORE_BEST]], SCOREANIM_BEST_STATIC);\n        gSprites[sBerryBlender->scoreIconIds[SCORE_BEST]].callback = SpriteCallbackDummy;\n\n        sBerryBlender->scoreIconIds[SCORE_GOOD] = CreateSprite(&sSpriteTemplate_ScoreSymbols, 160, 52, 0);\n         \n        gSprites[sBerryBlender->scoreIconIds[SCORE_GOOD]].callback = SpriteCallbackDummy;\n\n        sBerryBlender->scoreIconIds[SCORE_MISS] = CreateSprite(&sSpriteTemplate_ScoreSymbols, 192, 52, 0);\n        StartSpriteAnim(&gSprites[sBerryBlender->scoreIconIds[SCORE_MISS]], SCOREANIM_MISS);\n        gSprites[sBerryBlender->scoreIconIds[SCORE_MISS]].callback = SpriteCallbackDummy;\n\n        SortScores();\n\n        for (yPos = 41, i = 0; i < sBerryBlender->numPlayers; yPos += 16, i++)\n        {\n            u8 place = sBerryBlender->playerPlaces[i];\n\n            ConvertIntToDecimalStringN(sBerryBlender->stringVar, i + 1, STR_CONV_MODE_LEFT_ALIGN, 1);\n            StringAppend(sBerryBlender->stringVar, sText_Dot);\n            StringAppend(sBerryBlender->stringVar, gText_Space);\n            StringAppend(sBerryBlender->stringVar, gLinkPlayers[place].name);\n            Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, 0, yPos, TEXT_SKIP_DRAW, 3);\n\n            ConvertIntToDecimalStringN(sBerryBlender->stringVar, sBerryBlender->scores[place][SCORE_BEST], STR_CONV_MODE_RIGHT_ALIGN, 3);\n            Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, 78, yPos, TEXT_SKIP_DRAW, 3);\n\n            ConvertIntToDecimalStringN(sBerryBlender->stringVar, sBerryBlender->scores[place][SCORE_GOOD], STR_CONV_MODE_RIGHT_ALIGN, 3);\n            Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, 78 + 32, yPos, TEXT_SKIP_DRAW, 3);\n\n            ConvertIntToDecimalStringN(sBerryBlender->stringVar, sBerryBlender->scores[place][SCORE_MISS], STR_CONV_MODE_RIGHT_ALIGN, 3);\n            Blender_AddTextPrinter(WIN_RESULTS, sBerryBlender->stringVar, 78 + 64, yPos, TEXT_SKIP_DRAW, 3);\n        }\n\n        PutWindowTilemap(WIN_RESULTS);\n        CopyWindowToVram(WIN_RESULTS, COPYWIN_FULL);\n\n        sBerryBlender->framesToWait = 0;\n        sBerryBlender->mainState++;\n        break;\n    case 4:\n        if (++sBerryBlender->framesToWait > 20)\n            sBerryBlender->mainState++;\n        break;\n    case 5:\n        if (JOY_NEW(A_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            sBerryBlender->mainState++;\n        }\n        break;\n    case 6:\n        sBerryBlender->mainState = 0;\n        return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "Blender_AddTextPrinter",
+        "ConvertIntToDecimalStringN",
+        "CopyWindowToVram",
+        "CreateSprite",
+        "DrawStdFrameWithCustomTileAndPalette",
+        "GetStringCenterAlignXOffset",
+        "JOY_NEW",
+        "PlaySE",
+        "PutWindowTilemap",
+        "SortScores",
+        "StartSpriteAnim",
+        "StringAppend"
+      ],
+      "lineCount": 86
+    },
+    "ShowBerryBlenderRecordWindow": {
+      "returnType": "void",
+      "signature": "void ShowBerryBlenderRecordWindow(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i;\n    s32 xPos, yPos;\n    struct WindowTemplate winTemplate =\n    {\n        .bg = 0,\n        .tilemapLeft = 6,\n        .tilemapTop = 4,\n        .width = 18,\n        .height = 11,\n        .paletteNum = 15,\n        .baseBlock = 8\n    };\n    u8 text[32];\n\n    gRecordsWindowId = AddWindow(&winTemplate);\n    DrawStdWindowFrame(gRecordsWindowId, FALSE);\n    FillWindowPixelBuffer(gRecordsWindowId, PIXEL_FILL(1));\n\n    xPos = GetStringCenterAlignXOffset(FONT_NORMAL, gText_BlenderMaxSpeedRecord, 144);\n    AddTextPrinterParameterized(gRecordsWindowId, FONT_NORMAL, gText_BlenderMaxSpeedRecord, xPos, 1, 0, NULL);\n    AddTextPrinterParameterized(gRecordsWindowId, FONT_NORMAL, gText_234Players, 4, 41, 0, NULL);\n\n    for (i = 0, yPos = 41; i < NUM_SCORE_TYPES; i++)\n    {\n        u8 *txtPtr;\n        u32 record;\n\n        record = gSaveBlock1Ptr->berryBlenderRecords[i];\n\n        txtPtr = ConvertIntToDecimalStringN(text, record / 100, STR_CONV_MODE_RIGHT_ALIGN, 3);\n         \n        *txtPtr++ = CHAR_COMMA;\n        *txtPtr = EOS;\n        txtPtr = ConvertIntToDecimalStringN(txtPtr, record % 100, STR_CONV_MODE_LEADING_ZEROS, 2);\n        txtPtr = StringAppend(txtPtr, sText_RPM);\n\n        xPos = GetStringRightAlignXOffset(FONT_NORMAL, text, 140);\n        AddTextPrinterParameterized(gRecordsWindowId, FONT_NORMAL, text, xPos, yPos + (i * 16), 0, NULL);\n    }\n\n    PutWindowTilemap(gRecordsWindowId);\n    CopyWindowToVram(gRecordsWindowId, COPYWIN_FULL);",
+      "callsTo": [
+        "AddTextPrinterParameterized",
+        "AddWindow",
+        "ConvertIntToDecimalStringN",
+        "CopyWindowToVram",
+        "DrawStdWindowFrame",
+        "FillWindowPixelBuffer",
+        "GetStringCenterAlignXOffset",
+        "GetStringRightAlignXOffset",
+        "PIXEL_FILL",
+        "PutWindowTilemap",
+        "StringAppend"
+      ],
+      "lineCount": 42
+    },
+    "Task_PlayPokeblockFanfare": {
+      "returnType": "void",
+      "signature": "static void Task_PlayPokeblockFanfare(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gTasks[taskId].data[0] == 0)\n    {\n        PlayFanfare(MUS_LEVEL_UP);\n        gTasks[taskId].data[0]++;\n    }\n    if (IsFanfareTaskInactive())\n    {\n        PlayBGM(sBerryBlender->savedMusic);\n        DestroyTask(taskId);\n    }",
+      "callsTo": [
+        "DestroyTask",
+        "IsFanfareTaskInactive",
+        "PlayBGM",
+        "PlayFanfare"
+      ],
+      "lineCount": 10
+    },
+    "TryAddContestLinkTvShow": {
+      "returnType": "bool32",
+      "signature": "static bool32 TryAddContestLinkTvShow(struct Pokeblock *pokeblock, struct TvBlenderStruct *tvBlender)",
+      "paramsRaw": "struct Pokeblock *pokeblock, struct TvBlenderStruct *tvBlender",
+      "paramsList": [
+        {
+          "name": "pokeblock",
+          "typeRaw": "struct Pokeblock *"
+        },
+        {
+          "name": "tvBlender",
+          "typeRaw": "struct TvBlenderStruct *"
+        }
+      ],
+      "body": "u8 flavorLevel = GetHighestPokeblocksFlavorLevel(pokeblock);\n    u16 sheen = (flavorLevel * 10) / GetPokeblocksFeel(pokeblock);\n\n    tvBlender->pokeblockSheen = sheen;\n    tvBlender->pokeblockColor = pokeblock->color;\n    tvBlender->name[0] = EOS;\n\n    if (gReceivedRemoteLinkPlayers)\n    {\n        if (sBerryBlender->ownRanking == 0 && sheen > 20)\n        {\n             \n            StringCopy(tvBlender->name, gLinkPlayers[sBerryBlender->playerPlaces[sBerryBlender->numPlayers - 1]].name);\n            tvBlender->pokeblockFlavor = GetPokeblocksFlavor(pokeblock);\n            if (Put3CheersForPokeblocksOnTheAir(tvBlender->name, tvBlender->pokeblockFlavor,\n                                            tvBlender->pokeblockColor, tvBlender->pokeblockSheen,\n                                            gLinkPlayers[sBerryBlender->playerPlaces[sBerryBlender->numPlayers - 1]].language))\n            {\n                return TRUE;\n            }\n\n            return FALSE;\n        }\n        else if (sBerryBlender->ownRanking == sBerryBlender->numPlayers - 1 && sheen <= 20)\n        {\n             \n            StringCopy(tvBlender->name, gLinkPlayers[sBerryBlender->playerPlaces[0]].name);\n            tvBlender->pokeblockFlavor = GetPokeblocksFlavor(pokeblock);\n            if (Put3CheersForPokeblocksOnTheAir(tvBlender->name, tvBlender->pokeblockFlavor,\n                                            tvBlender->pokeblockColor, tvBlender->pokeblockSheen,\n                                            gLinkPlayers[sBerryBlender->playerPlaces[0]].language))\n            {\n                return TRUE;\n            }\n\n            return FALSE;\n        }\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "GetHighestPokeblocksFlavorLevel",
+        "GetPokeblocksFeel",
+        "GetPokeblocksFlavor",
+        "Put3CheersForPokeblocksOnTheAir",
+        "StringCopy"
+      ],
+      "lineCount": 40
+    },
+    "Blender_AddTextPrinter": {
+      "returnType": "void",
+      "signature": "static void Blender_AddTextPrinter(u8 windowId, const u8 *string, u8 x, u8 y, s32 speed, s32 caseId)",
+      "paramsRaw": "u8 windowId, const u8 *string, u8 x, u8 y, s32 speed, s32 caseId",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "string",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "speed",
+          "typeRaw": "s32"
+        },
+        {
+          "name": "caseId",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "u8 txtColor[3];\n    u32 letterSpacing = 0;\n\n    switch (caseId)\n    {\n    case 0:\n    case 3:\n#ifdef UBFIX\n    default:\n#endif\n        txtColor[0] = TEXT_COLOR_WHITE;\n        txtColor[1] = TEXT_COLOR_DARK_GRAY;\n        txtColor[2] = TEXT_COLOR_LIGHT_GRAY;\n        break;\n    case 1:\n        txtColor[0] = TEXT_COLOR_TRANSPARENT;\n        txtColor[1] = TEXT_COLOR_DARK_GRAY;\n        txtColor[2] = TEXT_COLOR_LIGHT_GRAY;\n        break;\n    case 2:\n        txtColor[0] = TEXT_COLOR_TRANSPARENT;\n        txtColor[1] = TEXT_COLOR_RED;\n        txtColor[2] = TEXT_COLOR_LIGHT_RED;\n        break;\n    }\n\n    if (caseId != 3)\n        FillWindowPixelBuffer(windowId, PIXEL_FILL(txtColor[0]));\n\n    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, letterSpacing, 1, txtColor, speed, string);",
+      "callsTo": [
+        "AddTextPrinterParameterized4",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 30
+    },
+    "PrintMessage": {
+      "returnType": "bool32",
+      "signature": "static bool32 PrintMessage(s16 *textState, const u8 *string, s32 textSpeed)",
+      "paramsRaw": "s16 *textState, const u8 *string, s32 textSpeed",
+      "paramsList": [
+        {
+          "name": "textState",
+          "typeRaw": "s16 *"
+        },
+        {
+          "name": "string",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "textSpeed",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "switch (*textState)\n    {\n    case 0:\n        DrawDialogFrameWithCustomTileAndPalette(WIN_MSG, FALSE, 0x14, 0xF);\n        Blender_AddTextPrinter(WIN_MSG, string, 0, 1, textSpeed, 0);\n        PutWindowTilemap(WIN_MSG);\n        CopyWindowToVram(WIN_MSG, COPYWIN_FULL);\n        (*textState)++;\n        break;\n    case 1:\n        if (!IsTextPrinterActive(WIN_MSG))\n        {\n            *textState = 0;\n            return TRUE;\n        }\n        break;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "Blender_AddTextPrinter",
+        "CopyWindowToVram",
+        "DrawDialogFrameWithCustomTileAndPalette",
+        "IsTextPrinterActive",
+        "PutWindowTilemap"
+      ],
+      "lineCount": 19
+    }
+  }
+}

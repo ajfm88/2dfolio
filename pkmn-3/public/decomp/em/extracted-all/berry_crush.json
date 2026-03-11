@@ -1,0 +1,1562 @@
+{
+  "srcFile": "src/berry_crush.c",
+  "count": 72,
+  "functions": {
+    "GetBerryCrushGame": {
+      "returnType": "struct BerryCrushGame *",
+      "signature": "static struct BerryCrushGame * GetBerryCrushGame(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return sGame;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "QuitBerryCrush": {
+      "returnType": "u32",
+      "signature": "static u32 QuitBerryCrush(MainCallback exitCallback)",
+      "paramsRaw": "MainCallback exitCallback",
+      "paramsList": [
+        {
+          "name": "exitCallback",
+          "typeRaw": "MainCallback"
+        }
+      ],
+      "body": "if (!sGame)\n        return 2;\n\n    if (!exitCallback)\n        exitCallback = sGame->exitCallback;\n\n    DestroyTask(sGame->taskId);\n    FREE_AND_SET_NULL(sGame);\n    SetMainCallback2(exitCallback);\n    if (exitCallback == CB2_ReturnToField)\n    {\n        gTextFlags.autoScroll = TRUE;\n        PlayNewMapMusic(MUS_POKE_CENTER);\n        SetMainCallback1(CB1_Overworld);\n    }\n\n    return 0;",
+      "callsTo": [
+        "DestroyTask",
+        "FREE_AND_SET_NULL",
+        "PlayNewMapMusic",
+        "SetMainCallback1",
+        "SetMainCallback2"
+      ],
+      "lineCount": 17
+    },
+    "StartBerryCrush": {
+      "returnType": "void",
+      "signature": "void StartBerryCrush(MainCallback exitCallback)",
+      "paramsRaw": "MainCallback exitCallback",
+      "paramsList": [
+        {
+          "name": "exitCallback",
+          "typeRaw": "MainCallback"
+        }
+      ],
+      "body": "u8 playerCount = 0;\n    u8 multiplayerId;\n\n    if (!gReceivedRemoteLinkPlayers || gWirelessCommType == 0)\n    {\n         \n        ERROR_EXIT(exitCallback);\n        return;\n    }\n\n    playerCount = GetLinkPlayerCount();\n    multiplayerId = GetMultiplayerId();\n    if (playerCount < 2 || multiplayerId >= playerCount)\n    {\n         \n        ERROR_EXIT(exitCallback);\n        return;\n    }\n\n    sGame = AllocZeroed(sizeof(*sGame));\n    if (!sGame)\n    {\n         \n        ERROR_EXIT(exitCallback);\n        return;\n    }\n\n    sGame->exitCallback = exitCallback;\n    sGame->localId = multiplayerId;\n    sGame->playerCount = playerCount;\n    SetNamesAndTextSpeed(sGame);\n    sGame->gameState = STATE_INIT;\n    sGame->nextCmd = CMD_FADE;\n    sGame->afterPalFadeCmd = CMD_READY_BEGIN;\n    SetPaletteFadeArgs(sGame->commandArgs, TRUE, PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n    RunOrScheduleCommand(CMD_SHOW_GAME, 1, sGame->commandArgs);\n    SetMainCallback2(MainCB);\n    sGame->taskId = CreateTask(MainTask, 8);\n    gTextFlags.autoScroll = FALSE;",
+      "callsTo": [
+        "AllocZeroed",
+        "CreateTask",
+        "ERROR_EXIT",
+        "GetLinkPlayerCount",
+        "GetMultiplayerId",
+        "RunOrScheduleCommand",
+        "SetMainCallback2",
+        "SetNamesAndTextSpeed",
+        "SetPaletteFadeArgs"
+      ],
+      "lineCount": 39
+    },
+    "GetBerryFromBag": {
+      "returnType": "void",
+      "signature": "static void GetBerryFromBag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gSpecialVar_ItemId < FIRST_BERRY_INDEX || gSpecialVar_ItemId > LAST_BERRY_INDEX + 1)\n        gSpecialVar_ItemId = FIRST_BERRY_INDEX;\n    else\n        RemoveBagItem(gSpecialVar_ItemId, 1);\n\n    sGame->players[sGame->localId].berryId = gSpecialVar_ItemId - FIRST_BERRY_INDEX;\n    sGame->nextCmd = CMD_FADE;\n    sGame->afterPalFadeCmd = CMD_WAIT_BERRIES;\n    SetPaletteFadeArgs(sGame->commandArgs, FALSE, PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n    RunOrScheduleCommand(CMD_SHOW_GAME, 1, sGame->commandArgs);\n    sGame->taskId = CreateTask(MainTask, 8);\n    SetMainCallback2(MainCB);",
+      "callsTo": [
+        "CreateTask",
+        "RemoveBagItem",
+        "RunOrScheduleCommand",
+        "SetMainCallback2",
+        "SetPaletteFadeArgs"
+      ],
+      "lineCount": 12
+    },
+    "ChooseBerry": {
+      "returnType": "void",
+      "signature": "static void ChooseBerry(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "DestroyTask(sGame->taskId);\n    ChooseBerryForMachine(GetBerryFromBag);",
+      "callsTo": [
+        "ChooseBerryForMachine",
+        "DestroyTask"
+      ],
+      "lineCount": 2
+    },
+    "BerryCrush_SetVBlankCB": {
+      "returnType": "void",
+      "signature": "static void BerryCrush_SetVBlankCB(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetVBlankCallback(VBlankCB);",
+      "callsTo": [
+        "SetVBlankCallback"
+      ],
+      "lineCount": 1
+    },
+    "SaveResults": {
+      "returnType": "void",
+      "signature": "static void SaveResults(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u32 time, presses;\n\n     \n    time = sGame->results.time;\n    time = Q_24_8(time);\n    time = MathUtil_Div32(time, Q_24_8(60));\n    presses = sGame->results.totalAPresses;\n    presses = Q_24_8(presses);\n    presses = MathUtil_Div32(presses, time) & 0xFFFF;\n    sGame->pressingSpeed = presses;\n\n    switch (sGame->playerCount)\n    {\n    case 2:\n        if (sGame->pressingSpeed > gSaveBlock2Ptr->berryCrush.pressingSpeeds[0])\n        {\n             \n            sGame->newRecord = TRUE;\n            gSaveBlock2Ptr->berryCrush.pressingSpeeds[0] = sGame->pressingSpeed;\n        }\n        break;\n    case 3:\n        if (sGame->pressingSpeed > gSaveBlock2Ptr->berryCrush.pressingSpeeds[1])\n        {\n             \n            sGame->newRecord = TRUE;\n            gSaveBlock2Ptr->berryCrush.pressingSpeeds[1] = sGame->pressingSpeed;\n        }\n        break;\n    case 4:\n        if (sGame->pressingSpeed > gSaveBlock2Ptr->berryCrush.pressingSpeeds[2])\n        {\n             \n            sGame->newRecord = TRUE;\n            gSaveBlock2Ptr->berryCrush.pressingSpeeds[2] = sGame->pressingSpeed;\n        }\n        break;\n    case 5:\n        if (sGame->pressingSpeed > gSaveBlock2Ptr->berryCrush.pressingSpeeds[3])\n        {\n             \n            sGame->newRecord = TRUE;\n            gSaveBlock2Ptr->berryCrush.pressingSpeeds[3] = sGame->pressingSpeed;\n        }\n        break;\n    }\n\n    sGame->powder = sGame->results.powder;\n    if (GiveBerryPowder(sGame->powder))\n        return;\n\n    sGame->noRoomForPowder = TRUE;",
+      "callsTo": [
+        "GiveBerryPowder",
+        "MathUtil_Div32",
+        "Q_24_8"
+      ],
+      "lineCount": 52
+    },
+    "VBlankCB": {
+      "returnType": "void",
+      "signature": "static void VBlankCB(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "TransferPlttBuffer();\n    LoadOam();\n    ProcessSpriteCopyRequests();",
+      "callsTo": [
+        "LoadOam",
+        "ProcessSpriteCopyRequests",
+        "TransferPlttBuffer"
+      ],
+      "lineCount": 3
+    },
+    "MainCB": {
+      "returnType": "void",
+      "signature": "static void MainCB(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "RunTasks();\n    RunTextPrinters();\n    AnimateSprites();\n    BuildOamBuffer();",
+      "callsTo": [
+        "AnimateSprites",
+        "BuildOamBuffer",
+        "RunTasks",
+        "RunTextPrinters"
+      ],
+      "lineCount": 4
+    },
+    "MainTask": {
+      "returnType": "void",
+      "signature": "static void MainTask(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (sGame->cmdCallback)\n        sGame->cmdCallback(sGame, sGame->commandArgs);\n\n    UpdateGame(sGame);",
+      "callsTo": [
+        "UpdateGame"
+      ],
+      "lineCount": 4
+    },
+    "SetNamesAndTextSpeed": {
+      "returnType": "void",
+      "signature": "static void SetNamesAndTextSpeed(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i;\n    for (i = 0; i < game->playerCount; i++)\n        StringCopy(game->players[i].name, gLinkPlayers[i].name);\n    for (; i < MAX_RFU_PLAYERS; i++)\n    {\n        memset(game->players[i].name, 1, PLAYER_NAME_LENGTH);\n        game->players[i].name[PLAYER_NAME_LENGTH] = EOS;\n    }\n\n    switch (gSaveBlock2Ptr->optionsTextSpeed)\n    {\n    case OPTIONS_TEXT_SPEED_SLOW:\n        game->textSpeed = 8;\n        break;\n    case OPTIONS_TEXT_SPEED_MID:\n        game->textSpeed = 4;\n        break;\n    case OPTIONS_TEXT_SPEED_FAST:\n        game->textSpeed = 1;\n        break;\n    }",
+      "callsTo": [
+        "StringCopy"
+      ],
+      "lineCount": 21
+    },
+    "ShowGameDisplay": {
+      "returnType": "s32",
+      "signature": "static s32 ShowGameDisplay(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "struct BerryCrushGame *game = GetBerryCrushGame();\n    if (!game)\n        return -1;\n\n    switch (game->cmdState)\n    {\n    case 0:\n        SetVBlankCallback(NULL);\n        SetHBlankCallback(NULL);\n        SetGpuReg(REG_OFFSET_DISPCNT, 0);\n        ScanlineEffect_Stop();\n        ResetTempTileDataBuffers();\n        break;\n    case 1:\n        CpuFill16(0, (void *)OAM, OAM_SIZE);\n        gReservedSpritePaletteCount = 0;\n        DigitObjUtil_Init(3);\n        break;\n    case 2:\n        ResetPaletteFade();\n        ResetSpriteData();\n        FreeAllSpritePalettes();\n        break;\n    case 3:\n        ResetBgsAndClearDma3BusyFlags(0);\n        InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));\n        SetBgTilemapBuffer(1, game->gfx.bgBuffers[0]);\n        SetBgTilemapBuffer(2, game->gfx.bgBuffers[2]);\n        SetBgTilemapBuffer(3, game->gfx.bgBuffers[3]);\n        ChangeBgX(0, 0, BG_COORD_SET);\n        ChangeBgY(0, 0, BG_COORD_SET);\n        ChangeBgX(2, 0, BG_COORD_SET);\n        ChangeBgY(2, 0, BG_COORD_SET);\n        ChangeBgX(3, 0, BG_COORD_SET);\n        ChangeBgY(3, 0, BG_COORD_SET);\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        break;\n    case 4:\n        FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 32, 32);\n        FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 32, 64);\n        FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 32, 32);\n        FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 32, 32);\n        break;\n    case 5:\n        CopyBgTilemapBufferToVram(0);\n        CopyBgTilemapBufferToVram(1);\n        CopyBgTilemapBufferToVram(2);\n        CopyBgTilemapBufferToVram(3);\n        DecompressAndCopyTileDataToVram(1, gBerryCrush_Crusher_Gfx, 0, 0, 0);\n        break;\n    case 6:\n        if (FreeTempTileDataBuffersIfPossible())\n            return 0;\n\n        InitStandardTextBoxWindows();\n        InitTextBoxGfxAndPrinters();\n        CreatePlayerNameWindows(game);\n        DrawPlayerNameWindows(game);\n        gPaletteFade.bufferTransferDisabled = TRUE;\n        break;\n    case 7:\n        LoadPalette(gBerryCrush_Crusher_Pal, BG_PLTT_ID(0), 12 * PLTT_SIZE_4BPP);\n        CopyToBgTilemapBuffer(1, sCrusherTop_Tilemap, 0, 0);\n        CopyToBgTilemapBuffer(2, sContainerCap_Tilemap, 0, 0);\n        CopyToBgTilemapBuffer(3, sBg_Tilemap, 0, 0);\n        CopyPlayerNameWindowGfxToBg(game);\n        CopyBgTilemapBufferToVram(1);\n        CopyBgTilemapBufferToVram(2);\n        CopyBgTilemapBufferToVram(3);\n        break;\n    case 8:\n        LoadWirelessStatusIndicatorSpriteGfx();\n        CreateWirelessStatusIndicatorSprite(0,  0);\n        CreateGameSprites(game);\n        SetGpuReg(REG_OFFSET_BG1VOFS, -gSpriteCoordOffsetY);\n        ChangeBgX(1, 0, BG_COORD_SET);\n        ChangeBgY(1, 0, BG_COORD_SET);\n        break;\n    case 9:\n        gPaletteFade.bufferTransferDisabled = FALSE;\n        BlendPalettes(PALETTES_ALL, 16, RGB_BLACK);\n        ShowBg(0);\n        ShowBg(1);\n        ShowBg(2);\n        ShowBg(3);\n        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);\n        BerryCrush_SetVBlankCB();\n        game->cmdState = 0;\n        return 1;\n    }\n\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BG_PLTT_ID",
+        "BerryCrush_SetVBlankCB",
+        "BlendPalettes",
+        "ChangeBgX",
+        "ChangeBgY",
+        "CopyBgTilemapBufferToVram",
+        "CopyPlayerNameWindowGfxToBg",
+        "CopyToBgTilemapBuffer",
+        "CpuFill16",
+        "CreateGameSprites",
+        "CreatePlayerNameWindows",
+        "CreateWirelessStatusIndicatorSprite",
+        "DecompressAndCopyTileDataToVram",
+        "DigitObjUtil_Init",
+        "DrawPlayerNameWindows",
+        "FillBgTilemapBufferRect_Palette0",
+        "FreeAllSpritePalettes",
+        "FreeTempTileDataBuffersIfPossible",
+        "GetBerryCrushGame",
+        "InitBgsFromTemplates",
+        "InitStandardTextBoxWindows",
+        "InitTextBoxGfxAndPrinters",
+        "LoadPalette",
+        "LoadWirelessStatusIndicatorSpriteGfx",
+        "ResetBgsAndClearDma3BusyFlags",
+        "ResetPaletteFade",
+        "ResetSpriteData",
+        "ResetTempTileDataBuffers",
+        "ScanlineEffect_Stop",
+        "SetBgTilemapBuffer",
+        "SetGpuReg",
+        "SetGpuRegBits",
+        "SetHBlankCallback",
+        "SetVBlankCallback",
+        "ShowBg"
+      ],
+      "lineCount": 94
+    },
+    "HideGameDisplay": {
+      "returnType": "s32",
+      "signature": "static s32 HideGameDisplay(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "struct BerryCrushGame *game = GetBerryCrushGame();\n    if (!game)\n        return -1;\n\n    switch (game->cmdState)\n    {\n    case 0:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 1:\n        if (!IsLinkTaskFinished())\n            return 0;\n         \n         \n#ifdef BUGFIX\n        break;\n#endif\n    case 2:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n        UpdatePaletteFade();\n        break;\n    case 3:\n        if (UpdatePaletteFade())\n            return 0;\n        break;\n    case 4:\n        FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 32, 32);\n        FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 32, 32);\n        FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 32, 32);\n        FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 32, 32);\n        CopyBgTilemapBufferToVram(0);\n        CopyBgTilemapBufferToVram(1);\n        CopyBgTilemapBufferToVram(2);\n        CopyBgTilemapBufferToVram(3);\n        break;\n    case 5:\n        FreeAllWindowBuffers();\n        HideBg(0);\n        UnsetBgTilemapBuffer(0);\n        HideBg(1);\n        UnsetBgTilemapBuffer(1);\n        HideBg(2);\n        UnsetBgTilemapBuffer(2);\n        HideBg(3);\n        UnsetBgTilemapBuffer(3);\n        ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);\n        break;\n    case 6:\n        DestroyWirelessStatusIndicatorSprite();\n        DestroyGameSprites(game);\n        DigitObjUtil_Free();\n        break;\n    case 7:\n        game->cmdState = 0;\n        return 1;\n    }\n\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "ClearGpuRegBits",
+        "CopyBgTilemapBufferToVram",
+        "DestroyGameSprites",
+        "DestroyWirelessStatusIndicatorSprite",
+        "DigitObjUtil_Free",
+        "FillBgTilemapBufferRect_Palette0",
+        "FreeAllWindowBuffers",
+        "GetBerryCrushGame",
+        "HideBg",
+        "IsLinkTaskFinished",
+        "Rfu_SetLinkStandbyCallback",
+        "UnsetBgTilemapBuffer",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 59
+    },
+    "UpdateGame": {
+      "returnType": "s32",
+      "signature": "static s32 UpdateGame(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "gSpriteCoordOffsetY = game->depth + game->vibration;\n    SetGpuReg(REG_OFFSET_BG1VOFS, -gSpriteCoordOffsetY);\n\n    if (game->gameState == STATE_PLAYING)\n        PrintTimer(&game->gfx, game->timer);\n\n    return 0;",
+      "callsTo": [
+        "PrintTimer",
+        "SetGpuReg"
+      ],
+      "lineCount": 7
+    },
+    "ResetCrusherPos": {
+      "returnType": "void",
+      "signature": "static void ResetCrusherPos(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "game->depth = CRUSHER_START_Y;\n    game->vibration = 0;\n    gSpriteCoordOffsetX = 0;\n    gSpriteCoordOffsetY = CRUSHER_START_Y;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "CreateBerrySprites": {
+      "returnType": "void",
+      "signature": "static void CreateBerrySprites(struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx)",
+      "paramsRaw": "struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        }
+      ],
+      "body": "u8 i;\n    u8 spriteId;\n    s16 distance, var1;\n    s16 *data;\n    s16 speed;\n    u32 var2;\n\n    for (i = 0; i < game->playerCount; i++)\n    {\n        spriteId = AddCustomItemIconSprite(\n            &sSpriteTemplate_PlayerBerry,\n            sPlayerBerrySpriteTags[i],\n            sPlayerBerrySpriteTags[i],\n            game->players[i].berryId + FIRST_BERRY_INDEX);\n        gfx->berrySprites[i] = &gSprites[spriteId];\n        gfx->berrySprites[i]->oam.priority = 3;\n        gfx->berrySprites[i]->affineAnimPaused = TRUE;\n        gfx->berrySprites[i]->x = gfx->playerCoords[i]->berryXOffset + 120;\n        gfx->berrySprites[i]->y = -16;\n        data = gfx->berrySprites[i]->data;\n        speed = 512;\n        sYSpeed = speed;\n        sYAccel = 32;\n        sBitfield = 112;  \n        distance = gfx->playerCoords[i]->berryXDest - gfx->playerCoords[i]->berryXOffset;\n        sAmplitude = distance / 4;\n        distance *= 128;\n        var2 = speed + 32;\n        var2 = var2 / 2;\n        var1 = MathUtil_Div16Shift(7, Q_8_8(63.5), var2);\n        sX = (u16)gfx->berrySprites[i]->x * 128;\n        sXSpeed = MathUtil_Div16Shift(7, distance, var1);\n        var1 = MathUtil_Mul16Shift(7, var1, 85);\n        sSinIdx = 0;\n        sSinSpeed = MathUtil_Div16Shift(7, Q_8_8(63.5), var1);\n        sBitfield |= F_MOVE_HORIZ;\n        if (gfx->playerCoords[i]->berryXOffset < 0)\n            StartSpriteAffineAnim(gfx->berrySprites[i], 1);\n    }",
+      "callsTo": [
+        "AddCustomItemIconSprite",
+        "MathUtil_Div16Shift",
+        "MathUtil_Mul16Shift",
+        "Q_8_8",
+        "StartSpriteAffineAnim"
+      ],
+      "lineCount": 39
+    },
+    "SpriteCB_DropBerryIntoCrusher": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_DropBerryIntoCrusher(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "s16 *data = sprite->data;\n\n    sYSpeed += sYAccel;\n    sprite->y2 += sYSpeed >> 8;\n    if (sBitfield & F_MOVE_HORIZ)\n    {\n        sprite->sX += sXSpeed;\n        sSinIdx += sSinSpeed;\n        sprite->x2 = Sin(sSinIdx >> 7, sAmplitude);\n        if ((sBitfield & F_MOVE_HORIZ) && (sSinIdx >> 7) > 126)\n        {\n            sprite->x2 = 0;\n            sBitfield &= MASK_TARGET_Y;\n        }\n    }\n\n    sprite->x = sX >> 7;\n    if (sprite->y + sprite->y2 >= (sBitfield & MASK_TARGET_Y))\n    {\n        sprite->callback = SpriteCallbackDummy;\n        FreeSpriteOamMatrix(sprite);\n        DestroySprite(sprite);\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteOamMatrix",
+        "Sin"
+      ],
+      "lineCount": 23
+    },
+    "BerryCrushFreeBerrySpriteGfx": {
+      "returnType": "void",
+      "signature": "static void BerryCrushFreeBerrySpriteGfx(struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx)",
+      "paramsRaw": "struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        }
+      ],
+      "body": "u8 i;\n    for (i = 0; i < game->playerCount; i++)\n    {\n        FreeSpritePaletteByTag(sPlayerBerrySpriteTags[i]);\n        FreeSpriteTilesByTag(sPlayerBerrySpriteTags[i]);\n    }",
+      "callsTo": [
+        "FreeSpritePaletteByTag",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 6
+    },
+    "UpdateInputEffects": {
+      "returnType": "void",
+      "signature": "static void UpdateInputEffects(struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx)",
+      "paramsRaw": "struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        }
+      ],
+      "body": "u8 numPlayersPressed;\n    struct BerryCrushGame_LinkState *linkState;\n    u8 i;\n    u16 temp1, xModifier;\n\n    numPlayersPressed = 0;\n    linkState = (struct BerryCrushGame_LinkState *)game->recvCmd;\n\n     \n    for (i = 0; i < game->playerCount; i++)\n    {\n        #define flags temp1\n\n        flags = linkState->inputFlags >> (i * INPUT_FLAGS_PER_PLAYER);\n        flags &= INPUT_FLAG_MASK;\n        if (flags)\n        {\n            numPlayersPressed++;\n            if (flags & F_INPUT_HIT_SYNC)\n                StartSpriteAnim(gfx->impactSprites[i], 1);  \n            else\n                StartSpriteAnim(gfx->impactSprites[i], 0);  \n\n            gfx->impactSprites[i]->invisible = FALSE;\n            gfx->impactSprites[i]->animPaused = FALSE;\n            gfx->impactSprites[i]->x2 = sImpactCoords[(flags % (ARRAY_COUNT(sImpactCoords) + 1)) - 1][0];\n            gfx->impactSprites[i]->y2 = sImpactCoords[(flags % (ARRAY_COUNT(sImpactCoords) + 1)) - 1][1];\n        }\n\n        #undef flags\n    }\n\n    if (numPlayersPressed == 0)\n    {\n        game->playedSound = FALSE;\n    }\n    else\n    {\n         \n        #define yModifier temp1\n\n        yModifier = (u8)(game->timer % 3);\n        xModifier = yModifier;\n        for (i = 0; i < linkState->sparkleAmount * 2 + 3; i++)\n        {\n            if (gfx->sparkleSprites[i]->invisible)\n            {\n                gfx->sparkleSprites[i]->callback = SpriteCB_Sparkle_Init;\n                gfx->sparkleSprites[i]->x = sSparkleCoords[i][0] + 120;\n                gfx->sparkleSprites[i]->y = sSparkleCoords[i][1] + 136 - (yModifier * 4);\n                gfx->sparkleSprites[i]->x2 = sSparkleCoords[i][0] + (sSparkleCoords[i][0] / (xModifier * 4));\n                gfx->sparkleSprites[i]->y2 = sSparkleCoords[i][1];\n                if (linkState->bigSparkle)\n                    StartSpriteAnim(gfx->sparkleSprites[i], 1);\n                else\n                    StartSpriteAnim(gfx->sparkleSprites[i], 0);\n\n                yModifier++;\n                if (yModifier > 3)\n                    yModifier = 0;\n            }\n        }\n\n        #undef yModifier\n\n        if (game->playedSound)\n        {\n            game->playedSound = FALSE;\n        }\n        else\n        {\n            if (numPlayersPressed == 1)\n                PlaySE(SE_MUD_BALL);\n            else\n                PlaySE(SE_BREAKABLE_DOOR);\n\n            game->playedSound = TRUE;\n        }\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "PlaySE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 79
+    },
+    "AreEffectsFinished": {
+      "returnType": "bool32",
+      "signature": "static bool32 AreEffectsFinished(struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx)",
+      "paramsRaw": "struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        }
+      ],
+      "body": "u8 i;\n\n     \n    for (i = 0; i < game->playerCount; i++)\n    {\n        if (!gfx->impactSprites[i]->invisible)\n            return FALSE;\n    }\n\n     \n    for (i = 0; i < ARRAY_COUNT(gfx->sparkleSprites); i++)\n    {\n        if (!gfx->sparkleSprites[i]->invisible)\n            return FALSE;\n    }\n\n    if (game->vibration != 0)\n        game->vibration = 0;\n\n    return TRUE;",
+      "callsTo": [
+        "ARRAY_COUNT"
+      ],
+      "lineCount": 20
+    },
+    "FramesToMinSec": {
+      "returnType": "void",
+      "signature": "static void FramesToMinSec(struct BerryCrushGame_Gfx *gfx, u16 frames)",
+      "paramsRaw": "struct BerryCrushGame_Gfx *gfx, u16 frames",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        },
+        {
+          "name": "frames",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 i = 0;\n    u32 fractionalFrames = 0;\n    s16 r3 = 0;\n\n    gfx->minutes = frames / (60 * 60);\n    gfx->secondsInt = (frames % (60 * 60)) / 60;\n    r3 = MathUtil_Mul16(Q_8_8(frames % 60), 4);\n\n    for (i = 0; i < 8; i++)\n    {\n        if ((r3 >> (7 - i)) & 1)\n            fractionalFrames += sPressingSpeedConversionTable[i];\n    }\n\n    gfx->secondsFrac = fractionalFrames / 1000000;",
+      "callsTo": [
+        "MathUtil_Mul16",
+        "Q_8_8"
+      ],
+      "lineCount": 15
+    },
+    "PrintTextCentered": {
+      "returnType": "void",
+      "signature": "static void PrintTextCentered(u8 windowId, u8 left, u8 colorId, const u8 *string)",
+      "paramsRaw": "u8 windowId, u8 left, u8 colorId, const u8 *string",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "left",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "colorId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "string",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "left = (left * 4) - (GetStringWidth(FONT_SHORT, string, -1) / 2u);\n    AddTextPrinterParameterized3(windowId, FONT_SHORT, left, 0, sTextColorTable[colorId], 0, string);",
+      "callsTo": [
+        "AddTextPrinterParameterized3",
+        "GetStringWidth"
+      ],
+      "lineCount": 2
+    },
+    "PrintResultsText": {
+      "returnType": "void",
+      "signature": "static void PrintResultsText(struct BerryCrushGame *game, u8 page, u8 sp14, u8 baseY)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 page, u8 sp14, u8 baseY",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "page",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "sp14",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "baseY",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 i, j;\n    u8 playerId = 0;\n    u8 ranking = 0;\n    s32 x;\n    u8 stat;\n    struct BerryCrushGame_Results *results = &game->results;\n    u32 xOffset;\n    s32 y;\n\n    baseY -= 16;\n    if (page == RESULTS_PAGE_CRUSHING)\n        baseY -= 42;\n\n    y = baseY - 14 * game->playerCount;\n    if (y > 0)\n        y = y / 2 + 16;\n    else\n        y = 16;\n\n    for (i = 0; i < game->playerCount; y += 14, i++)\n    {\n        DynamicPlaceholderTextUtil_Reset();\n        switch (page)\n        {\n        case RESULTS_PAGE_PRESSES:\n            playerId = results->playerIdsRanked[page][i];\n            if (i != 0 && results->stats[page][i] != results->stats[page][i - 1])\n                ranking = i;\n            ConvertIntToDecimalStringN(gStringVar4, results->stats[page][i], STR_CONV_MODE_RIGHT_ALIGN, 4);\n            StringAppend(gStringVar4, sResultsTexts[page]);\n            break;\n        case RESULTS_PAGE_RANDOM:\n            playerId = results->playerIdsRanked[page][i];\n            if (i != 0 && results->stats[page][i] != results->stats[page][i - 1])\n                ranking = i;\n            ConvertIntToDecimalStringN(gStringVar1, results->stats[page][i] >> 4, STR_CONV_MODE_RIGHT_ALIGN, 3);\n            xOffset = 0;\n            stat = results->stats[page][i] & 15;\n            for (j = 0; j < 4; j++)\n                if ((stat >> (3 - j)) & 1)\n                    xOffset += sPressingSpeedConversionTable[j];\n            stat = xOffset / 1000000u;\n            ConvertIntToDecimalStringN(gStringVar2, stat, STR_CONV_MODE_LEADING_ZEROS, 2);\n            StringExpandPlaceholders(gStringVar4, sResultsTexts[page]);\n            break;\n        case RESULTS_PAGE_CRUSHING:\n            playerId = i;\n            ranking = i;\n            j = game->players[i].berryId;\n            if (j >= LAST_BERRY_INDEX - FIRST_BERRY_INDEX + 2)\n                j = 0;\n            StringCopy(gStringVar1, gBerries[j].name);\n            StringExpandPlaceholders(gStringVar4, sResultsTexts[page]);\n            break;\n        }\n        x = GetStringRightAlignXOffset(FONT_SHORT, gStringVar4, sp14 - 4);\n        AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n        if (playerId == game->localId)\n            StringCopy(gStringVar3, gText_1DotBlueF700);\n        else\n            StringCopy(gStringVar3, gText_1DotF700);\n        gStringVar3[0] = ranking + CHAR_1;\n        DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, game->players[playerId].name);\n        DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, gStringVar3);\n        AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, 4, y, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n    }",
+      "callsTo": [
+        "AddTextPrinterParameterized3",
+        "ConvertIntToDecimalStringN",
+        "DynamicPlaceholderTextUtil_ExpandPlaceholders",
+        "DynamicPlaceholderTextUtil_Reset",
+        "DynamicPlaceholderTextUtil_SetPlaceholderPtr",
+        "GetStringRightAlignXOffset",
+        "StringAppend",
+        "StringCopy",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 66
+    },
+    "PrintCrushingResults": {
+      "returnType": "void",
+      "signature": "static void PrintCrushingResults(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i = 0;\n    u8 x = 0;\n    u32 pressingSpeedFrac = 0;\n    struct BerryCrushGame_Results *results = &game->results;\n    u8 y = GetWindowAttribute(game->gfx.resultsWindowId, WINDOW_HEIGHT) * 8 - 42;\n\n    FramesToMinSec(&game->gfx, results->time);\n\n     \n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gText_TimeColon);\n\n     \n    x = 176 - (u8)GetStringWidth(FONT_SHORT, gText_SpaceSec, -1);\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gText_SpaceSec);\n\n     \n    ConvertIntToDecimalStringN(gStringVar1, game->gfx.secondsInt, STR_CONV_MODE_LEADING_ZEROS, 2);\n    ConvertIntToDecimalStringN(gStringVar2, game->gfx.secondsFrac, STR_CONV_MODE_LEADING_ZEROS, 2);\n    StringExpandPlaceholders(gStringVar4, gText_XDotY2);\n    x -= GetStringWidth(FONT_SHORT, gStringVar4, -1);\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n\n     \n    x -= GetStringWidth(FONT_SHORT, gText_SpaceMin, -1);\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gText_SpaceMin);\n\n     \n    ConvertIntToDecimalStringN(gStringVar1, game->gfx.minutes, STR_CONV_MODE_LEADING_ZEROS, 1);\n    StringExpandPlaceholders(gStringVar4, gText_StrVar1);\n    x -= GetStringWidth(FONT_SHORT, gStringVar4, -1);\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n\n     \n    y += 14;\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, 0, y, sTextColorTable[COLORID_GRAY], 0, gText_PressingSpeed);\n    x = 176 - (u8)GetStringWidth(FONT_SHORT, gText_TimesPerSec, -1);\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gText_TimesPerSec);\n\n     \n    for (i = 0; i < 8; i++)\n        if (((u8)game->pressingSpeed >> (7 - i)) & 1)\n            pressingSpeedFrac += *(i + sPressingSpeedConversionTable);  \n    ConvertIntToDecimalStringN(gStringVar1, game->pressingSpeed >> 8, STR_CONV_MODE_RIGHT_ALIGN, 3);\n    ConvertIntToDecimalStringN(gStringVar2, pressingSpeedFrac / 1000000, STR_CONV_MODE_LEADING_ZEROS, 2);\n    StringExpandPlaceholders(gStringVar4, gText_XDotY3);\n    x -= GetStringWidth(FONT_SHORT, gStringVar4, -1);\n    if (game->newRecord)\n        AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_RED], 0, gStringVar4);\n    else\n        AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n\n     \n    y += 14;\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, 0, y, sTextColorTable[COLORID_GRAY], 0, gText_Silkiness);\n\n     \n    ConvertIntToDecimalStringN(gStringVar1, results->silkiness, STR_CONV_MODE_RIGHT_ALIGN, 3);\n    StringExpandPlaceholders(gStringVar4, gText_Var1Percent);\n    x = 176 - (u8)GetStringWidth(FONT_SHORT, gStringVar4, -1);\n    AddTextPrinterParameterized3(game->gfx.resultsWindowId, FONT_SHORT, x, y, sTextColorTable[COLORID_GRAY], 0, gStringVar4);",
+      "callsTo": [
+        "AddTextPrinterParameterized3",
+        "ConvertIntToDecimalStringN",
+        "FramesToMinSec",
+        "GetStringWidth",
+        "GetWindowAttribute",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 60
+    },
+    "OpenResultsWindow": {
+      "returnType": "bool32",
+      "signature": "static bool32 OpenResultsWindow(struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx)",
+      "paramsRaw": "struct BerryCrushGame *game, struct BerryCrushGame_Gfx *gfx",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        }
+      ],
+      "body": "u8 playerCountIdx;\n    struct WindowTemplate template;\n\n    switch (gfx->resultsState)\n    {\n    case 0:\n        playerCountIdx = game->playerCount - 2;\n        HideTimer(gfx);\n        memcpy(&template, &sWindowTemplates_Results[game->gameState - RESULTS_STATE_START], sizeof(struct WindowTemplate));\n        if (game->gameState == STATE_RESULTS_CRUSHING)\n            template.height = sResultsWindowHeights[1][playerCountIdx];\n        else\n            template.height = sResultsWindowHeights[0][playerCountIdx];\n        gfx->resultsWindowId = AddWindow(&template);\n        break;\n    case 1:\n        PutWindowTilemap(gfx->resultsWindowId);\n        FillWindowPixelBuffer(gfx->resultsWindowId, PIXEL_FILL(0));\n        break;\n    case 2:\n        LoadUserWindowBorderGfx_(gfx->resultsWindowId, 541, BG_PLTT_ID(13));\n        DrawStdFrameWithCustomTileAndPalette(gfx->resultsWindowId, FALSE, 541, 13);\n        break;\n    case 3:\n        playerCountIdx = game->playerCount - 2;\n        switch (game->gameState)\n        {\n        case STATE_RESULTS_PRESSES:\n            PrintTextCentered(gfx->resultsWindowId, 20, COLORID_BLUE, gText_PressesRankings);\n            PrintResultsText(game, RESULTS_PAGE_PRESSES, 0xA0, 8 * sResultsWindowHeights[0][playerCountIdx]);\n            gfx->resultsState = 5;  \n            return FALSE;\n        case STATE_RESULTS_RANDOM:\n            PrintTextCentered(gfx->resultsWindowId, 20, COLORID_GREEN, sResultsTexts[game->results.randomPageId + NUM_RESULTS_PAGES]);\n            PrintResultsText(game, RESULTS_PAGE_RANDOM, 0xA0, 8 * sResultsWindowHeights[0][playerCountIdx]);\n            gfx->resultsState = 5;  \n            return FALSE;\n        case STATE_RESULTS_CRUSHING:\n            PrintTextCentered(gfx->resultsWindowId, 22, COLORID_BLUE, gText_CrushingResults);\n            PrintResultsText(game, RESULTS_PAGE_CRUSHING, 0xB0, 8 * sResultsWindowHeights[1][playerCountIdx]);\n            break;\n        }\n        break;\n    case 4:\n        PrintCrushingResults(game);\n        break;\n    case 5:\n        CopyWindowToVram(gfx->resultsWindowId, COPYWIN_FULL);\n        gfx->resultsState = 0;\n        return TRUE;\n    }\n    gfx->resultsState++;\n    return FALSE;",
+      "callsTo": [
+        "AddWindow",
+        "BG_PLTT_ID",
+        "CopyWindowToVram",
+        "DrawStdFrameWithCustomTileAndPalette",
+        "FillWindowPixelBuffer",
+        "HideTimer",
+        "LoadUserWindowBorderGfx_",
+        "PIXEL_FILL",
+        "PrintCrushingResults",
+        "PrintResultsText",
+        "PrintTextCentered",
+        "PutWindowTilemap"
+      ],
+      "lineCount": 53
+    },
+    "CloseResultsWindow": {
+      "returnType": "void",
+      "signature": "static void CloseResultsWindow(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "ClearStdWindowAndFrameToTransparent(game->gfx.resultsWindowId, TRUE);\n    RemoveWindow(game->gfx.resultsWindowId);\n    DrawPlayerNameWindows(game);",
+      "callsTo": [
+        "ClearStdWindowAndFrameToTransparent",
+        "DrawPlayerNameWindows",
+        "RemoveWindow"
+      ],
+      "lineCount": 3
+    },
+    "Task_ShowRankings": {
+      "returnType": "void",
+      "signature": "static void Task_ShowRankings(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 i = 0, j, xPos, yPos;\n    u32 score = 0;\n    s16 *data = gTasks[taskId].data;\n\n    switch (tState)\n    {\n    case 0:\n        tWindowId = AddWindow(&sWindowTemplate_Rankings);\n        PutWindowTilemap(tWindowId);\n        FillWindowPixelBuffer(tWindowId, PIXEL_FILL(0));\n        LoadUserWindowBorderGfx_(tWindowId, 541, BG_PLTT_ID(13));\n        DrawStdFrameWithCustomTileAndPalette(tWindowId, FALSE, 541, 13);\n        break;\n    case 1:\n         \n        xPos = 96 - GetStringWidth(FONT_NORMAL, gText_BerryCrush2, -1) / 2u;\n        AddTextPrinterParameterized3(tWindowId, FONT_NORMAL, xPos, 1, sTextColorTable[COLORID_BLUE], 0, gText_BerryCrush2);\n        xPos = 96 - GetStringWidth(FONT_NORMAL, gText_PressingSpeedRankings, -1) / 2u;\n        AddTextPrinterParameterized3(tWindowId, FONT_NORMAL, xPos, 17, sTextColorTable[COLORID_BLUE], 0, gText_PressingSpeedRankings);\n\n         \n        yPos = 41;\n        for (i = 0; i < MAX_RFU_PLAYERS - 1; i++)\n        {\n            ConvertIntToDecimalStringN(gStringVar1, i + 2, STR_CONV_MODE_LEFT_ALIGN, 1);\n            StringExpandPlaceholders(gStringVar4, gText_Var1Players);\n            AddTextPrinterParameterized3(tWindowId, FONT_NORMAL, 0, yPos, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n            xPos = 192 - (u8)GetStringWidth(FONT_NORMAL, gText_TimesPerSec, -1);\n            AddTextPrinterParameterized3(tWindowId, FONT_NORMAL, xPos, yPos, sTextColorTable[COLORID_GRAY], 0, gText_TimesPerSec);\n            for (j = 0; j < 8; j++)\n            {\n                if (((tPressingSpeeds(i) & 0xFF) >> (7 - j)) & 1)\n                    score += sPressingSpeedConversionTable[j];\n            }\n            ConvertIntToDecimalStringN(gStringVar1, (u16)tPressingSpeeds(i) >> 8, STR_CONV_MODE_RIGHT_ALIGN, 3);\n            ConvertIntToDecimalStringN(gStringVar2, score / 1000000, STR_CONV_MODE_LEADING_ZEROS, 2);\n            StringExpandPlaceholders(gStringVar4, gText_XDotY3);\n            xPos -= GetStringWidth(FONT_NORMAL, gStringVar4, -1);\n            AddTextPrinterParameterized3(tWindowId, FONT_NORMAL, xPos, yPos, sTextColorTable[COLORID_GRAY], 0, gStringVar4);\n            yPos += 16;\n            score = 0;\n        }\n        CopyWindowToVram(tWindowId, COPYWIN_FULL);\n        break;\n    case 2:\n        if (JOY_NEW(A_BUTTON | B_BUTTON))\n            break;\n        else\n            return;\n    case 3:\n        ClearStdWindowAndFrameToTransparent(tWindowId, TRUE);\n        ClearWindowTilemap(tWindowId);\n        RemoveWindow(tWindowId);\n        DestroyTask(taskId);\n        ScriptContext_Enable();\n        UnlockPlayerFieldControls();\n        tState = 0;\n        return;\n    }\n    tState++;",
+      "callsTo": [
+        "AddTextPrinterParameterized3",
+        "AddWindow",
+        "BG_PLTT_ID",
+        "ClearStdWindowAndFrameToTransparent",
+        "ClearWindowTilemap",
+        "ConvertIntToDecimalStringN",
+        "CopyWindowToVram",
+        "DestroyTask",
+        "DrawStdFrameWithCustomTileAndPalette",
+        "FillWindowPixelBuffer",
+        "GetStringWidth",
+        "JOY_NEW",
+        "LoadUserWindowBorderGfx_",
+        "PIXEL_FILL",
+        "PutWindowTilemap",
+        "RemoveWindow",
+        "ScriptContext_Enable",
+        "StringExpandPlaceholders",
+        "UnlockPlayerFieldControls"
+      ],
+      "lineCount": 60
+    },
+    "ShowBerryCrushRankings": {
+      "returnType": "void",
+      "signature": "void ShowBerryCrushRankings(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 taskId;\n\n    LockPlayerFieldControls();\n    taskId = CreateTask(Task_ShowRankings, 0);\n    gTasks[taskId].tPressingSpeeds(0) = gSaveBlock2Ptr->berryCrush.pressingSpeeds[0];\n    gTasks[taskId].tPressingSpeeds(1) = gSaveBlock2Ptr->berryCrush.pressingSpeeds[1];\n    gTasks[taskId].tPressingSpeeds(2) = gSaveBlock2Ptr->berryCrush.pressingSpeeds[2];\n    gTasks[taskId].tPressingSpeeds(3) = gSaveBlock2Ptr->berryCrush.pressingSpeeds[3];",
+      "callsTo": [
+        "CreateTask",
+        "LockPlayerFieldControls"
+      ],
+      "lineCount": 8
+    },
+    "PrintTimer": {
+      "returnType": "void",
+      "signature": "static void PrintTimer(struct BerryCrushGame_Gfx *gfx, u16 timer)",
+      "paramsRaw": "struct BerryCrushGame_Gfx *gfx, u16 timer",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        },
+        {
+          "name": "timer",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "FramesToMinSec(gfx, timer);\n    DigitObjUtil_PrintNumOn(0, gfx->minutes);\n    DigitObjUtil_PrintNumOn(1, gfx->secondsInt);\n    DigitObjUtil_PrintNumOn(2, gfx->secondsFrac);",
+      "callsTo": [
+        "DigitObjUtil_PrintNumOn",
+        "FramesToMinSec"
+      ],
+      "lineCount": 4
+    },
+    "HideTimer": {
+      "returnType": "void",
+      "signature": "static void HideTimer(struct BerryCrushGame_Gfx *gfx)",
+      "paramsRaw": "struct BerryCrushGame_Gfx *gfx",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "struct BerryCrushGame_Gfx *"
+        }
+      ],
+      "body": "gfx->timerSprites[0]->invisible = TRUE;\n    gfx->timerSprites[1]->invisible = TRUE;\n    DigitObjUtil_HideOrShow(2, TRUE);\n    DigitObjUtil_HideOrShow(1, TRUE);\n    DigitObjUtil_HideOrShow(0, TRUE);",
+      "callsTo": [
+        "DigitObjUtil_HideOrShow"
+      ],
+      "lineCount": 5
+    },
+    "CreatePlayerNameWindows": {
+      "returnType": "void",
+      "signature": "static void CreatePlayerNameWindows(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i;\n    for (i = 0; i < game->playerCount; i++)\n    {\n        game->gfx.playerCoords[i] = &sPlayerCoords[sPlayerIdToPosId[game->playerCount - 2][i]];\n        game->gfx.nameWindowIds[i] = AddWindow(&sWindowTemplates_PlayerNames[game->gfx.playerCoords[i]->playerId]);\n        PutWindowTilemap(game->gfx.nameWindowIds[i]);\n        FillWindowPixelBuffer(game->gfx.nameWindowIds[i], 0);\n    }",
+      "callsTo": [
+        "AddWindow",
+        "FillWindowPixelBuffer",
+        "PutWindowTilemap"
+      ],
+      "lineCount": 8
+    },
+    "DrawPlayerNameWindows": {
+      "returnType": "void",
+      "signature": "static void DrawPlayerNameWindows(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i;\n    for (i = 0; i < game->playerCount; i++)\n    {\n        PutWindowTilemap(game->gfx.nameWindowIds[i]);\n        if (i == game->localId)\n        {\n             \n            AddTextPrinterParameterized4(\n                game->gfx.nameWindowIds[i],\n                FONT_SHORT,\n                36 - GetStringWidth(FONT_SHORT, game->players[i].name, 0) / 2u,\n                1,\n                0,\n                0,\n                sTextColorTable[COLORID_BLACK],\n                0,\n                game->players[i].name\n            );\n        }\n        else\n        {\n             \n            AddTextPrinterParameterized4(\n                game->gfx.nameWindowIds[i],\n                FONT_SHORT,\n                36 - GetStringWidth(FONT_SHORT, game->players[i].name, 0) / 2u,\n                1,\n                0,\n                0,\n                sTextColorTable[COLORID_LIGHT_GRAY],\n                0,\n                game->players[i].name\n            );\n        }\n        CopyWindowToVram(game->gfx.nameWindowIds[i], COPYWIN_FULL);\n    }\n    CopyBgTilemapBufferToVram(0);",
+      "callsTo": [
+        "AddTextPrinterParameterized4",
+        "CopyBgTilemapBufferToVram",
+        "CopyWindowToVram",
+        "GetStringWidth",
+        "PutWindowTilemap"
+      ],
+      "lineCount": 37
+    },
+    "CopyPlayerNameWindowGfxToBg": {
+      "returnType": "void",
+      "signature": "static void CopyPlayerNameWindowGfxToBg(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i = 0;\n    u8 *windowGfx;\n\n    LZ77UnCompWram(gBerryCrush_TextWindows_Tilemap, gDecompressionBuffer);\n\n    for (windowGfx = gDecompressionBuffer; i < game->playerCount; i++)\n    {\n        CopyToBgTilemapBufferRect(\n            3,\n            &windowGfx[game->gfx.playerCoords[i]->playerId * 40],\n            game->gfx.playerCoords[i]->windowGfxX,\n            game->gfx.playerCoords[i]->windowGfxY,\n            10,\n            2\n        );\n    }\n    CopyBgTilemapBufferToVram(3);",
+      "callsTo": [
+        "CopyBgTilemapBufferToVram",
+        "CopyToBgTilemapBufferRect",
+        "LZ77UnCompWram"
+      ],
+      "lineCount": 17
+    },
+    "CreateGameSprites": {
+      "returnType": "void",
+      "signature": "static void CreateGameSprites(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i = 0;\n    u8 spriteId;\n\n    game->depth = CRUSHER_START_Y;\n    game->vibration = 0;\n    gSpriteCoordOffsetX = 0;\n    gSpriteCoordOffsetY = CRUSHER_START_Y;\n    for (i = 0; i < ARRAY_COUNT(sSpriteSheets) - 1; i++)\n        LoadCompressedSpriteSheet(&sSpriteSheets[i]);\n    LoadSpritePalettes(sSpritePals);\n\n     \n    spriteId = CreateSprite(&sSpriteTemplate_CrusherBase, 120, 88, 5);\n    game->gfx.coreSprite = &gSprites[spriteId];\n    game->gfx.coreSprite->oam.priority = 3;\n    game->gfx.coreSprite->coordOffsetEnabled = TRUE;\n    game->gfx.coreSprite->animPaused = TRUE;\n\n     \n    for (i = 0; i < game->playerCount; i++)\n    {\n        spriteId = CreateSprite(\n            &sSpriteTemplate_Impact,\n            game->gfx.playerCoords[i]->impactXOffset + 120,\n            game->gfx.playerCoords[i]->impactYOffset + 32,\n            0\n        );\n        game->gfx.impactSprites[i] = &gSprites[spriteId];\n        game->gfx.impactSprites[i]->oam.priority = 1;\n        game->gfx.impactSprites[i]->invisible = TRUE;\n        game->gfx.impactSprites[i]->coordOffsetEnabled = TRUE;\n        game->gfx.impactSprites[i]->animPaused = TRUE;\n    }\n\n     \n    for (i = 0; i < ARRAY_COUNT(game->gfx.sparkleSprites); i++)\n    {\n        spriteId = CreateSprite(\n            &sSpriteTemplate_Sparkle,\n            sSparkleCoords[i][0] + 120,\n            sSparkleCoords[i][1] + 136,\n            6\n        );\n        game->gfx.sparkleSprites[i] = &gSprites[spriteId];\n        game->gfx.sparkleSprites[i]->oam.priority = 3;\n        game->gfx.sparkleSprites[i]->invisible = TRUE;\n        game->gfx.sparkleSprites[i]->animPaused = TRUE;\n        game->gfx.sparkleSprites[i]->data[0] = i;\n    }\n\n     \n    for (i = 0; i < ARRAY_COUNT(game->gfx.timerSprites); i++)\n    {\n        spriteId = CreateSprite(&sSpriteTemplate_Timer, 24 * i + 176, 8, 0);\n        game->gfx.timerSprites[i] = &gSprites[spriteId];\n        game->gfx.timerSprites[i]->oam.priority = 0;\n        game->gfx.timerSprites[i]->invisible = FALSE;\n        game->gfx.timerSprites[i]->animPaused = FALSE;\n    }\n    DigitObjUtil_CreatePrinter(0, 0, &sDigitObjTemplates[0]);\n    DigitObjUtil_CreatePrinter(1, 0, &sDigitObjTemplates[1]);\n    DigitObjUtil_CreatePrinter(2, 0, &sDigitObjTemplates[2]);\n\n    if (game->gameState == STATE_INIT)\n        HideTimer(&game->gfx);",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "CreateSprite",
+        "DigitObjUtil_CreatePrinter",
+        "HideTimer",
+        "LoadCompressedSpriteSheet",
+        "LoadSpritePalettes"
+      ],
+      "lineCount": 65
+    },
+    "DestroyGameSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyGameSprites(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i = 0;\n    FreeSpriteTilesByTag(TAG_TIMER_DIGITS);\n    FreeSpriteTilesByTag(GFXTAG_SPARKLE);\n    FreeSpriteTilesByTag(GFXTAG_IMPACT);\n    FreeSpriteTilesByTag(TAG_CRUSHER_BASE);\n    FreeSpritePaletteByTag(TAG_TIMER_DIGITS);\n    FreeSpritePaletteByTag(PALTAG_EFFECT);\n    FreeSpritePaletteByTag(TAG_CRUSHER_BASE);\n    for (i = 0; i < ARRAY_COUNT(game->gfx.timerSprites); i++)\n        DestroySprite(game->gfx.timerSprites[i]);\n    DigitObjUtil_DeletePrinter(2);\n    DigitObjUtil_DeletePrinter(1);\n    DigitObjUtil_DeletePrinter(0);\n    for (i = 0; i < ARRAY_COUNT(game->gfx.sparkleSprites); i++)\n        DestroySprite(game->gfx.sparkleSprites[i]);\n    for (i = 0; i < game->playerCount; i++)\n        DestroySprite(game->gfx.impactSprites[i]);\n    if (game->gfx.coreSprite->inUse)\n        DestroySprite(game->gfx.coreSprite);",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "DestroySprite",
+        "DigitObjUtil_DeletePrinter",
+        "FreeSpritePaletteByTag",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 19
+    },
+    "SpriteCB_Impact": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Impact(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->animEnded)\n    {\n        sprite->invisible = TRUE;\n        sprite->animPaused = TRUE;\n    }",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "SpriteCB_Sparkle_End": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Sparkle_End(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u8 i;\n    for (i = 0; i < ARRAY_COUNT(sprite->data); i++)\n        sprite->data[i] = 0;\n    sprite->x2 = 0;\n    sprite->y2 = 0;\n    sprite->invisible = TRUE;\n    sprite->animPaused = TRUE;\n    sprite->callback = SpriteCallbackDummy;",
+      "callsTo": [
+        "ARRAY_COUNT"
+      ],
+      "lineCount": 8
+    },
+    "SpriteCB_Sparkle": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Sparkle(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "s16 *data = sprite->data;\n\n    sYSpeed += sYAccel;\n    sprite->y2 += sYSpeed >> 8;\n    if (sBitfield & F_MOVE_HORIZ)\n    {\n        sprite->sX += sXSpeed;\n        sSinIdx += sSinSpeed;\n        sprite->x2 = Sin(sSinIdx >> 7, sAmplitude);\n        if (sBitfield & F_MOVE_HORIZ && sSinIdx >> 7 > 126)\n        {\n            sprite->x2 = 0;\n            sBitfield &= MASK_TARGET_Y;\n        }\n    }\n    sprite->x = sX >> 7;\n    if (sprite->y + sprite->y2 > (sBitfield & MASK_TARGET_Y))\n        sprite->callback = SpriteCB_Sparkle_End;",
+      "callsTo": [
+        "Sin"
+      ],
+      "lineCount": 18
+    },
+    "SpriteCB_Sparkle_Init": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Sparkle_Init(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "s16 *data = sprite->data;\n    s16 xMult, xDiv;\n    s32 var;\n    u32 zero = 0;\n\n    var = 640;\n    sYSpeed = var;\n    sYAccel = 32;\n    sBitfield = 168;  \n    xMult = sprite->x2 * 128;\n    xDiv = MathUtil_Div16Shift(7, (168 - sprite->y) << 7, (var + 32) >> 1);\n    sprite->sX = sprite->x << 7;\n    sXSpeed = MathUtil_Div16Shift(7, xMult, xDiv);\n    var = MathUtil_Mul16Shift(7, xDiv, 85);\n    sSinIdx = zero;\n    sSinSpeed = MathUtil_Div16Shift(7, Q_8_8(63.5), var);\n    sAmplitude = sprite->x2 / 4;\n    sBitfield |= F_MOVE_HORIZ;\n    sprite->y2 = zero;\n    sprite->x2 = zero;\n    sprite->callback = SpriteCB_Sparkle;\n    sprite->animPaused = FALSE;\n    sprite->invisible = FALSE;",
+      "callsTo": [
+        "MathUtil_Div16Shift",
+        "MathUtil_Mul16Shift",
+        "Q_8_8"
+      ],
+      "lineCount": 23
+    },
+    "RunOrScheduleCommand": {
+      "returnType": "void",
+      "signature": "static void RunOrScheduleCommand(u16 cmdId, u8 mode, u8 *args)",
+      "paramsRaw": "u16 cmdId, u8 mode, u8 *args",
+      "paramsList": [
+        {
+          "name": "cmdId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mode",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "struct BerryCrushGame *game = GetBerryCrushGame();\n\n    if (cmdId >= ARRAY_COUNT(sBerryCrushCommands))\n        cmdId = CMD_NONE;\n    switch (mode)\n    {\n    case RUN_CMD:\n        if (cmdId != CMD_NONE)\n            sBerryCrushCommands[cmdId](game, args);\n        if (game->nextCmd >= ARRAY_COUNT(sBerryCrushCommands))\n            game->nextCmd = CMD_NONE;\n        game->cmdCallback = sBerryCrushCommands[game->nextCmd];\n        break;\n    case SCHEDULE_CMD:\n        game->cmdCallback = sBerryCrushCommands[cmdId];\n        break;\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "GetBerryCrushGame"
+      ],
+      "lineCount": 17
+    },
+    "Cmd_BeginNormalPaletteFade": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_BeginNormalPaletteFade(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u16 color;\n    u32 selectedPals[2];\n\n    selectedPals[0] = (u32)args[0];\n    selectedPals[1] = (u32)args[1];\n    selectedPals[1] <<= 8;\n\n    selectedPals[0] |= selectedPals[1];\n    selectedPals[1] = (u32)args[2];\n    selectedPals[1] <<= 16;\n\n    selectedPals[0] |= selectedPals[1];\n    selectedPals[1] = (u32)args[3];\n    selectedPals[1] <<= 24;\n\n    selectedPals[0] |= selectedPals[1];\n    args[0] = args[9];\n\n    color = args[8];\n    color <<= 8;\n    color |= args[7];\n\n    gPaletteFade.bufferTransferDisabled = FALSE;\n    BeginNormalPaletteFade(selectedPals[0], args[4], args[5], args[6], color);\n    UpdatePaletteFade();\n    game->nextCmd = CMD_WAIT_FADE;\n    return 0;",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 27
+    },
+    "Cmd_WaitPaletteFade": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_WaitPaletteFade(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        if (UpdatePaletteFade())\n            return 0;\n        if(args[0] != 0)\n            game->cmdState++;\n        else\n            game->cmdState = 3;\n        return 0;\n    case 1:\n        Rfu_SetLinkStandbyCallback();\n        game->cmdState++;\n        return 0;\n    case 2:\n        if (IsLinkTaskFinished())\n        {\n            game->cmdState++;\n            return 0;\n        }\n        return 0;\n    case 3:\n        RunOrScheduleCommand(game->afterPalFadeCmd, SCHEDULE_CMD, NULL);\n        game->cmdState = 0;\n        return 0;\n    default:\n        game->cmdState++;\n        return 0;\n    }",
+      "callsTo": [
+        "IsLinkTaskFinished",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 29
+    },
+    "Cmd_PrintMessage": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_PrintMessage(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u16 keys = args[3];\n    keys <<= 8;\n    keys |= args[2];\n\n    switch (game->cmdState)\n    {\n    case 0:\n        DrawDialogueFrame(0, FALSE);\n        if (args[1] & F_MSG_EXPAND)\n        {\n            StringExpandPlaceholders(gStringVar4, sMessages[args[0]]);\n            AddTextPrinterParameterized2(0, FONT_NORMAL, gStringVar4, game->textSpeed, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);\n        }\n        else\n        {\n            AddTextPrinterParameterized2(0, FONT_NORMAL, sMessages[args[0]], game->textSpeed, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);\n        }\n        CopyWindowToVram(0, COPYWIN_FULL);\n        break;\n    case 1:\n        if (!IsTextPrinterActive(0))\n        {\n             \n             \n            if (keys == 0)\n                game->cmdState++;\n            break;\n        }\n        return 0;\n    case 2:\n        if (!JOY_NEW(keys))\n            return 0;\n        break;\n    case 3:\n        if (args[1] & F_MSG_CLEAR)\n            ClearDialogWindowAndFrame(0, TRUE);\n        RunOrScheduleCommand(game->nextCmd, SCHEDULE_CMD, NULL);\n        game->cmdState = args[4];\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "AddTextPrinterParameterized2",
+        "ClearDialogWindowAndFrame",
+        "CopyWindowToVram",
+        "DrawDialogueFrame",
+        "IsTextPrinterActive",
+        "JOY_NEW",
+        "RunOrScheduleCommand",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 42
+    },
+    "Cmd_ShowGameDisplay": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_ShowGameDisplay(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "if (ShowGameDisplay())\n        RunOrScheduleCommand(game->nextCmd, RUN_CMD, game->commandArgs);\n    return 0;",
+      "callsTo": [
+        "RunOrScheduleCommand",
+        "ShowGameDisplay"
+      ],
+      "lineCount": 3
+    },
+    "Cmd_HideGameDisplay": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_HideGameDisplay(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "if (HideGameDisplay())\n        RunOrScheduleCommand(game->nextCmd, RUN_CMD, game->commandArgs);\n    return 0;",
+      "callsTo": [
+        "HideGameDisplay",
+        "RunOrScheduleCommand"
+      ],
+      "lineCount": 3
+    },
+    "Cmd_SignalReadyToBegin": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_SignalReadyToBegin(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 1:\n        if (IsLinkTaskFinished())\n        {\n            PlayNewMapMusic(MUS_RG_GAME_CORNER);\n            RunOrScheduleCommand(CMD_ASK_PICK_BERRY, SCHEDULE_CMD, NULL);\n            game->gameState = STATE_PICK_BERRY;\n            game->cmdState = 0;\n        }\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "IsLinkTaskFinished",
+        "PlayNewMapMusic",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand"
+      ],
+      "lineCount": 17
+    },
+    "Cmd_AskPickBerry": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_AskPickBerry(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    default:\n        game->cmdState++;\n        break;\n    case 0:\n        ResetGame(game);\n        SetPrintMessageArgs(args, MSG_PICK_BERRY, F_MSG_CLEAR, 0, 1);\n        game->nextCmd = CMD_ASK_PICK_BERRY;\n        RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n        break;\n    case 1:\n        game->nextCmd = CMD_PICK_BERRY;\n        RunOrScheduleCommand(CMD_HIDE_GAME, SCHEDULE_CMD, NULL);\n        game->cmdState = 2;\n        break;\n    }\n    return 0;",
+      "callsTo": [
+        "ResetGame",
+        "RunOrScheduleCommand",
+        "SetPrintMessageArgs"
+      ],
+      "lineCount": 18
+    },
+    "Cmd_GoToBerryPouch": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_GoToBerryPouch(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "game->cmdCallback = NULL;\n    SetMainCallback2(ChooseBerry);\n    return 0;",
+      "callsTo": [
+        "SetMainCallback2"
+      ],
+      "lineCount": 3
+    },
+    "Cmd_WaitForOthersToPickBerries": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_WaitForOthersToPickBerries(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u8 i;\n\n    switch (game->cmdState)\n    {\n    case 0:\n        SetPrintMessageArgs(args, MSG_WAIT_PICK, 0, 0, 1);\n        game->nextCmd = CMD_WAIT_BERRIES;\n        RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n        return 0;\n    case 1:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 2:\n        if (!IsLinkTaskFinished())\n            return 0;\n\n         \n        memset(game->sendCmd, 0, sizeof(game->sendCmd));\n        game->sendCmd[0] = game->players[game->localId].berryId;\n        SendBlock(0, game->sendCmd, 2);\n        break;\n    case 3:\n        if (!IsLinkTaskFinished())\n            return 0;\n        game->cmdTimer = 0;\n        break;\n    case 4:\n         \n        if (GetBlockReceivedStatus() != sReceivedPlayerBitmasks[game->playerCount - 2])\n            return 0;\n\n         \n        for (i = 0; i < game->playerCount; i++)\n        {\n            game->players[i].berryId = gBlockRecvBuffer[i][0];\n            if (game->players[i].berryId > LAST_BERRY_INDEX + 1)\n                game->players[i].berryId = 0;\n            game->targetAPresses += gBerryCrush_BerryData[game->players[i].berryId].difficulty;\n            game->powder += gBerryCrush_BerryData[game->players[i].berryId].powder;\n        }\n        game->cmdTimer = 0;\n        ResetBlockReceivedFlags();\n        game->targetDepth = MathUtil_Div32(Q_24_8(game->targetAPresses), Q_24_8(32));\n        break;\n    case 5:\n        ClearDialogWindowAndFrame(0, TRUE);\n        RunOrScheduleCommand(CMD_DROP_BERRIES, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_DROP_BERRIES;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "ClearDialogWindowAndFrame",
+        "GetBlockReceivedStatus",
+        "IsLinkTaskFinished",
+        "MathUtil_Div32",
+        "Q_24_8",
+        "ResetBlockReceivedFlags",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SendBlock",
+        "SetPrintMessageArgs"
+      ],
+      "lineCount": 53
+    },
+    "Cmd_DropBerriesIntoCrusher": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_DropBerriesIntoCrusher(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        CreateBerrySprites(game, &game->gfx);\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 1:\n        if (!IsLinkTaskFinished())\n            return 0;\n        game->gfx.counter = 0;\n        game->gfx.vibrationIdx = 0;\n        game->gfx.numVibrations = 0;\n        game->gfx.vibrating = FALSE;\n        break;\n    case 2:\n        game->gfx.berrySprites[game->gfx.counter]->callback = SpriteCB_DropBerryIntoCrusher;\n        game->gfx.berrySprites[game->gfx.counter]->affineAnimPaused = FALSE;\n        PlaySE(SE_BALL_THROW);\n        break;\n    case 3:\n        if (game->gfx.berrySprites[game->gfx.counter]->callback == SpriteCB_DropBerryIntoCrusher)\n            return 0;\n        game->gfx.berrySprites[game->gfx.counter] = NULL;\n        game->gfx.counter++;\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 4:\n        if (!IsLinkTaskFinished())\n            return 0;\n        if (game->gfx.counter < game->playerCount)\n        {\n            game->cmdState = 2;\n            return 0;\n        }\n        game->gfx.counter = 0;\n        break;\n    case 5:\n        BerryCrushFreeBerrySpriteGfx(game, &game->gfx);\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 6:\n        if (!IsLinkTaskFinished())\n            return 0;\n        PlaySE(SE_FALL);\n        RunOrScheduleCommand(CMD_DROP_LID, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_DROP_LID;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "BerryCrushFreeBerrySpriteGfx",
+        "CreateBerrySprites",
+        "IsLinkTaskFinished",
+        "PlaySE",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand"
+      ],
+      "lineCount": 51
+    },
+    "Cmd_DropLid": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_DropLid(struct BerryCrushGame *game,  u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game,  u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        game->depth += 4;\n        if (game->depth < 0)\n            return 0;\n        game->depth = 0;\n        game->gfx.vibrationIdx = 4;\n        game->gfx.counter = 0;\n        game->gfx.numVibrations = sIntroOutroVibrationData[game->gfx.vibrationIdx][0];\n        PlaySE(SE_M_STRENGTH);\n        break;\n    case 1:\n        game->vibration = sIntroOutroVibrationData[game->gfx.vibrationIdx][game->gfx.counter];\n        SetGpuReg(REG_OFFSET_BG0VOFS, -game->vibration);\n        SetGpuReg(REG_OFFSET_BG2VOFS, -game->vibration);\n        SetGpuReg(REG_OFFSET_BG3VOFS, -game->vibration);\n        game->gfx.counter++;\n        if (game->gfx.counter < game->gfx.numVibrations)\n            return 0;\n        if (game->gfx.vibrationIdx == 0)\n            break;\n        game->gfx.vibrationIdx--;\n        game->gfx.numVibrations = sIntroOutroVibrationData[game->gfx.vibrationIdx][0];\n        game->gfx.counter = 0;\n        return 0;\n    case 2:\n        game->vibration = 0;\n        SetGpuReg(REG_OFFSET_BG0VOFS, 0);\n        SetGpuReg(REG_OFFSET_BG2VOFS, 0);\n        SetGpuReg(REG_OFFSET_BG3VOFS, 0);\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 3:\n        if (!IsLinkTaskFinished())\n            return 0;\n        RunOrScheduleCommand(CMD_COUNTDOWN, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_COUNTDOWN;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "IsLinkTaskFinished",
+        "PlaySE",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SetGpuReg"
+      ],
+      "lineCount": 43
+    },
+    "Cmd_Countdown": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_Countdown(struct BerryCrushGame *game,  u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game,  u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 1:\n        if (!IsLinkTaskFinished())\n            return 0;\n        StartMinigameCountdown(TAG_COUNTDOWN, TAG_COUNTDOWN, 120, 80, 0);\n        break;\n    case 2:\n        if (IsMinigameCountdownRunning())\n            return 0;\n         \n    case 0:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 3:\n        if (!IsLinkTaskFinished())\n            return 0;\n        game->gfx.counter = 0;\n        game->gfx.vibrationIdx = 0;\n        game->gfx.numVibrations = 0;\n        game->gfx.vibrating = FALSE;\n        game->cmdTimer = 0;\n        if (game->localId == 0)\n            RunOrScheduleCommand(CMD_PLAY_GAME_LEADER, SCHEDULE_CMD, NULL);\n        else\n            RunOrScheduleCommand(CMD_PLAY_GAME_MEMBER, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_PLAYING;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "IsLinkTaskFinished",
+        "IsMinigameCountdownRunning",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "StartMinigameCountdown"
+      ],
+      "lineCount": 32
+    },
+    "HandlePartnerInput": {
+      "returnType": "void",
+      "signature": "static void HandlePartnerInput(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 numPlayersPressed = 0;\n    u8 i = 0;\n    u16 timeDiff;\n    s32 temp = 0;\n    struct BerryCrushGame_LinkState *linkState;\n\n    for (i = 0; i < game->playerCount; i++)\n    {\n        linkState = (struct BerryCrushGame_LinkState *)gRecvCmds[i];\n\n         \n        if ((linkState->rfuCmd & RFUCMD_MASK) != RFUCMD_SEND_PACKET)\n            continue;\n        if (linkState->sendFlag != SEND_GAME_STATE)\n            continue;\n\n        if (linkState->pushedAButton)\n        {\n            game->localState.playerPressedAFlags |= sBitTable[i];\n            game->players[i].inputState = INPUT_STATE_HIT;\n            game->players[i].numAPresses++;\n            numPlayersPressed++;\n            timeDiff = game->timer - game->players[i].inputTime;\n\n             \n             \n            if (timeDiff >= game->players[i].timeSincePrevInput - 1\n             && timeDiff <= game->players[i].timeSincePrevInput + 1)\n            {\n                 \n                game->players[i].neatInputStreak++;\n                game->players[i].timeSincePrevInput = timeDiff;\n                if (game->players[i].neatInputStreak > game->players[i].maxNeatInputStreak)\n                    game->players[i].maxNeatInputStreak = game->players[i].neatInputStreak;\n            }\n            else\n            {\n                 \n                game->players[i].neatInputStreak = 0;\n                game->players[i].timeSincePrevInput = timeDiff;\n            }\n\n            game->players[i].inputTime = game->timer;\n            game->players[i].inputFlags++;\n            if (game->players[i].inputFlags > F_INPUT_HIT_B)\n                game->players[i].inputFlags = 0;\n        }\n        else\n        {\n            game->players[i].inputState = INPUT_STATE_NONE;\n        }\n    }\n    if (numPlayersPressed > 1)\n    {\n         \n         \n        for (i = 0; i < game->playerCount; i++)\n        {\n            if (game->players[i].inputState == INPUT_STATE_NONE)\n                continue;\n            game->players[i].inputState |= INPUT_STATE_HIT_SYNC;\n            game->players[i].numSyncedAPresses++;\n        }\n    }\n    if (numPlayersPressed == 0)\n        return;\n\n    game->bigSparkleCounter += numPlayersPressed;\n    numPlayersPressed += sSyncPressBonus[numPlayersPressed - 1];\n    game->sparkleCounter += numPlayersPressed;\n    game->totalAPresses += numPlayersPressed;\n    if (game->targetAPresses - game->totalAPresses > 0)\n    {\n        temp = (s32)game->totalAPresses;\n        temp = Q_24_8(temp);\n        temp = MathUtil_Div32(temp, game->targetDepth);\n        temp = Q_24_8_TO_INT(temp);\n        game->newDepth = (u8)temp;\n        return;\n    }\n\n     \n    game->newDepth = 32;\n    game->localState.endGame = TRUE;",
+      "callsTo": [
+        "MathUtil_Div32",
+        "Q_24_8",
+        "Q_24_8_TO_INT"
+      ],
+      "lineCount": 84
+    },
+    "UpdateLeaderGameState": {
+      "returnType": "void",
+      "signature": "static void UpdateLeaderGameState(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 numPlayersPressed = 0;\n    u16 flags = 0;\n    u16 temp = 0;\n    u8 i = 0;\n\n    for (i = 0; i < game->playerCount; i++)\n    {\n        if (game->players[i].inputState != INPUT_STATE_NONE)\n        {\n            numPlayersPressed++;\n            flags = game->players[i].inputFlags + F_INPUT_HIT_A;\n            if (game->players[i].inputState & INPUT_STATE_HIT_SYNC)\n                flags |= F_INPUT_HIT_SYNC;\n            flags <<= INPUT_FLAGS_PER_PLAYER * i;\n            game->localState.inputFlags |= flags;\n        }\n    }\n    temp = (u16)game->newDepth;\n    game->localState.depth = temp;\n    if (numPlayersPressed == 0)\n    {\n        if (game->gfx.vibrating)\n            game->gfx.counter++;\n    }\n    else if (game->gfx.vibrating)\n    {\n        if (numPlayersPressed != game->gfx.vibrationIdx)\n        {\n            game->gfx.vibrationIdx = numPlayersPressed - 1;\n            game->gfx.numVibrations = sVibrationData[numPlayersPressed - 1][0];\n        }\n        else\n        {\n            game->gfx.counter++;\n        }\n    }\n    else\n    {\n        game->gfx.counter = 0;\n        game->gfx.vibrationIdx = numPlayersPressed - 1;\n        game->gfx.numVibrations = sVibrationData[numPlayersPressed - 1][0];\n        game->gfx.vibrating = TRUE;\n    }\n\n    if (game->gfx.vibrating)\n    {\n        if (game->gfx.counter >= game->gfx.numVibrations)\n        {\n            game->gfx.counter = 0;\n            game->gfx.vibrationIdx = 0;\n            game->gfx.numVibrations = 0;\n            game->gfx.vibrating = FALSE;\n            temp = 0;\n        }\n        else\n        {\n            temp = sVibrationData[game->gfx.vibrationIdx][game->gfx.counter + 1];\n        }\n        game->localState.vibration = (u8)temp;\n    }\n    else\n    {\n        game->localState.vibration = 0;\n    }\n    game->localState.timer = game->leaderTimer;",
+      "callsTo": [],
+      "lineCount": 65
+    },
+    "HandlePlayerInput": {
+      "returnType": "void",
+      "signature": "static void HandlePlayerInput(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "if (JOY_NEW(A_BUTTON))\n        game->localState.pushedAButton = TRUE;\n\n    if (JOY_HELD(A_BUTTON))\n    {\n        if (game->players[game->localId].timePressingA < game->timer)\n            game->players[game->localId].timePressingA++;\n    }\n\n     \n    if (game->localId != 0 && !game->localState.pushedAButton)\n        return;\n    game->localState.sendFlag = SEND_GAME_STATE;\n\n     \n     \n    if (game->timer % 30 == 0)\n    {\n        if (game->bigSparkleCounter > sBigSparkleThresholds[game->playerCount - 2])\n        {\n            game->numBigSparkles++;\n            game->bigSparkle = TRUE;\n        }\n        else\n        {\n            game->bigSparkle = FALSE;\n        }\n        game->bigSparkleCounter = 0;\n        game->numBigSparkleChecks++;\n    }\n\n     \n     \n    if (game->timer % 15 == 0)\n    {\n         \n         \n        #ifdef BUGFIX\n        #define field sparkleAmount\n        #else\n        #define field sparkleCounter\n        #endif\n\n        if (game->sparkleCounter < sSparkleThresholds[game->playerCount - 2][0])\n            game->sparkleAmount = 0;\n        else if (game->sparkleCounter < sSparkleThresholds[game->playerCount - 2][1])\n            game->sparkleAmount = 1;\n        else if (game->sparkleCounter < sSparkleThresholds[game->playerCount - 2][2])\n            game->field = 2;\n        else if (game->sparkleCounter < sSparkleThresholds[game->playerCount - 2][3])\n            game->field = 3;\n        else\n            game->sparkleAmount = 4;\n        game->sparkleCounter = 0;\n\n        #undef field\n    }\n    else\n    {\n        game->cmdTimer++;\n        if (game->cmdTimer > 60)\n        {\n            if (game->cmdTimer > 70)\n            {\n                ClearRecvCommands();\n                game->cmdTimer = 0;\n            }\n            else if (game->localState.playerPressedAFlags == 0)\n            {\n                ClearRecvCommands();\n                game->cmdTimer = 0;\n            }\n        }\n\n    }\n    if (game->timer >= MAX_TIME)\n        game->localState.endGame = TRUE;\n    game->localState.bigSparkle = game->bigSparkle;\n    game->localState.sparkleAmount = game->sparkleAmount;\n    memcpy(game->sendCmd, &game->localState, sizeof(game->sendCmd));\n    Rfu_SendPacket(game->sendCmd);",
+      "callsTo": [
+        "ClearRecvCommands",
+        "JOY_HELD",
+        "JOY_NEW",
+        "Rfu_SendPacket"
+      ],
+      "lineCount": 81
+    },
+    "RecvLinkData": {
+      "returnType": "void",
+      "signature": "static void RecvLinkData(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i = 0;\n    struct BerryCrushGame_LinkState *linkState = NULL;\n\n    for (i = 0; i < game->playerCount; i++)\n        game->players[i].inputState = INPUT_STATE_NONE;\n\n    if ((gRecvCmds[0][0] & RFUCMD_MASK) != RFUCMD_SEND_PACKET)\n    {\n        game->playedSound = FALSE;\n        return;\n    }\n    if (gRecvCmds[0][1] != 2)\n    {\n        game->playedSound = FALSE;\n        return;\n    }\n\n    memcpy(game->recvCmd, gRecvCmds[0], sizeof(game->recvCmd));\n    linkState = (struct BerryCrushGame_LinkState *)&game->recvCmd;\n    game->depth = linkState->depth;\n    game->vibration = (s16)linkState->vibration;\n    game->timer = linkState->timer;\n    UpdateInputEffects(game, &(game->gfx));\n\n    if (linkState->endGame)\n        game->endGame = TRUE;",
+      "callsTo": [
+        "UpdateInputEffects"
+      ],
+      "lineCount": 26
+    },
+    "Cmd_PlayGame_Leader": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_PlayGame_Leader(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "memset(&game->localState, 0, sizeof(game->localState));\n    memset(&game->recvCmd, 0, sizeof(game->recvCmd));\n    RecvLinkData(game);\n    SetGpuReg(REG_OFFSET_BG0VOFS, -game->vibration);\n    SetGpuReg(REG_OFFSET_BG2VOFS, -game->vibration);\n    SetGpuReg(REG_OFFSET_BG3VOFS, -game->vibration);\n    if (game->endGame)\n    {\n        if (game->timer >= MAX_TIME)\n        {\n            game->timer = MAX_TIME;\n            RunOrScheduleCommand(CMD_TIMES_UP, SCHEDULE_CMD, NULL);\n        }\n        else\n        {\n            RunOrScheduleCommand(CMD_FINISH_GAME, SCHEDULE_CMD, NULL);\n        }\n        game->cmdTimer = 0;\n        game->cmdState = 0;\n        return 0;\n    }\n    else\n    {\n        game->leaderTimer++;\n        HandlePartnerInput(game);\n        UpdateLeaderGameState(game);\n        HandlePlayerInput(game);\n        return 0;\n    }",
+      "callsTo": [
+        "HandlePartnerInput",
+        "HandlePlayerInput",
+        "RecvLinkData",
+        "RunOrScheduleCommand",
+        "SetGpuReg",
+        "UpdateLeaderGameState"
+      ],
+      "lineCount": 29
+    },
+    "Cmd_PlayGame_Member": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_PlayGame_Member(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "memset(&game->localState, 0, sizeof(game->localState));\n    memset(&game->recvCmd, 0, sizeof(game->recvCmd));\n    RecvLinkData(game);\n    SetGpuReg(REG_OFFSET_BG0VOFS, -game->vibration);\n    SetGpuReg(REG_OFFSET_BG2VOFS, -game->vibration);\n    SetGpuReg(REG_OFFSET_BG3VOFS, -game->vibration);\n    if (game->endGame)\n    {\n        if (game->timer >= MAX_TIME)\n        {\n            game->timer = MAX_TIME;\n            RunOrScheduleCommand(CMD_TIMES_UP, SCHEDULE_CMD, NULL);\n        }\n        else\n        {\n            RunOrScheduleCommand(CMD_FINISH_GAME, SCHEDULE_CMD, NULL);\n        }\n        game->cmdTimer = 0;\n        game->cmdState = 0;\n        return 0;\n    }\n    else\n    {\n        HandlePlayerInput(game);\n        return 0;\n    }",
+      "callsTo": [
+        "HandlePlayerInput",
+        "RecvLinkData",
+        "RunOrScheduleCommand",
+        "SetGpuReg"
+      ],
+      "lineCount": 26
+    },
+    "Cmd_FinishGame": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_FinishGame(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        game->gameState = STATE_FINISHED;\n        PlaySE(SE_M_STRENGTH);\n        BlendPalettes(PALETTES_ALL, 8, RGB_YELLOW);\n        game->gfx.counter = 2;\n        break;\n    case 1:\n        if (--game->gfx.counter != (u8)-1)\n            return 0;\n        BlendPalettes(PALETTES_ALL, 0, RGB_YELLOW);\n        game->gfx.vibrationIdx = 4;\n        game->gfx.counter = 0;\n        game->gfx.numVibrations = sIntroOutroVibrationData[game->gfx.vibrationIdx][0];\n        break;\n    case 2:\n        game->vibration = sIntroOutroVibrationData[game->gfx.vibrationIdx][game->gfx.counter];\n        SetGpuReg(REG_OFFSET_BG0VOFS, -game->vibration);\n        SetGpuReg(REG_OFFSET_BG2VOFS, -game->vibration);\n        SetGpuReg(REG_OFFSET_BG3VOFS, -game->vibration);\n        if (++game->gfx.counter < game->gfx.numVibrations)\n            return 0;\n        if (game->gfx.vibrationIdx != 0)\n        {\n            game->gfx.vibrationIdx--;\n            game->gfx.numVibrations = sIntroOutroVibrationData[game->gfx.vibrationIdx][0];\n            game->gfx.counter = 0;\n            return 0;\n        }\n        break;\n    case 3:\n        game->vibration = 0;\n        SetGpuReg(REG_OFFSET_BG0VOFS, 0);\n        SetGpuReg(REG_OFFSET_BG2VOFS, 0);\n        SetGpuReg(REG_OFFSET_BG3VOFS, 0);\n        break;\n    case 4:\n        if (!AreEffectsFinished(game, &game->gfx))\n            return 0;\n        Rfu_SetLinkStandbyCallback();\n        game->cmdTimer = 0;\n        break;\n    case 5:\n        if (!IsLinkTaskFinished())\n            return 0;\n        RunOrScheduleCommand(CMD_CALC_RESULTS, SCHEDULE_CMD, NULL);\n        game->cmdTimer = 0;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "AreEffectsFinished",
+        "BlendPalettes",
+        "IsLinkTaskFinished",
+        "PlaySE",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SetGpuReg"
+      ],
+      "lineCount": 53
+    },
+    "Cmd_HandleTimeUp": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_HandleTimeUp(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        game->gameState = STATE_TIMES_UP;\n        PlaySE(SE_FAILURE);\n        BlendPalettes(PALETTES_ALL, 8, RGB_RED);\n        game->gfx.counter = 4;\n        break;\n    case 1:\n        if (--game->gfx.counter != (u8)-1)\n            return 0;\n        BlendPalettes(PALETTES_ALL, 0, RGB_RED);\n        game->gfx.counter = 0;\n        break;\n    case 2:\n        if (!AreEffectsFinished(game, &game->gfx))\n            return 0;\n        Rfu_SetLinkStandbyCallback();\n        game->cmdTimer = 0;\n        SetGpuReg(REG_OFFSET_BG0VOFS, 0);\n        SetGpuReg(REG_OFFSET_BG2VOFS, 0);\n        SetGpuReg(REG_OFFSET_BG3VOFS, 0);\n        break;\n    case 3:\n        if (!IsLinkTaskFinished())\n            return 0;\n        ConvertIntToDecimalStringN(gStringVar1, game->powder, STR_CONV_MODE_LEFT_ALIGN, 6);\n        SetPrintMessageArgs(args, MSG_TIMES_UP, F_MSG_CLEAR, 0, 0);\n        game->nextCmd = CMD_SAVE;\n        RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n        game->cmdTimer = 0;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "AreEffectsFinished",
+        "BlendPalettes",
+        "ConvertIntToDecimalStringN",
+        "IsLinkTaskFinished",
+        "PlaySE",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SetGpuReg",
+        "SetPrintMessageArgs"
+      ],
+      "lineCount": 36
+    },
+    "Cmd_TabulateResults": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_TabulateResults(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u8 i, j, tempPlayerId;\n    s32 temp1, temp2;\n    u16 tempStat;\n\n    switch (game->cmdState)\n    {\n    case 0:\n        memset(game->sendCmd, 0, 2 * sizeof(u16));\n        if (game->players[game->localId].timePressingA > game->timer)\n            game->players[game->localId].timePressingA = game->timer;\n        game->sendCmd[0] = game->players[game->localId].timePressingA;\n        SendBlock(0, game->sendCmd, 2);\n        break;\n    case 1:\n        if (!IsLinkTaskFinished())\n            return 0;\n        game->cmdTimer = 0;\n        break;\n    case 2:\n        if (GetBlockReceivedStatus() != sReceivedPlayerBitmasks[game->playerCount - 2])\n            return 0;\n        for (i = 0; i < game->playerCount; i++)\n            game->players[i].timePressingA = gBlockRecvBuffer[i][0];\n\n        game->cmdTimer = 0;\n        game->sendCmd[0] = 0;\n        ResetBlockReceivedFlags();\n\n         \n         \n         \n         \n        if (game->localId == 0)\n            game->cmdState = 3;\n        else\n            game->cmdState = 6;\n        return 0;\n    case 3:\n        memset(&game->results, 0, sizeof(game->results));\n        game->results.time = game->timer;\n        game->results.targetPressesPerSec = game->targetAPresses / (game->timer / 60);\n\n         \n         \n         \n        temp1 = MathUtil_Mul32(Q_24_8(game->numBigSparkles), Q_24_8(50));\n        temp1 = MathUtil_Div32(temp1, Q_24_8(game->numBigSparkleChecks)) + Q_24_8(50);\n        temp1 = Q_24_8_TO_INT(temp1);\n        game->results.silkiness = temp1 & 0x7F;\n\n         \n        temp1 = Q_24_8(temp1);\n        temp1 = MathUtil_Div32(temp1, Q_24_8(100));\n        temp2 = Q_24_8(game->powder * game->playerCount);\n        temp2 = MathUtil_Mul32(temp2, temp1);\n        game->results.powder = Q_24_8_TO_INT(temp2);\n\n         \n        game->results.randomPageId = Random() % NUM_RANDOM_RESULTS_PAGES;\n\n        for (i = 0; i < game->playerCount; i++)\n        {\n            game->results.playerIdsRanked[RESULTS_PAGE_PRESSES][i] = i;\n            game->results.playerIdsRanked[RESULTS_PAGE_RANDOM][i] = i;\n            game->results.stats[RESULTS_PAGE_PRESSES][i] = game->players[i].numAPresses;\n            game->results.totalAPresses += game->results.stats[RESULTS_PAGE_PRESSES][i];\n\n             \n            switch (game->results.randomPageId)\n            {\n            case RESULTS_PAGE_NEATNESS:\n                if (game->players[i].numAPresses != 0)\n                {\n                     \n                     \n                    temp1 = game->players[i].maxNeatInputStreak;\n                    temp1 = Q_24_8(temp1);\n                    temp1 = MathUtil_Mul32(temp1, Q_24_8(100));\n                    temp2 = game->players[i].numAPresses;\n                    temp2 = Q_24_8(temp2);\n                    temp2 = MathUtil_Div32(temp1, temp2);\n                }\n                else\n                {\n                    temp2 = 0;\n                }\n                break;\n            case RESULTS_PAGE_COOPERATIVE:\n                if (game->players[i].numAPresses != 0)\n                {\n                     \n                     \n                    temp1 = game->players[i].numSyncedAPresses;\n                    temp1 = Q_24_8(temp1);\n                    temp1 = MathUtil_Mul32(temp1, Q_24_8(100));\n                    temp2 = game->players[i].numAPresses;\n                    temp2 = Q_24_8(temp2);\n                    temp2 = MathUtil_Div32(temp1, temp2);\n                }\n                else\n                {\n                    temp2 = 0;\n                }\n                break;\n            case RESULTS_PAGE_POWER:\n                if (game->players[i].numAPresses == 0)\n                {\n                    temp2 = 0;\n                }\n                else if (game->players[i].timePressingA >= game->timer)\n                {\n                     \n                    temp2 = Q_24_8(100);\n                }\n                else\n                {\n                     \n                     \n                    temp1 = game->players[i].timePressingA;\n                    temp1 = Q_24_8(temp1);\n                    temp1 = MathUtil_Mul32(temp1, Q_24_8(100));\n                    temp2 = game->timer;\n                    temp2 = Q_24_8(temp2);\n                    temp2 = MathUtil_Div32(temp1, temp2);\n                }\n                break;\n            }\n            temp2 >>= 4;\n            game->results.stats[RESULTS_PAGE_RANDOM][i] = temp2;\n        }\n        break;\n    case 4:\n        for (i = 0; i < game->playerCount - 1; i++)\n        {\n            for (j = game->playerCount - 1; j > i; j--)\n            {\n                 \n                if (game->results.stats[RESULTS_PAGE_PRESSES][j - 1] < game->results.stats[RESULTS_PAGE_PRESSES][j])\n                {\n                    SWAP(game->results.stats[RESULTS_PAGE_PRESSES][j],\n                         game->results.stats[RESULTS_PAGE_PRESSES][j - 1],\n                         tempStat);\n                    SWAP(game->results.playerIdsRanked[RESULTS_PAGE_PRESSES][j],\n                         game->results.playerIdsRanked[RESULTS_PAGE_PRESSES][j - 1],\n                         tempPlayerId);\n                }\n                 \n                if (game->results.stats[RESULTS_PAGE_RANDOM][j - 1] < game->results.stats[RESULTS_PAGE_RANDOM][j])\n                {\n                    SWAP(game->results.stats[RESULTS_PAGE_RANDOM][j],\n                         game->results.stats[RESULTS_PAGE_RANDOM][j - 1],\n                         tempStat);\n                    SWAP(game->results.playerIdsRanked[RESULTS_PAGE_RANDOM][j],\n                         game->results.playerIdsRanked[RESULTS_PAGE_RANDOM][j - 1],\n                         tempPlayerId);\n                }\n            }\n        }\n        SendBlock(0, &game->results, sizeof(game->results));\n        break;\n    case 5:\n        if (!IsLinkTaskFinished())\n            return 0;\n        game->cmdTimer = 0;\n        break;\n    case 6:\n        if (GetBlockReceivedStatus() != 1)\n            return 0;\n\n         \n        memset(&game->results, 0, sizeof(game->results));\n        memcpy(&game->results, gBlockRecvBuffer, sizeof(game->results));\n        ResetBlockReceivedFlags();\n        game->cmdTimer = 0;\n        break;\n    case 7:\n        SaveResults();\n        RunOrScheduleCommand(CMD_SHOW_RESULTS, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_RESULTS_PRESSES;\n        game->cmdState = 0;\n        game->newDepth = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "GetBlockReceivedStatus",
+        "IsLinkTaskFinished",
+        "MathUtil_Div32",
+        "MathUtil_Mul32",
+        "Q_24_8",
+        "Q_24_8_TO_INT",
+        "Random",
+        "ResetBlockReceivedFlags",
+        "RunOrScheduleCommand",
+        "SWAP",
+        "SaveResults",
+        "SendBlock"
+      ],
+      "lineCount": 185
+    },
+    "Cmd_ShowResults": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_ShowResults(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        if (!OpenResultsWindow(game, &game->gfx))\n            return 0;\n        break;\n    case 1:\n        CopyBgTilemapBufferToVram(0);\n        game->gfx.counter = 30;\n        break;\n    case 2:\n        if (game->gfx.counter != 0)\n        {\n            game->gfx.counter--;\n            return 0;\n        }\n        if (!(JOY_NEW(A_BUTTON)))\n            return 0;\n        PlaySE(SE_SELECT);\n        CloseResultsWindow(game);\n        break;\n    case 3:\n         \n        if (game->gameState < RESULTS_STATE_END)\n        {\n            game->gameState++;\n            game->cmdState = 0;\n            return 0;\n        }\n        break;\n    case 4:\n         \n        ConvertIntToDecimalStringN(gStringVar1, game->powder, STR_CONV_MODE_LEFT_ALIGN, 6);\n        ConvertIntToDecimalStringN(gStringVar2, GetBerryPowder(), STR_CONV_MODE_LEFT_ALIGN, 6);\n        SetPrintMessageArgs(args, MSG_POWDER, F_MSG_CLEAR | F_MSG_EXPAND, 0, 0);\n        game->nextCmd = CMD_SAVE;\n        RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "CloseResultsWindow",
+        "ConvertIntToDecimalStringN",
+        "CopyBgTilemapBufferToVram",
+        "GetBerryPowder",
+        "JOY_NEW",
+        "OpenResultsWindow",
+        "PlaySE",
+        "RunOrScheduleCommand",
+        "SetPrintMessageArgs"
+      ],
+      "lineCount": 42
+    },
+    "Cmd_SaveGame": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_SaveGame(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        if (game->timer >= MAX_TIME)\n            HideTimer(&game->gfx);\n        SetPrintMessageArgs(args, MSG_COMM_STANDBY, 0, 0, 1);\n        game->nextCmd = CMD_SAVE;\n        RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n        game->cmdState = 0;  \n        return 0;\n    case 1:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 2:\n        if (!IsLinkTaskFinished())\n            return 0;\n        DrawDialogueFrame(0, FALSE);\n        AddTextPrinterParameterized2(0, FONT_NORMAL, gText_SavingDontTurnOffPower, 0, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);\n        CopyWindowToVram(0, COPYWIN_FULL);\n        CreateTask(Task_LinkFullSave, 0);\n        break;\n    case 3:\n        if (FuncIsActiveTask(Task_LinkFullSave))\n            return 0;\n        break;\n    case 4:\n        RunOrScheduleCommand(CMD_ASK_PLAY_AGAIN, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_PLAY_AGAIN;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "AddTextPrinterParameterized2",
+        "CopyWindowToVram",
+        "CreateTask",
+        "DrawDialogueFrame",
+        "FuncIsActiveTask",
+        "HideTimer",
+        "IsLinkTaskFinished",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SetPrintMessageArgs"
+      ],
+      "lineCount": 33
+    },
+    "Cmd_AskPlayAgain": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_AskPlayAgain(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "s8 input = 0;\n\n    switch (game->cmdState)\n    {\n    case 0:\n        SetPrintMessageArgs(args, MSG_PLAY_AGAIN, 0, 0, 1);\n        game->nextCmd = CMD_ASK_PLAY_AGAIN;\n        RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n        game->cmdState = 0;  \n        return 0;\n    case 1:\n        DisplayYesNoMenuDefaultYes();\n        break;\n    case 2:\n        input = Menu_ProcessInputNoWrapClearOnChoose();\n        if (input != -2)\n        {\n            memset(game->sendCmd, 0, sizeof(game->sendCmd));\n            if (input == 0)\n            {\n                 \n                if (HasAtLeastOneBerry())\n                    game->playAgainState = PLAY_AGAIN_YES;\n                else\n                    game->playAgainState = PLAY_AGAIN_NO_BERRIES;\n            }\n            else\n            {\n                 \n                game->playAgainState = PLAY_AGAIN_NO;\n            }\n\n             \n            ClearDialogWindowAndFrame(0, TRUE);\n            SetPrintMessageArgs(args, MSG_COMM_STANDBY, 0, 0, 0);\n            game->nextCmd = CMD_COMM_PLAY_AGAIN;\n            RunOrScheduleCommand(CMD_PRINT_MSG, SCHEDULE_CMD, NULL);\n            game->cmdState = 0;\n        }\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "ClearDialogWindowAndFrame",
+        "DisplayYesNoMenuDefaultYes",
+        "HasAtLeastOneBerry",
+        "Menu_ProcessInputNoWrapClearOnChoose",
+        "RunOrScheduleCommand",
+        "SetPrintMessageArgs"
+      ],
+      "lineCount": 43
+    },
+    "Cmd_CommunicatePlayAgainResponses": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_CommunicatePlayAgainResponses(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u8 i = 0;\n\n    switch (game->cmdState)\n    {\n    case 0:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 1:\n        if (!IsLinkTaskFinished())\n            return 0;\n\n         \n        game->sendCmd[0] = game->playAgainState;\n        game->recvCmd[0] = 0;\n        SendBlock(0, game->sendCmd, sizeof(u16));\n        break;\n    case 2:\n        if (!IsLinkTaskFinished())\n            return 0;\n        game->cmdTimer = 0;\n        break;\n    case 3:\n         \n        if (GetBlockReceivedStatus() != sReceivedPlayerBitmasks[game->playerCount - 2])\n            return 0;\n\n         \n        for (i = 0; i < game->playerCount; i++)\n            game->recvCmd[0] += gBlockRecvBuffer[i][0];\n\n        if (game->recvCmd[0] != PLAY_AGAIN_YES)\n            RunOrScheduleCommand(CMD_PLAY_AGAIN_NO, SCHEDULE_CMD, NULL);\n        else\n            RunOrScheduleCommand(CMD_PLAY_AGAIN_YES, SCHEDULE_CMD, NULL);\n        ResetBlockReceivedFlags();\n        game->sendCmd[0] = 0;\n        game->recvCmd[0] = 0;\n        game->cmdTimer = 0;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "GetBlockReceivedStatus",
+        "IsLinkTaskFinished",
+        "ResetBlockReceivedFlags",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SendBlock"
+      ],
+      "lineCount": 43
+    },
+    "Cmd_PlayAgain": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_PlayAgain(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        BeginNormalPaletteFade(PALETTES_ALL, 1, 0, 16, RGB_BLACK);\n        UpdatePaletteFade();\n        break;\n    case 1:\n        if (UpdatePaletteFade())\n            return 0;\n        break;\n    case 2:\n        ClearDialogWindowAndFrame(0, TRUE);\n        ResetCrusherPos(game);\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n        UpdatePaletteFade();\n        break;\n    case 3:\n        if (UpdatePaletteFade())\n            return 0;\n        RunOrScheduleCommand(CMD_ASK_PICK_BERRY, SCHEDULE_CMD, NULL);\n        game->gameState = STATE_PICK_BERRY;\n        game->cmdState = 0;\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "ClearDialogWindowAndFrame",
+        "ResetCrusherPos",
+        "RunOrScheduleCommand",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 26
+    },
+    "Cmd_StopGame": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_StopGame(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        DrawDialogueFrame(0, FALSE);\n        if (game->playAgainState == PLAY_AGAIN_NO_BERRIES)\n            AddTextPrinterParameterized2(0, FONT_NORMAL, sMessages[MSG_NO_BERRIES], game->textSpeed, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);\n        else\n            AddTextPrinterParameterized2(0, FONT_NORMAL, sMessages[MSG_DROPPED], game->textSpeed, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);\n        CopyWindowToVram(0, COPYWIN_FULL);\n        break;\n    case 1:\n        if (IsTextPrinterActive(0))\n            return 0;\n        game->gfx.counter = 120;\n        break;\n    case 2:\n        if (game->gfx.counter != 0)\n        {\n            game->gfx.counter--;\n        }\n        else\n        {\n            RunOrScheduleCommand(CMD_CLOSE_LINK, SCHEDULE_CMD, NULL);\n            game->cmdState = 0;\n        }\n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "AddTextPrinterParameterized2",
+        "CopyWindowToVram",
+        "DrawDialogueFrame",
+        "IsTextPrinterActive",
+        "RunOrScheduleCommand"
+      ],
+      "lineCount": 29
+    },
+    "Cmd_CloseLink": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_CloseLink(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "switch (game->cmdState)\n    {\n    case 0:\n        Rfu_SetLinkStandbyCallback();\n        break;\n    case 1:\n        if (!IsLinkTaskFinished())\n            return 0;\n        SetCloseLinkCallback();\n        break;\n    case 2:\n        if (gReceivedRemoteLinkPlayers)\n            return 0;\n        game->nextCmd = CMD_QUIT;\n        RunOrScheduleCommand(CMD_HIDE_GAME, SCHEDULE_CMD, NULL);\n        game->cmdState = 2;  \n        return 0;\n    }\n    game->cmdState++;\n    return 0;",
+      "callsTo": [
+        "IsLinkTaskFinished",
+        "Rfu_SetLinkStandbyCallback",
+        "RunOrScheduleCommand",
+        "SetCloseLinkCallback"
+      ],
+      "lineCount": 20
+    },
+    "Cmd_Quit": {
+      "returnType": "u32",
+      "signature": "static u32 Cmd_Quit(struct BerryCrushGame *game, u8 *args)",
+      "paramsRaw": "struct BerryCrushGame *game, u8 *args",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        },
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "QuitBerryCrush(NULL);\n    return 0;",
+      "callsTo": [
+        "QuitBerryCrush"
+      ],
+      "lineCount": 2
+    },
+    "ResetGame": {
+      "returnType": "void",
+      "signature": "static void ResetGame(struct BerryCrushGame *game)",
+      "paramsRaw": "struct BerryCrushGame *game",
+      "paramsList": [
+        {
+          "name": "game",
+          "typeRaw": "struct BerryCrushGame *"
+        }
+      ],
+      "body": "u8 i = 0;\n\n    IncrementGameStat(GAME_STAT_PLAYED_BERRY_CRUSH);\n    game->unused = 0;\n    game->cmdTimer = 0;\n    game->gameState = STATE_RESET;\n    game->playAgainState = 0;\n    game->powder = 0;\n    game->targetAPresses = 0;\n    game->totalAPresses = 0;\n    game->targetDepth = 0;\n    game->newDepth = 0;\n    game->noRoomForPowder = FALSE;\n    game->newRecord = FALSE;\n    game->playedSound = FALSE;\n    game->endGame = FALSE;\n    game->bigSparkle = FALSE;\n    game->sparkleAmount = 0;\n    game->leaderTimer = 0;\n    game->timer = 0;\n    game->bigSparkleCounter = 0;\n    game->numBigSparkleChecks = -1;\n    game->numBigSparkles = 0;\n    game->sparkleCounter = 0;\n    for (i = 0; i < MAX_RFU_PLAYERS; i++)\n    {\n        game->players[i].berryId = -1;\n        game->players[i].inputTime = 0;\n        game->players[i].neatInputStreak = 0;\n        game->players[i].timeSincePrevInput = 1;\n        game->players[i].maxNeatInputStreak = 0;\n        game->players[i].numAPresses = 0;\n        game->players[i].numSyncedAPresses = 0;\n        game->players[i].timePressingA = 0;\n        game->players[i].inputFlags = 0;\n        game->players[i].inputState = INPUT_STATE_NONE;\n    }",
+      "callsTo": [
+        "IncrementGameStat"
+      ],
+      "lineCount": 37
+    },
+    "SetPaletteFadeArgs": {
+      "returnType": "void",
+      "signature": "static void SetPaletteFadeArgs(u8 *args, bool8 communicateAfter, u32 selectedPals, s8 delay, u8 startY, u8 targetY, u16 palette)",
+      "paramsRaw": "u8 *args, bool8 communicateAfter, u32 selectedPals, s8 delay, u8 startY, u8 targetY, u16 palette",
+      "paramsList": [
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "communicateAfter",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "selectedPals",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "delay",
+          "typeRaw": "s8"
+        },
+        {
+          "name": "startY",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "targetY",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "palette",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "args[0] = ((u8 *)&selectedPals)[0];\n    args[1] = ((u8 *)&selectedPals)[1];\n    args[2] = ((u8 *)&selectedPals)[2];\n    args[3] = ((u8 *)&selectedPals)[3];\n    args[4] = delay;\n    args[5] = startY;\n    args[6] = targetY;\n    args[7] = ((u8 *)&palette)[0];\n    args[8] = ((u8 *)&palette)[1];\n    args[9] = communicateAfter;",
+      "callsTo": [],
+      "lineCount": 10
+    },
+    "SetPrintMessageArgs": {
+      "returnType": "void",
+      "signature": "static void SetPrintMessageArgs(u8 *args, u8 msgId, u8 flags, u16 waitKeys, u8 followupState)",
+      "paramsRaw": "u8 *args, u8 msgId, u8 flags, u16 waitKeys, u8 followupState",
+      "paramsList": [
+        {
+          "name": "args",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "msgId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "flags",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "waitKeys",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "followupState",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "args[0] = msgId;\n    args[1] = flags;\n    args[2] = ((u8 *)&waitKeys)[0];\n    args[3] = ((u8 *)&waitKeys)[1];\n    args[4] = followupState;",
+      "callsTo": [],
+      "lineCount": 5
+    }
+  }
+}

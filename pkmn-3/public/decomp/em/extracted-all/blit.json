@@ -1,0 +1,214 @@
+{
+  "srcFile": "src/blit.c",
+  "count": 5,
+  "functions": {
+    "BlitBitmapRect4BitWithoutColorKey": {
+      "returnType": "void",
+      "signature": "void BlitBitmapRect4BitWithoutColorKey(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height)",
+      "paramsRaw": "const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height",
+      "paramsList": [
+        {
+          "name": "src",
+          "typeRaw": "const struct Bitmap *"
+        },
+        {
+          "name": "dst",
+          "typeRaw": "struct Bitmap *"
+        },
+        {
+          "name": "srcX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "srcY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "dstX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "dstY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "width",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "height",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "BlitBitmapRect4Bit(src, dst, srcX, srcY, dstX, dstY, width, height, 0xFF);",
+      "callsTo": [
+        "BlitBitmapRect4Bit"
+      ],
+      "lineCount": 1
+    },
+    "BlitBitmapRect4Bit": {
+      "returnType": "void",
+      "signature": "void BlitBitmapRect4Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height, u8 colorKey)",
+      "paramsRaw": "const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height, u8 colorKey",
+      "paramsList": [
+        {
+          "name": "src",
+          "typeRaw": "const struct Bitmap *"
+        },
+        {
+          "name": "dst",
+          "typeRaw": "struct Bitmap *"
+        },
+        {
+          "name": "srcX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "srcY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "dstX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "dstY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "width",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "height",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "colorKey",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s32 xEnd;\n    s32 yEnd;\n    s32 multiplierSrcY;\n    s32 multiplierDstY;\n    s32 loopSrcY, loopDstY;\n    s32 loopSrcX, loopDstX;\n    const u8 *pixelsSrc;\n    u8 *pixelsDst;\n    s32 toOrr;\n    s32 toAnd;\n    s32 toShift;\n\n    if (dst->width - dstX < width)\n        xEnd = (dst->width - dstX) + srcX;\n    else\n        xEnd = srcX + width;\n\n    if (dst->height - dstY < height)\n        yEnd = (dst->height - dstY) + srcY;\n    else\n        yEnd = height + srcY;\n\n    multiplierSrcY = (src->width + (src->width & 7)) >> 3;\n    multiplierDstY = (dst->width + (dst->width & 7)) >> 3;\n\n    if (colorKey == 0xFF)\n    {\n        for (loopSrcY = srcY, loopDstY = dstY; loopSrcY < yEnd; loopSrcY++, loopDstY++)\n        {\n            for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)\n            {\n                pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1B);\n                pixelsDst = dst->pixels + ((loopDstX >> 1) & 3) + ((loopDstX >> 3) << 5) + (((loopDstY >> 3) * multiplierDstY) << 5) + ((u32)(loopDstY << 0x1d) >> 0x1B);\n                toOrr = ((*pixelsSrc >> ((loopSrcX & 1) << 2)) & 0xF);\n                toShift = ((loopDstX & 1) << 2);\n                toOrr <<= toShift;\n                toAnd = 0xF0 >> (toShift);\n                *pixelsDst = toOrr | (*pixelsDst & toAnd);\n            }\n        }\n    }\n    else\n    {\n        for (loopSrcY = srcY, loopDstY = dstY; loopSrcY < yEnd; loopSrcY++, loopDstY++)\n        {\n            for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)\n            {\n                pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1B);\n                pixelsDst = dst->pixels + ((loopDstX >> 1) & 3) + ((loopDstX >> 3) << 5) + (((loopDstY >> 3) * multiplierDstY) << 5) + ((u32)(loopDstY << 0x1d) >> 0x1B);\n                toOrr = ((*pixelsSrc >> ((loopSrcX & 1) << 2)) & 0xF);\n                if (toOrr != colorKey)\n                {\n                    toShift = ((loopDstX & 1) << 2);\n                    toOrr <<= toShift;\n                    toAnd = 0xF0 >> (toShift);\n                    *pixelsDst = toOrr | (*pixelsDst & toAnd);\n                }\n            }\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 60
+    },
+    "FillBitmapRect4Bit": {
+      "returnType": "void",
+      "signature": "void FillBitmapRect4Bit(struct Bitmap *surface, u16 x, u16 y, u16 width, u16 height, u8 fillValue)",
+      "paramsRaw": "struct Bitmap *surface, u16 x, u16 y, u16 width, u16 height, u8 fillValue",
+      "paramsList": [
+        {
+          "name": "surface",
+          "typeRaw": "struct Bitmap *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "width",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "height",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "fillValue",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s32 xEnd;\n    s32 yEnd;\n    s32 multiplierY;\n    s32 loopX, loopY;\n    u8 toOrr1, toOrr2;\n\n    xEnd = x + width;\n    if (xEnd > surface->width)\n        xEnd = surface->width;\n\n    yEnd = y + height;\n    if (yEnd > surface->height)\n        yEnd = surface->height;\n\n    multiplierY = (surface->width + (surface->width & 7)) >> 3;\n    toOrr1 = fillValue << 4;\n    toOrr2 = fillValue & 0xF;\n\n    for (loopY = y; loopY < yEnd; loopY++)\n    {\n        for (loopX = x; loopX < xEnd; loopX++)\n        {\n            u8 *pixels = surface->pixels + ((loopX >> 1) & 3) + ((loopX >> 3) << 5) + (((loopY >> 3) * multiplierY) << 5) + ((u32)(loopY << 0x1d) >> 0x1B);\n            if ((loopX << 0x1F) != 0)\n                *pixels = toOrr1 | (*pixels & 0xF);\n            else\n                *pixels = toOrr2 | (*pixels & 0xF0);\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 29
+    },
+    "BlitBitmapRect4BitTo8Bit": {
+      "returnType": "void",
+      "signature": "void BlitBitmapRect4BitTo8Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height, u8 colorKey, u8 paletteOffset)",
+      "paramsRaw": "const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height, u8 colorKey, u8 paletteOffset",
+      "paramsList": [
+        {
+          "name": "src",
+          "typeRaw": "const struct Bitmap *"
+        },
+        {
+          "name": "dst",
+          "typeRaw": "struct Bitmap *"
+        },
+        {
+          "name": "srcX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "srcY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "dstX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "dstY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "width",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "height",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "colorKey",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteOffset",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s32 palOffsetBits;\n    s32 xEnd;\n    s32 yEnd;\n    s32 multiplierSrcY;\n    s32 multiplierDstY;\n    s32 loopSrcY, loopDstY;\n    s32 loopSrcX, loopDstX;\n    const u8 *pixelsSrc;\n    u8 *pixelsDst;\n    s32 colorKeyBits;\n\n    palOffsetBits = (u32)(paletteOffset << 0x1C) >> 0x18;\n    colorKeyBits = (u32)(colorKey << 0x1C) >> 0x18;\n\n    if (dst->width - dstX < width)\n        xEnd = (dst->width - dstX) + srcX;\n    else\n        xEnd = width + srcX;\n\n    if (dst->height - dstY < height)\n        yEnd = (srcY + dst->height) - dstY;\n    else\n        yEnd = srcY + height;\n\n    multiplierSrcY = (src->width + (src->width & 7)) >> 3;\n    multiplierDstY = (dst->width + (dst->width & 7)) >> 3;\n\n    if (colorKey == 0xFF)\n    {\n        for (loopSrcY = srcY, loopDstY = dstY; loopSrcY < yEnd; loopSrcY++, loopDstY++)\n        {\n            pixelsSrc = src->pixels + ((srcX >> 1) & 3) + ((srcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);\n            for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)\n            {\n                pixelsDst = dst->pixels + (loopDstX & 7) + ((loopDstX >> 3) << 6) + (((loopDstY >> 3) * multiplierDstY) << 6) + ((u32)(loopDstY << 0x1d) >> 0x1a);\n                if (loopSrcX & 1)\n                {\n                    *pixelsDst = palOffsetBits + (*pixelsSrc >> 4);\n                }\n                else\n                {\n                    pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);\n                    *pixelsDst = palOffsetBits + (*pixelsSrc & 0xF);\n                }\n            }\n        }\n    }\n    else\n    {\n        for (loopSrcY = srcY, loopDstY = dstY; loopSrcY < yEnd; loopSrcY++, loopDstY++)\n        {\n            pixelsSrc = src->pixels + ((srcX >> 1) & 3) + ((srcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);\n            for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)\n            {\n                if (loopSrcX & 1)\n                {\n                    if ((*pixelsSrc & 0xF0) != colorKeyBits)\n                    {\n                        pixelsDst = dst->pixels + (loopDstX & 7) + ((loopDstX >> 3) << 6) + (((loopDstY >> 3) * multiplierDstY) << 6) + ((u32)(loopDstY << 0x1d) >> 0x1a);\n                        *pixelsDst = palOffsetBits + (*pixelsSrc >> 4);\n                    }\n                }\n                else\n                {\n                    pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);\n                    if ((*pixelsSrc & 0xF) != colorKey)\n                    {\n                        pixelsDst = dst->pixels + (loopDstX & 7) + ((loopDstX >> 3) << 6) + (((loopDstY >> 3) * multiplierDstY) << 6) + ((u32)(loopDstY << 0x1d) >> 0x1a);\n                        *pixelsDst = palOffsetBits + (*pixelsSrc & 0xF);\n                    }\n                }\n            }\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 74
+    },
+    "FillBitmapRect8Bit": {
+      "returnType": "void",
+      "signature": "void FillBitmapRect8Bit(struct Bitmap *surface, u16 x, u16 y, u16 width, u16 height, u8 fillValue)",
+      "paramsRaw": "struct Bitmap *surface, u16 x, u16 y, u16 width, u16 height, u8 fillValue",
+      "paramsList": [
+        {
+          "name": "surface",
+          "typeRaw": "struct Bitmap *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "width",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "height",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "fillValue",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s32 xEnd;\n    s32 yEnd;\n    s32 multiplierY;\n    s32 loopX, loopY;\n\n    xEnd = x + width;\n    if (xEnd > surface->width)\n        xEnd = surface->width;\n\n    yEnd = y + height;\n    if (yEnd > surface->height)\n        yEnd = surface->height;\n\n    multiplierY = (surface->width + (surface->width & 7)) >> 3;\n\n    for (loopY = y; loopY < yEnd; loopY++)\n    {\n        for (loopX = x; loopX < xEnd; loopX++)\n        {\n            u8 *pixels = surface->pixels + (loopX & 7) + ((loopX >> 3) << 6) + (((loopY >> 3) * multiplierY) << 6) + ((u32)(loopY << 0x1d) >> 0x1a);\n            *pixels = fillValue;\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 23
+    }
+  }
+}

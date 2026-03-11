@@ -1,0 +1,69 @@
+{
+  "srcFile": "src/braille.c",
+  "count": 3,
+  "functions": {
+    "FontFunc_Braille": {
+      "returnType": "u16",
+      "signature": "u16 FontFunc_Braille(struct TextPrinter *textPrinter)",
+      "paramsRaw": "struct TextPrinter *textPrinter",
+      "paramsList": [
+        {
+          "name": "textPrinter",
+          "typeRaw": "struct TextPrinter *"
+        }
+      ],
+      "body": "u16 char_;\n    struct TextPrinterSubStruct *subStruct;\n    subStruct = (struct TextPrinterSubStruct *)(&textPrinter->subStructFields);\n\n    switch (textPrinter->state)\n    {\n    case RENDER_STATE_HANDLE_CHAR:\n        if (JOY_HELD(A_BUTTON | B_BUTTON) && subStruct->hasPrintBeenSpedUp)\n        {\n            textPrinter->delayCounter = 0;\n        }\n        if (textPrinter->delayCounter && textPrinter->textSpeed)\n        {\n            textPrinter->delayCounter --;\n            if (gTextFlags.canABSpeedUpPrint && JOY_NEW(A_BUTTON | B_BUTTON))\n            {\n                subStruct->hasPrintBeenSpedUp = TRUE;\n                textPrinter->delayCounter = 0;\n            }\n            return RENDER_UPDATE;\n        }\n        if (gTextFlags.autoScroll)\n            textPrinter->delayCounter = 3;\n        else\n            textPrinter->delayCounter = textPrinter->textSpeed;\n\n        char_ = *textPrinter->printerTemplate.currentChar++;\n        switch (char_)\n        {\n        case EOS:\n            return RENDER_FINISH;\n        case CHAR_NEWLINE:\n            textPrinter->printerTemplate.currentX = textPrinter->printerTemplate.x;\n            textPrinter->printerTemplate.currentY += gFonts[textPrinter->printerTemplate.fontId].maxLetterHeight + textPrinter->printerTemplate.lineSpacing;\n            return RENDER_REPEAT;\n        case PLACEHOLDER_BEGIN:\n            textPrinter->printerTemplate.currentChar++;\n            return RENDER_REPEAT;\n        case EXT_CTRL_CODE_BEGIN:\n            char_ = *textPrinter->printerTemplate.currentChar++;\n            switch (char_)\n            {\n            case EXT_CTRL_CODE_COLOR:\n                textPrinter->printerTemplate.fgColor = *textPrinter->printerTemplate.currentChar++;\n                GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.fgColor, textPrinter->printerTemplate.bgColor, textPrinter->printerTemplate.shadowColor);\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_HIGHLIGHT:\n                textPrinter->printerTemplate.bgColor = *textPrinter->printerTemplate.currentChar++;\n                GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.fgColor, textPrinter->printerTemplate.bgColor, textPrinter->printerTemplate.shadowColor);\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_SHADOW:\n                textPrinter->printerTemplate.shadowColor = *textPrinter->printerTemplate.currentChar++;\n                GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.fgColor, textPrinter->printerTemplate.bgColor, textPrinter->printerTemplate.shadowColor);\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:\n                textPrinter->printerTemplate.fgColor = *textPrinter->printerTemplate.currentChar;\n                textPrinter->printerTemplate.bgColor = *++textPrinter->printerTemplate.currentChar;\n                textPrinter->printerTemplate.shadowColor = *++textPrinter->printerTemplate.currentChar;\n                textPrinter->printerTemplate.currentChar++;\n\n                GenerateFontHalfRowLookupTable(textPrinter->printerTemplate.fgColor, textPrinter->printerTemplate.bgColor, textPrinter->printerTemplate.shadowColor);\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_PALETTE:\n                textPrinter->printerTemplate.currentChar++;\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_FONT:\n                subStruct->fontId = *textPrinter->printerTemplate.currentChar;\n                textPrinter->printerTemplate.currentChar++;\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_RESET_FONT:\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_PAUSE:\n                textPrinter->delayCounter = *textPrinter->printerTemplate.currentChar++;\n                textPrinter->state = RENDER_STATE_PAUSE;\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_PAUSE_UNTIL_PRESS:\n                textPrinter->state = RENDER_STATE_WAIT;\n                if (gTextFlags.autoScroll)\n                    subStruct->autoScrollDelay = 0;\n                return RENDER_UPDATE;\n            case EXT_CTRL_CODE_WAIT_SE:\n                textPrinter->state = RENDER_STATE_WAIT_SE;\n                return RENDER_UPDATE;\n            case EXT_CTRL_CODE_PLAY_BGM:\n            case EXT_CTRL_CODE_PLAY_SE:\n                textPrinter->printerTemplate.currentChar += 2;\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_ESCAPE:\n                char_ = *++textPrinter->printerTemplate.currentChar;\n                break;\n            case EXT_CTRL_CODE_SHIFT_RIGHT:\n                textPrinter->printerTemplate.currentX = textPrinter->printerTemplate.x + *textPrinter->printerTemplate.currentChar++;\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_SHIFT_DOWN:\n                textPrinter->printerTemplate.currentY = textPrinter->printerTemplate.y + *textPrinter->printerTemplate.currentChar++;\n                return RENDER_REPEAT;\n            case EXT_CTRL_CODE_FILL_WINDOW:\n                FillWindowPixelBuffer(textPrinter->printerTemplate.windowId, PIXEL_FILL(textPrinter->printerTemplate.bgColor));\n                return RENDER_REPEAT;\n            }\n            break;\n        case CHAR_PROMPT_CLEAR:\n            textPrinter->state = RENDER_STATE_CLEAR;\n            TextPrinterInitDownArrowCounters(textPrinter);\n            return RENDER_UPDATE;\n        case CHAR_PROMPT_SCROLL:\n            textPrinter->state = RENDER_STATE_SCROLL_START;\n            TextPrinterInitDownArrowCounters(textPrinter);\n            return RENDER_UPDATE;\n        case CHAR_EXTRA_SYMBOL:\n            char_ = *textPrinter->printerTemplate.currentChar++| 0x100;\n            break;\n        case CHAR_KEYPAD_ICON:\n            textPrinter->printerTemplate.currentChar++;\n            return RENDER_PRINT;\n        }\n        DecompressGlyph_Braille(char_);\n        CopyGlyphToWindow(textPrinter);\n        textPrinter->printerTemplate.currentX += gCurGlyph.width + textPrinter->printerTemplate.letterSpacing;\n        return RENDER_PRINT;\n    case RENDER_STATE_WAIT:\n        if (TextPrinterWait(textPrinter))\n            textPrinter->state = RENDER_STATE_HANDLE_CHAR;\n        return RENDER_UPDATE;\n    case RENDER_STATE_CLEAR:\n        if (TextPrinterWaitWithDownArrow(textPrinter))\n        {\n            FillWindowPixelBuffer(textPrinter->printerTemplate.windowId, PIXEL_FILL(textPrinter->printerTemplate.bgColor));\n            textPrinter->printerTemplate.currentX = textPrinter->printerTemplate.x;\n            textPrinter->printerTemplate.currentY = textPrinter->printerTemplate.y;\n            textPrinter->state = RENDER_STATE_HANDLE_CHAR;\n        }\n        return RENDER_UPDATE;\n    case RENDER_STATE_SCROLL_START:\n        if (TextPrinterWaitWithDownArrow(textPrinter))\n        {\n            TextPrinterClearDownArrow(textPrinter);\n            textPrinter->scrollDistance = gFonts[textPrinter->printerTemplate.fontId].maxLetterHeight + textPrinter->printerTemplate.lineSpacing;\n            textPrinter->printerTemplate.currentX = textPrinter->printerTemplate.x;\n            textPrinter->state = RENDER_STATE_SCROLL;\n        }\n        return RENDER_UPDATE;\n    case RENDER_STATE_SCROLL:\n        if (textPrinter->scrollDistance)\n        {\n            if (textPrinter->scrollDistance < sScrollDistances[gSaveBlock2Ptr->optionsTextSpeed])\n            {\n                ScrollWindow(textPrinter->printerTemplate.windowId, 0, textPrinter->scrollDistance, PIXEL_FILL(textPrinter->printerTemplate.bgColor));\n                textPrinter->scrollDistance = 0;\n            }\n            else\n            {\n                ScrollWindow(textPrinter->printerTemplate.windowId, 0, sScrollDistances[gSaveBlock2Ptr->optionsTextSpeed], PIXEL_FILL(textPrinter->printerTemplate.bgColor));\n                textPrinter->scrollDistance -= sScrollDistances[gSaveBlock2Ptr->optionsTextSpeed];\n            }\n            CopyWindowToVram(textPrinter->printerTemplate.windowId, COPYWIN_GFX);\n        }\n        else\n        {\n            textPrinter->state = RENDER_STATE_HANDLE_CHAR;\n        }\n        return RENDER_UPDATE;\n    case RENDER_STATE_WAIT_SE:\n        if (!IsSEPlaying())\n            textPrinter->state = RENDER_STATE_HANDLE_CHAR;\n        return RENDER_UPDATE;\n    case RENDER_STATE_PAUSE:\n        if (textPrinter->delayCounter)\n            textPrinter->delayCounter --;\n        else\n            textPrinter->state = RENDER_STATE_HANDLE_CHAR;\n        return RENDER_UPDATE;\n    }\n    return RENDER_FINISH;",
+      "callsTo": [
+        "CopyGlyphToWindow",
+        "CopyWindowToVram",
+        "DecompressGlyph_Braille",
+        "FillWindowPixelBuffer",
+        "GenerateFontHalfRowLookupTable",
+        "IsSEPlaying",
+        "JOY_HELD",
+        "JOY_NEW",
+        "PIXEL_FILL",
+        "ScrollWindow",
+        "TextPrinterClearDownArrow",
+        "TextPrinterInitDownArrowCounters",
+        "TextPrinterWait",
+        "TextPrinterWaitWithDownArrow"
+      ],
+      "lineCount": 174
+    },
+    "DecompressGlyph_Braille": {
+      "returnType": "void",
+      "signature": "static void DecompressGlyph_Braille(u16 glyph)",
+      "paramsRaw": "u16 glyph",
+      "paramsList": [
+        {
+          "name": "glyph",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "const u16 *glyphs = sFont_Braille + 0x100 * (glyph / 8) + 0x10 * (glyph % 8);\n    DecompressGlyphTile(glyphs, gCurGlyph.gfxBufferTop);\n    DecompressGlyphTile(glyphs + 0x8, gCurGlyph.gfxBufferTop + 8);\n    DecompressGlyphTile(glyphs + 0x80, gCurGlyph.gfxBufferBottom);\n    DecompressGlyphTile(glyphs + 0x88, gCurGlyph.gfxBufferBottom + 8);\n    gCurGlyph.width = 16;\n    gCurGlyph.height = 16;",
+      "callsTo": [
+        "DecompressGlyphTile"
+      ],
+      "lineCount": 7
+    },
+    "GetGlyphWidth_Braille": {
+      "returnType": "u32",
+      "signature": "u32 GetGlyphWidth_Braille(u16 glyphId, bool32 isJapanese)",
+      "paramsRaw": "u16 glyphId, bool32 isJapanese",
+      "paramsList": [
+        {
+          "name": "glyphId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "isJapanese",
+          "typeRaw": "bool32"
+        }
+      ],
+      "body": "return 16;",
+      "callsTo": [],
+      "lineCount": 1
+    }
+  }
+}
