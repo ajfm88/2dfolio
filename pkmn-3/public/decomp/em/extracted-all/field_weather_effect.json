@@ -1,0 +1,1354 @@
+{
+  "srcFile": "src/field_weather_effect.c",
+  "count": 105,
+  "functions": {
+    "Clouds_InitVars": {
+      "returnType": "void",
+      "signature": "void Clouds_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 20;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->initStep = 0;\n    if (gWeatherPtr->cloudSpritesCreated == FALSE)\n        Weather_SetBlendCoeffs(0, 16);",
+      "callsTo": [
+        "Weather_SetBlendCoeffs"
+      ],
+      "lineCount": 6
+    },
+    "Clouds_InitAll": {
+      "returnType": "void",
+      "signature": "void Clouds_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Clouds_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        Clouds_Main();",
+      "callsTo": [
+        "Clouds_InitVars",
+        "Clouds_Main"
+      ],
+      "lineCount": 3
+    },
+    "Clouds_Main": {
+      "returnType": "void",
+      "signature": "void Clouds_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        CreateCloudSprites();\n        gWeatherPtr->initStep++;\n        break;\n    case 1:\n        Weather_SetTargetBlendCoeffs(12, 8, 1);\n        gWeatherPtr->initStep++;\n        break;\n    case 2:\n        if (Weather_UpdateBlend())\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    }",
+      "callsTo": [
+        "CreateCloudSprites",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 18
+    },
+    "Clouds_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Clouds_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        Weather_SetTargetBlendCoeffs(0, 16, 1);\n        gWeatherPtr->finishStep++;\n        return TRUE;\n    case 1:\n        if (Weather_UpdateBlend())\n        {\n            DestroyCloudSprites();\n            gWeatherPtr->finishStep++;\n        }\n        return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "DestroyCloudSprites",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 15
+    },
+    "Sunny_InitVars": {
+      "returnType": "void",
+      "signature": "void Sunny_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 20;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "Sunny_InitAll": {
+      "returnType": "void",
+      "signature": "void Sunny_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Sunny_InitVars();",
+      "callsTo": [
+        "Sunny_InitVars"
+      ],
+      "lineCount": 1
+    },
+    "Sunny_Main": {
+      "returnType": "void",
+      "signature": "void Sunny_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "Sunny_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Sunny_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return FALSE;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "CreateCloudSprites": {
+      "returnType": "void",
+      "signature": "static void CreateCloudSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    u8 spriteId;\n    struct Sprite *sprite;\n\n    if (gWeatherPtr->cloudSpritesCreated == TRUE)\n        return;\n\n    LoadSpriteSheet(&sCloudSpriteSheet);\n    LoadCustomWeatherSpritePalette(gCloudsWeatherPalette);\n    for (i = 0; i < NUM_CLOUD_SPRITES; i++)\n    {\n        spriteId = CreateSprite(&sCloudSpriteTemplate, 0, 0, 0xFF);\n        if (spriteId != MAX_SPRITES)\n        {\n            gWeatherPtr->sprites.s1.cloudSprites[i] = &gSprites[spriteId];\n            sprite = gWeatherPtr->sprites.s1.cloudSprites[i];\n            SetSpritePosToMapCoords(sCloudSpriteMapCoords[i].x + MAP_OFFSET, sCloudSpriteMapCoords[i].y + MAP_OFFSET, &sprite->x, &sprite->y);\n            sprite->coordOffsetEnabled = TRUE;\n        }\n        else\n        {\n            gWeatherPtr->sprites.s1.cloudSprites[i] = NULL;\n        }\n    }\n\n    gWeatherPtr->cloudSpritesCreated = TRUE;",
+      "callsTo": [
+        "CreateSprite",
+        "LoadCustomWeatherSpritePalette",
+        "LoadSpriteSheet",
+        "SetSpritePosToMapCoords"
+      ],
+      "lineCount": 26
+    },
+    "DestroyCloudSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyCloudSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    if (!gWeatherPtr->cloudSpritesCreated)\n        return;\n\n    for (i = 0; i < NUM_CLOUD_SPRITES; i++)\n    {\n        if (gWeatherPtr->sprites.s1.cloudSprites[i] != NULL)\n            DestroySprite(gWeatherPtr->sprites.s1.cloudSprites[i]);\n    }\n\n    FreeSpriteTilesByTag(GFXTAG_CLOUD);\n    gWeatherPtr->cloudSpritesCreated = FALSE;",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 13
+    },
+    "UpdateCloudSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateCloudSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->data[0] = (sprite->data[0] + 1) & 1;\n    if (sprite->data[0])\n        sprite->x--;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "Drought_InitVars": {
+      "returnType": "void",
+      "signature": "void Drought_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 0;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "Drought_InitAll": {
+      "returnType": "void",
+      "signature": "void Drought_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Drought_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        Drought_Main();",
+      "callsTo": [
+        "Drought_InitVars",
+        "Drought_Main"
+      ],
+      "lineCount": 3
+    },
+    "Drought_Main": {
+      "returnType": "void",
+      "signature": "void Drought_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        if (gWeatherPtr->palProcessingState != WEATHER_PAL_STATE_CHANGING_WEATHER)\n            gWeatherPtr->initStep++;\n        break;\n    case 1:\n        ResetDroughtWeatherPaletteLoading();\n        gWeatherPtr->initStep++;\n        break;\n    case 2:\n        if (LoadDroughtWeatherPalettes() == FALSE)\n            gWeatherPtr->initStep++;\n        break;\n    case 3:\n        DroughtStateInit();\n        gWeatherPtr->initStep++;\n        break;\n    case 4:\n        DroughtStateRun();\n        if (gWeatherPtr->droughtBrightnessStage == 6)\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    default:\n        DroughtStateRun();\n        break;\n    }",
+      "callsTo": [
+        "DroughtStateInit",
+        "DroughtStateRun",
+        "LoadDroughtWeatherPalettes",
+        "ResetDroughtWeatherPaletteLoading"
+      ],
+      "lineCount": 30
+    },
+    "Drought_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Drought_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return FALSE;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "StartDroughtWeatherBlend": {
+      "returnType": "void",
+      "signature": "void StartDroughtWeatherBlend(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CreateTask(UpdateDroughtBlend, 80);",
+      "callsTo": [
+        "CreateTask"
+      ],
+      "lineCount": 1
+    },
+    "UpdateDroughtBlend": {
+      "returnType": "void",
+      "signature": "static void UpdateDroughtBlend(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "struct Task *task = &gTasks[taskId];\n\n    switch (task->tState)\n    {\n    case 0:\n        task->tBlendY = 0;\n        task->tBlendDelay = 0;\n        task->tWinRange = REG_WININ;\n        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL | WININ_WIN1_ALL);\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_LIGHTEN);\n        SetGpuReg(REG_OFFSET_BLDY, 0);\n        task->tState++;\n         \n    case 1:\n        task->tBlendY += 3;\n        if (task->tBlendY > 16)\n            task->tBlendY = 16;\n        SetGpuReg(REG_OFFSET_BLDY, task->tBlendY);\n        if (task->tBlendY >= 16)\n            task->tState++;\n        break;\n    case 2:\n        task->tBlendDelay++;\n        if (task->tBlendDelay > 9)\n        {\n            task->tBlendDelay = 0;\n            task->tBlendY--;\n            if (task->tBlendY <= 0)\n            {\n                task->tBlendY = 0;\n                task->tState++;\n            }\n            SetGpuReg(REG_OFFSET_BLDY, task->tBlendY);\n        }\n        break;\n    case 3:\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        SetGpuReg(REG_OFFSET_BLDY, 0);\n        SetGpuReg(REG_OFFSET_WININ, task->tWinRange);\n        task->tState++;\n        break;\n    case 4:\n        ScriptContext_Enable();\n        DestroyTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "DestroyTask",
+        "ScriptContext_Enable",
+        "SetGpuReg"
+      ],
+      "lineCount": 46
+    },
+    "Rain_InitVars": {
+      "returnType": "void",
+      "signature": "void Rain_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->rainSpriteVisibleCounter = 0;\n    gWeatherPtr->rainSpriteVisibleDelay = 8;\n    gWeatherPtr->isDownpour = FALSE;\n    gWeatherPtr->targetRainSpriteCount = 10;\n    gWeatherPtr->targetColorMapIndex = 3;\n    gWeatherPtr->colorMapStepDelay = 20;\n    SetRainStrengthFromSoundEffect(SE_RAIN);",
+      "callsTo": [
+        "SetRainStrengthFromSoundEffect"
+      ],
+      "lineCount": 9
+    },
+    "Rain_InitAll": {
+      "returnType": "void",
+      "signature": "void Rain_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Rain_InitVars();\n    while (!gWeatherPtr->weatherGfxLoaded)\n        Rain_Main();",
+      "callsTo": [
+        "Rain_InitVars",
+        "Rain_Main"
+      ],
+      "lineCount": 3
+    },
+    "Rain_Main": {
+      "returnType": "void",
+      "signature": "void Rain_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        LoadRainSpriteSheet();\n        gWeatherPtr->initStep++;\n        break;\n    case 1:\n        if (!CreateRainSprite())\n            gWeatherPtr->initStep++;\n        break;\n    case 2:\n        if (!UpdateVisibleRainSprites())\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    }",
+      "callsTo": [
+        "CreateRainSprite",
+        "LoadRainSpriteSheet",
+        "UpdateVisibleRainSprites"
+      ],
+      "lineCount": 18
+    },
+    "Rain_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Rain_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        if (gWeatherPtr->nextWeather == WEATHER_RAIN\n         || gWeatherPtr->nextWeather == WEATHER_RAIN_THUNDERSTORM\n         || gWeatherPtr->nextWeather == WEATHER_DOWNPOUR)\n        {\n            gWeatherPtr->finishStep = 0xFF;\n            return FALSE;\n        }\n        else\n        {\n            gWeatherPtr->targetRainSpriteCount = 0;\n            gWeatherPtr->finishStep++;\n        }\n         \n    case 1:\n        if (!UpdateVisibleRainSprites())\n        {\n            DestroyRainSprites();\n            gWeatherPtr->finishStep++;\n            return FALSE;\n        }\n        return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "DestroyRainSprites",
+        "UpdateVisibleRainSprites"
+      ],
+      "lineCount": 26
+    },
+    "StartRainSpriteFall": {
+      "returnType": "void",
+      "signature": "static void StartRainSpriteFall(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u32 rand;\n    u16 numFallingFrames;\n    int tileX;\n    int tileY;\n\n    if (sprite->tRandom == 0)\n        sprite->tRandom = 361;\n\n    rand = ISO_RANDOMIZE2(sprite->tRandom);\n    sprite->tRandom = ((rand & 0x7FFF0000) >> 16) % 600;\n\n    numFallingFrames = sRainSpriteFallingDurations[gWeatherPtr->isDownpour][0];\n\n    tileX = sprite->tRandom % 30;\n    sprite->tPosX = tileX * 8;  \n\n    tileY = sprite->tRandom / 30;\n    sprite->tPosY = tileY * 8;  \n\n    sprite->tPosX = tileX;\n    sprite->tPosX <<= 7;  \n\n    sprite->tPosY = tileY;\n    sprite->tPosY <<= 7;  \n\n     \n    sprite->tPosX -= sRainSpriteMovement[gWeatherPtr->isDownpour][0] * numFallingFrames;\n    sprite->tPosY -= sRainSpriteMovement[gWeatherPtr->isDownpour][1] * numFallingFrames;\n\n    StartSpriteAnim(sprite, 0);\n    sprite->tState = 0;\n    sprite->coordOffsetEnabled = FALSE;\n    sprite->tCounter = numFallingFrames;",
+      "callsTo": [
+        "ISO_RANDOMIZE2",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 33
+    },
+    "UpdateRainSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateRainSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->tState == 0)\n    {\n         \n        sprite->tPosX += sRainSpriteMovement[gWeatherPtr->isDownpour][0];\n        sprite->tPosY += sRainSpriteMovement[gWeatherPtr->isDownpour][1];\n        sprite->x = sprite->tPosX >> 4;\n        sprite->y = sprite->tPosY >> 4;\n\n        if (sprite->tActive\n         && (sprite->x >= -8 && sprite->x <= DISPLAY_WIDTH + 8)\n         && sprite->y >= -16 && sprite->y <= DISPLAY_HEIGHT + 16)\n            sprite->invisible = FALSE;\n        else\n            sprite->invisible = TRUE;\n\n        if (--sprite->tCounter == 0)\n        {\n             \n            StartSpriteAnim(sprite, gWeatherPtr->isDownpour + 1);\n            sprite->tState = 1;\n            sprite->x -= gSpriteCoordOffsetX;\n            sprite->y -= gSpriteCoordOffsetY;\n            sprite->coordOffsetEnabled = TRUE;\n        }\n    }\n    else if (sprite->animEnded)\n    {\n         \n        sprite->invisible = TRUE;\n        StartRainSpriteFall(sprite);\n    }",
+      "callsTo": [
+        "StartRainSpriteFall",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 31
+    },
+    "WaitRainSprite": {
+      "returnType": "void",
+      "signature": "static void WaitRainSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->tCounter == 0)\n    {\n        StartRainSpriteFall(sprite);\n        sprite->callback = UpdateRainSprite;\n    }\n    else\n    {\n        sprite->tCounter--;\n    }",
+      "callsTo": [
+        "StartRainSpriteFall"
+      ],
+      "lineCount": 9
+    },
+    "InitRainSpriteMovement": {
+      "returnType": "void",
+      "signature": "static void InitRainSpriteMovement(struct Sprite *sprite, u16 val)",
+      "paramsRaw": "struct Sprite *sprite, u16 val",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        },
+        {
+          "name": "val",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 numFallingFrames = sRainSpriteFallingDurations[gWeatherPtr->isDownpour][0];\n    u16 numAdvanceRng = val / (sRainSpriteFallingDurations[gWeatherPtr->isDownpour][1] + numFallingFrames);\n    u16 frameVal = val % (sRainSpriteFallingDurations[gWeatherPtr->isDownpour][1] + numFallingFrames);\n\n    while (--numAdvanceRng != 0xFFFF)\n        StartRainSpriteFall(sprite);\n\n    if (frameVal < numFallingFrames)\n    {\n        while (--frameVal != 0xFFFF)\n            UpdateRainSprite(sprite);\n\n        sprite->tWaiting = 0;\n    }\n    else\n    {\n        sprite->tCounter = frameVal - numFallingFrames;\n        sprite->invisible = TRUE;\n        sprite->tWaiting = 1;\n    }",
+      "callsTo": [
+        "StartRainSpriteFall",
+        "UpdateRainSprite"
+      ],
+      "lineCount": 20
+    },
+    "LoadRainSpriteSheet": {
+      "returnType": "void",
+      "signature": "static void LoadRainSpriteSheet(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadSpriteSheet(&sRainSpriteSheet);",
+      "callsTo": [
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 1
+    },
+    "CreateRainSprite": {
+      "returnType": "bool8",
+      "signature": "static bool8 CreateRainSprite(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 spriteIndex;\n    u8 spriteId;\n\n    if (gWeatherPtr->rainSpriteCount == MAX_RAIN_SPRITES)\n        return FALSE;\n\n    spriteIndex = gWeatherPtr->rainSpriteCount;\n    spriteId = CreateSpriteAtEnd(&sRainSpriteTemplate,\n      sRainSpriteCoords[spriteIndex].x, sRainSpriteCoords[spriteIndex].y, 78);\n\n    if (spriteId != MAX_SPRITES)\n    {\n        gSprites[spriteId].tActive = FALSE;\n        gSprites[spriteId].tRandom = spriteIndex * 145;\n        while (gSprites[spriteId].tRandom >= 600)\n            gSprites[spriteId].tRandom -= 600;\n\n        StartRainSpriteFall(&gSprites[spriteId]);\n        InitRainSpriteMovement(&gSprites[spriteId], spriteIndex * 9);\n        gSprites[spriteId].invisible = TRUE;\n        gWeatherPtr->sprites.s1.rainSprites[spriteIndex] = &gSprites[spriteId];\n    }\n    else\n    {\n        gWeatherPtr->sprites.s1.rainSprites[spriteIndex] = NULL;\n    }\n\n    if (++gWeatherPtr->rainSpriteCount == MAX_RAIN_SPRITES)\n    {\n        u16 i;\n        for (i = 0; i < MAX_RAIN_SPRITES; i++)\n        {\n            if (gWeatherPtr->sprites.s1.rainSprites[i])\n            {\n                if (!gWeatherPtr->sprites.s1.rainSprites[i]->tWaiting)\n                    gWeatherPtr->sprites.s1.rainSprites[i]->callback = UpdateRainSprite;\n                else\n                    gWeatherPtr->sprites.s1.rainSprites[i]->callback = WaitRainSprite;\n            }\n        }\n\n        return FALSE;\n    }\n\n    return TRUE;",
+      "callsTo": [
+        "CreateSpriteAtEnd",
+        "InitRainSpriteMovement",
+        "StartRainSpriteFall"
+      ],
+      "lineCount": 45
+    },
+    "UpdateVisibleRainSprites": {
+      "returnType": "bool8",
+      "signature": "static bool8 UpdateVisibleRainSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gWeatherPtr->curRainSpriteIndex == gWeatherPtr->targetRainSpriteCount)\n        return FALSE;\n\n    if (++gWeatherPtr->rainSpriteVisibleCounter > gWeatherPtr->rainSpriteVisibleDelay)\n    {\n        gWeatherPtr->rainSpriteVisibleCounter = 0;\n        if (gWeatherPtr->curRainSpriteIndex < gWeatherPtr->targetRainSpriteCount)\n        {\n            gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex++]->tActive = TRUE;\n        }\n        else\n        {\n            gWeatherPtr->curRainSpriteIndex--;\n            gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex]->tActive = FALSE;\n            gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex]->invisible = TRUE;\n        }\n    }\n    return TRUE;",
+      "callsTo": [],
+      "lineCount": 18
+    },
+    "DestroyRainSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyRainSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    for (i = 0; i < gWeatherPtr->rainSpriteCount; i++)\n    {\n        if (gWeatherPtr->sprites.s1.rainSprites[i] != NULL)\n            DestroySprite(gWeatherPtr->sprites.s1.rainSprites[i]);\n    }\n    gWeatherPtr->rainSpriteCount = 0;\n    FreeSpriteTilesByTag(GFXTAG_RAIN);",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 9
+    },
+    "Snow_InitVars": {
+      "returnType": "void",
+      "signature": "void Snow_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->targetColorMapIndex = 3;\n    gWeatherPtr->colorMapStepDelay = 20;\n    gWeatherPtr->targetSnowflakeSpriteCount = NUM_SNOWFLAKE_SPRITES;\n    gWeatherPtr->snowflakeVisibleCounter = 0;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "Snow_InitAll": {
+      "returnType": "void",
+      "signature": "void Snow_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    Snow_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n    {\n        Snow_Main();\n        for (i = 0; i < gWeatherPtr->snowflakeSpriteCount; i++)\n            UpdateSnowflakeSprite(gWeatherPtr->sprites.s1.snowflakeSprites[i]);\n    }",
+      "callsTo": [
+        "Snow_InitVars",
+        "Snow_Main",
+        "UpdateSnowflakeSprite"
+      ],
+      "lineCount": 9
+    },
+    "Snow_Main": {
+      "returnType": "void",
+      "signature": "void Snow_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gWeatherPtr->initStep == 0 && !UpdateVisibleSnowflakeSprites())\n    {\n        gWeatherPtr->weatherGfxLoaded = TRUE;\n        gWeatherPtr->initStep++;\n    }",
+      "callsTo": [
+        "UpdateVisibleSnowflakeSprites"
+      ],
+      "lineCount": 5
+    },
+    "Snow_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Snow_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        gWeatherPtr->targetSnowflakeSpriteCount = 0;\n        gWeatherPtr->snowflakeVisibleCounter = 0;\n        gWeatherPtr->finishStep++;\n         \n    case 1:\n        if (!UpdateVisibleSnowflakeSprites())\n        {\n            gWeatherPtr->finishStep++;\n            return FALSE;\n        }\n        return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "UpdateVisibleSnowflakeSprites"
+      ],
+      "lineCount": 17
+    },
+    "UpdateVisibleSnowflakeSprites": {
+      "returnType": "bool8",
+      "signature": "static bool8 UpdateVisibleSnowflakeSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gWeatherPtr->snowflakeSpriteCount == gWeatherPtr->targetSnowflakeSpriteCount)\n        return FALSE;\n\n    if (++gWeatherPtr->snowflakeVisibleCounter > 36)\n    {\n        gWeatherPtr->snowflakeVisibleCounter = 0;\n        if (gWeatherPtr->snowflakeSpriteCount < gWeatherPtr->targetSnowflakeSpriteCount)\n            CreateSnowflakeSprite();\n        else\n            DestroySnowflakeSprite();\n    }\n\n    return gWeatherPtr->snowflakeSpriteCount != gWeatherPtr->targetSnowflakeSpriteCount;",
+      "callsTo": [
+        "CreateSnowflakeSprite",
+        "DestroySnowflakeSprite"
+      ],
+      "lineCount": 13
+    },
+    "CreateSnowflakeSprite": {
+      "returnType": "bool8",
+      "signature": "static bool8 CreateSnowflakeSprite(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 spriteId = CreateSpriteAtEnd(&sSnowflakeSpriteTemplate, 0, 0, 78);\n    if (spriteId == MAX_SPRITES)\n        return FALSE;\n\n    gSprites[spriteId].tSnowflakeId = gWeatherPtr->snowflakeSpriteCount;\n    InitSnowflakeSpriteMovement(&gSprites[spriteId]);\n    gSprites[spriteId].coordOffsetEnabled = TRUE;\n    gWeatherPtr->sprites.s1.snowflakeSprites[gWeatherPtr->snowflakeSpriteCount++] = &gSprites[spriteId];\n    return TRUE;",
+      "callsTo": [
+        "CreateSpriteAtEnd",
+        "InitSnowflakeSpriteMovement"
+      ],
+      "lineCount": 9
+    },
+    "DestroySnowflakeSprite": {
+      "returnType": "bool8",
+      "signature": "static bool8 DestroySnowflakeSprite(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gWeatherPtr->snowflakeSpriteCount)\n    {\n        DestroySprite(gWeatherPtr->sprites.s1.snowflakeSprites[--gWeatherPtr->snowflakeSpriteCount]);\n        return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "DestroySprite"
+      ],
+      "lineCount": 7
+    },
+    "InitSnowflakeSpriteMovement": {
+      "returnType": "void",
+      "signature": "static void InitSnowflakeSpriteMovement(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u16 rand;\n    u16 x = ((sprite->tSnowflakeId * 5) & 7) * 30 + (Random() % 30);\n\n    sprite->y = -3 - (gSpriteCoordOffsetY + sprite->centerToCornerVecY);\n    sprite->x = x - (gSpriteCoordOffsetX + sprite->centerToCornerVecX);\n    sprite->tPosY = sprite->y * 128;\n    sprite->x2 = 0;\n    rand = Random();\n    sprite->tDeltaY = (rand & 3) * 5 + 64;\n    sprite->tDeltaY2 = sprite->tDeltaY;\n    StartSpriteAnim(sprite, (rand & 1) ? 0 : 1);\n    sprite->tWaveIndex = 0;\n    sprite->tWaveDelta = ((rand & 3) == 0) ? 2 : 1;\n    sprite->tFallDuration = (rand & 0x1F) + 210;\n    sprite->tFallCounter = 0;",
+      "callsTo": [
+        "Random",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 15
+    },
+    "WaitSnowflakeSprite": {
+      "returnType": "void",
+      "signature": "static void WaitSnowflakeSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (gWeatherPtr->snowflakeTimer > 18)\n    {\n        sprite->invisible = FALSE;\n        sprite->callback = UpdateSnowflakeSprite;\n        sprite->y = 250 - (gSpriteCoordOffsetY + sprite->centerToCornerVecY);\n        sprite->tPosY = sprite->y * 128;\n        gWeatherPtr->snowflakeTimer = 0;\n    }",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "UpdateSnowflakeSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateSnowflakeSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "s16 x;\n    s16 y;\n\n    sprite->tPosY += sprite->tDeltaY;\n    sprite->y = sprite->tPosY >> 7;\n    sprite->tWaveIndex += sprite->tWaveDelta;\n    sprite->tWaveIndex &= 0xFF;\n    sprite->x2 = gSineTable[sprite->tWaveIndex] / 64;\n\n    x = (sprite->x + sprite->centerToCornerVecX + gSpriteCoordOffsetX) & 0x1FF;\n    if (x & 0x100)\n        x |= -0x100;\n\n    if (x < -3)\n        sprite->x = 242 - (gSpriteCoordOffsetX + sprite->centerToCornerVecX);\n    else if (x > 242)\n        sprite->x = -3 - (gSpriteCoordOffsetX + sprite->centerToCornerVecX);\n\n    y = (sprite->y + sprite->centerToCornerVecY + gSpriteCoordOffsetY) & 0xFF;\n    if (y > 163 && y < 171)\n    {\n        sprite->y = 250 - (gSpriteCoordOffsetY + sprite->centerToCornerVecY);\n        sprite->tPosY = sprite->y * 128;\n        sprite->tFallCounter = 0;\n        sprite->tFallDuration = 220;\n    }\n    else if (y > 242 && y < 250)\n    {\n        sprite->y = 163;\n        sprite->tPosY = sprite->y * 128;\n        sprite->tFallCounter = 0;\n        sprite->tFallDuration = 220;\n        sprite->invisible = TRUE;\n        sprite->callback = WaitSnowflakeSprite;\n    }\n\n    if (++sprite->tFallCounter == sprite->tFallDuration)\n    {\n        InitSnowflakeSpriteMovement(sprite);\n        sprite->y = 250;\n        sprite->invisible = TRUE;\n        sprite->callback = WaitSnowflakeSprite;\n    }",
+      "callsTo": [
+        "InitSnowflakeSpriteMovement"
+      ],
+      "lineCount": 43
+    },
+    "Thunderstorm_InitVars": {
+      "returnType": "void",
+      "signature": "void Thunderstorm_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = THUNDER_STATE_LOAD_RAIN;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->rainSpriteVisibleCounter = 0;\n    gWeatherPtr->rainSpriteVisibleDelay = 4;\n    gWeatherPtr->isDownpour = FALSE;\n    gWeatherPtr->targetRainSpriteCount = 16;\n    gWeatherPtr->targetColorMapIndex = 3;\n    gWeatherPtr->colorMapStepDelay = 20;\n    gWeatherPtr->weatherGfxLoaded = FALSE;   \n    gWeatherPtr->thunderEnqueued = FALSE;\n    SetRainStrengthFromSoundEffect(SE_THUNDERSTORM);",
+      "callsTo": [
+        "SetRainStrengthFromSoundEffect"
+      ],
+      "lineCount": 11
+    },
+    "Thunderstorm_InitAll": {
+      "returnType": "void",
+      "signature": "void Thunderstorm_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Thunderstorm_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        Thunderstorm_Main();",
+      "callsTo": [
+        "Thunderstorm_InitVars",
+        "Thunderstorm_Main"
+      ],
+      "lineCount": 3
+    },
+    "Downpour_InitVars": {
+      "returnType": "void",
+      "signature": "void Downpour_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = THUNDER_STATE_LOAD_RAIN;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->rainSpriteVisibleCounter = 0;\n    gWeatherPtr->rainSpriteVisibleDelay = 4;\n    gWeatherPtr->isDownpour = TRUE;\n    gWeatherPtr->targetRainSpriteCount = 24;\n    gWeatherPtr->targetColorMapIndex = 3;\n    gWeatherPtr->colorMapStepDelay = 20;\n    gWeatherPtr->weatherGfxLoaded = FALSE;   \n    SetRainStrengthFromSoundEffect(SE_DOWNPOUR);",
+      "callsTo": [
+        "SetRainStrengthFromSoundEffect"
+      ],
+      "lineCount": 10
+    },
+    "Downpour_InitAll": {
+      "returnType": "void",
+      "signature": "void Downpour_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Downpour_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        Thunderstorm_Main();",
+      "callsTo": [
+        "Downpour_InitVars",
+        "Thunderstorm_Main"
+      ],
+      "lineCount": 3
+    },
+    "Thunderstorm_Main": {
+      "returnType": "void",
+      "signature": "void Thunderstorm_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdateThunderSound();\n    switch (gWeatherPtr->initStep)\n    {\n    case THUNDER_STATE_LOAD_RAIN:\n        LoadRainSpriteSheet();\n        gWeatherPtr->initStep++;\n        break;\n    case THUNDER_STATE_CREATE_RAIN:\n        if (!CreateRainSprite())\n            gWeatherPtr->initStep++;\n        break;\n    case THUNDER_STATE_INIT_RAIN:\n        if (!UpdateVisibleRainSprites())\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    case THUNDER_STATE_WAIT_CHANGE:\n        if (gWeatherPtr->palProcessingState != WEATHER_PAL_STATE_CHANGING_WEATHER)\n            gWeatherPtr->initStep = THUNDER_STATE_INIT_CYCLE_1;\n        break;\n    case THUNDER_STATE_NEW_CYCLE:\n        gWeatherPtr->thunderAllowEnd = TRUE;\n        gWeatherPtr->thunderTimer = (Random() % 360) + 360;\n        gWeatherPtr->initStep++;\n         \n    case THUNDER_STATE_NEW_CYCLE_WAIT:\n         \n        if (--gWeatherPtr->thunderTimer == 0)\n            gWeatherPtr->initStep++;\n        break;\n    case THUNDER_STATE_INIT_CYCLE_1:\n        gWeatherPtr->thunderAllowEnd = TRUE;\n        gWeatherPtr->thunderLongBolt = Random() % 2;\n        gWeatherPtr->initStep++;\n        break;\n    case THUNDER_STATE_INIT_CYCLE_2:\n        gWeatherPtr->thunderShortBolts = (Random() & 1) + 1;\n        gWeatherPtr->initStep++;\n         \n    case THUNDER_STATE_SHORT_BOLT:\n         \n        ApplyWeatherColorMapIfIdle(19);\n         \n        if (!gWeatherPtr->thunderLongBolt && gWeatherPtr->thunderShortBolts == 1)\n            EnqueueThunder(20);\n\n        gWeatherPtr->thunderTimer = (Random() % 3) + 6;\n        gWeatherPtr->initStep++;\n        break;\n    case THUNDER_STATE_TRY_NEW_BOLT:\n        if (--gWeatherPtr->thunderTimer == 0)\n        {\n             \n            ApplyWeatherColorMapIfIdle(3);\n            gWeatherPtr->thunderAllowEnd = TRUE;\n            if (--gWeatherPtr->thunderShortBolts != 0)\n            {\n                 \n                gWeatherPtr->thunderTimer = (Random() % 16) + 60;\n                gWeatherPtr->initStep = THUNDER_STATE_WAIT_BOLT_SHORT;\n            }\n            else if (!gWeatherPtr->thunderLongBolt)\n            {\n                 \n                gWeatherPtr->initStep = THUNDER_STATE_NEW_CYCLE;\n            }\n            else\n            {\n                 \n                gWeatherPtr->initStep = THUNDER_STATE_INIT_BOLT_LONG;\n            }\n        }\n        break;\n    case THUNDER_STATE_WAIT_BOLT_SHORT:\n        if (--gWeatherPtr->thunderTimer == 0)\n            gWeatherPtr->initStep = THUNDER_STATE_SHORT_BOLT;\n        break;\n    case THUNDER_STATE_INIT_BOLT_LONG:\n        gWeatherPtr->thunderTimer = (Random() % 16) + 60;\n        gWeatherPtr->initStep++;\n        break;\n    case THUNDER_STATE_WAIT_BOLT_LONG:\n        if (--gWeatherPtr->thunderTimer == 0)\n        {\n             \n            EnqueueThunder(100);\n            ApplyWeatherColorMapIfIdle(19);\n            gWeatherPtr->thunderTimer = (Random() & 0xF) + 30;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    case THUNDER_STATE_FADE_BOLT_LONG:\n        if (--gWeatherPtr->thunderTimer == 0)\n        {\n             \n            ApplyWeatherColorMapIfIdle_Gradual(19, 3, 5);\n            gWeatherPtr->initStep++;\n        }\n        break;\n    case THUNDER_STATE_END_BOLT_LONG:\n        if (gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_IDLE)\n        {\n            gWeatherPtr->thunderAllowEnd = TRUE;\n            gWeatherPtr->initStep = THUNDER_STATE_NEW_CYCLE;\n        }\n        break;\n    }",
+      "callsTo": [
+        "ApplyWeatherColorMapIfIdle",
+        "ApplyWeatherColorMapIfIdle_Gradual",
+        "CreateRainSprite",
+        "EnqueueThunder",
+        "LoadRainSpriteSheet",
+        "Random",
+        "UpdateThunderSound",
+        "UpdateVisibleRainSprites"
+      ],
+      "lineCount": 109
+    },
+    "Thunderstorm_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Thunderstorm_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        gWeatherPtr->thunderAllowEnd = FALSE;\n        gWeatherPtr->finishStep++;\n         \n    case 1:\n        Thunderstorm_Main();\n        if (gWeatherPtr->thunderAllowEnd)\n        {\n            if (gWeatherPtr->nextWeather == WEATHER_RAIN\n             || gWeatherPtr->nextWeather == WEATHER_RAIN_THUNDERSTORM\n             || gWeatherPtr->nextWeather == WEATHER_DOWNPOUR)\n                return FALSE;\n\n            gWeatherPtr->targetRainSpriteCount = 0;\n            gWeatherPtr->finishStep++;\n        }\n        break;\n    case 2:\n        if (!UpdateVisibleRainSprites())\n        {\n            DestroyRainSprites();\n            gWeatherPtr->thunderEnqueued = FALSE;\n            gWeatherPtr->finishStep++;\n            return FALSE;\n        }\n        break;\n    default:\n        return FALSE;\n    }\n    return TRUE;",
+      "callsTo": [
+        "DestroyRainSprites",
+        "Thunderstorm_Main",
+        "UpdateVisibleRainSprites"
+      ],
+      "lineCount": 32
+    },
+    "EnqueueThunder": {
+      "returnType": "void",
+      "signature": "static void EnqueueThunder(u16 waitFrames)",
+      "paramsRaw": "u16 waitFrames",
+      "paramsList": [
+        {
+          "name": "waitFrames",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "if (!gWeatherPtr->thunderEnqueued)\n    {\n        gWeatherPtr->thunderSETimer = Random() % waitFrames;\n        gWeatherPtr->thunderEnqueued = TRUE;\n    }",
+      "callsTo": [
+        "Random"
+      ],
+      "lineCount": 5
+    },
+    "UpdateThunderSound": {
+      "returnType": "void",
+      "signature": "static void UpdateThunderSound(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gWeatherPtr->thunderEnqueued == TRUE)\n    {\n        if (gWeatherPtr->thunderSETimer == 0)\n        {\n            if (IsSEPlaying())\n                return;\n\n            if (Random() & 1)\n                PlaySE(SE_THUNDER);\n            else\n                PlaySE(SE_THUNDER2);\n\n            gWeatherPtr->thunderEnqueued = FALSE;\n        }\n        else\n        {\n            gWeatherPtr->thunderSETimer--;\n        }\n    }",
+      "callsTo": [
+        "IsSEPlaying",
+        "PlaySE",
+        "Random"
+      ],
+      "lineCount": 19
+    },
+    "FogHorizontal_InitVars": {
+      "returnType": "void",
+      "signature": "void FogHorizontal_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 20;\n    if (gWeatherPtr->fogHSpritesCreated == 0)\n    {\n        gWeatherPtr->fogHScrollCounter = 0;\n        gWeatherPtr->fogHScrollOffset = 0;\n        gWeatherPtr->fogHScrollPosX = 0;\n        Weather_SetBlendCoeffs(0, 16);\n    }",
+      "callsTo": [
+        "Weather_SetBlendCoeffs"
+      ],
+      "lineCount": 11
+    },
+    "FogHorizontal_InitAll": {
+      "returnType": "void",
+      "signature": "void FogHorizontal_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FogHorizontal_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        FogHorizontal_Main();",
+      "callsTo": [
+        "FogHorizontal_InitVars",
+        "FogHorizontal_Main"
+      ],
+      "lineCount": 3
+    },
+    "FogHorizontal_Main": {
+      "returnType": "void",
+      "signature": "void FogHorizontal_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->fogHScrollPosX = (gSpriteCoordOffsetX - gWeatherPtr->fogHScrollOffset) & 0xFF;\n    if (++gWeatherPtr->fogHScrollCounter > 3)\n    {\n        gWeatherPtr->fogHScrollCounter = 0;\n        gWeatherPtr->fogHScrollOffset++;\n    }\n    switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        CreateFogHorizontalSprites();\n        if (gWeatherPtr->currWeather == WEATHER_FOG_HORIZONTAL)\n            Weather_SetTargetBlendCoeffs(12, 8, 3);\n        else\n            Weather_SetTargetBlendCoeffs(4, 16, 0);\n        gWeatherPtr->initStep++;\n        break;\n    case 1:\n        if (Weather_UpdateBlend())\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    }",
+      "callsTo": [
+        "CreateFogHorizontalSprites",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 24
+    },
+    "FogHorizontal_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 FogHorizontal_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->fogHScrollPosX = (gSpriteCoordOffsetX - gWeatherPtr->fogHScrollOffset) & 0xFF;\n    if (++gWeatherPtr->fogHScrollCounter > 3)\n    {\n        gWeatherPtr->fogHScrollCounter = 0;\n        gWeatherPtr->fogHScrollOffset++;\n    }\n\n    switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        Weather_SetTargetBlendCoeffs(0, 16, 3);\n        gWeatherPtr->finishStep++;\n        break;\n    case 1:\n        if (Weather_UpdateBlend())\n            gWeatherPtr->finishStep++;\n        break;\n    case 2:\n        DestroyFogHorizontalSprites();\n        gWeatherPtr->finishStep++;\n        break;\n    default:\n        return FALSE;\n    }\n    return TRUE;",
+      "callsTo": [
+        "DestroyFogHorizontalSprites",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 25
+    },
+    "FogHorizontalSpriteCallback": {
+      "returnType": "void",
+      "signature": "static void FogHorizontalSpriteCallback(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->y2 = (u8)gSpriteCoordOffsetY;\n    sprite->x = gWeatherPtr->fogHScrollPosX + 32 + sprite->tSpriteColumn * 64;\n    if (sprite->x > DISPLAY_WIDTH + 31)\n    {\n        sprite->x = (DISPLAY_WIDTH * 2) + gWeatherPtr->fogHScrollPosX - (4 - sprite->tSpriteColumn) * 64;\n        sprite->x &= 0x1FF;\n    }",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "CreateFogHorizontalSprites": {
+      "returnType": "void",
+      "signature": "static void CreateFogHorizontalSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    u8 spriteId;\n    struct Sprite *sprite;\n\n    if (!gWeatherPtr->fogHSpritesCreated)\n    {\n        struct SpriteSheet fogHorizontalSpriteSheet = {\n            .data = gWeatherFogHorizontalTiles,\n            .size = sizeof(gWeatherFogHorizontalTiles),\n            .tag = GFXTAG_FOG_H,\n        };\n        LoadSpriteSheet(&fogHorizontalSpriteSheet);\n        for (i = 0; i < NUM_FOG_HORIZONTAL_SPRITES; i++)\n        {\n            spriteId = CreateSpriteAtEnd(&sFogHorizontalSpriteTemplate, 0, 0, 0xFF);\n            if (spriteId != MAX_SPRITES)\n            {\n                sprite = &gSprites[spriteId];\n                sprite->tSpriteColumn = i % 5;\n                sprite->x = (i % 5) * 64 + 32;\n                sprite->y = (i / 5) * 64 + 32;\n                gWeatherPtr->sprites.s2.fogHSprites[i] = sprite;\n            }\n            else\n            {\n                gWeatherPtr->sprites.s2.fogHSprites[i] = NULL;\n            }\n        }\n\n        gWeatherPtr->fogHSpritesCreated = TRUE;\n    }",
+      "callsTo": [
+        "CreateSpriteAtEnd",
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 31
+    },
+    "DestroyFogHorizontalSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyFogHorizontalSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    if (gWeatherPtr->fogHSpritesCreated)\n    {\n        for (i = 0; i < NUM_FOG_HORIZONTAL_SPRITES; i++)\n        {\n            if (gWeatherPtr->sprites.s2.fogHSprites[i] != NULL)\n                DestroySprite(gWeatherPtr->sprites.s2.fogHSprites[i]);\n        }\n\n        FreeSpriteTilesByTag(GFXTAG_FOG_H);\n        gWeatherPtr->fogHSpritesCreated = 0;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 13
+    },
+    "Ash_InitVars": {
+      "returnType": "void",
+      "signature": "void Ash_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = FALSE;\n    gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 20;\n    gWeatherPtr->ashUnused = 20;  \n    if (!gWeatherPtr->ashSpritesCreated)\n    {\n        Weather_SetBlendCoeffs(0, 16);\n        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(64, 63));  \n    }",
+      "callsTo": [
+        "BLDALPHA_BLEND",
+        "SetGpuReg",
+        "Weather_SetBlendCoeffs"
+      ],
+      "lineCount": 10
+    },
+    "Ash_InitAll": {
+      "returnType": "void",
+      "signature": "void Ash_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Ash_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        Ash_Main();",
+      "callsTo": [
+        "Ash_InitVars",
+        "Ash_Main"
+      ],
+      "lineCount": 3
+    },
+    "Ash_Main": {
+      "returnType": "void",
+      "signature": "void Ash_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->ashBaseSpritesX = gSpriteCoordOffsetX & 0x1FF;\n    while (gWeatherPtr->ashBaseSpritesX >= DISPLAY_WIDTH)\n        gWeatherPtr->ashBaseSpritesX -= DISPLAY_WIDTH;\n\n    switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        LoadAshSpriteSheet();\n        gWeatherPtr->initStep++;\n        break;\n    case 1:\n        if (!gWeatherPtr->ashSpritesCreated)\n            CreateAshSprites();\n\n        Weather_SetTargetBlendCoeffs(16, 0, 1);\n        gWeatherPtr->initStep++;\n        break;\n    case 2:\n        if (Weather_UpdateBlend())\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    default:\n        Weather_UpdateBlend();\n        break;\n    }",
+      "callsTo": [
+        "CreateAshSprites",
+        "LoadAshSpriteSheet",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 28
+    },
+    "Ash_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Ash_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        Weather_SetTargetBlendCoeffs(0, 16, 1);\n        gWeatherPtr->finishStep++;\n        break;\n    case 1:\n        if (Weather_UpdateBlend())\n        {\n            DestroyAshSprites();\n            gWeatherPtr->finishStep++;\n        }\n        break;\n    case 2:\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        gWeatherPtr->finishStep++;\n        return FALSE;\n    default:\n        return FALSE;\n    }\n    return TRUE;",
+      "callsTo": [
+        "DestroyAshSprites",
+        "SetGpuReg",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 21
+    },
+    "LoadAshSpriteSheet": {
+      "returnType": "void",
+      "signature": "static void LoadAshSpriteSheet(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadSpriteSheet(&sAshSpriteSheet);",
+      "callsTo": [
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 1
+    },
+    "CreateAshSprites": {
+      "returnType": "void",
+      "signature": "static void CreateAshSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n    u8 spriteId;\n    struct Sprite *sprite;\n\n    if (!gWeatherPtr->ashSpritesCreated)\n    {\n        for (i = 0; i < NUM_ASH_SPRITES; i++)\n        {\n            spriteId = CreateSpriteAtEnd(&sAshSpriteTemplate, 0, 0, 0x4E);\n            if (spriteId != MAX_SPRITES)\n            {\n                sprite = &gSprites[spriteId];\n                sprite->tCounterY = 0;\n                sprite->tSpriteColumn = (u8)(i % 5);\n                sprite->tSpriteRow = (u8)(i / 5);\n                sprite->tOffsetY = sprite->tSpriteRow * 64 + 32;\n                gWeatherPtr->sprites.s2.ashSprites[i] = sprite;\n            }\n            else\n            {\n                gWeatherPtr->sprites.s2.ashSprites[i] = NULL;\n            }\n        }\n\n        gWeatherPtr->ashSpritesCreated = TRUE;\n    }",
+      "callsTo": [
+        "CreateSpriteAtEnd"
+      ],
+      "lineCount": 26
+    },
+    "DestroyAshSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyAshSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    if (gWeatherPtr->ashSpritesCreated)\n    {\n        for (i = 0; i < NUM_ASH_SPRITES; i++)\n        {\n            if (gWeatherPtr->sprites.s2.ashSprites[i] != NULL)\n                DestroySprite(gWeatherPtr->sprites.s2.ashSprites[i]);\n        }\n\n        FreeSpriteTilesByTag(GFXTAG_ASH);\n        gWeatherPtr->ashSpritesCreated = FALSE;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 13
+    },
+    "UpdateAshSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateAshSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (++sprite->tCounterY > 5)\n    {\n        sprite->tCounterY = 0;\n        sprite->tOffsetY++;\n    }\n\n    sprite->y = gSpriteCoordOffsetY + sprite->tOffsetY;\n    sprite->x = gWeatherPtr->ashBaseSpritesX + 32 + sprite->tSpriteColumn * 64;\n    if (sprite->x > DISPLAY_WIDTH + 31)\n    {\n        sprite->x = gWeatherPtr->ashBaseSpritesX + (DISPLAY_WIDTH * 2) - (4 - sprite->tSpriteColumn) * 64;\n        sprite->x &= 0x1FF;\n    }",
+      "callsTo": [],
+      "lineCount": 13
+    },
+    "FogDiagonal_InitVars": {
+      "returnType": "void",
+      "signature": "void FogDiagonal_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = 0;\n    gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 20;\n    gWeatherPtr->fogHScrollCounter = 0;\n    gWeatherPtr->fogHScrollOffset = 1;\n    if (!gWeatherPtr->fogDSpritesCreated)\n    {\n        gWeatherPtr->fogDScrollXCounter = 0;\n        gWeatherPtr->fogDScrollYCounter = 0;\n        gWeatherPtr->fogDXOffset = 0;\n        gWeatherPtr->fogDYOffset = 0;\n        gWeatherPtr->fogDBaseSpritesX = 0;\n        gWeatherPtr->fogDPosY = 0;\n        Weather_SetBlendCoeffs(0, 16);\n    }",
+      "callsTo": [
+        "Weather_SetBlendCoeffs"
+      ],
+      "lineCount": 16
+    },
+    "FogDiagonal_InitAll": {
+      "returnType": "void",
+      "signature": "void FogDiagonal_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FogDiagonal_InitVars();\n    while (gWeatherPtr->weatherGfxLoaded == FALSE)\n        FogDiagonal_Main();",
+      "callsTo": [
+        "FogDiagonal_InitVars",
+        "FogDiagonal_Main"
+      ],
+      "lineCount": 3
+    },
+    "FogDiagonal_Main": {
+      "returnType": "void",
+      "signature": "void FogDiagonal_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdateFogDiagonalMovement();\n    switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        CreateFogDiagonalSprites();\n        gWeatherPtr->initStep++;\n        break;\n    case 1:\n        Weather_SetTargetBlendCoeffs(12, 8, 8);\n        gWeatherPtr->initStep++;\n        break;\n    case 2:\n        if (!Weather_UpdateBlend())\n            break;\n        gWeatherPtr->weatherGfxLoaded = TRUE;\n        gWeatherPtr->initStep++;\n        break;\n    }",
+      "callsTo": [
+        "CreateFogDiagonalSprites",
+        "UpdateFogDiagonalMovement",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 18
+    },
+    "FogDiagonal_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 FogDiagonal_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdateFogDiagonalMovement();\n    switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        Weather_SetTargetBlendCoeffs(0, 16, 1);\n        gWeatherPtr->finishStep++;\n        break;\n    case 1:\n        if (!Weather_UpdateBlend())\n            break;\n        gWeatherPtr->finishStep++;\n        break;\n    case 2:\n        DestroyFogDiagonalSprites();\n        gWeatherPtr->finishStep++;\n        break;\n    default:\n        return FALSE;\n    }\n    return TRUE;",
+      "callsTo": [
+        "DestroyFogDiagonalSprites",
+        "UpdateFogDiagonalMovement",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 20
+    },
+    "UpdateFogDiagonalMovement": {
+      "returnType": "void",
+      "signature": "static void UpdateFogDiagonalMovement(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (++gWeatherPtr->fogDScrollXCounter > 2)\n    {\n        gWeatherPtr->fogDXOffset++;\n        gWeatherPtr->fogDScrollXCounter = 0;\n    }\n\n    if (++gWeatherPtr->fogDScrollYCounter > 4)\n    {\n        gWeatherPtr->fogDYOffset++;\n        gWeatherPtr->fogDScrollYCounter = 0;\n    }\n\n    gWeatherPtr->fogDBaseSpritesX = (gSpriteCoordOffsetX - gWeatherPtr->fogDXOffset) & 0xFF;\n    gWeatherPtr->fogDPosY = gSpriteCoordOffsetY + gWeatherPtr->fogDYOffset;",
+      "callsTo": [],
+      "lineCount": 14
+    },
+    "CreateFogDiagonalSprites": {
+      "returnType": "void",
+      "signature": "static void CreateFogDiagonalSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    struct SpriteSheet fogDiagonalSpriteSheet;\n    u8 spriteId;\n    struct Sprite *sprite;\n\n    if (!gWeatherPtr->fogDSpritesCreated)\n    {\n        fogDiagonalSpriteSheet = sFogDiagonalSpriteSheet;\n        LoadSpriteSheet(&fogDiagonalSpriteSheet);\n        for (i = 0; i < NUM_FOG_DIAGONAL_SPRITES; i++)\n        {\n            spriteId = CreateSpriteAtEnd(&sFogDiagonalSpriteTemplate, 0, (i / 5) * 64, 0xFF);\n            if (spriteId != MAX_SPRITES)\n            {\n                sprite = &gSprites[spriteId];\n                sprite->tSpriteColumn = i % 5;\n                sprite->tSpriteRow = i / 5;\n                gWeatherPtr->sprites.s2.fogDSprites[i] = sprite;\n            }\n            else\n            {\n                gWeatherPtr->sprites.s2.fogDSprites[i] = NULL;\n            }\n        }\n\n        gWeatherPtr->fogDSpritesCreated = TRUE;\n    }",
+      "callsTo": [
+        "CreateSpriteAtEnd",
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 27
+    },
+    "DestroyFogDiagonalSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyFogDiagonalSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    if (gWeatherPtr->fogDSpritesCreated)\n    {\n        for (i = 0; i < NUM_FOG_DIAGONAL_SPRITES; i++)\n        {\n            if (gWeatherPtr->sprites.s2.fogDSprites[i])\n                DestroySprite(gWeatherPtr->sprites.s2.fogDSprites[i]);\n        }\n\n        FreeSpriteTilesByTag(GFXTAG_FOG_D);\n        gWeatherPtr->fogDSpritesCreated = FALSE;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 13
+    },
+    "UpdateFogDiagonalSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateFogDiagonalSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->y2 = gWeatherPtr->fogDPosY;\n    sprite->x = gWeatherPtr->fogDBaseSpritesX + 32 + sprite->tSpriteColumn * 64;\n    if (sprite->x > DISPLAY_WIDTH + 31)\n    {\n        sprite->x = gWeatherPtr->fogDBaseSpritesX + (DISPLAY_WIDTH * 2) - (4 - sprite->tSpriteColumn) * 64;\n        sprite->x &= 0x1FF;\n    }",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "Sandstorm_InitVars": {
+      "returnType": "void",
+      "signature": "void Sandstorm_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->weatherGfxLoaded = 0;\n    gWeatherPtr->targetColorMapIndex = 0;\n    gWeatherPtr->colorMapStepDelay = 20;\n    if (!gWeatherPtr->sandstormSpritesCreated)\n    {\n        gWeatherPtr->sandstormXOffset = gWeatherPtr->sandstormYOffset = 0;\n        gWeatherPtr->sandstormWaveIndex = 8;\n        gWeatherPtr->sandstormWaveCounter = 0;\n         \n        if (gWeatherPtr->sandstormWaveIndex >= 0x80 - MIN_SANDSTORM_WAVE_INDEX)\n            gWeatherPtr->sandstormWaveIndex = 0x80 - gWeatherPtr->sandstormWaveIndex;\n\n        Weather_SetBlendCoeffs(0, 16);\n    }",
+      "callsTo": [
+        "Weather_SetBlendCoeffs"
+      ],
+      "lineCount": 15
+    },
+    "Sandstorm_InitAll": {
+      "returnType": "void",
+      "signature": "void Sandstorm_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Sandstorm_InitVars();\n    while (!gWeatherPtr->weatherGfxLoaded)\n        Sandstorm_Main();",
+      "callsTo": [
+        "Sandstorm_InitVars",
+        "Sandstorm_Main"
+      ],
+      "lineCount": 3
+    },
+    "Sandstorm_Main": {
+      "returnType": "void",
+      "signature": "void Sandstorm_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdateSandstormMovement();\n    UpdateSandstormWaveIndex();\n    if (gWeatherPtr->sandstormWaveIndex >= 0x80 - MIN_SANDSTORM_WAVE_INDEX)\n        gWeatherPtr->sandstormWaveIndex = MIN_SANDSTORM_WAVE_INDEX;\n\n    switch (gWeatherPtr->initStep)\n    {\n    case 0:\n        CreateSandstormSprites();\n        CreateSwirlSandstormSprites();\n        gWeatherPtr->initStep++;\n        break;\n    case 1:\n        Weather_SetTargetBlendCoeffs(16, 0, 0);\n        gWeatherPtr->initStep++;\n        break;\n    case 2:\n        if (Weather_UpdateBlend())\n        {\n            gWeatherPtr->weatherGfxLoaded = TRUE;\n            gWeatherPtr->initStep++;\n        }\n        break;\n    }",
+      "callsTo": [
+        "CreateSandstormSprites",
+        "CreateSwirlSandstormSprites",
+        "UpdateSandstormMovement",
+        "UpdateSandstormWaveIndex",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 24
+    },
+    "Sandstorm_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Sandstorm_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "UpdateSandstormMovement();\n    UpdateSandstormWaveIndex();\n    switch (gWeatherPtr->finishStep)\n    {\n    case 0:\n        Weather_SetTargetBlendCoeffs(0, 16, 0);\n        gWeatherPtr->finishStep++;\n        break;\n    case 1:\n        if (Weather_UpdateBlend())\n            gWeatherPtr->finishStep++;\n        break;\n    case 2:\n        DestroySandstormSprites();\n        gWeatherPtr->finishStep++;\n        break;\n    default:\n        return FALSE;\n    }\n\n    return TRUE;",
+      "callsTo": [
+        "DestroySandstormSprites",
+        "UpdateSandstormMovement",
+        "UpdateSandstormWaveIndex",
+        "Weather_SetTargetBlendCoeffs",
+        "Weather_UpdateBlend"
+      ],
+      "lineCount": 21
+    },
+    "UpdateSandstormWaveIndex": {
+      "returnType": "void",
+      "signature": "static void UpdateSandstormWaveIndex(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gWeatherPtr->sandstormWaveCounter++ > 4)\n    {\n        gWeatherPtr->sandstormWaveIndex++;\n        gWeatherPtr->sandstormWaveCounter = 0;\n    }",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "UpdateSandstormMovement": {
+      "returnType": "void",
+      "signature": "static void UpdateSandstormMovement(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->sandstormXOffset -= gSineTable[gWeatherPtr->sandstormWaveIndex] * 4;\n    gWeatherPtr->sandstormYOffset -= gSineTable[gWeatherPtr->sandstormWaveIndex];\n    gWeatherPtr->sandstormBaseSpritesX = (gSpriteCoordOffsetX + (gWeatherPtr->sandstormXOffset >> 8)) & 0xFF;\n    gWeatherPtr->sandstormPosY = gSpriteCoordOffsetY + (gWeatherPtr->sandstormYOffset >> 8);",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "DestroySandstormSprites": {
+      "returnType": "void",
+      "signature": "static void DestroySandstormSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    if (gWeatherPtr->sandstormSpritesCreated)\n    {\n        for (i = 0; i < NUM_SANDSTORM_SPRITES; i++)\n        {\n            if (gWeatherPtr->sprites.s2.sandstormSprites1[i])\n                DestroySprite(gWeatherPtr->sprites.s2.sandstormSprites1[i]);\n        }\n\n        gWeatherPtr->sandstormSpritesCreated = FALSE;\n        FreeSpriteTilesByTag(GFXTAG_SANDSTORM);\n    }\n\n    if (gWeatherPtr->sandstormSwirlSpritesCreated)\n    {\n        for (i = 0; i < NUM_SWIRL_SANDSTORM_SPRITES; i++)\n        {\n            if (gWeatherPtr->sprites.s2.sandstormSprites2[i] != NULL)\n                DestroySprite(gWeatherPtr->sprites.s2.sandstormSprites2[i]);\n        }\n\n        gWeatherPtr->sandstormSwirlSpritesCreated = FALSE;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 24
+    },
+    "CreateSandstormSprites": {
+      "returnType": "void",
+      "signature": "static void CreateSandstormSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    u8 spriteId;\n\n    if (!gWeatherPtr->sandstormSpritesCreated)\n    {\n        LoadSpriteSheet(&sSandstormSpriteSheet);\n        LoadCustomWeatherSpritePalette(gSandstormWeatherPalette);\n        for (i = 0; i < NUM_SANDSTORM_SPRITES; i++)\n        {\n            spriteId = CreateSpriteAtEnd(&sSandstormSpriteTemplate, 0, (i / 5) * 64, 1);\n            if (spriteId != MAX_SPRITES)\n            {\n                gWeatherPtr->sprites.s2.sandstormSprites1[i] = &gSprites[spriteId];\n                gWeatherPtr->sprites.s2.sandstormSprites1[i]->tSpriteColumn = i % 5;\n                gWeatherPtr->sprites.s2.sandstormSprites1[i]->tSpriteRow = i / 5;\n            }\n            else\n            {\n                gWeatherPtr->sprites.s2.sandstormSprites1[i] = NULL;\n            }\n        }\n\n        gWeatherPtr->sandstormSpritesCreated = TRUE;\n    }",
+      "callsTo": [
+        "CreateSpriteAtEnd",
+        "LoadCustomWeatherSpritePalette",
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 24
+    },
+    "CreateSwirlSandstormSprites": {
+      "returnType": "void",
+      "signature": "static void CreateSwirlSandstormSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n    u8 spriteId;\n\n    if (!gWeatherPtr->sandstormSwirlSpritesCreated)\n    {\n        for (i = 0; i < NUM_SWIRL_SANDSTORM_SPRITES; i++)\n        {\n            spriteId = CreateSpriteAtEnd(&sSandstormSpriteTemplate, i * 48 + 24, 208, 1);\n            if (spriteId != MAX_SPRITES)\n            {\n                gWeatherPtr->sprites.s2.sandstormSprites2[i] = &gSprites[spriteId];\n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->oam.size = ST_OAM_SIZE_2;\n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->tSpriteRow = i * 51;\n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->tRadius = 8;\n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->tRadiusCounter = 0;\n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->data[4] = 0x6730;  \n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->tEntranceDelay = sSwirlEntranceDelays[i];\n                StartSpriteAnim(gWeatherPtr->sprites.s2.sandstormSprites2[i], 1);\n                CalcCenterToCornerVec(gWeatherPtr->sprites.s2.sandstormSprites2[i], SPRITE_SHAPE(32x32), SPRITE_SIZE(32x32), ST_OAM_AFFINE_OFF);\n                gWeatherPtr->sprites.s2.sandstormSprites2[i]->callback = WaitSandSwirlSpriteEntrance;\n            }\n            else\n            {\n                gWeatherPtr->sprites.s2.sandstormSprites2[i] = NULL;\n            }\n\n            gWeatherPtr->sandstormSwirlSpritesCreated = TRUE;\n        }\n    }",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "CreateSpriteAtEnd",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 29
+    },
+    "UpdateSandstormSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateSandstormSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->y2 = gWeatherPtr->sandstormPosY;\n    sprite->x = gWeatherPtr->sandstormBaseSpritesX + 32 + sprite->tSpriteColumn * 64;\n    if (sprite->x > DISPLAY_WIDTH + 31)\n    {\n        sprite->x = gWeatherPtr->sandstormBaseSpritesX + (DISPLAY_WIDTH * 2) - (4 - sprite->tSpriteColumn) * 64;\n        sprite->x &= 0x1FF;\n    }",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "WaitSandSwirlSpriteEntrance": {
+      "returnType": "void",
+      "signature": "static void WaitSandSwirlSpriteEntrance(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (--sprite->tEntranceDelay == -1)\n        sprite->callback = UpdateSandstormSwirlSprite;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "UpdateSandstormSwirlSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateSandstormSwirlSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u32 x, y;\n\n    if (--sprite->y < -48)\n    {\n        sprite->y = DISPLAY_HEIGHT + 48;\n        sprite->tRadius = 4;\n    }\n\n    x = sprite->tRadius * gSineTable[sprite->tWaveIndex];\n    y = sprite->tRadius * gSineTable[sprite->tWaveIndex + 0x40];\n    sprite->x2 = x >> 8;\n    sprite->y2 = y >> 8;\n    sprite->tWaveIndex = (sprite->tWaveIndex + 10) & 0xFF;\n    if (++sprite->tRadiusCounter > 8)\n    {\n        sprite->tRadiusCounter = 0;\n        sprite->tRadius++;\n    }",
+      "callsTo": [],
+      "lineCount": 18
+    },
+    "Shade_InitVars": {
+      "returnType": "void",
+      "signature": "void Shade_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gWeatherPtr->initStep = 0;\n    gWeatherPtr->targetColorMapIndex = 3;\n    gWeatherPtr->colorMapStepDelay = 20;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "Shade_InitAll": {
+      "returnType": "void",
+      "signature": "void Shade_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Shade_InitVars();",
+      "callsTo": [
+        "Shade_InitVars"
+      ],
+      "lineCount": 1
+    },
+    "Shade_Main": {
+      "returnType": "void",
+      "signature": "void Shade_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "Shade_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Shade_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return FALSE;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "Bubbles_InitVars": {
+      "returnType": "void",
+      "signature": "void Bubbles_InitVars(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FogHorizontal_InitVars();\n    if (!gWeatherPtr->bubblesSpritesCreated)\n    {\n        LoadSpriteSheet(&sWeatherBubbleSpriteSheet);\n        gWeatherPtr->bubblesDelayIndex = 0;\n        gWeatherPtr->bubblesDelayCounter = sBubbleStartDelays[0];\n        gWeatherPtr->bubblesCoordsIndex = 0;\n        gWeatherPtr->bubblesSpriteCount = 0;\n    }",
+      "callsTo": [
+        "FogHorizontal_InitVars",
+        "LoadSpriteSheet"
+      ],
+      "lineCount": 9
+    },
+    "Bubbles_InitAll": {
+      "returnType": "void",
+      "signature": "void Bubbles_InitAll(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Bubbles_InitVars();\n    while (!gWeatherPtr->weatherGfxLoaded)\n        Bubbles_Main();",
+      "callsTo": [
+        "Bubbles_InitVars",
+        "Bubbles_Main"
+      ],
+      "lineCount": 3
+    },
+    "Bubbles_Main": {
+      "returnType": "void",
+      "signature": "void Bubbles_Main(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FogHorizontal_Main();\n    if (++gWeatherPtr->bubblesDelayCounter > sBubbleStartDelays[gWeatherPtr->bubblesDelayIndex])\n    {\n        gWeatherPtr->bubblesDelayCounter = 0;\n        if (++gWeatherPtr->bubblesDelayIndex > ARRAY_COUNT(sBubbleStartDelays) - 1)\n            gWeatherPtr->bubblesDelayIndex = 0;\n\n        CreateBubbleSprite(gWeatherPtr->bubblesCoordsIndex);\n        if (++gWeatherPtr->bubblesCoordsIndex > ARRAY_COUNT(sBubbleStartCoords) - 1)\n            gWeatherPtr->bubblesCoordsIndex = 0;\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "CreateBubbleSprite",
+        "FogHorizontal_Main"
+      ],
+      "lineCount": 11
+    },
+    "Bubbles_Finish": {
+      "returnType": "bool8",
+      "signature": "bool8 Bubbles_Finish(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!FogHorizontal_Finish())\n    {\n        DestroyBubbleSprites();\n        return FALSE;\n    }\n\n    return TRUE;",
+      "callsTo": [
+        "DestroyBubbleSprites",
+        "FogHorizontal_Finish"
+      ],
+      "lineCount": 7
+    },
+    "CreateBubbleSprite": {
+      "returnType": "void",
+      "signature": "static void CreateBubbleSprite(u16 coordsIndex)",
+      "paramsRaw": "u16 coordsIndex",
+      "paramsList": [
+        {
+          "name": "coordsIndex",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s16 x = sBubbleStartCoords[coordsIndex][0];\n    s16 y = sBubbleStartCoords[coordsIndex][1] - gSpriteCoordOffsetY;\n    u8 spriteId = CreateSpriteAtEnd(&sBubbleSpriteTemplate, x, y, 0);\n    if (spriteId != MAX_SPRITES)\n    {\n        gSprites[spriteId].oam.priority = 1;\n        gSprites[spriteId].coordOffsetEnabled = TRUE;\n        gSprites[spriteId].tScrollXCounter = 0;\n        gSprites[spriteId].tScrollXDir = 0;\n        gSprites[spriteId].tCounter = 0;\n        gWeatherPtr->bubblesSpriteCount++;\n    }",
+      "callsTo": [
+        "CreateSpriteAtEnd"
+      ],
+      "lineCount": 12
+    },
+    "DestroyBubbleSprites": {
+      "returnType": "void",
+      "signature": "static void DestroyBubbleSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    if (gWeatherPtr->bubblesSpriteCount)\n    {\n        for (i = 0; i < MAX_SPRITES; i++)\n        {\n            if (gSprites[i].template == &sBubbleSpriteTemplate)\n                DestroySprite(&gSprites[i]);\n        }\n\n        FreeSpriteTilesByTag(GFXTAG_BUBBLE);\n        gWeatherPtr->bubblesSpriteCount = 0;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "FreeSpriteTilesByTag"
+      ],
+      "lineCount": 13
+    },
+    "UpdateBubbleSprite": {
+      "returnType": "void",
+      "signature": "static void UpdateBubbleSprite(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "++sprite->tScrollXCounter;\n    if (++sprite->tScrollXCounter > 8)  \n    {\n        sprite->tScrollXCounter = 0;\n        if (sprite->tScrollXDir == 0)\n        {\n            if (++sprite->x2 > 4)\n                sprite->tScrollXDir = 1;\n        }\n        else\n        {\n            if (--sprite->x2 <= 0)\n                sprite->tScrollXDir = 0;\n        }\n    }\n\n    sprite->y -= 3;\n    if (++sprite->tCounter >= 120)\n        DestroySprite(sprite);",
+      "callsTo": [
+        "DestroySprite"
+      ],
+      "lineCount": 19
+    },
+    "Task_DoAbnormalWeather": {
+      "returnType": "void",
+      "signature": "static void Task_DoAbnormalWeather(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    switch (tState)\n    {\n    case 0:\n        if (tDelay-- <= 0)\n        {\n            SetNextWeather(tWeatherA);\n            sCurrentAbnormalWeather = tWeatherA;\n            tDelay = 600;\n            tState++;\n        }\n        break;\n    case 1:\n        if (tDelay-- <= 0)\n        {\n            SetNextWeather(tWeatherB);\n            sCurrentAbnormalWeather = tWeatherB;\n            tDelay = 600;\n            tState = 0;\n        }\n        break;\n    }",
+      "callsTo": [
+        "SetNextWeather"
+      ],
+      "lineCount": 23
+    },
+    "CreateAbnormalWeatherTask": {
+      "returnType": "void",
+      "signature": "static void CreateAbnormalWeatherTask(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 taskId = CreateTask(Task_DoAbnormalWeather, 0);\n    s16 *data = gTasks[taskId].data;\n\n    tDelay = 600;\n    if (sCurrentAbnormalWeather == WEATHER_DOWNPOUR)\n    {\n         \n        tWeatherA = WEATHER_DROUGHT;\n        tWeatherB = WEATHER_DOWNPOUR;\n    }\n    else if (sCurrentAbnormalWeather == WEATHER_DROUGHT)\n    {\n         \n        tWeatherA = WEATHER_DOWNPOUR;\n        tWeatherB = WEATHER_DROUGHT;\n    }\n    else\n    {\n         \n        sCurrentAbnormalWeather = WEATHER_DOWNPOUR;\n        tWeatherA = WEATHER_DROUGHT;\n        tWeatherB = WEATHER_DOWNPOUR;\n    }",
+      "callsTo": [
+        "CreateTask"
+      ],
+      "lineCount": 23
+    },
+    "SetSavedWeather": {
+      "returnType": "void",
+      "signature": "void SetSavedWeather(u32 weather)",
+      "paramsRaw": "u32 weather",
+      "paramsList": [
+        {
+          "name": "weather",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "u8 oldWeather = gSaveBlock1Ptr->weather;\n    gSaveBlock1Ptr->weather = TranslateWeatherNum(weather);\n    UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);",
+      "callsTo": [
+        "TranslateWeatherNum",
+        "UpdateRainCounter"
+      ],
+      "lineCount": 3
+    },
+    "GetSavedWeather": {
+      "returnType": "u8",
+      "signature": "u8 GetSavedWeather(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return gSaveBlock1Ptr->weather;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetSavedWeatherFromCurrMapHeader": {
+      "returnType": "void",
+      "signature": "void SetSavedWeatherFromCurrMapHeader(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 oldWeather = gSaveBlock1Ptr->weather;\n    gSaveBlock1Ptr->weather = TranslateWeatherNum(gMapHeader.weather);\n    UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);",
+      "callsTo": [
+        "TranslateWeatherNum",
+        "UpdateRainCounter"
+      ],
+      "lineCount": 3
+    },
+    "SetWeather": {
+      "returnType": "void",
+      "signature": "void SetWeather(u32 weather)",
+      "paramsRaw": "u32 weather",
+      "paramsList": [
+        {
+          "name": "weather",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "SetSavedWeather(weather);\n    SetNextWeather(GetSavedWeather());",
+      "callsTo": [
+        "GetSavedWeather",
+        "SetNextWeather",
+        "SetSavedWeather"
+      ],
+      "lineCount": 2
+    },
+    "SetWeather_Unused": {
+      "returnType": "void",
+      "signature": "void SetWeather_Unused(u32 weather)",
+      "paramsRaw": "u32 weather",
+      "paramsList": [
+        {
+          "name": "weather",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "SetSavedWeather(weather);\n    SetCurrentAndNextWeather(GetSavedWeather());",
+      "callsTo": [
+        "GetSavedWeather",
+        "SetCurrentAndNextWeather",
+        "SetSavedWeather"
+      ],
+      "lineCount": 2
+    },
+    "DoCurrentWeather": {
+      "returnType": "void",
+      "signature": "void DoCurrentWeather(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 weather = GetSavedWeather();\n\n    if (weather == WEATHER_ABNORMAL)\n    {\n        if (!FuncIsActiveTask(Task_DoAbnormalWeather))\n            CreateAbnormalWeatherTask();\n        weather = sCurrentAbnormalWeather;\n    }\n    else\n    {\n        if (FuncIsActiveTask(Task_DoAbnormalWeather))\n            DestroyTask(FindTaskIdByFunc(Task_DoAbnormalWeather));\n        sCurrentAbnormalWeather = WEATHER_DOWNPOUR;\n    }\n    SetNextWeather(weather);",
+      "callsTo": [
+        "CreateAbnormalWeatherTask",
+        "DestroyTask",
+        "FindTaskIdByFunc",
+        "FuncIsActiveTask",
+        "GetSavedWeather",
+        "SetNextWeather"
+      ],
+      "lineCount": 15
+    },
+    "ResumePausedWeather": {
+      "returnType": "void",
+      "signature": "void ResumePausedWeather(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 weather = GetSavedWeather();\n\n    if (weather == WEATHER_ABNORMAL)\n    {\n        if (!FuncIsActiveTask(Task_DoAbnormalWeather))\n            CreateAbnormalWeatherTask();\n        weather = sCurrentAbnormalWeather;\n    }\n    else\n    {\n        if (FuncIsActiveTask(Task_DoAbnormalWeather))\n            DestroyTask(FindTaskIdByFunc(Task_DoAbnormalWeather));\n        sCurrentAbnormalWeather = WEATHER_DOWNPOUR;\n    }\n    SetCurrentAndNextWeather(weather);",
+      "callsTo": [
+        "CreateAbnormalWeatherTask",
+        "DestroyTask",
+        "FindTaskIdByFunc",
+        "FuncIsActiveTask",
+        "GetSavedWeather",
+        "SetCurrentAndNextWeather"
+      ],
+      "lineCount": 15
+    },
+    "TranslateWeatherNum": {
+      "returnType": "u8",
+      "signature": "static u8 TranslateWeatherNum(u8 weather)",
+      "paramsRaw": "u8 weather",
+      "paramsList": [
+        {
+          "name": "weather",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "switch (weather)\n    {\n    case WEATHER_NONE:               return WEATHER_NONE;\n    case WEATHER_SUNNY_CLOUDS:       return WEATHER_SUNNY_CLOUDS;\n    case WEATHER_SUNNY:              return WEATHER_SUNNY;\n    case WEATHER_RAIN:               return WEATHER_RAIN;\n    case WEATHER_SNOW:               return WEATHER_SNOW;\n    case WEATHER_RAIN_THUNDERSTORM:  return WEATHER_RAIN_THUNDERSTORM;\n    case WEATHER_FOG_HORIZONTAL:     return WEATHER_FOG_HORIZONTAL;\n    case WEATHER_VOLCANIC_ASH:       return WEATHER_VOLCANIC_ASH;\n    case WEATHER_SANDSTORM:          return WEATHER_SANDSTORM;\n    case WEATHER_FOG_DIAGONAL:       return WEATHER_FOG_DIAGONAL;\n    case WEATHER_UNDERWATER:         return WEATHER_UNDERWATER;\n    case WEATHER_SHADE:              return WEATHER_SHADE;\n    case WEATHER_DROUGHT:            return WEATHER_DROUGHT;\n    case WEATHER_DOWNPOUR:           return WEATHER_DOWNPOUR;\n    case WEATHER_UNDERWATER_BUBBLES: return WEATHER_UNDERWATER_BUBBLES;\n    case WEATHER_ABNORMAL:           return WEATHER_ABNORMAL;\n    case WEATHER_ROUTE119_CYCLE:     return sWeatherCycleRoute119[gSaveBlock1Ptr->weatherCycleStage];\n    case WEATHER_ROUTE123_CYCLE:     return sWeatherCycleRoute123[gSaveBlock1Ptr->weatherCycleStage];\n    default:                         return WEATHER_NONE;\n    }",
+      "callsTo": [],
+      "lineCount": 22
+    },
+    "UpdateWeatherPerDay": {
+      "returnType": "void",
+      "signature": "void UpdateWeatherPerDay(u16 increment)",
+      "paramsRaw": "u16 increment",
+      "paramsList": [
+        {
+          "name": "increment",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 weatherStage = gSaveBlock1Ptr->weatherCycleStage + increment;\n    weatherStage %= WEATHER_CYCLE_LENGTH;\n    gSaveBlock1Ptr->weatherCycleStage = weatherStage;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "UpdateRainCounter": {
+      "returnType": "void",
+      "signature": "static void UpdateRainCounter(u8 newWeather, u8 oldWeather)",
+      "paramsRaw": "u8 newWeather, u8 oldWeather",
+      "paramsList": [
+        {
+          "name": "newWeather",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "oldWeather",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (newWeather != oldWeather\n     && (newWeather == WEATHER_RAIN || newWeather == WEATHER_RAIN_THUNDERSTORM))\n        IncrementGameStat(GAME_STAT_GOT_RAINED_ON);",
+      "callsTo": [
+        "IncrementGameStat"
+      ],
+      "lineCount": 3
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "srcFile": "src/dewford_trend.c",
+  "count": 13,
+  "functions": {
+    "InitDewfordTrend": {
+      "returnType": "void",
+      "signature": "void InitDewfordTrend(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n    for (i = 0; i < SAVED_TRENDS_COUNT; i++)\n    {\n        gSaveBlock1Ptr->dewfordTrends[i].words[0] = GetRandomEasyChatWordFromGroup(EC_GROUP_CONDITIONS);\n\n        if (Random() & 1)\n            gSaveBlock1Ptr->dewfordTrends[i].words[1] = GetRandomEasyChatWordFromGroup(EC_GROUP_LIFESTYLE);\n        else\n            gSaveBlock1Ptr->dewfordTrends[i].words[1] = GetRandomEasyChatWordFromGroup(EC_GROUP_HOBBIES);\n\n        gSaveBlock1Ptr->dewfordTrends[i].gainingTrendiness = Random() & 1;\n        SeedTrendRng(&(gSaveBlock1Ptr->dewfordTrends[i]));\n    }\n    SortTrends(gSaveBlock1Ptr->dewfordTrends, SAVED_TRENDS_COUNT, SORT_MODE_NORMAL);",
+      "callsTo": [
+        "GetRandomEasyChatWordFromGroup",
+        "Random",
+        "SeedTrendRng",
+        "SortTrends"
+      ],
+      "lineCount": 15
+    },
+    "UpdateDewfordTrendPerDay": {
+      "returnType": "void",
+      "signature": "void UpdateDewfordTrendPerDay(u16 days)",
+      "paramsRaw": "u16 days",
+      "paramsList": [
+        {
+          "name": "days",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 i;\n\n    if (days != 0)\n    {\n        u32 clockRand = days * 5;\n\n        for (i = 0; i < SAVED_TRENDS_COUNT; i++)\n        {\n            u32 trendiness;\n            u32 rand = clockRand;\n            struct DewfordTrend *trend = &gSaveBlock1Ptr->dewfordTrends[i];\n\n            if (!trend->gainingTrendiness)\n            {\n                 \n                 \n                if (trend->trendiness >= (u16)rand)\n                {\n                    trend->trendiness -= rand;\n                    if (trend->trendiness == 0)\n                        trend->gainingTrendiness = TRUE;\n                    continue;\n                }\n                rand -= trend->trendiness;\n                trend->trendiness = 0;\n                trend->gainingTrendiness = TRUE;\n            }\n\n            trendiness = trend->trendiness + rand;\n            if ((u16)trendiness > trend->maxTrendiness)\n            {\n                 \n                u32 newTrendiness = trendiness % trend->maxTrendiness;\n                trendiness = trendiness / trend->maxTrendiness;\n\n                trend->gainingTrendiness = trendiness ^ 1;\n                if (trend->gainingTrendiness)\n                    trend->trendiness = newTrendiness;\n                else\n                    trend->trendiness = trend->maxTrendiness - newTrendiness;\n            }\n            else\n            {\n                 \n                trend->trendiness = trendiness;\n\n                 \n                if (trend->trendiness == trend->maxTrendiness)\n                    trend->gainingTrendiness = FALSE;\n            }\n        }\n        SortTrends(gSaveBlock1Ptr->dewfordTrends, SAVED_TRENDS_COUNT, SORT_MODE_NORMAL);\n    }",
+      "callsTo": [
+        "SortTrends"
+      ],
+      "lineCount": 53
+    },
+    "TrySetTrendyPhrase": {
+      "returnType": "bool8",
+      "signature": "bool8 TrySetTrendyPhrase(u16 *phrase)",
+      "paramsRaw": "u16 *phrase",
+      "paramsList": [
+        {
+          "name": "phrase",
+          "typeRaw": "u16 *"
+        }
+      ],
+      "body": "struct DewfordTrend trend = {0};\n    u16 i;\n\n    if (!IsPhraseInSavedTrends(phrase))\n    {\n        if (!FlagGet(FLAG_SYS_CHANGED_DEWFORD_TREND))\n        {\n            FlagSet(FLAG_SYS_CHANGED_DEWFORD_TREND);\n\n             \n            if (!FlagGet(FLAG_SYS_MIX_RECORD))\n            {\n                 \n                 \n                gSaveBlock1Ptr->dewfordTrends[0].words[0] = phrase[0];\n                gSaveBlock1Ptr->dewfordTrends[0].words[1] = phrase[1];\n                return TRUE;\n            }\n        }\n\n         \n        trend.words[0] = phrase[0];\n        trend.words[1] = phrase[1];\n        trend.gainingTrendiness = TRUE;\n        SeedTrendRng(&trend);\n\n        for (i = 0; i < SAVED_TRENDS_COUNT; i++)\n        {\n            if (CompareTrends(&trend, &(gSaveBlock1Ptr->dewfordTrends[i]), SORT_MODE_NORMAL))\n            {\n                 \n                 \n                u16 j = SAVED_TRENDS_COUNT - 1;\n                while (j > i)\n                {\n                    gSaveBlock1Ptr->dewfordTrends[j] = gSaveBlock1Ptr->dewfordTrends[j - 1];\n                    j--;\n                }\n                gSaveBlock1Ptr->dewfordTrends[i] = trend;\n\n                if (i == SAVED_TRENDS_COUNT - 1)\n                    TryPutTrendWatcherOnAir(phrase);\n\n                 \n                return (i == 0);\n            }\n        }\n\n         \n        gSaveBlock1Ptr->dewfordTrends[SAVED_TRENDS_COUNT - 1] = trend;\n        TryPutTrendWatcherOnAir(phrase);\n    }\n    return FALSE;",
+      "callsTo": [
+        "CompareTrends",
+        "FlagGet",
+        "FlagSet",
+        "IsPhraseInSavedTrends",
+        "SeedTrendRng",
+        "TryPutTrendWatcherOnAir"
+      ],
+      "lineCount": 53
+    },
+    "SortTrends": {
+      "returnType": "void",
+      "signature": "static void SortTrends(struct DewfordTrend *trends, u16 numTrends, u8 mode)",
+      "paramsRaw": "struct DewfordTrend *trends, u16 numTrends, u8 mode",
+      "paramsList": [
+        {
+          "name": "trends",
+          "typeRaw": "struct DewfordTrend *"
+        },
+        {
+          "name": "numTrends",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "mode",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 i;\n    for (i = 0; i < numTrends; i++)\n    {\n        u16 j;\n        for (j = i + 1; j < numTrends; j++)\n        {\n            if (CompareTrends(&trends[j], &trends[i], mode))\n            {\n                struct DewfordTrend temp;\n                SWAP(trends[j], trends[i], temp);\n            }\n        }\n    }",
+      "callsTo": [
+        "CompareTrends",
+        "SWAP"
+      ],
+      "lineCount": 13
+    },
+    "ReceiveDewfordTrendData": {
+      "returnType": "void",
+      "signature": "void ReceiveDewfordTrendData(struct DewfordTrend *linkedTrends, size_t size, u8 unused)",
+      "paramsRaw": "struct DewfordTrend *linkedTrends, size_t size, u8 unused",
+      "paramsList": [
+        {
+          "name": "linkedTrends",
+          "typeRaw": "struct DewfordTrend *"
+        },
+        {
+          "name": "size",
+          "typeRaw": "size_t"
+        },
+        {
+          "name": "unused",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 i, j, numTrends, players;\n    struct DewfordTrend *linkedTrendsBuffer, *savedTrendsBuffer, *src, *dst, *temp;\n\n     \n    if (!(linkedTrendsBuffer = Alloc(BUFFER_SIZE)))\n        return;\n\n     \n    if (!(savedTrendsBuffer = Alloc(BUFFER_SIZE)))\n    {\n        Free(linkedTrendsBuffer);\n        return;\n    }\n\n     \n    players = GetLinkPlayerCount();\n    for (i = 0; i < players; i++)\n        memcpy(&linkedTrendsBuffer[i * SAVED_TRENDS_COUNT], (u8 *)linkedTrends + i * size, SAVED_TRENDS_SIZE);\n\n     \n     \n     \n    src = linkedTrendsBuffer;\n    dst = savedTrendsBuffer;\n    numTrends = 0;\n    for (i = 0; i < players; i++)\n    {\n        for (j = 0; j < SAVED_TRENDS_COUNT; j++)\n        {\n            s16 idx = GetSavedTrendIndex(savedTrendsBuffer, src, numTrends);\n            if (idx < 0)\n            {\n                 \n                *(dst++) = *src;\n                numTrends++;\n            }\n            else\n            {\n                 \n                 \n                temp = &savedTrendsBuffer[idx];\n                if (temp->trendiness < src->trendiness)\n                    *temp = *src;\n            }\n            src++;\n        }\n    }\n    SortTrends(savedTrendsBuffer, numTrends, SORT_MODE_FULL);\n\n     \n    src = savedTrendsBuffer;\n    dst = gSaveBlock1Ptr->dewfordTrends;\n    for (i = 0; i < SAVED_TRENDS_COUNT; i++)\n        *(dst++) = *(src++);\n\n    Free(linkedTrendsBuffer);\n    Free(savedTrendsBuffer);",
+      "callsTo": [
+        "Alloc",
+        "Free",
+        "GetLinkPlayerCount",
+        "GetSavedTrendIndex",
+        "SortTrends"
+      ],
+      "lineCount": 57
+    },
+    "BufferTrendyPhraseString": {
+      "returnType": "void",
+      "signature": "void BufferTrendyPhraseString(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "struct DewfordTrend *trend = &gSaveBlock1Ptr->dewfordTrends[gSpecialVar_0x8004];\n    ConvertEasyChatWordsToString(gStringVar1, trend->words, 2, 1);",
+      "callsTo": [
+        "ConvertEasyChatWordsToString"
+      ],
+      "lineCount": 2
+    },
+    "IsTrendyPhraseBoring": {
+      "returnType": "void",
+      "signature": "void IsTrendyPhraseBoring(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "bool16 result = FALSE;\n\n    do\n    {\n        if (gSaveBlock1Ptr->dewfordTrends[0].trendiness - gSaveBlock1Ptr->dewfordTrends[1].trendiness > 1)\n            break;\n        if (gSaveBlock1Ptr->dewfordTrends[0].gainingTrendiness)\n            break;\n        if (!gSaveBlock1Ptr->dewfordTrends[1].gainingTrendiness)\n            break;\n        result = TRUE;\n    } while (0);\n\n    gSpecialVar_Result = result;",
+      "callsTo": [],
+      "lineCount": 14
+    },
+    "GetDewfordHallPaintingNameIndex": {
+      "returnType": "void",
+      "signature": "void GetDewfordHallPaintingNameIndex(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSpecialVar_Result = (gSaveBlock1Ptr->dewfordTrends[0].words[0] + gSaveBlock1Ptr->dewfordTrends[0].words[1]) & 7;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "CompareTrends": {
+      "returnType": "bool8",
+      "signature": "static bool8 CompareTrends(struct DewfordTrend *a, struct DewfordTrend *b, u8 mode)",
+      "paramsRaw": "struct DewfordTrend *a, struct DewfordTrend *b, u8 mode",
+      "paramsList": [
+        {
+          "name": "a",
+          "typeRaw": "struct DewfordTrend *"
+        },
+        {
+          "name": "b",
+          "typeRaw": "struct DewfordTrend *"
+        },
+        {
+          "name": "mode",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "switch (mode)\n    {\n    case SORT_MODE_NORMAL:\n        if (a->trendiness > b->trendiness) return TRUE;\n        if (a->trendiness < b->trendiness) return FALSE;\n\n        if (a->maxTrendiness > b->maxTrendiness) return TRUE;\n        if (a->maxTrendiness < b->maxTrendiness) return FALSE;\n        break;\n    case SORT_MODE_MAX_FIRST:  \n        if (a->maxTrendiness > b->maxTrendiness) return TRUE;\n        if (a->maxTrendiness < b->maxTrendiness) return FALSE;\n\n        if (a->trendiness > b->trendiness) return TRUE;\n        if (a->trendiness < b->trendiness) return FALSE;\n        break;\n    case SORT_MODE_FULL:\n        if (a->trendiness > b->trendiness) return TRUE;\n        if (a->trendiness < b->trendiness) return FALSE;\n\n        if (a->maxTrendiness > b->maxTrendiness) return TRUE;\n        if (a->maxTrendiness < b->maxTrendiness) return FALSE;\n\n        if (a->rand > b->rand) return TRUE;\n        if (a->rand < b->rand) return FALSE;\n\n        if (a->words[0] > b->words[0]) return TRUE;\n        if (a->words[0] < b->words[0]) return FALSE;\n\n        if (a->words[1] > b->words[1]) return TRUE;\n        if (a->words[1] < b->words[1]) return FALSE;\n        return TRUE;\n    }\n\n     \n     \n    return Random() & 1;",
+      "callsTo": [
+        "Random"
+      ],
+      "lineCount": 37
+    },
+    "SeedTrendRng": {
+      "returnType": "void",
+      "signature": "static void SeedTrendRng(struct DewfordTrend *trend)",
+      "paramsRaw": "struct DewfordTrend *trend",
+      "paramsList": [
+        {
+          "name": "trend",
+          "typeRaw": "struct DewfordTrend *"
+        }
+      ],
+      "body": "u16 rand;\n\n    rand = Random() % 98;\n    if (rand > 50)\n    {\n        rand = Random() % 98;\n        if (rand > 80)\n            rand = Random() % 98;\n    }\n    trend->maxTrendiness = rand + 30;\n    trend->trendiness = (Random() % (rand + 1)) + 30;\n    trend->rand = Random();",
+      "callsTo": [
+        "Random"
+      ],
+      "lineCount": 12
+    },
+    "IsPhraseInSavedTrends": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsPhraseInSavedTrends(u16 *phrase)",
+      "paramsRaw": "u16 *phrase",
+      "paramsList": [
+        {
+          "name": "phrase",
+          "typeRaw": "u16 *"
+        }
+      ],
+      "body": "u16 i;\n\n    for (i = 0; i < SAVED_TRENDS_COUNT; i++)\n    {\n        if (IsEasyChatPairEqual(phrase, gSaveBlock1Ptr->dewfordTrends[i].words))\n            return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "IsEasyChatPairEqual"
+      ],
+      "lineCount": 8
+    },
+    "IsEasyChatPairEqual": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsEasyChatPairEqual(u16 *words1, u16 *words2)",
+      "paramsRaw": "u16 *words1, u16 *words2",
+      "paramsList": [
+        {
+          "name": "words1",
+          "typeRaw": "u16 *"
+        },
+        {
+          "name": "words2",
+          "typeRaw": "u16 *"
+        }
+      ],
+      "body": "u16 i;\n\n    for (i = 0; i < 2; i++)\n    {\n        if (*(words1++) != *(words2++))\n            return FALSE;\n    }\n    return TRUE;",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "GetSavedTrendIndex": {
+      "returnType": "s16",
+      "signature": "static s16 GetSavedTrendIndex(struct DewfordTrend *savedTrends, struct DewfordTrend *trend, u16 numSaved)",
+      "paramsRaw": "struct DewfordTrend *savedTrends, struct DewfordTrend *trend, u16 numSaved",
+      "paramsList": [
+        {
+          "name": "savedTrends",
+          "typeRaw": "struct DewfordTrend *"
+        },
+        {
+          "name": "trend",
+          "typeRaw": "struct DewfordTrend *"
+        },
+        {
+          "name": "numSaved",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "s16 i;\n    for (i = 0; i < numSaved; i++)\n    {\n        if (IsEasyChatPairEqual(trend->words, savedTrends->words))\n            return i;\n        savedTrends++;\n    }\n    return -1;",
+      "callsTo": [
+        "IsEasyChatPairEqual"
+      ],
+      "lineCount": 8
+    }
+  }
+}

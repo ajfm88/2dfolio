@@ -1,0 +1,463 @@
+{
+  "srcFile": "src/field_door.c",
+  "count": 20,
+  "functions": {
+    "CopyDoorTilesToVram": {
+      "returnType": "void",
+      "signature": "static void CopyDoorTilesToVram(const struct DoorGraphics *gfx, const struct DoorAnimFrame *frame)",
+      "paramsRaw": "const struct DoorGraphics *gfx, const struct DoorAnimFrame *frame",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "frame",
+          "typeRaw": "const struct DoorAnimFrame *"
+        }
+      ],
+      "body": "if (gfx->size == 2)\n        CpuFastCopy(gfx->tiles + frame->offset, (void *)(VRAM + TILE_OFFSET_4BPP(DOOR_TILE_START_SIZE2)), 16 * TILE_SIZE_4BPP);\n    else\n        CpuFastCopy(gfx->tiles + frame->offset, (void *)(VRAM + TILE_OFFSET_4BPP(DOOR_TILE_START_SIZE1)), 8 * TILE_SIZE_4BPP);",
+      "callsTo": [
+        "CpuFastCopy",
+        "TILE_OFFSET_4BPP"
+      ],
+      "lineCount": 4
+    },
+    "BuildDoorTiles": {
+      "returnType": "void",
+      "signature": "static void BuildDoorTiles(u16 *tiles, u16 tileNum, const u8 *paletteNums)",
+      "paramsRaw": "u16 *tiles, u16 tileNum, const u8 *paletteNums",
+      "paramsList": [
+        {
+          "name": "tiles",
+          "typeRaw": "u16 *"
+        },
+        {
+          "name": "tileNum",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "paletteNums",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "int i;\n    u16 tile;\n\n     \n    for (i = 0; i < 4; i++)\n    {\n        tile = *(paletteNums++) << 12;\n        tiles[i] = tile | (tileNum + i);\n    }\n\n     \n    for (; i < 8; i++)\n    {\n        tile = *(paletteNums++) << 12;\n        tiles[i] = tile;\n    }",
+      "callsTo": [],
+      "lineCount": 16
+    },
+    "DrawCurrentDoorAnimFrame": {
+      "returnType": "void",
+      "signature": "static void DrawCurrentDoorAnimFrame(const struct DoorGraphics *gfx, u32 x, u32 y, const u8 *paletteNums)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y, const u8 *paletteNums",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "paletteNums",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "u16 tiles[24];\n\n    if (gfx->size == 2)\n    {\n         \n        BuildDoorTiles(&tiles[8], DOOR_TILE_START_SIZE2 + 0, &paletteNums[0]);\n        DrawDoorMetatileAt(x, y - 1, &tiles[8]);\n\n         \n        BuildDoorTiles(&tiles[8], DOOR_TILE_START_SIZE2 + 4, &paletteNums[4]);\n        DrawDoorMetatileAt(x, y, &tiles[8]);\n\n         \n        BuildDoorTiles(&tiles[8], DOOR_TILE_START_SIZE2 + 8, &paletteNums[0]);\n        DrawDoorMetatileAt(x + 1, y - 1, &tiles[8]);\n\n         \n        BuildDoorTiles(&tiles[8], DOOR_TILE_START_SIZE2 + 12, &paletteNums[4]);\n        DrawDoorMetatileAt(x + 1, y, &tiles[8]);\n    }\n    else\n    {\n         \n        BuildDoorTiles(&tiles[0], DOOR_TILE_START_SIZE1 + 0, &paletteNums[0]);\n        DrawDoorMetatileAt(x, y - 1, &tiles[0]);\n\n         \n        BuildDoorTiles(&tiles[0], DOOR_TILE_START_SIZE1 + 4, &paletteNums[4]);\n        DrawDoorMetatileAt(x, y, &tiles[0]);\n    }",
+      "callsTo": [
+        "BuildDoorTiles",
+        "DrawDoorMetatileAt"
+      ],
+      "lineCount": 30
+    },
+    "DrawClosedDoorTiles": {
+      "returnType": "void",
+      "signature": "static void DrawClosedDoorTiles(const struct DoorGraphics *gfx, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "CurrentMapDrawMetatileAt(x, y - 1);\n    CurrentMapDrawMetatileAt(x, y);\n\n    if (gfx->size == 2)\n    {\n        CurrentMapDrawMetatileAt(x + 1, y - 1);\n        CurrentMapDrawMetatileAt(x + 1, y);\n    }",
+      "callsTo": [
+        "CurrentMapDrawMetatileAt"
+      ],
+      "lineCount": 8
+    },
+    "DrawDoor": {
+      "returnType": "void",
+      "signature": "static void DrawDoor(const struct DoorGraphics *gfx, const struct DoorAnimFrame *frame, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, const struct DoorAnimFrame *frame, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "frame",
+          "typeRaw": "const struct DoorAnimFrame *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (frame->offset == 0xFFFF)\n    {\n        DrawClosedDoorTiles(gfx, x, y);\n        if (ShouldUseMultiCorridorDoor())\n            DrawClosedDoorTiles(gfx, gSpecialVar_0x8004 + MAP_OFFSET, gSpecialVar_0x8005 + MAP_OFFSET);\n    }\n    else\n    {\n        CopyDoorTilesToVram(gfx, frame);\n        DrawCurrentDoorAnimFrame(gfx, x, y, gfx->palettes);\n        if (ShouldUseMultiCorridorDoor())\n            DrawCurrentDoorAnimFrame(gfx, gSpecialVar_0x8004 + MAP_OFFSET, gSpecialVar_0x8005 + MAP_OFFSET, gfx->palettes);\n    }",
+      "callsTo": [
+        "CopyDoorTilesToVram",
+        "DrawClosedDoorTiles",
+        "DrawCurrentDoorAnimFrame",
+        "ShouldUseMultiCorridorDoor"
+      ],
+      "lineCount": 13
+    },
+    "AnimateDoorFrame": {
+      "returnType": "bool32",
+      "signature": "static bool32 AnimateDoorFrame(struct DoorGraphics *gfx, struct DoorAnimFrame *frames, s16 *data)",
+      "paramsRaw": "struct DoorGraphics *gfx, struct DoorAnimFrame *frames, s16 *data",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "struct DoorGraphics *"
+        },
+        {
+          "name": "frames",
+          "typeRaw": "struct DoorAnimFrame *"
+        },
+        {
+          "name": "data",
+          "typeRaw": "s16 *"
+        }
+      ],
+      "body": "if (tCounter == 0)\n        DrawDoor(gfx, &frames[tFrameId], tX, tY);\n\n    if (tCounter == frames[tFrameId].time)\n    {\n        tCounter = 0;\n        tFrameId++;\n        if (frames[tFrameId].time == 0)\n            return FALSE;\n        else\n            return TRUE;\n    }\n    tCounter++;\n    return TRUE;",
+      "callsTo": [
+        "DrawDoor"
+      ],
+      "lineCount": 14
+    },
+    "Task_AnimateDoor": {
+      "returnType": "void",
+      "signature": "static void Task_AnimateDoor(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 *data = (u16*) gTasks[taskId].data;\n    struct DoorAnimFrame *frames = (struct DoorAnimFrame *)(tFramesHi << 16 | tFramesLo);\n    struct DoorGraphics *gfx = (struct DoorGraphics *)(tGfxHi << 16 | tGfxLo);\n\n    if (AnimateDoorFrame(gfx, frames, data) == FALSE)\n        DestroyTask(taskId);",
+      "callsTo": [
+        "AnimateDoorFrame",
+        "DestroyTask"
+      ],
+      "lineCount": 6
+    },
+    "StartDoorAnimationTask": {
+      "returnType": "s8",
+      "signature": "static s8 StartDoorAnimationTask(const struct DoorGraphics *gfx, const struct DoorAnimFrame *frames, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, const struct DoorAnimFrame *frames, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "frames",
+          "typeRaw": "const struct DoorAnimFrame *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (FuncIsActiveTask(Task_AnimateDoor) == TRUE)\n    {\n        return -1;\n    }\n    else\n    {\n        u8 taskId = CreateTask(Task_AnimateDoor, 0x50);\n        s16 *data = gTasks[taskId].data;\n\n        tX = x;\n        tY = y;\n\n        tFramesLo = (u32)frames;\n        tFramesHi = (u32)frames >> 16;\n\n        tGfxLo = (u32)gfx;\n        tGfxHi = (u32)gfx >> 16;\n\n        return taskId;\n    }",
+      "callsTo": [
+        "CreateTask",
+        "FuncIsActiveTask"
+      ],
+      "lineCount": 20
+    },
+    "DrawClosedDoor": {
+      "returnType": "void",
+      "signature": "static void DrawClosedDoor(const struct DoorGraphics *gfx, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "DrawClosedDoorTiles(gfx, x, y);",
+      "callsTo": [
+        "DrawClosedDoorTiles"
+      ],
+      "lineCount": 1
+    },
+    "DrawOpenedDoor": {
+      "returnType": "void",
+      "signature": "static void DrawOpenedDoor(const struct DoorGraphics *gfx, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "gfx = GetDoorGraphics(gfx, MapGridGetMetatileIdAt(x, y));\n    if (gfx != NULL)\n        DrawDoor(gfx, GetLastDoorFrame(sDoorOpenAnimFrames, sDoorOpenAnimFrames), x, y);",
+      "callsTo": [
+        "DrawDoor",
+        "GetDoorGraphics",
+        "GetLastDoorFrame",
+        "MapGridGetMetatileIdAt"
+      ],
+      "lineCount": 3
+    },
+    "StartDoorOpenAnimation": {
+      "returnType": "s8",
+      "signature": "static s8 StartDoorOpenAnimation(const struct DoorGraphics *gfx, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "gfx = GetDoorGraphics(gfx, MapGridGetMetatileIdAt(x, y));\n    if (gfx == NULL)\n    {\n        return -1;\n    }\n    else\n    {\n        if (gfx->size == 2)\n            return StartDoorAnimationTask(gfx, sBigDoorOpenAnimFrames, x, y);\n        else\n            return StartDoorAnimationTask(gfx, sDoorOpenAnimFrames, x, y);\n    }",
+      "callsTo": [
+        "GetDoorGraphics",
+        "MapGridGetMetatileIdAt",
+        "StartDoorAnimationTask"
+      ],
+      "lineCount": 12
+    },
+    "StartDoorCloseAnimation": {
+      "returnType": "s8",
+      "signature": "static s8 StartDoorCloseAnimation(const struct DoorGraphics *gfx, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "gfx = GetDoorGraphics(gfx, MapGridGetMetatileIdAt(x, y));\n    if (gfx == NULL)\n        return -1;\n    else\n        return StartDoorAnimationTask(gfx, sDoorCloseAnimFrames, x, y);",
+      "callsTo": [
+        "GetDoorGraphics",
+        "MapGridGetMetatileIdAt",
+        "StartDoorAnimationTask"
+      ],
+      "lineCount": 5
+    },
+    "GetDoorSoundType": {
+      "returnType": "s8",
+      "signature": "static s8 GetDoorSoundType(const struct DoorGraphics *gfx, u32 x, u32 y)",
+      "paramsRaw": "const struct DoorGraphics *gfx, u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "gfx",
+          "typeRaw": "const struct DoorGraphics *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "gfx = GetDoorGraphics(gfx, MapGridGetMetatileIdAt(x, y));\n    if (gfx == NULL)\n        return -1;\n    else\n        return gfx->sound;",
+      "callsTo": [
+        "GetDoorGraphics",
+        "MapGridGetMetatileIdAt"
+      ],
+      "lineCount": 5
+    },
+    "FieldSetDoorOpened": {
+      "returnType": "void",
+      "signature": "void FieldSetDoorOpened(u32 x, u32 y)",
+      "paramsRaw": "u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))\n        DrawOpenedDoor(sDoorAnimGraphicsTable, x, y);",
+      "callsTo": [
+        "DrawOpenedDoor",
+        "MapGridGetMetatileBehaviorAt",
+        "MetatileBehavior_IsDoor"
+      ],
+      "lineCount": 2
+    },
+    "FieldSetDoorClosed": {
+      "returnType": "void",
+      "signature": "void FieldSetDoorClosed(u32 x, u32 y)",
+      "paramsRaw": "u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))\n        DrawClosedDoor(sDoorAnimGraphicsTable, x, y);",
+      "callsTo": [
+        "DrawClosedDoor",
+        "MapGridGetMetatileBehaviorAt",
+        "MetatileBehavior_IsDoor"
+      ],
+      "lineCount": 2
+    },
+    "FieldAnimateDoorClose": {
+      "returnType": "s8",
+      "signature": "s8 FieldAnimateDoorClose(u32 x, u32 y)",
+      "paramsRaw": "u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (!MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))\n        return -1;\n    else\n        return StartDoorCloseAnimation(sDoorAnimGraphicsTable, x, y);",
+      "callsTo": [
+        "MapGridGetMetatileBehaviorAt",
+        "MetatileBehavior_IsDoor",
+        "StartDoorCloseAnimation"
+      ],
+      "lineCount": 4
+    },
+    "FieldAnimateDoorOpen": {
+      "returnType": "s8",
+      "signature": "s8 FieldAnimateDoorOpen(u32 x, u32 y)",
+      "paramsRaw": "u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (!MetatileBehavior_IsDoor(MapGridGetMetatileBehaviorAt(x, y)))\n        return -1;\n    else\n        return StartDoorOpenAnimation(sDoorAnimGraphicsTable, x, y);",
+      "callsTo": [
+        "MapGridGetMetatileBehaviorAt",
+        "MetatileBehavior_IsDoor",
+        "StartDoorOpenAnimation"
+      ],
+      "lineCount": 4
+    },
+    "FieldIsDoorAnimationRunning": {
+      "returnType": "bool8",
+      "signature": "bool8 FieldIsDoorAnimationRunning(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return FuncIsActiveTask(Task_AnimateDoor);",
+      "callsTo": [
+        "FuncIsActiveTask"
+      ],
+      "lineCount": 1
+    },
+    "GetDoorSoundEffect": {
+      "returnType": "u32",
+      "signature": "u32 GetDoorSoundEffect(u32 x, u32 y)",
+      "paramsRaw": "u32 x, u32 y",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "int sound = GetDoorSoundType(sDoorAnimGraphicsTable, x, y);\n\n    if (sound == DOOR_SOUND_NORMAL)\n        return SE_DOOR;\n    else if (sound == DOOR_SOUND_SLIDING)\n        return SE_SLIDING_DOOR;\n    else if (sound == DOOR_SOUND_ARENA)\n        return SE_REPEL;\n    else\n        return SE_DOOR;",
+      "callsTo": [
+        "GetDoorSoundType"
+      ],
+      "lineCount": 10
+    },
+    "ShouldUseMultiCorridorDoor": {
+      "returnType": "bool8",
+      "signature": "static bool8 ShouldUseMultiCorridorDoor(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (FlagGet(FLAG_ENABLE_MULTI_CORRIDOR_DOOR))\n    {\n        if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_BATTLE_FRONTIER_BATTLE_TOWER_MULTI_CORRIDOR)\n            && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_BATTLE_FRONTIER_BATTLE_TOWER_MULTI_CORRIDOR))\n        {\n            return TRUE;\n        }\n    }\n    return FALSE;",
+      "callsTo": [
+        "FlagGet",
+        "MAP_GROUP",
+        "MAP_NUM"
+      ],
+      "lineCount": 9
+    }
+  }
+}
