@@ -1,0 +1,1315 @@
+{
+  "srcFile": "src/intro.c",
+  "count": 69,
+  "functions": {
+    "VBlankCB_Intro": {
+      "returnType": "void",
+      "signature": "static void VBlankCB_Intro(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadOam();\n    ProcessSpriteCopyRequests();\n    TransferPlttBuffer();\n    ScanlineEffect_InitHBlankDmaTransfer();",
+      "callsTo": [
+        "LoadOam",
+        "ProcessSpriteCopyRequests",
+        "ScanlineEffect_InitHBlankDmaTransfer",
+        "TransferPlttBuffer"
+      ],
+      "lineCount": 4
+    },
+    "MainCB2_Intro": {
+      "returnType": "void",
+      "signature": "static void MainCB2_Intro(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    UpdatePaletteFade();\n    if (gMain.newKeys != 0 && !gPaletteFade.active)\n        SetMainCallback2(MainCB2_EndIntro);\n    else if (gIntroFrameCounter != -1)\n        gIntroFrameCounter++;",
+      "callsTo": [
+        "AnimateSprites",
+        "BuildOamBuffer",
+        "RunTasks",
+        "SetMainCallback2",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 8
+    },
+    "MainCB2_EndIntro": {
+      "returnType": "void",
+      "signature": "static void MainCB2_EndIntro(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!UpdatePaletteFade())\n        SetMainCallback2(CB2_InitTitleScreen);",
+      "callsTo": [
+        "SetMainCallback2",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 2
+    },
+    "LoadCopyrightGraphics": {
+      "returnType": "void",
+      "signature": "static void LoadCopyrightGraphics(u16 tilesetAddress, u16 tilemapAddress, u16 paletteOffset)",
+      "paramsRaw": "u16 tilesetAddress, u16 tilemapAddress, u16 paletteOffset",
+      "paramsList": [
+        {
+          "name": "tilesetAddress",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "tilemapAddress",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "paletteOffset",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "LZ77UnCompVram(gIntroCopyright_Gfx, (void *)(VRAM + tilesetAddress));\n    LZ77UnCompVram(gIntroCopyright_Tilemap, (void *)(VRAM + tilemapAddress));\n    LoadPalette(gIntroCopyright_Pal, paletteOffset, PLTT_SIZE_4BPP);",
+      "callsTo": [
+        "LZ77UnCompVram",
+        "LoadPalette"
+      ],
+      "lineCount": 3
+    },
+    "SerialCB_CopyrightScreen": {
+      "returnType": "void",
+      "signature": "static void SerialCB_CopyrightScreen(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GameCubeMultiBoot_HandleSerialInterrupt(&gMultibootProgramStruct);",
+      "callsTo": [
+        "GameCubeMultiBoot_HandleSerialInterrupt"
+      ],
+      "lineCount": 1
+    },
+    "SetUpCopyrightScreen": {
+      "returnType": "u8",
+      "signature": "static u8 SetUpCopyrightScreen(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gMain.state)\n    {\n    case COPYRIGHT_INITIALIZE:\n        SetVBlankCallback(NULL);\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        SetGpuReg(REG_OFFSET_BLDY, 0);\n        *(u16 *)PLTT = RGB_WHITE;\n        SetGpuReg(REG_OFFSET_DISPCNT, 0);\n        SetGpuReg(REG_OFFSET_BG0HOFS, 0);\n        SetGpuReg(REG_OFFSET_BG0VOFS, 0);\n        CpuFill32(0, (void *)VRAM, VRAM_SIZE);\n        CpuFill32(0, (void *)OAM, OAM_SIZE);\n        CpuFill16(0, (void *)(PLTT + 2), PLTT_SIZE - 2);\n        ResetPaletteFade();\n        LoadCopyrightGraphics(0, 0x3800, BG_PLTT_ID(0));\n        ScanlineEffect_Stop();\n        ResetTasks();\n        ResetSpriteData();\n        FreeAllSpritePalettes();\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);\n        SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(0)\n                                   | BGCNT_CHARBASE(0)\n                                   | BGCNT_SCREENBASE(7)\n                                   | BGCNT_16COLOR\n                                   | BGCNT_TXT256x256);\n        EnableInterrupts(INTR_FLAG_VBLANK);\n        SetVBlankCallback(VBlankCB_Intro);\n        REG_DISPCNT = DISPCNT_MODE_0 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON;\n        SetSerialCallback(SerialCB_CopyrightScreen);\n        GameCubeMultiBoot_Init(&gMultibootProgramStruct);\n    default:\n        UpdatePaletteFade();\n        gMain.state++;\n        GameCubeMultiBoot_Main(&gMultibootProgramStruct);\n        break;\n    case COPYRIGHT_START_FADE:\n        GameCubeMultiBoot_Main(&gMultibootProgramStruct);\n        if (gMultibootProgramStruct.gcmb_field_2 != 1)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n            gMain.state++;\n        }\n        break;\n    case COPYRIGHT_START_INTRO:\n        if (UpdatePaletteFade())\n            break;\n        CreateTask(Task_Scene1_Load, 0);\n        SetMainCallback2(MainCB2_Intro);\n        if (gMultibootProgramStruct.gcmb_field_2 != 0)\n        {\n            if (gMultibootProgramStruct.gcmb_field_2 == 2)\n            {\n                 \n                if (*(u32 *)(EWRAM_START + 0xAC) == COLOSSEUM_GAME_CODE)\n                {\n                    CpuCopy16(&gMultiBootProgram_PokemonColosseum_Start, (void *)EWRAM_START, sizeof(gMultiBootProgram_PokemonColosseum_Start));\n                    *(u32 *)(EWRAM_START + 0xAC) = COLOSSEUM_GAME_CODE;\n                }\n                GameCubeMultiBoot_ExecuteProgram(&gMultibootProgramStruct);\n            }\n        }\n        else\n        {\n            GameCubeMultiBoot_Quit();\n            SetSerialCallback(SerialCB);\n        }\n        return 0;\n    }\n\n    return 1;",
+      "callsTo": [
+        "BGCNT_CHARBASE",
+        "BGCNT_PRIORITY",
+        "BGCNT_SCREENBASE",
+        "BG_PLTT_ID",
+        "BeginNormalPaletteFade",
+        "CpuCopy16",
+        "CpuFill16",
+        "CpuFill32",
+        "CreateTask",
+        "EnableInterrupts",
+        "FreeAllSpritePalettes",
+        "GameCubeMultiBoot_ExecuteProgram",
+        "GameCubeMultiBoot_Init",
+        "GameCubeMultiBoot_Main",
+        "GameCubeMultiBoot_Quit",
+        "LoadCopyrightGraphics",
+        "ResetPaletteFade",
+        "ResetSpriteData",
+        "ResetTasks",
+        "ScanlineEffect_Stop",
+        "SetGpuReg",
+        "SetMainCallback2",
+        "SetSerialCallback",
+        "SetVBlankCallback",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 71
+    },
+    "CB2_InitCopyrightScreenAfterBootup": {
+      "returnType": "void",
+      "signature": "void CB2_InitCopyrightScreenAfterBootup(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!SetUpCopyrightScreen())\n    {\n        SetSaveBlocksPointers(GetSaveBlocksPointersBaseOffset());\n        ResetMenuAndMonGlobals();\n        Save_ResetSaveCounters();\n        LoadGameSave(SAVE_NORMAL);\n        if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)\n            Sav2_ClearSetDefault();\n        SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);\n        InitHeap(gHeap, HEAP_SIZE);\n    }",
+      "callsTo": [
+        "GetSaveBlocksPointersBaseOffset",
+        "InitHeap",
+        "LoadGameSave",
+        "ResetMenuAndMonGlobals",
+        "Sav2_ClearSetDefault",
+        "Save_ResetSaveCounters",
+        "SetPokemonCryStereo",
+        "SetSaveBlocksPointers",
+        "SetUpCopyrightScreen"
+      ],
+      "lineCount": 11
+    },
+    "CB2_InitCopyrightScreenAfterTitleScreen": {
+      "returnType": "void",
+      "signature": "void CB2_InitCopyrightScreenAfterTitleScreen(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetUpCopyrightScreen();",
+      "callsTo": [
+        "SetUpCopyrightScreen"
+      ],
+      "lineCount": 1
+    },
+    "Task_Scene1_Load": {
+      "returnType": "void",
+      "signature": "static void Task_Scene1_Load(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetVBlankCallback(NULL);\n    sIntroCharacterGender = MOD(Random(), GENDER_COUNT);\n    IntroResetGpuRegs();\n    SetGpuReg(REG_OFFSET_BG3VOFS, 0);\n    SetGpuReg(REG_OFFSET_BG2VOFS, 80);\n    SetGpuReg(REG_OFFSET_BG1VOFS, 24);\n    SetGpuReg(REG_OFFSET_BG0VOFS, 40);\n    LZ77UnCompVram(sIntro1Bg_Gfx, (void *)VRAM);\n    LZ77UnCompVram(sIntro1Bg0_Tilemap, (void *)(BG_CHAR_ADDR(2)));\n    DmaClear16(3, BG_SCREEN_ADDR(17), BG_SCREEN_SIZE);\n    LZ77UnCompVram(sIntro1Bg1_Tilemap, (void *)(BG_SCREEN_ADDR(18)));\n    DmaClear16(3, BG_SCREEN_ADDR(19), BG_SCREEN_SIZE);\n    LZ77UnCompVram(sIntro1Bg2_Tilemap, (void *)(BG_SCREEN_ADDR(20)));\n    DmaClear16(3, BG_SCREEN_ADDR(21), BG_SCREEN_SIZE);\n    LZ77UnCompVram(sIntro1Bg3_Tilemap, (void *)(BG_SCREEN_ADDR(22)));\n    DmaClear16(3, BG_SCREEN_ADDR(23), BG_SCREEN_SIZE);\n    LoadPalette(sIntro1Bg_Pal, BG_PLTT_ID(0), sizeof(sIntro1Bg_Pal));\n    SetGpuReg(REG_OFFSET_BG3CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(22) | BGCNT_16COLOR | BGCNT_TXT256x512);\n    SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(2) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(20) | BGCNT_16COLOR | BGCNT_TXT256x512);\n    SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(18) | BGCNT_16COLOR | BGCNT_TXT256x512);\n    SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(16) | BGCNT_16COLOR | BGCNT_TXT256x512);\n    LoadCompressedSpriteSheet(sSpriteSheet_WaterDropsAndLogo);\n    LoadCompressedSpriteSheet(sSpriteSheet_FlygonSilhouette);\n    LoadSpritePalettes(sSpritePalettes_Intro1);\n    LoadCompressedSpriteSheet(sSpriteSheet_Sparkle);\n    LoadSpritePalettes(sSpritePalette_Sparkle);\n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(15) + 0], PLTT_SIZEOF(16 - 0));\n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(14) + 1], PLTT_SIZEOF(16 - 1) + 1);  \n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(13) + 2], PLTT_SIZEOF(16 - 2));\n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(12) + 3], PLTT_SIZEOF(16 - 3));\n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(11) + 4], PLTT_SIZEOF(16 - 4));\n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(10) + 5], PLTT_SIZEOF(16 - 5));\n    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID( 9) + 6], PLTT_SIZEOF(16 - 6));\n    CreateGameFreakLogoSprites(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2, 0);\n    gTasks[taskId].sBigDropSpriteId = CreateWaterDrop(236, -14, 0x200, 1, 0x78, FALSE);\n    gTasks[taskId].func = Task_Scene1_FadeIn;",
+      "callsTo": [
+        "BGCNT_CHARBASE",
+        "BGCNT_PRIORITY",
+        "BGCNT_SCREENBASE",
+        "BG_CHAR_ADDR",
+        "BG_PLTT_ID",
+        "BG_SCREEN_ADDR",
+        "CpuCopy16",
+        "CreateGameFreakLogoSprites",
+        "CreateWaterDrop",
+        "DmaClear16",
+        "IntroResetGpuRegs",
+        "LZ77UnCompVram",
+        "LoadCompressedSpriteSheet",
+        "LoadPalette",
+        "LoadSpritePalettes",
+        "MOD",
+        "OBJ_PLTT_ID",
+        "PLTT_SIZEOF",
+        "Random",
+        "SetGpuReg",
+        "SetVBlankCallback"
+      ],
+      "lineCount": 36
+    },
+    "Task_Scene1_FadeIn": {
+      "returnType": "void",
+      "signature": "static void Task_Scene1_FadeIn(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n    SetVBlankCallback(VBlankCB_Intro);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON);\n    gTasks[taskId].func = Task_Scene1_WaterDrops;\n    gIntroFrameCounter = 0;\n    m4aSongNumStart(MUS_INTRO);\n    ResetSerial();",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "ResetSerial",
+        "SetGpuReg",
+        "SetVBlankCallback"
+      ],
+      "lineCount": 7
+    },
+    "Task_Scene1_WaterDrops": {
+      "returnType": "void",
+      "signature": "static void Task_Scene1_WaterDrops(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gIntroFrameCounter == TIMER_BIG_DROP_START)\n        gSprites[gTasks[taskId].sBigDropSpriteId].sState = 1;\n\n    if (gIntroFrameCounter == TIMER_LOGO_APPEAR)\n        CreateTask(Task_BlendLogoIn, 0);\n\n    if (gIntroFrameCounter == TIMER_BIG_DROP_FALLS)\n        gSprites[gTasks[taskId].sBigDropSpriteId].sState = 2;\n\n    if (gIntroFrameCounter == TIMER_LOGO_BLEND_OUT)\n        CreateTask(Task_BlendLogoOut, 0);\n\n    if (gIntroFrameCounter == TIMER_SMALL_DROP_1)\n        CreateWaterDrop(48, 0, 0x400, 5, 0x70, TRUE);\n\n    if (gIntroFrameCounter == TIMER_SMALL_DROP_2)\n        CreateWaterDrop(200, 60, 0x400, 9, 0x80, TRUE);\n\n    if (gIntroFrameCounter == TIMER_SPARKLES)\n        CreateTask(Task_CreateSparkles, 0);\n\n    if (gIntroFrameCounter > TIMER_SPARKLES)\n    {\n        gTasks[taskId].tBg2PosHi = 80;\n        gTasks[taskId].tBg2PosLo = 0;\n        gTasks[taskId].tBg1PosHi = 24;\n        gTasks[taskId].tBg1PosLo = 0;\n        gTasks[taskId].tBg3PosHi = 40;\n        gTasks[taskId].tBg3PosLo = 0;\n        gTasks[taskId].func = Task_Scene1_PanUp;\n    }",
+      "callsTo": [
+        "CreateTask",
+        "CreateWaterDrop"
+      ],
+      "lineCount": 31
+    },
+    "Task_CreateSparkles": {
+      "returnType": "void",
+      "signature": "static void Task_CreateSparkles(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (++tTimer & 1)\n        tTimerSteps++;\n\n    switch (tState)\n    {\n    case 0:\n        CreateSprite(&sSpriteTemplate_Sparkle, sSparkleCoords[tNumSparkles][0], sSparkleCoords[tNumSparkles][1] + tTimerSteps, 0);\n        tState++;\n        tDelay = 12;\n        tNumSparkles++;\n        break;\n    case 1:\n        if (--tDelay == 0)\n            tState = 0;\n        break;\n    }\n\n    if (tTimerSteps > 60)\n        DestroyTask(taskId);",
+      "callsTo": [
+        "CreateSprite",
+        "DestroyTask"
+      ],
+      "lineCount": 21
+    },
+    "SpriteCB_Sparkle": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Sparkle(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (++sprite->sTimer == 12)\n        DestroySprite(sprite);",
+      "callsTo": [
+        "DestroySprite"
+      ],
+      "lineCount": 2
+    },
+    "Task_Scene1_PanUp": {
+      "returnType": "void",
+      "signature": "static void Task_Scene1_PanUp(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gIntroFrameCounter < TIMER_END_PAN_UP)\n    {\n        s32 offset;\n\n         \n        offset = (gTasks[taskId].tBg2PosHi << 16) + (u16)gTasks[taskId].tBg2PosLo;\n        offset -= 0x6000;\n        gTasks[taskId].tBg2PosHi = offset >> 16;\n        gTasks[taskId].tBg2PosLo = offset;\n        SetGpuReg(REG_OFFSET_BG2VOFS, gTasks[taskId].tBg2PosHi);\n\n         \n        offset = (gTasks[taskId].tBg1PosHi << 16) + (u16)gTasks[taskId].tBg1PosLo;\n        offset -= 0x8000;\n        gTasks[taskId].tBg1PosHi = offset >> 16;\n        gTasks[taskId].tBg1PosLo = offset;\n        SetGpuReg(REG_OFFSET_BG1VOFS, gTasks[taskId].tBg1PosHi);\n\n         \n        offset = (gTasks[taskId].tBg3PosHi << 16) + (u16)gTasks[taskId].tBg3PosLo;\n        offset -= 0xC000;\n        gTasks[taskId].tBg3PosHi = offset >> 16;\n        gTasks[taskId].tBg3PosLo = offset;\n        SetGpuReg(REG_OFFSET_BG0VOFS, gTasks[taskId].tBg3PosHi);\n\n        if (gIntroFrameCounter == TIMER_FLYGON_SILHOUETTE_APPEAR)\n        {\n             \n            u8 spriteId = CreateSprite(&sSpriteTemplate_FlygonSilhouette, 120, DISPLAY_HEIGHT, 10);\n            gSprites[spriteId].invisible = TRUE;\n        }\n    }\n    else\n    {\n        if (gIntroFrameCounter > TIMER_END_SCENE_1)\n        {\n             \n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_WHITEALPHA);\n            gTasks[taskId].func = Task_Scene1_End;\n        }\n    }",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "CreateSprite",
+        "SetGpuReg"
+      ],
+      "lineCount": 41
+    },
+    "Task_Scene1_End": {
+      "returnType": "void",
+      "signature": "static void Task_Scene1_End(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gIntroFrameCounter > TIMER_START_SCENE_2)\n        gTasks[taskId].func = Task_Scene2_Load;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "Task_Scene2_Load": {
+      "returnType": "void",
+      "signature": "static void Task_Scene2_Load(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "IntroResetGpuRegs();\n    SetVBlankCallback(NULL);\n    ResetSpriteData();\n    FreeAllSpritePalettes();\n    gIntroCredits_MovingSceneryVBase = 0;\n    gIntroCredits_MovingSceneryVOffset = 0;\n    sFlygonYOffset = 0;\n    LoadIntroPart2Graphics(1);\n    gTasks[taskId].func = Task_Scene2_CreateSprites;",
+      "callsTo": [
+        "FreeAllSpritePalettes",
+        "IntroResetGpuRegs",
+        "LoadIntroPart2Graphics",
+        "ResetSpriteData",
+        "SetVBlankCallback"
+      ],
+      "lineCount": 9
+    },
+    "Task_Scene2_CreateSprites": {
+      "returnType": "void",
+      "signature": "static void Task_Scene2_CreateSprites(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 spriteId;\n\n     \n    if (sIntroCharacterGender == MALE)\n        LoadCompressedSpriteSheet(gSpriteSheet_IntroBrendan);\n    else\n        LoadCompressedSpriteSheet(gSpriteSheet_IntroMay);\n\n    LoadCompressedSpriteSheet(gSpriteSheet_IntroBicycle);\n    LoadCompressedSpriteSheet(gSpriteSheet_IntroFlygon);\n\n     \n    for (spriteId = 0; spriteId < ARRAY_COUNT(sSpriteSheet_RunningPokemon) - 1; spriteId++)\n        LoadCompressedSpriteSheet(&sSpriteSheet_RunningPokemon[spriteId]);\n\n    LoadSpritePalettes(gSpritePalettes_IntroPlayerFlygon);\n    LoadSpritePalettes(sSpritePalettes_RunningPokemon);\n\n     \n    CreateSprite(&sSpriteTemplate_Manectric, DISPLAY_WIDTH + 32, 128, 0);\n    CreateSprite(&sSpriteTemplate_Torchic, DISPLAY_WIDTH + 48, 110, 1);\n\n    if (sIntroCharacterGender == MALE)\n        spriteId = CreateIntroBrendanSprite(DISPLAY_WIDTH + 32, 100);\n    else\n        spriteId = CreateIntroMaySprite(DISPLAY_WIDTH + 32, 100);\n\n    gSprites[spriteId].callback = SpriteCB_PlayerOnBicycle;\n    gSprites[spriteId].anims = sAnims_PlayerBicycle;\n    gTasks[taskId].tPlayerSpriteId = spriteId;\n    CreateSprite(&sSpriteTemplate_Volbeat, DISPLAY_WIDTH + 32, 80, 4);\n    spriteId = CreateIntroFlygonSprite(-64, 60);\n    gSprites[spriteId].callback = SpriteCB_Flygon;\n    gTasks[taskId].tFlygonSpriteId = spriteId;\n\n     \n    BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);\n    SetVBlankCallback(VBlankCB_Intro);\n    gTasks[taskId].tBgAnimTaskId = CreateBicycleBgAnimationTask(1, 0x4000, 0x400, 0x10);\n    SetIntroPart2BgCnt(1);\n    gTasks[taskId].func = Task_Scene2_BikeRide;",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BeginNormalPaletteFade",
+        "CreateBicycleBgAnimationTask",
+        "CreateIntroBrendanSprite",
+        "CreateIntroFlygonSprite",
+        "CreateIntroMaySprite",
+        "CreateSprite",
+        "LoadCompressedSpriteSheet",
+        "LoadSpritePalettes",
+        "SetIntroPart2BgCnt",
+        "SetVBlankCallback"
+      ],
+      "lineCount": 41
+    },
+    "Task_Scene2_BikeRide": {
+      "returnType": "void",
+      "signature": "static void Task_Scene2_BikeRide(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 offset;\n\n    if (gIntroFrameCounter == TIMER_TORCHIC_EXIT)\n    {\n         \n        gIntroCredits_MovingSceneryState = INTROCRED_SCENERY_FROZEN;\n        DestroyTask(gTasks[taskId].tBgAnimTaskId);\n    }\n\n    if (gIntroFrameCounter > TIMER_END_SCENE_2)\n    {\n         \n        BeginNormalPaletteFade(PALETTES_ALL, 8, 0, 16, RGB_WHITEALPHA);\n        gTasks[taskId].func = Task_Scene2_End;\n    }\n\n     \n     \n    if (gIntroFrameCounter == TIMER_PLAYER_DRIFT_BACK)\n        gSprites[gTasks[taskId].tPlayerSpriteId].sState = 1;\n    if (gIntroFrameCounter == TIMER_PLAYER_MOVE_FORWARD)\n        gSprites[gTasks[taskId].tPlayerSpriteId].sState = 0;\n    if (gIntroFrameCounter == TIMER_FLYGON_ENTER)\n        gSprites[gTasks[taskId].tFlygonSpriteId].sState = 1;\n    if (gIntroFrameCounter == TIMER_PLAYER_MOVE_BACKWARD)\n        gSprites[gTasks[taskId].tPlayerSpriteId].sState = 2;\n    if (gIntroFrameCounter == TIMER_PLAYER_HOLD_POSITION)\n        gSprites[gTasks[taskId].tPlayerSpriteId].sState = 3;\n    if (gIntroFrameCounter == TIMER_PLAYER_EXIT)\n        gSprites[gTasks[taskId].tPlayerSpriteId].sState = 4;\n\n     \n    offset = Sin(gTasks[taskId].tFlygonTimer >> 2 & 0x7F, 48);\n    sFlygonYOffset = offset;\n    if (gTasks[taskId].tFlygonTimer < 512)\n        gTasks[taskId].tFlygonTimer++;\n\n     \n    CycleSceneryPalette(0);",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "CycleSceneryPalette",
+        "DestroyTask",
+        "Sin"
+      ],
+      "lineCount": 39
+    },
+    "Task_Scene2_End": {
+      "returnType": "void",
+      "signature": "static void Task_Scene2_End(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gIntroFrameCounter > TIMER_START_SCENE_3)\n        gTasks[taskId].func = Task_Scene3_Load;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "SpriteCB_Volbeat": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Volbeat(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->sCosYIdx += 4;\n    switch (sprite->sState)\n    {\n    case VOLBEAT_WAIT_ENTER:\n        if (++sprite->sStateDelay < 180)\n            break;\n        sprite->sState++;\n         \n    case VOLBEAT_ENTER:\n        sprite->x -= 4;\n        if (sprite->x == 60)\n        {\n            sprite->sState = VOLBEAT_WAIT_STATE;\n            sprite->sStateDelay = 20;\n            sprite->sNextState = VOLBEAT_ZIP_BACKWARD;\n        }\n        break;\n    case VOLBEAT_ZIP_BACKWARD:\n        sprite->x += 8;\n        sprite->y -= 2;\n        if (sprite->x == 124)\n        {\n            sprite->sState = VOLBEAT_WAIT_STATE;\n            sprite->sStateDelay = 20;\n            sprite->sNextState = VOLBEAT_ZIP_DOWN;\n        }\n        break;\n    case VOLBEAT_ZIP_DOWN:\n        sprite->y += 4;\n        if (sprite->y == 80)\n        {\n            sprite->sState = VOLBEAT_WAIT_STATE;\n            sprite->sStateDelay = 10;\n            sprite->sNextState = VOLBEAT_ZIP_FORWARD;\n        }\n        break;\n    case VOLBEAT_ZIP_FORWARD:\n        sprite->x -= 8;\n        sprite->y -= 2;\n        if (sprite->x == 60)\n        {\n            sprite->sState = VOLBEAT_WAIT_STATE;\n            sprite->sStateDelay = 10;\n            sprite->sNextState = VOLBEAT_INIT_FIGURE_8;\n        }\n        break;\n    case VOLBEAT_INIT_FIGURE_8:\n        sprite->x += 60;\n        sprite->sSinXIdx = 0xC0;\n        sprite->sSinYIdx = 0x80;\n        sprite->sFig8Loops = 3;\n        sprite->sState++;\n         \n    case VOLBEAT_FIGURE_8:\n        sprite->x2 = Sin((u8)sprite->sSinXIdx, 0x3C);\n        sprite->y2 = Sin((u8)sprite->sSinYIdx, 0x14);\n        sprite->sSinXIdx += 2;\n        sprite->sSinYIdx += 4;\n        if ((sprite->sSinXIdx & 0xFF) == 64)\n        {\n            sprite->hFlip = FALSE;\n            if (--sprite->sFig8Loops == 0)\n            {\n                sprite->x += sprite->x2;\n                sprite->x2 = 0;\n                sprite->sState++;\n            }\n        }\n        break;\n    case VOLBEAT_EXIT:\n        sprite->x -= 2;\n        sprite->y2 = Sin((u8)sprite->sSinYIdx, 0x14);\n        sprite->sSinYIdx += 4;\n        if (sprite->x < -16)\n            DestroySprite(sprite);\n        break;\n    case VOLBEAT_WAIT_STATE:\n         \n        sprite->y2 = Cos((u8)sprite->sCosYIdx, 2);\n        if (!--sprite->sStateDelay)\n            sprite->sState = sprite->sNextState;\n        break;\n    }",
+      "callsTo": [
+        "Cos",
+        "DestroySprite",
+        "Sin"
+      ],
+      "lineCount": 83
+    },
+    "SpriteCB_Torchic": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Torchic(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->sState)\n    {\n    case 0:\n        if (gIntroFrameCounter == TIMER_TORCHIC_ENTER)\n        {\n            StartSpriteAnim(sprite, TORCHIC_ANIM_RUN);\n            sprite->sState++;\n        }\n        break;\n    case 1:\n        if (gIntroFrameCounter == TIMER_PLAYER_HOLD_POSITION)\n        {\n            StartSpriteAnim(sprite, TORCHIC_ANIM_WALK);\n            sprite->sState++;\n        }\n        else\n        {\n            sprite->sMoveTimer += 64;\n            if (sprite->sMoveTimer & 0xFF00)\n            {\n                sprite->x--;\n                sprite->sMoveTimer &= 0xFF;\n            }\n        }\n        break;\n    case 2:\n        if (gIntroFrameCounter != TIMER_TORCHIC_SPEED_UP)\n        {\n            sprite->sMoveTimer += 32;\n            if (sprite->sMoveTimer & 0xFF00)\n            {\n                sprite->x++;\n                sprite->sMoveTimer &= 0xFF;\n            }\n        }\n        else\n        {\n            StartSpriteAnim(sprite, TORCHIC_ANIM_RUN);\n            sprite->sState++;\n            sprite->sDelay = 80;\n        }\n        break;\n    case 3:\n        if (--sprite->sDelay)\n        {\n            sprite->sMoveTimer += 64;\n            if (sprite->sMoveTimer & 0xFF00)\n            {\n                sprite->x--;\n                sprite->sMoveTimer &= 0xFF;\n            }\n        }\n        else\n        {\n            StartSpriteAnim(sprite, TORCHIC_ANIM_TRIP);\n            sprite->sState++;\n        }\n        break;\n    case 4:\n        if (sprite->animEnded)\n            sprite->x += 4;\n\n        if (sprite->x > 336)\n        {\n            StartSpriteAnim(sprite, TORCHIC_ANIM_RUN);\n            sprite->sState++;\n        }\n        break;\n    case 5:\n        if (gIntroFrameCounter >= TIMER_TORCHIC_EXIT)\n            sprite->x -= 2;\n        break;\n    }",
+      "callsTo": [
+        "StartSpriteAnim"
+      ],
+      "lineCount": 73
+    },
+    "SpriteCB_Manectric": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Manectric(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->sState)\n    {\n    case 0:\n        if (gIntroFrameCounter == TIMER_MANECTRIC_ENTER)\n            sprite->sState++;\n        break;\n    case 1:\n        sprite->x -= 2;\n        if (gIntroFrameCounter != TIMER_MANECTRIC_RUN_CIRCULAR)\n            break;\n\n         \n        sprite->y -= 12;\n        sprite->sSinIdx = 0x80;\n        sprite->sCosIdx = 0;\n        sprite->sState++;\n         \n    case 2:\n        if (sprite->x + sprite->x2 <= -32)\n        {\n             \n            DestroySprite(sprite);\n        }\n        else\n        {\n             \n            if ((sprite->sSinIdx & 0xFF) < 64)\n            {\n                sprite->x2 = Sin((u8)sprite->sSinIdx, 16);\n            }\n            else\n            {\n                if ((sprite->sSinIdx & 0xFF) == 64)\n                    sprite->x -= 48;\n                sprite->x2 = Sin((u8)sprite->sSinIdx, 64);\n            }\n            sprite->sSinIdx++;\n            sprite->y2 = Cos((u8)sprite->sCosIdx, 12);\n            sprite->sCosIdx++;\n        }\n        break;\n    }",
+      "callsTo": [
+        "Cos",
+        "DestroySprite",
+        "Sin"
+      ],
+      "lineCount": 42
+    },
+    "Task_Scene3_Load": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_Load(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "IntroResetGpuRegs();\n    LZ77UnCompVram(sIntroPokeball_Gfx, (void *)VRAM);\n    LZ77UnCompVram(sIntroPokeball_Tilemap, (void *)(BG_CHAR_ADDR(1)));\n    LoadPalette(sIntroPokeball_Pal, BG_PLTT_ID(0), sizeof(sIntroPokeball_Pal));\n    gTasks[taskId].tAlpha = 0;\n    gTasks[taskId].tZoomDiv = 0;\n    gTasks[taskId].tZoomDivSpeed = 0;\n    gTasks[taskId].data[3] = 0;\n    PanFadeAndZoomScreen(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2, 0, 0);\n    ResetSpriteData();\n    FreeAllSpritePalettes();\n    BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);\n    SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(8) | BGCNT_256COLOR | BGCNT_AFF256x256);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON);\n    gTasks[taskId].func = Task_Scene3_SpinPokeball;\n    gIntroFrameCounter = 0;\n    m4aSongNumStart(MUS_INTRO_BATTLE);",
+      "callsTo": [
+        "BGCNT_CHARBASE",
+        "BGCNT_PRIORITY",
+        "BGCNT_SCREENBASE",
+        "BG_CHAR_ADDR",
+        "BG_PLTT_ID",
+        "BeginNormalPaletteFade",
+        "FreeAllSpritePalettes",
+        "IntroResetGpuRegs",
+        "LZ77UnCompVram",
+        "LoadPalette",
+        "PanFadeAndZoomScreen",
+        "ResetSpriteData",
+        "SetGpuReg"
+      ],
+      "lineCount": 17
+    },
+    "Task_Scene3_SpinPokeball": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_SpinPokeball(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gTasks[taskId].tAlpha += 0x400;\n\n    if (gTasks[taskId].tZoomDiv <= 0x6BF)\n    {\n        gTasks[taskId].tZoomDiv += gTasks[taskId].tZoomDivSpeed;\n        gTasks[taskId].tZoomDivSpeed += 2;\n    }\n    else\n    {\n        gTasks[taskId].func = Task_Scene3_WaitGroudon;\n    }\n\n    PanFadeAndZoomScreen(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2, SAFE_DIV(0x10000, gTasks[taskId].tZoomDiv), gTasks[taskId].tAlpha);\n\n    if (gIntroFrameCounter == TIMER_POKEBALL_FADE)\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_WHITEALPHA);",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "PanFadeAndZoomScreen",
+        "SAFE_DIV"
+      ],
+      "lineCount": 16
+    },
+    "Task_Scene3_WaitGroudon": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_WaitGroudon(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gIntroFrameCounter > TIMER_START_LEGENDARIES)\n        gTasks[taskId].func = Task_Scene3_LoadGroudon;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "Task_Scene3_LoadGroudon": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_LoadGroudon(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (!gPaletteFade.active)\n    {\n        IntroResetGpuRegs();\n        ResetSpriteData();\n        FreeAllSpritePalettes();\n        gReservedSpritePaletteCount = 8;\n        LZDecompressVram(gIntroGroudon_Gfx, (void *)VRAM);\n        LZDecompressVram(gIntroGroudon_Tilemap, (void *)(BG_CHAR_ADDR(3)));\n        LZDecompressVram(gIntroLegendBg_Gfx, (void *)(BG_CHAR_ADDR(1)));\n        LZDecompressVram(gIntroGroudonBg_Tilemap, (void *)(BG_SCREEN_ADDR(28)));\n        LoadCompressedSpriteSheetUsingHeap(&gBattleAnimPicTable[GET_TRUE_SPRITE_INDEX(ANIM_TAG_ROCKS)]);\n        LoadCompressedSpritePaletteUsingHeap(&gBattleAnimPaletteTable[GET_TRUE_SPRITE_INDEX(ANIM_TAG_ROCKS)]);\n        CpuCopy16(gIntro3Bg_Pal, gPlttBufferUnfaded, sizeof(gIntro3Bg_Pal));\n        gTasks[taskId].func = Task_Scene3_InitGroudonBg;\n    }",
+      "callsTo": [
+        "BG_CHAR_ADDR",
+        "BG_SCREEN_ADDR",
+        "CpuCopy16",
+        "FreeAllSpritePalettes",
+        "GET_TRUE_SPRITE_INDEX",
+        "IntroResetGpuRegs",
+        "LZDecompressVram",
+        "LoadCompressedSpritePaletteUsingHeap",
+        "LoadCompressedSpriteSheetUsingHeap",
+        "ResetSpriteData"
+      ],
+      "lineCount": 15
+    },
+    "Task_Scene3_InitGroudonBg": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_InitGroudonBg(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_WIN0H, DISPLAY_WIDTH);\n    SetGpuReg(REG_OFFSET_WIN0V, DISPLAY_HEIGHT);\n    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL);\n    SetGpuReg(REG_OFFSET_WINOUT, 0);\n    SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(0)\n                               | BGCNT_CHARBASE(0)\n                               | BGCNT_SCREENBASE(24)\n                               | BGCNT_256COLOR\n                               | BGCNT_WRAP\n                               | BGCNT_AFF512x512);\n    SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(1)\n                               | BGCNT_CHARBASE(1)\n                               | BGCNT_SCREENBASE(28)\n                               | BGCNT_16COLOR\n                               | BGCNT_TXT256x256);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1\n                                | DISPCNT_OBJ_1D_MAP\n                                | DISPCNT_BG1_ON\n                                | DISPCNT_BG2_ON\n                                | DISPCNT_OBJ_ON\n                                | DISPCNT_WIN0_ON);\n    BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);\n    gTasks[taskId].tWinPos = 0;\n    gTasks[taskId].tScreenX = 0xFFA0;\n    gTasks[taskId].tScreenY = 0xFF51;\n    gTasks[taskId].tZoom = 0x100;\n    PanFadeAndZoomScreen(gTasks[taskId].tScreenX, gTasks[taskId].tScreenY, gTasks[taskId].tZoom, 0);\n    gTasks[taskId].func = Task_Scene3_NarrowWindow;",
+      "callsTo": [
+        "BGCNT_CHARBASE",
+        "BGCNT_PRIORITY",
+        "BGCNT_SCREENBASE",
+        "BeginNormalPaletteFade",
+        "PanFadeAndZoomScreen",
+        "SetGpuReg"
+      ],
+      "lineCount": 28
+    },
+    "Task_Scene3_NarrowWindow": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_NarrowWindow(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gTasks[taskId].tWinPos != NARROW_HEIGHT)\n    {\n        gTasks[taskId].tWinPos += 4;\n        SetGpuReg(REG_OFFSET_WIN0V, (gTasks[taskId].tWinPos * 256) - (gTasks[taskId].tWinPos - DISPLAY_HEIGHT));\n    }\n    else\n    {\n        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(NARROW_HEIGHT, DISPLAY_HEIGHT - NARROW_HEIGHT));\n        gTasks[taskId].func = Task_Scene3_EndNarrowWindow;\n    }",
+      "callsTo": [
+        "SetGpuReg",
+        "WIN_RANGE"
+      ],
+      "lineCount": 10
+    },
+    "Task_Scene3_EndNarrowWindow": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_EndNarrowWindow(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gTasks[taskId].func = Task_Scene3_StartGroudon;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "Task_Scene3_StartGroudon": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_StartGroudon(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gTasks[taskId].tState = 0;\n    gTasks[taskId].func = Task_Scene3_Groudon;\n    ScanlineEffect_InitWave(0, DISPLAY_HEIGHT, 4, 4, 1, SCANLINE_EFFECT_REG_BG1HOFS, FALSE);",
+      "callsTo": [
+        "ScanlineEffect_InitWave"
+      ],
+      "lineCount": 3
+    },
+    "Task_Scene3_Groudon": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_Groudon(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    tTimer++;\n    if ((tState >= 1 && tState <= 7) && tTimer % 2 == 0)\n        tYShake ^= 3;\n    PanFadeAndZoomScreen(tScreenX, tScreenY + tYShake, tZoom, 0);\n    switch (tState)\n    {\n    case 0:\n        tScreenX += 16;\n        if (tScreenX == 160)\n        {\n            tState++;\n            tDelay = 2;\n            tPalIdx = 0x1E2;\n            CreateGroudonRockSprites(taskId);\n        }\n        break;\n    case 1:\n        if (--tDelay == 0)\n        {\n            tDelay = 2;\n            CpuCopy16(INTRO3_RAW_PTR(tPalIdx), &gPlttBufferFaded[BG_PLTT_ID(1) + 15], PLTT_SIZEOF(1));\n            tPalIdx += 2;\n            if (tPalIdx == 0x1EC)\n                tState++;\n        }\n        break;\n    case 2:\n        if (--tDelay == 0)\n        {\n            tDelay = 2;\n            tState++;\n        }\n        break;\n    case 3:\n        if (--tDelay == 0)\n        {\n            tDelay = 2;\n            CpuCopy16(INTRO3_RAW_PTR(tPalIdx), &gPlttBufferFaded[BG_PLTT_ID(1) + 15], PLTT_SIZEOF(1));\n            tPalIdx -= 2;\n            if (tPalIdx == 0x1E0)\n            {\n                tDelay = 8;\n                tState++;\n            }\n        }\n        break;\n    case 4:\n        if (--tDelay == 0)\n        {\n            tScreenX = -96;\n            tScreenY = 169;\n            tDelay = 3;\n            tState++;\n        }\n        break;\n    case 5:\n        if (--tDelay == 0)\n        {\n            tScreenX = 80;\n            tScreenY = 41;\n            tDelay = 16;\n            PlayCryInternal(SPECIES_GROUDON, 0, 100, CRY_PRIORITY_NORMAL, CRY_MODE_NORMAL);\n            tState++;\n        }\n        break;\n    case 6:\n        if (--tDelay == 0)\n        {\n            tScreenX = 80;\n            tScreenY = 40;\n            tState++;\n        }\n        break;\n    case 7:\n        tScreenX += 4;\n        tScreenY += 4;\n        tTrigIdx += 0x666;\n        tZoom = Sin((tTrigIdx & 0xFF00) >> 8, 64) + 256;\n        if (tScreenX == 120)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL & ~1, 3, 0, 16, RGB_WHITE);\n            tZoom = 256;\n            tYShake = 0;\n            tState++;\n        }\n        break;\n    case 8:\n        if (tZoom)\n            tZoom -= 8;\n        else\n            tState++;\n        break;\n    case 9:\n        if (!gPaletteFade.active)\n        {\n            gTasks[taskId].func = Task_Scene3_LoadKyogre;\n            gScanlineEffect.state = 3;\n        }\n        break;\n    }",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "BeginNormalPaletteFade",
+        "CpuCopy16",
+        "CreateGroudonRockSprites",
+        "INTRO3_RAW_PTR",
+        "PLTT_SIZEOF",
+        "PanFadeAndZoomScreen",
+        "PlayCryInternal",
+        "Sin"
+      ],
+      "lineCount": 102
+    },
+    "CreateGroudonRockSprites": {
+      "returnType": "void",
+      "signature": "static void CreateGroudonRockSprites(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "int i;\n    u8 spriteId;\n\n    for (i = 0; i < (int)ARRAY_COUNT(sGroudonRockData); i++)\n    {\n        spriteId = CreateSprite(&gAncientPowerRockSpriteTemplate, sGroudonRockData[i][0], DISPLAY_HEIGHT, i);\n        gSprites[spriteId].callback = SpriteCB_GroudonRocks;\n        gSprites[spriteId].oam.priority = 0;\n        gSprites[spriteId].sRockId = i;\n        gSprites[spriteId].sTaskId = taskId;\n        StartSpriteAnim(&gSprites[spriteId], sGroudonRockData[i][1]);\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "CreateSprite",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 12
+    },
+    "SpriteCB_GroudonRocks": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_GroudonRocks(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->sTimer++;\n    if (sprite->sTimer % 2 == 0)\n        sprite->y2 ^= 3;\n\n    switch(sprite->sState)\n    {\n    case 0:\n         \n        sprite->sSpeed += sGroudonRockData[sprite->sRockId][2];\n        sprite->y -= (sprite->sSpeed & 0xFF00) >> 8;\n        sprite->sSpeed &= 0xFF;\n\n         \n        if (gTasks[sprite->sTaskId].tState > 7)\n            sprite->sState++;\n        break;\n    case 1:\n         \n        if (sprite->x < DISPLAY_WIDTH / 2)\n            sprite->x -= 2;\n        else\n            sprite->x += 2;\n\n        if (sprite->y < DISPLAY_HEIGHT / 2)\n            sprite->y -= 2;\n        else\n            sprite->y += 2;\n        break;\n    }",
+      "callsTo": [],
+      "lineCount": 29
+    },
+    "Task_Scene3_LoadKyogre": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_LoadKyogre(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "ResetSpriteData();\n    LZDecompressVram(gIntroKyogre_Gfx, (void *)VRAM);\n    LZDecompressVram(gIntroKyogre_Tilemap, (void *)(BG_CHAR_ADDR(3)));\n    LZDecompressVram(gIntroKyogreBg_Tilemap, (void *)(BG_SCREEN_ADDR(28)));\n    LoadCompressedSpriteSheet(sSpriteSheet_Bubbles);\n    LoadSpritePalette(sSpritePalette_Bubbles);\n    BeginNormalPaletteFade(PALETTES_ALL & ~1, 0, 16, 0, RGB_WHITEALPHA);\n    gTasks[taskId].func = Task_Scene3_Kyogre;\n    gTasks[taskId].tState = 0;\n    gTasks[taskId].tScreenX = 336;\n    gTasks[taskId].tScreenY = 80;\n    gTasks[taskId].tDelay = 16;\n    gTasks[taskId].tZoom = 256;\n    PanFadeAndZoomScreen(gTasks[taskId].tScreenX, gTasks[taskId].tScreenY, gTasks[taskId].tZoom, 0);\n    ScanlineEffect_InitWave(0, DISPLAY_HEIGHT, 4, 4, 1, SCANLINE_EFFECT_REG_BG1VOFS, FALSE);",
+      "callsTo": [
+        "BG_CHAR_ADDR",
+        "BG_SCREEN_ADDR",
+        "BeginNormalPaletteFade",
+        "LZDecompressVram",
+        "LoadCompressedSpriteSheet",
+        "LoadSpritePalette",
+        "PanFadeAndZoomScreen",
+        "ResetSpriteData",
+        "ScanlineEffect_InitWave"
+      ],
+      "lineCount": 15
+    },
+    "Task_Scene3_Kyogre": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_Kyogre(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    PanFadeAndZoomScreen(tScreenX, tScreenY, tZoom, 0);\n\n    switch (tState)\n    {\n    case 0:\n        if (--tDelay != 0)\n            break;\n        tState++;\n    case 1:\n        tTrigIdx += 4;\n        gTasks[taskId].tScreenX = 344 - Sin(tTrigIdx, 0x100);\n        gTasks[taskId].tScreenY = 84 - Cos(tTrigIdx, 0x40);\n        if (tTrigIdx == 64)\n        {\n            tDelay = 0x19;\n            tPalIdx = 1;\n            tState++;\n            CreateKyogreBubbleSprites_Body(0);\n        }\n        break;\n    case 2:\n        if (--tDelay == 0)\n        {\n            gTasks[taskId].tScreenX += 256;\n            gTasks[taskId].tScreenY -= 258;\n            tDelay = 8;\n            tState++;\n            CreateKyogreBubbleSprites_Body(0);\n            CreateKyogreBubbleSprites_Fins();\n        }\n        break;\n    case 3:\n        if (--tDelay == 0)\n        {\n            gTasks[taskId].tScreenX -= 256;\n            gTasks[taskId].tScreenY += 258;\n            tDelay = 8;\n            tState++;\n        }\n        break;\n    case 4:\n        if (--tDelay == 0)\n        {\n            gTasks[taskId].tScreenY -= 252;\n            tDelay = 8;\n            tState++;\n        }\n        break;\n    case 5:\n        if (--tDelay == 0)\n        {\n            gTasks[taskId].tScreenY += 252;\n            if (tPalIdx != 0)\n            {\n                tDelay = 12;\n                tPalIdx--;\n                tState = 2;\n            }\n            else\n            {\n                tDelay = 1;\n                tState++;\n                PlayCryInternal(SPECIES_KYOGRE, 0, 120, CRY_PRIORITY_NORMAL, CRY_MODE_NORMAL);\n            }\n        }\n        break;\n    case 6:\n        if (--tDelay == 0)\n        {\n            tDelay = 4;\n            tPalIdx = 0x1EA;\n            tState++;\n        }\n        break;\n    case 7:\n        if (--tDelay == 0)\n        {\n            tDelay = 4;\n            CpuCopy16(INTRO3_RAW_PTR(tPalIdx), &gPlttBufferFaded[BG_PLTT_ID(2) + 15], PLTT_SIZEOF(1));\n            tPalIdx -= 2;\n            if (tPalIdx == 0x1E0)\n                tState++;\n        }\n        break;\n    case 8:\n        if (--tDelay == 0)\n        {\n            tDelay = 4;\n            tPalIdx = 0x1E2;\n            tState++;\n        }\n        break;\n    case 9:\n        if (--tDelay == 0)\n        {\n            tDelay = 4;\n            CpuCopy16(INTRO3_RAW_PTR(tPalIdx), &gPlttBufferFaded[BG_PLTT_ID(2) + 15], PLTT_SIZEOF(1));\n            tPalIdx += 2;\n            if (tPalIdx == 0x1EE)\n            {\n                tDelay = 16;\n                tState++;\n            }\n        }\n        break;\n    case 10:\n        if (--tDelay == 0)\n        {\n            tTrigIdx = 0;\n            tState++;\n            CreateKyogreBubbleSprites_Body(taskId);\n        }\n        break;\n    case 11:\n        tTrigIdx += 4;\n        tZoom -= 8;\n        gTasks[taskId].tScreenX = Sin(tTrigIdx, 0x3C) + 88;\n        if (tTrigIdx == 64)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL & ~1, 3, 0, 16, RGB_WHITE);\n            tState++;\n        }\n        break;\n    case 12:\n        tTrigIdx += 4;\n        tZoom -= 8;\n        gTasks[taskId].tScreenX = Sin(tTrigIdx, 0x14) + 128;\n        if (tTrigIdx == 128)\n            tState++;\n        break;\n    case 13:\n        if (!gPaletteFade.active)\n        {\n            gTasks[taskId].func = Task_Scene3_LoadClouds1;\n            gScanlineEffect.state = 3;\n        }\n        break;\n    }",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "BeginNormalPaletteFade",
+        "Cos",
+        "CpuCopy16",
+        "CreateKyogreBubbleSprites_Body",
+        "CreateKyogreBubbleSprites_Fins",
+        "INTRO3_RAW_PTR",
+        "PLTT_SIZEOF",
+        "PanFadeAndZoomScreen",
+        "PlayCryInternal",
+        "Sin"
+      ],
+      "lineCount": 140
+    },
+    "CreateKyogreBubbleSprites_Body": {
+      "returnType": "void",
+      "signature": "static void CreateKyogreBubbleSprites_Body(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "int i;\n    u8 spriteId;\n\n    for (i = 0; i < NUM_BUBBLES_IN_SET; i++)\n    {\n        spriteId = CreateSprite(&sSpriteTemplate_Bubbles,\n                                sKyogreBubbleData[i][0],\n                                sKyogreBubbleData[i][1],\n                                i);\n        gSprites[spriteId].invisible = TRUE;\n        gSprites[spriteId].sTaskId = taskId;\n        gSprites[spriteId].sDelay = sKyogreBubbleData[i][2];\n        gSprites[spriteId].sUnk = 64;\n    }",
+      "callsTo": [
+        "CreateSprite"
+      ],
+      "lineCount": 14
+    },
+    "CreateKyogreBubbleSprites_Fins": {
+      "returnType": "void",
+      "signature": "static void CreateKyogreBubbleSprites_Fins(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n    u8 spriteId;\n\n    for (i = 0; i < NUM_BUBBLES_IN_SET; i++)\n    {\n        spriteId = CreateSprite(&sSpriteTemplate_Bubbles,\n                                sKyogreBubbleData[i + NUM_BUBBLES_IN_SET][0],\n                                sKyogreBubbleData[i + NUM_BUBBLES_IN_SET][1],\n                                i);\n        gSprites[spriteId].invisible = TRUE;\n#ifdef BUGFIX\n        gSprites[spriteId].sDelay = sKyogreBubbleData[i + NUM_BUBBLES_IN_SET][2];\n#else\n        gSprites[spriteId].sDelay = sKyogreBubbleData[i][2];  \n#endif\n        gSprites[spriteId].sUnk = 64;\n    }",
+      "callsTo": [
+        "CreateSprite"
+      ],
+      "lineCount": 17
+    },
+    "SpriteCB_KyogreBubbles": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_KyogreBubbles(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch(sprite->sState)\n    {\n    case 0:\n        if (sprite->sDelay == 0)\n        {\n             \n            sprite->sSinIdx = (sprite->sSinIdx + 11) & 0xFF;\n            sprite->x2 = Sin(sprite->sSinIdx, 4);\n            sprite->sBaseY += 48;\n            sprite->y2 = -(sprite->sBaseY >> 8);\n            if (sprite->animEnded)\n                DestroySprite(sprite);\n        }\n        else if (--sprite->sDelay == 0)\n        {\n             \n            StartSpriteAnim(sprite, 0);\n            sprite->invisible = FALSE;\n        }\n\n         \n         \n        if (gTasks[sprite->sTaskId].tState > 11)\n            sprite->sState++;\n        break;\n    case 1:\n         \n        if (sprite->x < DISPLAY_WIDTH / 2)\n            sprite->x -= 3;\n        else\n            sprite->x += 3;\n\n        if (sprite->y < DISPLAY_HEIGHT / 2)\n            sprite->y -= 3;\n        else\n            sprite->y += 3;\n\n        if ((u16)(sprite->y - 20) > DISPLAY_HEIGHT - 20)\n            DestroySprite(sprite);\n        break;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "Sin",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 41
+    },
+    "Task_Scene3_LoadClouds1": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_LoadClouds1(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0\n                               | BLDCNT_TGT1_BG1\n                               | BLDCNT_TGT1_BG2\n                               | BLDCNT_EFFECT_LIGHTEN);\n    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(31, 31));\n    SetGpuReg(REG_OFFSET_BLDY, 31);\n    SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(0)\n                               | BGCNT_CHARBASE(0)\n                               | BGCNT_SCREENBASE(24)\n                               | BGCNT_16COLOR\n                               | BGCNT_TXT512x256);\n    SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(0)\n                               | BGCNT_CHARBASE(1)\n                               | BGCNT_SCREENBASE(26)\n                               | BGCNT_16COLOR\n                               | BGCNT_TXT512x256);\n    SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(2)\n                               | BGCNT_CHARBASE(1)\n                               | BGCNT_SCREENBASE(28)\n                               | BGCNT_16COLOR\n                               | BGCNT_TXT256x256);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0\n                                | DISPCNT_OBJ_1D_MAP\n                                | DISPCNT_BG0_ON\n                                | DISPCNT_BG1_ON\n                                | DISPCNT_BG2_ON\n                                | DISPCNT_OBJ_ON\n                                | DISPCNT_WIN0_ON);\n    SetGpuReg(REG_OFFSET_BG0HOFS, 80);\n    SetGpuReg(REG_OFFSET_BG0VOFS, 0);\n    SetGpuReg(REG_OFFSET_BG1HOFS, -80);\n    SetGpuReg(REG_OFFSET_BG1VOFS, 0);\n    SetGpuReg(REG_OFFSET_BG2HOFS, 0);\n    SetGpuReg(REG_OFFSET_BG2VOFS, 0);\n    LZDecompressVram(gIntroClouds_Gfx, (void *)VRAM);\n    LZDecompressVram(gIntroClouds_Gfx, (void *)(BG_CHAR_ADDR(1)));\n    LZDecompressVram(gIntroCloudsSun_Tilemap, (void *)(BG_SCREEN_ADDR(28)));\n    gTasks[taskId].func = Task_Scene3_LoadClouds2;",
+      "callsTo": [
+        "BGCNT_CHARBASE",
+        "BGCNT_PRIORITY",
+        "BGCNT_SCREENBASE",
+        "BG_CHAR_ADDR",
+        "BG_SCREEN_ADDR",
+        "BLDALPHA_BLEND",
+        "LZDecompressVram",
+        "SetGpuReg"
+      ],
+      "lineCount": 38
+    },
+    "Task_Scene3_LoadClouds2": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_LoadClouds2(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "LZDecompressVram(gIntroCloudsLeft_Tilemap, (void *)(BG_CHAR_ADDR(3)));\n    LZDecompressVram(gIntroCloudsRight_Tilemap, (void *)(BG_SCREEN_ADDR(26)));\n    gTasks[taskId].func = Task_Scene3_InitClouds;",
+      "callsTo": [
+        "BG_CHAR_ADDR",
+        "BG_SCREEN_ADDR",
+        "LZDecompressVram"
+      ],
+      "lineCount": 3
+    },
+    "Task_Scene3_InitClouds": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_InitClouds(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_BLDCNT, 0);\n    SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n    SetGpuReg(REG_OFFSET_BLDY, 0);\n    gTasks[taskId].func = Task_Scene3_Clouds;\n    gTasks[taskId].tState = 0;\n    gTasks[taskId].tCloudPos = 16;",
+      "callsTo": [
+        "SetGpuReg"
+      ],
+      "lineCount": 6
+    },
+    "Task_Scene3_Clouds": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_Clouds(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n     \n    SetGpuReg(REG_OFFSET_BG0HOFS, (tCloudPos >> 8));\n    SetGpuReg(REG_OFFSET_BG1HOFS, -(tCloudPos >> 8));\n\n    switch (tState)\n    {\n    case 0:\n         \n         \n        if (--tCloudPos == 0)\n        {\n             \n            BeginNormalPaletteFade(PALETTES_ALL & ~1, 0, 16, 0, RGB_WHITEALPHA);\n            tCloudPos = 80 << 8;\n            tState++;\n        }\n        break;\n    case 1:\n         \n        if (tCloudPos == 40 << 8)\n            BeginNormalPaletteFade(PALETTES_BG & ~1, 3, 0, 16, RGB(9, 10, 10));\n\n         \n        if (tCloudPos != 0)\n            tCloudPos -= 128;\n        else if (!gPaletteFade.active)\n            gTasks[taskId].func = Task_Scene3_LoadLightning;\n        break;\n    }",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "SetGpuReg"
+      ],
+      "lineCount": 31
+    },
+    "Task_Scene3_LoadLightning": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_LoadLightning(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "LZDecompressVram(gIntroRayquaza_Tilemap, (void *)(BG_SCREEN_ADDR(28)));\n    LZDecompressVram(gIntroRayquazaClouds_Tilemap, (void *)(BG_CHAR_ADDR(3)));\n    LZDecompressVram(gIntroRayquaza_Gfx, (void *)(BG_CHAR_ADDR(1)));\n    LZDecompressVram(gIntroRayquazaClouds_Gfx, (void *)VRAM);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0\n                                | DISPCNT_OBJ_1D_MAP\n                                | DISPCNT_BG0_ON\n                                | DISPCNT_BG2_ON\n                                | DISPCNT_OBJ_ON\n                                | DISPCNT_WIN0_ON);\n    gTasks[taskId].func = Task_Scene3_Lightning;\n    gTasks[taskId].tState = 0;\n    gTasks[taskId].tDelay = 1;\n    gTasks[taskId].tTimer = 0;\n    LoadCompressedSpriteSheetUsingHeap(sSpriteSheet_Lightning);\n    LoadSpritePalettes(sSpritePalette_Lightning);",
+      "callsTo": [
+        "BG_CHAR_ADDR",
+        "BG_SCREEN_ADDR",
+        "LZDecompressVram",
+        "LoadCompressedSpriteSheetUsingHeap",
+        "LoadSpritePalettes",
+        "SetGpuReg"
+      ],
+      "lineCount": 16
+    },
+    "Task_Scene3_Lightning": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_Lightning(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u8 spriteId;\n\n    switch (tState)\n    {\n    case 0:\n        if (--tDelay == 0)\n        {\n             \n            CreateSprite(&sSpriteTemplate_Lightning, 200, 48, 0);\n            spriteId = CreateSprite(&sSpriteTemplate_Lightning, 200, 80, 1);\n            StartSpriteAnim(&gSprites[spriteId], 1);\n            spriteId = CreateSprite(&sSpriteTemplate_Lightning, 200, 112, 2);\n            StartSpriteAnim(&gSprites[spriteId], 2);\n            tState++;\n            tDelay = 72;\n        }\n        break;\n    case 1:\n        if (--tDelay == 0)\n        {\n             \n            CreateSprite(&sSpriteTemplate_Lightning, 40, 48, 0);\n            spriteId = CreateSprite(&sSpriteTemplate_Lightning, 40, 80, 1);\n            StartSpriteAnim(&gSprites[spriteId], 1);\n            spriteId = CreateSprite(&sSpriteTemplate_Lightning, 40, 112, 2);\n            StartSpriteAnim(&gSprites[spriteId], 2);\n            tState++;\n            tDelay = 48;\n        }\n        break;\n    case 2:\n        if (--tDelay == 0)\n            gTasks[taskId].func = Task_Scene3_LoadRayquazaAttack;\n        break;\n    }",
+      "callsTo": [
+        "CreateSprite",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 36
+    },
+    "SpriteCB_Lightning": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Lightning(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->animEnded)\n        sprite->invisible = TRUE;\n\n    switch(sprite->sState)\n    {\n    case 0:\n        sprite->sPalIdx = 0x1C2;\n        sprite->sState++;\n    case 1:\n        CpuCopy16(INTRO3_RAW_PTR(sprite->sPalIdx), &gPlttBufferFaded[BG_PLTT_ID(5) + 13], PLTT_SIZEOF(1));\n        sprite->sPalIdx += 2;\n        if (sprite->sPalIdx != 0x1CE)\n            break;\n        sprite->sPalIdx = 0x1CC;\n        sprite->sDelay = 4;\n        sprite->sState++;\n    case 2:\n        if (--sprite->sDelay == 0)\n        {\n            sprite->sDelay = 4;\n            CpuCopy16(INTRO3_RAW_PTR(sprite->sPalIdx), &gPlttBufferFaded[BG_PLTT_ID(5) + 13], PLTT_SIZEOF(1));\n            sprite->sPalIdx -= 2;\n            if (sprite->sPalIdx == 0x1C0)\n                DestroySprite(sprite);\n        }\n        break;\n    }",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "CpuCopy16",
+        "DestroySprite",
+        "INTRO3_RAW_PTR",
+        "PLTT_SIZEOF"
+      ],
+      "lineCount": 27
+    },
+    "Task_Scene3_LoadRayquazaAttack": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_LoadRayquazaAttack(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 attackTaskId;\n\n    LoadCompressedSpriteSheet(sSpriteSheet_RayquazaOrb);\n    LoadSpritePalettes(sSpritePalette_RayquazaOrb);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0\n                                | DISPCNT_OBJ_1D_MAP\n                                | DISPCNT_BG0_ON\n                                | DISPCNT_BG2_ON\n                                | DISPCNT_OBJ_ON\n                                | DISPCNT_WIN0_ON);\n    gTasks[taskId].func = Task_Scene3_Rayquaza;\n    BeginNormalPaletteFade(PALETTES_BG & ~(0x21), 0, 16, 0, RGB(9, 10, 10));\n    gTasks[taskId].tState = 0;\n    gTasks[taskId].data[1] = 0xA8;\n    gTasks[taskId].data[2] = -0x10;\n    gTasks[taskId].data[3] = -0x88;\n    gTasks[taskId].data[4] = -0x10;\n    attackTaskId = CreateTask(Task_RayquazaAttack, 0);\n    gTasks[attackTaskId].tRayquazaTaskId = taskId;",
+      "callsTo": [
+        "BeginNormalPaletteFade",
+        "CreateTask",
+        "LoadCompressedSpriteSheet",
+        "LoadSpritePalettes",
+        "SetGpuReg"
+      ],
+      "lineCount": 19
+    },
+    "Task_Scene3_Rayquaza": {
+      "returnType": "void",
+      "signature": "static void Task_Scene3_Rayquaza(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (tTimer % 2 == 0)\n        data[6] ^= 2;\n\n    tTimer++;\n\n    switch(tState)\n    {\n    case 0:\n        if ((tTimer & 1) != 0)\n        {\n            data[1] -= 2;\n            data[2]++;\n            data[3] += 2;\n            data[4]++;\n        }\n        if (data[1] == 0x68)\n        {\n            tState++;\n            data[5] = 1;\n        }\n        break;\n    case 1:\n        tState++;\n        data[5] = 4;\n        break;\n    case 2:\n        data[1] += 4;\n        data[2] -= 2;\n        data[3] -= 4;\n        data[4] -= 2;\n        if (!gPaletteFade.active)\n        {\n            data[5] = 0x8C;\n            tState++;\n        }\n        break;\n    case 3:\n        if (--data[5] == 0)\n            gTasks[taskId].func = Task_EndIntroMovie;\n        break;\n    }",
+      "callsTo": [],
+      "lineCount": 43
+    },
+    "Task_EndIntroMovie": {
+      "returnType": "void",
+      "signature": "static void Task_EndIntroMovie(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "DestroyTask(taskId);\n    SetMainCallback2(MainCB2_EndIntro);",
+      "callsTo": [
+        "DestroyTask",
+        "SetMainCallback2"
+      ],
+      "lineCount": 2
+    },
+    "Task_RayquazaAttack": {
+      "returnType": "void",
+      "signature": "static void Task_RayquazaAttack(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 spriteId;\n    s16 *data = gTasks[taskId].data;\n    data[2]++;\n\n    switch(tState)\n    {\n    case 0:\n        if ((data[2] & 1) != 0)\n        {\n            CpuCopy16(INTRO3_RAW_PTR(0x1A2 + data[1] * 2), &gPlttBufferFaded[BG_PLTT_ID(5) + 14], PLTT_SIZEOF(1));\n            data[1]++;\n        }\n        if (data[1] == 6)\n        {\n            tState++;\n            data[1] = 0;\n            data[3] = 10;\n        }\n        break;\n    case 1:\n        if (data[3] == 0)\n        {\n            if ((data[2] & 1) != 0)\n            {\n                CpuCopy16(INTRO3_RAW_PTR(0x1A2 + data[1] * 2), &gPlttBufferFaded[BG_PLTT_ID(5) + 8], PLTT_SIZEOF(1));\n                data[1]++;\n            }\n            if (data[1] == 6)\n            {\n                tState++;\n                data[3] = 10;\n            }\n        }\n        else\n        {\n            data[3]--;\n        }\n        break;\n    case 2:\n        if (data[3] == 0)\n        {\n            if ((data[2] & 1) != 0)\n            {\n                CpuCopy16(INTRO3_RAW_PTR(0x182 + data[1] * 2), &gPlttBufferFaded[BG_PLTT_ID(5) + 12], PLTT_SIZEOF(1));\n                data[1]++;\n            }\n            if (data[1] == 6)\n            {\n                spriteId = CreateSprite(&sSpriteTemplate_RayquazaOrb, 120, 88, 15);\n                PlaySE(SE_INTRO_BLAST);\n                gSprites[spriteId].invisible = TRUE;\n                gSprites[spriteId].data[3] = tRayquazaTaskId;\n                tState++;\n                data[3] = 16;\n            }\n        }\n        else\n        {\n            data[3]--;\n        }\n        break;\n    case 3:\n        if ((data[2] & 1) != 0)\n        {\n            if (--data[3] != 0)\n            {\n                BlendPalette(BG_PLTT_ID(5), 16, data[3], RGB(9, 10, 10));\n                CpuCopy16(INTRO3_RAW_PTR(428), &gPlttBufferFaded[BG_PLTT_ID(5) + 14], PLTT_SIZEOF(1));\n                CpuCopy16(INTRO3_RAW_PTR(428), &gPlttBufferFaded[BG_PLTT_ID(5) + 8], PLTT_SIZEOF(1));\n                CpuCopy16(INTRO3_RAW_PTR(396), &gPlttBufferFaded[BG_PLTT_ID(5) + 12], PLTT_SIZEOF(1));\n            }\n            else\n            {\n                tState++;\n                data[3] = 53;\n            }\n        }\n        break;\n    case 4:\n        if (--data[3] == 0)\n        {\n            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_WHITE);\n            tState++;\n        }\n        break;\n    case 5:\n        if (!gPaletteFade.active)\n            DestroyTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "BeginNormalPaletteFade",
+        "BlendPalette",
+        "CpuCopy16",
+        "CreateSprite",
+        "DestroyTask",
+        "INTRO3_RAW_PTR",
+        "PLTT_SIZEOF",
+        "PlaySE"
+      ],
+      "lineCount": 90
+    },
+    "IntroResetGpuRegs": {
+      "returnType": "void",
+      "signature": "static void IntroResetGpuRegs(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetGpuReg(REG_OFFSET_DISPCNT, 0);\n    SetGpuReg(REG_OFFSET_BG3HOFS, 0);\n    SetGpuReg(REG_OFFSET_BG3VOFS, 0);\n    SetGpuReg(REG_OFFSET_BG2HOFS, 0);\n    SetGpuReg(REG_OFFSET_BG2VOFS, 0);\n    SetGpuReg(REG_OFFSET_BG1HOFS, 0);\n    SetGpuReg(REG_OFFSET_BG1VOFS, 0);\n    SetGpuReg(REG_OFFSET_BG0HOFS, 0);\n    SetGpuReg(REG_OFFSET_BG0VOFS, 0);\n    SetGpuReg(REG_OFFSET_BLDCNT, 0);\n    SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n    SetGpuReg(REG_OFFSET_BLDY, 0);",
+      "callsTo": [
+        "SetGpuReg"
+      ],
+      "lineCount": 12
+    },
+    "Task_BlendLogoIn": {
+      "returnType": "void",
+      "signature": "static void Task_BlendLogoIn(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "switch (gTasks[taskId].tState)\n    {\n    case 0:\n    default:\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_BLEND\n                                   | BLDCNT_TGT2_BG0\n                                   | BLDCNT_TGT2_BG1\n                                   | BLDCNT_TGT2_BG2\n                                   | BLDCNT_TGT2_BG3\n                                   | BLDCNT_TGT2_OBJ\n                                   | BLDCNT_TGT2_BD);\n        SetGpuReg(REG_OFFSET_BLDALPHA, gTitleScreenAlphaBlend[31]);\n        SetGpuReg(REG_OFFSET_BLDY, 0);\n        gTasks[taskId].data[1] = ARRAY_COUNT(gTitleScreenAlphaBlend);\n        gTasks[taskId].tState++;\n        break;\n    case 1:\n        if (gTasks[taskId].data[1] != 0)\n        {\n            u8 tmp;\n\n            gTasks[taskId].data[1]--;\n            tmp = gTasks[taskId].data[1] / 2;\n            SetGpuReg(REG_OFFSET_BLDALPHA, gTitleScreenAlphaBlend[tmp]);\n        }\n        else\n        {\n            SetGpuReg(REG_OFFSET_BLDALPHA, gTitleScreenAlphaBlend[0]);\n            gTasks[taskId].data[1] = ARRAY_COUNT(gTitleScreenAlphaBlend) / 4;\n            gTasks[taskId].tState++;\n        }\n        break;\n    case 2:\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        SetGpuReg(REG_OFFSET_BLDY, 0);\n        DestroyTask(taskId);\n        break;\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "DestroyTask",
+        "SetGpuReg"
+      ],
+      "lineCount": 39
+    },
+    "Task_BlendLogoOut": {
+      "returnType": "void",
+      "signature": "static void Task_BlendLogoOut(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "switch (gTasks[taskId].tState)\n    {\n    case 0:\n    default:\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_BLEND\n                                   | BLDCNT_TGT2_BG0\n                                   | BLDCNT_TGT2_BG1\n                                   | BLDCNT_TGT2_BG2\n                                   | BLDCNT_TGT2_BG3\n                                   | BLDCNT_TGT2_OBJ\n                                   | BLDCNT_TGT2_BD);\n        SetGpuReg(REG_OFFSET_BLDALPHA, gTitleScreenAlphaBlend[0]);\n        SetGpuReg(REG_OFFSET_BLDY, 0);\n        gTasks[taskId].data[1] = 0;\n        gTasks[taskId].tState++;\n        break;\n    case 1:\n        if (gTasks[taskId].data[1] < (int)ARRAY_COUNT(gTitleScreenAlphaBlend) - 2)\n        {\n            u8 tmp;\n\n            gTasks[taskId].data[1]++;\n            tmp = gTasks[taskId].data[1] / 2;\n            SetGpuReg(REG_OFFSET_BLDALPHA, gTitleScreenAlphaBlend[tmp]);\n        }\n        else\n        {\n            SetGpuReg(REG_OFFSET_BLDALPHA, gTitleScreenAlphaBlend[31]);\n            gTasks[taskId].data[1] = ARRAY_COUNT(gTitleScreenAlphaBlend) / 4;\n            gTasks[taskId].tState++;\n        }\n        break;\n    case 2:\n        if (gTasks[taskId].data[1] != 0)\n        {\n            gTasks[taskId].data[1]--;\n        }\n        else\n        {\n            SetGpuReg(REG_OFFSET_BLDCNT, 0);\n            SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n            SetGpuReg(REG_OFFSET_BLDY, 0);\n            DestroyTask(taskId);\n        }\n        break;\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "DestroyTask",
+        "SetGpuReg"
+      ],
+      "lineCount": 46
+    },
+    "PanFadeAndZoomScreen": {
+      "returnType": "void",
+      "signature": "void PanFadeAndZoomScreen(u16 screenX, u16 screenY, u16 zoom, u16 alpha)",
+      "paramsRaw": "u16 screenX, u16 screenY, u16 zoom, u16 alpha",
+      "paramsList": [
+        {
+          "name": "screenX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "screenY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "zoom",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "alpha",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "struct BgAffineSrcData src;\n    struct BgAffineDstData dest;\n\n    src.texX = 0x8000;\n    src.texY = 0x8000;\n    src.scrX = screenX;\n    src.scrY = screenY;\n    src.sx = zoom;\n    src.sy = zoom;\n    src.alpha = alpha;\n    BgAffineSet(&src, &dest, 1);\n    SetGpuReg(REG_OFFSET_BG2PA, dest.pa);\n    SetGpuReg(REG_OFFSET_BG2PB, dest.pb);\n    SetGpuReg(REG_OFFSET_BG2PC, dest.pc);\n    SetGpuReg(REG_OFFSET_BG2PD, dest.pd);\n    SetGpuReg(REG_OFFSET_BG2X_L, dest.dx);\n    SetGpuReg(REG_OFFSET_BG2X_H, dest.dx >> 16);\n    SetGpuReg(REG_OFFSET_BG2Y_L, dest.dy);\n    SetGpuReg(REG_OFFSET_BG2Y_H, dest.dy >> 16);",
+      "callsTo": [
+        "BgAffineSet",
+        "SetGpuReg"
+      ],
+      "lineCount": 19
+    },
+    "SpriteCB_WaterDrop_Ripple": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDrop_Ripple(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u8 palNum;\n\n    if (sprite->data[2] >= 192)\n    {\n        if (sprite->data[3] != 0)\n        {\n            sprite->data[3]--;\n        }\n        else\n        {\n            sprite->invisible = FALSE;\n            SetOamMatrix(sprite->data[1], sprite->data[2], 0, 0, sprite->data[2]);\n            sprite->data[2] = (sprite->data[2] * 95) / 100;\n            palNum = (sprite->data[2] - 192) / 128 + 9;\n            if (palNum > 15)\n                palNum = 15;\n            sprite->oam.paletteNum = palNum;\n        }\n    }\n    else\n    {\n        DestroySprite(sprite);\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "SetOamMatrix"
+      ],
+      "lineCount": 23
+    },
+    "SpriteCB_WaterDropHalf": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDropHalf(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (gSprites[sprite->data[7]].data[7] != 0)\n    {\n        sprite->invisible = TRUE;\n        sprite->x += sprite->x2;\n        sprite->y += sprite->y2;\n        StartSpriteAnim(sprite, DROP_ANIM_RIPPLE);\n        sprite->data[2] = 1024;\n        sprite->data[3] = 8 * (sprite->data[1] & 3);\n        sprite->callback = SpriteCB_WaterDrop_Ripple;\n        sprite->oam.shape = SPRITE_SHAPE(64x32);\n        sprite->oam.size = SPRITE_SIZE(64x32);\n        CalcCenterToCornerVec(sprite, SPRITE_SHAPE(64x32), SPRITE_SIZE(64x32), ST_OAM_AFFINE_ERASE);\n    }\n    else\n    {\n        sprite->x2 = gSprites[sprite->data[7]].x2;\n        sprite->y2 = gSprites[sprite->data[7]].y2;\n        sprite->x = gSprites[sprite->data[7]].x;\n        sprite->y = gSprites[sprite->data[7]].y;\n    }",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 20
+    },
+    "SpriteCB_WaterDrop": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDrop(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->sState != 0)\n        sprite->callback = SpriteCB_WaterDrop_Slide;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "SpriteCB_WaterDrop_Slide": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDrop_Slide(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->x <= 116)\n    {\n        sprite->y += sprite->y2;\n        sprite->y2 = 0;\n        sprite->x += 4;\n        sprite->x2 = -4;\n        sprite->data[4] = 128;\n        sprite->callback = SpriteCB_WaterDrop_ReachLeafEnd;\n    }\n    else\n    {\n        u16 data2;\n        u16 data3;\n        u16 data4;\n        s16 sin1;\n        s16 sin2;\n        s16 sin3;\n        s16 sin4;\n        s16 var1;\n        s16 var2;\n        s16 var3;\n        s16 var4;\n        s16 temp;\n\n        data4 = sprite->data[4];\n        sin1 = gSineTable[(u8)data4];\n        sin2 = gSineTable[(u8)(data4 + 64)];\n        sprite->data[4] += 2;\n        sprite->y2 = sin1 / 32;\n        sprite->x--;\n        if (sprite->x & 1)\n            sprite->y++;\n        temp = -sin2 / 16;\n        data2 = sprite->data[2];\n        data3 = sprite->data[3];\n        sin3 = gSineTable[(u8)(temp - 16)];\n        sin4 = gSineTable[(u8)(temp + 48)];\n        var1 = sin4 * data2 / 256;\n        var2 = -sin3 * data3 / 256;\n        var3 = sin3 * data2 / 256;\n        var4 = sin4 * data3 / 256;\n        SetOamMatrix(sprite->data[1], data2, 0, 0, data3);\n        SetOamMatrix(sprite->data[1] + 1, var1, var3, var2, var4);\n        SetOamMatrix(sprite->data[1] + 2, var1, var3, var2 * 2, var4 * 2);\n    }",
+      "callsTo": [
+        "SetOamMatrix"
+      ],
+      "lineCount": 45
+    },
+    "SpriteCB_WaterDrop_ReachLeafEnd": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDrop_ReachLeafEnd(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "SetOamMatrix(sprite->data[1], sprite->data[6] + 64, 0, 0, sprite->data[6] + 64);\n    SetOamMatrix(sprite->data[1] + 1, sprite->data[6] + 64, 0, 0, sprite->data[6] + 64);\n    SetOamMatrix(sprite->data[1] + 2, sprite->data[6] + 64, 0, 0, sprite->data[6] + 64);\n    if (sprite->data[4] != MAX_SPRITES)\n    {\n        u16 sinIdx;\n        sprite->data[4] -= 8;\n        sinIdx = sprite->data[4];\n        sprite->x2 = gSineTable[(u8)(sinIdx + 64)] / 64;\n        sprite->y2 = gSineTable[(u8)sinIdx] / 64;\n    }\n    else\n    {\n        sprite->data[4] = 0;\n        sprite->callback = SpriteCB_WaterDrop_DangleFromLeaf;\n    }",
+      "callsTo": [
+        "SetOamMatrix"
+      ],
+      "lineCount": 16
+    },
+    "SpriteCB_WaterDrop_DangleFromLeaf": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDrop_DangleFromLeaf(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->data[0] != 2)\n    {\n        s16 r2;\n\n        sprite->data[4] += 8;\n        r2 = gSineTable[(u8)sprite->data[4]] / 16 + 64;\n        sprite->x2 = gSineTable[(u8)(r2 + 64)] / 64;\n        sprite->y2 = gSineTable[(u8)r2] / 64;\n    }\n    else\n    {\n        sprite->callback = SpriteCB_WaterDrop_Fall;\n    }",
+      "callsTo": [],
+      "lineCount": 13
+    },
+    "SpriteCB_WaterDrop_Fall": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDrop_Fall(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->y < sprite->data[5])\n    {\n        sprite->y += 4;\n    }\n    else\n    {\n        sprite->data[7] = 1;\n        sprite->invisible = TRUE;\n        sprite->x += sprite->x2;\n        sprite->y += sprite->y2;\n        StartSpriteAnim(sprite, DROP_ANIM_RIPPLE);\n        sprite->data[2] = 1024;\n        sprite->data[3] = 8 * (sprite->data[1] & 3);\n        sprite->callback = SpriteCB_WaterDrop_Ripple;\n        sprite->oam.shape = SPRITE_SHAPE(64x32);\n        sprite->oam.size = SPRITE_SIZE(64x32);\n        CalcCenterToCornerVec(sprite, SPRITE_SHAPE(64x32), SPRITE_SIZE(64x32), ST_OAM_AFFINE_ERASE);\n    }",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 18
+    },
+    "SpriteCB_WaterDropShort": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_WaterDropShort(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "if (sprite->y < sprite->data[5])\n    {\n        sprite->y += 4;\n    }\n    else\n    {\n        sprite->data[7] = 1;\n        sprite->invisible = TRUE;\n        sprite->x += sprite->x2;\n        sprite->y += sprite->y2;\n        StartSpriteAnim(sprite, DROP_ANIM_RIPPLE);\n        sprite->data[2] = 1024;\n        sprite->data[3] = 8 * (sprite->data[1] & 3);\n        sprite->callback = SpriteCB_WaterDrop_Ripple;\n        sprite->oam.shape = SPRITE_SHAPE(64x32);\n        sprite->oam.size = SPRITE_SIZE(64x32);\n        CalcCenterToCornerVec(sprite, SPRITE_SHAPE(64x32), SPRITE_SIZE(64x32), ST_OAM_AFFINE_ERASE);\n    }",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 18
+    },
+    "CreateWaterDrop": {
+      "returnType": "u8",
+      "signature": "static u8 CreateWaterDrop(s16 x, s16 y, u16 c, u16 d, u16 e, u8 fallImmediately)",
+      "paramsRaw": "s16 x, s16 y, u16 c, u16 d, u16 e, u8 fallImmediately",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "c",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "d",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "e",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "fallImmediately",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 spriteId;\n    u8 oldSpriteId;\n\n     \n    spriteId = CreateSprite(&sSpriteTemplate_WaterDrop, x, y, 1);\n    gSprites[spriteId].data[0] = 0;\n    gSprites[spriteId].data[7] = 0;\n    gSprites[spriteId].data[1] = d;\n    gSprites[spriteId].data[2] = c;\n    gSprites[spriteId].data[3] = c;\n    gSprites[spriteId].data[5] = e;\n    gSprites[spriteId].data[6] = c;\n    gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_DOUBLE;\n    gSprites[spriteId].oam.matrixNum = d;\n    CalcCenterToCornerVec(&gSprites[spriteId], SPRITE_SHAPE(32x32), SPRITE_SIZE(32x32), ST_OAM_AFFINE_ERASE);\n    StartSpriteAnim(&gSprites[spriteId], DROP_ANIM_REFLECTION);\n    if (!fallImmediately)\n        gSprites[spriteId].callback = SpriteCB_WaterDrop;  \n    else\n        gSprites[spriteId].callback = SpriteCB_WaterDropShort;  \n    oldSpriteId = spriteId;\n\n     \n     \n    spriteId = CreateSprite(&sSpriteTemplate_WaterDrop, x, y, 1);\n    gSprites[spriteId].data[7] = oldSpriteId;\n    gSprites[spriteId].data[1] = d + 1;\n    gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_DOUBLE;\n    gSprites[spriteId].oam.matrixNum = d + 1;\n    CalcCenterToCornerVec(&gSprites[spriteId], SPRITE_SHAPE(32x32), SPRITE_SIZE(32x32), ST_OAM_AFFINE_ERASE);\n    gSprites[spriteId].callback = SpriteCB_WaterDropHalf;\n\n     \n    spriteId = CreateSprite(&sSpriteTemplate_WaterDrop, x, y, 1);\n    gSprites[spriteId].data[7] = oldSpriteId;\n    gSprites[spriteId].data[1] = d + 2;\n    StartSpriteAnim(&gSprites[spriteId], DROP_ANIM_LOWER_HALF);\n    gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_DOUBLE;\n    gSprites[spriteId].oam.matrixNum = d + 2;\n    CalcCenterToCornerVec(&gSprites[spriteId], SPRITE_SHAPE(32x32), SPRITE_SIZE(32x32), ST_OAM_AFFINE_ERASE);\n    gSprites[spriteId].callback = SpriteCB_WaterDropHalf;\n\n    SetOamMatrix(d, c + 32, 0, 0, c + 32);\n    SetOamMatrix(d + 1, c + 32, 0, 0, c + 32);\n    SetOamMatrix(d + 2, c + 32, 0, 0, 2 * (c + 32));\n\n    return oldSpriteId;",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "CreateSprite",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "SetOamMatrix",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 47
+    },
+    "SpriteCB_PlayerOnBicycle": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_PlayerOnBicycle(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->sState)\n    {\n    case 0:\n         \n        StartSpriteAnimIfDifferent(sprite, 0);\n        sprite->x--;\n        break;\n    case 1:\n         \n        StartSpriteAnimIfDifferent(sprite, 0);\n        if (gIntroFrameCounter & 7)\n            return;\n        sprite->x++;\n        break;\n    case 2:\n         \n        if (sprite->x <= 120 || gIntroFrameCounter & 7)\n            sprite->x++;\n        break;\n    case 3:\n         \n        break;\n    case 4:\n         \n        if (sprite->x > -32)\n            sprite->x -= 2;\n        break;\n    }\n\n    if (gIntroFrameCounter & 7)\n        return;\n\n     \n    if (sprite->y2 != 0)\n    {\n         \n        sprite->y2 = 0;\n    }\n    else\n    {\n         \n        switch (Random() & 3)\n        {\n        case 0:\n            sprite->y2 = -1;\n            break;\n        case 1:\n            sprite->y2 = 1;\n            break;\n        case 2:\n        case 3:\n            sprite->y2 = 0;\n            break;\n        }\n    }",
+      "callsTo": [
+        "Random",
+        "StartSpriteAnimIfDifferent"
+      ],
+      "lineCount": 55
+    },
+    "SpriteCB_Flygon": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_Flygon(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->sState)\n    {\n    case 0:\n        break;\n    case 1:\n        if (sprite->x2 + sprite->x < DISPLAY_WIDTH + 64)\n            sprite->x2 += 8;\n        else\n            sprite->sState = 2;\n        break;\n    case 2:\n        if (sprite->x2 + sprite->x > 120)\n            sprite->x2 -= 1;\n        else\n            sprite->sState = 3;\n        break;\n    case 3:\n        if (sprite->x2 > 0)\n            sprite->x2 -= 2;\n        break;\n    }\n    sprite->y2 = Sin((u8)sprite->sSinIdx, 8) - sFlygonYOffset;\n    sprite->sSinIdx += 4;",
+      "callsTo": [
+        "Sin"
+      ],
+      "lineCount": 23
+    },
+    "SpriteCB_LogoLetter": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_LogoLetter(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch (sprite->sState)\n    {\n    case 0:\n        if (sprite->sTimer != 0)\n        {\n            sprite->sTimer--;\n        }\n        else\n        {\n             \n            sprite->invisible = FALSE;\n            StartSpriteAffineAnim(sprite, 1);\n            sprite->sState++;\n        }\n        break;\n    case 1:\n        if (gIntroFrameCounter == TIMER_LOGO_LETTERS_COLOR)\n        {\n             \n            sprite->sState++;\n            sprite->sTimer = COLOR_CHANGES;\n            sprite->sColorDelay = 2;\n        }\n        break;\n    case 2:\n         \n        if (sprite->sColorDelay == 0)\n        {\n            sprite->sColorDelay = 2;\n            if (sprite->sTimer != 0)\n            {\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer],      &gPlttBufferFaded[OBJ_PLTT_ID(1) + 15], PLTT_SIZEOF(1));\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer + 16], &gPlttBufferFaded[OBJ_PLTT_ID(1) + 4], PLTT_SIZEOF(1));\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer + 32], &gPlttBufferFaded[OBJ_PLTT_ID(1) + 10], PLTT_SIZEOF(1));\n                sprite->sTimer--;\n            }\n            else\n            {\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer],      &gPlttBufferFaded[OBJ_PLTT_ID(1) + 15], PLTT_SIZEOF(1));\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer + 16], &gPlttBufferFaded[OBJ_PLTT_ID(1) + 4], PLTT_SIZEOF(1));\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer + 32], &gPlttBufferFaded[OBJ_PLTT_ID(1) + 10], PLTT_SIZEOF(1));\n                sprite->sState++;\n            }\n        }\n        else\n        {\n            sprite->sColorDelay--;\n        }\n        break;\n    case 3:\n         \n        if (sprite->sColorDelay != 0)\n        {\n            sprite->sColorDelay--;\n        }\n        else\n        {\n            sprite->sColorDelay = 2;\n            if (sprite->sTimer <= COLOR_CHANGES)\n            {\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer],      &gPlttBufferFaded[OBJ_PLTT_ID(1) + 15], PLTT_SIZEOF(1));\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer + 16], &gPlttBufferFaded[OBJ_PLTT_ID(1) + 4], PLTT_SIZEOF(1));\n                CpuCopy16(&gIntroGameFreakTextFade_Pal[sprite->sTimer + 32], &gPlttBufferFaded[OBJ_PLTT_ID(1) + 10], PLTT_SIZEOF(1));\n                sprite->sTimer++;\n            }\n            else\n            {\n                sprite->sState++;\n            }\n        }\n        break;\n    case 4:\n        if (gIntroFrameCounter == TIMER_LOGO_DISAPPEAR)\n        {\n             \n            StartSpriteAffineAnim(sprite, 2);\n            sprite->oam.objMode = ST_OAM_OBJ_BLEND;\n            sprite->sState++;\n        }\n        break;\n    case 5:\n         \n        sprite->sLetterX += sGameFreakLettersMoveSpeed[sprite->sLetterId];\n        sprite->x2 = (sprite->sLetterX & 0xFF00) >> 8;\n        if (sprite->sLetterId < 4)\n        {\n             \n            s16 temp = sprite->x2;\n            sprite->x2 = -temp;\n        }\n        if (sprite->affineAnimEnded)\n            DestroySprite(sprite);\n        break;\n    }",
+      "callsTo": [
+        "CpuCopy16",
+        "DestroySprite",
+        "OBJ_PLTT_ID",
+        "PLTT_SIZEOF",
+        "StartSpriteAffineAnim"
+      ],
+      "lineCount": 94
+    },
+    "SpriteCB_GameFreakLogo": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_GameFreakLogo(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "switch(sprite->sState)\n    {\n    case 0:\n        if (gIntroFrameCounter == TIMER_LOGO_APPEAR)\n        {\n            sprite->invisible = FALSE;\n            sprite->sState++;\n        }\n        break;\n    case 1:\n        if (gIntroFrameCounter == TIMER_LOGO_DISAPPEAR)\n        {\n             \n            StartSpriteAffineAnim(sprite, 3);\n            sprite->sState++;\n        }\n        break;\n    case 2:\n        if (sprite->affineAnimEnded)\n            DestroySprite(sprite);\n        break;\n    }",
+      "callsTo": [
+        "DestroySprite",
+        "StartSpriteAffineAnim"
+      ],
+      "lineCount": 22
+    },
+    "CreateGameFreakLogoSprites": {
+      "returnType": "u8",
+      "signature": "static u8 CreateGameFreakLogoSprites(s16 x, s16 y, s16 unused)",
+      "paramsRaw": "s16 x, s16 y, s16 unused",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "unused",
+          "typeRaw": "s16"
+        }
+      ],
+      "body": "u16 i;\n    u8 spriteId;\n\n     \n    for (i = 0; i < NUM_GF_LETTERS; i++)\n    {\n        spriteId = CreateSprite(&sSpriteTemplate_GameFreakLetter, sGameFreakLetterData[i][1] + x, y - 4, 0);\n        gSprites[spriteId].sState = 0;\n        gSprites[spriteId].sTimer = sGameFreakLetterStartDelays[i];\n        gSprites[spriteId].sLetterId = i;\n        gSprites[spriteId].invisible = TRUE;\n        gSprites[spriteId].oam.matrixNum = i + 12;\n        StartSpriteAnim(&gSprites[spriteId], sGameFreakLetterData[i][0]);\n        StartSpriteAffineAnim(&gSprites[spriteId], 0);\n    }\n\n     \n    spriteId = CreateSprite(&sSpriteTemplate_GameFreakLogo, 120, y - 6, 0);\n    gSprites[spriteId].sState = 0;\n    gSprites[spriteId].invisible = TRUE;\n    gSprites[spriteId].oam.matrixNum = i + 12;\n    StartSpriteAffineAnim(&gSprites[spriteId], 1);\n\n    return spriteId;",
+      "callsTo": [
+        "CreateSprite",
+        "StartSpriteAffineAnim",
+        "StartSpriteAnim"
+      ],
+      "lineCount": 24
+    },
+    "SpriteCB_FlygonSilhouette": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_FlygonSilhouette(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "sprite->sTimer++;\n\n    if (sprite->sState != 0)\n    {\n        s16 sin;\n        s16 cos;\n\n        s16 a, b, c, d;\n         \n        sin = gSineTable[(u8)sprite->sRot];\n        cos = gSineTable[(u8)(sprite->sRot + 64)];\n         \n        d = Q_8_8_TO_INT( cos * sprite->sScale);\n        c = Q_8_8_TO_INT(-sin * sprite->sScale);\n        b = Q_8_8_TO_INT( sin * sprite->sScale);\n        a = Q_8_8_TO_INT( cos * sprite->sScale);\n\n        SetOamMatrix(1, a, b, c, d);\n    }\n\n    switch (sprite->sState)\n    {\n    case 0:\n    default:\n        sprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;\n        sprite->oam.matrixNum = 1;\n        CalcCenterToCornerVec(sprite, SPRITE_SHAPE(64x32), SPRITE_SIZE(64x32), ST_OAM_AFFINE_DOUBLE);\n        sprite->invisible = FALSE;\n        sprite->sState = 1;\n        sprite->sScale = 128;\n        sprite->sRot = 0;\n        sprite->sPos = 0;\n        break;\n    case 1:\n        sprite->x2 = -Sin((u8)sprite->sPos, 140);\n        sprite->y2 = -Sin((u8)sprite->sPos, 120);\n        sprite->sScale += 7;\n        sprite->sPos += 3;\n        if (sprite->x + sprite->x2 <= -16)\n        {\n            sprite->oam.priority = 3;\n            sprite->sState++;\n            sprite->x = 20;\n            sprite->y = 40;\n            sprite->sScale = 512;\n            sprite->sRot = 0;\n            sprite->sPos = 16;\n        }\n        break;\n    case 2:\n        sprite->x2 = Sin((u8)sprite->sPos, 34);\n        sprite->y2 = -Cos((u8)sprite->sPos, 60);\n        sprite->sScale += 2;\n        if (sprite->sTimer % 5 == 0)\n            sprite->sPos++;\n        break;\n    }",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "Cos",
+        "Q_8_8_TO_INT",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "SetOamMatrix",
+        "Sin"
+      ],
+      "lineCount": 57
+    },
+    "SpriteCB_RayquazaOrb": {
+      "returnType": "void",
+      "signature": "static void SpriteCB_RayquazaOrb(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "u16 foo;\n    switch (sprite->sState)\n    {\n    case 0:\n    default:\n        sprite->invisible = FALSE;\n        sprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;\n        sprite->oam.matrixNum = 18;\n        CalcCenterToCornerVec(sprite, SPRITE_SHAPE(64x64), SPRITE_SIZE(64x64), ST_OAM_AFFINE_DOUBLE);\n        sprite->data[1] = 0;\n        sprite->sState = 1;\n         \n    case 1:\n        sprite->data[7]++;\n        if (sprite->data[7] & 1)\n        {\n            sprite->invisible = TRUE;\n        }\n        else\n        {\n            sprite->invisible = FALSE;\n            if (sprite->data[1] < 64)\n                sprite->data[1]++;\n        }\n        foo = 256 - gSineTable[(u8)sprite->data[1]] / 2;\n        SetOamMatrix(18, foo, 0, 0, foo);\n        break;\n    }",
+      "callsTo": [
+        "CalcCenterToCornerVec",
+        "SPRITE_SHAPE",
+        "SPRITE_SIZE",
+        "SetOamMatrix"
+      ],
+      "lineCount": 28
+    }
+  }
+}

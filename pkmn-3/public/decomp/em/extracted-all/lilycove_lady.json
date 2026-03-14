@@ -1,0 +1,858 @@
+{
+  "srcFile": "src/lilycove_lady.c",
+  "count": 71,
+  "functions": {
+    "GetLilycoveLadyId": {
+      "returnType": "u8",
+      "signature": "u8 GetLilycoveLadyId(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return gSaveBlock1Ptr->lilycoveLady.id;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetLilycoveLadyGfx": {
+      "returnType": "void",
+      "signature": "void SetLilycoveLadyGfx(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LilycoveLady *lilycoveLady;\n\n    VarSet(VAR_OBJ_GFX_ID_0, sLilycoveLadyGfxId[GetLilycoveLadyId()]);\n    if (GetLilycoveLadyId() == LILYCOVE_LADY_CONTEST)\n    {\n        lilycoveLady = &gSaveBlock1Ptr->lilycoveLady;\n        VarSet(VAR_OBJ_GFX_ID_1, sContestLadyMonGfxId[lilycoveLady->contest.category]);\n        gSpecialVar_Result = TRUE;\n    }\n    else\n    {\n        gSpecialVar_Result = FALSE;\n    }",
+      "callsTo": [
+        "GetLilycoveLadyId",
+        "VarSet"
+      ],
+      "lineCount": 13
+    },
+    "InitLilycoveLady": {
+      "returnType": "void",
+      "signature": "void InitLilycoveLady(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 id = ((gSaveBlock2Ptr->playerTrainerId[1] << 8) | gSaveBlock2Ptr->playerTrainerId[0]);\n    id %= 6;\n    id >>= 1;\n    switch (id)\n    {\n    case LILYCOVE_LADY_QUIZ:\n        InitLilycoveQuizLady();\n        break;\n    case LILYCOVE_LADY_FAVOR:\n        InitLilycoveFavorLady();\n        break;\n    case LILYCOVE_LADY_CONTEST:\n        InitLilycoveContestLady();\n        break;\n    }",
+      "callsTo": [
+        "InitLilycoveContestLady",
+        "InitLilycoveFavorLady",
+        "InitLilycoveQuizLady"
+      ],
+      "lineCount": 15
+    },
+    "ResetLilycoveLadyForRecordMix": {
+      "returnType": "void",
+      "signature": "void ResetLilycoveLadyForRecordMix(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (GetLilycoveLadyId())\n    {\n    case LILYCOVE_LADY_QUIZ:\n        ResetQuizLadyForRecordMix();\n        break;\n    case LILYCOVE_LADY_FAVOR:\n        ResetFavorLadyForRecordMix();\n        break;\n    case LILYCOVE_LADY_CONTEST:\n        ResetContestLadyForRecordMix();\n        break;\n    }",
+      "callsTo": [
+        "GetLilycoveLadyId",
+        "ResetContestLadyForRecordMix",
+        "ResetFavorLadyForRecordMix",
+        "ResetQuizLadyForRecordMix"
+      ],
+      "lineCount": 12
+    },
+    "InitLilycoveLadyRandomly": {
+      "returnType": "void",
+      "signature": "void InitLilycoveLadyRandomly(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 lady = Random() % LILYCOVE_LADY_COUNT;\n\n    switch (lady)\n    {\n    case LILYCOVE_LADY_QUIZ:\n        InitLilycoveQuizLady();\n        break;\n    case LILYCOVE_LADY_FAVOR:\n        InitLilycoveFavorLady();\n        break;\n    case LILYCOVE_LADY_CONTEST:\n        InitLilycoveContestLady();\n        break;\n    }",
+      "callsTo": [
+        "InitLilycoveContestLady",
+        "InitLilycoveFavorLady",
+        "InitLilycoveQuizLady",
+        "Random"
+      ],
+      "lineCount": 14
+    },
+    "Script_GetLilycoveLadyId": {
+      "returnType": "void",
+      "signature": "void Script_GetLilycoveLadyId(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSpecialVar_Result = GetLilycoveLadyId();",
+      "callsTo": [
+        "GetLilycoveLadyId"
+      ],
+      "lineCount": 1
+    },
+    "GetNumAcceptedItems": {
+      "returnType": "u8",
+      "signature": "static u8 GetNumAcceptedItems(const u16 *itemsArray)",
+      "paramsRaw": "const u16 *itemsArray",
+      "paramsList": [
+        {
+          "name": "itemsArray",
+          "typeRaw": "const u16 *"
+        }
+      ],
+      "body": "u8 numItems;\n\n    for (numItems = 0; *itemsArray != ITEM_NONE; numItems++, itemsArray++);\n    return numItems;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "FavorLadyPickFavorAndBestItem": {
+      "returnType": "void",
+      "signature": "static void FavorLadyPickFavorAndBestItem(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 numItems;\n    u8 bestItem;\n\n    sFavorLadyPtr->favorId = Random() % ARRAY_COUNT(sFavorLadyRequests);\n    numItems = GetNumAcceptedItems(sFavorLadyAcceptedItemLists[sFavorLadyPtr->favorId]);\n    bestItem = Random() % numItems;\n    sFavorLadyPtr->bestItem = sFavorLadyAcceptedItemLists[sFavorLadyPtr->favorId][bestItem];",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "GetNumAcceptedItems",
+        "Random"
+      ],
+      "lineCount": 7
+    },
+    "InitLilycoveFavorLady": {
+      "returnType": "void",
+      "signature": "static void InitLilycoveFavorLady(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    sFavorLadyPtr->id = LILYCOVE_LADY_FAVOR;\n    sFavorLadyPtr->state = LILYCOVE_LADY_STATE_READY;\n    sFavorLadyPtr->playerName[0] = EOS;\n    sFavorLadyPtr->likedItem = FALSE;\n    sFavorLadyPtr->numItemsGiven = 0;\n    sFavorLadyPtr->itemId = ITEM_NONE;\n    sFavorLadyPtr->language = gGameLanguage;\n    FavorLadyPickFavorAndBestItem();",
+      "callsTo": [
+        "FavorLadyPickFavorAndBestItem"
+      ],
+      "lineCount": 9
+    },
+    "ResetFavorLadyForRecordMix": {
+      "returnType": "void",
+      "signature": "static void ResetFavorLadyForRecordMix(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    sFavorLadyPtr->id = LILYCOVE_LADY_FAVOR;\n    sFavorLadyPtr->state = LILYCOVE_LADY_STATE_READY;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "GetFavorLadyState": {
+      "returnType": "u8",
+      "signature": "u8 GetFavorLadyState(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    if (sFavorLadyPtr->state == LILYCOVE_LADY_STATE_PRIZE)\n        return LILYCOVE_LADY_STATE_PRIZE;\n    else if (sFavorLadyPtr->state == LILYCOVE_LADY_STATE_COMPLETED)\n        return LILYCOVE_LADY_STATE_COMPLETED;\n    else\n        return LILYCOVE_LADY_STATE_READY;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "BufferFavorLadyRequest": {
+      "returnType": "void",
+      "signature": "void BufferFavorLadyRequest(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    StringCopy(gStringVar1, GetFavorLadyRequest(sFavorLadyPtr->favorId));",
+      "callsTo": [
+        "GetFavorLadyRequest",
+        "StringCopy"
+      ],
+      "lineCount": 2
+    },
+    "HasAnotherPlayerGivenFavorLadyItem": {
+      "returnType": "bool8",
+      "signature": "bool8 HasAnotherPlayerGivenFavorLadyItem(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    if (sFavorLadyPtr->playerName[0] != EOS)\n    {\n        StringCopy_PlayerName(gStringVar3, sFavorLadyPtr->playerName);\n        ConvertInternationalString(gStringVar3, sFavorLadyPtr->language);\n        return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "ConvertInternationalString",
+        "StringCopy_PlayerName"
+      ],
+      "lineCount": 8
+    },
+    "BufferItemName": {
+      "returnType": "void",
+      "signature": "static void BufferItemName(u8 *dest, u16 itemId)",
+      "paramsRaw": "u8 *dest, u16 itemId",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "StringCopy(dest, GetItemName(itemId));",
+      "callsTo": [
+        "GetItemName",
+        "StringCopy"
+      ],
+      "lineCount": 1
+    },
+    "BufferFavorLadyItemName": {
+      "returnType": "void",
+      "signature": "void BufferFavorLadyItemName(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    BufferItemName(gStringVar2, sFavorLadyPtr->itemId);",
+      "callsTo": [
+        "BufferItemName"
+      ],
+      "lineCount": 2
+    },
+    "SetFavorLadyPlayerName": {
+      "returnType": "void",
+      "signature": "static void SetFavorLadyPlayerName(const u8 *src, u8 *dest)",
+      "paramsRaw": "const u8 *src, u8 *dest",
+      "paramsList": [
+        {
+          "name": "src",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "memset(dest, EOS, PLAYER_NAME_LENGTH + 1);\n    StringCopy_PlayerName(dest, src);",
+      "callsTo": [
+        "StringCopy_PlayerName"
+      ],
+      "lineCount": 2
+    },
+    "BufferFavorLadyPlayerName": {
+      "returnType": "void",
+      "signature": "void BufferFavorLadyPlayerName(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    SetFavorLadyPlayerName(sFavorLadyPtr->playerName, gStringVar3);\n    ConvertInternationalString(gStringVar3, sFavorLadyPtr->language);",
+      "callsTo": [
+        "ConvertInternationalString",
+        "SetFavorLadyPlayerName"
+      ],
+      "lineCount": 3
+    },
+    "DidFavorLadyLikeItem": {
+      "returnType": "bool8",
+      "signature": "bool8 DidFavorLadyLikeItem(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    return sFavorLadyPtr->likedItem ? TRUE : FALSE;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "Script_FavorLadyOpenBagMenu": {
+      "returnType": "void",
+      "signature": "void Script_FavorLadyOpenBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FavorLadyOpenBagMenu();",
+      "callsTo": [
+        "FavorLadyOpenBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "DoesFavorLadyLikeItem": {
+      "returnType": "bool8",
+      "signature": "static bool8 DoesFavorLadyLikeItem(u16 itemId)",
+      "paramsRaw": "u16 itemId",
+      "paramsList": [
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 numItems;\n    u8 i;\n    bool8 likedItem;\n\n    sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    numItems = GetNumAcceptedItems(sFavorLadyAcceptedItemLists[sFavorLadyPtr->favorId]);\n    sFavorLadyPtr->state = LILYCOVE_LADY_STATE_COMPLETED;\n    BufferItemName(gStringVar2, itemId);\n    sFavorLadyPtr->itemId = itemId;\n    SetFavorLadyPlayerName(gSaveBlock2Ptr->playerName, sFavorLadyPtr->playerName);\n    sFavorLadyPtr->language = gGameLanguage;\n    likedItem = FALSE;\n    for (i = 0; i < numItems; i ++)\n    {\n        if (sFavorLadyAcceptedItemLists[sFavorLadyPtr->favorId][i] == itemId)\n        {\n            likedItem = TRUE;\n            sFavorLadyPtr->numItemsGiven++;\n            sFavorLadyPtr->likedItem = TRUE;\n            if (sFavorLadyPtr->bestItem == itemId)\n                sFavorLadyPtr->numItemsGiven = LILYCOVE_LADY_GIFT_THRESHOLD;\n            break;\n        }\n        sFavorLadyPtr->likedItem = FALSE;\n    }\n    return likedItem;",
+      "callsTo": [
+        "BufferItemName",
+        "GetNumAcceptedItems",
+        "SetFavorLadyPlayerName"
+      ],
+      "lineCount": 26
+    },
+    "Script_DoesFavorLadyLikeItem": {
+      "returnType": "bool8",
+      "signature": "bool8 Script_DoesFavorLadyLikeItem(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return DoesFavorLadyLikeItem(gSpecialVar_ItemId);",
+      "callsTo": [
+        "DoesFavorLadyLikeItem"
+      ],
+      "lineCount": 1
+    },
+    "IsFavorLadyThresholdMet": {
+      "returnType": "bool8",
+      "signature": "bool8 IsFavorLadyThresholdMet(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 numItemsGiven;\n\n    sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    numItemsGiven = sFavorLadyPtr->numItemsGiven;\n    return numItemsGiven < LILYCOVE_LADY_GIFT_THRESHOLD ? FALSE : TRUE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "FavorLadyBufferPrizeName": {
+      "returnType": "void",
+      "signature": "static void FavorLadyBufferPrizeName(u16 prize)",
+      "paramsRaw": "u16 prize",
+      "paramsList": [
+        {
+          "name": "prize",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "BufferItemName(gStringVar2, prize);",
+      "callsTo": [
+        "BufferItemName"
+      ],
+      "lineCount": 1
+    },
+    "FavorLadyGetPrize": {
+      "returnType": "u16",
+      "signature": "u16 FavorLadyGetPrize(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 prize;\n\n    sFavorLadyPtr = &gSaveBlock1Ptr->lilycoveLady.favor;\n    prize = sFavorLadyPrizes[sFavorLadyPtr->favorId];\n    FavorLadyBufferPrizeName(prize);\n    sFavorLadyPtr->state = LILYCOVE_LADY_STATE_PRIZE;\n    return prize;",
+      "callsTo": [
+        "FavorLadyBufferPrizeName"
+      ],
+      "lineCount": 7
+    },
+    "SetFavorLadyState_Complete": {
+      "returnType": "void",
+      "signature": "void SetFavorLadyState_Complete(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "InitLilycoveFavorLady();\n    sFavorLadyPtr->state = LILYCOVE_LADY_STATE_COMPLETED;",
+      "callsTo": [
+        "InitLilycoveFavorLady"
+      ],
+      "lineCount": 2
+    },
+    "FieldCallback_FavorLadyEnableScriptContexts": {
+      "returnType": "void",
+      "signature": "void FieldCallback_FavorLadyEnableScriptContexts(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ScriptContext_Enable();",
+      "callsTo": [
+        "ScriptContext_Enable"
+      ],
+      "lineCount": 1
+    },
+    "QuizLadyPickQuestion": {
+      "returnType": "void",
+      "signature": "static void QuizLadyPickQuestion(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 questionId;\n    u8 i;\n\n    questionId = Random() % ARRAY_COUNT(sQuizLadyQuizQuestions);\n    for (i = 0; i < QUIZ_QUESTION_LEN; i ++)\n        sQuizLadyPtr->question[i] = sQuizLadyQuizQuestions[questionId][i];\n    sQuizLadyPtr->correctAnswer = sQuizLadyQuizAnswers[questionId];\n    sQuizLadyPtr->prize = sQuizLadyPrizes[questionId];\n    sQuizLadyPtr->questionId = questionId;\n    sQuizLadyPtr->playerName[0] = EOS;",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "Random"
+      ],
+      "lineCount": 10
+    },
+    "InitLilycoveQuizLady": {
+      "returnType": "void",
+      "signature": "static void InitLilycoveQuizLady(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n\n    sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->id = LILYCOVE_LADY_QUIZ;\n    sQuizLadyPtr->state = LILYCOVE_LADY_STATE_READY;\n\n    for (i = 0; i < QUIZ_QUESTION_LEN; i ++)\n        sQuizLadyPtr->question[i] = EC_EMPTY_WORD;\n\n    sQuizLadyPtr->correctAnswer = EC_EMPTY_WORD;\n    sQuizLadyPtr->playerAnswer = EC_EMPTY_WORD;\n\n    for (i = 0; i < TRAINER_ID_LENGTH; i ++)\n        sQuizLadyPtr->playerTrainerId[i] = 0;\n\n    sQuizLadyPtr->prize = ITEM_NONE;\n    sQuizLadyPtr->waitingForChallenger = FALSE;\n    sQuizLadyPtr->prevQuestionId = ARRAY_COUNT(sQuizLadyQuizQuestions);\n    sQuizLadyPtr->language = gGameLanguage;\n    QuizLadyPickQuestion();",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "QuizLadyPickQuestion"
+      ],
+      "lineCount": 20
+    },
+    "ResetQuizLadyForRecordMix": {
+      "returnType": "void",
+      "signature": "static void ResetQuizLadyForRecordMix(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->id = LILYCOVE_LADY_QUIZ;\n    sQuizLadyPtr->state = LILYCOVE_LADY_STATE_READY;\n    sQuizLadyPtr->waitingForChallenger = FALSE;\n    sQuizLadyPtr->playerAnswer = EC_EMPTY_WORD;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "GetQuizLadyState": {
+      "returnType": "u8",
+      "signature": "u8 GetQuizLadyState(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    if (sQuizLadyPtr->state == LILYCOVE_LADY_STATE_PRIZE)\n        return LILYCOVE_LADY_STATE_PRIZE;\n    else if (sQuizLadyPtr->state == LILYCOVE_LADY_STATE_COMPLETED)\n        return LILYCOVE_LADY_STATE_COMPLETED;\n    else\n        return LILYCOVE_LADY_STATE_READY;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "GetQuizAuthor": {
+      "returnType": "u8",
+      "signature": "u8 GetQuizAuthor(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "s32 i, j;\n    u8 authorNameId;\n    struct LilycoveLadyQuiz *quiz = &gSaveBlock1Ptr->lilycoveLady.quiz;\n\n    if (IsEasyChatAnswerUnlocked(quiz->correctAnswer) == FALSE)\n    {\n        i = quiz->questionId;\n        do\n        {\n            if (++i >= (int)ARRAY_COUNT(sQuizLadyQuizQuestions))\n                i = 0;\n        } while (IsEasyChatAnswerUnlocked(sQuizLadyQuizAnswers[i]) == FALSE);\n\n        for (j = 0; j < QUIZ_QUESTION_LEN; j++)\n            quiz->question[j] = sQuizLadyQuizQuestions[i][j];\n        quiz->correctAnswer = sQuizLadyQuizAnswers[i];\n        quiz->prize = sQuizLadyPrizes[i];\n        quiz->questionId = i;\n        quiz->playerName[0] = EOS;\n    }\n    authorNameId = BufferQuizAuthorName();\n    if (authorNameId == QUIZ_AUTHOR_NAME_LADY)\n        return QUIZ_AUTHOR_LADY;\n    else if (authorNameId == QUIZ_AUTHOR_NAME_OTHER_PLAYER || IsQuizTrainerIdNotPlayer())\n        return QUIZ_AUTHOR_OTHER_PLAYER;\n    else\n        return QUIZ_AUTHOR_PLAYER;",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BufferQuizAuthorName",
+        "IsEasyChatAnswerUnlocked",
+        "IsQuizTrainerIdNotPlayer"
+      ],
+      "lineCount": 27
+    },
+    "BufferQuizAuthorName": {
+      "returnType": "u8",
+      "signature": "static u8 BufferQuizAuthorName(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 authorNameId;\n    u8 nameLen;\n    u8 i;\n\n    authorNameId = QUIZ_AUTHOR_NAME_PLAYER;\n    sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    if (sQuizLadyPtr->playerName[0] == EOS)\n    {\n        StringCopy(gStringVar1, gText_QuizLady_Lady);  \n        authorNameId = QUIZ_AUTHOR_NAME_LADY;\n    }\n    else\n    {\n        StringCopy_PlayerName(gStringVar1, sQuizLadyPtr->playerName);\n        ConvertInternationalString(gStringVar1, sQuizLadyPtr->language);\n        nameLen = GetPlayerNameLength(sQuizLadyPtr->playerName);\n        if (nameLen == GetPlayerNameLength(gSaveBlock2Ptr->playerName))\n        {\n            u8 *name = sQuizLadyPtr->playerName;\n            for (i = 0; i < nameLen; i++)\n            {\n                name = sQuizLadyPtr->playerName;\n                if (name[i] != gSaveBlock2Ptr->playerName[i])\n                {\n                    authorNameId = QUIZ_AUTHOR_NAME_OTHER_PLAYER;\n                    break;\n                }\n            }\n        }\n\n    }\n    return authorNameId;",
+      "callsTo": [
+        "ConvertInternationalString",
+        "GetPlayerNameLength",
+        "StringCopy",
+        "StringCopy_PlayerName"
+      ],
+      "lineCount": 32
+    },
+    "IsQuizTrainerIdNotPlayer": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsQuizTrainerIdNotPlayer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "bool8 notPlayer;\n    u8 i;\n\n    sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    notPlayer = FALSE;\n    for (i = 0; i < TRAINER_ID_LENGTH; i++)\n    {\n        if (sQuizLadyPtr->playerTrainerId[i] != gSaveBlock2Ptr->playerTrainerId[i])\n        {\n            notPlayer = TRUE;\n            break;\n        }\n    }\n    return notPlayer;",
+      "callsTo": [],
+      "lineCount": 14
+    },
+    "GetPlayerNameLength": {
+      "returnType": "u8",
+      "signature": "static u8 GetPlayerNameLength(const u8 *playerName)",
+      "paramsRaw": "const u8 *playerName",
+      "paramsList": [
+        {
+          "name": "playerName",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "u8 len;\n    const u8 *ptr;\n\n    for (len = 0, ptr = playerName; *ptr != EOS; len++, ptr++);\n    return len;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "BufferQuizPrizeName": {
+      "returnType": "void",
+      "signature": "void BufferQuizPrizeName(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "StringCopy(gStringVar1, GetItemName(sQuizLadyPtr->prize));",
+      "callsTo": [
+        "GetItemName",
+        "StringCopy"
+      ],
+      "lineCount": 1
+    },
+    "BufferQuizAuthorNameAndCheckIfLady": {
+      "returnType": "bool8",
+      "signature": "bool8 BufferQuizAuthorNameAndCheckIfLady(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    if (BufferQuizAuthorName() == QUIZ_AUTHOR_NAME_LADY)\n    {\n        sQuizLadyPtr->language = gGameLanguage;\n        return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "BufferQuizAuthorName"
+      ],
+      "lineCount": 7
+    },
+    "IsQuizLadyWaitingForChallenger": {
+      "returnType": "bool8",
+      "signature": "bool8 IsQuizLadyWaitingForChallenger(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    return sQuizLadyPtr->waitingForChallenger;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "QuizLadyGetPlayerAnswer": {
+      "returnType": "void",
+      "signature": "void QuizLadyGetPlayerAnswer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ShowEasyChatScreen();",
+      "callsTo": [
+        "ShowEasyChatScreen"
+      ],
+      "lineCount": 1
+    },
+    "IsQuizAnswerCorrect": {
+      "returnType": "bool8",
+      "signature": "bool8 IsQuizAnswerCorrect(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    CopyEasyChatWord(gStringVar1, sQuizLadyPtr->correctAnswer);\n    CopyEasyChatWord(gStringVar2, sQuizLadyPtr->playerAnswer);\n    return StringCompare(gStringVar1, gStringVar2) ? FALSE : TRUE;",
+      "callsTo": [
+        "CopyEasyChatWord",
+        "StringCompare"
+      ],
+      "lineCount": 4
+    },
+    "BufferQuizPrizeItem": {
+      "returnType": "void",
+      "signature": "void BufferQuizPrizeItem(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    gSpecialVar_0x8005 = sQuizLadyPtr->prize;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "SetQuizLadyState_Complete": {
+      "returnType": "void",
+      "signature": "void SetQuizLadyState_Complete(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->state = LILYCOVE_LADY_STATE_COMPLETED;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "SetQuizLadyState_GivePrize": {
+      "returnType": "void",
+      "signature": "void SetQuizLadyState_GivePrize(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->state = LILYCOVE_LADY_STATE_PRIZE;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "ClearQuizLadyPlayerAnswer": {
+      "returnType": "void",
+      "signature": "void ClearQuizLadyPlayerAnswer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->playerAnswer = EC_EMPTY_WORD;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "Script_QuizLadyOpenBagMenu": {
+      "returnType": "void",
+      "signature": "void Script_QuizLadyOpenBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "QuizLadyOpenBagMenu();",
+      "callsTo": [
+        "QuizLadyOpenBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "QuizLadyPickNewQuestion": {
+      "returnType": "void",
+      "signature": "void QuizLadyPickNewQuestion(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    if (BufferQuizAuthorNameAndCheckIfLady())\n        sQuizLadyPtr->prevQuestionId = sQuizLadyPtr->questionId;\n    else\n        sQuizLadyPtr->prevQuestionId = ARRAY_COUNT(sQuizLadyQuizQuestions);\n    QuizLadyPickQuestion();",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BufferQuizAuthorNameAndCheckIfLady",
+        "QuizLadyPickQuestion"
+      ],
+      "lineCount": 6
+    },
+    "ClearQuizLadyQuestionAndAnswer": {
+      "returnType": "void",
+      "signature": "void ClearQuizLadyQuestionAndAnswer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n\n    sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    for (i = 0; i < QUIZ_QUESTION_LEN; i++)\n        sQuizLadyPtr->question[i] = EC_EMPTY_WORD;\n    sQuizLadyPtr->correctAnswer = EC_EMPTY_WORD;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "QuizLadySetCustomQuestion": {
+      "returnType": "void",
+      "signature": "void QuizLadySetCustomQuestion(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSpecialVar_0x8004 = EASY_CHAT_TYPE_QUIZ_SET_QUESTION;\n    ShowEasyChatScreen();",
+      "callsTo": [
+        "ShowEasyChatScreen"
+      ],
+      "lineCount": 2
+    },
+    "QuizLadyTakePrizeForCustomQuiz": {
+      "returnType": "void",
+      "signature": "void QuizLadyTakePrizeForCustomQuiz(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "RemoveBagItem(gSpecialVar_ItemId, 1);",
+      "callsTo": [
+        "RemoveBagItem"
+      ],
+      "lineCount": 1
+    },
+    "QuizLadyRecordCustomQuizData": {
+      "returnType": "void",
+      "signature": "void QuizLadyRecordCustomQuizData(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n\n    sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->prize = gSpecialVar_ItemId;\n    for (i = 0; i < TRAINER_ID_LENGTH; i++)\n        sQuizLadyPtr->playerTrainerId[i] = gSaveBlock2Ptr->playerTrainerId[i];\n    StringCopy_PlayerName(sQuizLadyPtr->playerName, gSaveBlock2Ptr->playerName);\n    sQuizLadyPtr->language = gGameLanguage;",
+      "callsTo": [
+        "StringCopy_PlayerName"
+      ],
+      "lineCount": 8
+    },
+    "QuizLadySetWaitingForChallenger": {
+      "returnType": "void",
+      "signature": "void QuizLadySetWaitingForChallenger(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    sQuizLadyPtr->waitingForChallenger = TRUE;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "BufferQuizCorrectAnswer": {
+      "returnType": "void",
+      "signature": "void BufferQuizCorrectAnswer(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    CopyEasyChatWord(gStringVar3, sQuizLadyPtr->correctAnswer);",
+      "callsTo": [
+        "CopyEasyChatWord"
+      ],
+      "lineCount": 2
+    },
+    "FieldCallback_QuizLadyEnableScriptContexts": {
+      "returnType": "void",
+      "signature": "void FieldCallback_QuizLadyEnableScriptContexts(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ScriptContext_Enable();",
+      "callsTo": [
+        "ScriptContext_Enable"
+      ],
+      "lineCount": 1
+    },
+    "QuizLadyClearQuestionForRecordMix": {
+      "returnType": "void",
+      "signature": "void QuizLadyClearQuestionForRecordMix(const LilycoveLady *lilycoveLady)",
+      "paramsRaw": "const LilycoveLady *lilycoveLady",
+      "paramsList": [
+        {
+          "name": "lilycoveLady",
+          "typeRaw": "const LilycoveLady *"
+        }
+      ],
+      "body": "u8 i;\n\n    sQuizLadyPtr = &gSaveBlock1Ptr->lilycoveLady.quiz;\n    if (lilycoveLady->quiz.prevQuestionId < ARRAY_COUNT(sQuizLadyQuizQuestions)\n        && sQuizLadyPtr->id == LILYCOVE_LADY_QUIZ)\n    {\n        for (i = 0; i < 4; i++)\n        {\n            if (lilycoveLady->quiz.prevQuestionId != sQuizLadyPtr->questionId)\n                break;\n            sQuizLadyPtr->questionId = Random() % ARRAY_COUNT(sQuizLadyQuizQuestions);\n        }\n        if (lilycoveLady->quiz.prevQuestionId == sQuizLadyPtr->questionId)\n            sQuizLadyPtr->questionId = (sQuizLadyPtr->questionId + 1) % (int)ARRAY_COUNT(sQuizLadyQuizQuestions);\n\n        sQuizLadyPtr->prevQuestionId = lilycoveLady->quiz.prevQuestionId;\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "Random"
+      ],
+      "lineCount": 17
+    },
+    "ResetContestLadyContestData": {
+      "returnType": "void",
+      "signature": "static void ResetContestLadyContestData(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr->playerName[0] = EOS;\n    sContestLadyPtr->numGoodPokeblocksGiven = 0;\n    sContestLadyPtr->numOtherPokeblocksGiven = 0;\n    sContestLadyPtr->maxSheen = 0;\n    sContestLadyPtr->category = Random() % CONTEST_CATEGORIES_COUNT;",
+      "callsTo": [
+        "Random"
+      ],
+      "lineCount": 5
+    },
+    "InitLilycoveContestLady": {
+      "returnType": "void",
+      "signature": "static void InitLilycoveContestLady(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    sContestLadyPtr->id = LILYCOVE_LADY_CONTEST;\n    sContestLadyPtr->givenPokeblock = FALSE;\n    ResetContestLadyContestData();\n    sContestLadyPtr->language = gGameLanguage;",
+      "callsTo": [
+        "ResetContestLadyContestData"
+      ],
+      "lineCount": 5
+    },
+    "ResetContestLadyForRecordMix": {
+      "returnType": "void",
+      "signature": "static void ResetContestLadyForRecordMix(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    sContestLadyPtr->id = LILYCOVE_LADY_CONTEST;\n    sContestLadyPtr->givenPokeblock = FALSE;\n\n    if (sContestLadyPtr->numGoodPokeblocksGiven == LILYCOVE_LADY_GIFT_THRESHOLD\n     || sContestLadyPtr->numOtherPokeblocksGiven == LILYCOVE_LADY_GIFT_THRESHOLD)\n        ResetContestLadyContestData();",
+      "callsTo": [
+        "ResetContestLadyContestData"
+      ],
+      "lineCount": 7
+    },
+    "ContestLadySavePlayerNameIfHighSheen": {
+      "returnType": "void",
+      "signature": "static void ContestLadySavePlayerNameIfHighSheen(u8 sheen)",
+      "paramsRaw": "u8 sheen",
+      "paramsList": [
+        {
+          "name": "sheen",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    if (sContestLadyPtr->maxSheen <= sheen)\n    {\n        sContestLadyPtr->maxSheen = sheen;\n        memset(sContestLadyPtr->playerName, EOS, sizeof(sContestLadyPtr->playerName));\n        memcpy(sContestLadyPtr->playerName, gSaveBlock2Ptr->playerName, sizeof(sContestLadyPtr->playerName));\n        sContestLadyPtr->language = gGameLanguage;\n    }",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "GivePokeblockToContestLady": {
+      "returnType": "bool8",
+      "signature": "bool8 GivePokeblockToContestLady(struct Pokeblock *pokeblock)",
+      "paramsRaw": "struct Pokeblock *pokeblock",
+      "paramsList": [
+        {
+          "name": "pokeblock",
+          "typeRaw": "struct Pokeblock *"
+        }
+      ],
+      "body": "u8 sheen = 0;\n    bool8 correctFlavor = FALSE;\n\n    sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    switch (sContestLadyPtr->category)\n    {\n    case CONTEST_CATEGORY_COOL:\n        if (pokeblock->spicy != 0)\n        {\n            sheen = pokeblock->spicy;\n            correctFlavor = TRUE;\n        }\n        break;\n    case CONTEST_CATEGORY_BEAUTY:\n        if (pokeblock->dry != 0)\n        {\n            sheen = pokeblock->dry;\n            correctFlavor = TRUE;\n        }\n        break;\n    case CONTEST_CATEGORY_CUTE:\n        if (pokeblock->sweet != 0)\n        {\n            sheen = pokeblock->sweet;\n            correctFlavor = TRUE;\n        }\n        break;\n    case CONTEST_CATEGORY_SMART:\n        if (pokeblock->bitter != 0)\n        {\n            sheen = pokeblock->bitter;\n            correctFlavor = TRUE;\n        }\n        break;\n    case CONTEST_CATEGORY_TOUGH:\n        if (pokeblock->sour != 0)\n        {\n            sheen = pokeblock->sour;\n            correctFlavor = TRUE;\n        }\n        break;\n    }\n    if (correctFlavor == TRUE)\n    {\n        ContestLadySavePlayerNameIfHighSheen(sheen);\n        sContestLadyPtr->numGoodPokeblocksGiven++;\n    }\n    else\n    {\n        sContestLadyPtr->numOtherPokeblocksGiven++;\n    }\n    return correctFlavor;",
+      "callsTo": [
+        "ContestLadySavePlayerNameIfHighSheen"
+      ],
+      "lineCount": 52
+    },
+    "BufferContestLadyCategoryAndMonName": {
+      "returnType": "void",
+      "signature": "static void BufferContestLadyCategoryAndMonName(u8 *category, u8 *nickname)",
+      "paramsRaw": "u8 *category, u8 *nickname",
+      "paramsList": [
+        {
+          "name": "category",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "nickname",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    StringCopy(category, sContestLadyCategoryNames[sContestLadyPtr->category]);\n    StringCopy_Nickname(nickname, sContestLadyMonNames[sContestLadyPtr->category]);",
+      "callsTo": [
+        "StringCopy",
+        "StringCopy_Nickname"
+      ],
+      "lineCount": 3
+    },
+    "BufferContestLadyMonName": {
+      "returnType": "void",
+      "signature": "void BufferContestLadyMonName(u8 *category, u8 *nickname)",
+      "paramsRaw": "u8 *category, u8 *nickname",
+      "paramsList": [
+        {
+          "name": "category",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "nickname",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    *category = sContestLadyPtr->category;\n    StringCopy(nickname, sContestLadyMonNames[sContestLadyPtr->category]);",
+      "callsTo": [
+        "StringCopy"
+      ],
+      "lineCount": 3
+    },
+    "BufferContestLadyPlayerName": {
+      "returnType": "void",
+      "signature": "void BufferContestLadyPlayerName(u8 *dest)",
+      "paramsRaw": "u8 *dest",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    StringCopy(dest, sContestLadyPtr->playerName);",
+      "callsTo": [
+        "StringCopy"
+      ],
+      "lineCount": 2
+    },
+    "BufferContestLadyLanguage": {
+      "returnType": "void",
+      "signature": "void BufferContestLadyLanguage(u8 *dest)",
+      "paramsRaw": "u8 *dest",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    *dest = sContestLadyPtr->language;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "BufferContestName": {
+      "returnType": "void",
+      "signature": "void BufferContestName(u8 *dest, u8 category)",
+      "paramsRaw": "u8 *dest, u8 category",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "category",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "StringCopy(dest, sContestNames[category]);",
+      "callsTo": [
+        "StringCopy"
+      ],
+      "lineCount": 1
+    },
+    "GetContestLadyPokeblockState": {
+      "returnType": "u8",
+      "signature": "u8 GetContestLadyPokeblockState(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    if (sContestLadyPtr->numGoodPokeblocksGiven >= LILYCOVE_LADY_GIFT_THRESHOLD)\n        return CONTEST_LADY_GOOD;\n    else if (sContestLadyPtr->numGoodPokeblocksGiven == 0)\n        return CONTEST_LADY_BAD;\n    else\n        return CONTEST_LADY_NORMAL;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "HasPlayerGivenContestLadyPokeblock": {
+      "returnType": "bool8",
+      "signature": "bool8 HasPlayerGivenContestLadyPokeblock(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    if (sContestLadyPtr->givenPokeblock == TRUE)\n        return TRUE;\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "ShouldContestLadyShowGoOnAir": {
+      "returnType": "bool8",
+      "signature": "bool8 ShouldContestLadyShowGoOnAir(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "bool8 putOnAir = FALSE;\n\n    sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    if (sContestLadyPtr->numGoodPokeblocksGiven >= LILYCOVE_LADY_GIFT_THRESHOLD\n     || sContestLadyPtr->numOtherPokeblocksGiven >= LILYCOVE_LADY_GIFT_THRESHOLD)\n        putOnAir = TRUE;\n\n    return putOnAir;",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "Script_BufferContestLadyCategoryAndMonName": {
+      "returnType": "void",
+      "signature": "void Script_BufferContestLadyCategoryAndMonName(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "BufferContestLadyCategoryAndMonName(gStringVar2, gStringVar1);",
+      "callsTo": [
+        "BufferContestLadyCategoryAndMonName"
+      ],
+      "lineCount": 1
+    },
+    "OpenPokeblockCaseForContestLady": {
+      "returnType": "void",
+      "signature": "void OpenPokeblockCaseForContestLady(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "OpenPokeblockCase(PBLOCK_CASE_GIVE, CB2_ReturnToField);",
+      "callsTo": [
+        "OpenPokeblockCase"
+      ],
+      "lineCount": 1
+    },
+    "SetContestLadyGivenPokeblock": {
+      "returnType": "void",
+      "signature": "void SetContestLadyGivenPokeblock(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    sContestLadyPtr->givenPokeblock = TRUE;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "GetContestLadyMonSpecies": {
+      "returnType": "void",
+      "signature": "void GetContestLadyMonSpecies(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    gSpecialVar_0x8005 = sContestLadyMonSpecies[sContestLadyPtr->category];",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "GetContestLadyCategory": {
+      "returnType": "u8",
+      "signature": "u8 GetContestLadyCategory(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sContestLadyPtr = &gSaveBlock1Ptr->lilycoveLady.contest;\n    return sContestLadyPtr->category;",
+      "callsTo": [],
+      "lineCount": 2
+    }
+  }
+}

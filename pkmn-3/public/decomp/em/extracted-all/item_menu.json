@@ -1,0 +1,2285 @@
+{
+  "srcFile": "src/item_menu.c",
+  "count": 121,
+  "functions": {
+    "ResetBagScrollPositions": {
+      "returnType": "void",
+      "signature": "void ResetBagScrollPositions(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gBagPosition.pocket = ITEMS_POCKET;\n    memset(gBagPosition.cursorPosition, 0, sizeof(gBagPosition.cursorPosition));\n    memset(gBagPosition.scrollPosition, 0, sizeof(gBagPosition.scrollPosition));",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "CB2_BagMenuFromStartMenu": {
+      "returnType": "void",
+      "signature": "void CB2_BagMenuFromStartMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_FIELD, POCKETS_COUNT, CB2_ReturnToFieldWithOpenMenu);",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "CB2_BagMenuFromBattle": {
+      "returnType": "void",
+      "signature": "void CB2_BagMenuFromBattle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)\n        GoToBagMenu(ITEMMENULOCATION_BATTLE, POCKETS_COUNT, CB2_SetUpReshowBattleScreenAfterMenu2);\n    else\n        GoToBattlePyramidBagMenu(PYRAMIDBAG_LOC_BATTLE, CB2_SetUpReshowBattleScreenAfterMenu2);",
+      "callsTo": [
+        "CurrentBattlePyramidLocation",
+        "GoToBagMenu",
+        "GoToBattlePyramidBagMenu"
+      ],
+      "lineCount": 4
+    },
+    "CB2_ChooseBerry": {
+      "returnType": "void",
+      "signature": "void CB2_ChooseBerry(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_BERRY_TREE, BERRIES_POCKET, CB2_ReturnToFieldContinueScript);",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "ChooseBerryForMachine": {
+      "returnType": "void",
+      "signature": "void ChooseBerryForMachine(MainCallback exitCallback)",
+      "paramsRaw": "MainCallback exitCallback",
+      "paramsList": [
+        {
+          "name": "exitCallback",
+          "typeRaw": "MainCallback"
+        }
+      ],
+      "body": "GoToBagMenu(ITEMMENULOCATION_BERRY_BLENDER_CRUSH, BERRIES_POCKET, exitCallback);",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "CB2_GoToSellMenu": {
+      "returnType": "void",
+      "signature": "void CB2_GoToSellMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_SHOP, POCKETS_COUNT, CB2_ExitSellMenu);",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "CB2_GoToItemDepositMenu": {
+      "returnType": "void",
+      "signature": "void CB2_GoToItemDepositMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_ITEMPC, POCKETS_COUNT, CB2_PlayerPCExitBagMenu);",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "ApprenticeOpenBagMenu": {
+      "returnType": "void",
+      "signature": "void ApprenticeOpenBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_APPRENTICE, POCKETS_COUNT, CB2_ApprenticeExitBagMenu);\n    gSpecialVar_0x8005 = ITEM_NONE;\n    gSpecialVar_Result = FALSE;",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 3
+    },
+    "FavorLadyOpenBagMenu": {
+      "returnType": "void",
+      "signature": "void FavorLadyOpenBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_FAVOR_LADY, POCKETS_COUNT, CB2_FavorLadyExitBagMenu);\n    gSpecialVar_Result = FALSE;",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 2
+    },
+    "QuizLadyOpenBagMenu": {
+      "returnType": "void",
+      "signature": "void QuizLadyOpenBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_QUIZ_LADY, POCKETS_COUNT, CB2_QuizLadyExitBagMenu);\n    gSpecialVar_Result = FALSE;",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 2
+    },
+    "GoToBagMenu": {
+      "returnType": "void",
+      "signature": "void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)",
+      "paramsRaw": "u8 location, u8 pocket, MainCallback exitCallback",
+      "paramsList": [
+        {
+          "name": "location",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "pocket",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "exitCallback",
+          "typeRaw": "MainCallback"
+        }
+      ],
+      "body": "gBagMenu = AllocZeroed(sizeof(*gBagMenu));\n    if (gBagMenu == NULL)\n    {\n         \n        SetMainCallback2(exitCallback);\n    }\n    else\n    {\n        if (location != ITEMMENULOCATION_LAST)\n            gBagPosition.location = location;\n        if (exitCallback)\n            gBagPosition.exitCallback = exitCallback;\n        if (pocket < POCKETS_COUNT)\n            gBagPosition.pocket = pocket;\n        if (gBagPosition.location == ITEMMENULOCATION_BERRY_TREE ||\n            gBagPosition.location == ITEMMENULOCATION_BERRY_BLENDER_CRUSH)\n            gBagMenu->pocketSwitchDisabled = TRUE;\n        gBagMenu->newScreenCallback = NULL;\n        gBagMenu->toSwapPos = NOT_SWAPPING;\n        gBagMenu->pocketScrollArrowsTask = TASK_NONE;\n        gBagMenu->pocketSwitchArrowsTask = TASK_NONE;\n        memset(gBagMenu->spriteIds, SPRITE_NONE, sizeof(gBagMenu->spriteIds));\n        memset(gBagMenu->windowIds, WINDOW_NONE, sizeof(gBagMenu->windowIds));\n        SetMainCallback2(CB2_Bag);\n    }",
+      "callsTo": [
+        "AllocZeroed",
+        "SetMainCallback2"
+      ],
+      "lineCount": 25
+    },
+    "CB2_BagMenuRun": {
+      "returnType": "void",
+      "signature": "void CB2_BagMenuRun(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    DoScheduledBgTilemapCopiesToVram();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BuildOamBuffer",
+        "DoScheduledBgTilemapCopiesToVram",
+        "RunTasks",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 5
+    },
+    "VBlankCB_BagMenuRun": {
+      "returnType": "void",
+      "signature": "void VBlankCB_BagMenuRun(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadOam();\n    ProcessSpriteCopyRequests();\n    TransferPlttBuffer();",
+      "callsTo": [
+        "LoadOam",
+        "ProcessSpriteCopyRequests",
+        "TransferPlttBuffer"
+      ],
+      "lineCount": 3
+    },
+    "CB2_Bag": {
+      "returnType": "void",
+      "signature": "static void CB2_Bag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "while(MenuHelpers_ShouldWaitForLinkRecv() != TRUE && SetupBagMenu() != TRUE && MenuHelpers_IsLinkActive() != TRUE)\n        {};",
+      "callsTo": [
+        "MenuHelpers_IsLinkActive",
+        "MenuHelpers_ShouldWaitForLinkRecv",
+        "SetupBagMenu"
+      ],
+      "lineCount": 2
+    },
+    "SetupBagMenu": {
+      "returnType": "bool8",
+      "signature": "static bool8 SetupBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 taskId;\n\n    switch (gMain.state)\n    {\n    case 0:\n        SetVBlankHBlankCallbacksToNull();\n        ClearScheduledBgCopiesToVram();\n        gMain.state++;\n        break;\n    case 1:\n        ScanlineEffect_Stop();\n        gMain.state++;\n        break;\n    case 2:\n        FreeAllSpritePalettes();\n        gMain.state++;\n        break;\n    case 3:\n        ResetPaletteFade();\n        gPaletteFade.bufferTransferDisabled = TRUE;\n        gMain.state++;\n        break;\n    case 4:\n        ResetSpriteData();\n        gMain.state++;\n        break;\n    case 5:\n        gMain.state++;\n        break;\n    case 6:\n        if (!MenuHelpers_IsLinkActive())\n            ResetTasks();\n        gMain.state++;\n        break;\n    case 7:\n        BagMenu_InitBGs();\n        gBagMenu->graphicsLoadState = 0;\n        gMain.state++;\n        break;\n    case 8:\n        if (!LoadBagMenu_Graphics())\n            break;\n        gMain.state++;\n        break;\n    case 9:\n        LoadBagMenuTextWindows();\n        gMain.state++;\n        break;\n    case 10:\n        UpdatePocketItemLists();\n        InitPocketListPositions();\n        InitPocketScrollPositions();\n        gMain.state++;\n        break;\n    case 11:\n        AllocateBagItemListBuffers();\n        gMain.state++;\n        break;\n    case 12:\n        LoadBagItemListBuffers(gBagPosition.pocket);\n        gMain.state++;\n        break;\n    case 13:\n        PrintPocketNames(gPocketNamesStringsTable[gBagPosition.pocket], 0);\n        CopyPocketNameToWindow(0);\n        DrawPocketIndicatorSquare(gBagPosition.pocket, TRUE);\n        gMain.state++;\n        break;\n    case 14:\n        taskId = CreateBagInputHandlerTask(gBagPosition.location);\n        gTasks[taskId].tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, gBagPosition.scrollPosition[gBagPosition.pocket], gBagPosition.cursorPosition[gBagPosition.pocket]);\n        gTasks[taskId].tNeverRead = 0;\n        gTasks[taskId].tItemCount = 0;\n        gMain.state++;\n        break;\n    case 15:\n        AddBagVisualSprite(gBagPosition.pocket);\n        gMain.state++;\n        break;\n    case 16:\n        CreateItemMenuSwapLine();\n        gMain.state++;\n        break;\n    case 17:\n        CreatePocketScrollArrowPair();\n        CreatePocketSwitchArrowPair();\n        gMain.state++;\n        break;\n    case 18:\n        PrepareTMHMMoveWindow();\n        gMain.state++;\n        break;\n    case 19:\n        BlendPalettes(PALETTES_ALL, 16, 0);\n        gMain.state++;\n        break;\n    case 20:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n        gPaletteFade.bufferTransferDisabled = FALSE;\n        gMain.state++;\n        break;\n    default:\n        SetVBlankCallback(VBlankCB_BagMenuRun);\n        SetMainCallback2(CB2_BagMenuRun);\n        return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "AddBagVisualSprite",
+        "AllocateBagItemListBuffers",
+        "BagMenu_InitBGs",
+        "BeginNormalPaletteFade",
+        "BlendPalettes",
+        "ClearScheduledBgCopiesToVram",
+        "CopyPocketNameToWindow",
+        "CreateBagInputHandlerTask",
+        "CreateItemMenuSwapLine",
+        "CreatePocketScrollArrowPair",
+        "CreatePocketSwitchArrowPair",
+        "DrawPocketIndicatorSquare",
+        "FreeAllSpritePalettes",
+        "InitPocketListPositions",
+        "InitPocketScrollPositions",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "LoadBagMenuTextWindows",
+        "LoadBagMenu_Graphics",
+        "MenuHelpers_IsLinkActive",
+        "PrepareTMHMMoveWindow",
+        "PrintPocketNames",
+        "ResetPaletteFade",
+        "ResetSpriteData",
+        "ResetTasks",
+        "ScanlineEffect_Stop",
+        "SetMainCallback2",
+        "SetVBlankCallback",
+        "SetVBlankHBlankCallbacksToNull",
+        "UpdatePocketItemLists"
+      ],
+      "lineCount": 107
+    },
+    "BagMenu_InitBGs": {
+      "returnType": "void",
+      "signature": "static void BagMenu_InitBGs(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ResetVramOamAndBgCntRegs();\n    memset(gBagMenu->tilemapBuffer, 0, sizeof(gBagMenu->tilemapBuffer));\n    ResetBgsAndClearDma3BusyFlags(0);\n    InitBgsFromTemplates(0, sBgTemplates_ItemMenu, ARRAY_COUNT(sBgTemplates_ItemMenu));\n    SetBgTilemapBuffer(2, gBagMenu->tilemapBuffer);\n    ResetAllBgsCoordinates();\n    ScheduleBgCopyTilemapToVram(2);\n    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);\n    ShowBg(0);\n    ShowBg(1);\n    ShowBg(2);\n    SetGpuReg(REG_OFFSET_BLDCNT, 0);",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "InitBgsFromTemplates",
+        "ResetAllBgsCoordinates",
+        "ResetBgsAndClearDma3BusyFlags",
+        "ResetVramOamAndBgCntRegs",
+        "ScheduleBgCopyTilemapToVram",
+        "SetBgTilemapBuffer",
+        "SetGpuReg",
+        "ShowBg"
+      ],
+      "lineCount": 12
+    },
+    "LoadBagMenu_Graphics": {
+      "returnType": "bool8",
+      "signature": "static bool8 LoadBagMenu_Graphics(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gBagMenu->graphicsLoadState)\n    {\n    case 0:\n        ResetTempTileDataBuffers();\n        DecompressAndCopyTileDataToVram(2, gBagScreen_Gfx, 0, 0, 0);\n        gBagMenu->graphicsLoadState++;\n        break;\n    case 1:\n        if (FreeTempTileDataBuffersIfPossible() != TRUE)\n        {\n            LZDecompressWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);\n            gBagMenu->graphicsLoadState++;\n        }\n        break;\n    case 2:\n        if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)\n            LoadCompressedPalette(gBagScreenFemale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);\n        else\n            LoadCompressedPalette(gBagScreenMale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);\n        gBagMenu->graphicsLoadState++;\n        break;\n    case 3:\n        if (IsWallysBag() == TRUE || gSaveBlock2Ptr->playerGender == MALE)\n            LoadCompressedSpriteSheet(&gBagMaleSpriteSheet);\n        else\n            LoadCompressedSpriteSheet(&gBagFemaleSpriteSheet);\n        gBagMenu->graphicsLoadState++;\n        break;\n    case 4:\n        LoadCompressedSpritePalette(&gBagPaletteTable);\n        gBagMenu->graphicsLoadState++;\n        break;\n    default:\n        LoadListMenuSwapLineGfx();\n        gBagMenu->graphicsLoadState = 0;\n        return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "DecompressAndCopyTileDataToVram",
+        "FreeTempTileDataBuffersIfPossible",
+        "IsWallysBag",
+        "LZDecompressWram",
+        "LoadCompressedPalette",
+        "LoadCompressedSpritePalette",
+        "LoadCompressedSpriteSheet",
+        "LoadListMenuSwapLineGfx",
+        "ResetTempTileDataBuffers"
+      ],
+      "lineCount": 38
+    },
+    "CreateBagInputHandlerTask": {
+      "returnType": "u8",
+      "signature": "static u8 CreateBagInputHandlerTask(u8 location)",
+      "paramsRaw": "u8 location",
+      "paramsList": [
+        {
+          "name": "location",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 taskId;\n    if (location == ITEMMENULOCATION_WALLY)\n        taskId = CreateTask(Task_WallyTutorialBagMenu, 0);\n    else\n        taskId = CreateTask(Task_BagMenu_HandleInput, 0);\n    return taskId;",
+      "callsTo": [
+        "CreateTask"
+      ],
+      "lineCount": 6
+    },
+    "AllocateBagItemListBuffers": {
+      "returnType": "void",
+      "signature": "static void AllocateBagItemListBuffers(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "sListBuffer1 = Alloc(sizeof(*sListBuffer1));\n    sListBuffer2 = Alloc(sizeof(*sListBuffer2));",
+      "callsTo": [
+        "Alloc"
+      ],
+      "lineCount": 2
+    },
+    "LoadBagItemListBuffers": {
+      "returnType": "void",
+      "signature": "static void LoadBagItemListBuffers(u8 pocketId)",
+      "paramsRaw": "u8 pocketId",
+      "paramsList": [
+        {
+          "name": "pocketId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 i;\n    struct BagPocket *pocket = &gBagPockets[pocketId];\n    struct ListMenuItem *subBuffer;\n\n    if (!gBagMenu->hideCloseBagText)\n    {\n        for (i = 0; i < gBagMenu->numItemStacks[pocketId] - 1; i++)\n        {\n            GetItemNameFromPocket(sListBuffer2->name[i], pocket->itemSlots[i].itemId);\n            subBuffer = sListBuffer1->subBuffers;\n            subBuffer[i].name = sListBuffer2->name[i];\n            subBuffer[i].id = i;\n        }\n        StringCopy(sListBuffer2->name[i], gText_CloseBag);\n        subBuffer = sListBuffer1->subBuffers;\n        subBuffer[i].name = sListBuffer2->name[i];\n        subBuffer[i].id = LIST_CANCEL;\n    }\n    else\n    {\n        for (i = 0; i < gBagMenu->numItemStacks[pocketId]; i++)\n        {\n            GetItemNameFromPocket(sListBuffer2->name[i], pocket->itemSlots[i].itemId);\n            subBuffer = sListBuffer1->subBuffers;\n            subBuffer[i].name = sListBuffer2->name[i];\n            subBuffer[i].id = i;\n        }\n    }\n    gMultiuseListMenuTemplate = sItemListMenu;\n    gMultiuseListMenuTemplate.totalItems = gBagMenu->numItemStacks[pocketId];\n    gMultiuseListMenuTemplate.items = sListBuffer1->subBuffers;\n    gMultiuseListMenuTemplate.maxShowed = gBagMenu->numShownItems[pocketId];",
+      "callsTo": [
+        "GetItemNameFromPocket",
+        "StringCopy"
+      ],
+      "lineCount": 32
+    },
+    "GetItemNameFromPocket": {
+      "returnType": "void",
+      "signature": "static void GetItemNameFromPocket(u8 *dest, u16 itemId)",
+      "paramsRaw": "u8 *dest, u16 itemId",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "switch (gBagPosition.pocket)\n    {\n    case TMHM_POCKET:\n        StringCopy(gStringVar2, gMoveNames[ItemIdToBattleMoveId(itemId)]);\n        if (itemId >= ITEM_HM01)\n        {\n             \n            ConvertIntToDecimalStringN(gStringVar1, itemId - ITEM_HM01 + 1, STR_CONV_MODE_LEADING_ZEROS, 1);\n            StringExpandPlaceholders(dest, gText_NumberItem_HM);\n        }\n        else\n        {\n             \n            ConvertIntToDecimalStringN(gStringVar1, itemId - ITEM_TM01 + 1, STR_CONV_MODE_LEADING_ZEROS, 2);\n            StringExpandPlaceholders(dest, gText_NumberItem_TMBerry);\n        }\n        break;\n    case BERRIES_POCKET:\n        ConvertIntToDecimalStringN(gStringVar1, itemId - FIRST_BERRY_INDEX + 1, STR_CONV_MODE_LEADING_ZEROS, 2);\n        CopyItemName(itemId, gStringVar2);\n        StringExpandPlaceholders(dest, gText_NumberItem_TMBerry);\n        break;\n    default:\n        CopyItemName(itemId, dest);\n        break;\n    }",
+      "callsTo": [
+        "ConvertIntToDecimalStringN",
+        "CopyItemName",
+        "ItemIdToBattleMoveId",
+        "StringCopy",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 26
+    },
+    "BagMenu_MoveCursorCallback": {
+      "returnType": "void",
+      "signature": "static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListMenu *list)",
+      "paramsRaw": "s32 itemIndex, bool8 onInit, struct ListMenu *list",
+      "paramsList": [
+        {
+          "name": "itemIndex",
+          "typeRaw": "s32"
+        },
+        {
+          "name": "onInit",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "list",
+          "typeRaw": "struct ListMenu *"
+        }
+      ],
+      "body": "if (onInit != TRUE)\n    {\n        PlaySE(SE_SELECT);\n        ShakeBagSprite();\n    }\n    if (gBagMenu->toSwapPos == NOT_SWAPPING)\n    {\n        RemoveBagItemIconSprite(gBagMenu->itemIconSlot ^ 1);\n        if (itemIndex != LIST_CANCEL)\n           AddBagItemIconSprite(BagGetItemIdByPocketPosition(gBagPosition.pocket + 1, itemIndex), gBagMenu->itemIconSlot);\n        else\n           AddBagItemIconSprite(ITEM_LIST_END, gBagMenu->itemIconSlot);\n        gBagMenu->itemIconSlot ^= 1;\n        if (!gBagMenu->inhibitItemDescriptionPrint)\n            PrintItemDescription(itemIndex);\n    }",
+      "callsTo": [
+        "AddBagItemIconSprite",
+        "BagGetItemIdByPocketPosition",
+        "PlaySE",
+        "PrintItemDescription",
+        "RemoveBagItemIconSprite",
+        "ShakeBagSprite"
+      ],
+      "lineCount": 16
+    },
+    "BagMenu_ItemPrintCallback": {
+      "returnType": "void",
+      "signature": "static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)",
+      "paramsRaw": "u8 windowId, u32 itemIndex, u8 y",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "itemIndex",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 itemId;\n    u16 itemQuantity;\n    int offset;\n\n    if (itemIndex != LIST_CANCEL)\n    {\n        if (gBagMenu->toSwapPos != NOT_SWAPPING)\n        {\n             \n            if (gBagMenu->toSwapPos == (u8)itemIndex)\n                BagMenu_PrintCursorAtPos(y, COLORID_GRAY_CURSOR);\n            else\n                BagMenu_PrintCursorAtPos(y, COLORID_NONE);\n        }\n\n        itemId = BagGetItemIdByPocketPosition(gBagPosition.pocket + 1, itemIndex);\n        itemQuantity = BagGetQuantityByPocketPosition(gBagPosition.pocket + 1, itemIndex);\n\n         \n        if (itemId >= ITEM_HM01 && itemId <= ITEM_HM08)\n            BlitBitmapToWindow(windowId, gBagMenuHMIcon_Gfx, 8, y - 1, 16, 16);\n\n        if (gBagPosition.pocket == BERRIES_POCKET)\n        {\n             \n            ConvertIntToDecimalStringN(gStringVar1, itemQuantity, STR_CONV_MODE_RIGHT_ALIGN, BERRY_CAPACITY_DIGITS);\n            StringExpandPlaceholders(gStringVar4, gText_xVar1);\n            offset = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 119);\n            BagMenu_Print(windowId, FONT_NARROW, gStringVar4, offset, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);\n        }\n        else if (gBagPosition.pocket != KEYITEMS_POCKET && GetItemImportance(itemId) == FALSE)\n        {\n             \n            ConvertIntToDecimalStringN(gStringVar1, itemQuantity, STR_CONV_MODE_RIGHT_ALIGN, BAG_ITEM_CAPACITY_DIGITS);\n            StringExpandPlaceholders(gStringVar4, gText_xVar1);\n            offset = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 119);\n            BagMenu_Print(windowId, FONT_NARROW, gStringVar4, offset, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);\n        }\n        else\n        {\n             \n            if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemId)\n                BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, 96, y - 1, 24, 16);\n        }\n    }",
+      "callsTo": [
+        "BagGetItemIdByPocketPosition",
+        "BagGetQuantityByPocketPosition",
+        "BagMenu_Print",
+        "BagMenu_PrintCursorAtPos",
+        "BlitBitmapToWindow",
+        "ConvertIntToDecimalStringN",
+        "GetItemImportance",
+        "GetStringRightAlignXOffset",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 45
+    },
+    "PrintItemDescription": {
+      "returnType": "void",
+      "signature": "static void PrintItemDescription(int itemIndex)",
+      "paramsRaw": "int itemIndex",
+      "paramsList": [
+        {
+          "name": "itemIndex",
+          "typeRaw": "int"
+        }
+      ],
+      "body": "const u8 *str;\n    if (itemIndex != LIST_CANCEL)\n    {\n        str = GetItemDescription(BagGetItemIdByPocketPosition(gBagPosition.pocket + 1, itemIndex));\n    }\n    else\n    {\n         \n        StringCopy(gStringVar1, gBagMenu_ReturnToStrings[gBagPosition.location]);\n        StringExpandPlaceholders(gStringVar4, gText_ReturnToVar1);\n        str = gStringVar4;\n    }\n    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, str, 3, 1, 0, 0, 0, COLORID_NORMAL);",
+      "callsTo": [
+        "BagGetItemIdByPocketPosition",
+        "BagMenu_Print",
+        "FillWindowPixelBuffer",
+        "GetItemDescription",
+        "PIXEL_FILL",
+        "StringCopy",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 14
+    },
+    "BagMenu_PrintCursor": {
+      "returnType": "void",
+      "signature": "static void BagMenu_PrintCursor(u8 listTaskId, u8 colorIndex)",
+      "paramsRaw": "u8 listTaskId, u8 colorIndex",
+      "paramsList": [
+        {
+          "name": "listTaskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "colorIndex",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "BagMenu_PrintCursorAtPos(ListMenuGetYCoordForPrintingArrowCursor(listTaskId), colorIndex);",
+      "callsTo": [
+        "BagMenu_PrintCursorAtPos",
+        "ListMenuGetYCoordForPrintingArrowCursor"
+      ],
+      "lineCount": 1
+    },
+    "BagMenu_PrintCursorAtPos": {
+      "returnType": "void",
+      "signature": "static void BagMenu_PrintCursorAtPos(u8 y, u8 colorIndex)",
+      "paramsRaw": "u8 y, u8 colorIndex",
+      "paramsList": [
+        {
+          "name": "y",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "colorIndex",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (colorIndex == COLORID_NONE)\n        FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, GetMenuCursorDimensionByFont(FONT_NORMAL, 0), GetMenuCursorDimensionByFont(FONT_NORMAL, 1));\n    else\n        BagMenu_Print(WIN_ITEM_LIST, FONT_NORMAL, gText_SelectorArrow2, 0, y, 0, 0, 0, colorIndex);",
+      "callsTo": [
+        "BagMenu_Print",
+        "FillWindowPixelRect",
+        "GetMenuCursorDimensionByFont",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 4
+    },
+    "CreatePocketScrollArrowPair": {
+      "returnType": "void",
+      "signature": "static void CreatePocketScrollArrowPair(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagMenu->pocketScrollArrowsTask == TASK_NONE)\n        gBagMenu->pocketScrollArrowsTask = AddScrollIndicatorArrowPairParameterized(\n            SCROLL_ARROW_UP,\n            172,\n            12,\n            148,\n            gBagMenu->numItemStacks[gBagPosition.pocket] - gBagMenu->numShownItems[gBagPosition.pocket],\n            TAG_POCKET_SCROLL_ARROW,\n            TAG_POCKET_SCROLL_ARROW,\n            &gBagPosition.scrollPosition[gBagPosition.pocket]);",
+      "callsTo": [
+        "AddScrollIndicatorArrowPairParameterized"
+      ],
+      "lineCount": 10
+    },
+    "BagDestroyPocketScrollArrowPair": {
+      "returnType": "void",
+      "signature": "void BagDestroyPocketScrollArrowPair(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagMenu->pocketScrollArrowsTask != TASK_NONE)\n    {\n        RemoveScrollIndicatorArrowPair(gBagMenu->pocketScrollArrowsTask);\n        gBagMenu->pocketScrollArrowsTask = TASK_NONE;\n    }\n    DestroyPocketSwitchArrowPair();",
+      "callsTo": [
+        "DestroyPocketSwitchArrowPair",
+        "RemoveScrollIndicatorArrowPair"
+      ],
+      "lineCount": 6
+    },
+    "CreatePocketSwitchArrowPair": {
+      "returnType": "void",
+      "signature": "static void CreatePocketSwitchArrowPair(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagMenu->pocketSwitchDisabled != TRUE && gBagMenu->pocketSwitchArrowsTask == TASK_NONE)\n        gBagMenu->pocketSwitchArrowsTask = AddScrollIndicatorArrowPair(&sBagScrollArrowsTemplate, &gBagPosition.pocketSwitchArrowPos);",
+      "callsTo": [
+        "AddScrollIndicatorArrowPair"
+      ],
+      "lineCount": 2
+    },
+    "DestroyPocketSwitchArrowPair": {
+      "returnType": "void",
+      "signature": "static void DestroyPocketSwitchArrowPair(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagMenu->pocketSwitchArrowsTask != TASK_NONE)\n    {\n        RemoveScrollIndicatorArrowPair(gBagMenu->pocketSwitchArrowsTask);\n        gBagMenu->pocketSwitchArrowsTask = TASK_NONE;\n    }",
+      "callsTo": [
+        "RemoveScrollIndicatorArrowPair"
+      ],
+      "lineCount": 5
+    },
+    "FreeBagMenu": {
+      "returnType": "void",
+      "signature": "static void FreeBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "Free(sListBuffer2);\n    Free(sListBuffer1);\n    FreeAllWindowBuffers();\n    Free(gBagMenu);",
+      "callsTo": [
+        "Free",
+        "FreeAllWindowBuffers"
+      ],
+      "lineCount": 4
+    },
+    "Task_FadeAndCloseBagMenu": {
+      "returnType": "void",
+      "signature": "void Task_FadeAndCloseBagMenu(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n    gTasks[taskId].func = Task_CloseBagMenu;",
+      "callsTo": [
+        "BeginNormalPaletteFade"
+      ],
+      "lineCount": 2
+    },
+    "Task_CloseBagMenu": {
+      "returnType": "void",
+      "signature": "static void Task_CloseBagMenu(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    if (!gPaletteFade.active)\n    {\n        DestroyListMenuTask(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);\n\n         \n         \n        if (gBagMenu->newScreenCallback != NULL)\n            SetMainCallback2(gBagMenu->newScreenCallback);\n        else\n            SetMainCallback2(gBagPosition.exitCallback);\n\n        BagDestroyPocketScrollArrowPair();\n        ResetSpriteData();\n        FreeAllSpritePalettes();\n        FreeBagMenu();\n        DestroyTask(taskId);\n    }",
+      "callsTo": [
+        "BagDestroyPocketScrollArrowPair",
+        "DestroyListMenuTask",
+        "DestroyTask",
+        "FreeAllSpritePalettes",
+        "FreeBagMenu",
+        "ResetSpriteData",
+        "SetMainCallback2"
+      ],
+      "lineCount": 18
+    },
+    "UpdatePocketItemList": {
+      "returnType": "void",
+      "signature": "void UpdatePocketItemList(u8 pocketId)",
+      "paramsRaw": "u8 pocketId",
+      "paramsList": [
+        {
+          "name": "pocketId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u16 i;\n    struct BagPocket *pocket = &gBagPockets[pocketId];\n    switch (pocketId)\n    {\n    case TMHM_POCKET:\n    case BERRIES_POCKET:\n        SortBerriesOrTMHMs(pocket);\n        break;\n    default:\n        CompactItemsInBagPocket(pocket);\n        break;\n    }\n\n    gBagMenu->numItemStacks[pocketId] = 0;\n\n    for (i = 0; i < pocket->capacity && pocket->itemSlots[i].itemId; i++)\n        gBagMenu->numItemStacks[pocketId]++;\n\n    if (!gBagMenu->hideCloseBagText)\n        gBagMenu->numItemStacks[pocketId]++;\n\n    if (gBagMenu->numItemStacks[pocketId] > MAX_ITEMS_SHOWN)\n        gBagMenu->numShownItems[pocketId] = MAX_ITEMS_SHOWN;\n    else\n        gBagMenu->numShownItems[pocketId] = gBagMenu->numItemStacks[pocketId];",
+      "callsTo": [
+        "CompactItemsInBagPocket",
+        "SortBerriesOrTMHMs"
+      ],
+      "lineCount": 25
+    },
+    "UpdatePocketItemLists": {
+      "returnType": "void",
+      "signature": "static void UpdatePocketItemLists(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n    for (i = 0; i < POCKETS_COUNT; i++)\n        UpdatePocketItemList(i);",
+      "callsTo": [
+        "UpdatePocketItemList"
+      ],
+      "lineCount": 3
+    },
+    "UpdatePocketListPosition": {
+      "returnType": "void",
+      "signature": "void UpdatePocketListPosition(u8 pocketId)",
+      "paramsRaw": "u8 pocketId",
+      "paramsList": [
+        {
+          "name": "pocketId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetCursorWithinListBounds(&gBagPosition.scrollPosition[pocketId], &gBagPosition.cursorPosition[pocketId], gBagMenu->numShownItems[pocketId], gBagMenu->numItemStacks[pocketId]);",
+      "callsTo": [
+        "SetCursorWithinListBounds"
+      ],
+      "lineCount": 1
+    },
+    "InitPocketListPositions": {
+      "returnType": "void",
+      "signature": "static void InitPocketListPositions(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n    for (i = 0; i < POCKETS_COUNT; i++)\n        UpdatePocketListPosition(i);",
+      "callsTo": [
+        "UpdatePocketListPosition"
+      ],
+      "lineCount": 3
+    },
+    "InitPocketScrollPositions": {
+      "returnType": "void",
+      "signature": "static void InitPocketScrollPositions(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n    for (i = 0; i < POCKETS_COUNT; i++)\n        SetCursorScrollWithinListBounds(&gBagPosition.scrollPosition[i], &gBagPosition.cursorPosition[i], gBagMenu->numShownItems[i], gBagMenu->numItemStacks[i], MAX_ITEMS_SHOWN);",
+      "callsTo": [
+        "SetCursorScrollWithinListBounds"
+      ],
+      "lineCount": 3
+    },
+    "GetItemListPosition": {
+      "returnType": "u8",
+      "signature": "u8 GetItemListPosition(u8 pocketId)",
+      "paramsRaw": "u8 pocketId",
+      "paramsList": [
+        {
+          "name": "pocketId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "return gBagPosition.scrollPosition[pocketId] + gBagPosition.cursorPosition[pocketId];",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "DisplayItemMessage": {
+      "returnType": "void",
+      "signature": "void DisplayItemMessage(u8 taskId, u8 fontId, const u8 *str, TaskFunc callback)",
+      "paramsRaw": "u8 taskId, u8 fontId, const u8 *str, TaskFunc callback",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "fontId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "str",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "callback",
+          "typeRaw": "TaskFunc"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    tMsgWindowId = AddItemMessageWindow(ITEMWIN_MESSAGE);\n    FillWindowPixelBuffer(tMsgWindowId, PIXEL_FILL(1));\n    DisplayMessageAndContinueTask(taskId, tMsgWindowId, 10, 13, fontId, GetPlayerTextSpeedDelay(), str, callback);\n    ScheduleBgCopyTilemapToVram(1);",
+      "callsTo": [
+        "AddItemMessageWindow",
+        "DisplayMessageAndContinueTask",
+        "FillWindowPixelBuffer",
+        "GetPlayerTextSpeedDelay",
+        "PIXEL_FILL",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 6
+    },
+    "CloseItemMessage": {
+      "returnType": "void",
+      "signature": "void CloseItemMessage(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n    RemoveItemMessageWindow(ITEMWIN_MESSAGE);\n    DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);\n    UpdatePocketItemList(gBagPosition.pocket);\n    UpdatePocketListPosition(gBagPosition.pocket);\n    LoadBagItemListBuffers(gBagPosition.pocket);\n    tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);\n    ScheduleBgCopyTilemapToVram(0);\n    ReturnToItemList(taskId);",
+      "callsTo": [
+        "DestroyListMenuTask",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "RemoveItemMessageWindow",
+        "ReturnToItemList",
+        "ScheduleBgCopyTilemapToVram",
+        "UpdatePocketItemList",
+        "UpdatePocketListPosition"
+      ],
+      "lineCount": 11
+    },
+    "AddItemQuantityWindow": {
+      "returnType": "void",
+      "signature": "static void AddItemQuantityWindow(u8 windowType)",
+      "paramsRaw": "u8 windowType",
+      "paramsList": [
+        {
+          "name": "windowType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u32 windowId = BagMenu_AddWindow(windowType);\n    PrintItemQuantity(windowId, 1, TEXT_SKIP_DRAW);\n    CopyWindowToVram(windowId, 3);",
+      "callsTo": [
+        "BagMenu_AddWindow",
+        "CopyWindowToVram",
+        "PrintItemQuantity"
+      ],
+      "lineCount": 3
+    },
+    "PrintItemQuantity": {
+      "returnType": "void",
+      "signature": "static void PrintItemQuantity(u8 windowId, s16 quantity, u32 speed)",
+      "paramsRaw": "u8 windowId, s16 quantity, u32 speed",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "quantity",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "speed",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "u8 numDigits = (gBagPosition.pocket == BERRIES_POCKET) ? BERRY_CAPACITY_DIGITS : BAG_ITEM_CAPACITY_DIGITS;\n    ConvertIntToDecimalStringN(gStringVar1, quantity, STR_CONV_MODE_LEADING_ZEROS, numDigits);\n    StringExpandPlaceholders(gStringVar4, gText_xVar1);\n    AddTextPrinterParameterized(windowId, FONT_NORMAL, gStringVar4, GetStringCenterAlignXOffset(FONT_NORMAL, gStringVar4, 0x28), 2, speed, NULL);",
+      "callsTo": [
+        "AddTextPrinterParameterized",
+        "ConvertIntToDecimalStringN",
+        "GetStringCenterAlignXOffset",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 4
+    },
+    "PrintItemSoldAmount": {
+      "returnType": "void",
+      "signature": "static void PrintItemSoldAmount(int windowId, int numSold, int moneyEarned)",
+      "paramsRaw": "int windowId, int numSold, int moneyEarned",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "int"
+        },
+        {
+          "name": "numSold",
+          "typeRaw": "int"
+        },
+        {
+          "name": "moneyEarned",
+          "typeRaw": "int"
+        }
+      ],
+      "body": "u8 numDigits = (gBagPosition.pocket == BERRIES_POCKET) ? BERRY_CAPACITY_DIGITS : BAG_ITEM_CAPACITY_DIGITS;\n    ConvertIntToDecimalStringN(gStringVar1, numSold, STR_CONV_MODE_LEADING_ZEROS, numDigits);\n    StringExpandPlaceholders(gStringVar4, gText_xVar1);\n    AddTextPrinterParameterized(windowId, FONT_NORMAL, gStringVar4, 0, 1, TEXT_SKIP_DRAW, 0);\n    PrintMoneyAmount(windowId, 38, 1, moneyEarned, 0);",
+      "callsTo": [
+        "AddTextPrinterParameterized",
+        "ConvertIntToDecimalStringN",
+        "PrintMoneyAmount",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 5
+    },
+    "Task_BagMenu_HandleInput": {
+      "returnType": "void",
+      "signature": "static void Task_BagMenu_HandleInput(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n    s32 listPosition;\n\n    if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)\n    {\n        switch (GetSwitchBagPocketDirection())\n        {\n        case SWITCH_POCKET_LEFT:\n            SwitchBagPocket(taskId, MENU_CURSOR_DELTA_LEFT, FALSE);\n            return;\n        case SWITCH_POCKET_RIGHT:\n            SwitchBagPocket(taskId, MENU_CURSOR_DELTA_RIGHT, FALSE);\n            return;\n        default:\n            if (JOY_NEW(SELECT_BUTTON))\n            {\n                if (CanSwapItems() == TRUE)\n                {\n                    ListMenuGetScrollAndRow(tListTaskId, scrollPos, cursorPos);\n                    if ((*scrollPos + *cursorPos) != gBagMenu->numItemStacks[gBagPosition.pocket] - 1)\n                    {\n                        PlaySE(SE_SELECT);\n                        StartItemSwap(taskId);\n                    }\n                }\n                return;\n            }\n            break;\n        }\n\n        listPosition = ListMenu_ProcessInput(tListTaskId);\n        ListMenuGetScrollAndRow(tListTaskId, scrollPos, cursorPos);\n        switch (listPosition)\n        {\n        case LIST_NOTHING_CHOSEN:\n            break;\n        case LIST_CANCEL:\n            if (gBagPosition.location == ITEMMENULOCATION_BERRY_BLENDER_CRUSH)\n            {\n                PlaySE(SE_FAILURE);\n                break;\n            }\n            PlaySE(SE_SELECT);\n            gSpecialVar_ItemId = ITEM_NONE;\n            gTasks[taskId].func = Task_FadeAndCloseBagMenu;\n            break;\n        default:  \n            PlaySE(SE_SELECT);\n            BagDestroyPocketScrollArrowPair();\n            BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);\n            tListPosition = listPosition;\n            tQuantity = BagGetQuantityByPocketPosition(gBagPosition.pocket + 1, listPosition);\n            gSpecialVar_ItemId = BagGetItemIdByPocketPosition(gBagPosition.pocket + 1, listPosition);\n            sContextMenuFuncs[gBagPosition.location](taskId);\n            break;\n        }\n    }",
+      "callsTo": [
+        "BagDestroyPocketScrollArrowPair",
+        "BagGetItemIdByPocketPosition",
+        "BagGetQuantityByPocketPosition",
+        "BagMenu_PrintCursor",
+        "CanSwapItems",
+        "GetSwitchBagPocketDirection",
+        "JOY_NEW",
+        "ListMenuGetScrollAndRow",
+        "ListMenu_ProcessInput",
+        "MenuHelpers_ShouldWaitForLinkRecv",
+        "PlaySE",
+        "StartItemSwap",
+        "SwitchBagPocket"
+      ],
+      "lineCount": 59
+    },
+    "ReturnToItemList": {
+      "returnType": "void",
+      "signature": "static void ReturnToItemList(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "CreatePocketScrollArrowPair();\n    CreatePocketSwitchArrowPair();\n    ClearWindowTilemap(WIN_TMHM_INFO_ICONS);\n    ClearWindowTilemap(WIN_TMHM_INFO);\n    PutWindowTilemap(WIN_DESCRIPTION);\n    ScheduleBgCopyTilemapToVram(0);\n    gTasks[taskId].func = Task_BagMenu_HandleInput;",
+      "callsTo": [
+        "ClearWindowTilemap",
+        "CreatePocketScrollArrowPair",
+        "CreatePocketSwitchArrowPair",
+        "PutWindowTilemap",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 7
+    },
+    "GetSwitchBagPocketDirection": {
+      "returnType": "u8",
+      "signature": "static u8 GetSwitchBagPocketDirection(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 LRKeys;\n    if (gBagMenu->pocketSwitchDisabled)\n        return SWITCH_POCKET_NONE;\n    LRKeys = GetLRKeysPressed();\n    if (JOY_NEW(DPAD_LEFT) || LRKeys == MENU_L_PRESSED)\n    {\n        PlaySE(SE_SELECT);\n        return SWITCH_POCKET_LEFT;\n    }\n    if (JOY_NEW(DPAD_RIGHT) || LRKeys == MENU_R_PRESSED)\n    {\n        PlaySE(SE_SELECT);\n        return SWITCH_POCKET_RIGHT;\n    }\n    return SWITCH_POCKET_NONE;",
+      "callsTo": [
+        "GetLRKeysPressed",
+        "JOY_NEW",
+        "PlaySE"
+      ],
+      "lineCount": 15
+    },
+    "ChangeBagPocketId": {
+      "returnType": "void",
+      "signature": "static void ChangeBagPocketId(u8 *bagPocketId, s8 deltaBagPocketId)",
+      "paramsRaw": "u8 *bagPocketId, s8 deltaBagPocketId",
+      "paramsList": [
+        {
+          "name": "bagPocketId",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "deltaBagPocketId",
+          "typeRaw": "s8"
+        }
+      ],
+      "body": "if (deltaBagPocketId == MENU_CURSOR_DELTA_RIGHT && *bagPocketId == POCKETS_COUNT - 1)\n        *bagPocketId = 0;\n    else if (deltaBagPocketId == MENU_CURSOR_DELTA_LEFT && *bagPocketId == 0)\n        *bagPocketId = POCKETS_COUNT - 1;\n    else\n        *bagPocketId += deltaBagPocketId;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "SwitchBagPocket": {
+      "returnType": "void",
+      "signature": "static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseList)",
+      "paramsRaw": "u8 taskId, s16 deltaBagPocketId, bool16 skipEraseList",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "deltaBagPocketId",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "skipEraseList",
+          "typeRaw": "bool16"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u8 newPocket;\n\n    tPocketSwitchState = 0;\n    tPocketSwitchTimer = 0;\n    tPocketSwitchDir = deltaBagPocketId;\n    if (!skipEraseList)\n    {\n        ClearWindowTilemap(WIN_ITEM_LIST);\n        ClearWindowTilemap(WIN_DESCRIPTION);\n        DestroyListMenuTask(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);\n        ScheduleBgCopyTilemapToVram(0);\n        gSprites[gBagMenu->spriteIds[ITEMMENUSPRITE_ITEM + (gBagMenu->itemIconSlot ^ 1)]].invisible = TRUE;\n        BagDestroyPocketScrollArrowPair();\n    }\n    newPocket = gBagPosition.pocket;\n    ChangeBagPocketId(&newPocket, deltaBagPocketId);\n    if (deltaBagPocketId == MENU_CURSOR_DELTA_RIGHT)\n    {\n        PrintPocketNames(gPocketNamesStringsTable[gBagPosition.pocket], gPocketNamesStringsTable[newPocket]);\n        CopyPocketNameToWindow(0);\n    }\n    else\n    {\n        PrintPocketNames(gPocketNamesStringsTable[newPocket], gPocketNamesStringsTable[gBagPosition.pocket]);\n        CopyPocketNameToWindow(8);\n    }\n    DrawPocketIndicatorSquare(gBagPosition.pocket, FALSE);\n    DrawPocketIndicatorSquare(newPocket, TRUE);\n    FillBgTilemapBufferRect_Palette0(2, 11, 14, 2, 15, 16);\n    ScheduleBgCopyTilemapToVram(2);\n    SetBagVisualPocketId(newPocket, TRUE);\n    RemoveBagSprite(ITEMMENUSPRITE_BALL);\n    AddSwitchPocketRotatingBallSprite(deltaBagPocketId);\n    SetTaskFuncWithFollowupFunc(taskId, Task_SwitchBagPocket, gTasks[taskId].func);",
+      "callsTo": [
+        "AddSwitchPocketRotatingBallSprite",
+        "BagDestroyPocketScrollArrowPair",
+        "ChangeBagPocketId",
+        "ClearWindowTilemap",
+        "CopyPocketNameToWindow",
+        "DestroyListMenuTask",
+        "DrawPocketIndicatorSquare",
+        "FillBgTilemapBufferRect_Palette0",
+        "PrintPocketNames",
+        "RemoveBagSprite",
+        "ScheduleBgCopyTilemapToVram",
+        "SetBagVisualPocketId",
+        "SetTaskFuncWithFollowupFunc"
+      ],
+      "lineCount": 35
+    },
+    "Task_SwitchBagPocket": {
+      "returnType": "void",
+      "signature": "static void Task_SwitchBagPocket(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (!MenuHelpers_IsLinkActive() && !IsWallysBag())\n    {\n        switch (GetSwitchBagPocketDirection())\n        {\n        case SWITCH_POCKET_LEFT:\n            ChangeBagPocketId(&gBagPosition.pocket, tPocketSwitchDir);\n            SwitchTaskToFollowupFunc(taskId);\n            SwitchBagPocket(taskId, MENU_CURSOR_DELTA_LEFT, TRUE);\n            return;\n        case SWITCH_POCKET_RIGHT:\n            ChangeBagPocketId(&gBagPosition.pocket, tPocketSwitchDir);\n            SwitchTaskToFollowupFunc(taskId);\n            SwitchBagPocket(taskId, MENU_CURSOR_DELTA_RIGHT, TRUE);\n            return;\n        }\n    }\n    switch (tPocketSwitchState)\n    {\n    case 0:\n        DrawItemListBgRow(tPocketSwitchTimer);\n        if (!(++tPocketSwitchTimer & 1))\n        {\n            if (tPocketSwitchDir == MENU_CURSOR_DELTA_RIGHT)\n                CopyPocketNameToWindow((u8)(tPocketSwitchTimer >> 1));\n            else\n                CopyPocketNameToWindow((u8)(8 - (tPocketSwitchTimer >> 1)));\n        }\n        if (tPocketSwitchTimer == 16)\n            tPocketSwitchState++;\n        break;\n    case 1:\n        ChangeBagPocketId(&gBagPosition.pocket, tPocketSwitchDir);\n        LoadBagItemListBuffers(gBagPosition.pocket);\n        tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, gBagPosition.scrollPosition[gBagPosition.pocket], gBagPosition.cursorPosition[gBagPosition.pocket]);\n        PutWindowTilemap(WIN_DESCRIPTION);\n        PutWindowTilemap(WIN_POCKET_NAME);\n        ScheduleBgCopyTilemapToVram(0);\n        CreatePocketScrollArrowPair();\n        CreatePocketSwitchArrowPair();\n        SwitchTaskToFollowupFunc(taskId);\n    }",
+      "callsTo": [
+        "ChangeBagPocketId",
+        "CopyPocketNameToWindow",
+        "CreatePocketScrollArrowPair",
+        "CreatePocketSwitchArrowPair",
+        "DrawItemListBgRow",
+        "GetSwitchBagPocketDirection",
+        "IsWallysBag",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "MenuHelpers_IsLinkActive",
+        "PutWindowTilemap",
+        "ScheduleBgCopyTilemapToVram",
+        "SwitchBagPocket",
+        "SwitchTaskToFollowupFunc"
+      ],
+      "lineCount": 43
+    },
+    "DrawItemListBgRow": {
+      "returnType": "void",
+      "signature": "static void DrawItemListBgRow(u8 y)",
+      "paramsRaw": "u8 y",
+      "paramsList": [
+        {
+          "name": "y",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "FillBgTilemapBufferRect_Palette0(2, 17, 14, y + 2, 15, 1);\n    ScheduleBgCopyTilemapToVram(2);",
+      "callsTo": [
+        "FillBgTilemapBufferRect_Palette0",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 2
+    },
+    "DrawPocketIndicatorSquare": {
+      "returnType": "void",
+      "signature": "static void DrawPocketIndicatorSquare(u8 x, bool8 isCurrentPocket)",
+      "paramsRaw": "u8 x, bool8 isCurrentPocket",
+      "paramsList": [
+        {
+          "name": "x",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "isCurrentPocket",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (!isCurrentPocket)\n        FillBgTilemapBufferRect_Palette0(2, 0x1017, x + 5, 3, 1, 1);\n    else\n        FillBgTilemapBufferRect_Palette0(2, 0x102B, x + 5, 3, 1, 1);\n    ScheduleBgCopyTilemapToVram(2);",
+      "callsTo": [
+        "FillBgTilemapBufferRect_Palette0",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 5
+    },
+    "CanSwapItems": {
+      "returnType": "bool8",
+      "signature": "static bool8 CanSwapItems(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagPosition.location == ITEMMENULOCATION_FIELD\n     || gBagPosition.location == ITEMMENULOCATION_BATTLE)\n    {\n         \n        if (gBagPosition.pocket != TMHM_POCKET\n         && gBagPosition.pocket != BERRIES_POCKET)\n            return TRUE;\n    }\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "StartItemSwap": {
+      "returnType": "void",
+      "signature": "static void StartItemSwap(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    ListMenuSetTemplateField(tListTaskId, LISTFIELD_CURSORKIND, CURSOR_INVISIBLE);\n    tListPosition = gBagPosition.scrollPosition[gBagPosition.pocket] + gBagPosition.cursorPosition[gBagPosition.pocket];\n    gBagMenu->toSwapPos = tListPosition;\n    CopyItemName(BagGetItemIdByPocketPosition(gBagPosition.pocket + 1, tListPosition), gStringVar1);\n    StringExpandPlaceholders(gStringVar4, gText_MoveVar1Where);\n    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n    UpdateItemMenuSwapLinePos(tListPosition);\n    DestroyPocketSwitchArrowPair();\n    BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);\n    gTasks[taskId].func = Task_HandleSwappingItemsInput;",
+      "callsTo": [
+        "BagGetItemIdByPocketPosition",
+        "BagMenu_Print",
+        "BagMenu_PrintCursor",
+        "CopyItemName",
+        "DestroyPocketSwitchArrowPair",
+        "FillWindowPixelBuffer",
+        "ListMenuSetTemplateField",
+        "PIXEL_FILL",
+        "StringExpandPlaceholders",
+        "UpdateItemMenuSwapLinePos"
+      ],
+      "lineCount": 13
+    },
+    "Task_HandleSwappingItemsInput": {
+      "returnType": "void",
+      "signature": "static void Task_HandleSwappingItemsInput(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)\n    {\n        if (JOY_NEW(SELECT_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            ListMenuGetScrollAndRow(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);\n            DoItemSwap(taskId);\n        }\n        else\n        {\n            s32 input = ListMenu_ProcessInput(tListTaskId);\n            ListMenuGetScrollAndRow(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);\n            SetItemMenuSwapLineInvisibility(FALSE);\n            UpdateItemMenuSwapLinePos(gBagPosition.cursorPosition[gBagPosition.pocket]);\n            switch (input)\n            {\n            case LIST_NOTHING_CHOSEN:\n                break;\n            case LIST_CANCEL:\n                PlaySE(SE_SELECT);\n                if (JOY_NEW(A_BUTTON))\n                    DoItemSwap(taskId);\n                else\n                    CancelItemSwap(taskId);\n                break;\n            default:\n                PlaySE(SE_SELECT);\n                DoItemSwap(taskId);\n                break;\n            }\n        }\n    }",
+      "callsTo": [
+        "CancelItemSwap",
+        "DoItemSwap",
+        "JOY_NEW",
+        "ListMenuGetScrollAndRow",
+        "ListMenu_ProcessInput",
+        "MenuHelpers_ShouldWaitForLinkRecv",
+        "PlaySE",
+        "SetItemMenuSwapLineInvisibility",
+        "UpdateItemMenuSwapLinePos"
+      ],
+      "lineCount": 34
+    },
+    "DoItemSwap": {
+      "returnType": "void",
+      "signature": "static void DoItemSwap(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n    u16 realPos = (*scrollPos + *cursorPos);\n\n    if (tListPosition == realPos || tListPosition == realPos - 1)\n    {\n         \n        CancelItemSwap(taskId);\n    }\n    else\n    {\n        MoveItemSlotInList(gBagPockets[gBagPosition.pocket].itemSlots, tListPosition, realPos);\n        gBagMenu->toSwapPos = NOT_SWAPPING;\n        DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);\n        if (tListPosition < realPos)\n            gBagPosition.cursorPosition[gBagPosition.pocket]--;\n        LoadBagItemListBuffers(gBagPosition.pocket);\n        tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);\n        SetItemMenuSwapLineInvisibility(TRUE);\n        CreatePocketSwitchArrowPair();\n        gTasks[taskId].func = Task_BagMenu_HandleInput;\n    }",
+      "callsTo": [
+        "CancelItemSwap",
+        "CreatePocketSwitchArrowPair",
+        "DestroyListMenuTask",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "MoveItemSlotInList",
+        "SetItemMenuSwapLineInvisibility"
+      ],
+      "lineCount": 23
+    },
+    "CancelItemSwap": {
+      "returnType": "void",
+      "signature": "static void CancelItemSwap(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n\n    gBagMenu->toSwapPos = NOT_SWAPPING;\n    DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);\n    if (tListPosition < *scrollPos + *cursorPos)\n        gBagPosition.cursorPosition[gBagPosition.pocket]--;\n    LoadBagItemListBuffers(gBagPosition.pocket);\n    tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);\n    SetItemMenuSwapLineInvisibility(TRUE);\n    CreatePocketSwitchArrowPair();\n    gTasks[taskId].func = Task_BagMenu_HandleInput;",
+      "callsTo": [
+        "CreatePocketSwitchArrowPair",
+        "DestroyListMenuTask",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "SetItemMenuSwapLineInvisibility"
+      ],
+      "lineCount": 13
+    },
+    "OpenContextMenu": {
+      "returnType": "void",
+      "signature": "static void OpenContextMenu(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "switch (gBagPosition.location)\n    {\n    case ITEMMENULOCATION_BATTLE:\n    case ITEMMENULOCATION_WALLY:\n        if (GetItemBattleUsage(gSpecialVar_ItemId))\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_BattleUse;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BattleUse);\n        }\n        else\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);\n        }\n        break;\n    case ITEMMENULOCATION_BERRY_BLENDER_CRUSH:\n        gBagMenu->contextMenuItemsPtr = sContextMenuItems_BerryBlenderCrush;\n        gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BerryBlenderCrush);\n        break;\n    case ITEMMENULOCATION_APPRENTICE:\n        if (!GetItemImportance(gSpecialVar_ItemId) && gSpecialVar_ItemId != ITEM_ENIGMA_BERRY)\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Apprentice;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Apprentice);\n        }\n        else\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);\n        }\n        break;\n    case ITEMMENULOCATION_FAVOR_LADY:\n        if (!GetItemImportance(gSpecialVar_ItemId) && gSpecialVar_ItemId != ITEM_ENIGMA_BERRY)\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_FavorLady;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_FavorLady);\n        }\n        else\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);\n        }\n        break;\n    case ITEMMENULOCATION_QUIZ_LADY:\n        if (!GetItemImportance(gSpecialVar_ItemId) && gSpecialVar_ItemId != ITEM_ENIGMA_BERRY)\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_QuizLady;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_QuizLady);\n        }\n        else\n        {\n            gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;\n            gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);\n        }\n        break;\n    case ITEMMENULOCATION_PARTY:\n    case ITEMMENULOCATION_SHOP:\n    case ITEMMENULOCATION_BERRY_TREE:\n    case ITEMMENULOCATION_ITEMPC:\n    default:\n        if (MenuHelpers_IsLinkActive() == TRUE || InUnionRoom() == TRUE)\n        {\n            if (gBagPosition.pocket == KEYITEMS_POCKET || !IsHoldingItemAllowed(gSpecialVar_ItemId))\n            {\n                gBagMenu->contextMenuItemsPtr = sContextMenuItems_Cancel;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Cancel);\n            }\n            else\n            {\n                gBagMenu->contextMenuItemsPtr = sContextMenuItems_Give;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_Give);\n            }\n        }\n        else\n        {\n            switch (gBagPosition.pocket)\n            {\n            case ITEMS_POCKET:\n                gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_ItemsPocket);\n                memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_ItemsPocket, sizeof(sContextMenuItems_ItemsPocket));\n                if (ItemIsMail(gSpecialVar_ItemId) == TRUE)\n                    gBagMenu->contextMenuItemsBuffer[0] = ACTION_CHECK;\n                break;\n            case KEYITEMS_POCKET:\n                gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);\n                memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));\n                if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)\n                    gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;\n                if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE)\n                {\n                    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))\n                        gBagMenu->contextMenuItemsBuffer[0] = ACTION_WALK;\n                }\n                break;\n            case BALLS_POCKET:\n                gBagMenu->contextMenuItemsPtr = sContextMenuItems_BallsPocket;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BallsPocket);\n                break;\n            case TMHM_POCKET:\n                gBagMenu->contextMenuItemsPtr = sContextMenuItems_TmHmPocket;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TmHmPocket);\n                break;\n            case BERRIES_POCKET:\n                gBagMenu->contextMenuItemsPtr = sContextMenuItems_BerriesPocket;\n                gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BerriesPocket);\n                break;\n            }\n        }\n    }\n    if (gBagPosition.pocket == TMHM_POCKET)\n    {\n        ClearWindowTilemap(WIN_DESCRIPTION);\n        PrintTMHMMoveData(gSpecialVar_ItemId);\n        PutWindowTilemap(WIN_TMHM_INFO_ICONS);\n        PutWindowTilemap(WIN_TMHM_INFO);\n        ScheduleBgCopyTilemapToVram(0);\n    }\n    else\n    {\n        CopyItemName(gSpecialVar_ItemId, gStringVar1);\n        StringExpandPlaceholders(gStringVar4, gText_Var1IsSelected);\n        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n    }\n    if (gBagMenu->contextMenuNumItems == 1)\n        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x1));\n    else if (gBagMenu->contextMenuNumItems == 2)\n        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));\n    else if (gBagMenu->contextMenuNumItems == 4)\n        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x2), 2, 2);\n    else\n        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x3), 2, 3);",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BagMenu_AddWindow",
+        "BagMenu_Print",
+        "ClearWindowTilemap",
+        "CopyItemName",
+        "FillWindowPixelBuffer",
+        "GetItemBattleUsage",
+        "GetItemImportance",
+        "InUnionRoom",
+        "IsHoldingItemAllowed",
+        "ItemIsMail",
+        "MenuHelpers_IsLinkActive",
+        "PIXEL_FILL",
+        "PrintContextMenuItemGrid",
+        "PrintContextMenuItems",
+        "PrintTMHMMoveData",
+        "PutWindowTilemap",
+        "ScheduleBgCopyTilemapToVram",
+        "StringExpandPlaceholders",
+        "TestPlayerAvatarFlags"
+      ],
+      "lineCount": 134
+    },
+    "PrintContextMenuItems": {
+      "returnType": "void",
+      "signature": "static void PrintContextMenuItems(u8 windowId)",
+      "paramsRaw": "u8 windowId",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "PrintMenuActionTexts(windowId, FONT_NARROW, 8, 1, 0, 16, gBagMenu->contextMenuNumItems, sItemMenuActions, gBagMenu->contextMenuItemsPtr);\n    InitMenuInUpperLeftCornerNormal(windowId, gBagMenu->contextMenuNumItems, 0);",
+      "callsTo": [
+        "InitMenuInUpperLeftCornerNormal",
+        "PrintMenuActionTexts"
+      ],
+      "lineCount": 2
+    },
+    "PrintContextMenuItemGrid": {
+      "returnType": "void",
+      "signature": "static void PrintContextMenuItemGrid(u8 windowId, u8 columns, u8 rows)",
+      "paramsRaw": "u8 windowId, u8 columns, u8 rows",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "columns",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "rows",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "PrintMenuActionGrid(windowId, FONT_NARROW, 8, 1, 56, columns, rows, sItemMenuActions, gBagMenu->contextMenuItemsPtr);\n    InitMenuActionGrid(windowId, 56, columns, rows, 0);",
+      "callsTo": [
+        "InitMenuActionGrid",
+        "PrintMenuActionGrid"
+      ],
+      "lineCount": 2
+    },
+    "Task_ItemContext_Normal": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_Normal(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "OpenContextMenu(taskId);\n\n     \n     \n    if (gBagMenu->contextMenuNumItems <= 2)\n        gTasks[taskId].func = Task_ItemContext_SingleRow;\n    else\n        gTasks[taskId].func = Task_ItemContext_MultipleRows;",
+      "callsTo": [
+        "OpenContextMenu"
+      ],
+      "lineCount": 8
+    },
+    "Task_ItemContext_SingleRow": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_SingleRow(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)\n    {\n        s8 selection = Menu_ProcessInputNoWrap();\n        switch (selection)\n        {\n        case MENU_NOTHING_CHOSEN:\n            break;\n        case MENU_B_PRESSED:\n            PlaySE(SE_SELECT);\n            sItemMenuActions[ACTION_CANCEL].func.void_u8(taskId);\n            break;\n        default:\n            PlaySE(SE_SELECT);\n            sItemMenuActions[gBagMenu->contextMenuItemsPtr[selection]].func.void_u8(taskId);\n            break;\n        }\n    }",
+      "callsTo": [
+        "MenuHelpers_ShouldWaitForLinkRecv",
+        "Menu_ProcessInputNoWrap",
+        "PlaySE"
+      ],
+      "lineCount": 17
+    },
+    "Task_ItemContext_MultipleRows": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_MultipleRows(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)\n    {\n        s8 cursorPos = Menu_GetCursorPos();\n        if (JOY_NEW(DPAD_UP))\n        {\n            if (cursorPos > 0 && IsValidContextMenuPos(cursorPos - 2))\n            {\n                PlaySE(SE_SELECT);\n                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_UP);\n            }\n        }\n        else if (JOY_NEW(DPAD_DOWN))\n        {\n            if (cursorPos < (gBagMenu->contextMenuNumItems - 2) && IsValidContextMenuPos(cursorPos + 2))\n            {\n                PlaySE(SE_SELECT);\n                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_DOWN);\n            }\n        }\n        else if (JOY_NEW(DPAD_LEFT) || GetLRKeysPressed() == MENU_L_PRESSED)\n        {\n            if ((cursorPos & 1) && IsValidContextMenuPos(cursorPos - 1))\n            {\n                PlaySE(SE_SELECT);\n                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_LEFT, MENU_CURSOR_DELTA_NONE);\n            }\n        }\n        else if (JOY_NEW(DPAD_RIGHT) || GetLRKeysPressed() == MENU_R_PRESSED)\n        {\n            if (!(cursorPos & 1) && IsValidContextMenuPos(cursorPos + 1))\n            {\n                PlaySE(SE_SELECT);\n                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_RIGHT, MENU_CURSOR_DELTA_NONE);\n            }\n        }\n        else if (JOY_NEW(A_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            sItemMenuActions[gBagMenu->contextMenuItemsPtr[cursorPos]].func.void_u8(taskId);\n        }\n        else if (JOY_NEW(B_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            sItemMenuActions[ACTION_CANCEL].func.void_u8(taskId);\n        }\n    }",
+      "callsTo": [
+        "ChangeMenuGridCursorPosition",
+        "GetLRKeysPressed",
+        "IsValidContextMenuPos",
+        "JOY_NEW",
+        "MenuHelpers_ShouldWaitForLinkRecv",
+        "Menu_GetCursorPos",
+        "PlaySE"
+      ],
+      "lineCount": 46
+    },
+    "IsValidContextMenuPos": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsValidContextMenuPos(s8 cursorPos)",
+      "paramsRaw": "s8 cursorPos",
+      "paramsList": [
+        {
+          "name": "cursorPos",
+          "typeRaw": "s8"
+        }
+      ],
+      "body": "if (cursorPos < 0)\n        return FALSE;\n    if (cursorPos > gBagMenu->contextMenuNumItems)\n        return FALSE;\n    if (gBagMenu->contextMenuItemsPtr[cursorPos] == ACTION_DUMMY)\n        return FALSE;\n    return TRUE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "RemoveContextWindow": {
+      "returnType": "void",
+      "signature": "static void RemoveContextWindow(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagMenu->contextMenuNumItems == 1)\n        BagMenu_RemoveWindow(ITEMWIN_1x1);\n    else if (gBagMenu->contextMenuNumItems == 2)\n        BagMenu_RemoveWindow(ITEMWIN_1x2);\n    else if (gBagMenu->contextMenuNumItems == 4)\n        BagMenu_RemoveWindow(ITEMWIN_2x2);\n    else\n        BagMenu_RemoveWindow(ITEMWIN_2x3);",
+      "callsTo": [
+        "BagMenu_RemoveWindow"
+      ],
+      "lineCount": 8
+    },
+    "ItemMenu_UseOutOfBattle": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_UseOutOfBattle(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (GetItemFieldFunc(gSpecialVar_ItemId))\n    {\n        RemoveContextWindow();\n        if (CalculatePlayerPartyCount() == 0 && GetItemType(gSpecialVar_ItemId) == ITEM_USE_PARTY_MENU)\n        {\n            PrintThereIsNoPokemon(taskId);\n        }\n        else\n        {\n            FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n            ScheduleBgCopyTilemapToVram(0);\n            if (gBagPosition.pocket != BERRIES_POCKET)\n                GetItemFieldFunc(gSpecialVar_ItemId)(taskId);\n            else\n                ItemUseOutOfBattle_Berry(taskId);\n        }\n    }",
+      "callsTo": [
+        "CalculatePlayerPartyCount",
+        "FillWindowPixelBuffer",
+        "GetItemFieldFunc",
+        "GetItemType",
+        "ItemUseOutOfBattle_Berry",
+        "PIXEL_FILL",
+        "PrintThereIsNoPokemon",
+        "RemoveContextWindow",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 17
+    },
+    "ItemMenu_Toss": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_Toss(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    RemoveContextWindow();\n    tItemCount = 1;\n    if (tQuantity == 1)\n    {\n        AskTossItems(taskId);\n    }\n    else\n    {\n        CopyItemName(gSpecialVar_ItemId, gStringVar1);\n        StringExpandPlaceholders(gStringVar4, gText_TossHowManyVar1s);\n        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n        AddItemQuantityWindow(ITEMWIN_QUANTITY);\n        gTasks[taskId].func = Task_ChooseHowManyToToss;\n    }",
+      "callsTo": [
+        "AddItemQuantityWindow",
+        "AskTossItems",
+        "BagMenu_Print",
+        "CopyItemName",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL",
+        "RemoveContextWindow",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 17
+    },
+    "AskTossItems": {
+      "returnType": "void",
+      "signature": "static void AskTossItems(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    CopyItemName(gSpecialVar_ItemId, gStringVar1);\n    ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);\n    StringExpandPlaceholders(gStringVar4, gText_ConfirmTossItems);\n    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n    BagMenu_YesNo(taskId, ITEMWIN_YESNO_LOW, &sYesNoTossFunctions);",
+      "callsTo": [
+        "BagMenu_Print",
+        "BagMenu_YesNo",
+        "ConvertIntToDecimalStringN",
+        "CopyItemName",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 8
+    },
+    "CancelToss": {
+      "returnType": "void",
+      "signature": "static void CancelToss(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    PrintItemDescription(tListPosition);\n    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);\n    ReturnToItemList(taskId);",
+      "callsTo": [
+        "BagMenu_PrintCursor",
+        "PrintItemDescription",
+        "ReturnToItemList"
+      ],
+      "lineCount": 5
+    },
+    "Task_ChooseHowManyToToss": {
+      "returnType": "void",
+      "signature": "static void Task_ChooseHowManyToToss(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (AdjustQuantityAccordingToDPadInput(&tItemCount, tQuantity) == TRUE)\n    {\n         \n        PrintItemQuantity(gBagMenu->windowIds[ITEMWIN_QUANTITY], tItemCount, 0);\n    }\n    else if (JOY_NEW(A_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        BagMenu_RemoveWindow(ITEMWIN_QUANTITY);\n        AskTossItems(taskId);\n    }\n    else if (JOY_NEW(B_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        BagMenu_RemoveWindow(ITEMWIN_QUANTITY);\n        CancelToss(taskId);\n    }",
+      "callsTo": [
+        "AdjustQuantityAccordingToDPadInput",
+        "AskTossItems",
+        "BagMenu_RemoveWindow",
+        "CancelToss",
+        "JOY_NEW",
+        "PlaySE",
+        "PrintItemQuantity"
+      ],
+      "lineCount": 19
+    },
+    "ConfirmToss": {
+      "returnType": "void",
+      "signature": "static void ConfirmToss(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    CopyItemName(gSpecialVar_ItemId, gStringVar1);\n    ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);\n    StringExpandPlaceholders(gStringVar4, gText_ThrewAwayVar2Var1s);\n    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n    gTasks[taskId].func = Task_RemoveItemFromBag;",
+      "callsTo": [
+        "BagMenu_Print",
+        "ConvertIntToDecimalStringN",
+        "CopyItemName",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 8
+    },
+    "Task_RemoveItemFromBag": {
+      "returnType": "void",
+      "signature": "static void Task_RemoveItemFromBag(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n\n    if (JOY_NEW(A_BUTTON | B_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        RemoveBagItem(gSpecialVar_ItemId, tItemCount);\n        DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);\n        UpdatePocketItemList(gBagPosition.pocket);\n        UpdatePocketListPosition(gBagPosition.pocket);\n        LoadBagItemListBuffers(gBagPosition.pocket);\n        tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);\n        ScheduleBgCopyTilemapToVram(0);\n        ReturnToItemList(taskId);\n    }",
+      "callsTo": [
+        "DestroyListMenuTask",
+        "JOY_NEW",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "PlaySE",
+        "RemoveBagItem",
+        "ReturnToItemList",
+        "ScheduleBgCopyTilemapToVram",
+        "UpdatePocketItemList",
+        "UpdatePocketListPosition"
+      ],
+      "lineCount": 16
+    },
+    "ItemMenu_Register": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_Register(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n\n    if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)\n        gSaveBlock1Ptr->registeredItem = ITEM_NONE;\n    else\n        gSaveBlock1Ptr->registeredItem = gSpecialVar_ItemId;\n    DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);\n    LoadBagItemListBuffers(gBagPosition.pocket);\n    tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);\n    ScheduleBgCopyTilemapToVram(0);\n    ItemMenu_Cancel(taskId);",
+      "callsTo": [
+        "DestroyListMenuTask",
+        "ItemMenu_Cancel",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 13
+    },
+    "ItemMenu_Give": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_Give(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "RemoveContextWindow();\n    if (!IsWritingMailAllowed(gSpecialVar_ItemId))\n    {\n        DisplayItemMessage(taskId, FONT_NORMAL, gText_CantWriteMail, HandleErrorMessage);\n    }\n    else if (!GetItemImportance(gSpecialVar_ItemId))\n    {\n        if (CalculatePlayerPartyCount() == 0)\n        {\n            PrintThereIsNoPokemon(taskId);\n        }\n        else\n        {\n            gBagMenu->newScreenCallback = CB2_ChooseMonToGiveItem;\n            Task_FadeAndCloseBagMenu(taskId);\n        }\n    }\n    else\n    {\n        PrintItemCantBeHeld(taskId);\n    }",
+      "callsTo": [
+        "CalculatePlayerPartyCount",
+        "DisplayItemMessage",
+        "GetItemImportance",
+        "IsWritingMailAllowed",
+        "PrintItemCantBeHeld",
+        "PrintThereIsNoPokemon",
+        "RemoveContextWindow",
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 21
+    },
+    "PrintThereIsNoPokemon": {
+      "returnType": "void",
+      "signature": "static void PrintThereIsNoPokemon(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "DisplayItemMessage(taskId, FONT_NORMAL, gText_NoPokemon, HandleErrorMessage);",
+      "callsTo": [
+        "DisplayItemMessage"
+      ],
+      "lineCount": 1
+    },
+    "PrintItemCantBeHeld": {
+      "returnType": "void",
+      "signature": "static void PrintItemCantBeHeld(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "CopyItemName(gSpecialVar_ItemId, gStringVar1);\n    StringExpandPlaceholders(gStringVar4, gText_Var1CantBeHeld);\n    DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, HandleErrorMessage);",
+      "callsTo": [
+        "CopyItemName",
+        "DisplayItemMessage",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 3
+    },
+    "HandleErrorMessage": {
+      "returnType": "void",
+      "signature": "static void HandleErrorMessage(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(A_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        CloseItemMessage(taskId);\n    }",
+      "callsTo": [
+        "CloseItemMessage",
+        "JOY_NEW",
+        "PlaySE"
+      ],
+      "lineCount": 5
+    },
+    "ItemMenu_CheckTag": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_CheckTag(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gBagMenu->newScreenCallback = DoBerryTagScreen;\n    Task_FadeAndCloseBagMenu(taskId);",
+      "callsTo": [
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 2
+    },
+    "ItemMenu_Cancel": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_Cancel(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    RemoveContextWindow();\n    PrintItemDescription(tListPosition);\n    ScheduleBgCopyTilemapToVram(0);\n    ScheduleBgCopyTilemapToVram(1);\n    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);\n    ReturnToItemList(taskId);",
+      "callsTo": [
+        "BagMenu_PrintCursor",
+        "PrintItemDescription",
+        "RemoveContextWindow",
+        "ReturnToItemList",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 8
+    },
+    "ItemMenu_UseInBattle": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_UseInBattle(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (GetItemBattleFunc(gSpecialVar_ItemId))\n    {\n        RemoveContextWindow();\n        GetItemBattleFunc(gSpecialVar_ItemId)(taskId);\n    }",
+      "callsTo": [
+        "GetItemBattleFunc",
+        "RemoveContextWindow"
+      ],
+      "lineCount": 5
+    },
+    "CB2_ReturnToBagMenuPocket": {
+      "returnType": "void",
+      "signature": "void CB2_ReturnToBagMenuPocket(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "GoToBagMenu(ITEMMENULOCATION_LAST, POCKETS_COUNT, NULL);",
+      "callsTo": [
+        "GoToBagMenu"
+      ],
+      "lineCount": 1
+    },
+    "Task_ItemContext_GiveToParty": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_GiveToParty(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (!IsWritingMailAllowed(gSpecialVar_ItemId))\n    {\n        DisplayItemMessage(taskId, FONT_NORMAL, gText_CantWriteMail, HandleErrorMessage);\n    }\n    else if (!IsHoldingItemAllowed(gSpecialVar_ItemId))\n    {\n        CopyItemName(gSpecialVar_ItemId, gStringVar1);\n        StringExpandPlaceholders(gStringVar4, gText_Var1CantBeHeldHere);\n        DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, HandleErrorMessage);\n    }\n    else if (gBagPosition.pocket != KEYITEMS_POCKET && !GetItemImportance(gSpecialVar_ItemId))\n    {\n        Task_FadeAndCloseBagMenu(taskId);\n    }\n    else\n    {\n        PrintItemCantBeHeld(taskId);\n    }",
+      "callsTo": [
+        "CopyItemName",
+        "DisplayItemMessage",
+        "GetItemImportance",
+        "IsHoldingItemAllowed",
+        "IsWritingMailAllowed",
+        "PrintItemCantBeHeld",
+        "StringExpandPlaceholders",
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 18
+    },
+    "Task_ItemContext_GiveToPC": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_GiveToPC(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (ItemIsMail(gSpecialVar_ItemId) == TRUE)\n        DisplayItemMessage(taskId, FONT_NORMAL, gText_CantWriteMail, HandleErrorMessage);\n    else if (gBagPosition.pocket != KEYITEMS_POCKET && !GetItemImportance(gSpecialVar_ItemId))\n        gTasks[taskId].func = Task_FadeAndCloseBagMenu;\n    else\n        PrintItemCantBeHeld(taskId);",
+      "callsTo": [
+        "DisplayItemMessage",
+        "GetItemImportance",
+        "ItemIsMail",
+        "PrintItemCantBeHeld"
+      ],
+      "lineCount": 6
+    },
+    "UseRegisteredKeyItemOnField": {
+      "returnType": "bool8",
+      "signature": "bool8 UseRegisteredKeyItemOnField(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 taskId;\n\n    if (InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE)\n        return FALSE;\n    HideMapNamePopUpWindow();\n    ChangeBgY_ScreenOff(0, 0, BG_COORD_SET);\n    if (gSaveBlock1Ptr->registeredItem != ITEM_NONE)\n    {\n        if (CheckBagHasItem(gSaveBlock1Ptr->registeredItem, 1) == TRUE)\n        {\n            LockPlayerFieldControls();\n            FreezeObjectEvents();\n            PlayerFreeze();\n            StopPlayerAvatar();\n            gSpecialVar_ItemId = gSaveBlock1Ptr->registeredItem;\n            taskId = CreateTask(GetItemFieldFunc(gSaveBlock1Ptr->registeredItem), 8);\n            gTasks[taskId].tUsingRegisteredKeyItem = TRUE;\n            return TRUE;\n        }\n        else\n        {\n            gSaveBlock1Ptr->registeredItem = ITEM_NONE;\n        }\n    }\n    ScriptContext_SetupScript(EventScript_SelectWithoutRegisteredItem);\n    return TRUE;",
+      "callsTo": [
+        "ChangeBgY_ScreenOff",
+        "CheckBagHasItem",
+        "CreateTask",
+        "CurrentBattlePyramidLocation",
+        "FreezeObjectEvents",
+        "GetItemFieldFunc",
+        "HideMapNamePopUpWindow",
+        "InBattlePike",
+        "InMultiPartnerRoom",
+        "InUnionRoom",
+        "LockPlayerFieldControls",
+        "PlayerFreeze",
+        "ScriptContext_SetupScript",
+        "StopPlayerAvatar"
+      ],
+      "lineCount": 26
+    },
+    "Task_ItemContext_Sell": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_Sell(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (GetItemPrice(gSpecialVar_ItemId) == 0)\n    {\n        CopyItemName(gSpecialVar_ItemId, gStringVar2);\n        StringExpandPlaceholders(gStringVar4, gText_CantBuyKeyItem);\n        DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, CloseItemMessage);\n    }\n    else\n    {\n        tItemCount = 1;\n        if (tQuantity == 1)\n        {\n            DisplayCurrentMoneyWindow();\n            DisplaySellItemPriceAndConfirm(taskId);\n        }\n        else\n        {\n            CopyItemName(gSpecialVar_ItemId, gStringVar2);\n            StringExpandPlaceholders(gStringVar4, gText_HowManyToSell);\n            DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, InitSellHowManyInput);\n        }\n    }",
+      "callsTo": [
+        "CopyItemName",
+        "DisplayCurrentMoneyWindow",
+        "DisplayItemMessage",
+        "DisplaySellItemPriceAndConfirm",
+        "GetItemPrice",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 23
+    },
+    "DisplaySellItemPriceAndConfirm": {
+      "returnType": "void",
+      "signature": "static void DisplaySellItemPriceAndConfirm(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    ConvertIntToDecimalStringN(gStringVar1, (GetItemPrice(gSpecialVar_ItemId) / 2) * tItemCount, STR_CONV_MODE_LEFT_ALIGN, 6);\n    StringExpandPlaceholders(gStringVar4, gText_ICanPayVar1);\n    DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, AskSellItems);",
+      "callsTo": [
+        "ConvertIntToDecimalStringN",
+        "DisplayItemMessage",
+        "GetItemPrice",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 5
+    },
+    "AskSellItems": {
+      "returnType": "void",
+      "signature": "static void AskSellItems(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "BagMenu_YesNo(taskId, ITEMWIN_YESNO_HIGH, &sYesNoSellItemFunctions);",
+      "callsTo": [
+        "BagMenu_YesNo"
+      ],
+      "lineCount": 1
+    },
+    "CancelSell": {
+      "returnType": "void",
+      "signature": "static void CancelSell(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    RemoveMoneyWindow();\n    RemoveItemMessageWindow(ITEMWIN_MESSAGE);\n    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);\n    ReturnToItemList(taskId);",
+      "callsTo": [
+        "BagMenu_PrintCursor",
+        "RemoveItemMessageWindow",
+        "RemoveMoneyWindow",
+        "ReturnToItemList"
+      ],
+      "lineCount": 6
+    },
+    "InitSellHowManyInput": {
+      "returnType": "void",
+      "signature": "static void InitSellHowManyInput(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u8 windowId = BagMenu_AddWindow(ITEMWIN_QUANTITY_WIDE);\n\n    PrintItemSoldAmount(windowId, 1, (GetItemPrice(gSpecialVar_ItemId) / 2) * tItemCount);\n    DisplayCurrentMoneyWindow();\n    gTasks[taskId].func = Task_ChooseHowManyToSell;",
+      "callsTo": [
+        "BagMenu_AddWindow",
+        "DisplayCurrentMoneyWindow",
+        "GetItemPrice",
+        "PrintItemSoldAmount"
+      ],
+      "lineCount": 6
+    },
+    "Task_ChooseHowManyToSell": {
+      "returnType": "void",
+      "signature": "static void Task_ChooseHowManyToSell(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (AdjustQuantityAccordingToDPadInput(&tItemCount, tQuantity) == TRUE)\n    {\n        PrintItemSoldAmount(gBagMenu->windowIds[ITEMWIN_QUANTITY_WIDE], tItemCount, (GetItemPrice(gSpecialVar_ItemId) / 2) * tItemCount);\n    }\n    else if (JOY_NEW(A_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        BagMenu_RemoveWindow(ITEMWIN_QUANTITY_WIDE);\n        DisplaySellItemPriceAndConfirm(taskId);\n    }\n    else if (JOY_NEW(B_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);\n        RemoveMoneyWindow();\n        BagMenu_RemoveWindow(ITEMWIN_QUANTITY_WIDE);\n        RemoveItemMessageWindow(ITEMWIN_MESSAGE);\n        ReturnToItemList(taskId);\n    }",
+      "callsTo": [
+        "AdjustQuantityAccordingToDPadInput",
+        "BagMenu_PrintCursor",
+        "BagMenu_RemoveWindow",
+        "DisplaySellItemPriceAndConfirm",
+        "GetItemPrice",
+        "JOY_NEW",
+        "PlaySE",
+        "PrintItemSoldAmount",
+        "RemoveItemMessageWindow",
+        "RemoveMoneyWindow",
+        "ReturnToItemList"
+      ],
+      "lineCount": 21
+    },
+    "ConfirmSell": {
+      "returnType": "void",
+      "signature": "static void ConfirmSell(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    CopyItemName(gSpecialVar_ItemId, gStringVar2);\n    ConvertIntToDecimalStringN(gStringVar1, (GetItemPrice(gSpecialVar_ItemId) / 2) * tItemCount, STR_CONV_MODE_LEFT_ALIGN, 6);\n    StringExpandPlaceholders(gStringVar4, gText_TurnedOverVar1ForVar2);\n    DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, SellItem);",
+      "callsTo": [
+        "ConvertIntToDecimalStringN",
+        "CopyItemName",
+        "DisplayItemMessage",
+        "GetItemPrice",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 6
+    },
+    "SellItem": {
+      "returnType": "void",
+      "signature": "static void SellItem(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n    u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];\n    u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];\n\n    PlaySE(SE_SHOP);\n    RemoveBagItem(gSpecialVar_ItemId, tItemCount);\n    AddMoney(&gSaveBlock1Ptr->money, (GetItemPrice(gSpecialVar_ItemId) / 2) * tItemCount);\n    DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);\n    UpdatePocketItemList(gBagPosition.pocket);\n    UpdatePocketListPosition(gBagPosition.pocket);\n    LoadBagItemListBuffers(gBagPosition.pocket);\n    tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);\n    BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);\n    PrintMoneyAmountInMoneyBox(gBagMenu->windowIds[ITEMWIN_MONEY], GetMoney(&gSaveBlock1Ptr->money), 0);\n    gTasks[taskId].func = WaitAfterItemSell;",
+      "callsTo": [
+        "AddMoney",
+        "BagMenu_PrintCursor",
+        "DestroyListMenuTask",
+        "GetItemPrice",
+        "GetMoney",
+        "ListMenuInit",
+        "LoadBagItemListBuffers",
+        "PlaySE",
+        "PrintMoneyAmountInMoneyBox",
+        "RemoveBagItem",
+        "UpdatePocketItemList",
+        "UpdatePocketListPosition"
+      ],
+      "lineCount": 15
+    },
+    "WaitAfterItemSell": {
+      "returnType": "void",
+      "signature": "static void WaitAfterItemSell(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(A_BUTTON | B_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        RemoveMoneyWindow();\n        CloseItemMessage(taskId);\n    }",
+      "callsTo": [
+        "CloseItemMessage",
+        "JOY_NEW",
+        "PlaySE",
+        "RemoveMoneyWindow"
+      ],
+      "lineCount": 6
+    },
+    "Task_ItemContext_Deposit": {
+      "returnType": "void",
+      "signature": "static void Task_ItemContext_Deposit(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    tItemCount = 1;\n    if (tQuantity == 1)\n    {\n        TryDepositItem(taskId);\n    }\n    else\n    {\n        CopyItemName(gSpecialVar_ItemId, gStringVar1);\n        StringExpandPlaceholders(gStringVar4, gText_DepositHowManyVar1);\n        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n        AddItemQuantityWindow(ITEMWIN_QUANTITY);\n        gTasks[taskId].func = Task_ChooseHowManyToDeposit;\n    }",
+      "callsTo": [
+        "AddItemQuantityWindow",
+        "BagMenu_Print",
+        "CopyItemName",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL",
+        "StringExpandPlaceholders",
+        "TryDepositItem"
+      ],
+      "lineCount": 16
+    },
+    "Task_ChooseHowManyToDeposit": {
+      "returnType": "void",
+      "signature": "static void Task_ChooseHowManyToDeposit(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (AdjustQuantityAccordingToDPadInput(&tItemCount, tQuantity) == TRUE)\n    {\n         \n        PrintItemQuantity(gBagMenu->windowIds[ITEMWIN_QUANTITY], tItemCount, 0);\n    }\n    else if (JOY_NEW(A_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        BagMenu_RemoveWindow(ITEMWIN_QUANTITY);\n        TryDepositItem(taskId);\n    }\n    else if (JOY_NEW(B_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        PrintItemDescription(tListPosition);\n        BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);\n        BagMenu_RemoveWindow(ITEMWIN_QUANTITY);\n        ReturnToItemList(taskId);\n    }",
+      "callsTo": [
+        "AdjustQuantityAccordingToDPadInput",
+        "BagMenu_PrintCursor",
+        "BagMenu_RemoveWindow",
+        "JOY_NEW",
+        "PlaySE",
+        "PrintItemDescription",
+        "PrintItemQuantity",
+        "ReturnToItemList",
+        "TryDepositItem"
+      ],
+      "lineCount": 21
+    },
+    "TryDepositItem": {
+      "returnType": "void",
+      "signature": "static void TryDepositItem(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));\n    if (GetItemImportance(gSpecialVar_ItemId))\n    {\n         \n        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gText_CantStoreImportantItems, 3, 1, 0, 0, 0, COLORID_NORMAL);\n        gTasks[taskId].func = WaitDepositErrorMessage;\n    }\n    else if (AddPCItem(gSpecialVar_ItemId, tItemCount) == TRUE)\n    {\n         \n        CopyItemName(gSpecialVar_ItemId, gStringVar1);\n        ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);\n        StringExpandPlaceholders(gStringVar4, gText_DepositedVar2Var1s);\n        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);\n        gTasks[taskId].func = Task_RemoveItemFromBag;\n    }\n    else\n    {\n         \n        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gText_NoRoomForItems, 3, 1, 0, 0, 0, COLORID_NORMAL);\n        gTasks[taskId].func = WaitDepositErrorMessage;\n    }",
+      "callsTo": [
+        "AddPCItem",
+        "BagMenu_Print",
+        "ConvertIntToDecimalStringN",
+        "CopyItemName",
+        "FillWindowPixelBuffer",
+        "GetItemImportance",
+        "PIXEL_FILL",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 24
+    },
+    "WaitDepositErrorMessage": {
+      "returnType": "void",
+      "signature": "static void WaitDepositErrorMessage(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (JOY_NEW(A_BUTTON | B_BUTTON))\n    {\n        PlaySE(SE_SELECT);\n        PrintItemDescription(tListPosition);\n        BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);\n        ReturnToItemList(taskId);\n    }",
+      "callsTo": [
+        "BagMenu_PrintCursor",
+        "JOY_NEW",
+        "PlaySE",
+        "PrintItemDescription",
+        "ReturnToItemList"
+      ],
+      "lineCount": 9
+    },
+    "IsWallysBag": {
+      "returnType": "bool8",
+      "signature": "static bool8 IsWallysBag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gBagPosition.location == ITEMMENULOCATION_WALLY)\n        return TRUE;\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "PrepareBagForWallyTutorial": {
+      "returnType": "void",
+      "signature": "static void PrepareBagForWallyTutorial(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u32 i;\n\n    sTempWallyBag = AllocZeroed(sizeof(*sTempWallyBag));\n    memcpy(sTempWallyBag->bagPocket_Items, gSaveBlock1Ptr->bagPocket_Items, sizeof(gSaveBlock1Ptr->bagPocket_Items));\n    memcpy(sTempWallyBag->bagPocket_PokeBalls, gSaveBlock1Ptr->bagPocket_PokeBalls, sizeof(gSaveBlock1Ptr->bagPocket_PokeBalls));\n    sTempWallyBag->pocket = gBagPosition.pocket;\n    for (i = 0; i < POCKETS_COUNT; i++)\n    {\n        sTempWallyBag->cursorPosition[i] = gBagPosition.cursorPosition[i];\n        sTempWallyBag->scrollPosition[i] = gBagPosition.scrollPosition[i];\n    }\n    ClearItemSlots(gSaveBlock1Ptr->bagPocket_Items, BAG_ITEMS_COUNT);\n    ClearItemSlots(gSaveBlock1Ptr->bagPocket_PokeBalls, BAG_POKEBALLS_COUNT);\n    ResetBagScrollPositions();",
+      "callsTo": [
+        "AllocZeroed",
+        "ClearItemSlots",
+        "ResetBagScrollPositions"
+      ],
+      "lineCount": 14
+    },
+    "RestoreBagAfterWallyTutorial": {
+      "returnType": "void",
+      "signature": "static void RestoreBagAfterWallyTutorial(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u32 i;\n\n    memcpy(gSaveBlock1Ptr->bagPocket_Items, sTempWallyBag->bagPocket_Items, sizeof(sTempWallyBag->bagPocket_Items));\n    memcpy(gSaveBlock1Ptr->bagPocket_PokeBalls, sTempWallyBag->bagPocket_PokeBalls, sizeof(sTempWallyBag->bagPocket_PokeBalls));\n    gBagPosition.pocket = sTempWallyBag->pocket;\n    for (i = 0; i < POCKETS_COUNT; i++)\n    {\n        gBagPosition.cursorPosition[i] = sTempWallyBag->cursorPosition[i];\n        gBagPosition.scrollPosition[i] = sTempWallyBag->scrollPosition[i];\n    }\n    Free(sTempWallyBag);",
+      "callsTo": [
+        "Free"
+      ],
+      "lineCount": 11
+    },
+    "DoWallyTutorialBagMenu": {
+      "returnType": "void",
+      "signature": "void DoWallyTutorialBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "PrepareBagForWallyTutorial();\n    AddBagItem(ITEM_POTION, 1);\n    AddBagItem(ITEM_POKE_BALL, 1);\n    GoToBagMenu(ITEMMENULOCATION_WALLY, ITEMS_POCKET, CB2_SetUpReshowBattleScreenAfterMenu2);",
+      "callsTo": [
+        "AddBagItem",
+        "GoToBagMenu",
+        "PrepareBagForWallyTutorial"
+      ],
+      "lineCount": 4
+    },
+    "Task_WallyTutorialBagMenu": {
+      "returnType": "void",
+      "signature": "static void Task_WallyTutorialBagMenu(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    if (!gPaletteFade.active)\n    {\n        switch (tTimer)\n        {\n        case WALLY_BAG_DELAY * 1:\n            PlaySE(SE_SELECT);\n            SwitchBagPocket(taskId, MENU_CURSOR_DELTA_RIGHT, FALSE);\n            tTimer++;\n            break;\n        case WALLY_BAG_DELAY * 2:\n            PlaySE(SE_SELECT);\n            BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);\n            gSpecialVar_ItemId = ITEM_POKE_BALL;\n            OpenContextMenu(taskId);\n            tTimer++;\n            break;\n        case WALLY_BAG_DELAY * 3:\n            PlaySE(SE_SELECT);\n            RemoveContextWindow();\n            DestroyListMenuTask(tListTaskId, 0, 0);\n            RestoreBagAfterWallyTutorial();\n            Task_FadeAndCloseBagMenu(taskId);\n            break;\n        default:\n            tTimer++;\n            break;\n        }\n    }",
+      "callsTo": [
+        "BagMenu_PrintCursor",
+        "DestroyListMenuTask",
+        "OpenContextMenu",
+        "PlaySE",
+        "RemoveContextWindow",
+        "RestoreBagAfterWallyTutorial",
+        "SwitchBagPocket",
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 30
+    },
+    "ItemMenu_Show": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_Show(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gSpecialVar_0x8005 = gSpecialVar_ItemId;\n    gSpecialVar_Result = TRUE;\n    RemoveContextWindow();\n    Task_FadeAndCloseBagMenu(taskId);",
+      "callsTo": [
+        "RemoveContextWindow",
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 4
+    },
+    "CB2_ApprenticeExitBagMenu": {
+      "returnType": "void",
+      "signature": "static void CB2_ApprenticeExitBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gFieldCallback = Apprentice_ScriptContext_Enable;\n    SetMainCallback2(CB2_ReturnToField);",
+      "callsTo": [
+        "SetMainCallback2"
+      ],
+      "lineCount": 2
+    },
+    "ItemMenu_GiveFavorLady": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_GiveFavorLady(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "RemoveBagItem(gSpecialVar_ItemId, 1);\n    gSpecialVar_Result = TRUE;\n    RemoveContextWindow();\n    Task_FadeAndCloseBagMenu(taskId);",
+      "callsTo": [
+        "RemoveBagItem",
+        "RemoveContextWindow",
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 4
+    },
+    "CB2_FavorLadyExitBagMenu": {
+      "returnType": "void",
+      "signature": "static void CB2_FavorLadyExitBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gFieldCallback = FieldCallback_FavorLadyEnableScriptContexts;\n    SetMainCallback2(CB2_ReturnToField);",
+      "callsTo": [
+        "SetMainCallback2"
+      ],
+      "lineCount": 2
+    },
+    "ItemMenu_ConfirmQuizLady": {
+      "returnType": "void",
+      "signature": "static void ItemMenu_ConfirmQuizLady(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gSpecialVar_Result = TRUE;\n    RemoveContextWindow();\n    Task_FadeAndCloseBagMenu(taskId);",
+      "callsTo": [
+        "RemoveContextWindow",
+        "Task_FadeAndCloseBagMenu"
+      ],
+      "lineCount": 3
+    },
+    "CB2_QuizLadyExitBagMenu": {
+      "returnType": "void",
+      "signature": "static void CB2_QuizLadyExitBagMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gFieldCallback = FieldCallback_QuizLadyEnableScriptContexts;\n    SetMainCallback2(CB2_ReturnToField);",
+      "callsTo": [
+        "SetMainCallback2"
+      ],
+      "lineCount": 2
+    },
+    "PrintPocketNames": {
+      "returnType": "void",
+      "signature": "static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)",
+      "paramsRaw": "const u8 *pocketName1, const u8 *pocketName2",
+      "paramsList": [
+        {
+          "name": "pocketName1",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "pocketName2",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "struct WindowTemplate window = {0};\n    u16 windowId;\n    int offset;\n\n    window.width = 16;\n    window.height = 2;\n    windowId = AddWindow(&window);\n    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));\n    offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName1, 0x40);\n    BagMenu_Print(windowId, FONT_NORMAL, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);\n    if (pocketName2)\n    {\n        offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName2, 0x40);\n        BagMenu_Print(windowId, FONT_NORMAL, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);\n    }\n    CpuCopy32((u8 *)GetWindowAttribute(windowId, WINDOW_TILE_DATA), gBagMenu->pocketNameBuffer, sizeof(gBagMenu->pocketNameBuffer));\n    RemoveWindow(windowId);",
+      "callsTo": [
+        "AddWindow",
+        "BagMenu_Print",
+        "CpuCopy32",
+        "FillWindowPixelBuffer",
+        "GetStringCenterAlignXOffset",
+        "GetWindowAttribute",
+        "PIXEL_FILL",
+        "RemoveWindow"
+      ],
+      "lineCount": 17
+    },
+    "CopyPocketNameToWindow": {
+      "returnType": "void",
+      "signature": "static void CopyPocketNameToWindow(u32 a)",
+      "paramsRaw": "u32 a",
+      "paramsList": [
+        {
+          "name": "a",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "u8 (*tileDataBuffer)[32][32];\n    u8 *windowTileData;\n    int b;\n    if (a > 8)\n        a = 8;\n    tileDataBuffer = &gBagMenu->pocketNameBuffer;\n    windowTileData = (u8 *)GetWindowAttribute(2, WINDOW_TILE_DATA);\n    CpuCopy32(&tileDataBuffer[0][a], windowTileData, 0x100);  \n    b = a + 16;\n    CpuCopy32(&tileDataBuffer[0][b], windowTileData + 0x100, 0x100);  \n    CopyWindowToVram(WIN_POCKET_NAME, COPYWIN_GFX);",
+      "callsTo": [
+        "CopyWindowToVram",
+        "CpuCopy32",
+        "GetWindowAttribute"
+      ],
+      "lineCount": 11
+    },
+    "LoadBagMenuTextWindows": {
+      "returnType": "void",
+      "signature": "static void LoadBagMenuTextWindows(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n\n    InitWindows(sDefaultBagWindows);\n    DeactivateAllTextPrinters();\n    LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(14));\n    LoadMessageBoxGfx(0, 10, BG_PLTT_ID(13));\n    ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);\n    LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);\n    for (i = 0; i <= WIN_POCKET_NAME; i++)\n    {\n        FillWindowPixelBuffer(i, PIXEL_FILL(0));\n        PutWindowTilemap(i);\n    }\n    ScheduleBgCopyTilemapToVram(0);\n    ScheduleBgCopyTilemapToVram(1);",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "DeactivateAllTextPrinters",
+        "FillWindowPixelBuffer",
+        "InitWindows",
+        "ListMenuLoadStdPalAt",
+        "LoadMessageBoxGfx",
+        "LoadPalette",
+        "LoadUserWindowBorderGfx",
+        "PIXEL_FILL",
+        "PutWindowTilemap",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 15
+    },
+    "BagMenu_Print": {
+      "returnType": "void",
+      "signature": "static void BagMenu_Print(u8 windowId, u8 fontId, const u8 *str, u8 left, u8 top, u8 letterSpacing, u8 lineSpacing, u8 speed, u8 colorIndex)",
+      "paramsRaw": "u8 windowId, u8 fontId, const u8 *str, u8 left, u8 top, u8 letterSpacing, u8 lineSpacing, u8 speed, u8 colorIndex",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "fontId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "str",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "left",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "top",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "letterSpacing",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "lineSpacing",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "speed",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "colorIndex",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "AddTextPrinterParameterized4(windowId, fontId, left, top, letterSpacing, lineSpacing, sFontColorTable[colorIndex], speed, str);",
+      "callsTo": [
+        "AddTextPrinterParameterized4"
+      ],
+      "lineCount": 1
+    },
+    "BagMenu_AddWindow": {
+      "returnType": "u8",
+      "signature": "static u8 BagMenu_AddWindow(u8 windowType)",
+      "paramsRaw": "u8 windowType",
+      "paramsList": [
+        {
+          "name": "windowType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 *windowId = &gBagMenu->windowIds[windowType];\n    if (*windowId == WINDOW_NONE)\n    {\n        *windowId = AddWindow(&sContextMenuWindowTemplates[windowType]);\n        DrawStdFrameWithCustomTileAndPalette(*windowId, FALSE, 1, 14);\n        ScheduleBgCopyTilemapToVram(1);\n    }\n    return *windowId;",
+      "callsTo": [
+        "AddWindow",
+        "DrawStdFrameWithCustomTileAndPalette",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 8
+    },
+    "BagMenu_RemoveWindow": {
+      "returnType": "void",
+      "signature": "static void BagMenu_RemoveWindow(u8 windowType)",
+      "paramsRaw": "u8 windowType",
+      "paramsList": [
+        {
+          "name": "windowType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 *windowId = &gBagMenu->windowIds[windowType];\n    if (*windowId != WINDOW_NONE)\n    {\n        ClearStdWindowAndFrameToTransparent(*windowId, FALSE);\n        ClearWindowTilemap(*windowId);\n        RemoveWindow(*windowId);\n        ScheduleBgCopyTilemapToVram(1);\n        *windowId = WINDOW_NONE;\n    }",
+      "callsTo": [
+        "ClearStdWindowAndFrameToTransparent",
+        "ClearWindowTilemap",
+        "RemoveWindow",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 9
+    },
+    "AddItemMessageWindow": {
+      "returnType": "u8",
+      "signature": "static u8 AddItemMessageWindow(u8 windowType)",
+      "paramsRaw": "u8 windowType",
+      "paramsList": [
+        {
+          "name": "windowType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 *windowId = &gBagMenu->windowIds[windowType];\n    if (*windowId == WINDOW_NONE)\n        *windowId = AddWindow(&sContextMenuWindowTemplates[windowType]);\n    return *windowId;",
+      "callsTo": [
+        "AddWindow"
+      ],
+      "lineCount": 4
+    },
+    "RemoveItemMessageWindow": {
+      "returnType": "void",
+      "signature": "static void RemoveItemMessageWindow(u8 windowType)",
+      "paramsRaw": "u8 windowType",
+      "paramsList": [
+        {
+          "name": "windowType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 *windowId = &gBagMenu->windowIds[windowType];\n    if (*windowId != WINDOW_NONE)\n    {\n        ClearDialogWindowAndFrameToTransparent(*windowId, FALSE);\n         \n        ClearWindowTilemap(*windowId);\n        RemoveWindow(*windowId);\n        ScheduleBgCopyTilemapToVram(1);\n        *windowId = WINDOW_NONE;\n    }",
+      "callsTo": [
+        "ClearDialogWindowAndFrameToTransparent",
+        "ClearWindowTilemap",
+        "RemoveWindow",
+        "ScheduleBgCopyTilemapToVram"
+      ],
+      "lineCount": 10
+    },
+    "BagMenu_YesNo": {
+      "returnType": "void",
+      "signature": "void BagMenu_YesNo(u8 taskId, u8 windowType, const struct YesNoFuncTable *funcTable)",
+      "paramsRaw": "u8 taskId, u8 windowType, const struct YesNoFuncTable *funcTable",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "windowType",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "funcTable",
+          "typeRaw": "const struct YesNoFuncTable *"
+        }
+      ],
+      "body": "CreateYesNoMenuWithCallbacks(taskId, &sContextMenuWindowTemplates[windowType], 1, 0, 2, 1, 14, funcTable);",
+      "callsTo": [
+        "CreateYesNoMenuWithCallbacks"
+      ],
+      "lineCount": 1
+    },
+    "DisplayCurrentMoneyWindow": {
+      "returnType": "void",
+      "signature": "static void DisplayCurrentMoneyWindow(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 windowId = BagMenu_AddWindow(ITEMWIN_MONEY);\n    PrintMoneyAmountInMoneyBoxWithBorder(windowId, 1, 14, GetMoney(&gSaveBlock1Ptr->money));\n    AddMoneyLabelObject(24, 11);",
+      "callsTo": [
+        "AddMoneyLabelObject",
+        "BagMenu_AddWindow",
+        "GetMoney",
+        "PrintMoneyAmountInMoneyBoxWithBorder"
+      ],
+      "lineCount": 3
+    },
+    "RemoveMoneyWindow": {
+      "returnType": "void",
+      "signature": "static void RemoveMoneyWindow(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "BagMenu_RemoveWindow(ITEMWIN_MONEY);\n    RemoveMoneyLabelObject();",
+      "callsTo": [
+        "BagMenu_RemoveWindow",
+        "RemoveMoneyLabelObject"
+      ],
+      "lineCount": 2
+    },
+    "PrepareTMHMMoveWindow": {
+      "returnType": "void",
+      "signature": "static void PrepareTMHMMoveWindow(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FillWindowPixelBuffer(WIN_TMHM_INFO_ICONS, PIXEL_FILL(0));\n    BlitMenuInfoIcon(WIN_TMHM_INFO_ICONS, MENU_INFO_ICON_TYPE, 0, 0);\n    BlitMenuInfoIcon(WIN_TMHM_INFO_ICONS, MENU_INFO_ICON_POWER, 0, 12);\n    BlitMenuInfoIcon(WIN_TMHM_INFO_ICONS, MENU_INFO_ICON_ACCURACY, 0, 24);\n    BlitMenuInfoIcon(WIN_TMHM_INFO_ICONS, MENU_INFO_ICON_PP, 0, 36);\n    CopyWindowToVram(WIN_TMHM_INFO_ICONS, COPYWIN_GFX);",
+      "callsTo": [
+        "BlitMenuInfoIcon",
+        "CopyWindowToVram",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 6
+    },
+    "PrintTMHMMoveData": {
+      "returnType": "void",
+      "signature": "static void PrintTMHMMoveData(u16 itemId)",
+      "paramsRaw": "u16 itemId",
+      "paramsList": [
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 i;\n    u16 move;\n    const u8 *text;\n\n    FillWindowPixelBuffer(WIN_TMHM_INFO, PIXEL_FILL(0));\n    if (itemId == ITEM_NONE)\n    {\n        for (i = 0; i < 4; i++)\n            BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, gText_ThreeDashes, 7, i * 12, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);\n        CopyWindowToVram(WIN_TMHM_INFO, COPYWIN_GFX);\n    }\n    else\n    {\n        move = ItemIdToBattleMoveId(itemId);\n        BlitMenuInfoIcon(WIN_TMHM_INFO, gBattleMoves[move].type + 1, 0, 0);\n\n         \n        if (gBattleMoves[move].power <= 1)\n        {\n            text = gText_ThreeDashes;\n        }\n        else\n        {\n            ConvertIntToDecimalStringN(gStringVar1, gBattleMoves[move].power, STR_CONV_MODE_RIGHT_ALIGN, 3);\n            text = gStringVar1;\n        }\n        BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, text, 7, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);\n\n         \n        if (gBattleMoves[move].accuracy == 0)\n        {\n            text = gText_ThreeDashes;\n        }\n        else\n        {\n            ConvertIntToDecimalStringN(gStringVar1, gBattleMoves[move].accuracy, STR_CONV_MODE_RIGHT_ALIGN, 3);\n            text = gStringVar1;\n        }\n        BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, text, 7, 24, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);\n\n         \n        ConvertIntToDecimalStringN(gStringVar1, gBattleMoves[move].pp, STR_CONV_MODE_RIGHT_ALIGN, 3);\n        BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, gStringVar1, 7, 36, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);\n\n        CopyWindowToVram(WIN_TMHM_INFO, COPYWIN_GFX);\n    }",
+      "callsTo": [
+        "BagMenu_Print",
+        "BlitMenuInfoIcon",
+        "ConvertIntToDecimalStringN",
+        "CopyWindowToVram",
+        "FillWindowPixelBuffer",
+        "ItemIdToBattleMoveId",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 46
+    }
+  }
+}
