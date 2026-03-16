@@ -1,0 +1,448 @@
+{
+  "srcFile": "src/option_menu.c",
+  "count": 24,
+  "functions": {
+    "MainCB2": {
+      "returnType": "void",
+      "signature": "static void MainCB2(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BuildOamBuffer",
+        "RunTasks",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 4
+    },
+    "VBlankCB": {
+      "returnType": "void",
+      "signature": "static void VBlankCB(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadOam();\n    ProcessSpriteCopyRequests();\n    TransferPlttBuffer();",
+      "callsTo": [
+        "LoadOam",
+        "ProcessSpriteCopyRequests",
+        "TransferPlttBuffer"
+      ],
+      "lineCount": 3
+    },
+    "CB2_InitOptionMenu": {
+      "returnType": "void",
+      "signature": "void CB2_InitOptionMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gMain.state)\n    {\n    default:\n    case 0:\n        SetVBlankCallback(NULL);\n        gMain.state++;\n        break;\n    case 1:\n        DmaClearLarge16(3, (void *)(VRAM), VRAM_SIZE, 0x1000);\n        DmaClear32(3, OAM, OAM_SIZE);\n        DmaClear16(3, PLTT, PLTT_SIZE);\n        SetGpuReg(REG_OFFSET_DISPCNT, 0);\n        ResetBgsAndClearDma3BusyFlags(0);\n        InitBgsFromTemplates(0, sOptionMenuBgTemplates, ARRAY_COUNT(sOptionMenuBgTemplates));\n        ChangeBgX(0, 0, BG_COORD_SET);\n        ChangeBgY(0, 0, BG_COORD_SET);\n        ChangeBgX(1, 0, BG_COORD_SET);\n        ChangeBgY(1, 0, BG_COORD_SET);\n        ChangeBgX(2, 0, BG_COORD_SET);\n        ChangeBgY(2, 0, BG_COORD_SET);\n        ChangeBgX(3, 0, BG_COORD_SET);\n        ChangeBgY(3, 0, BG_COORD_SET);\n        InitWindows(sOptionMenuWinTemplates);\n        DeactivateAllTextPrinters();\n        SetGpuReg(REG_OFFSET_WIN0H, 0);\n        SetGpuReg(REG_OFFSET_WIN0V, 0);\n        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0);\n        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_CLR);\n        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_DARKEN);\n        SetGpuReg(REG_OFFSET_BLDALPHA, 0);\n        SetGpuReg(REG_OFFSET_BLDY, 4);\n        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);\n        ShowBg(0);\n        ShowBg(1);\n        gMain.state++;\n        break;\n    case 2:\n        ResetPaletteFade();\n        ScanlineEffect_Stop();\n        ResetTasks();\n        ResetSpriteData();\n        gMain.state++;\n        break;\n    case 3:\n        LoadBgTiles(1, GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->tiles, 0x120, 0x1A2);\n        gMain.state++;\n        break;\n    case 4:\n        LoadPalette(sOptionMenuBg_Pal, BG_PLTT_ID(0), sizeof(sOptionMenuBg_Pal));\n        LoadPalette(GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->pal, BG_PLTT_ID(7), PLTT_SIZE_4BPP);\n        gMain.state++;\n        break;\n    case 5:\n        LoadPalette(sOptionMenuText_Pal, BG_PLTT_ID(1), sizeof(sOptionMenuText_Pal));\n        gMain.state++;\n        break;\n    case 6:\n        PutWindowTilemap(WIN_HEADER);\n        DrawHeaderText();\n        gMain.state++;\n        break;\n    case 7:\n        gMain.state++;\n        break;\n    case 8:\n        PutWindowTilemap(WIN_OPTIONS);\n        DrawOptionMenuTexts();\n        gMain.state++;\n    case 9:\n        DrawBgWindowFrames();\n        gMain.state++;\n        break;\n    case 10:\n    {\n        u8 taskId = CreateTask(Task_OptionMenuFadeIn, 0);\n\n        gTasks[taskId].tMenuSelection = 0;\n        gTasks[taskId].tTextSpeed = gSaveBlock2Ptr->optionsTextSpeed;\n        gTasks[taskId].tBattleSceneOff = gSaveBlock2Ptr->optionsBattleSceneOff;\n        gTasks[taskId].tBattleStyle = gSaveBlock2Ptr->optionsBattleStyle;\n        gTasks[taskId].tSound = gSaveBlock2Ptr->optionsSound;\n        gTasks[taskId].tButtonMode = gSaveBlock2Ptr->optionsButtonMode;\n        gTasks[taskId].tWindowFrameType = gSaveBlock2Ptr->optionsWindowFrameType;\n\n        TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);\n        BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);\n        BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);\n        Sound_DrawChoices(gTasks[taskId].tSound);\n        ButtonMode_DrawChoices(gTasks[taskId].tButtonMode);\n        FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);\n        HighlightOptionMenuItem(gTasks[taskId].tMenuSelection);\n\n        CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);\n        gMain.state++;\n        break;\n    }\n    case 11:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);\n        SetVBlankCallback(VBlankCB);\n        SetMainCallback2(MainCB2);\n        return;\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "BG_PLTT_ID",
+        "BattleScene_DrawChoices",
+        "BattleStyle_DrawChoices",
+        "BeginNormalPaletteFade",
+        "ButtonMode_DrawChoices",
+        "ChangeBgX",
+        "ChangeBgY",
+        "CopyWindowToVram",
+        "CreateTask",
+        "DeactivateAllTextPrinters",
+        "DmaClear16",
+        "DmaClear32",
+        "DmaClearLarge16",
+        "DrawBgWindowFrames",
+        "DrawHeaderText",
+        "DrawOptionMenuTexts",
+        "FrameType_DrawChoices",
+        "GetWindowFrameTilesPal",
+        "HighlightOptionMenuItem",
+        "InitBgsFromTemplates",
+        "InitWindows",
+        "LoadBgTiles",
+        "LoadPalette",
+        "PutWindowTilemap",
+        "ResetBgsAndClearDma3BusyFlags",
+        "ResetPaletteFade",
+        "ResetSpriteData",
+        "ResetTasks",
+        "ScanlineEffect_Stop",
+        "SetGpuReg",
+        "SetMainCallback2",
+        "SetVBlankCallback",
+        "ShowBg",
+        "Sound_DrawChoices",
+        "TextSpeed_DrawChoices"
+      ],
+      "lineCount": 102
+    },
+    "Task_OptionMenuFadeIn": {
+      "returnType": "void",
+      "signature": "static void Task_OptionMenuFadeIn(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (!gPaletteFade.active)\n        gTasks[taskId].func = Task_OptionMenuProcessInput;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "Task_OptionMenuProcessInput": {
+      "returnType": "void",
+      "signature": "static void Task_OptionMenuProcessInput(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(A_BUTTON))\n    {\n        if (gTasks[taskId].tMenuSelection == MENUITEM_CANCEL)\n            gTasks[taskId].func = Task_OptionMenuSave;\n    }\n    else if (JOY_NEW(B_BUTTON))\n    {\n        gTasks[taskId].func = Task_OptionMenuSave;\n    }\n    else if (JOY_NEW(DPAD_UP))\n    {\n        if (gTasks[taskId].tMenuSelection > 0)\n            gTasks[taskId].tMenuSelection--;\n        else\n            gTasks[taskId].tMenuSelection = MENUITEM_CANCEL;\n        HighlightOptionMenuItem(gTasks[taskId].tMenuSelection);\n    }\n    else if (JOY_NEW(DPAD_DOWN))\n    {\n        if (gTasks[taskId].tMenuSelection < MENUITEM_CANCEL)\n            gTasks[taskId].tMenuSelection++;\n        else\n            gTasks[taskId].tMenuSelection = 0;\n        HighlightOptionMenuItem(gTasks[taskId].tMenuSelection);\n    }\n    else\n    {\n        u8 previousOption;\n\n        switch (gTasks[taskId].tMenuSelection)\n        {\n        case MENUITEM_TEXTSPEED:\n            previousOption = gTasks[taskId].tTextSpeed;\n            gTasks[taskId].tTextSpeed = TextSpeed_ProcessInput(gTasks[taskId].tTextSpeed);\n\n            if (previousOption != gTasks[taskId].tTextSpeed)\n                TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);\n            break;\n        case MENUITEM_BATTLESCENE:\n            previousOption = gTasks[taskId].tBattleSceneOff;\n            gTasks[taskId].tBattleSceneOff = BattleScene_ProcessInput(gTasks[taskId].tBattleSceneOff);\n\n            if (previousOption != gTasks[taskId].tBattleSceneOff)\n                BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);\n            break;\n        case MENUITEM_BATTLESTYLE:\n            previousOption = gTasks[taskId].tBattleStyle;\n            gTasks[taskId].tBattleStyle = BattleStyle_ProcessInput(gTasks[taskId].tBattleStyle);\n\n            if (previousOption != gTasks[taskId].tBattleStyle)\n                BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);\n            break;\n        case MENUITEM_SOUND:\n            previousOption = gTasks[taskId].tSound;\n            gTasks[taskId].tSound = Sound_ProcessInput(gTasks[taskId].tSound);\n\n            if (previousOption != gTasks[taskId].tSound)\n                Sound_DrawChoices(gTasks[taskId].tSound);\n            break;\n        case MENUITEM_BUTTONMODE:\n            previousOption = gTasks[taskId].tButtonMode;\n            gTasks[taskId].tButtonMode = ButtonMode_ProcessInput(gTasks[taskId].tButtonMode);\n\n            if (previousOption != gTasks[taskId].tButtonMode)\n                ButtonMode_DrawChoices(gTasks[taskId].tButtonMode);\n            break;\n        case MENUITEM_FRAMETYPE:\n            previousOption = gTasks[taskId].tWindowFrameType;\n            gTasks[taskId].tWindowFrameType = FrameType_ProcessInput(gTasks[taskId].tWindowFrameType);\n\n            if (previousOption != gTasks[taskId].tWindowFrameType)\n                FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);\n            break;\n        default:\n            return;\n        }\n\n        if (sArrowPressed)\n        {\n            sArrowPressed = FALSE;\n            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);\n        }\n    }",
+      "callsTo": [
+        "BattleScene_DrawChoices",
+        "BattleScene_ProcessInput",
+        "BattleStyle_DrawChoices",
+        "BattleStyle_ProcessInput",
+        "ButtonMode_DrawChoices",
+        "ButtonMode_ProcessInput",
+        "CopyWindowToVram",
+        "FrameType_DrawChoices",
+        "FrameType_ProcessInput",
+        "HighlightOptionMenuItem",
+        "JOY_NEW",
+        "Sound_DrawChoices",
+        "Sound_ProcessInput",
+        "TextSpeed_DrawChoices",
+        "TextSpeed_ProcessInput"
+      ],
+      "lineCount": 83
+    },
+    "Task_OptionMenuSave": {
+      "returnType": "void",
+      "signature": "static void Task_OptionMenuSave(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "gSaveBlock2Ptr->optionsTextSpeed = gTasks[taskId].tTextSpeed;\n    gSaveBlock2Ptr->optionsBattleSceneOff = gTasks[taskId].tBattleSceneOff;\n    gSaveBlock2Ptr->optionsBattleStyle = gTasks[taskId].tBattleStyle;\n    gSaveBlock2Ptr->optionsSound = gTasks[taskId].tSound;\n    gSaveBlock2Ptr->optionsButtonMode = gTasks[taskId].tButtonMode;\n    gSaveBlock2Ptr->optionsWindowFrameType = gTasks[taskId].tWindowFrameType;\n\n    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);\n    gTasks[taskId].func = Task_OptionMenuFadeOut;",
+      "callsTo": [
+        "BeginNormalPaletteFade"
+      ],
+      "lineCount": 9
+    },
+    "Task_OptionMenuFadeOut": {
+      "returnType": "void",
+      "signature": "static void Task_OptionMenuFadeOut(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (!gPaletteFade.active)\n    {\n        DestroyTask(taskId);\n        FreeAllWindowBuffers();\n        SetMainCallback2(gMain.savedCallback);\n    }",
+      "callsTo": [
+        "DestroyTask",
+        "FreeAllWindowBuffers",
+        "SetMainCallback2"
+      ],
+      "lineCount": 6
+    },
+    "HighlightOptionMenuItem": {
+      "returnType": "void",
+      "signature": "static void HighlightOptionMenuItem(u8 index)",
+      "paramsRaw": "u8 index",
+      "paramsList": [
+        {
+          "name": "index",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(16, DISPLAY_WIDTH - 16));\n    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(index * 16 + 40, index * 16 + 56));",
+      "callsTo": [
+        "SetGpuReg",
+        "WIN_RANGE"
+      ],
+      "lineCount": 2
+    },
+    "DrawOptionMenuChoice": {
+      "returnType": "void",
+      "signature": "static void DrawOptionMenuChoice(const u8 *text, u8 x, u8 y, u8 style)",
+      "paramsRaw": "const u8 *text, u8 x, u8 y, u8 style",
+      "paramsList": [
+        {
+          "name": "text",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "style",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 dst[16];\n    u16 i;\n\n    for (i = 0; *text != EOS && i < ARRAY_COUNT(dst) - 1; i++)\n        dst[i] = *(text++);\n\n    if (style != 0)\n    {\n        dst[2] = TEXT_COLOR_RED;\n        dst[5] = TEXT_COLOR_LIGHT_RED;\n    }\n\n    dst[i] = EOS;\n    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, dst, x, y + 1, TEXT_SKIP_DRAW, NULL);",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "AddTextPrinterParameterized"
+      ],
+      "lineCount": 14
+    },
+    "TextSpeed_ProcessInput": {
+      "returnType": "u8",
+      "signature": "static u8 TextSpeed_ProcessInput(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(DPAD_RIGHT))\n    {\n        if (selection <= 1)\n            selection++;\n        else\n            selection = 0;\n\n        sArrowPressed = TRUE;\n    }\n    if (JOY_NEW(DPAD_LEFT))\n    {\n        if (selection != 0)\n            selection--;\n        else\n            selection = 2;\n\n        sArrowPressed = TRUE;\n    }\n    return selection;",
+      "callsTo": [
+        "JOY_NEW"
+      ],
+      "lineCount": 19
+    },
+    "TextSpeed_DrawChoices": {
+      "returnType": "void",
+      "signature": "static void TextSpeed_DrawChoices(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 styles[3];\n    s32 widthSlow, widthMid, widthFast, xMid;\n\n    styles[0] = 0;\n    styles[1] = 0;\n    styles[2] = 0;\n    styles[selection] = 1;\n\n    DrawOptionMenuChoice(gText_TextSpeedSlow, 104, YPOS_TEXTSPEED, styles[0]);\n\n    widthSlow = GetStringWidth(FONT_NORMAL, gText_TextSpeedSlow, 0);\n    widthMid = GetStringWidth(FONT_NORMAL, gText_TextSpeedMid, 0);\n    widthFast = GetStringWidth(FONT_NORMAL, gText_TextSpeedFast, 0);\n\n    widthMid -= 94;\n    xMid = (widthSlow - widthMid - widthFast) / 2 + 104;\n    DrawOptionMenuChoice(gText_TextSpeedMid, xMid, YPOS_TEXTSPEED, styles[1]);\n\n    DrawOptionMenuChoice(gText_TextSpeedFast, GetStringRightAlignXOffset(FONT_NORMAL, gText_TextSpeedFast, 198), YPOS_TEXTSPEED, styles[2]);",
+      "callsTo": [
+        "DrawOptionMenuChoice",
+        "GetStringRightAlignXOffset",
+        "GetStringWidth"
+      ],
+      "lineCount": 19
+    },
+    "BattleScene_ProcessInput": {
+      "returnType": "u8",
+      "signature": "static u8 BattleScene_ProcessInput(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))\n    {\n        selection ^= 1;\n        sArrowPressed = TRUE;\n    }\n\n    return selection;",
+      "callsTo": [
+        "JOY_NEW"
+      ],
+      "lineCount": 7
+    },
+    "BattleScene_DrawChoices": {
+      "returnType": "void",
+      "signature": "static void BattleScene_DrawChoices(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 styles[2];\n\n    styles[0] = 0;\n    styles[1] = 0;\n    styles[selection] = 1;\n\n    DrawOptionMenuChoice(gText_BattleSceneOn, 104, YPOS_BATTLESCENE, styles[0]);\n    DrawOptionMenuChoice(gText_BattleSceneOff, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleSceneOff, 198), YPOS_BATTLESCENE, styles[1]);",
+      "callsTo": [
+        "DrawOptionMenuChoice",
+        "GetStringRightAlignXOffset"
+      ],
+      "lineCount": 8
+    },
+    "BattleStyle_ProcessInput": {
+      "returnType": "u8",
+      "signature": "static u8 BattleStyle_ProcessInput(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))\n    {\n        selection ^= 1;\n        sArrowPressed = TRUE;\n    }\n\n    return selection;",
+      "callsTo": [
+        "JOY_NEW"
+      ],
+      "lineCount": 7
+    },
+    "BattleStyle_DrawChoices": {
+      "returnType": "void",
+      "signature": "static void BattleStyle_DrawChoices(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 styles[2];\n\n    styles[0] = 0;\n    styles[1] = 0;\n    styles[selection] = 1;\n\n    DrawOptionMenuChoice(gText_BattleStyleShift, 104, YPOS_BATTLESTYLE, styles[0]);\n    DrawOptionMenuChoice(gText_BattleStyleSet, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleStyleSet, 198), YPOS_BATTLESTYLE, styles[1]);",
+      "callsTo": [
+        "DrawOptionMenuChoice",
+        "GetStringRightAlignXOffset"
+      ],
+      "lineCount": 8
+    },
+    "Sound_ProcessInput": {
+      "returnType": "u8",
+      "signature": "static u8 Sound_ProcessInput(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))\n    {\n        selection ^= 1;\n        SetPokemonCryStereo(selection);\n        sArrowPressed = TRUE;\n    }\n\n    return selection;",
+      "callsTo": [
+        "JOY_NEW",
+        "SetPokemonCryStereo"
+      ],
+      "lineCount": 8
+    },
+    "Sound_DrawChoices": {
+      "returnType": "void",
+      "signature": "static void Sound_DrawChoices(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 styles[2];\n\n    styles[0] = 0;\n    styles[1] = 0;\n    styles[selection] = 1;\n\n    DrawOptionMenuChoice(gText_SoundMono, 104, YPOS_SOUND, styles[0]);\n    DrawOptionMenuChoice(gText_SoundStereo, GetStringRightAlignXOffset(FONT_NORMAL, gText_SoundStereo, 198), YPOS_SOUND, styles[1]);",
+      "callsTo": [
+        "DrawOptionMenuChoice",
+        "GetStringRightAlignXOffset"
+      ],
+      "lineCount": 8
+    },
+    "FrameType_ProcessInput": {
+      "returnType": "u8",
+      "signature": "static u8 FrameType_ProcessInput(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(DPAD_RIGHT))\n    {\n        if (selection < WINDOW_FRAMES_COUNT - 1)\n            selection++;\n        else\n            selection = 0;\n\n        LoadBgTiles(1, GetWindowFrameTilesPal(selection)->tiles, 0x120, 0x1A2);\n        LoadPalette(GetWindowFrameTilesPal(selection)->pal, BG_PLTT_ID(7), PLTT_SIZE_4BPP);\n        sArrowPressed = TRUE;\n    }\n    if (JOY_NEW(DPAD_LEFT))\n    {\n        if (selection != 0)\n            selection--;\n        else\n            selection = WINDOW_FRAMES_COUNT - 1;\n\n        LoadBgTiles(1, GetWindowFrameTilesPal(selection)->tiles, 0x120, 0x1A2);\n        LoadPalette(GetWindowFrameTilesPal(selection)->pal, BG_PLTT_ID(7), PLTT_SIZE_4BPP);\n        sArrowPressed = TRUE;\n    }\n    return selection;",
+      "callsTo": [
+        "BG_PLTT_ID",
+        "GetWindowFrameTilesPal",
+        "JOY_NEW",
+        "LoadBgTiles",
+        "LoadPalette"
+      ],
+      "lineCount": 23
+    },
+    "FrameType_DrawChoices": {
+      "returnType": "void",
+      "signature": "static void FrameType_DrawChoices(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 text[16];\n    u8 n = selection + 1;\n    u16 i;\n    u32 width;  \n\n    for (i = 0; gText_FrameTypeNumber[i] != EOS && i <= 5; i++)\n        text[i] = gText_FrameTypeNumber[i];\n\n     \n    if (n / 10 != 0)\n    {\n        text[i] = n / 10 + CHAR_0;\n        i++;\n        text[i] = n % 10 + CHAR_0;\n        i++;\n    }\n    else\n    {\n        text[i] = n % 10 + CHAR_0;\n        i++;\n        text[i] = CHAR_SPACER;\n        i++;\n    }\n\n    text[i] = EOS;\n\n     \n    width = GetStringWidth(1, gText_FrameType, 0);\n    DrawOptionMenuChoice(gText_FrameType, 104, YPOS_FRAMETYPE, 0);\n    DrawOptionMenuChoice(text, width + 107, YPOS_FRAMETYPE, 1);",
+      "callsTo": [
+        "DrawOptionMenuChoice",
+        "GetStringWidth"
+      ],
+      "lineCount": 30
+    },
+    "ButtonMode_ProcessInput": {
+      "returnType": "u8",
+      "signature": "static u8 ButtonMode_ProcessInput(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (JOY_NEW(DPAD_RIGHT))\n    {\n        if (selection <= 1)\n            selection++;\n        else\n            selection = 0;\n\n        sArrowPressed = TRUE;\n    }\n    if (JOY_NEW(DPAD_LEFT))\n    {\n        if (selection != 0)\n            selection--;\n        else\n            selection = 2;\n\n        sArrowPressed = TRUE;\n    }\n    return selection;",
+      "callsTo": [
+        "JOY_NEW"
+      ],
+      "lineCount": 19
+    },
+    "ButtonMode_DrawChoices": {
+      "returnType": "void",
+      "signature": "static void ButtonMode_DrawChoices(u8 selection)",
+      "paramsRaw": "u8 selection",
+      "paramsList": [
+        {
+          "name": "selection",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s32 widthNormal, widthLR, widthLA, xLR;\n    u8 styles[3];\n\n    styles[0] = 0;\n    styles[1] = 0;\n    styles[2] = 0;\n    styles[selection] = 1;\n\n    DrawOptionMenuChoice(gText_ButtonTypeNormal, 104, YPOS_BUTTONMODE, styles[0]);\n\n    widthNormal = GetStringWidth(FONT_NORMAL, gText_ButtonTypeNormal, 0);\n    widthLR = GetStringWidth(FONT_NORMAL, gText_ButtonTypeLR, 0);\n    widthLA = GetStringWidth(FONT_NORMAL, gText_ButtonTypeLEqualsA, 0);\n\n    widthLR -= 94;\n    xLR = (widthNormal - widthLR - widthLA) / 2 + 104;\n    DrawOptionMenuChoice(gText_ButtonTypeLR, xLR, YPOS_BUTTONMODE, styles[1]);\n\n    DrawOptionMenuChoice(gText_ButtonTypeLEqualsA, GetStringRightAlignXOffset(FONT_NORMAL, gText_ButtonTypeLEqualsA, 198), YPOS_BUTTONMODE, styles[2]);",
+      "callsTo": [
+        "DrawOptionMenuChoice",
+        "GetStringRightAlignXOffset",
+        "GetStringWidth"
+      ],
+      "lineCount": 19
+    },
+    "DrawHeaderText": {
+      "returnType": "void",
+      "signature": "static void DrawHeaderText(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));\n    AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, gText_Option, 8, 1, TEXT_SKIP_DRAW, NULL);\n    CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);",
+      "callsTo": [
+        "AddTextPrinterParameterized",
+        "CopyWindowToVram",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 3
+    },
+    "DrawOptionMenuTexts": {
+      "returnType": "void",
+      "signature": "static void DrawOptionMenuTexts(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n\n    FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));\n    for (i = 0; i < MENUITEM_COUNT; i++)\n        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sOptionMenuItemsNames[i], 8, (i * 16) + 1, TEXT_SKIP_DRAW, NULL);\n    CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);",
+      "callsTo": [
+        "AddTextPrinterParameterized",
+        "CopyWindowToVram",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 6
+    },
+    "DrawBgWindowFrames": {
+      "returnType": "void",
+      "signature": "static void DrawBgWindowFrames(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  0,  1,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  0, 27,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  0,  1,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  1,  1,  2,  7);\n    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  1,  1,  2,  7);\n    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1,  3,  1,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2,  3, 27,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28,  3,  1,  1,  7);\n\n     \n    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  4,  1,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  4, 26,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  4,  1,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  5,  1, 18,  7);\n    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  5,  1, 18,  7);\n    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 19,  1,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 19, 26,  1,  7);\n    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 19,  1,  1,  7);\n\n    CopyBgTilemapBufferToVram(1);",
+      "callsTo": [
+        "CopyBgTilemapBufferToVram",
+        "FillBgTilemapBufferRect"
+      ],
+      "lineCount": 20
+    }
+  }
+}
