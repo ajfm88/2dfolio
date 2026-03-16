@@ -1,0 +1,255 @@
+{
+  "srcFile": "src/load_save.c",
+  "count": 21,
+  "functions": {
+    "CheckForFlashMemory": {
+      "returnType": "void",
+      "signature": "void CheckForFlashMemory(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!IdentifyFlash())\n    {\n        gFlashMemoryPresent = TRUE;\n        InitFlashTimer();\n    }\n    else\n    {\n        gFlashMemoryPresent = FALSE;\n    }",
+      "callsTo": [
+        "IdentifyFlash",
+        "InitFlashTimer"
+      ],
+      "lineCount": 9
+    },
+    "ClearSav2": {
+      "returnType": "void",
+      "signature": "void ClearSav2(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CpuFill16(0, &gSaveblock2, sizeof(struct SaveBlock2ASLR));",
+      "callsTo": [
+        "CpuFill16"
+      ],
+      "lineCount": 1
+    },
+    "ClearSav1": {
+      "returnType": "void",
+      "signature": "void ClearSav1(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CpuFill16(0, &gSaveblock1, sizeof(struct SaveBlock1ASLR));",
+      "callsTo": [
+        "CpuFill16"
+      ],
+      "lineCount": 1
+    },
+    "SetSaveBlocksPointers": {
+      "returnType": "void",
+      "signature": "void SetSaveBlocksPointers(u16 offset)",
+      "paramsRaw": "u16 offset",
+      "paramsList": [
+        {
+          "name": "offset",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "struct SaveBlock1 **sav1_LocalVar = &gSaveBlock1Ptr;\n\n    offset = (offset + Random()) & (SAVEBLOCK_MOVE_RANGE - 4);\n\n    gSaveBlock2Ptr = (void *)(&gSaveblock2) + offset;\n    *sav1_LocalVar = (void *)(&gSaveblock1) + offset;\n    gPokemonStoragePtr = (void *)(&gPokemonStorage) + offset;\n\n    SetBagItemsPointers();\n    SetDecorationInventoriesPointers();",
+      "callsTo": [
+        "Random",
+        "SetBagItemsPointers",
+        "SetDecorationInventoriesPointers"
+      ],
+      "lineCount": 10
+    },
+    "MoveSaveBlocks_ResetHeap": {
+      "returnType": "void",
+      "signature": "void MoveSaveBlocks_ResetHeap(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "void *vblankCB, *hblankCB;\n    u32 encryptionKey;\n    struct SaveBlock2 *saveBlock2Copy;\n    struct SaveBlock1 *saveBlock1Copy;\n    struct PokemonStorage *pokemonStorageCopy;\n\n     \n    vblankCB = gMain.vblankCallback;\n    hblankCB = gMain.hblankCallback;\n    gMain.vblankCallback = NULL;\n    gMain.hblankCallback = NULL;\n    gTrainerHillVBlankCounter = NULL;\n\n    saveBlock2Copy = (struct SaveBlock2 *)(gHeap);\n    saveBlock1Copy = (struct SaveBlock1 *)(gHeap + sizeof(struct SaveBlock2));\n    pokemonStorageCopy = (struct PokemonStorage *)(gHeap + sizeof(struct SaveBlock2) + sizeof(struct SaveBlock1));\n\n     \n    *saveBlock2Copy = *gSaveBlock2Ptr;\n    *saveBlock1Copy = *gSaveBlock1Ptr;\n    *pokemonStorageCopy = *gPokemonStoragePtr;\n\n     \n     \n    SetSaveBlocksPointers(\n      saveBlock2Copy->playerTrainerId[0] +\n      saveBlock2Copy->playerTrainerId[1] +\n      saveBlock2Copy->playerTrainerId[2] +\n      saveBlock2Copy->playerTrainerId[3]);\n\n     \n    *gSaveBlock2Ptr = *saveBlock2Copy;\n    *gSaveBlock1Ptr = *saveBlock1Copy;\n    *gPokemonStoragePtr = *pokemonStorageCopy;\n\n     \n    InitHeap(gHeap, HEAP_SIZE);\n\n     \n    gMain.hblankCallback = hblankCB;\n    gMain.vblankCallback = vblankCB;\n\n     \n    encryptionKey = (Random() << 16) + (Random());\n    ApplyNewEncryptionKeyToAllEncryptedData(encryptionKey);\n    gSaveBlock2Ptr->encryptionKey = encryptionKey;",
+      "callsTo": [
+        "ApplyNewEncryptionKeyToAllEncryptedData",
+        "InitHeap",
+        "Random",
+        "SetSaveBlocksPointers"
+      ],
+      "lineCount": 46
+    },
+    "UseContinueGameWarp": {
+      "returnType": "u32",
+      "signature": "u32 UseContinueGameWarp(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return gSaveBlock2Ptr->specialSaveWarpFlags & CONTINUE_GAME_WARP;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "ClearContinueGameWarpStatus": {
+      "returnType": "void",
+      "signature": "void ClearContinueGameWarpStatus(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSaveBlock2Ptr->specialSaveWarpFlags &= ~CONTINUE_GAME_WARP;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetContinueGameWarpStatus": {
+      "returnType": "void",
+      "signature": "void SetContinueGameWarpStatus(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSaveBlock2Ptr->specialSaveWarpFlags |= CONTINUE_GAME_WARP;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetContinueGameWarpStatusToDynamicWarp": {
+      "returnType": "void",
+      "signature": "void SetContinueGameWarpStatusToDynamicWarp(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SetContinueGameWarpToDynamicWarp(0);\n    gSaveBlock2Ptr->specialSaveWarpFlags |= CONTINUE_GAME_WARP;",
+      "callsTo": [
+        "SetContinueGameWarpToDynamicWarp"
+      ],
+      "lineCount": 2
+    },
+    "ClearContinueGameWarpStatus2": {
+      "returnType": "void",
+      "signature": "void ClearContinueGameWarpStatus2(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSaveBlock2Ptr->specialSaveWarpFlags &= ~CONTINUE_GAME_WARP;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SavePlayerParty": {
+      "returnType": "void",
+      "signature": "void SavePlayerParty(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n\n    gSaveBlock1Ptr->playerPartyCount = gPlayerPartyCount;\n\n    for (i = 0; i < PARTY_SIZE; i++)\n        gSaveBlock1Ptr->playerParty[i] = gPlayerParty[i];",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "LoadPlayerParty": {
+      "returnType": "void",
+      "signature": "void LoadPlayerParty(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n\n    gPlayerPartyCount = gSaveBlock1Ptr->playerPartyCount;\n\n    for (i = 0; i < PARTY_SIZE; i++)\n        gPlayerParty[i] = gSaveBlock1Ptr->playerParty[i];",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "SaveObjectEvents": {
+      "returnType": "void",
+      "signature": "void SaveObjectEvents(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n\n    for (i = 0; i < OBJECT_EVENTS_COUNT; i++)\n        gSaveBlock1Ptr->objectEvents[i] = gObjectEvents[i];",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "LoadObjectEvents": {
+      "returnType": "void",
+      "signature": "void LoadObjectEvents(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n\n    for (i = 0; i < OBJECT_EVENTS_COUNT; i++)\n        gObjectEvents[i] = gSaveBlock1Ptr->objectEvents[i];",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "CopyPartyAndObjectsToSave": {
+      "returnType": "void",
+      "signature": "void CopyPartyAndObjectsToSave(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "SavePlayerParty();\n    SaveObjectEvents();",
+      "callsTo": [
+        "SaveObjectEvents",
+        "SavePlayerParty"
+      ],
+      "lineCount": 2
+    },
+    "CopyPartyAndObjectsFromSave": {
+      "returnType": "void",
+      "signature": "void CopyPartyAndObjectsFromSave(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadPlayerParty();\n    LoadObjectEvents();",
+      "callsTo": [
+        "LoadObjectEvents",
+        "LoadPlayerParty"
+      ],
+      "lineCount": 2
+    },
+    "LoadPlayerBag": {
+      "returnType": "void",
+      "signature": "void LoadPlayerBag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n\n     \n    for (i = 0; i < BAG_ITEMS_COUNT; i++)\n        gLoadedSaveData.items[i] = gSaveBlock1Ptr->bagPocket_Items[i];\n\n     \n    for (i = 0; i < BAG_KEYITEMS_COUNT; i++)\n        gLoadedSaveData.keyItems[i] = gSaveBlock1Ptr->bagPocket_KeyItems[i];\n\n     \n    for (i = 0; i < BAG_POKEBALLS_COUNT; i++)\n        gLoadedSaveData.pokeBalls[i] = gSaveBlock1Ptr->bagPocket_PokeBalls[i];\n\n     \n    for (i = 0; i < BAG_TMHM_COUNT; i++)\n        gLoadedSaveData.TMsHMs[i] = gSaveBlock1Ptr->bagPocket_TMHM[i];\n\n     \n    for (i = 0; i < BAG_BERRIES_COUNT; i++)\n        gLoadedSaveData.berries[i] = gSaveBlock1Ptr->bagPocket_Berries[i];\n\n     \n    for (i = 0; i < MAIL_COUNT; i++)\n        gLoadedSaveData.mail[i] = gSaveBlock1Ptr->mail[i];\n\n    gLastEncryptionKey = gSaveBlock2Ptr->encryptionKey;",
+      "callsTo": [],
+      "lineCount": 27
+    },
+    "SavePlayerBag": {
+      "returnType": "void",
+      "signature": "void SavePlayerBag(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n    u32 encryptionKeyBackup;\n\n     \n    for (i = 0; i < BAG_ITEMS_COUNT; i++)\n        gSaveBlock1Ptr->bagPocket_Items[i] = gLoadedSaveData.items[i];\n\n     \n    for (i = 0; i < BAG_KEYITEMS_COUNT; i++)\n        gSaveBlock1Ptr->bagPocket_KeyItems[i] = gLoadedSaveData.keyItems[i];\n\n     \n    for (i = 0; i < BAG_POKEBALLS_COUNT; i++)\n        gSaveBlock1Ptr->bagPocket_PokeBalls[i] = gLoadedSaveData.pokeBalls[i];\n\n     \n    for (i = 0; i < BAG_TMHM_COUNT; i++)\n        gSaveBlock1Ptr->bagPocket_TMHM[i] = gLoadedSaveData.TMsHMs[i];\n\n     \n    for (i = 0; i < BAG_BERRIES_COUNT; i++)\n        gSaveBlock1Ptr->bagPocket_Berries[i] = gLoadedSaveData.berries[i];\n\n     \n    for (i = 0; i < MAIL_COUNT; i++)\n        gSaveBlock1Ptr->mail[i] = gLoadedSaveData.mail[i];\n\n    encryptionKeyBackup = gSaveBlock2Ptr->encryptionKey;\n    gSaveBlock2Ptr->encryptionKey = gLastEncryptionKey;\n    ApplyNewEncryptionKeyToBagItems(encryptionKeyBackup);\n    gSaveBlock2Ptr->encryptionKey = encryptionKeyBackup;",
+      "callsTo": [
+        "ApplyNewEncryptionKeyToBagItems"
+      ],
+      "lineCount": 31
+    },
+    "ApplyNewEncryptionKeyToHword": {
+      "returnType": "void",
+      "signature": "void ApplyNewEncryptionKeyToHword(u16 *hWord, u32 newKey)",
+      "paramsRaw": "u16 *hWord, u32 newKey",
+      "paramsList": [
+        {
+          "name": "hWord",
+          "typeRaw": "u16 *"
+        },
+        {
+          "name": "newKey",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "*hWord ^= gSaveBlock2Ptr->encryptionKey;\n    *hWord ^= newKey;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "ApplyNewEncryptionKeyToWord": {
+      "returnType": "void",
+      "signature": "void ApplyNewEncryptionKeyToWord(u32 *word, u32 newKey)",
+      "paramsRaw": "u32 *word, u32 newKey",
+      "paramsList": [
+        {
+          "name": "word",
+          "typeRaw": "u32 *"
+        },
+        {
+          "name": "newKey",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "*word ^= gSaveBlock2Ptr->encryptionKey;\n    *word ^= newKey;",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "ApplyNewEncryptionKeyToAllEncryptedData": {
+      "returnType": "void",
+      "signature": "static void ApplyNewEncryptionKeyToAllEncryptedData(u32 encryptionKey)",
+      "paramsRaw": "u32 encryptionKey",
+      "paramsList": [
+        {
+          "name": "encryptionKey",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "ApplyNewEncryptionKeyToGameStats(encryptionKey);\n    ApplyNewEncryptionKeyToBagItems_(encryptionKey);\n    ApplyNewEncryptionKeyToBerryPowder(encryptionKey);\n    ApplyNewEncryptionKeyToWord(&gSaveBlock1Ptr->money, encryptionKey);\n    ApplyNewEncryptionKeyToHword(&gSaveBlock1Ptr->coins, encryptionKey);",
+      "callsTo": [
+        "ApplyNewEncryptionKeyToBagItems_",
+        "ApplyNewEncryptionKeyToBerryPowder",
+        "ApplyNewEncryptionKeyToGameStats",
+        "ApplyNewEncryptionKeyToHword",
+        "ApplyNewEncryptionKeyToWord"
+      ],
+      "lineCount": 5
+    }
+  }
+}

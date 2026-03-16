@@ -1,0 +1,518 @@
+{
+  "srcFile": "src/mystery_event_script.c",
+  "count": 30,
+  "functions": {
+    "CheckCompatibility": {
+      "returnType": "bool32",
+      "signature": "static bool32 CheckCompatibility(u16 unk0, u32 unk1, u16 unk2, u32 version)",
+      "paramsRaw": "u16 unk0, u32 unk1, u16 unk2, u32 version",
+      "paramsList": [
+        {
+          "name": "unk0",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "unk1",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "unk2",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "version",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (!(unk0 & 0x1))\n        return FALSE;\n\n     \n    if (!(unk1 & 0x1))\n        return FALSE;\n\n     \n    if (!(unk2 & 0x4))\n        return FALSE;\n\n    if (!(version & VERSION_MASK))\n        return FALSE;\n\n    return TRUE;",
+      "callsTo": [],
+      "lineCount": 15
+    },
+    "SetIncompatible": {
+      "returnType": "void",
+      "signature": "static void SetIncompatible(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "StringExpandPlaceholders(gStringVar4, gText_MysteryEventCantBeUsed);\n    SetMysteryEventScriptStatus(MEVENT_STATUS_FAILURE);",
+      "callsTo": [
+        "SetMysteryEventScriptStatus",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 2
+    },
+    "InitMysteryEventScript": {
+      "returnType": "void",
+      "signature": "static void InitMysteryEventScript(struct ScriptContext *ctx, u8 *script)",
+      "paramsRaw": "struct ScriptContext *ctx, u8 *script",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        },
+        {
+          "name": "script",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "InitScriptContext(ctx, gMysteryEventScriptCmdTable, gMysteryEventScriptCmdTableEnd);\n    SetupBytecodeScript(ctx, script);\n    ctx->mScriptBase = (u32)script;\n    ctx->mOffset = 0;\n    ctx->mStatus = MEVENT_STATUS_LOAD_OK;\n    ctx->mValid = FALSE;",
+      "callsTo": [
+        "InitScriptContext",
+        "SetupBytecodeScript"
+      ],
+      "lineCount": 6
+    },
+    "RunMysteryEventScriptCommand": {
+      "returnType": "bool32",
+      "signature": "static bool32 RunMysteryEventScriptCommand(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "if (RunScriptCommand(ctx) && ctx->mValid)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "RunScriptCommand"
+      ],
+      "lineCount": 4
+    },
+    "InitMysteryEventScriptContext": {
+      "returnType": "void",
+      "signature": "void InitMysteryEventScriptContext(u8 *script)",
+      "paramsRaw": "u8 *script",
+      "paramsList": [
+        {
+          "name": "script",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "InitMysteryEventScript(&sMysteryEventScriptContext, script);",
+      "callsTo": [
+        "InitMysteryEventScript"
+      ],
+      "lineCount": 1
+    },
+    "RunMysteryEventScriptContextCommand": {
+      "returnType": "bool32",
+      "signature": "bool32 RunMysteryEventScriptContextCommand(u32 *status)",
+      "paramsRaw": "u32 *status",
+      "paramsList": [
+        {
+          "name": "status",
+          "typeRaw": "u32 *"
+        }
+      ],
+      "body": "bool32 ret = RunMysteryEventScriptCommand(&sMysteryEventScriptContext);\n    *status = sMysteryEventScriptContext.mStatus;\n\n    return ret;",
+      "callsTo": [
+        "RunMysteryEventScriptCommand"
+      ],
+      "lineCount": 4
+    },
+    "RunMysteryEventScript": {
+      "returnType": "u32",
+      "signature": "u32 RunMysteryEventScript(u8 *script)",
+      "paramsRaw": "u8 *script",
+      "paramsList": [
+        {
+          "name": "script",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "struct ScriptContext *ctx = &sMysteryEventScriptContext;\n    InitMysteryEventScript(ctx, script);\n    while (RunMysteryEventScriptCommand(ctx));\n\n    return ctx->mStatus;",
+      "callsTo": [
+        "InitMysteryEventScript",
+        "RunMysteryEventScriptCommand"
+      ],
+      "lineCount": 5
+    },
+    "SetMysteryEventScriptStatus": {
+      "returnType": "void",
+      "signature": "void SetMysteryEventScriptStatus(u32 status)",
+      "paramsRaw": "u32 status",
+      "paramsList": [
+        {
+          "name": "status",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "sMysteryEventScriptContext.mStatus = status;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "CalcRecordMixingGiftChecksum": {
+      "returnType": "int",
+      "signature": "static int CalcRecordMixingGiftChecksum(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "unsigned int i;\n    int sum = 0;\n    u8 *data = (u8 *)(&gSaveBlock1Ptr->recordMixingGift.data);\n\n    for (i = 0; i < sizeof(gSaveBlock1Ptr->recordMixingGift.data); i++)\n        sum += data[i];\n\n    return sum;",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "IsRecordMixingGiftValid": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsRecordMixingGiftValid(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "struct RecordMixingGiftData *data = &gSaveBlock1Ptr->recordMixingGift.data;\n    int checksum = CalcRecordMixingGiftChecksum();\n\n    if (data->unk0 == 0\n        || data->quantity == 0\n        || data->itemId == 0\n        || checksum == 0\n        || checksum != gSaveBlock1Ptr->recordMixingGift.checksum)\n        return FALSE;\n    else\n        return TRUE;",
+      "callsTo": [
+        "CalcRecordMixingGiftChecksum"
+      ],
+      "lineCount": 11
+    },
+    "ClearRecordMixingGift": {
+      "returnType": "void",
+      "signature": "static void ClearRecordMixingGift(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CpuFill16(0, &gSaveBlock1Ptr->recordMixingGift, sizeof(gSaveBlock1Ptr->recordMixingGift));",
+      "callsTo": [
+        "CpuFill16"
+      ],
+      "lineCount": 1
+    },
+    "SetRecordMixingGift": {
+      "returnType": "void",
+      "signature": "static void SetRecordMixingGift(u8 unk, u8 quantity, u16 itemId)",
+      "paramsRaw": "u8 unk, u8 quantity, u16 itemId",
+      "paramsList": [
+        {
+          "name": "unk",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "quantity",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "itemId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "if (!unk || !quantity || !itemId)\n    {\n        ClearRecordMixingGift();\n    }\n    else\n    {\n        gSaveBlock1Ptr->recordMixingGift.data.unk0 = unk;\n        gSaveBlock1Ptr->recordMixingGift.data.quantity = quantity;\n        gSaveBlock1Ptr->recordMixingGift.data.itemId = itemId;\n        gSaveBlock1Ptr->recordMixingGift.checksum = CalcRecordMixingGiftChecksum();\n    }",
+      "callsTo": [
+        "CalcRecordMixingGiftChecksum",
+        "ClearRecordMixingGift"
+      ],
+      "lineCount": 11
+    },
+    "GetRecordMixingGift": {
+      "returnType": "u16",
+      "signature": "u16 GetRecordMixingGift(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "struct RecordMixingGiftData *data = &gSaveBlock1Ptr->recordMixingGift.data;\n\n    if (!IsRecordMixingGiftValid())\n    {\n        ClearRecordMixingGift();\n        return 0;\n    }\n    else\n    {\n        u16 itemId = data->itemId;\n        data->quantity--;\n        if (data->quantity == 0)\n            ClearRecordMixingGift();\n        else\n            gSaveBlock1Ptr->recordMixingGift.checksum = CalcRecordMixingGiftChecksum();\n\n        return itemId;\n    }",
+      "callsTo": [
+        "CalcRecordMixingGiftChecksum",
+        "ClearRecordMixingGift",
+        "IsRecordMixingGiftValid"
+      ],
+      "lineCount": 18
+    },
+    "MEScrCmd_end": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_end(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "StopScript(ctx);\n    return TRUE;",
+      "callsTo": [
+        "StopScript"
+      ],
+      "lineCount": 2
+    },
+    "MEScrCmd_checkcompat": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_checkcompat(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u16 unk0;\n    u32 unk1;\n    u16 unk2;\n    u32 version;\n\n    ctx->mOffset = ScriptReadWord(ctx);\n    unk0 = ScriptReadHalfword(ctx);\n    unk1 = ScriptReadWord(ctx);\n    unk2 = ScriptReadHalfword(ctx);\n    version = ScriptReadWord(ctx);\n\n    if (CheckCompatibility(unk0, unk1, unk2, version) == TRUE)\n        ctx->mValid = TRUE;\n    else\n        SetIncompatible();\n\n    return TRUE;",
+      "callsTo": [
+        "CheckCompatibility",
+        "ScriptReadHalfword",
+        "ScriptReadWord",
+        "SetIncompatible"
+      ],
+      "lineCount": 17
+    },
+    "MEScrCmd_nop": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_nop(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "return FALSE;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "MEScrCmd_setstatus": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_setstatus(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 status = ScriptReadByte(ctx);\n    ctx->mStatus = status;\n    return FALSE;",
+      "callsTo": [
+        "ScriptReadByte"
+      ],
+      "lineCount": 3
+    },
+    "MEScrCmd_setmsg": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_setmsg(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 status = ScriptReadByte(ctx);\n    u8 *str = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    if (status == MEVENT_STATUS_FF || status == ctx->mStatus)\n        StringExpandPlaceholders(gStringVar4, str);\n    return FALSE;",
+      "callsTo": [
+        "ScriptReadByte",
+        "ScriptReadWord",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 5
+    },
+    "MEScrCmd_runscript": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_runscript(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 *script = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    RunScriptImmediately(script);\n    return FALSE;",
+      "callsTo": [
+        "RunScriptImmediately",
+        "ScriptReadWord"
+      ],
+      "lineCount": 3
+    },
+    "MEScrCmd_setenigmaberry": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_setenigmaberry(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 *str;\n    const u8 *message;\n    bool32 haveBerry = IsEnigmaBerryValid();\n    u8 *berry = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    StringCopyN(gStringVar1, gSaveBlock1Ptr->enigmaBerry.berry.name, BERRY_NAME_LENGTH + 1);\n    SetEnigmaBerry(berry);\n    StringCopyN(gStringVar2, gSaveBlock1Ptr->enigmaBerry.berry.name, BERRY_NAME_LENGTH + 1);\n\n    if (!haveBerry)\n    {\n        str = gStringVar4;\n        message = gText_MysteryEventBerry;\n    }\n    else if (StringCompare(gStringVar1, gStringVar2))\n    {\n        str = gStringVar4;\n        message = gText_MysteryEventBerryTransform;\n    }\n    else\n    {\n        str = gStringVar4;\n        message = gText_MysteryEventBerryObtained;\n    }\n\n    StringExpandPlaceholders(str, message);\n\n    ctx->mStatus = MEVENT_STATUS_SUCCESS;\n\n    if (IsEnigmaBerryValid() == TRUE)\n        VarSet(VAR_ENIGMA_BERRY_AVAILABLE, 1);\n    else\n        ctx->mStatus = MEVENT_STATUS_LOAD_ERROR;\n\n    return FALSE;",
+      "callsTo": [
+        "IsEnigmaBerryValid",
+        "ScriptReadWord",
+        "SetEnigmaBerry",
+        "StringCompare",
+        "StringCopyN",
+        "StringExpandPlaceholders",
+        "VarSet"
+      ],
+      "lineCount": 34
+    },
+    "MEScrCmd_giveribbon": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_giveribbon(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 index = ScriptReadByte(ctx);\n    u8 ribbonId = ScriptReadByte(ctx);\n    GiveGiftRibbonToParty(index, ribbonId);\n    StringExpandPlaceholders(gStringVar4, gText_MysteryEventSpecialRibbon);\n    ctx->mStatus = MEVENT_STATUS_SUCCESS;\n    return FALSE;",
+      "callsTo": [
+        "GiveGiftRibbonToParty",
+        "ScriptReadByte",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 6
+    },
+    "MEScrCmd_initramscript": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_initramscript(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 mapGroup = ScriptReadByte(ctx);\n    u8 mapNum = ScriptReadByte(ctx);\n    u8 objectId = ScriptReadByte(ctx);\n    u8 *script = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    u8 *scriptEnd = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    InitRamScript(script, scriptEnd - script, mapGroup, mapNum, objectId);\n    return FALSE;",
+      "callsTo": [
+        "InitRamScript",
+        "ScriptReadByte",
+        "ScriptReadWord"
+      ],
+      "lineCount": 7
+    },
+    "MEScrCmd_givenationaldex": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_givenationaldex(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "EnableNationalPokedex();\n    StringExpandPlaceholders(gStringVar4, gText_MysteryEventNationalDex);\n    ctx->mStatus = MEVENT_STATUS_SUCCESS;\n    return FALSE;",
+      "callsTo": [
+        "EnableNationalPokedex",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 4
+    },
+    "MEScrCmd_addrareword": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_addrareword(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "UnlockTrendySaying(ScriptReadByte(ctx));\n    StringExpandPlaceholders(gStringVar4, gText_MysteryEventRareWord);\n    ctx->mStatus = MEVENT_STATUS_SUCCESS;\n    return FALSE;",
+      "callsTo": [
+        "ScriptReadByte",
+        "StringExpandPlaceholders",
+        "UnlockTrendySaying"
+      ],
+      "lineCount": 4
+    },
+    "MEScrCmd_setrecordmixinggift": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_setrecordmixinggift(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u8 unk = ScriptReadByte(ctx);\n    u8 quantity = ScriptReadByte(ctx);\n    u16 itemId = ScriptReadHalfword(ctx);\n    SetRecordMixingGift(unk, quantity, itemId);\n    return FALSE;",
+      "callsTo": [
+        "ScriptReadByte",
+        "ScriptReadHalfword",
+        "SetRecordMixingGift"
+      ],
+      "lineCount": 5
+    },
+    "MEScrCmd_givepokemon": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_givepokemon(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "struct Mail mail;\n    struct Pokemon pokemon;\n    u16 species;\n    u16 heldItem;\n    u32 data = ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase;\n    void *pokemonPtr = (void *)data;\n    void *mailPtr = (void *)(data + sizeof(struct Pokemon));\n\n    pokemon = *(struct Pokemon *)pokemonPtr;\n    species = GetMonData(&pokemon, MON_DATA_SPECIES_OR_EGG);\n\n    if (species == SPECIES_EGG)\n        StringCopyN(gStringVar1, gText_EggNickname, POKEMON_NAME_LENGTH + 1);\n    else\n        StringCopyN(gStringVar1, gText_Pokemon, POKEMON_NAME_LENGTH + 1);\n\n    if (gPlayerPartyCount == PARTY_SIZE)\n    {\n        StringExpandPlaceholders(gStringVar4, gText_MysteryEventFullParty);\n        ctx->mStatus = MEVENT_STATUS_FAILURE;\n    }\n    else\n    {\n        memcpy(&gPlayerParty[PARTY_SIZE - 1], pokemonPtr, sizeof(struct Pokemon));\n        memcpy(&mail, mailPtr, sizeof(struct Mail));\n\n        if (species != SPECIES_EGG)\n        {\n            u16 pokedexNum = SpeciesToNationalPokedexNum(species);\n            GetSetPokedexFlag(pokedexNum, FLAG_SET_SEEN);\n            GetSetPokedexFlag(pokedexNum, FLAG_SET_CAUGHT);\n        }\n\n        heldItem = GetMonData(&gPlayerParty[PARTY_SIZE - 1], MON_DATA_HELD_ITEM);\n        if (ItemIsMail(heldItem))\n            GiveMailToMon(&gPlayerParty[PARTY_SIZE - 1], &mail);\n        CompactPartySlots();\n        CalculatePlayerPartyCount();\n        StringExpandPlaceholders(gStringVar4, gText_MysteryEventSentOver);\n        ctx->mStatus = MEVENT_STATUS_SUCCESS;\n    }\n\n    return FALSE;",
+      "callsTo": [
+        "CalculatePlayerPartyCount",
+        "CompactPartySlots",
+        "GetMonData",
+        "GetSetPokedexFlag",
+        "GiveMailToMon",
+        "ItemIsMail",
+        "ScriptReadWord",
+        "SpeciesToNationalPokedexNum",
+        "StringCopyN",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 43
+    },
+    "MEScrCmd_addtrainer": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_addtrainer(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "u32 data = ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase;\n    memcpy(&gSaveBlock2Ptr->frontier.ereaderTrainer, (void *)data, sizeof(gSaveBlock2Ptr->frontier.ereaderTrainer));\n    ValidateEReaderTrainer();\n    StringExpandPlaceholders(gStringVar4, gText_MysteryEventNewTrainer);\n    ctx->mStatus = MEVENT_STATUS_SUCCESS;\n    return FALSE;",
+      "callsTo": [
+        "ScriptReadWord",
+        "StringExpandPlaceholders",
+        "ValidateEReaderTrainer"
+      ],
+      "lineCount": 6
+    },
+    "MEScrCmd_enableresetrtc": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_enableresetrtc(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "EnableResetRTC();\n    StringExpandPlaceholders(gStringVar4, gText_InGameClockUsable);\n    ctx->mStatus = MEVENT_STATUS_SUCCESS;\n    return FALSE;",
+      "callsTo": [
+        "EnableResetRTC",
+        "StringExpandPlaceholders"
+      ],
+      "lineCount": 4
+    },
+    "MEScrCmd_checksum": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_checksum(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "int checksum = ScriptReadWord(ctx);\n    u8 *data = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    u8 *dataEnd = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    if (checksum != CalcByteArraySum(data, dataEnd - data))\n    {\n        ctx->mValid = FALSE;\n        ctx->mStatus = MEVENT_STATUS_LOAD_ERROR;\n    }\n    return TRUE;",
+      "callsTo": [
+        "CalcByteArraySum",
+        "ScriptReadWord"
+      ],
+      "lineCount": 9
+    },
+    "MEScrCmd_crc": {
+      "returnType": "bool8",
+      "signature": "bool8 MEScrCmd_crc(struct ScriptContext *ctx)",
+      "paramsRaw": "struct ScriptContext *ctx",
+      "paramsList": [
+        {
+          "name": "ctx",
+          "typeRaw": "struct ScriptContext *"
+        }
+      ],
+      "body": "int crc = ScriptReadWord(ctx);\n    u8 *data = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    u8 *dataEnd = (u8 *)(ScriptReadWord(ctx) - ctx->mOffset + ctx->mScriptBase);\n    if (crc != CalcCRC16(data, dataEnd - data))\n    {\n        ctx->mValid = FALSE;\n        ctx->mStatus = MEVENT_STATUS_LOAD_ERROR;\n    }\n    return TRUE;",
+      "callsTo": [
+        "CalcCRC16",
+        "ScriptReadWord"
+      ],
+      "lineCount": 9
+    }
+  }
+}

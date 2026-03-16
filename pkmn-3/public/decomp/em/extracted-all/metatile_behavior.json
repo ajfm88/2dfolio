@@ -1,0 +1,2031 @@
+{
+  "srcFile": "src/metatile_behavior.c",
+  "count": 143,
+  "functions": {
+    "MetatileBehavior_IsATile": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsATile(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "return TRUE;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "MetatileBehavior_IsEncounterTile": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsEncounterTile(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if ((sTileBitAttributes[metatileBehavior] & TILE_FLAG_HAS_ENCOUNTERS))\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsJumpEast": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsJumpEast(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_JUMP_EAST)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsJumpWest": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsJumpWest(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_JUMP_WEST)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsJumpNorth": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsJumpNorth(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_JUMP_NORTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsJumpSouth": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsJumpSouth(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_JUMP_SOUTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPokeGrass": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPokeGrass(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TALL_GRASS || metatileBehavior == MB_LONG_GRASS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSandOrDeepSand": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSandOrDeepSand(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SAND || metatileBehavior == MB_DEEP_SAND)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsDeepSand": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsDeepSand(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_DEEP_SAND)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsReflective": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsReflective(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_POND_WATER\n     || metatileBehavior == MB_PUDDLE\n     || metatileBehavior == MB_UNUSED_SOOTOPOLIS_DEEP_WATER_2\n     || metatileBehavior == MB_ICE\n     || metatileBehavior == MB_SOOTOPOLIS_DEEP_WATER\n     || metatileBehavior == MB_REFLECTION_UNDER_BRIDGE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "MetatileBehavior_IsIce": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsIce(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ICE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWarpDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWarpDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ANIMATED_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PETALBURG_GYM_DOOR\n     || metatileBehavior == MB_ANIMATED_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsEscalator": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsEscalator(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_UP_ESCALATOR\n     || metatileBehavior == MB_DOWN_ESCALATOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "Unref_MetatileBehavior_IsUnused04": {
+      "returnType": "bool8",
+      "signature": "bool8 Unref_MetatileBehavior_IsUnused04(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_UNUSED_04)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsLadder": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLadder(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_LADDER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsNonAnimDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsNonAnimDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_NON_ANIMATED_DOOR\n     || metatileBehavior == MB_WATER_DOOR\n     || metatileBehavior == MB_DEEP_SOUTH_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsDeepSouthWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsDeepSouthWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_DEEP_SOUTH_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSurfableWaterOrUnderwater": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSurfableWaterOrUnderwater(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if ((sTileBitAttributes[metatileBehavior] & TILE_FLAG_SURFABLE))\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsEastArrowWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsEastArrowWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_EAST_ARROW_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWestArrowWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWestArrowWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WEST_ARROW_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsNorthArrowWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsNorthArrowWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_NORTH_ARROW_WARP\n     || metatileBehavior == MB_STAIRS_OUTSIDE_ABANDONED_SHIP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsSouthArrowWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSouthArrowWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SOUTH_ARROW_WARP\n     || metatileBehavior == MB_WATER_SOUTH_ARROW_WARP\n     || metatileBehavior == MB_SHOAL_CAVE_ENTRANCE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsForcedMovementTile": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsForcedMovementTile(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if ((metatileBehavior >= MB_WALK_EAST && metatileBehavior <= MB_TRICK_HOUSE_PUZZLE_8_FLOOR)\n     || (metatileBehavior >= MB_EASTWARD_CURRENT && metatileBehavior <= MB_SOUTHWARD_CURRENT)\n     || metatileBehavior == MB_MUDDY_SLOPE\n     || metatileBehavior == MB_CRACKED_FLOOR\n     || metatileBehavior == MB_WATERFALL\n     || metatileBehavior == MB_ICE\n     || metatileBehavior == MB_SECRET_BASE_JUMP_MAT\n     || metatileBehavior == MB_SECRET_BASE_SPIN_MAT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "MetatileBehavior_IsIce_2": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsIce_2(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ICE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsTrickHouseSlipperyFloor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsTrickHouseSlipperyFloor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TRICK_HOUSE_PUZZLE_8_FLOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "Unref_MetatileBehavior_IsUnused05": {
+      "returnType": "bool8",
+      "signature": "bool8 Unref_MetatileBehavior_IsUnused05(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_UNUSED_05)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWalkNorth": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWalkNorth(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WALK_NORTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWalkSouth": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWalkSouth(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WALK_SOUTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWalkWest": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWalkWest(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WALK_WEST)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWalkEast": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWalkEast(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WALK_EAST)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsNorthwardCurrent": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsNorthwardCurrent(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_NORTHWARD_CURRENT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSouthwardCurrent": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSouthwardCurrent(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SOUTHWARD_CURRENT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWestwardCurrent": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWestwardCurrent(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WESTWARD_CURRENT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsEastwardCurrent": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsEastwardCurrent(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_EASTWARD_CURRENT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSlideNorth": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSlideNorth(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SLIDE_NORTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSlideSouth": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSlideSouth(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SLIDE_SOUTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSlideWest": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSlideWest(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SLIDE_WEST)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSlideEast": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSlideEast(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SLIDE_EAST)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsCounter": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCounter(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_COUNTER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPlayerFacingTVScreen": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPlayerFacingTVScreen(u8 metatileBehavior, u8 playerDir)",
+      "paramsRaw": "u8 metatileBehavior, u8 playerDir",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "playerDir",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (playerDir != DIR_NORTH)\n        return FALSE;\n    else if (metatileBehavior == MB_TELEVISION)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsPC": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPC(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PC)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsCableBoxResults1": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCableBoxResults1(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_CABLE_BOX_RESULTS_1)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsOpenSecretBaseDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsOpenSecretBaseDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SPOT_RED_CAVE_OPEN\n     || metatileBehavior == MB_SECRET_BASE_SPOT_BROWN_CAVE_OPEN\n     || metatileBehavior == MB_SECRET_BASE_SPOT_YELLOW_CAVE_OPEN\n     || metatileBehavior == MB_SECRET_BASE_SPOT_TREE_LEFT_OPEN\n     || metatileBehavior == MB_SECRET_BASE_SPOT_SHRUB_OPEN\n     || metatileBehavior == MB_SECRET_BASE_SPOT_BLUE_CAVE_OPEN\n     || metatileBehavior == MB_SECRET_BASE_SPOT_TREE_RIGHT_OPEN)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 10
+    },
+    "MetatileBehavior_IsSecretBaseCave": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseCave(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SPOT_RED_CAVE\n     || metatileBehavior == MB_SECRET_BASE_SPOT_BROWN_CAVE\n     || metatileBehavior == MB_SECRET_BASE_SPOT_YELLOW_CAVE\n     || metatileBehavior == MB_SECRET_BASE_SPOT_BLUE_CAVE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "MetatileBehavior_IsSecretBaseTree": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseTree(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SPOT_TREE_LEFT\n     || metatileBehavior == MB_SECRET_BASE_SPOT_TREE_RIGHT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsSecretBaseShrub": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseShrub(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SPOT_SHRUB)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBasePC": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBasePC(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_PC)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsRecordMixingSecretBasePC": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsRecordMixingSecretBasePC(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_REGISTER_PC)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseScenery1": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseScenery1(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SCENERY)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseTrainerSpot": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseTrainerSpot(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_TRAINER_SPOT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseImpassable": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseImpassable(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_IMPASSABLE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseDecorationBase": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseDecorationBase(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_DECORATION_BASE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBasePoster": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBasePoster(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_POSTER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsNormal": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsNormal(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_NORMAL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseNorthWall": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseNorthWall(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_NORTH_WALL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseScenery2": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseScenery2(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SCENERY)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_HoldsSmallDecoration": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_HoldsSmallDecoration(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_HOLDS_SMALL_DECORATION)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_HoldsLargeDecoration": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_HoldsLargeDecoration(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_HOLDS_LARGE_DECORATION)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseHole": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseHole(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_HOLE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseBalloon": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseBalloon(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_BALLOON)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseBreakableDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseBreakableDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_BREAKABLE_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseSoundMat": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseSoundMat(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SOUND_MAT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseGlitterMat": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseGlitterMat(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_GLITTER_MAT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseSandOrnament": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseSandOrnament(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SAND_ORNAMENT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseShieldOrToyTV": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseShieldOrToyTV(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_TV_SHIELD)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPlayerRoomPCOn": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPlayerRoomPCOn(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PLAYER_ROOM_PC_ON)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_HasRipples": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_HasRipples(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_POND_WATER\n     || metatileBehavior == MB_PUDDLE\n     || metatileBehavior == MB_SOOTOPOLIS_DEEP_WATER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsPuddle": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPuddle(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PUDDLE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsTallGrass": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsTallGrass(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TALL_GRASS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsLongGrass": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLongGrass(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_LONG_GRASS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsBerryTreeSoil": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBerryTreeSoil(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_BERRY_TREE_SOIL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsAshGrass": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsAshGrass(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ASHGRASS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsFootprints": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsFootprints(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_FOOTPRINTS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsBridgeOverWater": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBridgeOverWater(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if ((metatileBehavior == MB_BRIDGE_OVER_OCEAN\n      || metatileBehavior == MB_BRIDGE_OVER_POND_LOW\n      || metatileBehavior == MB_BRIDGE_OVER_POND_MED\n      || metatileBehavior == MB_BRIDGE_OVER_POND_HIGH)\n      || (metatileBehavior == MB_BRIDGE_OVER_POND_HIGH_EDGE_1\n       || metatileBehavior == MB_BRIDGE_OVER_POND_HIGH_EDGE_2\n       || metatileBehavior == MB_UNUSED_BRIDGE\n       || metatileBehavior == MB_BIKE_BRIDGE_OVER_BARRIER))\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "MetatileBehavior_GetBridgeType": {
+      "returnType": "u8",
+      "signature": "u8 MetatileBehavior_GetBridgeType(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior >= MB_BRIDGE_OVER_OCEAN\n     && metatileBehavior <= MB_BRIDGE_OVER_POND_HIGH)\n        return metatileBehavior - MB_BRIDGE_OVER_OCEAN;\n\n    if (metatileBehavior >= MB_BRIDGE_OVER_POND_MED_EDGE_1\n     && metatileBehavior <= MB_BRIDGE_OVER_POND_MED_EDGE_2)\n        return BRIDGE_TYPE_POND_MED;\n\n    if (metatileBehavior >= MB_BRIDGE_OVER_POND_HIGH_EDGE_1\n     && metatileBehavior <= MB_BRIDGE_OVER_POND_HIGH_EDGE_2)\n        return BRIDGE_TYPE_POND_HIGH;\n\n    return BRIDGE_TYPE_OCEAN;",
+      "callsTo": [],
+      "lineCount": 13
+    },
+    "MetatileBehavior_IsBridgeOverWaterNoEdge": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBridgeOverWaterNoEdge(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior >= MB_BRIDGE_OVER_OCEAN\n     && metatileBehavior <= MB_BRIDGE_OVER_POND_HIGH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsLandWildEncounter": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLandWildEncounter(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (MetatileBehavior_IsSurfableWaterOrUnderwater(metatileBehavior) == FALSE\n     && MetatileBehavior_IsEncounterTile(metatileBehavior) == TRUE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "MetatileBehavior_IsEncounterTile",
+        "MetatileBehavior_IsSurfableWaterOrUnderwater"
+      ],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsWaterWildEncounter": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWaterWildEncounter(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (MetatileBehavior_IsSurfableWaterOrUnderwater(metatileBehavior) == TRUE\n     && MetatileBehavior_IsEncounterTile(metatileBehavior) == TRUE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "MetatileBehavior_IsEncounterTile",
+        "MetatileBehavior_IsSurfableWaterOrUnderwater"
+      ],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsIndoorEncounter": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsIndoorEncounter(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_INDOOR_ENCOUNTER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsMountain": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsMountain(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_MOUNTAIN_TOP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsDiveable": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsDiveable(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_INTERIOR_DEEP_WATER\n     || metatileBehavior == MB_DEEP_WATER\n     || metatileBehavior == MB_SOOTOPOLIS_DEEP_WATER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsUnableToEmerge": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsUnableToEmerge(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_NO_SURFACING\n     || metatileBehavior == MB_SEAWEED_NO_SURFACING\n     #ifdef BUGFIX\n     || metatileBehavior == MB_WATER_DOOR\n     #endif\n     )\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "MetatileBehavior_IsShallowFlowingWater": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsShallowFlowingWater(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SHALLOW_WATER\n     || metatileBehavior == MB_STAIRS_OUTSIDE_ABANDONED_SHIP\n     || metatileBehavior == MB_SHOAL_CAVE_ENTRANCE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsThinIce": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsThinIce(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_THIN_ICE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsCrackedIce": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCrackedIce(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_CRACKED_ICE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsDeepOrOceanWater": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsDeepOrOceanWater(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_OCEAN_WATER\n     || metatileBehavior == MB_INTERIOR_DEEP_WATER\n     || metatileBehavior == MB_DEEP_WATER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "Unref_MetatileBehavior_IsUnusedSootopolisWater": {
+      "returnType": "bool8",
+      "signature": "bool8 Unref_MetatileBehavior_IsUnusedSootopolisWater(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_UNUSED_SOOTOPOLIS_DEEP_WATER\n     || metatileBehavior == MB_UNUSED_SOOTOPOLIS_DEEP_WATER_2)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsSurfableAndNotWaterfall": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSurfableAndNotWaterfall(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (MetatileBehavior_IsSurfableWaterOrUnderwater(metatileBehavior)\n     && MetatileBehavior_IsWaterfall(metatileBehavior) == FALSE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "MetatileBehavior_IsSurfableWaterOrUnderwater",
+        "MetatileBehavior_IsWaterfall"
+      ],
+      "lineCount": 5
+    },
+    "MetatileBehavior_IsEastBlocked": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsEastBlocked(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_IMPASSABLE_EAST\n     || metatileBehavior == MB_IMPASSABLE_NORTHEAST\n     || metatileBehavior == MB_IMPASSABLE_SOUTHEAST\n     || metatileBehavior == MB_IMPASSABLE_WEST_AND_EAST\n     || metatileBehavior == MB_SECRET_BASE_BREAKABLE_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "MetatileBehavior_IsWestBlocked": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWestBlocked(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_IMPASSABLE_WEST\n     || metatileBehavior == MB_IMPASSABLE_NORTHWEST\n     || metatileBehavior == MB_IMPASSABLE_SOUTHWEST\n     || metatileBehavior == MB_IMPASSABLE_WEST_AND_EAST\n     || metatileBehavior == MB_SECRET_BASE_BREAKABLE_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "MetatileBehavior_IsNorthBlocked": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsNorthBlocked(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_IMPASSABLE_NORTH\n     || metatileBehavior == MB_IMPASSABLE_NORTHEAST\n     || metatileBehavior == MB_IMPASSABLE_NORTHWEST\n     || metatileBehavior == MB_IMPASSABLE_SOUTH_AND_NORTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "MetatileBehavior_IsSouthBlocked": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSouthBlocked(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_IMPASSABLE_SOUTH\n     || metatileBehavior == MB_IMPASSABLE_SOUTHEAST\n     || metatileBehavior == MB_IMPASSABLE_SOUTHWEST\n     || metatileBehavior == MB_IMPASSABLE_SOUTH_AND_NORTH)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "MetatileBehavior_IsShortGrass": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsShortGrass(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SHORT_GRASS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsHotSprings": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsHotSprings(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_HOT_SPRINGS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsWaterfall": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsWaterfall(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_WATERFALL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsFortreeBridge": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsFortreeBridge(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_FORTREE_BRIDGE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPacifidlogVerticalLogTop": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPacifidlogVerticalLogTop(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PACIFIDLOG_VERTICAL_LOG_TOP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPacifidlogVerticalLogBottom": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPacifidlogVerticalLogBottom(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PACIFIDLOG_VERTICAL_LOG_BOTTOM)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPacifidlogHorizontalLogLeft": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPacifidlogHorizontalLogLeft(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PACIFIDLOG_HORIZONTAL_LOG_LEFT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPacifidlogHorizontalLogRight": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPacifidlogHorizontalLogRight(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PACIFIDLOG_HORIZONTAL_LOG_RIGHT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPacifidlogLog": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPacifidlogLog(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PACIFIDLOG_VERTICAL_LOG_TOP\n     || metatileBehavior == MB_PACIFIDLOG_VERTICAL_LOG_BOTTOM\n     || metatileBehavior == MB_PACIFIDLOG_HORIZONTAL_LOG_LEFT\n     || metatileBehavior == MB_PACIFIDLOG_HORIZONTAL_LOG_RIGHT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "MetatileBehavior_IsTrickHousePuzzleDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsTrickHousePuzzleDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TRICK_HOUSE_PUZZLE_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsRegionMap": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsRegionMap(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_REGION_MAP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsClosedSootopolisDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsClosedSootopolisDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_CLOSED_SOOTOPOLIS_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSkyPillarClosedDoor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSkyPillarClosedDoor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SKY_PILLAR_CLOSED_DOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsRoulette": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsRoulette(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ROULETTE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPokeblockFeeder": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPokeblockFeeder(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_POKEBLOCK_FEEDER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseJumpMat": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseJumpMat(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_JUMP_MAT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSecretBaseSpinMat": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSecretBaseSpinMat(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SECRET_BASE_SPIN_MAT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsLavaridgeB1FWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLavaridgeB1FWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_LAVARIDGE_GYM_B1F_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsLavaridge1FWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLavaridge1FWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_LAVARIDGE_GYM_1F_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsAquaHideoutWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsAquaHideoutWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_AQUA_HIDEOUT_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsUnionRoomWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsUnionRoomWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_BRIDGE_OVER_OCEAN)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsMossdeepGymWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsMossdeepGymWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_MOSSDEEP_GYM_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSurfableFishableWater": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSurfableFishableWater(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_POND_WATER\n     || metatileBehavior == MB_OCEAN_WATER\n     || metatileBehavior == MB_INTERIOR_DEEP_WATER\n     || metatileBehavior == MB_DEEP_WATER\n     || metatileBehavior == MB_SOOTOPOLIS_DEEP_WATER\n     || (metatileBehavior == MB_EASTWARD_CURRENT\n      || metatileBehavior == MB_WESTWARD_CURRENT\n      || metatileBehavior == MB_NORTHWARD_CURRENT\n      || metatileBehavior == MB_SOUTHWARD_CURRENT))\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 12
+    },
+    "MetatileBehavior_IsMtPyreHole": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsMtPyreHole(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_MT_PYRE_HOLE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsCrackedFloorHole": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCrackedFloorHole(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_CRACKED_FLOOR_HOLE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsCrackedFloor": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCrackedFloor(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_CRACKED_FLOOR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsMuddySlope": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsMuddySlope(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_MUDDY_SLOPE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsBumpySlope": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBumpySlope(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_BUMPY_SLOPE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsIsolatedVerticalRail": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsIsolatedVerticalRail(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ISOLATED_VERTICAL_RAIL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsIsolatedHorizontalRail": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsIsolatedHorizontalRail(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_ISOLATED_HORIZONTAL_RAIL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsVerticalRail": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsVerticalRail(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_VERTICAL_RAIL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsHorizontalRail": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsHorizontalRail(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_HORIZONTAL_RAIL)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsSeaweed": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsSeaweed(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SEAWEED || metatileBehavior == MB_SEAWEED_NO_SURFACING)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsRunningDisallowed": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsRunningDisallowed(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_NO_RUNNING\n     || metatileBehavior == MB_LONG_GRASS\n     || metatileBehavior == MB_HOT_SPRINGS\n     || MetatileBehavior_IsPacifidlogLog(metatileBehavior) != FALSE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "MetatileBehavior_IsPacifidlogLog"
+      ],
+      "lineCount": 7
+    },
+    "MetatileBehavior_IsCuttableGrass": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCuttableGrass(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TALL_GRASS\n     || metatileBehavior == MB_LONG_GRASS\n     || metatileBehavior == MB_ASHGRASS\n     || metatileBehavior == MB_LONG_GRASS_SOUTH_EDGE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "MetatileBehavior_IsRunningShoesManual": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsRunningShoesManual(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_RUNNING_SHOES_INSTRUCTION)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPictureBookShelf": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPictureBookShelf(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_PICTURE_BOOK_SHELF)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsBookShelf": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBookShelf(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_BOOKSHELF)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPokeCenterBookShelf": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPokeCenterBookShelf(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_POKEMON_CENTER_BOOKSHELF)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsVase": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsVase(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_VASE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsTrashCan": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsTrashCan(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TRASH_CAN)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsShopShelf": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsShopShelf(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_SHOP_SHELF)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsBlueprint": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBlueprint(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_BLUEPRINT)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsBattlePyramidWarp": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsBattlePyramidWarp(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_BATTLE_PYRAMID_WARP)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsPlayerFacingWirelessBoxResults": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsPlayerFacingWirelessBoxResults(u8 tile, u8 playerDir)",
+      "paramsRaw": "u8 tile, u8 playerDir",
+      "paramsList": [
+        {
+          "name": "tile",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "playerDir",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (playerDir != CONNECTION_NORTH)  \n        return FALSE;\n    else if (tile == MB_WIRELESS_BOX_RESULTS)  \n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsCableBoxResults2": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsCableBoxResults2(u8 tile, u8 playerDir)",
+      "paramsRaw": "u8 tile, u8 playerDir",
+      "paramsList": [
+        {
+          "name": "tile",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "playerDir",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (playerDir != CONNECTION_NORTH)  \n        return FALSE;\n    else if (tile == MB_CABLE_BOX_RESULTS_2)  \n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "MetatileBehavior_IsQuestionnaire": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsQuestionnaire(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_QUESTIONNAIRE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsLongGrass_Duplicate": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLongGrass_Duplicate(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_LONG_GRASS)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsLongGrassSouthEdge": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsLongGrassSouthEdge(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_LONG_GRASS_SOUTH_EDGE)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "MetatileBehavior_IsTrainerHillTimer": {
+      "returnType": "bool8",
+      "signature": "bool8 MetatileBehavior_IsTrainerHillTimer(u8 metatileBehavior)",
+      "paramsRaw": "u8 metatileBehavior",
+      "paramsList": [
+        {
+          "name": "metatileBehavior",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (metatileBehavior == MB_TRAINER_HILL_TIMER)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [],
+      "lineCount": 4
+    }
+  }
+}

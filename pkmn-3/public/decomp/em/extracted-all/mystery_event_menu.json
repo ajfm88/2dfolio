@@ -1,0 +1,157 @@
+{
+  "srcFile": "src/mystery_event_menu.c",
+  "count": 6,
+  "functions": {
+    "VBlankCB": {
+      "returnType": "void",
+      "signature": "static void VBlankCB(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "LoadOam();\n    ProcessSpriteCopyRequests();\n    TransferPlttBuffer();",
+      "callsTo": [
+        "LoadOam",
+        "ProcessSpriteCopyRequests",
+        "TransferPlttBuffer"
+      ],
+      "lineCount": 3
+    },
+    "CheckLanguageMatch": {
+      "returnType": "bool8",
+      "signature": "static bool8 CheckLanguageMatch(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return (gLinkPlayers[0].language == gLinkPlayers[1].language);",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "CB2_InitMysteryEventMenu": {
+      "returnType": "void",
+      "signature": "void CB2_InitMysteryEventMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "ResetSpriteData();\n    FreeAllSpritePalettes();\n    ResetTasks();\n    SetVBlankCallback(VBlankCB);\n    ResetBgsAndClearDma3BusyFlags(0);\n    InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));\n    if (InitWindows(sWindowTemplates))\n    {\n        s32 i;\n\n        DeactivateAllTextPrinters();\n        for (i = 0; i < (int)ARRAY_COUNT(sWindowTemplates) - 1; i++)\n            FillWindowPixelBuffer(i, PIXEL_FILL(0));\n\n        FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);\n        LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(13));\n        Menu_LoadStdPalAt(BG_PLTT_ID(14));\n        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON);\n        SetGpuReg(REG_OFFSET_BLDCNT, 0);\n        CreateTask(Task_DestroySelf, 0);\n        StopMapMusic();\n        RunTasks();\n        AnimateSprites();\n        BuildOamBuffer();\n        RunTextPrinters();\n        UpdatePaletteFade();\n        SetBackdropFromColor(RGB_BLACK);\n        SetMainCallback2(CB2_MysteryEventMenu);\n    }",
+      "callsTo": [
+        "ARRAY_COUNT",
+        "AnimateSprites",
+        "BG_PLTT_ID",
+        "BuildOamBuffer",
+        "CreateTask",
+        "DeactivateAllTextPrinters",
+        "FillBgTilemapBufferRect_Palette0",
+        "FillWindowPixelBuffer",
+        "FreeAllSpritePalettes",
+        "InitBgsFromTemplates",
+        "InitWindows",
+        "LoadUserWindowBorderGfx",
+        "Menu_LoadStdPalAt",
+        "PIXEL_FILL",
+        "ResetBgsAndClearDma3BusyFlags",
+        "ResetSpriteData",
+        "ResetTasks",
+        "RunTasks",
+        "RunTextPrinters",
+        "SetBackdropFromColor",
+        "SetGpuReg",
+        "SetMainCallback2",
+        "SetVBlankCallback",
+        "StopMapMusic",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 29
+    },
+    "GetEventLoadMessage": {
+      "returnType": "bool8",
+      "signature": "static bool8 GetEventLoadMessage(u8 *dest, u32 status)",
+      "paramsRaw": "u8 *dest, u32 status",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "status",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "bool8 retVal = TRUE;\n\n    if (status == MEVENT_STATUS_LOAD_OK)\n    {\n        StringCopy(dest, gText_EventSafelyLoaded);\n        retVal = FALSE;\n    }\n\n    if (status == MEVENT_STATUS_SUCCESS)\n        retVal = FALSE;\n\n    if (status == MEVENT_STATUS_LOAD_ERROR)\n        StringCopy(dest, gText_LoadErrorEndingSession);\n\n    return retVal;",
+      "callsTo": [
+        "StringCopy"
+      ],
+      "lineCount": 15
+    },
+    "CB2_MysteryEventMenu": {
+      "returnType": "void",
+      "signature": "static void CB2_MysteryEventMenu(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "switch (gMain.state)\n    {\n    case 0:\n        DrawStdFrameWithCustomTileAndPalette(WIN_MSG, TRUE, 1, 0xD);\n        PutWindowTilemap(WIN_MSG);\n        CopyWindowToVram(WIN_MSG, COPYWIN_FULL);\n        ShowBg(0);\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);\n        gMain.state++;\n        break;\n    case 1:\n        if (!gPaletteFade.active)\n        {\n            PrintMysteryMenuText(WIN_MSG, gText_LinkStandby2, 1, 2, 1);\n            gMain.state++;\n        }\n        break;\n    case 2:\n        if (!IsTextPrinterActive(WIN_MSG))\n        {\n            gMain.state++;\n            gLinkType = LINKTYPE_MYSTERY_EVENT;\n            OpenLink();\n        }\n        break;\n    case 3:\n        if ((gLinkStatus & LINK_STAT_MASTER) && (gLinkStatus & LINK_STAT_PLAYER_COUNT) > 4)\n        {\n            PlaySE(SE_PIN);\n            PrintMysteryMenuText(WIN_MSG, gText_PressAToLoadEvent, 1, 2, 1);\n            gMain.state++;\n        }\n        if (JOY_NEW(B_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            CloseLink();\n            gMain.state = 15;\n        }\n        break;\n    case 4:\n        if (!IsTextPrinterActive(WIN_MSG))\n            gMain.state++;\n        break;\n    case 5:\n        if (GetLinkPlayerCount_2() == 2)\n        {\n            if (JOY_NEW(A_BUTTON))\n            {\n                PlaySE(SE_SELECT);\n                CheckShouldAdvanceLinkState();\n                DrawStdFrameWithCustomTileAndPalette(WIN_LOADING, TRUE, 1, 0xD);\n                PrintMysteryMenuText(WIN_LOADING, gText_LoadingEvent, 1, 2, 0);\n                PutWindowTilemap(WIN_LOADING);\n                CopyWindowToVram(WIN_LOADING, COPYWIN_FULL);\n                gMain.state++;\n            }\n            else if (JOY_NEW(B_BUTTON))\n            {\n                PlaySE(SE_SELECT);\n                CloseLink();\n                gMain.state = 15;\n            }\n        }\n        else\n        {\n            GetEventLoadMessage(gStringVar4, MEVENT_STATUS_LOAD_ERROR);\n            PrintMysteryMenuText(WIN_MSG, gStringVar4, 1, 2, 1);\n            gMain.state = 13;\n        }\n        break;\n    case 6:\n        if (IsLinkConnectionEstablished())\n        {\n            if (gReceivedRemoteLinkPlayers)\n            {\n                if (GetLinkPlayerDataExchangeStatusTimed(2, 2) == EXCHANGE_DIFF_SELECTIONS)\n                {\n                    SetCloseLinkCallback();\n                    GetEventLoadMessage(gStringVar4, MEVENT_STATUS_LOAD_ERROR);\n                    PrintMysteryMenuText(WIN_MSG, gStringVar4, 1, 2, 1);\n                    gMain.state = 13;\n                }\n                else if (CheckLanguageMatch())\n                {\n                    PrintMysteryMenuText(WIN_MSG, gText_DontRemoveCableTurnOff, 1, 2, 1);\n                    gMain.state++;\n                }\n                else\n                {\n                    CloseLink();\n                    GetEventLoadMessage(gStringVar4, MEVENT_STATUS_LOAD_ERROR);\n                    PrintMysteryMenuText(WIN_MSG, gStringVar4, 1, 2, 1);\n                    gMain.state = 13;\n                }\n            }\n        }\n        else if (JOY_NEW(B_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            CloseLink();\n            gMain.state = 15;\n        }\n        break;\n    case 7:\n        if (!IsTextPrinterActive(WIN_MSG))\n            gMain.state++;\n        break;\n    case 8:\n        if (GetBlockReceivedStatus())\n        {\n            ResetBlockReceivedFlags();\n            gMain.state++;\n        }\n        break;\n    case 9:\n        gMain.state++;\n        break;\n    case 10:\n        SetCloseLinkCallback();\n        gMain.state++;\n        break;\n    case 11:\n        if (gReceivedRemoteLinkPlayers == 0)\n        {\n            u16 status = RunMysteryEventScript(gDecompressionBuffer);\n            CpuFill32(0, gDecompressionBuffer, 0x7D4);\n            if (!GetEventLoadMessage(gStringVar4, status))\n                TrySavingData(SAVE_NORMAL);\n            gMain.state++;\n        }\n        break;\n    case 12:\n        PrintMysteryMenuText(WIN_MSG, gStringVar4, 1, 2, 1);\n        gMain.state++;\n        break;\n    case 13:\n        if (!IsTextPrinterActive(WIN_MSG))\n        {\n            gMain.state++;\n            sUnused = 0;\n        }\n        break;\n    case 14:\n        if (JOY_NEW(A_BUTTON))\n        {\n            PlaySE(SE_SELECT);\n            gMain.state++;\n        }\n        break;\n    case 15:\n        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);\n        gMain.state++;\n        break;\n    case 16:\n        if (!gPaletteFade.active)\n            DoSoftReset();\n        break;\n    }\n\n    if (gLinkStatus & LINK_STAT_CONN_ESTABLISHED && !IsLinkMaster())\n    {\n        CloseLink();\n        GetEventLoadMessage(gStringVar4, MEVENT_STATUS_LOAD_ERROR);\n        PrintMysteryMenuText(WIN_MSG, gStringVar4, 1, 2, 1);\n        gMain.state = 13;\n    }\n\n    RunTasks();\n    AnimateSprites();\n    BuildOamBuffer();\n    RunTextPrinters();\n    UpdatePaletteFade();",
+      "callsTo": [
+        "AnimateSprites",
+        "BeginNormalPaletteFade",
+        "BuildOamBuffer",
+        "CheckLanguageMatch",
+        "CheckShouldAdvanceLinkState",
+        "CloseLink",
+        "CopyWindowToVram",
+        "CpuFill32",
+        "DoSoftReset",
+        "DrawStdFrameWithCustomTileAndPalette",
+        "GetBlockReceivedStatus",
+        "GetEventLoadMessage",
+        "GetLinkPlayerCount_2",
+        "GetLinkPlayerDataExchangeStatusTimed",
+        "IsLinkConnectionEstablished",
+        "IsLinkMaster",
+        "IsTextPrinterActive",
+        "JOY_NEW",
+        "OpenLink",
+        "PlaySE",
+        "PrintMysteryMenuText",
+        "PutWindowTilemap",
+        "ResetBlockReceivedFlags",
+        "RunMysteryEventScript",
+        "RunTasks",
+        "RunTextPrinters",
+        "SetCloseLinkCallback",
+        "ShowBg",
+        "TrySavingData",
+        "UpdatePaletteFade"
+      ],
+      "lineCount": 172
+    },
+    "PrintMysteryMenuText": {
+      "returnType": "void",
+      "signature": "static void PrintMysteryMenuText(u8 windowId, const u8 *text, u8 x, u8 y, s32 speed)",
+      "paramsRaw": "u8 windowId, const u8 *text, u8 x, u8 y, s32 speed",
+      "paramsList": [
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "text",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "x",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "y",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "speed",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "u8 textColor[3];\n    u8 letterSpacing = 0;\n    u8 lineSpacing = 1;\n    textColor[0] = 1;\n    textColor[1] = 2;\n    textColor[2] = 3;\n\n    FillWindowPixelBuffer(windowId, PIXEL_FILL(textColor[0]));\n    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, letterSpacing, lineSpacing, textColor, speed, text);",
+      "callsTo": [
+        "AddTextPrinterParameterized4",
+        "FillWindowPixelBuffer",
+        "PIXEL_FILL"
+      ],
+      "lineCount": 9
+    }
+  }
+}
