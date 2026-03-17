@@ -1,0 +1,630 @@
+{
+  "srcFile": "src/save.c",
+  "count": 35,
+  "functions": {
+    "ClearSaveData": {
+      "returnType": "void",
+      "signature": "void ClearSaveData(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i;\n\n     \n    for (i = 0; i < SECTORS_COUNT / 2; i++)\n    {\n        EraseFlashSector(i);\n        EraseFlashSector(i + SECTORS_COUNT / 2);\n    }",
+      "callsTo": [
+        "EraseFlashSector"
+      ],
+      "lineCount": 8
+    },
+    "Save_ResetSaveCounters": {
+      "returnType": "void",
+      "signature": "void Save_ResetSaveCounters(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSaveCounter = 0;\n    gLastWrittenSector = 0;\n    gDamagedSaveSectors = 0;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "SetDamagedSectorBits": {
+      "returnType": "bool32",
+      "signature": "static bool32 SetDamagedSectorBits(u8 op, u8 sectorId)",
+      "paramsRaw": "u8 op, u8 sectorId",
+      "paramsList": [
+        {
+          "name": "op",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "sectorId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "bool32 retVal = FALSE;\n\n    switch (op)\n    {\n    case ENABLE:\n        gDamagedSaveSectors |= (1 << sectorId);\n        break;\n    case DISABLE:\n        gDamagedSaveSectors &= ~(1 << sectorId);\n        break;\n    case CHECK:  \n        if (gDamagedSaveSectors & (1 << sectorId))\n            retVal = TRUE;\n        break;\n    }\n\n    return retVal;",
+      "callsTo": [],
+      "lineCount": 17
+    },
+    "WriteSaveSectorOrSlot": {
+      "returnType": "u8",
+      "signature": "static u8 WriteSaveSectorOrSlot(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u32 status;\n    u16 i;\n\n    gReadWriteSector = &gSaveDataBuffer;\n\n    if (sectorId != FULL_SAVE_SLOT)\n    {\n         \n         \n        status = HandleWriteSector(sectorId, locations);\n    }\n    else\n    {\n         \n        gLastKnownGoodSector = gLastWrittenSector;  \n        gLastSaveCounter = gSaveCounter;\n        gLastWrittenSector++;\n        gLastWrittenSector = gLastWrittenSector % NUM_SECTORS_PER_SLOT;\n        gSaveCounter++;\n        status = SAVE_STATUS_OK;\n\n        for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)\n            HandleWriteSector(i, locations);\n\n        if (gDamagedSaveSectors)\n        {\n             \n            status = SAVE_STATUS_ERROR;\n            gLastWrittenSector = gLastKnownGoodSector;\n            gSaveCounter = gLastSaveCounter;\n        }\n    }\n\n    return status;",
+      "callsTo": [
+        "HandleWriteSector"
+      ],
+      "lineCount": 34
+    },
+    "HandleWriteSector": {
+      "returnType": "u8",
+      "signature": "static u8 HandleWriteSector(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 i;\n    u16 sector;\n    u8 *data;\n    u16 size;\n\n     \n    sector = sectorId + gLastWrittenSector;\n    sector %= NUM_SECTORS_PER_SLOT;\n    sector += NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n\n     \n    data = locations[sectorId].data;\n    size = locations[sectorId].size;\n\n     \n    for (i = 0; i < SECTOR_SIZE; i++)\n        ((u8 *)gReadWriteSector)[i] = 0;\n\n     \n    gReadWriteSector->id = sectorId;\n    gReadWriteSector->signature = SECTOR_SIGNATURE;\n    gReadWriteSector->counter = gSaveCounter;\n\n     \n    for (i = 0; i < size; i++)\n        gReadWriteSector->data[i] = data[i];\n\n    gReadWriteSector->checksum = CalculateChecksum(data, size);\n\n    return TryWriteSector(sector, gReadWriteSector->data);",
+      "callsTo": [
+        "CalculateChecksum",
+        "TryWriteSector"
+      ],
+      "lineCount": 30
+    },
+    "HandleWriteSectorNBytes": {
+      "returnType": "u8",
+      "signature": "static u8 HandleWriteSectorNBytes(u8 sectorId, u8 *data, u16 size)",
+      "paramsRaw": "u8 sectorId, u8 *data, u16 size",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "data",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "size",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 i;\n    struct SaveSector *sector = &gSaveDataBuffer;\n\n     \n    for (i = 0; i < SECTOR_SIZE; i++)\n        ((u8 *)sector)[i] = 0;\n\n    sector->signature = SECTOR_SIGNATURE;\n\n     \n    for (i = 0; i < size; i++)\n        sector->data[i] = data[i];\n\n    sector->id = CalculateChecksum(data, size);  \n    return TryWriteSector(sectorId, sector->data);",
+      "callsTo": [
+        "CalculateChecksum",
+        "TryWriteSector"
+      ],
+      "lineCount": 15
+    },
+    "TryWriteSector": {
+      "returnType": "u8",
+      "signature": "static u8 TryWriteSector(u8 sector, u8 *data)",
+      "paramsRaw": "u8 sector, u8 *data",
+      "paramsList": [
+        {
+          "name": "sector",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "data",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "if (ProgramFlashSectorAndVerify(sector, data))  \n    {\n         \n        SetDamagedSectorBits(ENABLE, sector);\n        return SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        SetDamagedSectorBits(DISABLE, sector);\n        return SAVE_STATUS_OK;\n    }",
+      "callsTo": [
+        "ProgramFlashSectorAndVerify",
+        "SetDamagedSectorBits"
+      ],
+      "lineCount": 12
+    },
+    "RestoreSaveBackupVarsAndIncrement": {
+      "returnType": "u32",
+      "signature": "static u32 RestoreSaveBackupVarsAndIncrement(const struct SaveSectorLocation *locations)",
+      "paramsRaw": "const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "gReadWriteSector = &gSaveDataBuffer;\n    gLastKnownGoodSector = gLastWrittenSector;\n    gLastSaveCounter = gSaveCounter;\n    gLastWrittenSector++;\n    gLastWrittenSector %= NUM_SECTORS_PER_SLOT;\n    gSaveCounter++;\n    gIncrementalSectorId = 0;\n    gDamagedSaveSectors = 0;\n    return 0;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "RestoreSaveBackupVars": {
+      "returnType": "u32",
+      "signature": "static u32 RestoreSaveBackupVars(const struct SaveSectorLocation *locations)",
+      "paramsRaw": "const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "gReadWriteSector = &gSaveDataBuffer;\n    gLastKnownGoodSector = gLastWrittenSector;\n    gLastSaveCounter = gSaveCounter;\n    gIncrementalSectorId = 0;\n    gDamagedSaveSectors = 0;\n    return 0;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "HandleWriteIncrementalSector": {
+      "returnType": "u8",
+      "signature": "static u8 HandleWriteIncrementalSector(u16 numSectors, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 numSectors, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "numSectors",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u8 status;\n\n    if (gIncrementalSectorId < numSectors - 1)\n    {\n        status = SAVE_STATUS_OK;\n        HandleWriteSector(gIncrementalSectorId, locations);\n        gIncrementalSectorId++;\n        if (gDamagedSaveSectors)\n        {\n            status = SAVE_STATUS_ERROR;\n            gLastWrittenSector = gLastKnownGoodSector;\n            gSaveCounter = gLastSaveCounter;\n        }\n    }\n    else\n    {\n         \n        status = SAVE_STATUS_ERROR;\n    }\n\n    return status;",
+      "callsTo": [
+        "HandleWriteSector"
+      ],
+      "lineCount": 21
+    },
+    "HandleReplaceSectorAndVerify": {
+      "returnType": "u8",
+      "signature": "static u8 HandleReplaceSectorAndVerify(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u8 status = SAVE_STATUS_OK;\n\n    HandleReplaceSector(sectorId - 1, locations);\n\n    if (gDamagedSaveSectors)\n    {\n        status = SAVE_STATUS_ERROR;\n        gLastWrittenSector = gLastKnownGoodSector;\n        gSaveCounter = gLastSaveCounter;\n    }\n    return status;",
+      "callsTo": [
+        "HandleReplaceSector"
+      ],
+      "lineCount": 11
+    },
+    "HandleReplaceSector": {
+      "returnType": "u8",
+      "signature": "static u8 HandleReplaceSector(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 i;\n    u16 sector;\n    u8 *data;\n    u16 size;\n    u8 status;\n\n     \n    sector = sectorId + gLastWrittenSector;\n    sector %= NUM_SECTORS_PER_SLOT;\n    sector += NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n\n     \n    data = locations[sectorId].data;\n    size = locations[sectorId].size;\n\n     \n    for (i = 0; i < SECTOR_SIZE; i++)\n        ((u8 *)gReadWriteSector)[i] = 0;\n\n     \n    gReadWriteSector->id = sectorId;\n    gReadWriteSector->signature = SECTOR_SIGNATURE;\n    gReadWriteSector->counter = gSaveCounter;\n\n     \n    for (i = 0; i < size; i++)\n        gReadWriteSector->data[i] = data[i];\n\n    gReadWriteSector->checksum = CalculateChecksum(data, size);\n\n     \n    EraseFlashSector(sector);\n\n    status = SAVE_STATUS_OK;\n\n     \n    for (i = 0; i < SECTOR_SIGNATURE_OFFSET; i++)\n    {\n        if (ProgramFlashByte(sector, i, ((u8 *)gReadWriteSector)[i]))\n        {\n            status = SAVE_STATUS_ERROR;\n            break;\n        }\n    }\n\n    if (status == SAVE_STATUS_ERROR)\n    {\n         \n        SetDamagedSectorBits(ENABLE, sector);\n        return SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        status = SAVE_STATUS_OK;\n\n         \n         \n        for (i = 0; i < SECTOR_SIZE - (SECTOR_SIGNATURE_OFFSET + 1); i++)\n        {\n            if (ProgramFlashByte(sector, SECTOR_SIGNATURE_OFFSET + 1 + i, ((u8 *)gReadWriteSector)[SECTOR_SIGNATURE_OFFSET + 1 + i]))\n            {\n                status = SAVE_STATUS_ERROR;\n                break;\n            }\n        }\n\n        if (status == SAVE_STATUS_ERROR)\n        {\n             \n            SetDamagedSectorBits(ENABLE, sector);\n            return SAVE_STATUS_ERROR;\n        }\n        else\n        {\n             \n            SetDamagedSectorBits(DISABLE, sector);\n            return SAVE_STATUS_OK;\n        }\n    }",
+      "callsTo": [
+        "CalculateChecksum",
+        "EraseFlashSector",
+        "ProgramFlashByte",
+        "SetDamagedSectorBits"
+      ],
+      "lineCount": 80
+    },
+    "WriteSectorSignatureByte_NoOffset": {
+      "returnType": "u8",
+      "signature": "static u8 WriteSectorSignatureByte_NoOffset(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 sector = sectorId + gLastWrittenSector;\n    sector %= NUM_SECTORS_PER_SLOT;\n    sector += NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n\n     \n    if (ProgramFlashByte(sector, SECTOR_SIGNATURE_OFFSET, SECTOR_SIGNATURE & 0xFF))\n    {\n         \n        SetDamagedSectorBits(ENABLE, sector);\n        gLastWrittenSector = gLastKnownGoodSector;\n        gSaveCounter = gLastSaveCounter;\n        return SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        SetDamagedSectorBits(DISABLE, sector);\n        return SAVE_STATUS_OK;\n    }",
+      "callsTo": [
+        "ProgramFlashByte",
+        "SetDamagedSectorBits"
+      ],
+      "lineCount": 19
+    },
+    "CopySectorSignatureByte": {
+      "returnType": "u8",
+      "signature": "static u8 CopySectorSignatureByte(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 sector = sectorId + gLastWrittenSector - 1;\n    sector %= NUM_SECTORS_PER_SLOT;\n    sector += NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n\n     \n    if (ProgramFlashByte(sector, SECTOR_SIGNATURE_OFFSET, ((u8 *)gReadWriteSector)[SECTOR_SIGNATURE_OFFSET]))\n    {\n         \n        SetDamagedSectorBits(ENABLE, sector);\n        gLastWrittenSector = gLastKnownGoodSector;\n        gSaveCounter = gLastSaveCounter;\n        return SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        SetDamagedSectorBits(DISABLE, sector);\n        return SAVE_STATUS_OK;\n    }",
+      "callsTo": [
+        "ProgramFlashByte",
+        "SetDamagedSectorBits"
+      ],
+      "lineCount": 19
+    },
+    "WriteSectorSignatureByte": {
+      "returnType": "u8",
+      "signature": "static u8 WriteSectorSignatureByte(u16 sectorId, const struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 sector = sectorId + gLastWrittenSector - 1;\n    sector %= NUM_SECTORS_PER_SLOT;\n    sector += NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n\n     \n    if (ProgramFlashByte(sector, SECTOR_SIGNATURE_OFFSET, SECTOR_SIGNATURE & 0xFF))\n    {\n         \n        SetDamagedSectorBits(ENABLE, sector);\n        gLastWrittenSector = gLastKnownGoodSector;\n        gSaveCounter = gLastSaveCounter;\n        return SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        SetDamagedSectorBits(DISABLE, sector);\n        return SAVE_STATUS_OK;\n    }",
+      "callsTo": [
+        "ProgramFlashByte",
+        "SetDamagedSectorBits"
+      ],
+      "lineCount": 19
+    },
+    "TryLoadSaveSlot": {
+      "returnType": "u8",
+      "signature": "static u8 TryLoadSaveSlot(u16 sectorId, struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u8 status;\n    gReadWriteSector = &gSaveDataBuffer;\n    if (sectorId != FULL_SAVE_SLOT)\n    {\n         \n        status = SAVE_STATUS_ERROR;\n    }\n    else\n    {\n        status = GetSaveValidStatus(locations);\n        CopySaveSlotData(FULL_SAVE_SLOT, locations);\n    }\n\n    return status;",
+      "callsTo": [
+        "CopySaveSlotData",
+        "GetSaveValidStatus"
+      ],
+      "lineCount": 14
+    },
+    "CopySaveSlotData": {
+      "returnType": "u8",
+      "signature": "static u8 CopySaveSlotData(u16 sectorId, struct SaveSectorLocation *locations)",
+      "paramsRaw": "u16 sectorId, struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "locations",
+          "typeRaw": "struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 i;\n    u16 checksum;\n    u16 slotOffset = NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n    u16 id;\n\n    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)\n    {\n        ReadFlashSector(i + slotOffset, gReadWriteSector);\n\n        id = gReadWriteSector->id;\n        if (id == 0)\n            gLastWrittenSector = i;\n\n        checksum = CalculateChecksum(gReadWriteSector->data, locations[id].size);\n\n         \n        if (gReadWriteSector->signature == SECTOR_SIGNATURE && gReadWriteSector->checksum == checksum)\n        {\n            u16 j;\n            for (j = 0; j < locations[id].size; j++)\n                ((u8 *)locations[id].data)[j] = gReadWriteSector->data[j];\n        }\n    }\n\n    return SAVE_STATUS_OK;",
+      "callsTo": [
+        "CalculateChecksum",
+        "ReadFlashSector"
+      ],
+      "lineCount": 25
+    },
+    "GetSaveValidStatus": {
+      "returnType": "u8",
+      "signature": "static u8 GetSaveValidStatus(const struct SaveSectorLocation *locations)",
+      "paramsRaw": "const struct SaveSectorLocation *locations",
+      "paramsList": [
+        {
+          "name": "locations",
+          "typeRaw": "const struct SaveSectorLocation *"
+        }
+      ],
+      "body": "u16 i;\n    u16 checksum;\n    u32 saveSlot1Counter = 0;\n    u32 saveSlot2Counter = 0;\n    u32 validSectorFlags = 0;\n    bool8 signatureValid = FALSE;\n    u8 saveSlot1Status;\n    u8 saveSlot2Status;\n\n     \n    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)\n    {\n        ReadFlashSector(i, gReadWriteSector);\n        if (gReadWriteSector->signature == SECTOR_SIGNATURE)\n        {\n            signatureValid = TRUE;\n            checksum = CalculateChecksum(gReadWriteSector->data, locations[gReadWriteSector->id].size);\n            if (gReadWriteSector->checksum == checksum)\n            {\n                saveSlot1Counter = gReadWriteSector->counter;\n                validSectorFlags |= 1 << gReadWriteSector->id;\n            }\n        }\n    }\n\n    if (signatureValid)\n    {\n        if (validSectorFlags == (1 << NUM_SECTORS_PER_SLOT) - 1)\n            saveSlot1Status = SAVE_STATUS_OK;\n        else\n            saveSlot1Status = SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        saveSlot1Status = SAVE_STATUS_EMPTY;\n    }\n\n    validSectorFlags = 0;\n    signatureValid = FALSE;\n\n     \n    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)\n    {\n        ReadFlashSector(i + NUM_SECTORS_PER_SLOT, gReadWriteSector);\n        if (gReadWriteSector->signature == SECTOR_SIGNATURE)\n        {\n            signatureValid = TRUE;\n            checksum = CalculateChecksum(gReadWriteSector->data, locations[gReadWriteSector->id].size);\n            if (gReadWriteSector->checksum == checksum)\n            {\n                saveSlot2Counter = gReadWriteSector->counter;\n                validSectorFlags |= 1 << gReadWriteSector->id;\n            }\n        }\n    }\n\n    if (signatureValid)\n    {\n        if (validSectorFlags == (1 << NUM_SECTORS_PER_SLOT) - 1)\n            saveSlot2Status = SAVE_STATUS_OK;\n        else\n            saveSlot2Status = SAVE_STATUS_ERROR;\n    }\n    else\n    {\n         \n        saveSlot2Status = SAVE_STATUS_EMPTY;\n    }\n\n    if (saveSlot1Status == SAVE_STATUS_OK && saveSlot2Status == SAVE_STATUS_OK)\n    {\n        if ((saveSlot1Counter == -1 && saveSlot2Counter ==  0)\n         || (saveSlot1Counter ==  0 && saveSlot2Counter == -1))\n        {\n            if ((unsigned)(saveSlot1Counter + 1) < (unsigned)(saveSlot2Counter + 1))\n                gSaveCounter = saveSlot2Counter;\n            else\n                gSaveCounter = saveSlot1Counter;\n        }\n        else\n        {\n            if (saveSlot1Counter < saveSlot2Counter)\n                gSaveCounter = saveSlot2Counter;\n            else\n                gSaveCounter = saveSlot1Counter;\n        }\n        return SAVE_STATUS_OK;\n    }\n\n     \n\n    if (saveSlot1Status == SAVE_STATUS_OK)\n    {\n        gSaveCounter = saveSlot1Counter;\n        if (saveSlot2Status == SAVE_STATUS_ERROR)\n            return SAVE_STATUS_ERROR;  \n        return SAVE_STATUS_OK;  \n    }\n\n    if (saveSlot2Status == SAVE_STATUS_OK)\n    {\n        gSaveCounter = saveSlot2Counter;\n        if (saveSlot1Status == SAVE_STATUS_ERROR)\n            return SAVE_STATUS_ERROR;  \n        return SAVE_STATUS_OK;  \n    }\n\n     \n    if (saveSlot1Status == SAVE_STATUS_EMPTY\n     && saveSlot2Status == SAVE_STATUS_EMPTY)\n    {\n        gSaveCounter = 0;\n        gLastWrittenSector = 0;\n        return SAVE_STATUS_EMPTY;\n    }\n\n     \n    gSaveCounter = 0;\n    gLastWrittenSector = 0;\n    return SAVE_STATUS_CORRUPT;",
+      "callsTo": [
+        "CalculateChecksum",
+        "ReadFlashSector"
+      ],
+      "lineCount": 121
+    },
+    "TryLoadSaveSector": {
+      "returnType": "u8",
+      "signature": "static u8 TryLoadSaveSector(u8 sectorId, u8 *data, u16 size)",
+      "paramsRaw": "u8 sectorId, u8 *data, u16 size",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "data",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "size",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 i;\n    struct SaveSector *sector = &gSaveDataBuffer;\n    ReadFlashSector(sectorId, sector);\n    if (sector->signature == SECTOR_SIGNATURE)\n    {\n        u16 checksum = CalculateChecksum(sector->data, size);\n        if (sector->id == checksum)\n        {\n             \n            for (i = 0; i < size; i++)\n                data[i] = sector->data[i];\n            return SAVE_STATUS_OK;\n        }\n        else\n        {\n             \n            return SAVE_STATUS_CORRUPT;\n        }\n    }\n    else\n    {\n         \n        return SAVE_STATUS_EMPTY;\n    }",
+      "callsTo": [
+        "CalculateChecksum",
+        "ReadFlashSector"
+      ],
+      "lineCount": 24
+    },
+    "ReadFlashSector": {
+      "returnType": "bool8",
+      "signature": "static bool8 ReadFlashSector(u8 sectorId, struct SaveSector *sector)",
+      "paramsRaw": "u8 sectorId, struct SaveSector *sector",
+      "paramsList": [
+        {
+          "name": "sectorId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "sector",
+          "typeRaw": "struct SaveSector *"
+        }
+      ],
+      "body": "ReadFlash(sectorId, 0, sector->data, SECTOR_SIZE);\n    return TRUE;",
+      "callsTo": [
+        "ReadFlash"
+      ],
+      "lineCount": 2
+    },
+    "CalculateChecksum": {
+      "returnType": "u16",
+      "signature": "static u16 CalculateChecksum(void *data, u16 size)",
+      "paramsRaw": "void *data, u16 size",
+      "paramsList": [
+        {
+          "name": "data",
+          "typeRaw": "void *"
+        },
+        {
+          "name": "size",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 i;\n    u32 checksum = 0;\n\n    for (i = 0; i < (size / 4); i++)\n    {\n        checksum += *((u32 *)data);\n        data += sizeof(u32);\n    }\n\n    return ((checksum >> 16) + checksum);",
+      "callsTo": [],
+      "lineCount": 10
+    },
+    "UpdateSaveAddresses": {
+      "returnType": "void",
+      "signature": "static void UpdateSaveAddresses(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i = SECTOR_ID_SAVEBLOCK2;\n    gRamSaveSectorLocations[i].data = (void *)(gSaveBlock2Ptr) + sSaveSlotLayout[i].offset;\n    gRamSaveSectorLocations[i].size = sSaveSlotLayout[i].size;\n\n    for (i = SECTOR_ID_SAVEBLOCK1_START; i <= SECTOR_ID_SAVEBLOCK1_END; i++)\n    {\n        gRamSaveSectorLocations[i].data = (void *)(gSaveBlock1Ptr) + sSaveSlotLayout[i].offset;\n        gRamSaveSectorLocations[i].size = sSaveSlotLayout[i].size;\n    }\n\n    for (; i <= SECTOR_ID_PKMN_STORAGE_END; i++)  \n    {\n        gRamSaveSectorLocations[i].data = (void *)(gPokemonStoragePtr) + sSaveSlotLayout[i].offset;\n        gRamSaveSectorLocations[i].size = sSaveSlotLayout[i].size;\n    }",
+      "callsTo": [],
+      "lineCount": 15
+    },
+    "HandleSavingData": {
+      "returnType": "u8",
+      "signature": "u8 HandleSavingData(u8 saveType)",
+      "paramsRaw": "u8 saveType",
+      "paramsList": [
+        {
+          "name": "saveType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 i;\n    u32 *backupVar = gTrainerHillVBlankCounter;\n    u8 *tempAddr;\n\n    gTrainerHillVBlankCounter = NULL;\n    UpdateSaveAddresses();\n    switch (saveType)\n    {\n    case SAVE_HALL_OF_FAME_ERASE_BEFORE:\n         \n         \n        for (i = SECTOR_ID_HOF_1; i < SECTORS_COUNT; i++)\n            EraseFlashSector(i);\n         \n    case SAVE_HALL_OF_FAME:\n        if (GetGameStat(GAME_STAT_ENTERED_HOF) < 999)\n            IncrementGameStat(GAME_STAT_ENTERED_HOF);\n\n         \n        CopyPartyAndObjectsToSave();\n        WriteSaveSectorOrSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);\n\n         \n        tempAddr = gDecompressionBuffer;\n        HandleWriteSectorNBytes(SECTOR_ID_HOF_1, tempAddr, SECTOR_DATA_SIZE);\n        HandleWriteSectorNBytes(SECTOR_ID_HOF_2, tempAddr + SECTOR_DATA_SIZE, SECTOR_DATA_SIZE);\n        break;\n    case SAVE_NORMAL:\n    default:\n        CopyPartyAndObjectsToSave();\n        WriteSaveSectorOrSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);\n        break;\n    case SAVE_LINK:\n    case SAVE_EREADER:  \n         \n         \n        CopyPartyAndObjectsToSave();\n        for(i = SECTOR_ID_SAVEBLOCK2; i <= SECTOR_ID_SAVEBLOCK1_END; i++)\n            HandleReplaceSector(i, gRamSaveSectorLocations);\n        for(i = SECTOR_ID_SAVEBLOCK2; i <= SECTOR_ID_SAVEBLOCK1_END; i++)\n            WriteSectorSignatureByte_NoOffset(i, gRamSaveSectorLocations);\n        break;\n    case SAVE_OVERWRITE_DIFFERENT_FILE:\n         \n        for (i = SECTOR_ID_HOF_1; i < SECTORS_COUNT; i++)\n            EraseFlashSector(i);\n\n         \n        CopyPartyAndObjectsToSave();\n        WriteSaveSectorOrSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);\n        break;\n    }\n    gTrainerHillVBlankCounter = backupVar;\n    return 0;",
+      "callsTo": [
+        "CopyPartyAndObjectsToSave",
+        "EraseFlashSector",
+        "GetGameStat",
+        "HandleReplaceSector",
+        "HandleWriteSectorNBytes",
+        "IncrementGameStat",
+        "UpdateSaveAddresses",
+        "WriteSaveSectorOrSlot",
+        "WriteSectorSignatureByte_NoOffset"
+      ],
+      "lineCount": 54
+    },
+    "TrySavingData": {
+      "returnType": "u8",
+      "signature": "u8 TrySavingData(u8 saveType)",
+      "paramsRaw": "u8 saveType",
+      "paramsList": [
+        {
+          "name": "saveType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gFlashMemoryPresent != TRUE)\n    {\n        gSaveAttemptStatus = SAVE_STATUS_ERROR;\n        return SAVE_STATUS_ERROR;\n    }\n\n    HandleSavingData(saveType);\n    if (!gDamagedSaveSectors)\n    {\n        gSaveAttemptStatus = SAVE_STATUS_OK;\n        return SAVE_STATUS_OK;\n    }\n    else\n    {\n        DoSaveFailedScreen(saveType);\n        gSaveAttemptStatus = SAVE_STATUS_ERROR;\n        return SAVE_STATUS_ERROR;\n    }",
+      "callsTo": [
+        "DoSaveFailedScreen",
+        "HandleSavingData"
+      ],
+      "lineCount": 18
+    },
+    "LinkFullSave_Init": {
+      "returnType": "bool8",
+      "signature": "bool8 LinkFullSave_Init(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gFlashMemoryPresent != TRUE)\n        return TRUE;\n    UpdateSaveAddresses();\n    CopyPartyAndObjectsToSave();\n    RestoreSaveBackupVarsAndIncrement(gRamSaveSectorLocations);\n    return FALSE;",
+      "callsTo": [
+        "CopyPartyAndObjectsToSave",
+        "RestoreSaveBackupVarsAndIncrement",
+        "UpdateSaveAddresses"
+      ],
+      "lineCount": 6
+    },
+    "LinkFullSave_WriteSector": {
+      "returnType": "bool8",
+      "signature": "bool8 LinkFullSave_WriteSector(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 status = HandleWriteIncrementalSector(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);\n    if (gDamagedSaveSectors)\n        DoSaveFailedScreen(SAVE_NORMAL);\n\n     \n     \n     \n    if (status == SAVE_STATUS_ERROR)\n        return TRUE;\n    else\n        return FALSE;",
+      "callsTo": [
+        "DoSaveFailedScreen",
+        "HandleWriteIncrementalSector"
+      ],
+      "lineCount": 11
+    },
+    "LinkFullSave_ReplaceLastSector": {
+      "returnType": "bool8",
+      "signature": "bool8 LinkFullSave_ReplaceLastSector(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "HandleReplaceSectorAndVerify(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);\n    if (gDamagedSaveSectors)\n        DoSaveFailedScreen(SAVE_NORMAL);\n    return FALSE;",
+      "callsTo": [
+        "DoSaveFailedScreen",
+        "HandleReplaceSectorAndVerify"
+      ],
+      "lineCount": 4
+    },
+    "LinkFullSave_SetLastSectorSignature": {
+      "returnType": "bool8",
+      "signature": "bool8 LinkFullSave_SetLastSectorSignature(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "CopySectorSignatureByte(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);\n    if (gDamagedSaveSectors)\n        DoSaveFailedScreen(SAVE_NORMAL);\n    return FALSE;",
+      "callsTo": [
+        "CopySectorSignatureByte",
+        "DoSaveFailedScreen"
+      ],
+      "lineCount": 4
+    },
+    "WriteSaveBlock2": {
+      "returnType": "bool8",
+      "signature": "bool8 WriteSaveBlock2(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (gFlashMemoryPresent != TRUE)\n        return TRUE;\n\n    UpdateSaveAddresses();\n    CopyPartyAndObjectsToSave();\n    RestoreSaveBackupVars(gRamSaveSectorLocations);\n\n     \n     \n    HandleReplaceSectorAndVerify(gIncrementalSectorId + 1, gRamSaveSectorLocations);\n    return FALSE;",
+      "callsTo": [
+        "CopyPartyAndObjectsToSave",
+        "HandleReplaceSectorAndVerify",
+        "RestoreSaveBackupVars",
+        "UpdateSaveAddresses"
+      ],
+      "lineCount": 11
+    },
+    "WriteSaveBlock1Sector": {
+      "returnType": "bool8",
+      "signature": "bool8 WriteSaveBlock1Sector(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 finished = FALSE;\n    u16 sectorId = ++gIncrementalSectorId;  \n    if (sectorId <= SECTOR_ID_SAVEBLOCK1_END)\n    {\n         \n        HandleReplaceSectorAndVerify(gIncrementalSectorId + 1, gRamSaveSectorLocations);\n        WriteSectorSignatureByte(sectorId, gRamSaveSectorLocations);\n    }\n    else\n    {\n         \n         \n         \n        WriteSectorSignatureByte(sectorId, gRamSaveSectorLocations);\n        finished = TRUE;\n    }\n\n    if (gDamagedSaveSectors)\n        DoSaveFailedScreen(SAVE_LINK);\n\n    return finished;",
+      "callsTo": [
+        "DoSaveFailedScreen",
+        "HandleReplaceSectorAndVerify",
+        "WriteSectorSignatureByte"
+      ],
+      "lineCount": 21
+    },
+    "LoadGameSave": {
+      "returnType": "u8",
+      "signature": "u8 LoadGameSave(u8 saveType)",
+      "paramsRaw": "u8 saveType",
+      "paramsList": [
+        {
+          "name": "saveType",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 status;\n\n    if (gFlashMemoryPresent != TRUE)\n    {\n        gSaveFileStatus = SAVE_STATUS_NO_FLASH;\n        return SAVE_STATUS_ERROR;\n    }\n\n    UpdateSaveAddresses();\n    switch (saveType)\n    {\n    case SAVE_NORMAL:\n    default:\n        status = TryLoadSaveSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);\n        CopyPartyAndObjectsFromSave();\n        gSaveFileStatus = status;\n        gGameContinueCallback = NULL;\n        break;\n    case SAVE_HALL_OF_FAME:\n        status = TryLoadSaveSector(SECTOR_ID_HOF_1, gDecompressionBuffer, SECTOR_DATA_SIZE);\n        if (status == SAVE_STATUS_OK)\n            status = TryLoadSaveSector(SECTOR_ID_HOF_2, &gDecompressionBuffer[SECTOR_DATA_SIZE], SECTOR_DATA_SIZE);\n        break;\n    }\n\n    return status;",
+      "callsTo": [
+        "CopyPartyAndObjectsFromSave",
+        "TryLoadSaveSector",
+        "TryLoadSaveSlot",
+        "UpdateSaveAddresses"
+      ],
+      "lineCount": 26
+    },
+    "GetSaveBlocksPointersBaseOffset": {
+      "returnType": "u16",
+      "signature": "u16 GetSaveBlocksPointersBaseOffset(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u16 i, slotOffset;\n    struct SaveSector *sector;\n\n    sector = gReadWriteSector = &gSaveDataBuffer;\n    if (gFlashMemoryPresent != TRUE)\n        return 0;\n    UpdateSaveAddresses();\n    GetSaveValidStatus(gRamSaveSectorLocations);\n    slotOffset = NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);\n    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)\n    {\n        ReadFlashSector(i + slotOffset, gReadWriteSector);\n\n         \n        if (gReadWriteSector->id == SECTOR_ID_SAVEBLOCK2)\n            return sector->data[offsetof(struct SaveBlock2, playerTrainerId[0])] +\n                   sector->data[offsetof(struct SaveBlock2, playerTrainerId[1])] +\n                   sector->data[offsetof(struct SaveBlock2, playerTrainerId[2])] +\n                   sector->data[offsetof(struct SaveBlock2, playerTrainerId[3])];\n    }\n    return 0;",
+      "callsTo": [
+        "GetSaveValidStatus",
+        "ReadFlashSector",
+        "UpdateSaveAddresses"
+      ],
+      "lineCount": 21
+    },
+    "TryReadSpecialSaveSector": {
+      "returnType": "u32",
+      "signature": "u32 TryReadSpecialSaveSector(u8 sector, u8 *dst)",
+      "paramsRaw": "u8 sector, u8 *dst",
+      "paramsList": [
+        {
+          "name": "sector",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "dst",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "s32 i;\n    s32 size;\n    u8 *savData;\n\n    if (sector != SECTOR_ID_TRAINER_HILL && sector != SECTOR_ID_RECORDED_BATTLE)\n        return SAVE_STATUS_ERROR;\n\n    ReadFlash(sector, 0, (u8 *)&gSaveDataBuffer, SECTOR_SIZE);\n    if (*(u32 *)(&gSaveDataBuffer.data[0]) != SPECIAL_SECTOR_SENTINEL)\n        return SAVE_STATUS_ERROR;\n\n     \n    i = 0;\n    size = SECTOR_COUNTER_OFFSET - 1;\n    savData = &gSaveDataBuffer.data[4];  \n    for (; i <= size; i++)\n        dst[i] = savData[i];\n    return SAVE_STATUS_OK;",
+      "callsTo": [
+        "ReadFlash"
+      ],
+      "lineCount": 18
+    },
+    "TryWriteSpecialSaveSector": {
+      "returnType": "u32",
+      "signature": "u32 TryWriteSpecialSaveSector(u8 sector, u8 *src)",
+      "paramsRaw": "u8 sector, u8 *src",
+      "paramsList": [
+        {
+          "name": "sector",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "src",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "s32 i;\n    s32 size;\n    u8 *savData;\n    void *savDataBuffer;\n\n    if (sector != SECTOR_ID_TRAINER_HILL && sector != SECTOR_ID_RECORDED_BATTLE)\n        return SAVE_STATUS_ERROR;\n\n    savDataBuffer = &gSaveDataBuffer;\n    *(u32 *)(savDataBuffer) = SPECIAL_SECTOR_SENTINEL;\n\n     \n    i = 0;\n    size = SECTOR_COUNTER_OFFSET - 1;\n    savData = &gSaveDataBuffer.data[4];  \n    for (; i <= size; i++)\n        savData[i] = src[i];\n    if (ProgramFlashSectorAndVerify(sector, savDataBuffer) != 0)\n        return SAVE_STATUS_ERROR;\n    return SAVE_STATUS_OK;",
+      "callsTo": [
+        "ProgramFlashSectorAndVerify"
+      ],
+      "lineCount": 20
+    },
+    "Task_LinkFullSave": {
+      "returnType": "void",
+      "signature": "void Task_LinkFullSave(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s16 *data = gTasks[taskId].data;\n\n    switch (tState)\n    {\n    case 0:\n        gSoftResetDisabled = TRUE;\n        tState = 1;\n        break;\n    case 1:\n        SetLinkStandbyCallback();\n        tState = 2;\n        break;\n    case 2:\n        if (IsLinkTaskFinished())\n        {\n            if (!tInBattleTower)\n                SaveMapView();\n            tState = 3;\n        }\n        break;\n    case 3:\n        if (!tInBattleTower)\n            SetContinueGameWarpStatusToDynamicWarp();\n        LinkFullSave_Init();\n        tState = 4;\n        break;\n    case 4:\n        if (++tTimer == 5)\n        {\n            tTimer = 0;\n            tState = 5;\n        }\n        break;\n    case 5:\n        if (LinkFullSave_WriteSector())\n            tState = 6;\n        else\n            tState = 4;  \n        break;\n    case 6:\n        LinkFullSave_ReplaceLastSector();\n        tState = 7;\n        break;\n    case 7:\n        if (!tInBattleTower)\n            ClearContinueGameWarpStatus2();\n        SetLinkStandbyCallback();\n        tState = 8;\n        break;\n    case 8:\n        if (IsLinkTaskFinished())\n        {\n            LinkFullSave_SetLastSectorSignature();\n            tState = 9;\n        }\n        break;\n    case 9:\n        SetLinkStandbyCallback();\n        tState = 10;\n        break;\n    case 10:\n        if (IsLinkTaskFinished())\n            tState++;\n        break;\n    case 11:\n        if (++tTimer > 5)\n        {\n            gSoftResetDisabled = FALSE;\n            DestroyTask(taskId);\n        }\n        break;\n    }",
+      "callsTo": [
+        "ClearContinueGameWarpStatus2",
+        "DestroyTask",
+        "IsLinkTaskFinished",
+        "LinkFullSave_Init",
+        "LinkFullSave_ReplaceLastSector",
+        "LinkFullSave_SetLastSectorSignature",
+        "LinkFullSave_WriteSector",
+        "SaveMapView",
+        "SetContinueGameWarpStatusToDynamicWarp",
+        "SetLinkStandbyCallback"
+      ],
+      "lineCount": 72
+    }
+  }
+}

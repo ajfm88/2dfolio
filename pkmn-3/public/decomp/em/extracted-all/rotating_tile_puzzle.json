@@ -1,0 +1,107 @@
+{
+  "srcFile": "src/rotating_tile_puzzle.c",
+  "count": 6,
+  "functions": {
+    "InitRotatingTilePuzzle": {
+      "returnType": "void",
+      "signature": "void InitRotatingTilePuzzle(bool8 isTrickHouse)",
+      "paramsRaw": "bool8 isTrickHouse",
+      "paramsList": [
+        {
+          "name": "isTrickHouse",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (sRotatingTilePuzzle == NULL)\n        sRotatingTilePuzzle = AllocZeroed(sizeof(*sRotatingTilePuzzle));\n\n    sRotatingTilePuzzle->isTrickHouse = isTrickHouse;",
+      "callsTo": [
+        "AllocZeroed"
+      ],
+      "lineCount": 4
+    },
+    "FreeRotatingTilePuzzle": {
+      "returnType": "void",
+      "signature": "void FreeRotatingTilePuzzle(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 id;\n\n    TRY_FREE_AND_SET_NULL(sRotatingTilePuzzle);\n\n    id = GetObjectEventIdByLocalIdAndMap(LOCALID_PLAYER, 0, 0);\n    ObjectEventClearHeldMovementIfFinished(&gObjectEvents[id]);\n    ScriptMovement_UnfreezeObjectEvents();",
+      "callsTo": [
+        "GetObjectEventIdByLocalIdAndMap",
+        "ObjectEventClearHeldMovementIfFinished",
+        "ScriptMovement_UnfreezeObjectEvents",
+        "TRY_FREE_AND_SET_NULL"
+      ],
+      "lineCount": 7
+    },
+    "MoveRotatingTileObjects": {
+      "returnType": "u16",
+      "signature": "u16 MoveRotatingTileObjects(u8 puzzleNumber)",
+      "paramsRaw": "u8 puzzleNumber",
+      "paramsList": [
+        {
+          "name": "puzzleNumber",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 i;\n    struct ObjectEventTemplate *objectEvents = gSaveBlock1Ptr->objectEventTemplates;\n    u16 localId = LOCALID_NONE;\n\n    for (i = 0; i < OBJECT_EVENT_TEMPLATES_COUNT; i++)\n    {\n        s32 puzzleTileStart;\n        u8 puzzleTileNum;\n        s16 x = objectEvents[i].x + MAP_OFFSET;\n        s16 y = objectEvents[i].y + MAP_OFFSET;\n        u16 metatile = MapGridGetMetatileIdAt(x, y);\n\n        if (!sRotatingTilePuzzle->isTrickHouse)\n            puzzleTileStart = METATILE_MossdeepGym_YellowArrow_Right;\n        else\n            puzzleTileStart = METATILE_TrickHousePuzzle_Arrow_YellowOnWhite_Right;\n\n         \n         \n        if (metatile < METATILE_MossdeepGym_YellowArrow_Right)\n            continue;\n\n         \n        if ((u8)((metatile - puzzleTileStart) / METATILE_ROW_WIDTH) >= 5)\n            continue;\n\n         \n        if ((u8)((metatile - puzzleTileStart) / METATILE_ROW_WIDTH) != puzzleNumber)\n            continue;\n\n        puzzleTileNum = (u8)((metatile - puzzleTileStart) % METATILE_ROW_WIDTH);\n\n         \n        if (puzzleTileNum < 4)\n        {\n            s8 x = 0;\n            s8 y = 0;\n            const u8 *movementScript;\n\n            switch (puzzleTileNum)\n            {\n            case 0:  \n                movementScript = sMovement_ShiftRight;\n                x = 1;\n                break;\n            case 1:  \n                movementScript = sMovement_ShiftDown;\n                y = 1;\n                break;\n            case 2:  \n                movementScript = sMovement_ShiftLeft;\n                x = -1;\n                break;\n            case 3:  \n                movementScript = sMovement_ShiftUp;\n                y = -1;\n                break;\n            default:\n                continue;\n            }\n\n            objectEvents[i].x += x;\n            objectEvents[i].y += y;\n            if (GetObjectEventIdByLocalIdAndMap(objectEvents[i].localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup) != OBJECT_EVENTS_COUNT)\n            {\n                SaveRotatingTileObject(i, puzzleTileNum);\n                localId = objectEvents[i].localId;\n                ScriptMovement_StartObjectMovementScript(localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, movementScript);\n            }\n             \n            else\n            {\n                TurnUnsavedRotatingTileObject(i, puzzleTileNum);\n            }\n        }\n    }\n\n    return localId;",
+      "callsTo": [
+        "GetObjectEventIdByLocalIdAndMap",
+        "MapGridGetMetatileIdAt",
+        "SaveRotatingTileObject",
+        "ScriptMovement_StartObjectMovementScript",
+        "TurnUnsavedRotatingTileObject"
+      ],
+      "lineCount": 78
+    },
+    "TurnRotatingTileObjects": {
+      "returnType": "void",
+      "signature": "void TurnRotatingTileObjects(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n    s32 puzzleTileStart;\n    struct ObjectEventTemplate *objectEvents;\n\n    if (sRotatingTilePuzzle == NULL)\n        return;\n\n    if (!sRotatingTilePuzzle->isTrickHouse)\n        puzzleTileStart = METATILE_MossdeepGym_YellowArrow_Right;\n    else\n        puzzleTileStart = METATILE_TrickHousePuzzle_Arrow_YellowOnWhite_Right;\n\n    objectEvents = gSaveBlock1Ptr->objectEventTemplates;\n    for (i = 0; i < sRotatingTilePuzzle->numObjects; i++)\n    {\n        s32 rotation;\n        s8 tileDifference;\n        u8 objectEventId;\n        s16 x = objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].x + MAP_OFFSET;\n        s16 y = objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].y + MAP_OFFSET;\n        u16 metatile = MapGridGetMetatileIdAt(x, y);\n\n         \n         \n         \n         \n         \n         \n        tileDifference = (u8)((metatile - puzzleTileStart) % METATILE_ROW_WIDTH);\n        tileDifference -= (sRotatingTilePuzzle->objects[i].prevPuzzleTileNum);\n\n         \n        if (tileDifference < 0 || tileDifference == 3)\n        {\n             \n            if (tileDifference == -3)\n                rotation = ROTATE_CLOCKWISE;\n            else\n                rotation = ROTATE_COUNTERCLOCKWISE;\n        }\n        else\n        {\n            if (tileDifference > 0)\n                rotation = ROTATE_CLOCKWISE;\n            else\n                rotation = ROTATE_NONE;\n        }\n\n        objectEventId = GetObjectEventIdByLocalIdAndMap(objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);\n        if (objectEventId != OBJECT_EVENTS_COUNT)\n        {\n            const u8 *movementScript;\n            u8 direction = gObjectEvents[objectEventId].facingDirection;\n            if (rotation == ROTATE_COUNTERCLOCKWISE)\n            {\n                switch (direction)\n                {\n                case DIR_EAST:\n                    movementScript = sMovement_FaceUp;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_UP;\n                    break;\n                case DIR_SOUTH:\n                    movementScript = sMovement_FaceRight;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_RIGHT;\n                    break;\n                case DIR_WEST:\n                    movementScript = sMovement_FaceDown;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_DOWN;\n                    break;\n                case DIR_NORTH:\n                    movementScript = sMovement_FaceLeft;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_LEFT;\n                    break;\n                default:\n                    continue;\n                }\n                ScriptMovement_StartObjectMovementScript(objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].localId,\n                                                         gSaveBlock1Ptr->location.mapNum,\n                                                         gSaveBlock1Ptr->location.mapGroup,\n                                                         movementScript);\n            }\n             \n            else if (rotation == ROTATE_CLOCKWISE)\n            {\n                switch (direction)\n                {\n                case DIR_EAST:\n                    movementScript = sMovement_FaceDown;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_DOWN;\n                    break;\n                case DIR_SOUTH:\n                    movementScript = sMovement_FaceLeft;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_LEFT;\n                    break;\n                case DIR_WEST:\n                    movementScript = sMovement_FaceUp;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_UP;\n                    break;\n                case DIR_NORTH:\n                    movementScript = sMovement_FaceRight;\n                    objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].movementType = MOVEMENT_TYPE_FACE_RIGHT;\n                    break;\n                default:\n                    continue;\n                }\n                ScriptMovement_StartObjectMovementScript(objectEvents[sRotatingTilePuzzle->objects[i].eventTemplateId].localId,\n                                                         gSaveBlock1Ptr->location.mapNum,\n                                                         gSaveBlock1Ptr->location.mapGroup,\n                                                         movementScript);\n            }\n        }\n    }",
+      "callsTo": [
+        "GetObjectEventIdByLocalIdAndMap",
+        "MapGridGetMetatileIdAt",
+        "ScriptMovement_StartObjectMovementScript"
+      ],
+      "lineCount": 112
+    },
+    "SaveRotatingTileObject": {
+      "returnType": "void",
+      "signature": "static void SaveRotatingTileObject(u8 eventTemplateId, u8 puzzleTileNum)",
+      "paramsRaw": "u8 eventTemplateId, u8 puzzleTileNum",
+      "paramsList": [
+        {
+          "name": "eventTemplateId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "puzzleTileNum",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "sRotatingTilePuzzle->objects[sRotatingTilePuzzle->numObjects].eventTemplateId = eventTemplateId;\n    sRotatingTilePuzzle->objects[sRotatingTilePuzzle->numObjects].prevPuzzleTileNum = puzzleTileNum;\n    sRotatingTilePuzzle->numObjects++;",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "TurnUnsavedRotatingTileObject": {
+      "returnType": "void",
+      "signature": "static void TurnUnsavedRotatingTileObject(u8 eventTemplateId, u8 puzzleTileNum)",
+      "paramsRaw": "u8 eventTemplateId, u8 puzzleTileNum",
+      "paramsList": [
+        {
+          "name": "eventTemplateId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "puzzleTileNum",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "s8 tileDifference;\n    s32 rotation;\n    s32 puzzleTileStart;\n    u16 movementType;\n    struct ObjectEventTemplate *objectEvents = gSaveBlock1Ptr->objectEventTemplates;\n    s16 x = objectEvents[eventTemplateId].x + MAP_OFFSET;\n    s16 y = objectEvents[eventTemplateId].y + MAP_OFFSET;\n    u16 metatile = MapGridGetMetatileIdAt(x, y);\n\n    if (!sRotatingTilePuzzle->isTrickHouse)\n        puzzleTileStart = METATILE_MossdeepGym_YellowArrow_Right;\n    else\n        puzzleTileStart = METATILE_TrickHousePuzzle_Arrow_YellowOnWhite_Right;\n\n    tileDifference = (u8)((metatile - puzzleTileStart) % METATILE_ROW_WIDTH);\n    tileDifference -= puzzleTileNum;\n\n    if (tileDifference < 0 || tileDifference == 3)\n        rotation = ROTATE_COUNTERCLOCKWISE;\n    else if (tileDifference > 0 || tileDifference == -3)\n        rotation = ROTATE_CLOCKWISE;\n    else\n        rotation = ROTATE_NONE;\n\n    movementType = objectEvents[eventTemplateId].movementType;\n    if (rotation == ROTATE_COUNTERCLOCKWISE)\n    {\n        switch (movementType)\n        {\n        case MOVEMENT_TYPE_FACE_RIGHT:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_UP;\n            break;\n        case MOVEMENT_TYPE_FACE_DOWN:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_RIGHT;\n            break;\n        case MOVEMENT_TYPE_FACE_LEFT:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_DOWN;\n            break;\n        case MOVEMENT_TYPE_FACE_UP:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_LEFT;\n            break;\n        default:\n            break;\n        }\n    }\n    else if (rotation == ROTATE_CLOCKWISE)\n    {\n        switch (movementType)\n        {\n        case MOVEMENT_TYPE_FACE_RIGHT:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_DOWN;\n            break;\n        case MOVEMENT_TYPE_FACE_DOWN:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_LEFT;\n            break;\n        case MOVEMENT_TYPE_FACE_LEFT:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_UP;\n            break;\n        case MOVEMENT_TYPE_FACE_UP:\n            objectEvents[eventTemplateId].movementType = MOVEMENT_TYPE_FACE_RIGHT;\n            break;\n        default:\n            break;\n        }\n    }",
+      "callsTo": [
+        "MapGridGetMetatileIdAt"
+      ],
+      "lineCount": 65
+    }
+  }
+}

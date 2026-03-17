@@ -1,0 +1,117 @@
+{
+  "srcFile": "src/save_location.c",
+  "count": 10,
+  "functions": {
+    "IsCurMapInLocationList": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsCurMapInLocationList(const u16 *list)",
+      "paramsRaw": "const u16 *list",
+      "paramsList": [
+        {
+          "name": "list",
+          "typeRaw": "const u16 *"
+        }
+      ],
+      "body": "s32 i;\n    u16 map = (gSaveBlock1Ptr->location.mapGroup << 8) + gSaveBlock1Ptr->location.mapNum;\n\n    for (i = 0; list[i] != LIST_END; i++)\n    {\n        if (list[i] == map)\n            return TRUE;\n    }\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 10
+    },
+    "IsCurMapPokeCenter": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsCurMapPokeCenter(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return IsCurMapInLocationList(sSaveLocationPokeCenterList);",
+      "callsTo": [
+        "IsCurMapInLocationList"
+      ],
+      "lineCount": 1
+    },
+    "IsCurMapReloadLocation": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsCurMapReloadLocation(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return IsCurMapInLocationList(sSaveLocationReloadLocList);",
+      "callsTo": [
+        "IsCurMapInLocationList"
+      ],
+      "lineCount": 1
+    },
+    "IsCurMapInEmptyList": {
+      "returnType": "bool32",
+      "signature": "static bool32 IsCurMapInEmptyList(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "return IsCurMapInLocationList(sEmptyMapList);",
+      "callsTo": [
+        "IsCurMapInLocationList"
+      ],
+      "lineCount": 1
+    },
+    "TrySetPokeCenterWarpStatus": {
+      "returnType": "void",
+      "signature": "static void TrySetPokeCenterWarpStatus(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!IsCurMapPokeCenter())\n        gSaveBlock2Ptr->specialSaveWarpFlags &= ~POKECENTER_SAVEWARP;\n    else\n        gSaveBlock2Ptr->specialSaveWarpFlags |= POKECENTER_SAVEWARP;",
+      "callsTo": [
+        "IsCurMapPokeCenter"
+      ],
+      "lineCount": 4
+    },
+    "TrySetReloadWarpStatus": {
+      "returnType": "void",
+      "signature": "static void TrySetReloadWarpStatus(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!IsCurMapReloadLocation())\n        gSaveBlock2Ptr->specialSaveWarpFlags &= ~LOBBY_SAVEWARP;\n    else\n        gSaveBlock2Ptr->specialSaveWarpFlags |= LOBBY_SAVEWARP;",
+      "callsTo": [
+        "IsCurMapReloadLocation"
+      ],
+      "lineCount": 4
+    },
+    "TrySetUnknownWarpStatus": {
+      "returnType": "void",
+      "signature": "static void TrySetUnknownWarpStatus(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "if (!IsCurMapInEmptyList())\n        gSaveBlock2Ptr->specialSaveWarpFlags &= ~UNK_SPECIAL_SAVE_WARP_FLAG_3;\n    else\n        gSaveBlock2Ptr->specialSaveWarpFlags |= UNK_SPECIAL_SAVE_WARP_FLAG_3;",
+      "callsTo": [
+        "IsCurMapInEmptyList"
+      ],
+      "lineCount": 4
+    },
+    "TrySetMapSaveWarpStatus": {
+      "returnType": "void",
+      "signature": "void TrySetMapSaveWarpStatus(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "TrySetPokeCenterWarpStatus();\n    TrySetReloadWarpStatus();\n    TrySetUnknownWarpStatus();",
+      "callsTo": [
+        "TrySetPokeCenterWarpStatus",
+        "TrySetReloadWarpStatus",
+        "TrySetUnknownWarpStatus"
+      ],
+      "lineCount": 3
+    },
+    "SetUnlockedPokedexFlags": {
+      "returnType": "void",
+      "signature": "void SetUnlockedPokedexFlags(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSaveBlock2Ptr->gcnLinkFlags |= (1 << 15);\n    gSaveBlock2Ptr->gcnLinkFlags |= (1 << 0);\n    gSaveBlock2Ptr->gcnLinkFlags |= (1 << 1);\n    gSaveBlock2Ptr->gcnLinkFlags |= (1 << 2);\n    gSaveBlock2Ptr->gcnLinkFlags |= (1 << 4);\n    gSaveBlock2Ptr->gcnLinkFlags |= (1 << 5);\n    gSaveBlock2Ptr->gcnLinkFlags |= (1 << 3);",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "SetChampionSaveWarp": {
+      "returnType": "void",
+      "signature": "void SetChampionSaveWarp(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "gSaveBlock2Ptr->specialSaveWarpFlags |= CHAMPION_SAVEWARP;",
+      "callsTo": [],
+      "lineCount": 1
+    }
+  }
+}
