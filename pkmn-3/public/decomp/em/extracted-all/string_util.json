@@ -1,0 +1,197 @@
+{
+  "srcFile": "src/string_util.c",
+  "count": 11,
+  "functions": {
+    "StringLength": {
+      "returnType": "u16",
+      "signature": "u16 StringLength(const u8 *str)",
+      "paramsRaw": "const u8 *str",
+      "paramsList": [
+        {
+          "name": "str",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "u16 length = 0;\n\n    while (str[length] != EOS)\n        length++;\n\n    return length;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "StringCompare": {
+      "returnType": "s32",
+      "signature": "s32 StringCompare(const u8 *str1, const u8 *str2)",
+      "paramsRaw": "const u8 *str1, const u8 *str2",
+      "paramsList": [
+        {
+          "name": "str1",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "str2",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "while (*str1 == *str2)\n    {\n        if (*str1 == EOS)\n            return 0;\n        str1++;\n        str2++;\n    }\n\n    return *str1 - *str2;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "StringCompareN": {
+      "returnType": "s32",
+      "signature": "s32 StringCompareN(const u8 *str1, const u8 *str2, u32 n)",
+      "paramsRaw": "const u8 *str1, const u8 *str2, u32 n",
+      "paramsList": [
+        {
+          "name": "str1",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "str2",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "n",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "while (*str1 == *str2)\n    {\n        if (*str1 == EOS)\n            return 0;\n        str1++;\n        str2++;\n        if (--n == 0)\n            return 0;\n    }\n\n    return *str1 - *str2;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "IsStringLengthAtLeast": {
+      "returnType": "bool8",
+      "signature": "bool8 IsStringLengthAtLeast(const u8 *str, s32 n)",
+      "paramsRaw": "const u8 *str, s32 n",
+      "paramsList": [
+        {
+          "name": "str",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "n",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "u8 i;\n\n    for (i = 0; i < n; i++)\n        if (str[i] && str[i] != EOS)\n            return TRUE;\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "StringLength_Multibyte": {
+      "returnType": "u32",
+      "signature": "u32 StringLength_Multibyte(const u8 *str)",
+      "paramsRaw": "const u8 *str",
+      "paramsList": [
+        {
+          "name": "str",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "u32 length = 0;\n\n    while (*str != EOS)\n    {\n        if (*str == CHAR_EXTRA_SYMBOL)\n            str++;\n        str++;\n        length++;\n    }\n\n    return length;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "IsStringJapanese": {
+      "returnType": "bool32",
+      "signature": "bool32 IsStringJapanese(u8 *str)",
+      "paramsRaw": "u8 *str",
+      "paramsList": [
+        {
+          "name": "str",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "while (*str != EOS)\n    {\n        if (*str <= JAPANESE_CHAR_END)\n            if (*str != CHAR_SPACE)\n                return TRUE;\n        str++;\n    }\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 9
+    },
+    "IsStringNJapanese": {
+      "returnType": "bool32",
+      "signature": "bool32 IsStringNJapanese(u8 *str, s32 n)",
+      "paramsRaw": "u8 *str, s32 n",
+      "paramsList": [
+        {
+          "name": "str",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "n",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 0; *str != EOS && i < n; i++)\n    {\n        if (*str <= JAPANESE_CHAR_END)\n            if (*str != CHAR_SPACE)\n                return TRUE;\n        str++;\n    }\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "GetExtCtrlCodeLength": {
+      "returnType": "u8",
+      "signature": "u8 GetExtCtrlCodeLength(u8 code)",
+      "paramsRaw": "u8 code",
+      "paramsList": [
+        {
+          "name": "code",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "static const u8 lengths[] =\n    {\n        [0]                                    = 1,\n        [EXT_CTRL_CODE_COLOR]                  = 2,\n        [EXT_CTRL_CODE_HIGHLIGHT]              = 2,\n        [EXT_CTRL_CODE_SHADOW]                 = 2,\n        [EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW] = 4,\n        [EXT_CTRL_CODE_PALETTE]                = 2,\n        [EXT_CTRL_CODE_FONT]                   = 2,\n        [EXT_CTRL_CODE_RESET_FONT]             = 1,\n        [EXT_CTRL_CODE_PAUSE]                  = 2,\n        [EXT_CTRL_CODE_PAUSE_UNTIL_PRESS]      = 1,\n        [EXT_CTRL_CODE_WAIT_SE]                = 1,\n        [EXT_CTRL_CODE_PLAY_BGM]               = 3,\n        [EXT_CTRL_CODE_ESCAPE]                 = 2,\n        [EXT_CTRL_CODE_SHIFT_RIGHT]            = 2,\n        [EXT_CTRL_CODE_SHIFT_DOWN]             = 2,\n        [EXT_CTRL_CODE_FILL_WINDOW]            = 1,\n        [EXT_CTRL_CODE_PLAY_SE]                = 3,\n        [EXT_CTRL_CODE_CLEAR]                  = 2,\n        [EXT_CTRL_CODE_SKIP]                   = 2,\n        [EXT_CTRL_CODE_CLEAR_TO]               = 2,\n        [EXT_CTRL_CODE_MIN_LETTER_SPACING]     = 2,\n        [EXT_CTRL_CODE_JPN]                    = 1,\n        [EXT_CTRL_CODE_ENG]                    = 1,\n        [EXT_CTRL_CODE_PAUSE_MUSIC]            = 1,\n        [EXT_CTRL_CODE_RESUME_MUSIC]           = 1,\n    };\n\n    u8 length = 0;\n    if (code < ARRAY_COUNT(lengths))\n        length = lengths[code];\n    return length;",
+      "callsTo": [
+        "ARRAY_COUNT"
+      ],
+      "lineCount": 33
+    },
+    "StringCompareWithoutExtCtrlCodes": {
+      "returnType": "s32",
+      "signature": "s32 StringCompareWithoutExtCtrlCodes(const u8 *str1, const u8 *str2)",
+      "paramsRaw": "const u8 *str1, const u8 *str2",
+      "paramsList": [
+        {
+          "name": "str1",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "str2",
+          "typeRaw": "const u8 *"
+        }
+      ],
+      "body": "s32 retVal = 0;\n\n    while (1)\n    {\n        str1 = SkipExtCtrlCode(str1);\n        str2 = SkipExtCtrlCode(str2);\n\n        if (*str1 > *str2)\n            break;\n\n        if (*str1 < *str2)\n        {\n            retVal = -1;\n            if (*str2 == EOS)\n                retVal = 1;\n        }\n\n        if (*str1 == EOS)\n            return retVal;\n\n        str1++;\n        str2++;\n    }\n\n    retVal = 1;\n\n    if (*str1 == EOS)\n        retVal = -1;\n\n    return retVal;",
+      "callsTo": [
+        "SkipExtCtrlCode"
+      ],
+      "lineCount": 30
+    },
+    "ConvertInternationalString": {
+      "returnType": "void",
+      "signature": "void ConvertInternationalString(u8 *s, u8 language)",
+      "paramsRaw": "u8 *s, u8 language",
+      "paramsList": [
+        {
+          "name": "s",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "language",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (language == LANGUAGE_JAPANESE)\n    {\n        u8 i;\n\n        StripExtCtrlCodes(s);\n        i = StringLength(s);\n        s[i++] = EXT_CTRL_CODE_BEGIN;\n        s[i++] = EXT_CTRL_CODE_ENG;\n        s[i++] = EOS;\n\n        i--;\n\n        while (i != (u8)-1)\n        {\n            s[i + 2] = s[i];\n            i--;\n        }\n\n        s[0] = EXT_CTRL_CODE_BEGIN;\n        s[1] = EXT_CTRL_CODE_JPN;\n    }",
+      "callsTo": [
+        "StringLength",
+        "StripExtCtrlCodes"
+      ],
+      "lineCount": 21
+    },
+    "StripExtCtrlCodes": {
+      "returnType": "void",
+      "signature": "void StripExtCtrlCodes(u8 *str)",
+      "paramsRaw": "u8 *str",
+      "paramsList": [
+        {
+          "name": "str",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u16 srcIndex = 0;\n    u16 destIndex = 0;\n    while (str[srcIndex] != EOS)\n    {\n        if (str[srcIndex] == EXT_CTRL_CODE_BEGIN)\n        {\n            srcIndex++;\n            srcIndex += GetExtCtrlCodeLength(str[srcIndex]);\n        }\n        else\n        {\n            str[destIndex++] = str[srcIndex++];\n        }\n    }\n    str[destIndex] = EOS;",
+      "callsTo": [
+        "GetExtCtrlCodeLength"
+      ],
+      "lineCount": 15
+    }
+  }
+}

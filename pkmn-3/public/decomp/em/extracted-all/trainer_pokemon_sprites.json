@@ -1,0 +1,712 @@
+{
+  "srcFile": "src/trainer_pokemon_sprites.c",
+  "count": 21,
+  "functions": {
+    "DummyPicSpriteCallback": {
+      "returnType": "void",
+      "signature": "static void DummyPicSpriteCallback(struct Sprite *sprite)",
+      "paramsRaw": "struct Sprite *sprite",
+      "paramsList": [
+        {
+          "name": "sprite",
+          "typeRaw": "struct Sprite *"
+        }
+      ],
+      "body": "",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "ResetAllPicSprites": {
+      "returnType": "bool16",
+      "signature": "bool16 ResetAllPicSprites(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "int i;\n\n    for (i = 0; i < PICS_COUNT; i ++)\n        sSpritePics[i] = sDummyPicData;\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 6
+    },
+    "DecompressPic": {
+      "returnType": "bool16",
+      "signature": "static bool16 DecompressPic(u16 picId, u32 personality, bool8 isFrontPic, u8 *dest, bool8 isTrainer, bool8 ignoreDeoxys)",
+      "paramsRaw": "u16 picId, u32 personality, bool8 isFrontPic, u8 *dest, bool8 isTrainer, bool8 ignoreDeoxys",
+      "paramsList": [
+        {
+          "name": "picId",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "ignoreDeoxys",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (!isTrainer)\n    {\n        u16 species = picId;\n        if (isFrontPic)\n        {\n            if (!ignoreDeoxys)\n                LoadSpecialPokePic(&gMonFrontPicTable[species], dest, species, personality, isFrontPic);\n            else\n                LoadSpecialPokePic_DontHandleDeoxys(&gMonFrontPicTable[species], dest, species, personality, isFrontPic);\n        }\n        else\n        {\n            if (!ignoreDeoxys)\n                LoadSpecialPokePic(&gMonBackPicTable[species], dest, species, personality, isFrontPic);\n            else\n                LoadSpecialPokePic_DontHandleDeoxys(&gMonBackPicTable[species], dest, species, personality, isFrontPic);\n        }\n    }\n    else\n    {\n        u16 trainerPicId = picId;\n        if (isFrontPic)\n        {\n            DecompressPicFromTable(&gTrainerFrontPicTable[trainerPicId], dest, trainerPicId);\n        }\n        else\n        {\n#ifdef BUGFIX\n            CpuCopy32(gTrainerBackPicTable[trainerPicId].data, dest, gTrainerBackPicTable[trainerPicId].size);\n#else\n             \n             \n             \n             \n            DecompressPicFromTable(&gTrainerBackPicTable[trainerPicId], dest, trainerPicId);\n#endif\n        }\n    }\n    return FALSE;",
+      "callsTo": [
+        "CpuCopy32",
+        "DecompressPicFromTable",
+        "LoadSpecialPokePic",
+        "LoadSpecialPokePic_DontHandleDeoxys"
+      ],
+      "lineCount": 39
+    },
+    "DecompressPic_HandleDeoxys": {
+      "returnType": "bool16",
+      "signature": "static bool16 DecompressPic_HandleDeoxys(u16 species, u32 personality, bool8 isFrontPic, u8 *dest, bool8 isTrainer)",
+      "paramsRaw": "u16 species, u32 personality, bool8 isFrontPic, u8 *dest, bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "dest",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "return DecompressPic(species, personality, isFrontPic, dest, isTrainer, FALSE);",
+      "callsTo": [
+        "DecompressPic"
+      ],
+      "lineCount": 1
+    },
+    "LoadPicPaletteByTagOrSlot": {
+      "returnType": "void",
+      "signature": "static void LoadPicPaletteByTagOrSlot(u16 species, u32 otId, u32 personality, u8 paletteSlot, u16 paletteTag, bool8 isTrainer)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, u8 paletteSlot, u16 paletteTag, bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (!isTrainer)\n    {\n        if (paletteTag == TAG_NONE)\n        {\n            sCreatingSpriteTemplate.paletteTag = TAG_NONE;\n            LoadCompressedPalette(GetMonSpritePalFromSpeciesAndPersonality(species, otId, personality), OBJ_PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);\n        }\n        else\n        {\n            sCreatingSpriteTemplate.paletteTag = paletteTag;\n            LoadCompressedSpritePalette(GetMonSpritePalStructFromOtIdPersonality(species, otId, personality));\n        }\n    }\n    else\n    {\n        if (paletteTag == TAG_NONE)\n        {\n            sCreatingSpriteTemplate.paletteTag = TAG_NONE;\n            LoadCompressedPalette(gTrainerFrontPicPaletteTable[species].data, OBJ_PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);\n        }\n        else\n        {\n            sCreatingSpriteTemplate.paletteTag = paletteTag;\n            LoadCompressedSpritePalette(&gTrainerFrontPicPaletteTable[species]);\n        }\n    }",
+      "callsTo": [
+        "GetMonSpritePalFromSpeciesAndPersonality",
+        "GetMonSpritePalStructFromOtIdPersonality",
+        "LoadCompressedPalette",
+        "LoadCompressedSpritePalette",
+        "OBJ_PLTT_ID"
+      ],
+      "lineCount": 26
+    },
+    "LoadPicPaletteBySlot": {
+      "returnType": "void",
+      "signature": "static void LoadPicPaletteBySlot(u16 species, u32 otId, u32 personality, u8 paletteSlot, bool8 isTrainer)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, u8 paletteSlot, bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (!isTrainer)\n        LoadCompressedPalette(GetMonSpritePalFromSpeciesAndPersonality(species, otId, personality), PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);\n    else\n        LoadCompressedPalette(gTrainerFrontPicPaletteTable[species].data, PLTT_ID(paletteSlot), PLTT_SIZE_4BPP);",
+      "callsTo": [
+        "GetMonSpritePalFromSpeciesAndPersonality",
+        "LoadCompressedPalette",
+        "PLTT_ID"
+      ],
+      "lineCount": 4
+    },
+    "AssignSpriteAnimsTable": {
+      "returnType": "void",
+      "signature": "static void AssignSpriteAnimsTable(bool8 isTrainer)",
+      "paramsRaw": "bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (!isTrainer)\n        sCreatingSpriteTemplate.anims = gAnims_MonPic;\n    else\n        sCreatingSpriteTemplate.anims = gTrainerFrontAnimsPtrTable[0];",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "CreatePicSprite": {
+      "returnType": "u16",
+      "signature": "static u16 CreatePicSprite(u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag, bool8 isTrainer, bool8 ignoreDeoxys)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag, bool8 isTrainer, bool8 ignoreDeoxys",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "ignoreDeoxys",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "u8 i;\n    u8 *framePics;\n    struct SpriteFrameImage *images;\n    int j;\n    u8 spriteId;\n\n    for (i = 0; i < PICS_COUNT; i ++)\n    {\n        if (!sSpritePics[i].active)\n            break;\n    }\n    if (i == PICS_COUNT)\n        return 0xFFFF;\n\n    framePics = Alloc(PIC_SPRITE_SIZE * MAX_PIC_FRAMES);\n    if (!framePics)\n        return 0xFFFF;\n\n    images = Alloc(sizeof(struct SpriteFrameImage) * MAX_PIC_FRAMES);\n    if (!images)\n    {\n        Free(framePics);\n        return 0xFFFF;\n    }\n    if (DecompressPic(species, personality, isFrontPic, framePics, isTrainer, ignoreDeoxys))\n    {\n         \n        return 0xFFFF;\n    }\n    for (j = 0; j < MAX_PIC_FRAMES; j ++)\n    {\n        images[j].data = framePics + PIC_SPRITE_SIZE * j;\n        images[j].size = PIC_SPRITE_SIZE;\n    }\n    sCreatingSpriteTemplate.tileTag = TAG_NONE;\n    sCreatingSpriteTemplate.oam = &sOamData_Normal;\n    AssignSpriteAnimsTable(isTrainer);\n    sCreatingSpriteTemplate.images = images;\n    sCreatingSpriteTemplate.affineAnims = gDummySpriteAffineAnimTable;\n    sCreatingSpriteTemplate.callback = DummyPicSpriteCallback;\n    LoadPicPaletteByTagOrSlot(species, otId, personality, paletteSlot, paletteTag, isTrainer);\n    spriteId = CreateSprite(&sCreatingSpriteTemplate, x, y, 0);\n    if (paletteTag == TAG_NONE)\n        gSprites[spriteId].oam.paletteNum = paletteSlot;\n    sSpritePics[i].frames = framePics;\n    sSpritePics[i].images = images;\n    sSpritePics[i].paletteTag = paletteTag;\n    sSpritePics[i].spriteId = spriteId;\n    sSpritePics[i].active = TRUE;\n    return spriteId;",
+      "callsTo": [
+        "Alloc",
+        "AssignSpriteAnimsTable",
+        "CreateSprite",
+        "DecompressPic",
+        "Free",
+        "LoadPicPaletteByTagOrSlot"
+      ],
+      "lineCount": 50
+    },
+    "CreatePicSprite_HandleDeoxys": {
+      "returnType": "u16",
+      "signature": "static u16 CreatePicSprite_HandleDeoxys(u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag, bool8 isTrainer)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag, bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "return CreatePicSprite(species, otId, personality, isFrontPic, x, y, paletteSlot, paletteTag, isTrainer, FALSE);",
+      "callsTo": [
+        "CreatePicSprite"
+      ],
+      "lineCount": 1
+    },
+    "CreateMonPicSprite_Affine": {
+      "returnType": "u16",
+      "signature": "u16 CreateMonPicSprite_Affine(u16 species, u32 otId, u32 personality, u8 flags, s16 x, s16 y, u8 paletteSlot, u16 paletteTag)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, u8 flags, s16 x, s16 y, u8 paletteSlot, u16 paletteTag",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "flags",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 *framePics;\n    struct SpriteFrameImage *images;\n    int j;\n    u8 i;\n    u8 spriteId;\n    u8 type;\n\n    for (i = 0; i < PICS_COUNT; i++)\n    {\n        if (!sSpritePics[i].active)\n            break;\n    }\n    if (i == PICS_COUNT)\n        return 0xFFFF;\n\n    framePics = Alloc(MON_PIC_SIZE * MAX_MON_PIC_FRAMES);\n    if (!framePics)\n        return 0xFFFF;\n\n    if (flags & F_MON_PIC_NO_AFFINE)\n    {\n        flags &= ~F_MON_PIC_NO_AFFINE;\n        type = MON_PIC_AFFINE_NONE;\n    }\n    else\n    {\n        type = flags;\n    }\n    images = Alloc(sizeof(struct SpriteFrameImage) * MAX_MON_PIC_FRAMES);\n    if (!images)\n    {\n        Free(framePics);\n        return 0xFFFF;\n    }\n    if (DecompressPic(species, personality, flags, framePics, FALSE, FALSE))\n    {\n         \n        return 0xFFFF;\n    }\n    for (j = 0; j < MAX_MON_PIC_FRAMES; j ++)\n    {\n        images[j].data = framePics + MON_PIC_SIZE * j;\n        images[j].size = MON_PIC_SIZE;\n    }\n    sCreatingSpriteTemplate.tileTag = TAG_NONE;\n    sCreatingSpriteTemplate.anims = gMonFrontAnimsPtrTable[species];\n    sCreatingSpriteTemplate.images = images;\n    if (type == MON_PIC_AFFINE_FRONT)\n    {\n        sCreatingSpriteTemplate.affineAnims = gAffineAnims_BattleSpriteOpponentSide;\n        sCreatingSpriteTemplate.oam = &sOamData_Affine;\n    }\n    else if (type == MON_PIC_AFFINE_BACK)\n    {\n        sCreatingSpriteTemplate.affineAnims = gAffineAnims_BattleSpritePlayerSide;\n        sCreatingSpriteTemplate.oam = &sOamData_Affine;\n    }\n    else  \n    {\n        sCreatingSpriteTemplate.oam = &sOamData_Normal;\n        sCreatingSpriteTemplate.affineAnims = gDummySpriteAffineAnimTable;\n    }\n    sCreatingSpriteTemplate.callback = DummyPicSpriteCallback;\n    LoadPicPaletteByTagOrSlot(species, otId, personality, paletteSlot, paletteTag, FALSE);\n    spriteId = CreateSprite(&sCreatingSpriteTemplate, x, y, 0);\n    if (paletteTag == TAG_NONE)\n        gSprites[spriteId].oam.paletteNum = paletteSlot;\n    sSpritePics[i].frames = framePics;\n    sSpritePics[i].images = images;\n    sSpritePics[i].paletteTag = paletteTag;\n    sSpritePics[i].spriteId = spriteId;\n    sSpritePics[i].active = TRUE;\n    return spriteId;",
+      "callsTo": [
+        "Alloc",
+        "CreateSprite",
+        "DecompressPic",
+        "Free",
+        "LoadPicPaletteByTagOrSlot"
+      ],
+      "lineCount": 73
+    },
+    "FreeAndDestroyPicSpriteInternal": {
+      "returnType": "u16",
+      "signature": "static u16 FreeAndDestroyPicSpriteInternal(u16 spriteId)",
+      "paramsRaw": "u16 spriteId",
+      "paramsList": [
+        {
+          "name": "spriteId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u8 i;\n    u8 *framePics;\n    struct SpriteFrameImage *images;\n\n    for (i = 0; i < PICS_COUNT; i ++)\n    {\n        if (sSpritePics[i].spriteId == spriteId)\n            break;\n    }\n    if (i == PICS_COUNT)\n        return 0xFFFF;\n\n    framePics = sSpritePics[i].frames;\n    images = sSpritePics[i].images;\n    if (sSpritePics[i].paletteTag != TAG_NONE)\n        FreeSpritePaletteByTag(GetSpritePaletteTagByPaletteNum(gSprites[spriteId].oam.paletteNum));\n    DestroySprite(&gSprites[spriteId]);\n    Free(framePics);\n    Free(images);\n    sSpritePics[i] = sDummyPicData;\n    return 0;",
+      "callsTo": [
+        "DestroySprite",
+        "Free",
+        "FreeSpritePaletteByTag",
+        "GetSpritePaletteTagByPaletteNum"
+      ],
+      "lineCount": 21
+    },
+    "LoadPicSpriteInWindow": {
+      "returnType": "u16",
+      "signature": "static u16 LoadPicSpriteInWindow(u16 species, u32 otId, u32 personality, bool8 isFrontPic, u8 paletteSlot, u8 windowId, bool8 isTrainer)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, u8 paletteSlot, u8 windowId, bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (DecompressPic_HandleDeoxys(species, personality, isFrontPic, (u8 *)GetWindowAttribute(windowId, WINDOW_TILE_DATA), FALSE))\n        return 0xFFFF;\n\n    LoadPicPaletteBySlot(species, otId, personality, paletteSlot, isTrainer);\n    return 0;",
+      "callsTo": [
+        "DecompressPic_HandleDeoxys",
+        "GetWindowAttribute",
+        "LoadPicPaletteBySlot"
+      ],
+      "lineCount": 5
+    },
+    "CreateTrainerCardSprite": {
+      "returnType": "u16",
+      "signature": "static u16 CreateTrainerCardSprite(u16 species, u32 otId, u32 personality, bool8 isFrontPic, u16 destX, u16 destY, u8 paletteSlot, u8 windowId, bool8 isTrainer)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, u16 destX, u16 destY, u8 paletteSlot, u8 windowId, bool8 isTrainer",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "destX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "destY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "isTrainer",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "u8 *framePics;\n\n    framePics = Alloc(TRAINER_PIC_SIZE * MAX_TRAINER_PIC_FRAMES);\n    if (framePics && !DecompressPic_HandleDeoxys(species, personality, isFrontPic, framePics, isTrainer))\n    {\n        BlitBitmapRectToWindow(windowId, framePics, 0, 0, TRAINER_PIC_WIDTH, TRAINER_PIC_HEIGHT, destX, destY, TRAINER_PIC_WIDTH, TRAINER_PIC_HEIGHT);\n        LoadPicPaletteBySlot(species, otId, personality, paletteSlot, isTrainer);\n        Free(framePics);\n        return 0;\n    }\n    return 0xFFFF;",
+      "callsTo": [
+        "Alloc",
+        "BlitBitmapRectToWindow",
+        "DecompressPic_HandleDeoxys",
+        "Free",
+        "LoadPicPaletteBySlot"
+      ],
+      "lineCount": 11
+    },
+    "CreateMonPicSprite": {
+      "returnType": "u16",
+      "signature": "static u16 CreateMonPicSprite(u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag, bool8 ignoreDeoxys)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag, bool8 ignoreDeoxys",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "ignoreDeoxys",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "return CreatePicSprite(species, otId, personality, isFrontPic, x, y, paletteSlot, paletteTag, FALSE, ignoreDeoxys);",
+      "callsTo": [
+        "CreatePicSprite"
+      ],
+      "lineCount": 1
+    },
+    "CreateMonPicSprite_HandleDeoxys": {
+      "returnType": "u16",
+      "signature": "u16 CreateMonPicSprite_HandleDeoxys(u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return CreateMonPicSprite(species, otId, personality, isFrontPic, x, y, paletteSlot, paletteTag, FALSE);",
+      "callsTo": [
+        "CreateMonPicSprite"
+      ],
+      "lineCount": 1
+    },
+    "FreeAndDestroyMonPicSprite": {
+      "returnType": "u16",
+      "signature": "u16 FreeAndDestroyMonPicSprite(u16 spriteId)",
+      "paramsRaw": "u16 spriteId",
+      "paramsList": [
+        {
+          "name": "spriteId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return FreeAndDestroyPicSpriteInternal(spriteId);",
+      "callsTo": [
+        "FreeAndDestroyPicSpriteInternal"
+      ],
+      "lineCount": 1
+    },
+    "CreateTrainerCardMonIconSprite": {
+      "returnType": "u16",
+      "signature": "u16 CreateTrainerCardMonIconSprite(u16 species, u32 otId, u32 personality, bool8 isFrontPic, u16 destX, u16 destY, u8 paletteSlot, u8 windowId)",
+      "paramsRaw": "u16 species, u32 otId, u32 personality, bool8 isFrontPic, u16 destX, u16 destY, u8 paletteSlot, u8 windowId",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "otId",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "personality",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "destX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "destY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "return CreateTrainerCardSprite(species, otId, personality, isFrontPic, destX, destY, paletteSlot, windowId, FALSE);",
+      "callsTo": [
+        "CreateTrainerCardSprite"
+      ],
+      "lineCount": 1
+    },
+    "CreateTrainerPicSprite": {
+      "returnType": "u16",
+      "signature": "u16 CreateTrainerPicSprite(u16 species, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag)",
+      "paramsRaw": "u16 species, bool8 isFrontPic, s16 x, s16 y, u8 paletteSlot, u16 paletteTag",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "x",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "y",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "paletteTag",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return CreatePicSprite_HandleDeoxys(species, 0, 0, isFrontPic, x, y, paletteSlot, paletteTag, TRUE);",
+      "callsTo": [
+        "CreatePicSprite_HandleDeoxys"
+      ],
+      "lineCount": 1
+    },
+    "FreeAndDestroyTrainerPicSprite": {
+      "returnType": "u16",
+      "signature": "u16 FreeAndDestroyTrainerPicSprite(u16 spriteId)",
+      "paramsRaw": "u16 spriteId",
+      "paramsList": [
+        {
+          "name": "spriteId",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "return FreeAndDestroyPicSpriteInternal(spriteId);",
+      "callsTo": [
+        "FreeAndDestroyPicSpriteInternal"
+      ],
+      "lineCount": 1
+    },
+    "CreateTrainerCardTrainerPicSprite": {
+      "returnType": "u16",
+      "signature": "u16 CreateTrainerCardTrainerPicSprite(u16 species, bool8 isFrontPic, u16 destX, u16 destY, u8 paletteSlot, u8 windowId)",
+      "paramsRaw": "u16 species, bool8 isFrontPic, u16 destX, u16 destY, u8 paletteSlot, u8 windowId",
+      "paramsList": [
+        {
+          "name": "species",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "isFrontPic",
+          "typeRaw": "bool8"
+        },
+        {
+          "name": "destX",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "destY",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "paletteSlot",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "windowId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "return CreateTrainerCardSprite(species, 0, 0, isFrontPic, destX, destY, paletteSlot, windowId, TRUE);",
+      "callsTo": [
+        "CreateTrainerCardSprite"
+      ],
+      "lineCount": 1
+    },
+    "PlayerGenderToFrontTrainerPicId_Debug": {
+      "returnType": "u16",
+      "signature": "u16 PlayerGenderToFrontTrainerPicId_Debug(u8 gender, bool8 getClass)",
+      "paramsRaw": "u8 gender, bool8 getClass",
+      "paramsList": [
+        {
+          "name": "gender",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "getClass",
+          "typeRaw": "bool8"
+        }
+      ],
+      "body": "if (getClass == TRUE)\n    {\n        if (gender != MALE)\n            return gFacilityClassToPicIndex[FACILITY_CLASS_MAY];\n        else\n            return gFacilityClassToPicIndex[FACILITY_CLASS_BRENDAN];\n    }\n    return gender;",
+      "callsTo": [],
+      "lineCount": 8
+    }
+  }
+}

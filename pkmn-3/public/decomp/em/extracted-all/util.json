@@ -1,0 +1,272 @@
+{
+  "srcFile": "src/util.c",
+  "count": 11,
+  "functions": {
+    "CreateInvisibleSpriteWithCallback": {
+      "returnType": "u8",
+      "signature": "u8 CreateInvisibleSpriteWithCallback(void (*callback)(struct Sprite *))",
+      "paramsRaw": "void (*callback)(struct Sprite *)",
+      "paramsList": [
+        {
+          "name": "callback",
+          "typeRaw": "fnptr"
+        }
+      ],
+      "body": "u8 sprite = CreateSprite(&sInvisibleSpriteTemplate, DISPLAY_WIDTH + 8, DISPLAY_HEIGHT + 8, 14);\n    gSprites[sprite].invisible = TRUE;\n    gSprites[sprite].callback = callback;\n    return sprite;",
+      "callsTo": [
+        "CreateSprite"
+      ],
+      "lineCount": 4
+    },
+    "StoreWordInTwoHalfwords": {
+      "returnType": "void",
+      "signature": "void StoreWordInTwoHalfwords(u16 *h, u32 w)",
+      "paramsRaw": "u16 *h, u32 w",
+      "paramsList": [
+        {
+          "name": "h",
+          "typeRaw": "u16 *"
+        },
+        {
+          "name": "w",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "h[0] = (u16)(w);\n    h[1] = (u16)(w >> 16);",
+      "callsTo": [],
+      "lineCount": 2
+    },
+    "LoadWordFromTwoHalfwords": {
+      "returnType": "void",
+      "signature": "void LoadWordFromTwoHalfwords(u16 *h, u32 *w)",
+      "paramsRaw": "u16 *h, u32 *w",
+      "paramsList": [
+        {
+          "name": "h",
+          "typeRaw": "u16 *"
+        },
+        {
+          "name": "w",
+          "typeRaw": "u32 *"
+        }
+      ],
+      "body": "*w = h[0] | (s16)h[1] << 16;",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetBgAffineStruct": {
+      "returnType": "void",
+      "signature": "void SetBgAffineStruct(struct BgAffineSrcData *src, u32 texX, u32 texY, s16 scrX, s16 scrY, s16 sx, s16 sy, u16 alpha)",
+      "paramsRaw": "struct BgAffineSrcData *src, u32 texX, u32 texY, s16 scrX, s16 scrY, s16 sx, s16 sy, u16 alpha",
+      "paramsList": [
+        {
+          "name": "src",
+          "typeRaw": "struct BgAffineSrcData *"
+        },
+        {
+          "name": "texX",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "texY",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "scrX",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "scrY",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "sx",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "sy",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "alpha",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "src->texX = texX;\n    src->texY = texY;\n    src->scrX = scrX;\n    src->scrY = scrY;\n    src->sx = sx;\n    src->sy = sy;\n    src->alpha = alpha;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "DoBgAffineSet": {
+      "returnType": "void",
+      "signature": "void DoBgAffineSet(struct BgAffineDstData *dest, u32 texX, u32 texY, s16 scrX, s16 scrY, s16 sx, s16 sy, u16 alpha)",
+      "paramsRaw": "struct BgAffineDstData *dest, u32 texX, u32 texY, s16 scrX, s16 scrY, s16 sx, s16 sy, u16 alpha",
+      "paramsList": [
+        {
+          "name": "dest",
+          "typeRaw": "struct BgAffineDstData *"
+        },
+        {
+          "name": "texX",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "texY",
+          "typeRaw": "u32"
+        },
+        {
+          "name": "scrX",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "scrY",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "sx",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "sy",
+          "typeRaw": "s16"
+        },
+        {
+          "name": "alpha",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "struct BgAffineSrcData src;\n\n    SetBgAffineStruct(&src, texX, texY, scrX, scrY, sx, sy, alpha);\n    BgAffineSet(&src, dest, 1);",
+      "callsTo": [
+        "BgAffineSet",
+        "SetBgAffineStruct"
+      ],
+      "lineCount": 4
+    },
+    "CopySpriteTiles": {
+      "returnType": "void",
+      "signature": "void CopySpriteTiles(u8 shape, u8 size, u8 *tiles, u16 *tilemap, u8 *output)",
+      "paramsRaw": "u8 shape, u8 size, u8 *tiles, u16 *tilemap, u8 *output",
+      "paramsList": [
+        {
+          "name": "shape",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "size",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "tiles",
+          "typeRaw": "u8 *"
+        },
+        {
+          "name": "tilemap",
+          "typeRaw": "u16 *"
+        },
+        {
+          "name": "output",
+          "typeRaw": "u8 *"
+        }
+      ],
+      "body": "u8 x, y;\n    s8 i, j;\n    u8 ALIGNED(4) xflip[32];\n    u8 h = sSpriteDimensions[shape][size][1];\n    u8 w = sSpriteDimensions[shape][size][0];\n\n    for (y = 0; y < h; y++)\n    {\n        for (x = 0; x < w; x++)\n        {\n            int tile = (*tilemap & 0x3ff) * 32;\n\n            if ((*tilemap & 0xc00) == 0)\n            {\n                CpuCopy32(tiles + tile, output, 32);\n            }\n            else if ((*tilemap & 0xc00) == 0x800)   \n            {\n                for (i = 0; i < 8; i++)\n                    CpuCopy32(tiles + (tile + (7 - i) * 4), output + i * 4, 4);\n            }\n            else   \n            {\n                for (i = 0; i < 8; i++)\n                {\n                    for (j = 0; j < 4; j++)\n                    {\n                        u8 i2 = i * 4;\n                        xflip[i2 + (3-j)] = (tiles[tile + i2 + j] & 0xf) << 4;\n                        xflip[i2 + (3-j)] |= tiles[tile + i2 + j] >> 4;\n                    }\n                }\n                if (*tilemap & 0x800)   \n                {\n                    for (i = 0; i < 8; i++)\n                        CpuCopy32(xflip + (7 - i) * 4, output + i * 4, 4);\n                }\n                else\n                {\n                    CpuCopy32(xflip, output, 32);\n                }\n            }\n            tilemap++;\n            output += 32;\n        }\n        tilemap += (32 - w);\n    }",
+      "callsTo": [
+        "ALIGNED",
+        "CpuCopy32"
+      ],
+      "lineCount": 47
+    },
+    "CountTrailingZeroBits": {
+      "returnType": "int",
+      "signature": "int CountTrailingZeroBits(u32 value)",
+      "paramsRaw": "u32 value",
+      "paramsList": [
+        {
+          "name": "value",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "u8 i;\n\n    for (i = 0; i < 32; i++)\n    {\n        if ((value & 1) == 0)\n            value >>= 1;\n        else\n            return i;\n    }\n    return 0;",
+      "callsTo": [],
+      "lineCount": 10
+    },
+    "CalcCRC16": {
+      "returnType": "u16",
+      "signature": "u16 CalcCRC16(const u8 *data, s32 length)",
+      "paramsRaw": "const u8 *data, s32 length",
+      "paramsList": [
+        {
+          "name": "data",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "length",
+          "typeRaw": "s32"
+        }
+      ],
+      "body": "u16 i, j;\n    u16 crc = 0x1121;\n\n    for (i = 0; i < length; i++)\n    {\n        crc ^= data[i];\n        for (j = 0; j < 8; j++)\n        {\n            if (crc & 1)\n                crc = (crc >> 1) ^ 0x8408;\n            else\n                crc >>= 1;\n        }\n    }\n    return ~crc;",
+      "callsTo": [],
+      "lineCount": 15
+    },
+    "CalcCRC16WithTable": {
+      "returnType": "u16",
+      "signature": "u16 CalcCRC16WithTable(const u8 *data, u32 length)",
+      "paramsRaw": "const u8 *data, u32 length",
+      "paramsList": [
+        {
+          "name": "data",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "length",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "u16 i;\n    u16 crc = 0x1121;\n    u8 byte;\n\n    for (i = 0; i < length; i++)\n    {\n        byte = crc >> 8;\n        crc ^= data[i];\n        crc = byte ^ sCrc16Table[(u8)crc];\n    }\n    return ~crc;",
+      "callsTo": [],
+      "lineCount": 11
+    },
+    "CalcByteArraySum": {
+      "returnType": "u32",
+      "signature": "u32 CalcByteArraySum(const u8 *data, u32 length)",
+      "paramsRaw": "const u8 *data, u32 length",
+      "paramsList": [
+        {
+          "name": "data",
+          "typeRaw": "const u8 *"
+        },
+        {
+          "name": "length",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "u32 sum, i;\n    for (sum = 0, i = 0; i < length; i++)\n        sum += data[i];\n    return sum;",
+      "callsTo": [],
+      "lineCount": 4
+    },
+    "BlendPalette": {
+      "returnType": "void",
+      "signature": "void BlendPalette(u16 palOffset, u16 numEntries, u8 coeff, u16 blendColor)",
+      "paramsRaw": "u16 palOffset, u16 numEntries, u8 coeff, u16 blendColor",
+      "paramsList": [
+        {
+          "name": "palOffset",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "numEntries",
+          "typeRaw": "u16"
+        },
+        {
+          "name": "coeff",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "blendColor",
+          "typeRaw": "u16"
+        }
+      ],
+      "body": "u16 i;\n    for (i = 0; i < numEntries; i++)\n    {\n        u16 index = i + palOffset;\n        struct PlttData *data1 = (struct PlttData *)&gPlttBufferUnfaded[index];\n        s8 r = data1->r;\n        s8 g = data1->g;\n        s8 b = data1->b;\n        struct PlttData *data2 = (struct PlttData *)&blendColor;\n        gPlttBufferFaded[index] = RGB(r + (((data2->r - r) * coeff) >> 4),\n                                      g + (((data2->g - g) * coeff) >> 4),\n                                      b + (((data2->b - b) * coeff) >> 4));\n    }",
+      "callsTo": [],
+      "lineCount": 13
+    }
+  }
+}

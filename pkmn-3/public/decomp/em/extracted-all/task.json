@@ -1,0 +1,212 @@
+{
+  "srcFile": "src/task.c",
+  "count": 14,
+  "functions": {
+    "ResetTasks": {
+      "returnType": "void",
+      "signature": "void ResetTasks(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n\n    for (i = 0; i < NUM_TASKS; i++)\n    {\n        gTasks[i].isActive = FALSE;\n        gTasks[i].func = TaskDummy;\n        gTasks[i].prev = i;\n        gTasks[i].next = i + 1;\n        gTasks[i].priority = -1;\n        memset(gTasks[i].data, 0, sizeof(gTasks[i].data));\n    }\n\n    gTasks[0].prev = HEAD_SENTINEL;\n    gTasks[NUM_TASKS - 1].next = TAIL_SENTINEL;",
+      "callsTo": [],
+      "lineCount": 14
+    },
+    "CreateTask": {
+      "returnType": "u8",
+      "signature": "u8 CreateTask(TaskFunc func, u8 priority)",
+      "paramsRaw": "TaskFunc func, u8 priority",
+      "paramsList": [
+        {
+          "name": "func",
+          "typeRaw": "TaskFunc"
+        },
+        {
+          "name": "priority",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 i;\n\n    for (i = 0; i < NUM_TASKS; i++)\n    {\n        if (!gTasks[i].isActive)\n        {\n            gTasks[i].func = func;\n            gTasks[i].priority = priority;\n            InsertTask(i);\n            memset(gTasks[i].data, 0, sizeof(gTasks[i].data));\n            gTasks[i].isActive = TRUE;\n            return i;\n        }\n    }\n\n    return 0;",
+      "callsTo": [
+        "InsertTask"
+      ],
+      "lineCount": 16
+    },
+    "InsertTask": {
+      "returnType": "void",
+      "signature": "static void InsertTask(u8 newTaskId)",
+      "paramsRaw": "u8 newTaskId",
+      "paramsList": [
+        {
+          "name": "newTaskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 taskId = FindFirstActiveTask();\n\n    if (taskId == NUM_TASKS)\n    {\n         \n        gTasks[newTaskId].prev = HEAD_SENTINEL;\n        gTasks[newTaskId].next = TAIL_SENTINEL;\n        return;\n    }\n\n    while (1)\n    {\n        if (gTasks[newTaskId].priority < gTasks[taskId].priority)\n        {\n             \n             \n            gTasks[newTaskId].prev = gTasks[taskId].prev;\n            gTasks[newTaskId].next = taskId;\n            if (gTasks[taskId].prev != HEAD_SENTINEL)\n                gTasks[gTasks[taskId].prev].next = newTaskId;\n            gTasks[taskId].prev = newTaskId;\n            return;\n        }\n        if (gTasks[taskId].next == TAIL_SENTINEL)\n        {\n             \n            gTasks[newTaskId].prev = taskId;\n            gTasks[newTaskId].next = gTasks[taskId].next;\n            gTasks[taskId].next = newTaskId;\n            return;\n        }\n        taskId = gTasks[taskId].next;\n    }",
+      "callsTo": [
+        "FindFirstActiveTask"
+      ],
+      "lineCount": 33
+    },
+    "DestroyTask": {
+      "returnType": "void",
+      "signature": "void DestroyTask(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (gTasks[taskId].isActive)\n    {\n        gTasks[taskId].isActive = FALSE;\n\n        if (gTasks[taskId].prev == HEAD_SENTINEL)\n        {\n            if (gTasks[taskId].next != TAIL_SENTINEL)\n                gTasks[gTasks[taskId].next].prev = HEAD_SENTINEL;\n        }\n        else\n        {\n            if (gTasks[taskId].next == TAIL_SENTINEL)\n            {\n                gTasks[gTasks[taskId].prev].next = TAIL_SENTINEL;\n            }\n            else\n            {\n                gTasks[gTasks[taskId].prev].next = gTasks[taskId].next;\n                gTasks[gTasks[taskId].next].prev = gTasks[taskId].prev;\n            }\n        }\n    }",
+      "callsTo": [],
+      "lineCount": 22
+    },
+    "RunTasks": {
+      "returnType": "void",
+      "signature": "void RunTasks(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 taskId = FindFirstActiveTask();\n\n    if (taskId != NUM_TASKS)\n    {\n        do\n        {\n            gTasks[taskId].func(taskId);\n            taskId = gTasks[taskId].next;\n        } while (taskId != TAIL_SENTINEL);\n    }",
+      "callsTo": [
+        "FindFirstActiveTask"
+      ],
+      "lineCount": 10
+    },
+    "FindFirstActiveTask": {
+      "returnType": "u8",
+      "signature": "static u8 FindFirstActiveTask(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 taskId;\n\n    for (taskId = 0; taskId < NUM_TASKS; taskId++)\n        if (gTasks[taskId].isActive == TRUE && gTasks[taskId].prev == HEAD_SENTINEL)\n            break;\n\n    return taskId;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "TaskDummy": {
+      "returnType": "void",
+      "signature": "void TaskDummy(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "",
+      "callsTo": [],
+      "lineCount": 1
+    },
+    "SetTaskFuncWithFollowupFunc": {
+      "returnType": "void",
+      "signature": "void SetTaskFuncWithFollowupFunc(u8 taskId, TaskFunc func, TaskFunc followupFunc)",
+      "paramsRaw": "u8 taskId, TaskFunc func, TaskFunc followupFunc",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "func",
+          "typeRaw": "TaskFunc"
+        },
+        {
+          "name": "followupFunc",
+          "typeRaw": "TaskFunc"
+        }
+      ],
+      "body": "u8 followupFuncIndex = NUM_TASK_DATA - 2;  \n\n    gTasks[taskId].data[followupFuncIndex] = (s16)((u32)followupFunc);\n    gTasks[taskId].data[followupFuncIndex + 1] = (s16)((u32)followupFunc >> 16);  \n    gTasks[taskId].func = func;",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "SwitchTaskToFollowupFunc": {
+      "returnType": "void",
+      "signature": "void SwitchTaskToFollowupFunc(u8 taskId)",
+      "paramsRaw": "u8 taskId",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "u8 followupFuncIndex = NUM_TASK_DATA - 2;  \n\n    gTasks[taskId].func = (TaskFunc)((u16)(gTasks[taskId].data[followupFuncIndex]) | (gTasks[taskId].data[followupFuncIndex + 1] << 16));",
+      "callsTo": [],
+      "lineCount": 3
+    },
+    "FuncIsActiveTask": {
+      "returnType": "bool8",
+      "signature": "bool8 FuncIsActiveTask(TaskFunc func)",
+      "paramsRaw": "TaskFunc func",
+      "paramsList": [
+        {
+          "name": "func",
+          "typeRaw": "TaskFunc"
+        }
+      ],
+      "body": "u8 i;\n\n    for (i = 0; i < NUM_TASKS; i++)\n        if (gTasks[i].isActive == TRUE && gTasks[i].func == func)\n            return TRUE;\n\n    return FALSE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "FindTaskIdByFunc": {
+      "returnType": "u8",
+      "signature": "u8 FindTaskIdByFunc(TaskFunc func)",
+      "paramsRaw": "TaskFunc func",
+      "paramsList": [
+        {
+          "name": "func",
+          "typeRaw": "TaskFunc"
+        }
+      ],
+      "body": "s32 i;\n\n    for (i = 0; i < NUM_TASKS; i++)\n        if (gTasks[i].isActive == TRUE && gTasks[i].func == func)\n            return (u8)i;\n\n    return TASK_NONE;",
+      "callsTo": [],
+      "lineCount": 7
+    },
+    "GetTaskCount": {
+      "returnType": "u8",
+      "signature": "u8 GetTaskCount(void)",
+      "paramsRaw": "void",
+      "paramsList": [],
+      "body": "u8 i;\n    u8 count = 0;\n\n    for (i = 0; i < NUM_TASKS; i++)\n        if (gTasks[i].isActive == TRUE)\n            count++;\n\n    return count;",
+      "callsTo": [],
+      "lineCount": 8
+    },
+    "SetWordTaskArg": {
+      "returnType": "void",
+      "signature": "void SetWordTaskArg(u8 taskId, u8 dataElem, u32 value)",
+      "paramsRaw": "u8 taskId, u8 dataElem, u32 value",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "dataElem",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "value",
+          "typeRaw": "u32"
+        }
+      ],
+      "body": "if (dataElem < NUM_TASK_DATA - 1)\n    {\n        gTasks[taskId].data[dataElem] = value;\n        gTasks[taskId].data[dataElem + 1] = value >> 16;\n    }",
+      "callsTo": [],
+      "lineCount": 5
+    },
+    "GetWordTaskArg": {
+      "returnType": "u32",
+      "signature": "u32 GetWordTaskArg(u8 taskId, u8 dataElem)",
+      "paramsRaw": "u8 taskId, u8 dataElem",
+      "paramsList": [
+        {
+          "name": "taskId",
+          "typeRaw": "u8"
+        },
+        {
+          "name": "dataElem",
+          "typeRaw": "u8"
+        }
+      ],
+      "body": "if (dataElem < NUM_TASK_DATA - 1)\n        return (u16)gTasks[taskId].data[dataElem] | (gTasks[taskId].data[dataElem + 1] << 16);\n    else\n        return 0;",
+      "callsTo": [],
+      "lineCount": 4
+    }
+  }
+}
