@@ -1,0 +1,530 @@
+{
+  "srcFile": "src/berry_blender.c",
+  "count": 44,
+  "tables": {
+    "sDebug_PokeblockFactorFlavors": {
+      "type": "s32",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "0"
+      ],
+      "rawValue": "{0}"
+    },
+    "sDebug_PokeblockFactorFlavorsAfterRPM": {
+      "type": "s32",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "0"
+      ],
+      "rawValue": "{0}"
+    },
+    "sEmpty_Pal": {
+      "type": "u16",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "0"
+      ],
+      "rawValue": "{0}"
+    },
+    "sBgTemplates": {
+      "type": "struct BgTemplate",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "{\n        .bg = 0,\n        .charBaseIndex = 3,\n        .mapBaseIndex = 31,\n        .screenSize = 0,\n        .paletteMode = 0,\n        .priority = 0,\n        .baseTile = 0,\n    }",
+        "{\n        .bg = 1,\n        .charBaseIndex = 2,\n        .mapBaseIndex = 12,\n        .screenSize = 0,\n        .paletteMode = 0,\n        .priority = 1,\n        .baseTile = 0,\n    }",
+        "{\n        .bg = 2,\n        .charBaseIndex = 0,\n        .mapBaseIndex = 8,\n        .screenSize = 1,\n        .paletteMode = 1,\n        .priority = 0,\n        .baseTile = 0,\n    }"
+      ],
+      "rawValue": "{\n    {\n        .bg = 0,\n        .charBaseIndex = 3,\n        .mapBaseIndex = 31,\n        .screenSize = 0,\n        .paletteMode = 0,\n        .priority = 0,\n        .baseTile = 0,\n    },\n    {\n        .bg = 1,\n        .charBaseIndex = 2,\n        .mapBaseIndex = 12,\n        .screenSize = 0,\n        .paletteMode = 0,\n        .priority = 1,\n        .baseTile = 0,\n    },\n    {\n        .bg = 2,\n        .charBaseIndex = 0,\n        .mapBaseIndex = 8,\n        .screenSize = 1,\n        .paletteMode = 1,\n        .priority = 0,\n        .baseTile = 0,\n    }\n}"
+    },
+    "sWindowTemplates": {
+      "type": "struct WindowTemplate",
+      "isFnPtr": false,
+      "isArray": true,
+      "indexedKeys": [
+        "WIN_MSG",
+        "WIN_RESULTS"
+      ],
+      "indexedValues": [
+        "{\n        .bg = 0",
+        "{\n        .bg = 0"
+      ],
+      "rawValue": "{\n    {  \n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 6,\n        .width = 7,\n        .height = 2,\n        .paletteNum = 14,\n        .baseBlock = 0x28,\n    },\n    {  \n        .bg = 0,\n        .tilemapLeft = 22,\n        .tilemapTop = 6,\n        .width = 7,\n        .height = 2,\n        .paletteNum = 14,\n        .baseBlock = 0x36,\n    },\n    {  \n        .bg = 0,\n        .tilemapLeft = 1,\n        .tilemapTop = 12,\n        .width = 7,\n        .height = 2,\n        .paletteNum = 14,\n        .baseBlock = 0x44,\n    },\n    {  \n        .bg = 0,\n        .tilemapLeft = 22,\n        .tilemapTop = 12,\n        .width = 7,\n        .height = 2,\n        .paletteNum = 14,\n        .baseBlock = 0x52,\n    },\n    [WIN_MSG] = {\n        .bg = 0,\n        .tilemapLeft = 2,\n        .tilemapTop = 15,\n        .width = 27,\n        .height = 4,\n        .paletteNum = 14,\n        .baseBlock = 0x60,\n    },\n    [WIN_RESULTS] = {\n        .bg = 0,\n        .tilemapLeft = 5,\n        .tilemapTop = 3,\n        .width = 21,\n        .h..."
+    },
+    "sPlayerArrowQuadrant": {
+      "type": "s8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "{-1, -1}",
+        "{ 1, -1}",
+        "{-1,  1}",
+        "{ 1,  1}"
+      ],
+      "rawValue": "{\n    {-1, -1},\n    { 1, -1},\n    {-1,  1},\n    { 1,  1}\n}"
+    },
+    "sPlayerArrowPos": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "{ 72,  32}",
+        "{168,  32}",
+        "{ 72, 128}",
+        "{168, 128}"
+      ],
+      "rawValue": "{\n    { 72,  32},\n    {168,  32},\n    { 72, 128},\n    {168, 128}\n}"
+    },
+    "sPlayerIdMap": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "{NO_PLAYER, 0, 1, NO_PLAYER}",
+        "{NO_PLAYER, 0, 1,         2}",
+        "{        0, 1, 2,         3}"
+      ],
+      "rawValue": "{\n    {NO_PLAYER, 0, 1, NO_PLAYER},  \n    {NO_PLAYER, 0, 1,         2},  \n    {        0, 1, 2,         3}   \n}"
+    },
+    "sArrowStartPos": {
+      "type": "u16",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "0",
+        "MAX_ARROW_POS / 4 * 3",
+        "MAX_ARROW_POS / 4",
+        "MAX_ARROW_POS / 4 * 2"
+      ],
+      "rawValue": "{\n    0,\n    MAX_ARROW_POS / 4 * 3,  \n    MAX_ARROW_POS / 4,      \n    MAX_ARROW_POS / 4 * 2   \n}"
+    },
+    "sArrowStartPosIds": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "1",
+        "1",
+        "0"
+      ],
+      "rawValue": "{1, 1, 0}"
+    },
+    "sArrowHitRangeStart": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "32",
+        "224",
+        "96",
+        "160"
+      ],
+      "rawValue": "{32, 224, 96, 160}"
+    },
+    "sLocalOpponentTasks": {
+      "type": "TaskFunc",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "Task_HandleOpponent1",
+        "Task_HandleOpponent2",
+        "Task_HandleOpponent3"
+      ],
+      "rawValue": "{\n    Task_HandleOpponent1,\n    Task_HandleOpponent2,\n    Task_HandleOpponent3\n}"
+    },
+    "sAnim_PlayerArrow_TopLeft": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(16, 5, .vFlip = TRUE, .hFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(16, 5, .vFlip = TRUE, .hFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_TopRight": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(16, 5, .vFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(16, 5, .vFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_BottomLeft": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(16, 5, .hFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(16, 5, .hFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_BottomRight": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(16, 5, 0, 0)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(16, 5, 0, 0),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_TopLeft_Flash": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(48, 2, .vFlip = TRUE, .hFlip = TRUE)",
+        "ANIMCMD_FRAME(32, 5, .vFlip = TRUE, .hFlip = TRUE)",
+        "ANIMCMD_FRAME(48, 3, .vFlip = TRUE, .hFlip = TRUE)",
+        "ANIMCMD_FRAME(16, 5, .vFlip = TRUE, .hFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(48, 2, .vFlip = TRUE, .hFlip = TRUE),\n    ANIMCMD_FRAME(32, 5, .vFlip = TRUE, .hFlip = TRUE),\n    ANIMCMD_FRAME(48, 3, .vFlip = TRUE, .hFlip = TRUE),\n    ANIMCMD_FRAME(16, 5, .vFlip = TRUE, .hFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_TopRight_Flash": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(48, 2, .vFlip = TRUE)",
+        "ANIMCMD_FRAME(32, 5, .vFlip = TRUE)",
+        "ANIMCMD_FRAME(48, 3, .vFlip = TRUE)",
+        "ANIMCMD_FRAME(16, 5, .vFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(48, 2, .vFlip = TRUE),\n    ANIMCMD_FRAME(32, 5, .vFlip = TRUE),\n    ANIMCMD_FRAME(48, 3, .vFlip = TRUE),\n    ANIMCMD_FRAME(16, 5, .vFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_BottomLeft_Flash": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(48, 2, .hFlip = TRUE)",
+        "ANIMCMD_FRAME(32, 5, .hFlip = TRUE)",
+        "ANIMCMD_FRAME(48, 3, .hFlip = TRUE)",
+        "ANIMCMD_FRAME(16, 5, .hFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(48, 2, .hFlip = TRUE),\n    ANIMCMD_FRAME(32, 5, .hFlip = TRUE),\n    ANIMCMD_FRAME(48, 3, .hFlip = TRUE),\n    ANIMCMD_FRAME(16, 5, .hFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_BottomRight_Flash": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(48, 2, 0, 0)",
+        "ANIMCMD_FRAME(32, 5, 0, 0)",
+        "ANIMCMD_FRAME(48, 3, 0, 0)",
+        "ANIMCMD_FRAME(16, 5, 0, 0)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(48, 2, 0, 0),\n    ANIMCMD_FRAME(32, 5, 0, 0),\n    ANIMCMD_FRAME(48, 3, 0, 0),\n    ANIMCMD_FRAME(16, 5, 0, 0),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_TopLeft_Off": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 5, .vFlip = TRUE, .hFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 5, .vFlip = TRUE, .hFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_TopRight_Off": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 5, .vFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 5, .vFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_BottomLeft_Off": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 5, .hFlip = TRUE)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 5, .hFlip = TRUE),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_PlayerArrow_BottomRight_Off": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 5, 0, 0)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 5, 0, 0),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_ScoreSymbols_Good": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 20)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 20),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_ScoreSymbols_Miss": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(4, 20, 1, 0)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(4, 20, 1, 0),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_ScoreSymbols_BestFlash": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(8, 4)",
+        "ANIMCMD_FRAME(12, 4)",
+        "ANIMCMD_FRAME(8, 4)",
+        "ANIMCMD_FRAME(12, 4)",
+        "ANIMCMD_FRAME(8, 4)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(8, 4),\n    ANIMCMD_FRAME(12, 4),\n    ANIMCMD_FRAME(8, 4),\n    ANIMCMD_FRAME(12, 4),\n    ANIMCMD_FRAME(8, 4),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_ScoreSymbols_BestStatic": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(8, 4)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(8, 4),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_SparkleCrossToX": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 3)",
+        "ANIMCMD_FRAME(1, 4)",
+        "ANIMCMD_FRAME(3, 5)",
+        "ANIMCMD_FRAME(1, 4)",
+        "ANIMCMD_FRAME(0, 3)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 3),\n    ANIMCMD_FRAME(1, 4),\n    ANIMCMD_FRAME(3, 5),\n    ANIMCMD_FRAME(1, 4),\n    ANIMCMD_FRAME(0, 3),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_SparkleXToCross": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 3)",
+        "ANIMCMD_FRAME(2, 4)",
+        "ANIMCMD_FRAME(4, 5)",
+        "ANIMCMD_FRAME(2, 4)",
+        "ANIMCMD_FRAME(0, 3)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 3),\n    ANIMCMD_FRAME(2, 4),\n    ANIMCMD_FRAME(4, 5),\n    ANIMCMD_FRAME(2, 4),\n    ANIMCMD_FRAME(0, 3),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_SparkleFull": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 2)",
+        "ANIMCMD_FRAME(1, 2)",
+        "ANIMCMD_FRAME(2, 2)",
+        "ANIMCMD_FRAME(4, 4)",
+        "ANIMCMD_FRAME(3, 3)",
+        "ANIMCMD_FRAME(2, 2)",
+        "ANIMCMD_FRAME(1, 2)",
+        "ANIMCMD_FRAME(0, 2)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 2),\n    ANIMCMD_FRAME(1, 2),\n    ANIMCMD_FRAME(2, 2),\n    ANIMCMD_FRAME(4, 4),\n    ANIMCMD_FRAME(3, 3),\n    ANIMCMD_FRAME(2, 2),\n    ANIMCMD_FRAME(1, 2),\n    ANIMCMD_FRAME(0, 2),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_GreenArrow": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(5, 5, 1, 1)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(5, 5, 1, 1),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_GreenDot": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(6, 5, 1, 1)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(6, 5, 1, 1),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_CountdownNumbers_3": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(32, 30)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(32, 30),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_CountdownNumbers_2": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(16, 30)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(16, 30),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_CountdownNumbers_1": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 30)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 30),\n    ANIMCMD_END\n}"
+    },
+    "sAnim_Start": {
+      "type": "union AnimCmd",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ANIMCMD_FRAME(0, 30)",
+        "ANIMCMD_END"
+      ],
+      "rawValue": "{\n    ANIMCMD_FRAME(0, 30),\n    ANIMCMD_END\n}"
+    },
+    "sBerrySpriteData": {
+      "type": "s16",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "{-10,  20,  10,   2,   1}",
+        "{250,  20,  10,  -2,   1}",
+        "{-10, 140,  10,   2,  -1}",
+        "{250, 140,  10,  -2,  -1}"
+      ],
+      "rawValue": "{\n    {-10,  20,  10,   2,   1},\n    {250,  20,  10,  -2,   1},\n    {-10, 140,  10,   2,  -1},\n    {250, 140,  10,  -2,  -1},\n}"
+    },
+    "sOpponentBerrySets": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "{ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1}",
+        "{ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1}"
+      ],
+      "rawValue": "{\n     \n    {ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1},    \n    {ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1},    \n    {ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1},   \n    {ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1},    \n    {ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1},   \n\n     \n    {ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1,  ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1},    \n    {ITEM_TO_BERRY(ITEM_CHESTO_BERRY) - 1, ITEM_TO_BERRY(ITEM_RAWST_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1},   \n    {ITEM_TO_BERRY(ITEM_PECHA_BERRY) - 1,  ITEM_TO_BERRY(ITEM_ASPEAR_BERRY) - 1, ITEM_TO_BERRY(ITEM_CHERI_BERRY) - 1},    \n    {ITEM_TO_BERRY(ITEM_R..."
+    },
+    "sBerryMasterBerries": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "ITEM_TO_BERRY(ITEM_SPELON_BERRY) - 1",
+        "ITEM_TO_BERRY(ITEM_PAMTRE_BERRY) - 1",
+        "ITEM_TO_BERRY(ITEM_WATMEL_BERRY) - 1",
+        "ITEM_TO_BERRY(ITEM_DURIN_BERRY) - 1",
+        "ITEM_TO_BERRY(ITEM_BELUE_BERRY) - 1"
+      ],
+      "rawValue": "{\n    ITEM_TO_BERRY(ITEM_SPELON_BERRY) - 1,\n    ITEM_TO_BERRY(ITEM_PAMTRE_BERRY) - 1,\n    ITEM_TO_BERRY(ITEM_WATMEL_BERRY) - 1,\n    ITEM_TO_BERRY(ITEM_DURIN_BERRY) - 1,\n    ITEM_TO_BERRY(ITEM_BELUE_BERRY) - 1\n}"
+    },
+    "sNumPlayersToSpeedDivisor": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "1",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "rawValue": "{1, 1, 2, 3, 4}"
+    },
+    "sBlackPokeblockFlavorFlags": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "(1 << FLAVOR_SOUR)   | (1 << FLAVOR_BITTER) | (1 << FLAVOR_SWEET)",
+        "(1 << FLAVOR_SOUR)   | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_DRY)",
+        "(1 << FLAVOR_SOUR)   | (1 << FLAVOR_DRY)    | (1 << FLAVOR_SPICY)",
+        "(1 << FLAVOR_SOUR)   | (1 << FLAVOR_BITTER) | (1 << FLAVOR_DRY)",
+        "(1 << FLAVOR_SOUR)   | (1 << FLAVOR_BITTER) | (1 << FLAVOR_SPICY)",
+        "(1 << FLAVOR_BITTER) | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_DRY)",
+        "(1 << FLAVOR_BITTER) | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_SPICY)",
+        "(1 << FLAVOR_BITTER) | (1 << FLAVOR_DRY)    | (1 << FLAVOR_SPICY)",
+        "(1 << FLAVOR_SWEET)  | (1 << FLAVOR_DRY)    | (1 << FLAVOR_SPICY)",
+        "(1 << FLAVOR_SOUR)   | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_SPICY)"
+      ],
+      "rawValue": "{\n    (1 << FLAVOR_SOUR)   | (1 << FLAVOR_BITTER) | (1 << FLAVOR_SWEET),\n    (1 << FLAVOR_SOUR)   | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_DRY),\n    (1 << FLAVOR_SOUR)   | (1 << FLAVOR_DRY)    | (1 << FLAVOR_SPICY),\n    (1 << FLAVOR_SOUR)   | (1 << FLAVOR_BITTER) | (1 << FLAVOR_DRY),\n    (1 << FLAVOR_SOUR)   | (1 << FLAVOR_BITTER) | (1 << FLAVOR_SPICY),\n    (1 << FLAVOR_BITTER) | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_DRY),\n    (1 << FLAVOR_BITTER) | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_SPICY),\n    (1 << FLAVOR_BITTER) | (1 << FLAVOR_DRY)    | (1 << FLAVOR_SPICY),\n    (1 << FLAVOR_SWEET)  | (1 << FLAVOR_DRY)    | (1 << FLAVOR_SPICY),\n    (1 << FLAVOR_SOUR)   | (1 << FLAVOR_SWEET)  | (1 << FLAVOR_SPICY),\n}"
+    },
+    "sJPText_Flavors": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "_(\"からい\")",
+        "_(\"しぶい\")",
+        "_(\"あまい\")",
+        "_(\"にがい\")",
+        "_(\"すっぱい\")"
+      ],
+      "rawValue": "{_(\"からい\"), _(\"しぶい\"), _(\"あまい\"), _(\"にがい\"), _(\"すっぱい\")}"
+    },
+    "sUnused": {
+      "type": "u8",
+      "isFnPtr": false,
+      "isArray": true,
+      "plainValues": [
+        "6",
+        "6",
+        "6",
+        "6",
+        "5",
+        "3",
+        "3",
+        "3",
+        "2",
+        "2",
+        "3",
+        "3",
+        "3",
+        "3",
+        "2"
+      ],
+      "rawValue": "{\n    6, 6, 6, 6, 5,\n    3, 3, 3, 2, 2,\n    3, 3, 3, 3, 2\n}"
+    }
+  }
+}
