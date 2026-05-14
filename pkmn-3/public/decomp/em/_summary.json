@@ -1,0 +1,18 @@
+{
+  "maps": 518,
+  "layouts": 441,
+  "tilesetsPrimary": 3,
+  "tilesetsSecondary": 67,
+  "pokemonSprites": 388,
+  "npcSpriteSets": 212,
+  "trainerFrontPics": 93,
+  "trainerBackPics": 8,
+  "objectEventPalettes": 36,
+  "skipped": [],
+  "midiFiles": 530,
+  "wavSamples": 105,
+  "cryFiles": 388,
+  "generatedAt": "2026-04-27T04:39:26.284Z",
+  "source": "D:\\Projet 1\\decomps\\pokeemeraude",
+  "prefix": "em"
+}
