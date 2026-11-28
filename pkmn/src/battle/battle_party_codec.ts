@@ -77,6 +77,22 @@ export function nameBytes(name: string): Uint8Array {
   const bytes = new Uint8Array(NAME_LENGTH); bytes.fill(0x50);
   bytes.set(encodeText(name).slice(0, NAME_LENGTH - 1)); return bytes;
 }
+export function originalTrainerBytes(mon: { otName?: string; otNameBytes?: Uint8Array }): Uint8Array {
+  if (mon.otNameBytes && decodeBattleText(mon.otNameBytes, 0) === mon.otName) return mon.otNameBytes.slice();
+  return nameBytes(mon.otName ?? '');
+}
+export function originalTrainerFromBytes(bytes: Uint8Array): { otName: string; otNameBytes?: Uint8Array } {
+  const otName = decodeBattleText(bytes, 0);
+  // CopyData transfers NAME_LENGTH bytes, including control tokens and bytes
+  // after the terminator. The display string can reconstruct ordinary names.
+  try {
+    const encoded = nameBytes(otName);
+    if (bytes.every((byte, i) => byte === encoded[i])) return { otName };
+  } catch {
+    // Some cartridge controls display glyphs that the naming screen cannot enter.
+  }
+  return { otName, otNameBytes: bytes.slice() };
+}
 /** MISSINGNO gaps are lossless in records, refused at the live species boundary. No stat recomputation. */
 export function partyRecordToPokemon(r: PartyMonRecord): BattlePokemon {
   const dex = POKEDEX_ORDER[r.species - 1];
@@ -88,7 +104,11 @@ export function partyRecordToPokemon(r: PartyMonRecord): BattlePokemon {
   mon.currentHp = r.hp; mon.maxHp = r.maxHp; mon.attack = r.attack; mon.defense = r.defense;
   mon.speed = r.speed; mon.special = r.special;
   mon.originalStats = { attack: r.attack, defense: r.defense, speed: r.speed, special: r.special };
-  mon.otId = r.otId; mon.otName = decodeBattleText(r.otName, 0); mon.exp = r.exp; mon.statExp = [...r.statExp];
+  mon.otId = r.otId; Object.assign(mon, originalTrainerFromBytes(r.otName)); mon.exp = r.exp; mon.statExp = [...r.statExp];
+  if (r.otName[0] === 0x5d) {
+    mon.boxLevel = r.boxLevel;
+    mon.catchRate = r.catchRate;
+  }
   mon.status = r.status & 0x40 ? 'PAR' : r.status & 0x20 ? 'FRZ' : r.status & 0x10 ? 'BRN' : r.status & 8 ? 'PSN' : r.status & 7 ? 'SLP' : null;
   mon.sleepTurns = mon.status === 'SLP' ? r.status & 7 : 0;
   mon.moves = r.moves.flatMap((id, i) => {
@@ -109,12 +129,12 @@ export function pokemonToPartyRecord(mon: BattlePokemon): PartyMonRecord {
     const data = getMove(move.id); if (!data) throw new BattleUnsupportedState(`party move ${move.id}`);
     moves[i] = data.id; pp[i] = (derivePPUps(data.pp, move.maxPp) << 6) | (move.pp & 0x3f);
   });
-  return { species, hp: mon.currentHp, boxLevel: mon.level, status: statusByte(mon),
-    type1: typeByte(mon.species.type1), type2: typeByte(mon.species.type2), catchRate: mon.species.catchRate,
+  return { species, hp: mon.currentHp, boxLevel: mon.boxLevel ?? mon.level, status: statusByte(mon),
+    type1: typeByte(mon.species.type1), type2: typeByte(mon.species.type2), catchRate: mon.catchRate ?? mon.species.catchRate,
     moves, otId: mon.otId, exp: mon.exp, statExp: [...mon.statExp],
     dvs: [((mon.atkDV & 15) << 4) | (mon.defDV & 15), ((mon.spdDV & 15) << 4) | (mon.spcDV & 15)], pp,
     level: mon.level, maxHp: mon.maxHp, attack: mon.attack, defense: mon.defense, speed: mon.speed,
-    special: mon.special, otName: nameBytes(mon.otName), nickname: nameBytes(mon.nickname) };
+    special: mon.special, otName: originalTrainerBytes(mon), nickname: nameBytes(mon.nickname) };
 }
 
 /** Plain decoded records compare by contents, independently of property insertion order. */
@@ -128,10 +148,10 @@ function sameContents(left: unknown, right: unknown): boolean {
 }
 
 /** Bytes are authoritative; update the menu cache without changing held object references. */
-export function refreshPartyMon(state: BattleState, slot: number): BattlePokemon {
-  const decoded = partyRecordToPokemon(decodePartyMon(state, slot));
-  const current = state.partyMons[slot];
-  if (!current) { state.partyMons[slot] = decoded; return decoded; }
+export function updatePartyMon(current: BattlePokemon, decoded: BattlePokemon): BattlePokemon {
+  if (current.otNameBytes && !decoded.otNameBytes) delete current.otNameBytes;
+  if (current.boxLevel !== undefined && decoded.boxLevel === undefined) delete current.boxLevel;
+  if (current.catchRate !== undefined && decoded.catchRate === undefined) delete current.catchRate;
   function update<K extends keyof BattlePokemon>(key: K): void {
     const before = current![key], after = decoded[key];
     const same = key === 'species' ? before === after :
@@ -140,6 +160,12 @@ export function refreshPartyMon(state: BattleState, slot: number): BattlePokemon
   }
   for (const key of Object.keys(decoded) as (keyof BattlePokemon)[]) update(key);
   return current;
+}
+export function refreshPartyMon(state: BattleState, slot: number): BattlePokemon {
+  const decoded = partyRecordToPokemon(decodePartyMon(state, slot));
+  const current = state.partyMons[slot];
+  if (!current) { state.partyMons[slot] = decoded; return decoded; }
+  return updatePartyMon(current, decoded);
 }
 
 /** RedrawPartyMenu_ reads the counted party afresh; later cache slots remain untouched. */

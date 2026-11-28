@@ -43,7 +43,7 @@ import { setJoyIgnore } from '../input/joy_ignore';
 import { SimulatedJoypad } from '../overworld/simulated_joypad';
 import { playCry, playSFX, isSoundFinished } from '../audio';
 import type { Direction } from '../core';
-import { getPlayerName } from '../core/player_state';
+import { getPlayerId, getPlayerName } from '../core/player_state';
 import { markOwned } from '../pokedex_state';
 import { YesNoMenu } from '../menus';
 import { EmotionBubble } from '../overworld/emotion_bubble';
@@ -865,6 +865,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       if (mon) {
         initExperience(mon);
         mon.otName = getPlayerName();
+        mon.otId = getPlayerId();
         playerParty.push(mon);
         markOwned(mon.species.id);
       }

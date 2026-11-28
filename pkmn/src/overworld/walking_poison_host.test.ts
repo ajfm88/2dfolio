@@ -11,18 +11,20 @@ import type { GameButton } from '../core';
 import { isCpuFrozen } from '../core/cpu_freeze';
 import { getMapScript, setMapScript } from '../events';
 import * as audio from '../audio';
+import * as input from '../input';
 import { getPikachuHappiness, getPikachuMood, restorePikachuHappiness } from '../pikachu/pikachu_happiness';
 import { dmgShadeMapping } from '../renderer/palette_shades';
 import { getActivePalette, getPaletteColors } from '../renderer';
 import { handleStepComplete } from './overworld_controller';
 import { TRAINER_SCRIPT } from './map_trainers';
 import type { TextBox } from '../text/textbox';
-import { frameNow, host, loadMainBattleRig, output, resetMainBattleRig, until, world } from '../test/main_battle_rig';
+import { frameNow, host, loadMainBattleRig, output, resetMainBattleRig, tick, until, world } from '../test/main_battle_rig';
 import { pinOverworldRandom } from '../test/overworld_random_pin';
 import { loadGame, restoreParty } from '../save';
 import { getRepelSteps, setRepelSteps } from './repel';
 import { readdirSync } from 'node:fs';
 import { joyIgnore } from '../input/joy_ignore';
+import { disablePikachuFollowing, isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
 
 const live = host as typeof host & {
   readonly walkingPoisonBgp: number | undefined;
@@ -31,7 +33,8 @@ const live = host as typeof host & {
   renderWalkingPoison(): void;
   renderBlackout(): void;
   handleBlackoutWarp(battle?: boolean): void;
-  readonly blackout: { frame: number; phase: string; screen: { bgp: number; obp0: number; obp1: number } | null } | null;
+  lastBlackoutWarp: { destMap: string; destWarpId: number };
+  readonly blackout: { frame: number; phase: string; pending: Promise<void> | null; screen: { bgp: number; obp0: number; obp1: number } | null } | null;
   writeSave(): void;
 };
 
@@ -119,6 +122,68 @@ describe('walking poison through the live step', () => {
     live.renderBlackout();
     expect(pixel(20, 20).slice(0, 3)).toEqual(getPaletteColors('PAL_BLACK')[1]);
     await live.finishFade();
+  });
+
+  it.each([false, true])('keeps the destination dark for both first serviced frames, battle=%s', async battle => {
+    await stand([mon(19, 10, undefined, false, false)]);
+    vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
+    live.handleBlackoutWarp(battle);
+    for (let frame = 0; frame < 32; frame++) host.gameTick();
+    await live.blackout!.pending;
+    for (let frame = 0; frame < 20; frame++) host.gameTick();
+    await live.blackout!.pending;
+    expect(live.mapName).toBe('PalletTown');
+    const position = [host.player.x, host.player.y];
+    for (let frame = 0; frame < 2; frame++) {
+      host.gameTick();
+      expect(live.blackout).toMatchObject({ phase: 'dark', frame });
+      live.renderBlackout();
+      expect(pixel(80, 70).slice(0, 3)).toEqual(getPaletteColors(getActivePalette())[3]);
+      expect(host.state).toBe('transition');
+      expect([host.player.x, host.player.y]).toEqual(position);
+    }
+    host.gameTick();
+    expect(host.state).toBe('overworld');
+  });
+
+  it.each(['PalletTown', 'ViridianCity'])('reads a one-frame START on the %s reveal', async destMap => {
+    await stand([mon(19, 10, undefined, false, false)]);
+    vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
+    live.lastBlackoutWarp = { destMap, destWarpId: 0 };
+    live.handleBlackoutWarp();
+    for (let frame = 0; frame < 32; frame++) host.gameTick();
+    await live.blackout!.pending;
+    for (let frame = 0; frame < 20; frame++) host.gameTick();
+    await live.blackout!.pending;
+    const read = vi.spyOn(input, 'readJoypad');
+    tick(); tick();
+    expect(read).not.toHaveBeenCalled();
+    expect(host.state).toBe('transition');
+    tick(['start']);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(host.state).toBe('start_menu');
+    tick();
+    expect(host.state).toBe('start_menu');
+  });
+
+  it.each(['PalletTown', 'ViridianCity'])('continues the two-frame pass cadence after the %s reveal', async destMap => {
+    await stand([mon(19, 10, undefined, false, false)]);
+    vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
+    live.lastBlackoutWarp = { destMap, destWarpId: 0 };
+    live.handleBlackoutWarp();
+    for (let frame = 0; frame < 32; frame++) host.gameTick();
+    await live.blackout!.pending;
+    for (let frame = 0; frame < 20; frame++) host.gameTick();
+    await live.blackout!.pending;
+    const read = vi.spyOn(input, 'readJoypad');
+    tick(); tick();
+    expect(read).not.toHaveBeenCalled();
+    tick();
+    expect(read).toHaveBeenCalledTimes(1);
+    tick();
+    expect(read).toHaveBeenCalledTimes(1);
+    tick();
+    expect(read).toHaveBeenCalledTimes(2);
   });
 
   it('clears the Pikachu collision counter in the shared blackout reset', async () => {
@@ -329,8 +394,10 @@ describe('walking poison through the live step', () => {
     host.ow.stepCounter = 1;
     await step(undefined, false);
     until(() => host.state === 'transition', buttons, 4000);
+    disablePikachuFollowing();
     vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
     await live.finishFade();
+    expect(isPikachuFollowingDisabled()).toBe(false);
     expect(host.pikachuFollower.visible).toBe(true);
     expect([host.pikachuFollower.x, host.pikachuFollower.y]).toEqual([host.player.x, host.player.y]);
     expect(host.ow.justWarped).toBe(false);
@@ -366,7 +433,7 @@ describe('walking poison through the live step', () => {
     host.ow.encounterCooldown = 0;
     host.ow.justWarped = false;
     host.ow.doorExitStep = false;
-    let landing: GameButton | null = null;
+    let landing: 'up' | 'down' | 'left' | 'right' | null = null;
     for (let y = 0; y < host.gameMap.height * 4 && !landing; y++) {
       for (let x = 0; x < host.gameMap.width * 4 && !landing; x++) {
         host.player.setTilePosition(x, y);
@@ -380,7 +447,9 @@ describe('walking poison through the live step', () => {
       }
     }
     if (!landing) throw new Error('no grass step on Route 1');
+    host.ow.encounterCooldown = 1; // A turn in grass cannot encounter; the completed step clears this.
     host.ow.stepCounter = 1;
+    expect(host.state).toBe('overworld');
     until(() => host.state === 'battle_transition' || host.state === 'battle', () => [landing], 400);
     expect(pokemon.currentHp).toBe(7);
   });

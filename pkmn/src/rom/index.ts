@@ -1,3 +1,4 @@
+import { extractTrades } from './extractors/trades';
 // ROM extraction public API
 // Orchestrates all extractors and provides the extracted data
 
@@ -131,6 +132,7 @@ export async function extractRom(
   const pokemonInternalNames = readPokemonInternalNames(rom);
 
   // ── Item and move display names (for runtime use) ──
+  data.jsonData['trades.json'] = extractTrades(rom);
   data.jsonData['item_names.json'] = readItemDisplayNames(rom);
   data.jsonData['machine_data.json'] = extractMachines(rom);
   data.jsonData['machine_compatibility.json'] = extractMachineCompatibility(rom);

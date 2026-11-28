@@ -273,6 +273,8 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 
 ## The test suite
 
+**A4 current gate (note 144, checkpoint-03).** `rom/__tests__/trade_dialogue_assets.test.ts` pins 17 trade text roots and their children; `rom/__tests__/trades.test.ts` checks all ten ROM table rows and the seven Yellow caller indices. `core/player_id.test.ts` and `main_player_id.test.ts` cover the two cartridge Random draws, legacy saves and real New Game → save → Continue ownership. `in_game_trades.test.ts` pins offer/failure paths, the two-phase transaction, completion flags, three draws, raw OT bytes, party append and RICKY's evolution. `main_save_records.test.ts` carries the result through save/Continue/battle; four battle snapshots now expose existing OT bytes after the terminator. Latest full gate: ROM 8,130/8,130; no-ROM 7,736 pass / 394 skip, 326 files, two workers; typecheck and build clean. No generated files changed in checkpoint-03. Checkpoint-04 will need live Route 2 dialogue and party-menu host tests before it can close.
+
 **Current battle audit (note 141, 2026-11-24).** Checkpoint-01 added ten
 both-actor fixed-damage and Counter immunity cases in
 `battle/battle_execute.test.ts` (`17651c7`). Checkpoint-02 added a live

@@ -12,6 +12,7 @@ import {getTextSpeed} from './text/textbox';
 import {getPikachuEmotionModifier,setPikachuEmotionModifier,restorePikachuHappiness,
   getPikachuHappiness,getPikachuMood} from './pikachu/pikachu_happiness';
 import { getRepelSteps, setRepelSteps } from './overworld/repel';
+import { getCompletedTradeFlags, inGameTrade, inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
 const main=host as typeof host&{writeSave():void;startNewGame():Promise<void>;loadSavedGame():Promise<void>};
 const fast={textSpeed:'FAST',animation:'OFF',battleStyle:'SET'} as const;
 const defaults={textSpeed:'MID',animation:'ON',battleStyle:'SHIFT'} as const;
@@ -83,6 +84,33 @@ it('Repel survives map and battle entry but is not saved and resets on Continue 
 it('version1 main-menu entry uses defaults and modifier0 before CONTINUE',()=>{
   store.set('p151-s',JSON.stringify(legacySave()));host.optionMenu.restore(fast);setPikachuEmotionModifier(5);titleMenu();
   expect(host.optionMenu.options).toEqual(defaults);expect(getTextSpeed()).toBe('medium');expect(getPikachuEmotionModifier()).toBe(0);
+});
+it('carries a completed trade and its original record through map, save, Continue and battle; resets New Game and legacy saves',async()=>{
+  await loadInGameTrades();
+  restoreCompletedTradeFlags(0x8000);
+  await world('Route1',5,5,[mon(35,23)]);
+  host.random.hRandomAdd=0x34;host.random.hRandomSub=0x12;
+  vi.spyOn(host.random,'readDIV').mockReturnValue(0);
+  const tx=inGameTrade(1,host.playerParty,0);
+  tx.next();tx.next();expect(tx.next()).toEqual({done:true,value:'Thanks'});
+  await host.handleWarpLoad('RedsHouse2F',0,{x:3,y:3});
+  main.writeSave();const saved=loadGame() as SaveDataV2;
+  expect(saved.completedInGameTradeFlags).toBe(0x8002);
+  expect(saved.party[0].ot).toEqual([0x5d,...Array(10).fill(0x50)]);
+  expect(saved.party[0].mon.slice(12,14)).toEqual([0x34,0x12]);
+  expect(saved.party[0].mon[3]).toBe(0);
+  restoreCompletedTradeFlags();await main.loadSavedGame();
+  expect(inGameTradeOffer(1).text).toBe('AfterTrade');
+  host.startBattle(mon(19,3));const s=host.session!.state;
+  expect([...s.mem.slice(A.wPartyMons,A.wPartyMons+44)]).toEqual(saved.party[0].mon);
+  expect([...s.mem.slice(A.wPartyMonOT,A.wPartyMonOT+11)]).toEqual(saved.party[0].ot);
+  expect(getCompletedTradeFlags()).toBe(0x8002);
+  host.reset();await main.startNewGame();expect(getCompletedTradeFlags()).toBe(0);
+  delete saved.completedInGameTradeFlags;
+  for(const old of [saved,legacySave(),{...saved,completedInGameTradeFlags:0x10000}]){
+    restoreCompletedTradeFlags(0xffff);store.set('p151-s',JSON.stringify(old));
+    await main.loadSavedGame();expect(getCompletedTradeFlags()).toBe(0);
+  }
 });
 it('every no-save main-menu entry restores defaults over changed options',()=>{
   for(const options of [fast,{textSpeed:'SLOW',animation:'OFF',battleStyle:'SET'} as const]){

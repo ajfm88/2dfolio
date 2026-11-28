@@ -6,7 +6,7 @@ import { getTrainerSpeciesData } from './battle_trainer_data';
 import { installTrainerSpecies } from './battle_trainer_party';
 import { BattleUnsupportedState } from './battle_move_data';
 import { boxedPokemonToRecord, encodeBoxMon, type BattleWorld, type BattleOutcome } from './battle_bridge';
-import { partyRecordToPokemon, decodeBattleText, partyMaxPP, type BoxMonRecord } from './battle_party_codec';
+import { partyRecordToPokemon, decodeBattleText, originalTrainerFromBytes, partyMaxPP, updatePartyMon, type BoxMonRecord } from './battle_party_codec';
 import { getMonHeader } from './battle_loaders';
 import { calcStat } from './battle_calc_stats';
 import { D } from './battle_end_state';
@@ -79,7 +79,8 @@ export function boxRecordToPokemon(r: BoxMonRecord): BoxedPokemon {
     currentHp:r.hp, maxHp, status:r.status&64 ? 'PAR' : r.status&32 ? 'FRZ' : r.status&16 ? 'BRN' : r.status&8 ? 'PSN' : r.status&7 ? 'SLP' : null,
     sleepTurns:r.status&7,
     atkDV:r.dvs[0]>>4, defDV:r.dvs[0]&15, spdDV:r.dvs[1]>>4, spcDV:r.dvs[1]&15,
-    exp:r.exp, statExp:[...r.statExp], otName:decodeBattleText(r.otName,0), otId:r.otId,
+    exp:r.exp, statExp:[...r.statExp], ...originalTrainerFromBytes(r.otName), otId:r.otId,
+    ...(r.catchRate !== species.catchRate && { catchRate: r.catchRate }),
     moves:r.moves.flatMap((id,i) => {
       if (!id) return [];
       const key = getAllLoadedMoveIds().find(name => getMove(name)!.id === id);
@@ -122,7 +123,7 @@ export function applyBattleOutcome(outcome: BattleOutcome, live: LiveBattleOwner
     evolutions.push({pokemon:live.party[i] ?? mon,partyIndex:i,targetSpecies});
   });
   // Commit only after the last possible decoding/validation error.
-  party.forEach((mon,i) => { if (i < original) Object.assign(live.party[i],mon); else live.party.push(mon); });
+  party.forEach((mon,i) => { if (i < original) updatePartyMon(live.party[i],mon); else live.party.push(mon); });
   if (caught) live.boxes[world.currentPcBox].unshift(caught);
   live.bag.items = bag;
   live.setMoney(outcome.money); live.restorePokedex(seen,owned);

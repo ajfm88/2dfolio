@@ -48,6 +48,24 @@
         "program": "_AerodactylFossilText"
       }
     ],
+    "AfterTrade1Text": [
+      {
+        "op": "far",
+        "program": "_AfterTrade1Text"
+      }
+    ],
+    "AfterTrade2Text": [
+      {
+        "op": "far",
+        "program": "_AfterTrade2Text"
+      }
+    ],
+    "AfterTrade3Text": [
+      {
+        "op": "far",
+        "program": "_AfterTrade3Text"
+      }
+    ],
     "AlreadyAsleepText": [
       {
         "op": "far",
@@ -296,6 +314,12 @@
       {
         "op": "far",
         "program": "_ConfusedNoMoreText"
+      }
+    ],
+    "ConnectCableText": [
+      {
+        "op": "far",
+        "program": "_ConnectCableText"
       }
     ],
     "ConvertedTypeText": [
@@ -1388,6 +1412,24 @@
       {
         "op": "far",
         "program": "_NoRunningText"
+      }
+    ],
+    "NoTrade1Text": [
+      {
+        "op": "far",
+        "program": "_NoTrade1Text"
+      }
+    ],
+    "NoTrade2Text": [
+      {
+        "op": "far",
+        "program": "_NoTrade2Text"
+      }
+    ],
+    "NoTrade3Text": [
+      {
+        "op": "far",
+        "program": "_NoTrade3Text"
       }
     ],
     "NoWillText": [
@@ -2967,6 +3009,24 @@
         "program": "_TeachMachineMoveText"
       }
     ],
+    "Thanks1Text": [
+      {
+        "op": "far",
+        "program": "_Thanks1Text"
+      }
+    ],
+    "Thanks2Text": [
+      {
+        "op": "far",
+        "program": "_Thanks2Text"
+      }
+    ],
+    "Thanks3Text": [
+      {
+        "op": "far",
+        "program": "_Thanks3Text"
+      }
+    ],
     "ThrashingAboutText": [
       {
         "op": "far",
@@ -3037,6 +3097,19 @@
       },
       {
         "op": "asm"
+      }
+    ],
+    "TradedForText": [
+      {
+        "op": "far",
+        "program": "_TradedForText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "pause"
       }
     ],
     "TrainerAboutToUseText": [
@@ -3665,6 +3738,24 @@
         "op": "waitButton"
       }
     ],
+    "WannaTrade1Text": [
+      {
+        "op": "far",
+        "program": "_WannaTrade1Text"
+      }
+    ],
+    "WannaTrade2Text": [
+      {
+        "op": "far",
+        "program": "_WannaTrade2Text"
+      }
+    ],
+    "WannaTrade3Text": [
+      {
+        "op": "far",
+        "program": "_WannaTrade3Text"
+      }
+    ],
     "WasBlownAwayText": [
       {
         "op": "far",
@@ -3770,6 +3861,24 @@
         "program": "_WouldYouLikeToSaveText"
       }
     ],
+    "WrongMon1Text": [
+      {
+        "op": "far",
+        "program": "_WrongMon1Text"
+      }
+    ],
+    "WrongMon2Text": [
+      {
+        "op": "far",
+        "program": "_WrongMon2Text"
+      }
+    ],
+    "WrongMon3Text": [
+      {
+        "op": "far",
+        "program": "_WrongMon3Text"
+      }
+    ],
     "YourNameIsText": [
       {
         "op": "far",
@@ -3868,6 +3977,56 @@
       {
         "op": "text",
         "text": "AERODACTYL Fossil\nA primitive and\nrare POKéMON.<DONE>"
+      }
+    ],
+    "_AfterTrade1Text": [
+      {
+        "op": "text",
+        "text": "Isn't my old\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeReceiveMonName"
+      },
+      {
+        "op": "text",
+        "text": " great?<DONE>"
+      }
+    ],
+    "_AfterTrade2Text": [
+      {
+        "op": "text",
+        "text": "Hello there! Your\nold "
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": " is\nmagnificent!<DONE>"
+      }
+    ],
+    "_AfterTrade3Text": [
+      {
+        "op": "text",
+        "text": "How is my old\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeReceiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "?\fMy "
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": " is\ndoing great!<DONE>"
       }
     ],
     "_AlreadyAsleepText": [
@@ -4160,6 +4319,12 @@
       {
         "op": "text",
         "text": "<USER>'s\nconfused no more!<PROMPT>"
+      }
+    ],
+    "_ConnectCableText": [
+      {
+        "op": "text",
+        "text": "Okay, connect the\ncable like so!<PROMPT>"
       }
     ],
     "_ConvertedTypeText": [
@@ -5531,6 +5696,24 @@
       {
         "op": "text",
         "text": "No! There's no\nrunning from a\ntrainer battle!<PROMPT>"
+      }
+    ],
+    "_NoTrade1Text": [
+      {
+        "op": "text",
+        "text": "Awww!\nOh well...<DONE>"
+      }
+    ],
+    "_NoTrade2Text": [
+      {
+        "op": "text",
+        "text": "Well, if you\ndon't want to...<DONE>"
+      }
+    ],
+    "_NoTrade3Text": [
+      {
+        "op": "text",
+        "text": "That's too bad.<DONE>"
       }
     ],
     "_NoWillText": [
@@ -7245,6 +7428,24 @@
         "text": "\nto a POKéMON?<DONE>"
       }
     ],
+    "_Thanks1Text": [
+      {
+        "op": "text",
+        "text": "Hey thanks!<DONE>"
+      }
+    ],
+    "_Thanks2Text": [
+      {
+        "op": "text",
+        "text": "Thanks!<DONE>"
+      }
+    ],
+    "_Thanks3Text": [
+      {
+        "op": "text",
+        "text": "Thanks, pal!<DONE>"
+      }
+    ],
     "_ThrashingAboutText": [
       {
         "op": "text",
@@ -7317,6 +7518,28 @@
       {
         "op": "text",
         "text": "A TOWN MAP."
+      }
+    ],
+    "_TradedForText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> traded\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": " for\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeReceiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "!"
       }
     ],
     "_TrainerAboutToUseText": [
@@ -7957,6 +8180,72 @@
         "text": "GIRL: Hey! Don't\nlook at my notes!"
       }
     ],
+    "_WannaTrade1Text": [
+      {
+        "op": "text",
+        "text": "I'm looking for\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "! Wanna\ftrade one for\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeReceiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "? <DONE>"
+      }
+    ],
+    "_WannaTrade2Text": [
+      {
+        "op": "text",
+        "text": "Hello there! Do\nyou want to trade\fyour "
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "\nfor "
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeReceiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "?<DONE>"
+      }
+    ],
+    "_WannaTrade3Text": [
+      {
+        "op": "text",
+        "text": "Hi! Do you have\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "?\fWant to trade it\nfor "
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeReceiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "?<DONE>"
+      }
+    ],
     "_WarpToLastPokemonCenterText": [
       {
         "op": "text",
@@ -8091,6 +8380,48 @@
       {
         "op": "text",
         "text": "Would you like to\nSAVE the game?<DONE>"
+      }
+    ],
+    "_WrongMon1Text": [
+      {
+        "op": "text",
+        "text": "What? That's not\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": "!\fIf you get one,\ncome back here!<DONE>"
+      }
+    ],
+    "_WrongMon2Text": [
+      {
+        "op": "text",
+        "text": "Hmmm? This isn't\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": ".\fThink of me when\nyou get one.<DONE>"
+      }
+    ],
+    "_WrongMon3Text": [
+      {
+        "op": "text",
+        "text": "...This is no\n"
+      },
+      {
+        "op": "ram",
+        "binding": "inGameTradeGiveMonName"
+      },
+      {
+        "op": "text",
+        "text": ".\fIf you get one,\ntrade it with me!<DONE>"
       }
     ],
     "_YourNameIsText": [

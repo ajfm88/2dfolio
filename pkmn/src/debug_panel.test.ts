@@ -7,6 +7,7 @@ import {A,BattleState,PARTYMON_STRUCT_LENGTH} from './battle/battle_state';
 import {loadBattleData,createPokemon} from './battle/data';
 import {totalExpForLevel} from './battle/experience';
 import {restoreFlags} from './events';
+import {restorePlayerId, setPlayerName} from './core/player_state';
 
 // DOM output double only: callbacks and the byte/object models are production code.
 class Element {
@@ -78,4 +79,21 @@ it('outside battle the party lead retains object HP, status-stat effects, stages
   const stage=p.children.find(c=>c.children.some(b=>b.textContent==='+'))!;
   button(stage,'+').onclick!();expect(m.statStages.attack).toBe(1);
   expect(body.all().some(c=>c.innerHTML.includes('PARTY</b>'))).toBe(true);
+});
+
+it('Skip Intro, Add and Replace assign the current player ownership',()=>{
+  restorePlayerId(0x1234); setPlayerName('ASH'); restoreFlags([]);
+  const party: ReturnType<typeof createPokemon>[] = [];
+  updateDebugPanel(null,null,undefined,undefined,party as NonNullable<ReturnType<typeof createPokemon>>[]);
+  button(body,'Skip Intro').onclick!();
+  expect([party[0]!.otName,party[0]!.otId]).toEqual(['ASH',0x1234]);
+  updateDebugPanel(null,null,undefined,undefined,party as NonNullable<ReturnType<typeof createPokemon>>[]);
+  const add=button(body,'+ Add');
+  add.parentElement!.all().find(e=>e.placeholder==='Species')!.value='RATTATA';
+  add.onclick!(); expect([party[1]!.otName,party[1]!.otId]).toEqual(['ASH',0x1234]);
+  updateDebugPanel(null,null,undefined,undefined,party as NonNullable<ReturnType<typeof createPokemon>>[]);
+  const edit=body.all().find(e=>e.children.some(c=>c.tag==='button'&&c.textContent==='OK')&&e.children.some(c=>c.placeholder==='Species'))!;
+  edit.all().find(e=>e.placeholder==='Species')!.value='PIKACHU';
+  button(edit,'OK').onclick!(); expect([party[0]!.otName,party[0]!.otId]).toEqual(['ASH',0x1234]);
+  restorePlayerId(); setPlayerName('YELLOW');
 });

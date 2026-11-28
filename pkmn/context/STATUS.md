@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-11-25 (local) · **Phase:** A3 checkpoint-05 complete; checkpoint-06 unplanned · **Milestones done:** 10/36.
+**Last updated:** 2026-11-26 (local) · **Phase:** A4 checkpoint-03 complete; checkpoint-04 unplanned · **Milestones done:** 11/36.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -42,28 +42,28 @@ co-author line. **Never push** — there is no remote and there must never be on
 
 ## Current phase
 
-**Phase R and Phase V are done** (#139). The **Pokémon cries** slice closed on 2026-11-23 (note 140). The **battle-mechanics audit** closed through checkpoint-11 on 2026-11-24; its evidence is `notes/141-battle-mechanics-audit-plan.md`. **A2 is complete:** all five checkpoints are implemented and reviewed; the player verified Oak's Aide's HM05 and the Viridian City fisherman's TM42 in the browser (note 142). A3 checkpoints 01-05 are complete; Escape Rope passed independent review and the player browser check (note 143).
+**Phase R and Phase V are done** (#139). The **Pokémon cries** slice closed on 2026-11-23 (note 140). The **battle-mechanics audit** closed through checkpoint-11 on 2026-11-24; its evidence is `notes/141-battle-mechanics-audit-plan.md`. **A2 and A3 are complete.** A2's gifts and A3's poison, Repel, Escape Rope and whiteout passed their player browser checks (notes 142–143).
 The opening's timing work (12b2c2 remainder, units 3–4) is parked to J2 (#171); the simple opening comes after the
 main game (#172, #174).
 
-**A3 checkpoint-05 Escape Rope is complete and player-verified.** The item uses the cartridge's location gate, waits 30 frames before consuming one, closes START, then plays the source-timed teleport exit/entry and returns one step below the last Pokémon Center's outdoor door without blackout effects. The four teleport SFX are generated in `data/` and `static/`. Luna's independent review passed. Full gates: ROM 8,088/8,088; no-ROM 7,696 passed and 392 skipped; build and typecheck passed. Implementation commit `c7254c0` and sound-tail correction `9d1059d` are local. The player retested the sound-tail correction and said it works perfectly. Checkpoint-06 is unplanned and must wait for a new request. See note 143.
+**A4 checkpoints 01–03 are complete.** Trade dialogue and ten indexed rows are extracted; the cartridge player ID is saved; the shared two-phase trade transaction is implemented but not wired to an NPC. Terra independently passed checkpoint-03. Full gates: ROM 8,130/8,130; no-ROM 7,736 passed / 394 skipped; typecheck and build passed. The next agent should plan checkpoint-04 from pret and note 144 before coding. A3 is complete and player-verified (note 143).
 
-## 📍 Where things stand — updated 2026-11-25 (A3 checkpoint-05 complete)
+## 📍 Where things stand — updated 2026-11-26 (A4 checkpoint-03 complete)
 
 ### Setup — done
 
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (270 JSON) + `game/static/` (536 PNG, 6 tilemaps, 270 JSON), 1,082 generated files total. A3 checkpoint-05 added four teleport SFX JSON files and four static mirrors; all 1,074 prior generated files stayed unchanged (note 143). Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (271 JSON) + `game/static/` (536 PNG, 6 tilemaps, 271 JSON), 1,084 generated files total. A4 checkpoint-02 added the two `trades.json` mirrors; checkpoint-03 changed no generated file. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
 | `refs/` | All 5 on pinned branches, refreshed **2026-11-17** with `./pull-refs.sh`: `pokeyellow` master `b452f2ab` (unchanged since 2026-11-03; pret's names, R-SYNC note 78), `gen1recomp` dev `53ad85ca` (was `d85a6176`, +39: Android storage, launcher config, CI), `oldamber` main `268d571f` (unchanged), `engine` main `248eaad2` (was `1986dd93`, +6: Zig compatibility, lint), `dmg` main `5e3b785a` (unchanged). No test reads `gen1recomp` or `engine`. `file:line` citations written before note 78 refer to pret `e89ead15` |
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
-| `npm run setup` | 270 JSON → `data/`; static 536 PNG + 6 tilemaps + 270 JSON mirror (1,082 generated files). Clip 17 landed with cries checkpoint-04, clips 28/35/40 with checkpoint-05. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143) |
+| `npm run setup` | 271 JSON → `data/`; static 536 PNG + 6 tilemaps + 271 JSON mirror (1,084 generated files). Clip 17 landed with cries checkpoint-04, clips 28/35/40 with checkpoint-05. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **A3 checkpoint-05 (2026-11-25).** ROM 8,088/8,088; no-ROM 7,696 pass / 392 skip across 321 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; the sound-tail follow-up passed 26 focused tests, typecheck and build. |
+| Tests | **A4 checkpoint-03 (2026-11-26).** ROM 8,130/8,130; no-ROM 7,736 pass / 394 skip across 326 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -86,12 +86,13 @@ main game (#172, #174).
 | Trainers | ✅ **since V1c, as `home/trainers.asm` runs them**: before-battle text → meet music (male / female / evil) → battle; on a win the fanfare after the last Pokémon, "defeated", the pic scrolling back in, "CLASS: " + end text, money; beaten only after a win (saved); after-battle text when talked to again. Oak's Lab rival: his texts, no blackout on a loss, `rivalStarter` saved. Since A5d every entry runs the shared transitions (user-verified 2026-10-18) |
 | Trainer sight | ✅ **A1c, user-verified 2026-10-06** (`notes/20-a1c-plan.md`, DECISIONS #43): the Forest's map script runs `TrainerEngage` on standing passes ($fc quirk, pop-in), the meet music at spotting, EmotionBubble (61 frames), the `MoveSprite` walk-up, `wJoyIgnore`/`BIT_SEEN_BY_TRAINER`, `EndTrainerBattle`'s pass. Forest sight ranges 4, 4, 1, 0, 4. V4 checkpoint-04's midpoint trainer interruption passed review after repair (note89 §19); the busy-trainer guard and outdoor-sight tripwire are retired. |
 | Catch demo | ✅ **since V1d**: Oak's Pikachu catch runs the ASM's simulated FIGHT → ITEM → POKé BALL input, with both outcomes (caught, or 3 shakes and "Shoot! It was so close too!"). Since V1e the Viridian old man uses it too |
-| Whiteout | ✅ battle loss and walking poison share `resetOnBlackout` (halve money, heal) and `handleBlackoutWarp`; only the battle path runs `endTrainerBattle` (A3 checkpoint-03) |
+| Whiteout | ✅ battle loss and walking poison share the cartridge's palette fade, audio wait, money/party reset and last-center special warp (A3 checkpoint-06). Battle loss runs the current map script; poison displays the field blackout text directly. Player-verified 2026-11-26. |
 | Badge stat boosts | ✅ `battle_loaders.ts` `applyBadgeStatBoosts` (the cartridge's, on the battle copy). Brock awards the first (V3); the repeated-application bug is pinned |
 | Battles | ✅ **The new engine since A5c3f 09b** (notes66–72): byte-backed turn/effects/items/AI/end; old engine deleted.10c already wired growth, starter Pikachu entrance, retreat and slide-offs. Remaining presentation: poof/OAM after the live silhouette intro (live since 04b; user play-test passed 2026-11-04), substitute/minimize/transform and other named cues; move animations stay OFF (#83; their own later slice, #94); catch screens/demo retirement stay A5f. Last user battle play-test2026-11-01; 04a changes nothing visible |
 | Random numbers | ✅ **The cartridge's `Random` / `BattleRandom` everywhere** (note 74): one page-lifetime owner of `hRandomAdd` / `hRandomSub`, VBlank's per-frame call outside battle, each site's carry. No production `Math.random` (a census pins it). Battle frames skip the VBlank call (backlogged) |
 | TM/HM teaching | ✅ A2 complete: machine items, compatibility, teaching, Oak's Aide HM05 and Viridian City TM42; player-verified (note 142) |
 | Poison walking, Repel, Escape Rope | ✅ **Walking poison live (A3 checkpoint-03, player-verified 2026-11-25):** every 4th step, per-member faint text, starter clip 4 + PSNFNT and follower hide, BG-only inversion, `SFX_POISONED` on channel 1's hardware sweep (now in the synth, 128 Hz with overflow cut-off), all-party blackout. ✅ **Repel live (A3 checkpoint-04, player-verified 2026-11-25):** 100/200/250 steps, lower-level encounter gate and expiry text. ✅ **Escape Rope live (A3 checkpoint-05, player-verified 2026-11-25):** last-center outdoor warp, teleport sound and animation; sound tail finishes before control returns |
+| In-game trades | **A4 checkpoints 01–03 complete (note 144):** 17 root/child dialogue pairs, ten indexed ROM rows, saved player ID and an unwired two-phase trade transaction with persisted completion bits, cartridge RNG/OT/party data and RICKY evolution. Route 2 NPC, party UI, animation and later-map callers are not wired. |
 | Text and menus | ✅ **A5a/A5b**: every overworld text, sign, hidden event, bookshelf, story scene and menu text runs the cartridge's text programs with its timing (printer, DisplayTextID open/close, PrintText); the Mart, bag, field medicine, HP bar, item/Pokécenter/Bill's PCs, START and SAVE are the cartridge's. Battle text runs on the cartridge's programs too, since A5c3f. The StatusScreen port (stats pages, shared party opening, corrected medicine timing) is user-verified |
 | Evolution, move learning, Pokédex, PC, shops, save | ✅ (see `ARCHITECTURE.md` → _Engine reference_ and `game/src/battle/ARCHITECTURE.md`) |
 | Save | `localStorage` key `p151-s` — use **`http://127.0.0.1:5173/`** |
@@ -127,7 +128,7 @@ main game (#172, #174).
 
 ## Completed
 
-Milestones R1, V1–V5, A1, A2, A5 and A6 are done (10/36; CLAUDE.md, PROJECT.md *State*). The one-line-per-slice table moved
+Milestones R1, V1–V5, A1, A2, A3, A5 and A6 are done (11/36; PROJECT.md *State*). The one-line-per-slice table moved
 to `HISTORY.md` → *Archived STATUS sections (moved 2026-11-23)* to keep this file under 40 KB; the full per-slice
 table (results, commits, counts) is further down in HISTORY. Plans and reviews are in `notes/`.
 Battle audit checkpoint-10b closed 2026-11-24: the 10a RNG stream's affected ledgers were re-recorded,
@@ -138,11 +139,11 @@ A2 checkpoint-02 closed 2026-11-24: all 55 machine IDs now have names, table pri
 A2 checkpoint-03 reviewed 2026-11-24: seven TM/HM compatibility bytes for each of 151 species are committed separately from `pokemon.json`, with a pure `CanLearnTM` lookup. Terra finished before Luna's independent PASS. Full ROM 7,964/7,964; no-ROM 7,577 pass / 387 skip; typecheck, generated manifest and build pass. No visible behavior changed (note 142).
 A2 checkpoint-04 closed 2026-11-25: the bag teaches TM/HM moves through shared LearnMove, with retry/cancel, TM consumption, HM retention and Pikachu happiness. Full ROM 7,998/7,998; no-ROM 7,609 pass / 389 skip; typecheck, build and generated manifest pass. The user reported the browser teaching flow works (note 142).
 A2 checkpoint-05 closed 2026-11-25: Oak's Aide gives HM05 at 10 distinct owned species, and the Viridian City fisherman gives TM42. Both gifts retry after a full bag and have saved events. Luna independently passed the source and diff review. Full ROM 8,004/8,004; no-ROM 7,615 pass / 389 skip; typecheck, build and generated manifest pass. The user confirmed both gifts in the browser. A2 is complete (note 142).
-A3 checkpoint-05 closed 2026-11-25: Escape Rope's bag gate, last-center outdoor warp, four teleport SFX and source-timed animation are live. Terra implemented the item and audio; Sol integrated the host and corrected timing after Luna's independent review; Luna passed the final implementation. ROM 8,088/8,088; no-ROM 7,696 pass / 392 skip; typecheck and build passed. The player confirmed the updated sound-tail behavior works perfectly. Commits `c7254c0`, `9d1059d`; note 143. A3 remains open for checkpoint-06, which is not planned in this session.
+A3 checkpoint-05 closed 2026-11-25: Escape Rope's bag gate, last-center outdoor warp, four teleport SFX and source-timed animation are live. Terra implemented the item and audio; Sol integrated the host and corrected timing after Luna's independent review; Luna passed the final implementation. ROM 8,088/8,088; no-ROM 7,696 pass / 392 skip; typecheck and build passed. The player confirmed the updated sound-tail behavior works perfectly. Commits `c7254c0`, `9d1059d`; note 143. A3 subsequently closed after checkpoint-06.
 
 ## In progress
 
-No active checkpoint. A3 checkpoint-05 is complete; await the user's next request.
+No active checkpoint. A4 checkpoint-03 transaction is complete and independently reviewed. Plan checkpoint-04 from pret before implementing it. Preserve the user's unrelated `context/PLAN.md` edit and untracked root files.
 
 ## Recent handoffs (historical)
 
@@ -194,7 +195,7 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 
 | # | Work | Scope |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0 | **No checkpoint claimed** | A3 checkpoint-05 is complete. Wait for the user's next instruction before planning or starting checkpoint-06. |
+| 0 | **A4 checkpoint-04 — dialogue and party-menu host** | Plan Route 2's offer, choice, refusal and success flow against pret, then wire the existing transaction. See note 144. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -276,6 +277,34 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-11-26 - Sol: A4 checkpoint-04 planning handoff refreshed
+
+- Reconciled PROJECT, ARCHITECTURE, PLAN, CONVENTIONS, STATUS and the root entry point with checkpoint-03's reviewed result and 8,130/8,130 ROM baseline. Updated note 57's completed A4 Random callers. The next agent should read note 144 and pret, then write checkpoint-04's source-backed brief before implementation. No new engine work or tests in this documentation session.
+
+### 2026-11-26 - Sol/Luna/Terra: A4 checkpoint-03 complete
+
+- Luna implemented the unwired two-phase trade transaction from the source-backed brief. It preserves completion-bit and Random timing, party append, raw OT bytes and RICKY's forced evolution boundary. Terra independently reviewed against pret and reported PASS. ROM 8,130/8,130, no-ROM 7,736 pass / 394 skip, typecheck and build passed; all 1,084 generated files unchanged. Next: plan checkpoint-04's dialogue and party-menu host.
+
+### 2026-11-26 - Sol/Terra/Luna: A4 checkpoint-02 complete
+
+- Terra extracted all ten indexed trade rows and added the cartridge's two-draw player ID to new games, saves and current ownership paths. Luna found debug-owned OT IDs and a missing real New Game save/Continue test; Terra repaired both. Luna's final independent review passed. ROM 8,121/8,121, no-ROM 7,727 pass / 394 skip, typecheck and build passed. Two generated trade mirrors were added; all 1,082 prior generated files stayed unchanged. No trade interaction is wired. Next: source-plan checkpoint-03.
+
+### 2026-11-26 - Sol/Terra/Luna: A4 checkpoint-01 complete
+
+- Sol split A4 into six checkpoints (note 144). Terra extracted 17 trade dialogue roots and 17 far children with the two name bindings. Only the two generated text-program mirrors changed; all 1,080 other generated files stayed byte-identical. ROM 8,113/8,113, no-ROM 7,720 pass / 393 skip, typecheck and build passed. Luna independently checked the source, ROM, generated hashes and handler boundary and reported PASS. No runtime trade is wired yet. Next: source-plan checkpoint-02.
+
+### 2026-11-26 - User/Sol: A3 checkpoint-06 browser gate passed
+
+- The user confirmed all combined browser checks pass: walking-poison blackout, Repel and Escape Rope. Luna's final independent review passed; implementation commit `f4a3fb8`. A3 is complete. A4 checkpoint-01 is next; no A4 implementation started here.
+
+### 2026-11-26 - Codex: planned A4 checkpoint-01
+
+- Read the A4 roadmap, findings backlog, pret trade routine/table/text, the Route 2 trade NPC and the text extractor. Wrote `notes/144-a4-plan.md` for trade dialogue extraction only. A3 checkpoint-06 remains the active work and the uncommitted implementation is untouched. No tests or commit in this planning pass.
+
+### 2026-11-26 - Codex: checkpoint-06 handoff reconciled and review planned
+
+- Read the existing uncommitted whiteout implementation and note 143's evidence. Updated the live phase, in-progress handoff and queue to show checkpoint-06 awaiting independent review and the combined player gate. Added the review, repair, verification, commit and player-check plan to note 143. No production edits, new test runs or commit in this documentation session; the implementation's reported gates remain unreviewed.
 
 ### 2026-11-25 - User/Sol: A3 checkpoint-05 Escape Rope browser check passed
 

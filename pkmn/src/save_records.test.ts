@@ -116,3 +116,10 @@ it('a bad later record propagates a decode error without a partial party or inpu
 it('happiness reset leaves the persisted modifier owner alone',()=>{
   setPikachuEmotionModifier(5);resetPikachuHappiness();expect(getPikachuEmotionModifier()).toBe(5);
 });
+
+it('saves and restores a nonzero player ID without altering party or box identity',()=>{
+  const mon=createPokemon(25,5)!; mon.otName='ASH'; mon.otId=0x1234;
+  saveGame('Route1',1,2,'down',[mon],new Bag(),0,new Set(),[],[],0,90,128,[[depositMon(mon)]],0,[],[],'ASH','GARY',undefined,undefined,{},[],3,0,0x1234);
+  const saved=loadGame()!; expect(saved.playerId).toBe(0x1234);
+  expect(restoreParty(saved)[0].otId).toBe(0x1234); expect(restoreBoxes(saved)[0][0].otId).toBe(0x1234);
+});
