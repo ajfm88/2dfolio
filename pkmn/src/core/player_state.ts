@@ -1,3 +1,5 @@
+import { overworldRandom, overworldRandomBytes, overworldRandomCarry } from '../overworld/overworld_random';
+
 // Global player and rival name state
 // Assembly ref: wPlayerName, wRivalName (WRAM)
 
@@ -39,4 +41,17 @@ export function restoreNames(pName?: string, rName?: string): void {
 
 export function substituteNames(text: string): string {
   return text.replace(/<PLAYER>/g, playerName).replace(/<RIVAL>/g, rivalName);
+}
+
+// InitPlayerData2: predef pointer addition clears carry; the second call inherits SBC borrow.
+let playerId = 0;
+export function getPlayerId(): number { return playerId; }
+export function restorePlayerId(value?: number): void {
+  playerId = Number.isInteger(value) && value! >= 0 && value! <= 0xffff ? value! : 0;
+}
+export function initPlayerId(): void {
+  overworldRandom(0);
+  const high = overworldRandomBytes().hRandomSub;
+  const low = overworldRandom(overworldRandomCarry());
+  playerId = (high << 8) | low;
 }

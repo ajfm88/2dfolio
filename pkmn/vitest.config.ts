@@ -28,6 +28,7 @@ export const mainTest = {
       await blackout?.pending;
       while (blackout?.phase === 'entry') gameTick();
       await blackout?.pending;
+      while (blackout?.phase === 'dark') gameTick();
     } else { const callback = fadeCallback; fadeCallback = null; await callback?.(); }
   },
   startMenu, partyMenu, bagMenu, optionMenu,

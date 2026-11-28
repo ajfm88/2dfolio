@@ -9,7 +9,7 @@ import type { BattlePokemon, BattleMove, StatusCondition } from './battle/types'
 import { type Bag, getAllItemIds, getItemName } from './items';
 import { getPikachuHappiness, getPikachuMood, restorePikachuHappiness } from './overworld';
 import { createPokemon, getAllSpeciesNames, getAllLoadedMoveIds, getMove } from './battle/data';
-import { getPlayerName } from './core/player_state';
+import { getPlayerId, getPlayerName } from './core/player_state';
 import { totalExpForLevel, expToNextLevel, initExperience } from './battle/experience';
 import { markOwned } from './pokedex_state';
 import { hasFlag, setFlag, clearFlag } from './events';
@@ -333,6 +333,7 @@ function rebuildPanel(): void {
       if (pikachu) {
         initExperience(pikachu);
         pikachu.otName = getPlayerName();
+        pikachu.otId = getPlayerId();
         currentParty.push(pikachu);
         markOwned(pikachu.species.id);
       }
@@ -707,6 +708,8 @@ function buildPartySection(): HTMLElement {
       const lvl = clamp(parseInt(levelInput.value) || 5, 1, 100);
       const newMon = createPokemon(name, lvl, undefined, replaceDvs.read());
       if (newMon) {
+        newMon.otName = getPlayerName();
+        newMon.otId = getPlayerId();
         markOwned(newMon.species.id);
         party[i] = newMon;
         needsRebuild = true;
@@ -761,6 +764,7 @@ function buildPartySection(): HTMLElement {
       const newMon = createPokemon(name, lvl, undefined, addDvs.read());
       if (newMon) {
         newMon.otName = getPlayerName();
+        newMon.otId = getPlayerId();
         markOwned(newMon.species.id);
         party.push(newMon);
         needsRebuild = true;

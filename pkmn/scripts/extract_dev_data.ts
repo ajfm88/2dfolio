@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { extractTrades } from '../src/rom/extractors/trades';
 // Extract game data from a Pokemon Yellow ROM into data/ for development and testing.
 // Usage: npx tsx scripts/extract_dev_data.ts <path-to-rom.gbc>
 //
@@ -131,6 +132,7 @@ mkdirSync(DATA_DIR, { recursive: true });
 // Extract all JSON data (mirrors src/rom/index.ts lines 95-167)
 let count = 0;
 
+writeJson('trades.json', extractTrades(rom)); count++;
 writeJson('item_names.json', readItemDisplayNames(rom)); count++;
 writeJson('machine_data.json', extractMachines(rom)); count++;
 writeJson('machine_compatibility.json', extractMachineCompatibility(rom)); count++;

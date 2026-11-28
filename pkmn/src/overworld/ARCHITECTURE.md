@@ -376,7 +376,7 @@ Ordinary warp transitions use a white fade overlay:
 - `drawFadeOverlay(alpha)` renders at end of every frame
 - Battle end: instant white-out (`fadeAlpha=1`) -> fade-in from white (assembly: `GBPalWhiteOut` -> `GBFadeInFromWhite`)
 
-Blackout has its own program in `main.ts`: the four `FadePal4` through `FadePal1` BG/OBJ triples, eight frames each; audio fade and stop; the money/heal reset; then SpecialEnterMap's twenty-frame wait and the town's `FlyWarpData` coordinate. It does not run an entry animation or generic fade-in. An eligible starter is placed on the player's landing tile, and the next step can immediately check a warp. A battle loss invokes the current map script first; a wild loss may trigger trainer sight and its emotion bubble before blackout. Field poison does not run the map script. See note 143 checkpoint-06.
+Blackout has its own program in `main.ts`: the four `FadePal4` through `FadePal1` BG/OBJ triples, eight frames each; audio fade and stop; the money/heal reset; then SpecialEnterMap's twenty-frame wait and the town's `FlyWarpData` coordinate. Following is re-enabled on loading the map. The destination remains dark through OverworldLoop's two serviced delay frames before the palette is restored and input resumes. It does not run an entry animation or generic fade-in. An eligible starter is placed on the player's landing tile, and the next step can immediately check a warp. A battle loss invokes the current map script first; a wild loss may trigger trainer sight and its emotion bubble before blackout. Field poison does not run the map script. See note 143 checkpoint-06.
 
 ## Battle Transitions
 

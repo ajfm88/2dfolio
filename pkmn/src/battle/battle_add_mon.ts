@@ -4,6 +4,8 @@ import { decodeBattleText } from './battle_text_codec';
 // engine/menus/naming_screen.asm:1-53, engine/items/item_effects.asm:2931-3113.
 import { I } from './battle_item_state';
 import { calcExperience } from './battle_calc_experience';
+import { calcStat, calcStats } from './battle_calc_stats';
+import type { OverworldRandomOwner } from '../overworld/overworld_random';
 import { flagAction } from './battle_end_helpers';
 import type { BattleItemHost } from './battle_items';
 import { getMonHeader, getMonName, writeMonMoves } from './battle_loaders';
@@ -103,16 +105,35 @@ export function* addPartyMon(state: BattleState, env: CaughtMonEnvironment): Pro
   if ((state.wMonDataLocation & 0xf) !== 0) throw new BattleUnsupportedState('enemy party');
   if (state.wIsInBattle === 0) throw new BattleUnsupportedState('not in battle');
   if (state.wIsInBattle !== WILD_BATTLE) throw new BattleUnsupportedState('trainer battle');
+  const index = appendPlayerSlot(state);
+  if (index === undefined) return { carry: false };
+  state.mem[I.wNamingScreenType] = NAME_MON_SCREEN;
+  yield* askName(state, env, A.wPartyMonNicks + index * NAME_LENGTH);
+  const base = initPlayerMonRecord(state, index);
+  state.mem[base + 27] = state.mem[A.wEnemyMonDVs];
+  state.mem[base + 28] = state.mem[A.wEnemyMonDVs + 1];
+  state.writeBE(base + 1, state.wEnemyMonHP);
+  state.mem[base + 3] = 0;
+  state.mem[base + 4] = state.wEnemyMonStatus;
+  writePlayerMonDetails(state, base);
+  state.mem.copyWithin(base + 34, A.wEnemyMonMaxHP, A.wEnemyMonMaxHP + NUM_STATS * 2);
+  refreshPartyMon(state, index);
+  return { carry: true };
+}
+
+function appendPlayerSlot(state: BattleState): number | undefined {
   const count = (state.mem[I.wPartyCount] + 1) & 255;
-  if (count > PARTY_LENGTH) return { carry: false };
+  if (count > PARTY_LENGTH) return undefined;
   state.mem[I.wPartyCount] = count;
   state.mem[I.hNewPartyLength] = count;
   const index = count - 1;
   state.mem[I.wPartyCount + count] = state.wCurPartySpecies;
   state.mem[I.wPartyCount + count + 1] = 0xff;
   copy11(state, A.wPlayerName, A.wPartyMonOT + index * NAME_LENGTH);
-  state.mem[I.wNamingScreenType] = NAME_MON_SCREEN;
-  yield* askName(state, env, A.wPartyMonNicks + index * NAME_LENGTH);
+  return index;
+}
+
+function initPlayerMonRecord(state: BattleState, index: number): number {
   state.wCurSpecies = state.wCurPartySpecies;
   getMonHeader(state, state.wCurSpecies);
   const base = A.wPartyMons + index * PARTYMON_STRUCT_LENGTH;
@@ -123,15 +144,32 @@ export function* addPartyMon(state: BattleState, env: CaughtMonEnvironment): Pro
   state.mem[I.wUnusedAlreadyOwnedFlag] = flagAction(state, I.wPokedexOwned, 2, bit);
   flagAction(state, I.wPokedexOwned, 1, bit);
   flagAction(state, A.wPokedexSeen, 1, bit);
-  state.writeBE(base + 1, state.wEnemyMonHP);
+  return base;
+}
+
+/** _AddPartyMon, player's out-of-battle branch with naming suppressed. */
+export function addFieldPartyMon(state: BattleState, random: OverworldRandomOwner): number {
+  const index = appendPlayerSlot(state);
+  if (index === undefined) throw new BattleUnsupportedState('full field party');
+  const base = initPlayerMonRecord(state, index);
+  // AND A on wIsInBattle clears carry. LD B,A preserves the first Random's SBC borrow.
+  const speedSpecial = random.random(0);
+  state.mem[base + 27] = random.random(random.carry);
+  state.mem[base + 28] = speedSpecial;
+  state.writeBE(base + 1, calcStat(state, 1, 0, base + 16));
   state.mem[base + 3] = 0;
-  state.mem[base + 4] = state.wEnemyMonStatus;
+  state.mem[base + 4] = 0;
+  writePlayerMonDetails(state, base);
+  calcStats(state, 0, base + 16, base + 34);
+  return index;
+}
+
+/** _AddPartyMon .copyMonTypesAndMoves through the party-level write. */
+function writePlayerMonDetails(state: BattleState, base: number): void {
   state.mem[base + 5] = state.mem[A.wMonHTypes];
   state.mem[base + 6] = state.mem[A.wMonHTypes + 1];
   state.mem[base + 7] = state.mem[A.wMonHCatchRate];
   if (state.wCurPartySpecies === KADABRA) state.mem[base + 7] = TWISTEDSPOON_GSC;
-  state.mem[base + 27] = state.mem[A.wEnemyMonDVs];
-  state.mem[base + 28] = state.mem[A.wEnemyMonDVs + 1];
   for (let i = 0; i < NUM_MOVES; i++) state.mem[base + 8 + i] = state.mem[A.wMonHMoves + i];
   state.mem[I.wLearningMovesFromDayCare] = 0;
   writeMonMoves(state, base + 8);
@@ -142,9 +180,6 @@ export function* addPartyMon(state: BattleState, env: CaughtMonEnvironment): Pro
   for (let i = 0; i < NUM_STATS * 2; i++) state.mem[base + 17 + i] = 0;
   writePartyMovePP(state, base + 8, base + 28);
   state.mem[base + 33] = state.wCurEnemyLevel;
-  state.mem.copyWithin(base + 34, A.wEnemyMonMaxHP, A.wEnemyMonMaxHP + NUM_STATS * 2);
-  refreshPartyMon(state, index);
-  return { carry: true };
 }
 
 /** item_effects.asm:2931-3113. Front insertion. Bytes only; no pcBoxes mirror. */

@@ -67,6 +67,10 @@ export interface BattlePokemon {
   // Original Trainer
   otName: string;
   otId: number;
+  /** Original encoded OT when its displayed name loses bytes (e.g. the $5d TRAINER token). */
+  otNameBytes?: Uint8Array;
+  boxLevel?: number;
+  catchRate?: number;
 }
 
 export type StatusCondition = null | 'PSN' | 'BRN' | 'FRZ' | 'PAR' | 'SLP';

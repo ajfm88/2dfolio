@@ -1,3 +1,4 @@
+import { getPlayerId } from '../core/player_state';
 // World boundary; the low-level party codec must not depend on this module.
 import { A, NAME_LENGTH, type BattleState } from './battle_state';
 import { BattleUnsupportedState } from './battle_move_data';
@@ -136,6 +137,7 @@ export function boxedPokemonToRecord(boxed: BoxedPokemon): BoxMonRecord {
   mon.currentHp = boxed.currentHp; mon.status = boxed.status; mon.sleepTurns = boxed.sleepTurns; mon.exp = boxed.exp;
   mon.statExp = boxed.statExp ? [...boxed.statExp] : [0, 0, 0, 0, 0];
   mon.otName = boxed.otName ?? ''; mon.otId = boxed.otId ?? 0; mon.moves = boxed.moves.map(m => ({ ...m }));
+  mon.otNameBytes = boxed.otNameBytes; mon.catchRate = boxed.catchRate;
   const { level: _level, maxHp: _hp, attack: _atk, defense: _def, speed: _spd, special: _spc, ...prefix } = worldPartyRecord(mon);
   return prefix;
 }
@@ -158,8 +160,8 @@ export function writeBattleInputs(state: BattleState, world: BattleWorld): void 
   }
   state.mem[D.wPikachuHappiness] = world.pikachuHappiness; state.mem[D.wPikachuMood] = world.pikachuMood;
   state.mem[D.wPikachuEmotionModifier] = world.pikachuEmotionModifier;
-  // Ownerless today: playerID0, Safari counts/factors0, modifier supplied as0 by08 until a prior outcome exists.
-  state.writeBE(A.wPlayerID, 0); state.mem.set(nameBytes(world.playerName), A.wPlayerName);
+  // Safari counts and factors remain zero until their field paths exist.
+  state.writeBE(A.wPlayerID, getPlayerId()); state.mem.set(nameBytes(world.playerName), A.wPlayerName);
   state.mem.set(nameBytes(world.rivalName), W_RIVAL_NAME);
   state.mem[D.wGymLeaderNo] = world.gymLeaderNo; state.mem[W_TRAINER_NO] = world.partyIndex + 1;
   state.wBattleType = world.battleType ?? 0; state.wNumSafariBalls = 0;

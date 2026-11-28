@@ -99,6 +99,7 @@ const BINDINGS: Record<string, string> = {
   wAmountMoneyWon: 'amountMoneyWon', wTotalPayDayMoney: 'totalPayDayMoney',
   hOaksAideRequirement: 'oaksAideRequirement', hOaksAideNumMonsOwned: 'oaksAideOwnedCount',
   wOaksAideRewardItemName: 'oaksAideRewardItemName',
+  wInGameTradeGiveMonName: 'inGameTradeGiveMonName', wInGameTradeReceiveMonName: 'inGameTradeReceiveMonName',
 };
 const SOUNDS: Record<string, TextOp> = {
   sound_get_item_1: { op: 'sound', sound: 'get_item1' }, sound_get_item_1_duplicate: { op: 'sound', sound: 'get_item1' },

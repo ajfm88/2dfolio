@@ -1,0 +1,62 @@
+[
+  {
+    "giveSpecies": 11,
+    "receiveSpecies": 118,
+    "dialogueSet": 0,
+    "nickname": "GURIO"
+  },
+  {
+    "giveSpecies": 4,
+    "receiveSpecies": 42,
+    "dialogueSet": 0,
+    "nickname": "MILES"
+  },
+  {
+    "giveSpecies": 125,
+    "receiveSpecies": 114,
+    "dialogueSet": 2,
+    "nickname": "STINGER"
+  },
+  {
+    "giveSpecies": 2,
+    "receiveSpecies": 136,
+    "dialogueSet": 0,
+    "nickname": "STICKY"
+  },
+  {
+    "giveSpecies": 21,
+    "receiveSpecies": 21,
+    "dialogueSet": 2,
+    "nickname": "BART"
+  },
+  {
+    "giveSpecies": 30,
+    "receiveSpecies": 46,
+    "dialogueSet": 0,
+    "nickname": "SPIKE"
+  },
+  {
+    "giveSpecies": 151,
+    "receiveSpecies": 151,
+    "dialogueSet": 1,
+    "nickname": "MARTY"
+  },
+  {
+    "giveSpecies": 128,
+    "receiveSpecies": 1,
+    "dialogueSet": 1,
+    "nickname": "BUFFY"
+  },
+  {
+    "giveSpecies": 33,
+    "receiveSpecies": 120,
+    "dialogueSet": 2,
+    "nickname": "CEZANNE"
+  },
+  {
+    "giveSpecies": 17,
+    "receiveSpecies": 41,
+    "dialogueSet": 2,
+    "nickname": "RICKY"
+  }
+]

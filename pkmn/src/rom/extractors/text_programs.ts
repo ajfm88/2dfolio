@@ -21,6 +21,7 @@ import { TEXT_POINTER_TABLES, TEXT_PROGRAM_SYMBOLS } from '../text_program_symbo
 export type TextBinding = 'gymCityName' | 'gymLeaderName' | 'stringBuffer' | 'nameBuffer' | 'boxNumString' | 'money' | 'coins' | 'hpDifference'
   | 'battleMonNick' | 'enemyMonNick' | 'trainerName' | 'learnMoveMonName' | 'caughtMonNick'
   | 'curEnemyLevel' | 'playerNumHits' | 'enemyNumHits' | 'expAmountGained' | 'amountMoneyWon' | 'totalPayDayMoney'
+  | 'inGameTradeGiveMonName' | 'inGameTradeReceiveMonName'
   | 'oaksAideRequirement' | 'oaksAideOwnedCount' | 'oaksAideRewardItemName';
 
 /** A sound command's effect (TextCommandSounds, home/text.asm). */
@@ -105,6 +106,8 @@ export function createTextOperandBindings(entries: readonly TextOperandEntry[]):
 
 // pokeyellow.sym, notes/66-a5c1-plan.md §10.2. $CF4A is a string or EXP by opcode.
 const BINDINGS = createTextOperandBindings([
+  ['ram', 0xCD13, 'inGameTradeGiveMonName'], // wInGameTradeGiveMonName
+  ['ram', 0xCD1E, 'inGameTradeReceiveMonName'], // wInGameTradeReceiveMonName
   ['ram', 0xCF4A, 'stringBuffer'],     // wStringBuffer
   ['ram', 0xCD6D, 'nameBuffer'],       // wNameBuffer
   ['ram', 0xCD3D, 'boxNumString'],     // wBoxNumString

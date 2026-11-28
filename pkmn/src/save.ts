@@ -53,6 +53,8 @@ interface SaveFields {
   pokedexSeen?: number[];
   pokedexOwned?: number[];
   playerName?: string;
+  playerId?: number;
+  completedInGameTradeFlags?: number;
   rivalName?: string;
   lastBlackoutWarp?: { destMap: string; destWarpId: number };
   rivalStarter?: number;
@@ -141,6 +143,8 @@ export function saveGame(
   toggleableObjectFlags?: number[],
   options: number = 3,
   pikachuEmotionModifier: number = 0,
+  playerId: number = 0,
+  completedInGameTradeFlags: number = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -162,6 +166,8 @@ export function saveGame(
     pokedexSeen,
     pokedexOwned,
     playerName,
+    playerId,
+    completedInGameTradeFlags,
     rivalName,
     lastBlackoutWarp,
     rivalStarter,

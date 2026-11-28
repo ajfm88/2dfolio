@@ -178,22 +178,23 @@ describe('V2c CP3 through main load paths and storage callback', () => {
     expect(isPikachuFollowingDisabled()).toBe(false);
   });
 
-  it('handleBlackoutWarp runs its real fade callback and map load without waking', async () => {
+  it('handleBlackoutWarp re-enables following even when it was disabled', async () => {
     await host.gameMap.load('PewterPokecenter');
     disablePikachuFollowing(); host.handleBlackoutWarp();
     expect(host.state).toBe('transition'); expect(isPikachuFollowingDisabled()).toBe(true);
     await host.finishFade();
     expect(host.gameMap.mapData?.name).toBe('PalletTown');
     expect(host.pikachuFollower.visible).toBe(false);
-    expect(isPikachuFollowingDisabled()).toBe(true);
+    expect(isPikachuFollowingDisabled()).toBe(false);
     await host.finishFade(); expect(host.state).toBe('overworld');
-    expect(isPikachuFollowingDisabled()).toBe(true);
+    expect(isPikachuFollowingDisabled()).toBe(false);
   });
 
   it('holds four palette triples for eight frames, then waits twenty frames before loading', async () => {
     await host.gameMap.load('PewterPokecenter');
     const vblank = vi.spyOn(textBgTransfer, 'tick');
     const joypad = vi.spyOn(input, 'syncJoypadRead');
+    const readJoypad = vi.spyOn(input, 'readJoypad');
     host.handleBlackoutWarp();
     for (let frame = 0; frame < 32; frame++) {
       expect(host.blackout).toMatchObject({ phase: 'fade', frame });
@@ -213,6 +214,15 @@ describe('V2c CP3 through main load paths and storage callback', () => {
     expect([host.player.mapStepX, host.player.mapStepY]).toEqual([5, 6]);
     expect(host.player.direction).toBe('down');
     expect(host.pikachuFollower.visible).toBe(false);
+    expect(host.blackout).toMatchObject({ phase: 'dark', frame: -1 });
+    for (let frame = 0; frame < 2; frame++) {
+      expect(host.state).toBe('transition');
+      expect(joypad).not.toHaveBeenCalled();
+      expect(readJoypad).not.toHaveBeenCalled();
+      host.gameTick();
+      expect(host.blackout).toMatchObject({ phase: 'dark', frame });
+    }
+    host.gameTick();
     expect(host.state).toBe('overworld');
   });
 

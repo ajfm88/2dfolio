@@ -3,6 +3,7 @@ import { mapChangeSound } from './overworld/map_change_sound';
 import { escapeRopeDestination } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { installOverworldRandom } from './overworld/overworld_random';
+import { getCompletedTradeFlags, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
 import { packOptions, unpackOptions } from './battle/battle_bridge';
 import { withdrawMon, boxStatsMon } from './pokemon_transfers';
 import { createBattleSession, createSessionRandom, loadBattleSessionData, loadBattleStandInData } from './battle/battle_session';
@@ -151,7 +152,7 @@ import {
 } from "./story/oaks_lab";
 import { buildViridianMartParcelScript } from "./story/viridian_mart";
 import {
-  getPlayerName, getRivalName, setPlayerName, setRivalName, restoreNames,
+  getPlayerName, getRivalName, setPlayerName, setRivalName, restoreNames, getPlayerId, restorePlayerId, initPlayerId,
   getRivalStarter, setRivalStarter,
 } from "./core/player_state";
 
@@ -476,6 +477,7 @@ async function init(): Promise<void> {
     loadBattleStandInData(),
     loadBattleBridgeData(),
     loadTrainerSpeciesData(),
+    loadInGameTrades(),
     oakSpeech.load(),
     clearSaveDialogue.load(),
     loadEdTile(),
@@ -512,6 +514,8 @@ async function init(): Promise<void> {
  */
 function cartridgeInit(previous: (() => void) | null): void {
   sessionRandom.hRandomAdd = 0; sessionRandom.hRandomSub = 0;
+  restorePlayerId();
+  restoreCompletedTradeFlags();
   textBgTransfer.resetPortion(); textBgTransfer.enabled = false;
   boot.start(previous);
   state = "boot";
@@ -545,6 +549,8 @@ function writeSave(): void {
     getToggleableObjectFlags(),
     packOptions(optionMenu.options),
     getPikachuEmotionModifier(),
+    getPlayerId(),
+    getCompletedTradeFlags(),
   );
 }
 
@@ -619,6 +625,8 @@ async function loadSavedGame(): Promise<void> {
   restoreToggleableObjectFlags(saved.toggleableObjectFlags ?? legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
   restorePikachuHappiness(saved.pikachuHappiness ?? 90, saved.pikachuMood ?? 128);
   restoreNames(saved.playerName, saved.rivalName);
+  restorePlayerId(saved.playerId);
+  restoreCompletedTradeFlags(saved.completedInGameTradeFlags);
   setRivalStarter(saved.rivalStarter);
   restorePokedex(saved.pokedexSeen ?? [], saved.pokedexOwned ?? []);
   if (!saved.pokedexSeen && !saved.pokedexOwned) {
@@ -676,6 +684,7 @@ async function startNewGame(): Promise<void> {
   playTimeMs = 0;
   resetPikachuHappiness();
   restoreFlags([]);           // clear all event flags
+  restoreCompletedTradeFlags();
   restoreMapScripts({});      // init_player_data.asm clears wGameProgressFlags
   initializeToggleableObjectFlags(); // init_player_data.asm: InitializeToggleableObjectsFlags
   restorePokedex([], []);     // clear pokedex
@@ -1215,7 +1224,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
 const BLACKOUT_FADE = [[0xe4, 0xd0, 0xe0], [0xf9, 0xe4, 0xe4],
   [0xfe, 0xfe, 0xf8], [0xff, 0xff, 0xff]] as const;
 let blackout: {
-  phase: 'fade' | 'audio' | 'entry' | 'loading'; frame: number; battle: boolean;
+  phase: 'fade' | 'audio' | 'entry' | 'loading' | 'dark'; frame: number; battle: boolean;
   capture: TransitionCapture | null; screen: TransitionScreen | null; pending: Promise<void> | null;
 } | null = null;
 
@@ -1263,20 +1272,25 @@ async function blackoutEnterMap(): Promise<void> {
   ow.doorExitStep = false;
   ow.standingOnWarp = false;
 
+  // HandleBlackOut clears BIT_BATTLE_OVER_OR_BLACKOUT before LoadMapData, so
+  // SchedulePikachuSpawnForAfterText enables following even after a disabled state.
+  enablePikachuFollowing();
   pikachuFollower.visible = followerCanDraw();
   if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, 0);
   ow.pikachuDeferredSpawn = false;
 
   loadMapMusic(currentMapName);
   setJoyIgnore('none'); // EnterMap clears wJoyIgnore after UpdateSprites.
-  blackout = null;
-  state = 'overworld';
-  checkMapEntryScripts();
+  if (!blackout) return;
+  blackout.phase = 'dark';
+  // Loading resolves between ticks: the next two serviced ticks are the two
+  // OverworldLoop DelayFrames, and each must still render the dark palette.
+  blackout.frame = -1;
 }
 
-function tickBlackout(): void {
+function tickBlackout(): boolean {
   const current = blackout;
-  if (!current) return;
+  if (!current) return false;
   textBgTransfer.tick(); // DelayFrames and StopMusic's wait continue to service VBlank.
   if (current.phase === 'fade' && ++current.frame === 32) {
     current.phase = 'audio';
@@ -1284,11 +1298,30 @@ function tickBlackout(): void {
   } else if (current.phase === 'entry' && ++current.frame === 20) {
     current.phase = 'loading';
     current.pending = blackoutEnterMap();
+  } else if (current.phase === 'dark' && ++current.frame === 2) {
+    blackout = null;
+    state = 'overworld';
+    checkMapEntryScripts();
+    if (state === 'overworld') {
+      // The two OverworldLoop delays just elapsed. Resume their pass now, then
+      // leave the clock at the start of the next two-frame pair.
+      passClock.reset();
+      prevTickInPassState = true;
+      return runOverworldFrame(true);
+    }
   }
+  return false;
 }
 
 function renderBlackout(): void {
   const current = blackout!;
+  if (current.phase === 'dark') {
+    const colour = getPaletteColors(getActivePalette())[3];
+    const ctx = getCtx(), scale = getScale();
+    ctx.fillStyle = `rgb(${colour.join(',')})`;
+    ctx.fillRect(0, 0, 160 * scale, 144 * scale);
+    return;
+  }
   const index = current.phase === 'fade' ? Math.min(3, Math.floor(current.frame / 8)) : 3;
   const [bgp, obp0, obp1] = BLACKOUT_FADE[index];
   if (current.battle) {
@@ -1468,6 +1501,29 @@ function restOfPassBody(deps: OverworldDeps): void {
   }
 }
 
+/** Run the overworld state body, including the pass that can follow a blackout reveal. */
+function runOverworldFrame(isPass: boolean): boolean {
+  const debugWarp = consumeDebugWarp();
+  if (debugWarp) {
+    warpToMap(debugWarp.map, debugWarp.warpId, false, debugWarp.stepPos);
+    return true;
+  }
+  if (isPass) player.finishLanding();
+  const deps = overworldDeps();
+  if (isPass) player.preparePass();
+  if (isPass && player.mapScriptBoundary) {
+    const mapAction = runMapScript(deps, ow);
+    if (mapAction) {
+      handleOverworldAction(mapAction);
+      if (!pendingEngage) player.cancelPrepared();
+      return true;
+    }
+    readJoypad(player.simulating);
+  }
+  if (isPass) restOfPass(deps);
+  return false;
+}
+
 /** EnterMap's UpdateSprites after a battle (.battleOccurred → EnterMap): sprites aren't
  *  re-initialized, so this refreshes their images before the first pass (A1c). */
 function enterMapAfterBattle(): void {
@@ -1567,6 +1623,7 @@ function gameTick(): void {
       introFrames = 20; state = 'intro_entry';
     } else if (action === 'new_game_quick') {
       cancelPendingMapMusic(); stopMusic();
+      initPlayerId();
       setPlayerName('YELLOW');
       setRivalName('BLUE');
       fadeDir = "out";
@@ -1593,6 +1650,7 @@ function gameTick(): void {
   } else if (state === 'intro_entry') {
     textBgTransfer.tick();
     if (--introFrames === 0) {
+      initPlayerId();
       oakSpeech.start(mainMenu.saveTiles()); state = 'oak_speech';
     }
   } else if (state === 'intro_exit') {
@@ -1624,29 +1682,7 @@ function gameTick(): void {
       state = "oak_speech";
     }
   } else if (state === "overworld") {
-    // Check for debug warp request
-    const debugWarp = consumeDebugWarp();
-    if (debugWarp) {
-      warpToMap(debugWarp.map, debugWarp.warpId, false, debugWarp.stepPos);
-      return;
-    }
-    if (isPass) player.finishLanding(); // Delay3 continuation clears the ledge flag before input.
-    const deps = overworldDeps();
-    // OverworldLoop: HandleMidJump first (the jump's Y for this pass), then the walk-counter test.
-    if (isPass) player.preparePass();
-    // JoypadOverworld sees a zero walk counter at rest and between the hop's two simulated steps.
-    if (isPass && player.mapScriptBoundary) {
-      const mapAction = runMapScript(deps, ow);
-      if (mapAction) {
-        handleOverworldAction(mapAction);
-        // A spotting keeps the prepared pass for the bubble's continuation; a script gives the tick back
-        if (!pendingEngage) player.cancelPrepared();
-        return;
-      }
-      // Joypad runs on every zero-counter pass; under the ledge's presses wJoyIgnore masks what it reports
-      readJoypad(player.simulating);
-    }
-    if (isPass) restOfPass(deps);
+    if (runOverworldFrame(isPass)) return;
   } else if (state === "emotion_bubble") {
     // EmotionBubble holds everything for 61 frames (no passes, no joypad read). Then, in the
     // same frame: its UpdateSprites and the walk-up, and the rest of the spotting pass.
@@ -1942,7 +1978,7 @@ function gameTick(): void {
   } else if (state === "evolution") {
     updateEvolution();
   } else if (state === 'transition' && blackout) {
-    tickBlackout();
+    if (tickBlackout()) return;
   } else if (state === "battle_return") {
     battleReturn!.program.next();
   } else if (state === "walking_poison") {
