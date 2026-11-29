@@ -18,7 +18,7 @@ import type { TextRow } from './text';
 import { TEXT_POINTER_TABLES, TEXT_PROGRAM_SYMBOLS } from '../text_program_symbols';
 
 /** What a RAM operand holds when the program runs (the caller supplies it). */
-export type TextBinding = 'gymCityName' | 'gymLeaderName' | 'stringBuffer' | 'nameBuffer' | 'boxNumString' | 'money' | 'coins' | 'hpDifference'
+export type TextBinding = 'gymCityName' | 'gymLeaderName' | 'stringBuffer' | 'nameBuffer' | 'linkEnemyTrainerName' | 'boxNumString' | 'money' | 'coins' | 'hpDifference'
   | 'battleMonNick' | 'enemyMonNick' | 'trainerName' | 'learnMoveMonName' | 'caughtMonNick'
   | 'curEnemyLevel' | 'playerNumHits' | 'enemyNumHits' | 'expAmountGained' | 'amountMoneyWon' | 'totalPayDayMoney'
   | 'inGameTradeGiveMonName' | 'inGameTradeReceiveMonName'
@@ -109,6 +109,7 @@ const BINDINGS = createTextOperandBindings([
   ['ram', 0xCD13, 'inGameTradeGiveMonName'], // wInGameTradeGiveMonName
   ['ram', 0xCD1E, 'inGameTradeReceiveMonName'], // wInGameTradeReceiveMonName
   ['ram', 0xCF4A, 'stringBuffer'],     // wStringBuffer
+  ['ram', 0xD886, 'linkEnemyTrainerName'], // wLinkEnemyTrainerName
   ['ram', 0xCD6D, 'nameBuffer'],       // wNameBuffer
   ['ram', 0xCD3D, 'boxNumString'],     // wBoxNumString
   ['bcd', 0xFF9F, 'money'],           // hMoney

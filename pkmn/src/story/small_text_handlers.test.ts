@@ -11,7 +11,7 @@ import type { ScriptCommand } from '../script/types';
 import { Bag } from '../items';
 import { getTextProgramData, loadTextPrograms } from '../text/program_data';
 import { initTextSystem, TextBox, setTextSpeed } from '../text/textbox';
-import { initScript, updateScript, getActiveScript } from '../script/script_controller';
+import { initScript, updateScript, getActiveScript, advanceActiveScript } from '../script/script_controller';
 import type { ScriptDeps } from '../script/script_controller';
 import { GameMap } from '../overworld/map';
 import { Player } from '../overworld/player';
@@ -30,6 +30,11 @@ import { PikachuFollower } from '../pikachu/pikachu_follower';
 import { playCry, isSoundFinished } from '../audio';
 import { GBSynthesizer } from '../audio/synthesizer';
 import { readJoypad } from '../input';
+import { tradeDialogue } from './trade_dialogue';
+import { getCompletedTradeFlags, loadInGameTrades, restoreCompletedTradeFlags } from '../in_game_trades';
+import { currentOverworldRandom } from '../overworld/overworld_random';
+import { getOwnedList, getSeenList } from '../pokedex_state';
+import { loadBattleMoveData } from '../battle/battle_move_data';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: () => false,
   isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn() }));
@@ -177,6 +182,158 @@ function scene(name: string): ScriptDeps {
   const textBox = new TextBox({ closeFrames: () => mapCloseFrames(sets, name, { x: player.mapStepX, y: player.mapStepY }), updateSprites: vi.fn() });
   return { gameMap, player, npcs, textBox, playerBag: new Bag(), playerParty: [], restoreMapMusic: vi.fn() };
 }
+
+describe('unregistered Route 2 trade host', () => {
+  beforeAll(async () => { await Promise.all([loadInGameTrades(), loadBattleMoveData()]); });
+  beforeEach(() => restoreCompletedTradeFlags());
+  it('keeps the live kid gated through the actual overworld interaction with Clefairy', () => {
+    expect(getTextHandler('Route2TradeHouse', 2)).toBeUndefined();
+    const deps = scene('Route2TradeHouse');
+    const kid = deps.npcs.find(n => n.data.id === 'gameboy_kid')!;
+    deps.playerParty.push(createPokemon(35, 10)!);
+    const party = structuredClone(deps.playerParty);
+    const dex = [getSeenList(), getOwnedList()];
+    const random = vi.spyOn(currentOverworldRandom(), 'random');
+    const interaction = vi.spyOn(deps.player, 'checkInteraction');
+    deps.player.setTilePosition(kid.tileX, kid.tileY + 2);
+    deps.player.direction = 'up';
+    vi.mocked(isPassPressed).mockImplementation(button => button === 'a');
+    const ow = createOverworldState();
+    const result = updateOverworld({ ...deps, currentMapName: 'Route2TradeHouse',
+      pikachuFollower: new PikachuFollower(), findNpc: id => deps.npcs.find(n => n.data.id === id) }, ow);
+    expect(interaction).toHaveReturnedWith({ npc: kid });
+    expect(result).toBeNull();
+    expect(ow.interactedNpc).toBeNull();
+    expect(deps.textBox.active).toBe(false);
+    expect(deps.playerParty).toEqual(party);
+    expect([getSeenList(), getOwnedList()]).toEqual(dex);
+    expect(getCompletedTradeFlags()).toBe(0);
+    expect(random).not.toHaveBeenCalled();
+    interaction.mockRestore(); random.mockRestore();
+  });
+  it.each(['no', 'b', 'cancel', 'wrong', 'correct', 'repeat'] as const)(
+    'runs the %s path on the retained display', path => {
+      if (path === 'repeat') restoreCompletedTradeFlags(2);
+      const deps = scene('Route2TradeHouse');
+      deps.playerParty.push(createPokemon(path === 'correct' ? 35 : 25, 10)!);
+      const original = deps.playerParty[0];
+      const originalParty = structuredClone(deps.playerParty);
+      const dex = [getSeenList(), getOwnedList()];
+      const random = vi.spyOn(currentOverworldRandom(), 'random');
+      let savedScreen: ReturnType<TextBox['saveScreen']> | undefined;
+      let savedSnapshot: ReturnType<TextBox['saveScreen']> | undefined;
+      let savedRevision: number | undefined;
+      const save = vi.spyOn(deps.textBox, 'saveScreen').mockImplementation(function (this: TextBox) {
+        savedRevision = this.displayRevision;
+        savedScreen = TextBox.prototype.saveScreen.call(this);
+        savedSnapshot = structuredClone(savedScreen);
+        return savedScreen;
+      });
+      const restore = vi.spyOn(deps.textBox, 'restoreScreen').mockImplementation(function (this: TextBox, screen) {
+        expect(screen).toEqual(savedSnapshot);
+        expect(this.displayRevision).toBe(savedRevision);
+        TextBox.prototype.restoreScreen.call(this, screen);
+        expect(TextBox.prototype.saveScreen.call(this)).toEqual(savedSnapshot);
+        expect(this.displaySession).toBe(true);
+      });
+      const programs: string[] = [];
+      const revisions: number[] = [];
+      const print = vi.spyOn(deps.textBox, 'print').mockImplementation(function (this: TextBox, source, options) {
+        if ('program' in source) programs.push(source.program);
+        revisions.push(this.displayRevision);
+        if ('program' in source && source.program === 'ConnectCableText') expect(getCompletedTradeFlags()).toBe(2);
+        return TextBox.prototype.print.call(this, source, options);
+      });
+      initScript(tradeDialogue(1, deps.playerParty));
+      let handoff = false, ended = false, enteredChoice = false, enteredParty = false;
+      let yesFrames = 0;
+      for (let t = 0; t < 3000 && getActiveScript(); t++) {
+        const script = getActiveScript()!;
+        const command = script.commands[script.index];
+        if (command?.type === 'yesNoChoice') { yesFrames++; enteredChoice = true; }
+        if (command?.type === 'fieldPartyChoice') enteredParty = true;
+        const key = command?.type === 'yesNoChoice' && path === 'b' ? 'b'
+          : command?.type === 'yesNoChoice' && path === 'no' && yesFrames < 30 ? 'down'
+          : command?.type === 'fieldPartyChoice' && path === 'cancel' ? 'b' : 'a';
+        vi.mocked(isPassPressed).mockImplementation(b => b === key && t % 4 === 0);
+        vi.mocked(isHeld).mockImplementation(b => b === 'a' && t % 4 === 0);
+        const action = updateScript(deps, false);
+        if (action?.type === 'scriptEnded') ended = true;
+        if (action?.type === 'tradeAnimation') { handoff = true; expect(action.pending.selectedSlot).toBe(0); break; }
+      }
+      const expectedPrograms = path === 'repeat' ? ['AfterTrade1Text'] : ['WannaTrade1Text',
+        path === 'no' || path === 'b' || path === 'cancel' ? 'NoTrade1Text'
+          : path === 'wrong' ? 'WrongMon1Text' : 'ConnectCableText'];
+      expect(programs).toEqual(expectedPrograms);
+      expect(enteredChoice).toBe(path !== 'repeat');
+      expect(enteredParty).toBe(['cancel', 'wrong', 'correct'].includes(path));
+      expect(handoff).toBe(path === 'correct');
+      expect(getCompletedTradeFlags()).toBe(path === 'correct' || path === 'repeat' ? 2 : 0);
+      expect(deps.playerParty).toEqual(originalParty);
+      expect([getSeenList(), getOwnedList()]).toEqual(dex);
+      expect(random).toHaveBeenCalledTimes(path === 'correct' ? 1 : 0);
+      expect(restore).toHaveBeenCalledTimes(['cancel', 'wrong', 'correct'].includes(path) ? 1 : 0);
+      if (handoff) {
+        advanceActiveScript(); // checkpoint-05 returns from InternalClockTradeAnim
+        for (let t = 0; t < 3000 && getActiveScript(); t++) {
+          vi.mocked(isPassPressed).mockImplementation(b => b === 'a' && t % 4 === 0);
+          vi.mocked(isHeld).mockImplementation(b => b === 'a' && t % 4 === 0);
+          const action = updateScript(deps, false);
+          if (action?.type === 'scriptEnded') ended = true;
+        }
+        expect(deps.playerParty[0]).not.toBe(original);
+        expectedPrograms.push('TradedForText', 'Thanks1Text');
+        expect(programs).toEqual(expectedPrograms);
+      }
+      expect(ended).toBe(true);
+      expect(getActiveScript()).toBeNull();
+      expect(new Set(revisions).size).toBe(1);
+      if (savedRevision !== undefined) expect(revisions.every(revision => revision === savedRevision)).toBe(true);
+      for (const [, options] of print.mock.calls) expect(options?.bindings).toMatchObject({
+        inGameTradeGiveMonName: 'CLEFAIRY', inGameTradeReceiveMonName: 'MR.MIME',
+      });
+      random.mockRestore(); save.mockRestore(); restore.mockRestore(); print.mockRestore(); initScript([]);
+    });
+  it('keeps TradedForText sound and pause in the extracted continuation', () => {
+    expect(getTextProgramData().programs.TradedForText).toEqual(expect.arrayContaining([
+      expect.objectContaining({ op: 'sound' }), expect.objectContaining({ op: 'pause' }),
+    ]));
+  });
+  it('yields RICKY evolution to the animation host before printing the completion text', () => {
+    const deps = scene('Route2TradeHouse');
+    deps.playerParty.push(createPokemon(104, 20)!);
+    const programs: string[] = [];
+    const print = vi.spyOn(deps.textBox, 'print').mockImplementation(function (this: TextBox, source, options) {
+      if ('program' in source) programs.push(source.program);
+      return TextBox.prototype.print.call(this, source, options);
+    });
+    initScript(tradeDialogue(9, deps.playerParty));
+    let animation = false, evolution = false, ended = false, enteredChoice = false, enteredParty = false;
+    for (let t = 0; t < 4000 && getActiveScript(); t++) {
+      const script = getActiveScript()!;
+      const command = script.commands[script.index];
+      if (command?.type === 'yesNoChoice') enteredChoice = true;
+      if (command?.type === 'fieldPartyChoice') enteredParty = true;
+      vi.mocked(isPassPressed).mockImplementation(b => b === 'a' && t % 4 === 0);
+      vi.mocked(isHeld).mockImplementation(b => b === 'a' && t % 4 === 0);
+      const action = updateScript(deps, false);
+      if (action?.type === 'scriptEnded') ended = true;
+      if (action?.type === 'tradeAnimation') { animation = true; advanceActiveScript(); }
+      if (action?.type === 'tradeEvolution') {
+        evolution = true;
+        expect(action.candidate.pokemon.species.id).toBe(67);
+        expect(deps.playerParty[0].species.id).toBe(67);
+        advanceActiveScript();
+      }
+    }
+    expect(animation && evolution).toBe(true);
+    expect(enteredChoice && enteredParty && ended).toBe(true);
+    expect(programs).toEqual(['WannaTrade3Text', 'ConnectCableText', 'TradedForText', 'Thanks3Text']);
+    expect(deps.playerParty[0].species.id).toBe(68);
+    expect(getActiveScript()).toBeNull();
+    print.mockRestore();
+  });
+});
 describe('small handler frame/side-effect contracts', () => {
   it.each([
     ['PewterNidoranHouse', 1, 3, 32],

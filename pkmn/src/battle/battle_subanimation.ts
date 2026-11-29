@@ -15,6 +15,7 @@ import { delayFrames, type Program } from './battle_menu_context';
 import { BattleUnsupportedState } from './battle_move_data';
 import { MOVE_ANIM } from './battle_move_anim';
 import { I } from './battle_item_state';
+import { INTRO_SCROLL } from './battle_intro_timing';
 
 /** pret ram/wram.asm; pokeyellow.sym 573535d. Several alias live variables (note 81 §5.2). */
 export const SUBANIM = {
@@ -36,6 +37,7 @@ const TOSS_ANIM = 0xc1, SHAKE_ANIM = 0xc2, POOF_ANIM = 0xc3, GREATTOSS_ANIM = 0x
 const GROWL = 0x2d;
 const GREAT_BALL = 3; // constants/item_constants.asm: MASTER_BALL 1, ULTRA_BALL 2, GREAT_BALL 3, POKE_BALL 4
 const TRAINER_BATTLE = 2;
+const TRADE_DROP = 0xaa, TRADE_SHAKE = 0xab, TRADE_TILT = 0xac;
 /** wPokeBallAnimData's "can't be caught" value: a ghost (item_effects.asm:146-149,174-180). */
 const GHOST_ANIM_DATA = 0x10;
 /** data/battle_anims/special_effects.asm: AnimationIdSpecialEffects' IDs, in table order (IsInArray's array).
@@ -60,6 +62,8 @@ export interface SubanimationHost {
   animations: BattleAnimationData;
   /** A5f: the toss's and the shake's Audio 2 sounds (SFX_BALL_TOSS $91, SFX_TINK $8C). Their effects throw without them. */
   ball?: { toss: BattleSfx; tink: BattleSfx };
+  /** Internal trade movie only; absent from ordinary battles. */
+  trade?: { machine: BattleSfx; swap: BattleSfx };
 }
 
 const word = (state: BattleState, at: number): number => state.mem[at] | state.mem[at + 1] << 8;
@@ -210,14 +214,61 @@ export function* drawFrameBlock(state: BattleState, screen: BattleScreen, block:
 }
 
 /** DoSpecialEffectByAnimationId (700-718): IsInArray over the table, then the ID's routine. An ID the table lacks has
- *  none; a listed ID whose routine isn't ported (the attack and trade animations) throws (#94). */
+ *  none; a listed attack ID whose routine isn't ported throws (#94). */
 function* doSpecialEffectByAnimationId(state: BattleState, host: SubanimationHost): Program {
   const id = state.wAnimationID;
   if (!SPECIAL_EFFECT_IDS.includes(id)) return;
+  if (id === TRADE_DROP || id === TRADE_SHAKE || id === TRADE_TILT) {
+    if (!host.trade) throw new BattleUnsupportedState('the trade sub-animation port is not bound');
+    if (id === TRADE_DROP) { tradeHidePokemon(state, host.screen); return; }
+    if (id === TRADE_SHAKE) { yield* tradeShakePokeball(state, host); return; }
+    yield* tradeJumpPokeball(state, host);
+    return;
+  }
   if (id === POOF_ANIM) { doPoofSpecialEffects(state, host); return; }
   if (id === TOSS_ANIM || id === GREATTOSS_ANIM || id === ULTRATOSS_ANIM) { doBallTossSpecialEffects(state, host); return; }
   if (id === SHAKE_ANIM) { yield* doBallShakeSpecialEffects(state, host); return; }
   throw new BattleUnsupportedState(`special effects for $${id.toString(16)} are #94`);
+}
+
+/** TradeHidePokemon (884-890) -> ClearMonPicFromTileMap (2264-2277). */
+function tradeHidePokemon(state: BattleState, screen: BattleScreen): void {
+  if (state.mem[SUBANIM.wSubAnimCounter] !== 6) return;
+  for (let y = 2; y < 9; y++) for (let x = 7; x < 14; x++) screen.put(x, y, ' ');
+}
+
+/** BallMoveDistances1/2 add the same signed byte to the four shadow-OAM Y fields. */
+function tradeMoveBall(screen: BattleScreen, distance: number): void {
+  for (let slot = 0; slot < 4; slot++) {
+    const entry = screen.shadowOam(slot);
+    screen.setOam(slot, { ...entry, y: (entry.y + distance) & 0xff });
+  }
+}
+
+/** TradeShakePokeball (892-922): the last subentry alone jumps and cleans. */
+function* tradeShakePokeball(state: BattleState, host: SubanimationHost): Program {
+  if (state.mem[SUBANIM.wSubAnimCounter] !== 1) return;
+  for (const distance of [-12, -12, -8]) {
+    tradeMoveBall(host.screen, distance);
+    yield* delayFrames(3);
+  }
+  // AnimationCleanOAM waits one more frame before clearing shadow OAM.
+  yield* delayFrames(1);
+  clearSprites(host.screen);
+  host.audio.play(host.trade!.machine);
+}
+
+/** TradeJumpPokeball (926-959): one full travel on each call, then ClearScreen/Delay3. */
+function* tradeJumpPokeball(state: BattleState, host: SubanimationHost): Program {
+  const distances = [11, 12, -12, -7, 7, 12, -8, 8];
+  for (let index = 0; index < distances.length; index++) {
+    tradeMoveBall(host.screen, distances[index]);
+    if (distances[index + 1] === 12 || index === distances.length - 1) host.audio.play(host.trade!.swap);
+    yield* delayFrames(5);
+    state.mem[INTRO_SCROLL.hSCX] = (state.mem[INTRO_SCROLL.hSCX] - 8) & 0xff;
+  }
+  for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) host.screen.put(x, y, ' ');
+  yield* delayFrames(3);
 }
 
 /** DoPoofSpecialEffects (813-818): the sound after the poof's second frame block. */

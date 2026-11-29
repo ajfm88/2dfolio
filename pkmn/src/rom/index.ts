@@ -80,7 +80,7 @@ const SFX_NAMES = [
   'teleport_exit1', 'teleport_enter1', 'teleport_exit2', 'teleport_enter2',
   'intro_lunge', 'intro_whoosh', 'ledge', 'level_up', 'mon_faint',
   'not_very_effective', 'poke_ball', 'poke_ball_shake', 'pokedex_rating',
-  'press_ab', 'push_boulder', 'shrink', 'run', 'faint_fall', 'faint_thud', 'switch', 'super_effective', 'tink',
+  'press_ab', 'push_boulder', 'shrink', 'run', 'faint_fall', 'faint_thud', 'switch', 'super_effective', 'tink', 'trade_machine',
   'turn_off_pc', 'turn_on_pc', '59', 'arrow_tiles',
   'caught_mon', 'dex_page_added',
   // A5c3f checkpoint-02. not_very_effective and super_effective were already listed

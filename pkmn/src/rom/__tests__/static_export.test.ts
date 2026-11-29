@@ -36,9 +36,9 @@ describe('static/ export: asset keys', () => {
   // V5g3 checkpoint-02: audio/sfx/ledge.json. 210 → 211.
   // Opening checkpoint-01: audio/sfx/intro_crash.json, intro_whoosh.json and shooting_star.json (Audio 3). 211 → 214.
   // Cries checkpoint-01: cries.json and audio/sfx/cry00.json … cry25.json. 219 → 258.
-  it('includes the movie tables, cries, machine tables and prior data in the JSON mirror (271 JSON total)', () => {
+  it('includes the movie tables, cries, machine tables and prior data in the JSON mirror (272 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(271);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(272);
     expect(extracted.jsonData).toHaveProperty('audio/sfx/poisoned.json');
     expect(extracted.jsonData).toHaveProperty('machine_data.json');
     expect(extracted.jsonData).toHaveProperty('trades.json');
@@ -66,7 +66,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('maps/Route3.json');
   });
 
-  it('extracts 536 images and the 6 title/movie tilemaps, all under gfx/', () => {
+  it('extracts 540 images and the 8 title/movie tilemaps, all under gfx/', () => {
     // Exact counts are a regression guard — update them deliberately when an
     // extractor starts producing more (or fewer) graphics.
     // (518 → 519 in V1a: oldmanb.png; → 520 in A6d: overworld/shadow.png.)
@@ -78,7 +78,7 @@ describe('static/ export: asset keys', () => {
     const binaryKeys = Object.keys(extracted.binaryData).sort();
     // Opening checkpoint-02 adds splash/copyright.png, gamefreak_presents.png, gamefreak_logo.png,
     // falling_star.png, title/nine.png and battle/move_anim_1.png → 533.
-    expect(imageKeys.length).toBe(536);
+    expect(imageKeys.length).toBe(540);
     for (const name of ['yellow_intro_1', 'yellow_intro_2', 'clouds']) expect(imageKeys).toContain(`/gfx/intro/${name}.png`);
     for (const key of ['splash/copyright', 'splash/gamefreak_presents', 'splash/gamefreak_logo', 'splash/falling_star',
       'title/nine', 'battle/move_anim_1']) expect(imageKeys).toContain(`/gfx/${key}.png`);
@@ -93,6 +93,8 @@ describe('static/ export: asset keys', () => {
       'gfx/title/pika_bubble.tilemap',
       'gfx/title/pikachu.tilemap',
       'gfx/title/pokemon_logo.tilemap',
+      'gfx/trade/game_boy.tilemap',
+      'gfx/trade/link_cable.tilemap',
     ]);
     for (const key of [...imageKeys, ...binaryKeys]) {
       expect(() => staticPathFor(key)).not.toThrow();

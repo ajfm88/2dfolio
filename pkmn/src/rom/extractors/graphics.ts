@@ -4,6 +4,8 @@
 
 import { BinaryReader } from '../binary_reader';
 import {
+  TRADE_GAME_BOY_GFX, TRADE_LINK_CABLE_GFX, TRADE_CABLE_BALL_GFX, TRADE_BUBBLE_GFX,
+  TRADE_GAME_BOY_TILEMAP, TRADE_LINK_CABLE_TILEMAP,
   FONT_GRAPHICS, TILESETS, TILESET_HEADER_SIZE, NUM_TILESETS,
   TEXT_BOX_GRAPHICS,
   HP_BAR_AND_STATUS, BATTLE_HUD_TILES_1, BATTLE_HUD_TILES_2, BATTLE_HUD_TILES_3,
@@ -741,6 +743,14 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
 } {
   const images: Record<string, ImageData> = {};
   const binaries: Record<string, Uint8Array> = {};
+
+  // Internal trade movie: tile order is preserved for the source tilemaps.
+  images['/gfx/trade/game_boy.png'] = decode2bpp(rom.readBytes(TRADE_GAME_BOY_GFX, 34 * 16), 1);
+  images['/gfx/trade/link_cable.png'] = decode2bpp(rom.readBytes(TRADE_LINK_CABLE_GFX, 15 * 16), 1);
+  images['/gfx/trade/cable_ball.png'] = decode2bpp(rom.readBytes(TRADE_CABLE_BALL_GFX, 4 * 16), 2);
+  images['/gfx/trade/bubble.png'] = decode2bpp(rom.readBytes(TRADE_BUBBLE_GFX, 8 * 16), 2);
+  binaries['gfx/trade/game_boy.tilemap'] = rom.readBytes(TRADE_GAME_BOY_TILEMAP, 6 * 8);
+  binaries['gfx/trade/link_cable.tilemap'] = rom.readBytes(TRADE_LINK_CABLE_TILEMAP, 12 * 3);
 
   // Font & battle UI
   images['/gfx/font/font_extra.png'] = extractFontExtra(rom);

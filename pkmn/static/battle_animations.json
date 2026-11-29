@@ -1,6 +1,54 @@
 {
   "animations": [
     {
+      "id": 170,
+      "name": "TRADE_BALL_DROP_ANIM",
+      "commands": [
+        {
+          "tileset": 2,
+          "delay": 6,
+          "sound": null,
+          "subanimation": 72
+        }
+      ]
+    },
+    {
+      "id": 171,
+      "name": "TRADE_BALL_SHAKE_ANIM",
+      "commands": [
+        {
+          "tileset": 2,
+          "delay": 4,
+          "sound": null,
+          "subanimation": 73
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "name": "TRADE_BALL_TILT_ANIM",
+      "commands": [
+        {
+          "tileset": 2,
+          "delay": 6,
+          "sound": null,
+          "subanimation": 74
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "name": "TRADE_BALL_POOF_ANIM",
+      "commands": [
+        {
+          "tileset": 2,
+          "delay": 6,
+          "sound": null,
+          "subanimation": 75
+        }
+      ]
+    },
+    {
       "id": 193,
       "name": "TOSS_ANIM",
       "commands": [
@@ -353,6 +401,108 @@
         {
           "frameBlock": 3,
           "baseCoord": 77,
+          "mode": 0
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "pointer": 27045,
+      "address": 28754,
+      "type": 0,
+      "entries": [
+        {
+          "frameBlock": 3,
+          "baseCoord": 65,
+          "mode": 4
+        },
+        {
+          "frameBlock": 3,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 4,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 3,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 5,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 3,
+          "baseCoord": 72,
+          "mode": 3
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "pointer": 27047,
+      "address": 28773,
+      "type": 0,
+      "entries": [
+        {
+          "frameBlock": 4,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 3,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 5,
+          "baseCoord": 72,
+          "mode": 4
+        },
+        {
+          "frameBlock": 3,
+          "baseCoord": 72,
+          "mode": 3
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "pointer": 27049,
+      "address": 28786,
+      "type": 0,
+      "entries": [
+        {
+          "frameBlock": 4,
+          "baseCoord": 132,
+          "mode": 3
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "pointer": 27051,
+      "address": 28790,
+      "type": 0,
+      "entries": [
+        {
+          "frameBlock": 6,
+          "baseCoord": 114,
+          "mode": 0
+        },
+        {
+          "frameBlock": 7,
+          "baseCoord": 114,
+          "mode": 0
+        },
+        {
+          "frameBlock": 8,
+          "baseCoord": 114,
           "mode": 0
         }
       ]
@@ -1011,9 +1161,19 @@
       "x": 108
     },
     {
+      "id": 65,
+      "y": 72,
+      "x": 80
+    },
+    {
       "id": 68,
       "y": 80,
       "x": 48
+    },
+    {
+      "id": 72,
+      "y": 80,
+      "x": 80
     },
     {
       "id": 77,
@@ -1031,6 +1191,11 @@
       "x": 64
     },
     {
+      "id": 114,
+      "y": 64,
+      "x": 72
+    },
+    {
       "id": 115,
       "y": 48,
       "x": 72
@@ -1039,6 +1204,11 @@
       "id": 118,
       "y": 56,
       "x": 72
+    },
+    {
+      "id": 132,
+      "y": 56,
+      "x": 80
     },
     {
       "id": 141,
@@ -1120,6 +1290,10 @@
     {
       "id": 0,
       "tiles": 79
+    },
+    {
+      "id": 2,
+      "tiles": 64
     }
   ],
   "minimizedMonSprite": [

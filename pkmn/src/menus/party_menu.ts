@@ -23,6 +23,7 @@ import { StatusScreenSession, isFieldStatusStarter, type StatusScreenOptions } f
 import { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 import { isStarterPikachu } from '../pikachu/pikachu_follower';
 import { isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
+import { takeHeldFrame } from '../core/vblank_hold';
 export { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 
 type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats';
@@ -99,7 +100,7 @@ export class PartyMenu {
   get paletteWhite(): boolean { return this.opening?.paletteWhite ?? this.stats?.paletteWhite ?? false; }
 
   // useItem is the bag's medicine menu: A picks, B cancels, no submenu. battle_choice is the battle's own.
-  private mode: 'overworld' | 'useItem' | 'battle_choice' = 'overworld';
+  private mode: 'overworld' | 'useItem' | 'battle_choice' | 'field_choice' = 'overworld';
   /** Opaque writes cover the pixel party list; null releases a cell back to it. */
   readonly choiceOverlay = new ScreenTiles();
   private choiceForced = false;
@@ -164,6 +165,13 @@ export class PartyMenu {
     this.beginOpening();
   }
 
+  /** NORMAL DisplayPartyMenu for a field caller that consumes the selected slot. */
+  openFieldChoice(party: BattlePokemon[]): void {
+    this.show(party);
+    this.mode = 'field_choice'; this.choiceForced = false; this.choiceDelay = 3;
+    this.beginOpening();
+  }
+
   /** PartyMenuInit + RedrawPartyMenu, not the full white/icon opening.
    * 4 HP copies, SET_PAL_PARTY_MENU (R+5..6 held, R+7..9 Delay3), PrintText's Delay3,
    * the enabled Delay3 and HandleMenuInput_'s: first read R+18. The battle host owns the command. */
@@ -198,6 +206,8 @@ export class PartyMenu {
   }
 
   frameBattleChoice(read: () => void = readJoypad, sound: () => void = () => playSFX('press_ab'), held = false): BattlePartyChoice | null {
+    // The field palette command holds the CPU as well as VBlank for two frames.
+    if (!held && this.mode === 'field_choice' && takeHeldFrame()) return null;
     if (!held) this.presentBattleChoice();
     if (this.sleepingText) {
       if (!this.sleepingText.isComplete) return null;
@@ -437,7 +447,7 @@ export class PartyMenu {
       this.renderSubmenu();
     }
     if (this.sleepingText && !this.itemTextBox) this.sleepingText.render();
-    if (this.mode === 'battle_choice') {
+    if (this.mode === 'battle_choice' || this.mode === 'field_choice') {
       if (this.openingTextBox.active && !this.sleepingText) this.openingTextBox.render();
       for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) {
         const glyph = this.choiceOverlay.visibleAt(x, y);

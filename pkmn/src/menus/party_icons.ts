@@ -51,6 +51,15 @@ const DEX_TO_ICON: IconType[] = [
   'HELIX','BIRD','MON','BIRD','BIRD','BIRD','SNAKE','SNAKE','SNAKE','MON','MON',     // 141-151
 ];
 
+/** Cartridge MonPartyData / MonPartySpritePointers, shared by the trade movie's VRAM composer. */
+export function partyIconForDex(dexNum: number): Readonly<IconInfo> & { type: IconType; id: number } {
+  if (!Number.isInteger(dexNum) || dexNum < 1 || dexNum > DEX_TO_ICON.length) throw new RangeError(`party icon dex ${dexNum}`);
+  const type = DEX_TO_ICON[dexNum - 1];
+  const ids: Record<IconType, number> = { MON: 0, BALL: 1, HELIX: 2, FAIRY: 3, BIRD: 4,
+    WATER: 5, BUG: 6, GRASS: 7, SNAKE: 8, QUADRUPED: 9, PIKACHU: 10 };
+  return { ...ICON_INFO[type], type, id: ids[type] };
+}
+
 // Cached loaded sprite canvases
 const spriteCache = new Map<string, HTMLCanvasElement>();
 let loading = false;

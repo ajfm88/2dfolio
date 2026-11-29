@@ -2273,6 +2273,17 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      extraction only. Terra implements, and Luna reviews only after Terra has
      formally finished.
 
+178. **A4 checkpoint-05c uses four reviewed parts** (Sol planning, 2026-11-27;
+     note 144). The single movie/return brief proved too broad for one
+     implementation pass: Terra inspected it and stopped without edits. Keep
+     reviewed 05a (`98669ac`) and 05b (`5d54d9e`) intact. Complete 05c1
+     trade-ball special effects, 05c2 movie screen/assets, 05c3 internal
+     16-function timeline, and 05c4 field return/forced evolution in order;
+     each part has its own Terra medium implementation, distinct Luna review,
+     and local commit. Route 2 registration and player gate remain 05d. This
+     follows the small-increment rule in `CONVENTIONS.md`; it does not alter
+     the cartridge-fidelity target. No 05c production code exists yet.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

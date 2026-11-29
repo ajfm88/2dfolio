@@ -173,7 +173,7 @@ describe('the SFX preload list', () => {
     const cries = Array.from({ length: 38 }, (_, base) => `cry${base.toString(16).padStart(2, '0')}`);
     const unused = [
       'ball_poof', 'ball_toss', 'caught_mon', ...cries, 'damage', 'dex_page_added', 'faint_fall', 'faint_thud',
-      'level_up', 'not_very_effective', 'pokeflute_in_battle', 'super_effective', 'trainer_appeared',
+      'level_up', 'not_very_effective', 'pokeflute_in_battle', 'super_effective', 'trade_machine', 'trainer_appeared',
     ];
     expect(files.filter(name => !EXTRACTED_SFX.includes(name))).toEqual(unused);
     expect([...EXTRACTED_SFX, ...unused].sort()).toEqual(files);
