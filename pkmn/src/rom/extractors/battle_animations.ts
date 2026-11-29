@@ -10,6 +10,8 @@ import {
 
 /** constants/move_constants.asm: the animation IDs this extractor reads. */
 export const PRESENTATION_ANIMATIONS: Record<string, number> = {
+  // A4 checkpoint-05b: internal trade movie.
+  TRADE_BALL_DROP_ANIM: 0xaa, TRADE_BALL_SHAKE_ANIM: 0xab, TRADE_BALL_TILT_ANIM: 0xac, TRADE_BALL_POOF_ANIM: 0xad,
   // A5f checkpoint-01 (note 87): TossBallAnimation's sub-animation IDs. SHOWPIC/HIDEPIC are special effects ported
   // directly; THROWROCK/THROWBAIT (Safari) wait for F2.
   TOSS_ANIM: 0xc1, SHAKE_ANIM: 0xc2, POOF_ANIM: 0xc3, BLOCKBALL_ANIM: 0xc4, GREATTOSS_ANIM: 0xc5, ULTRATOSS_ANIM: 0xc6,
@@ -156,12 +158,14 @@ function readFrameBlock(rom: BinaryReader, id: number): FrameBlock {
   return { id, tiles };
 }
 
-/** MoveAnimationTilesPointers rows are count, pointer, $ff. Only tileset 0 is traced; it must be the PNG's source. */
+/** Tilesets 0 and 2 share the committed PNG source; 2 loads its first 64 tiles. */
 function readTileset(rom: BinaryReader, id: number): MoveAnimationTileset {
-  if (id !== 0) throw new Error(`tileset ${id} is not traced (only MoveAnimationTiles0 has a committed PNG)`);
+  if (id !== 0 && id !== 2) throw new Error(`tileset ${id} is not traced`);
   const at = MOVE_ANIMATION_TILES_POINTERS + id * 4;
   const addr = rom.readByte(at + 1) | rom.readByte(at + 2) << 8;
-  if (symToOffset(ANIM_BANK, addr) !== MOVE_ANIM_TILES_0) throw new Error(`tileset ${id}: pointer is not MoveAnimationTiles0`);
+  if (addr !== cpuAddress(MOVE_ANIM_TILES_0)) throw new Error(`tileset ${id}: pointer is not MoveAnimationTiles0`);
   if (rom.readByte(at + 3) !== 0xff) throw new Error(`tileset ${id}: missing padding`);
-  return { id, tiles: rom.readByte(at) };
+  const tiles = rom.readByte(at);
+  if (id === 2 && tiles !== 64) throw new Error(`tileset 2: expected 64 tiles, got ${tiles}`);
+  return { id, tiles };
 }

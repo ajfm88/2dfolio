@@ -289,15 +289,15 @@ describe('the field textbox\'s sound commands by the current bank (V5g3 checkpoi
     expect(api.channelSoundId(5)).toBe(0x9a);
   });
 
-  it('dex_page_added is SFX $98: its file under battle music; no file under a town\'s, so nothing plays', async () => {
-    const install = await installs(), warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('SFX $98 selects dex_page_added in battle and trade_machine in the field', async () => {
+    const install = await installs();
     await api.playMusic('wildbattle'); step(3);
     await api.playSFX('dex_page_added'); // not preloaded by the field: the first request fetches the file
     for (let u = 0; u < 600 && api.isSfxPlaying('dex_page_added'); u++) step(); // battle drums keep CHAN8 busy
     expect(api.isSfxPlaying('dex_page_added')).toBe(false);
     await api.playMusic('pallettown'); step(3);
     await api.playSFX('dex_page_added');
-    expect(install.mock.calls.map(call => call[0])).toEqual([await file('dex_page_added')]);
-    expect(warn.mock.calls.map(call => String(call[0]))).toEqual(['No SFX file for id $98 in audio bank $2']);
+    expect(install.mock.calls.map(call => call[0])).toEqual([await file('dex_page_added'), await file('trade_machine')]);
+    expect(api.channelSoundId(5)).toBe(0x98);
   });
 });

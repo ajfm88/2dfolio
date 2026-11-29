@@ -13,6 +13,19 @@
 // (party_menu.asm; RareCandyText waits for its item, A5b1 review R-1).
 
 export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, boolean])[] = [
+  // Internal trade movie and far text children.
+  ["TradeWentToText", 0x10, 0x5921, true],
+  ["_TradeWentToText", 0x27, 0x5EB8, false],
+  ["TradeForText", 0x10, 0x5938, true],
+  ["_TradeForText", 0x27, 0x5ECC, false],
+  ["TradeSendsText", 0x10, 0x593D, true],
+  ["_TradeSendsText", 0x27, 0x5EDB, false],
+  ["TradeWavesFarewellText", 0x10, 0x5957, true],
+  ["_TradeWavesFarewellText", 0x27, 0x5EED, false],
+  ["TradeTransferredText", 0x10, 0x595C, true],
+  ["_TradeTransferredText", 0x27, 0x5F04, false],
+  ["TradeTakeCareText", 0x10, 0x596A, true],
+  ["_TradeTakeCareText", 0x27, 0x5F19, false],
   // A4 checkpoint-01: in_game_trades.asm and data/text/text_9.asm.
   ["ConnectCableText", 0x1C, 0x5E5C, true],
   ["_ConnectCableText", 0x2D, 0x6F08, false],

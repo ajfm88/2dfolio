@@ -2,7 +2,7 @@
 // updateScript() returns actions for state transitions that main.ts processes.
 
 import { overworldRandom, overworldRandomCarry } from '../overworld/overworld_random';
-import type { ScriptCommand, ScriptRunner, MenuBoxLayout, CatchDemoBattleType } from './types';
+import type { ScriptCommand, ScriptRunner, MenuBoxLayout, CatchDemoBattleType, PendingTradeAnimation } from './types';
 import { setSpriteIndex } from '../overworld/sprite_index';
 import { TILE_SIZE } from '../core';
 import type { GameButton } from '../core';
@@ -10,6 +10,7 @@ import { MenuInput } from '../menus/menu_input';
 import type { MenuSession } from '../menus/menu_session';
 import { PcSession } from '../menus/pc';
 import type { PcStorage } from '../menus/pc';
+import type { EvolutionCandidate } from '../battle/evolution';
 import { PokemartSession } from '../menus/pokemart';
 import { ScreenTiles } from '../menus/screen_tiles';
 import { MonSpritePopup, MON_POPUP_PICTURE } from './mon_sprite_popup';
@@ -46,6 +47,7 @@ import type { Direction } from '../core';
 import { getPlayerId, getPlayerName } from '../core/player_state';
 import { markOwned } from '../pokedex_state';
 import { YesNoMenu } from '../menus';
+import { PartyMenu } from '../menus/party_menu';
 import { EmotionBubble } from '../overworld/emotion_bubble';
 import { playMusic, playMusicNew, isMusicChannelActive } from '../audio';
 import { uiTiles } from '../renderer/ui_tiles';
@@ -86,6 +88,8 @@ export interface ScriptDeps {
 
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
+  | { type: 'tradeAnimation'; pending: PendingTradeAnimation }
+  | { type: 'tradeEvolution'; candidate: EvolutionCandidate }
   | { type: 'catchDemo'; battleType: CatchDemoBattleType; species: string; level: number }
   | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
   | { type: 'warp'; map: string; warpId: number }
@@ -591,6 +595,36 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       yesNoMenu.show({ pokeCenter: cmd.pokeCenter, actualRead: true });
       scriptChoice = { yes: cmd.yes, no: cmd.no };
       return null; // menu draws in the same tick that PrintText returns
+
+    case 'fieldPartyChoice': {
+      const saved = textBox.saveScreen();
+      const menu = new PartyMenu();
+      menu.openFieldChoice(cmd.party);
+      scriptMenuSession = {
+        advanceText: false, fullScreen: true, ownsBgTransfer: true,
+        enter: () => {}, copyThird: () => {}, renderOverlay: () => menu.render(),
+        frame: (read, sound) => {
+          const result = menu.frameBattleChoice(read, sound);
+          if (!result) return false;
+          textBox.restoreScreen(saved);
+          activeScript!.commands.splice(activeScript!.index + 1, 0,
+            ...cmd.then(result.kind === 'chosen' ? result.slot : null));
+          return true;
+        },
+      };
+      return null;
+    }
+
+    case 'tradeHandoff':
+      return { type: 'tradeAnimation', pending: cmd.pending() };
+
+    case 'tradeResume':
+      activeScript.commands.splice(activeScript.index + 1, 0, ...cmd.resume());
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+
+    case 'tradeEvolution':
+      return { type: 'tradeEvolution', candidate: cmd.candidate };
 
     case 'emotionBubble':
       scriptBubble.start(cmd.target);

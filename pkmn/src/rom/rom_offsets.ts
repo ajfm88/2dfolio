@@ -402,3 +402,11 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   emotion_fd224:     { offset: symToOffset(0x3f, 0x5224), length: 8 }, // PikachuMovementData_FastJump
   emotion_fd230:     { offset: symToOffset(0x3f, 0x5230), length: 8 }, // PikachuMovementData_Jump
 } as const;
+
+// Internal trade movie graphics and tilemaps (pret symbols).
+export const TRADE_GAME_BOY_GFX = symToOffset(0x0e, 0x6a68);
+export const TRADE_LINK_CABLE_GFX = symToOffset(0x0e, 0x6c88);
+export const TRADE_CABLE_BALL_GFX = symToOffset(0x0e, 0x6d78);
+export const TRADE_BUBBLE_GFX = symToOffset(0x1c, 0x5b06);
+export const TRADE_GAME_BOY_TILEMAP = symToOffset(0x1e, 0x5d7c);
+export const TRADE_LINK_CABLE_TILEMAP = symToOffset(0x1e, 0x5dac);

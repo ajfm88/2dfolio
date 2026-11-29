@@ -3099,6 +3099,42 @@
         "op": "asm"
       }
     ],
+    "TradeForText": [
+      {
+        "op": "far",
+        "program": "_TradeForText"
+      }
+    ],
+    "TradeSendsText": [
+      {
+        "op": "far",
+        "program": "_TradeSendsText"
+      }
+    ],
+    "TradeTakeCareText": [
+      {
+        "op": "far",
+        "program": "_TradeTakeCareText"
+      }
+    ],
+    "TradeTransferredText": [
+      {
+        "op": "far",
+        "program": "_TradeTransferredText"
+      }
+    ],
+    "TradeWavesFarewellText": [
+      {
+        "op": "far",
+        "program": "_TradeWavesFarewellText"
+      }
+    ],
+    "TradeWentToText": [
+      {
+        "op": "far",
+        "program": "_TradeWentToText"
+      }
+    ],
     "TradedForText": [
       {
         "op": "far",
@@ -7518,6 +7554,90 @@
       {
         "op": "text",
         "text": "A TOWN MAP."
+      }
+    ],
+    "_TradeForText": [
+      {
+        "op": "text",
+        "text": "For <PLAYER>'s\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": ",<DONE>"
+      }
+    ],
+    "_TradeSendsText": [
+      {
+        "op": "ram",
+        "binding": "linkEnemyTrainerName"
+      },
+      {
+        "op": "text",
+        "text": " sends\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": ".<DONE>"
+      }
+    ],
+    "_TradeTakeCareText": [
+      {
+        "op": "text",
+        "text": "Take good care of\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": ".<DONE>"
+      }
+    ],
+    "_TradeTransferredText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": " is\ntransferred.<DONE>"
+      }
+    ],
+    "_TradeWavesFarewellText": [
+      {
+        "op": "ram",
+        "binding": "linkEnemyTrainerName"
+      },
+      {
+        "op": "text",
+        "text": " waves\nfarewell as<DONE>"
+      }
+    ],
+    "_TradeWentToText": [
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " went\nto "
+      },
+      {
+        "op": "ram",
+        "binding": "linkEnemyTrainerName"
+      },
+      {
+        "op": "text",
+        "text": ".<DONE>"
       }
     ],
     "_TradedForText": [

@@ -8,6 +8,15 @@ import type { TextBindings } from '../text/text_runner';
 import type { GameButton } from '../core';
 import type { MenuInputConfig } from '../menus/menu_input';
 import type { CloseReload } from '../overworld/sprite_sets';
+import type { BattlePokemon } from '../battle';
+import type { TradeStep, TradeResult } from '../in_game_trades';
+import type { EvolutionCandidate } from '../battle/evolution';
+
+export interface PendingTradeAnimation {
+  iterator: Generator<TradeStep, TradeResult>;
+  animation: Extract<TradeStep, { kind: 'TradeAnimation' }>;
+  selectedSlot: number;
+}
 
 /** BATTLE_TYPE_OLD_MAN (1) and BATTLE_TYPE_PIKACHU (4), constants/battle_constants.asm:48-52. */
 export type CatchDemoBattleType = 'OLD_MAN' | 'PIKACHU';
@@ -28,6 +37,10 @@ export type ScriptCommand = (
   // DisplayPokemartDialogue_ (engine/events/pokemart.asm), after the greeting PrintText.
   | { type: 'pokemart'; items: string[] }
   | { type: 'pc'; mode: 'direct' | 'generic' }
+  | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[] }
+  | { type: 'tradeHandoff'; pending: () => PendingTradeAnimation }
+  | { type: 'tradeResume'; resume: () => ScriptCommand[] }
+  | { type: 'tradeEvolution'; candidate: EvolutionCandidate }
   // TextBoxBorder + PlaceString into wTileMap, kept until redrawn; null: LoadScreenTilesFromBuffer1 removed it
   | { type: 'menuBox'; layout: MenuBoxLayout | null }
   // HandleMenuInput_ (menus/menu_input.ts); `then` returns the commands for the keys it read

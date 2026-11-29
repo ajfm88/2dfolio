@@ -43,10 +43,11 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** A4 in-game trades. Checkpoints 01–03 are complete: trade
-dialogue and rows are extracted, player ID is saved, and the unwired trade
-transaction is implemented and independently reviewed. Next is checkpoint-04:
-plan the Route 2 dialogue and party-menu host from pret before implementing it.
+**Current priority:** A4 in-game trades. Checkpoints 01–04 and 05a–c are complete:
+trade data and movie assets are extracted, player ID is saved, and the transaction,
+dialogue/party-menu host, 16-function movie and return/evolution seam are reviewed.
+Next is 05d's live Route 2 trade and browser gate (notes 144–148). Checkpoint-06
+then handles the remaining Yellow trades and audit.
 A2 and A3 are complete and player-verified. The battle-mechanics audit closed
 through checkpoint-11; Phase R and Phase V are complete.
 The remaining opening timing work is parked until after the main game
@@ -55,12 +56,12 @@ The remaining opening timing work is parked until after the main game
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-11-26 — A4 checkpoint-03 complete (11/36 milestones)
+## State as of 2026-11-27 — A4 checkpoint-05b complete (11/36 milestones)
 
 - **R1, V1, A6, A1, A2, A3, V2, A5, V3, V4 and V5 are done (11/36 milestones); Phase V is complete** (DECISIONS #139, note
   109 §10). The game runs with no ROM from 30 runtime-wired maps, Pallet Town through Pewter, Route 3 and Diglett's
   Cave, with Brock's badge and TM34 and the ASM-ported battle engine.
-- **No ROM at runtime.** 271 committed JSON files and their static mirror, 536 PNGs and 6 tilemaps (1,084 generated
+- **No ROM at runtime.** 272 committed JSON files and their static mirror, 540 PNGs and 8 tilemaps (1,092 generated
   files total). Vanilla art, local play, no remote and no push. The intro movie's JSON, PNGs and tilemaps are extracted and unused until checkpoints 11–14.
 - **V5, the recovered fixes, all reviewed and, where a player sees or hears the change, user-verified:**
   V5a the type chart's Psychic rows pinned (note 91); V5b the battle return (note 92); V5c the map-object audit
@@ -85,12 +86,12 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   are separate work.
 - **A2–A3:** TM/HM teaching and gifts, walking poison, Repel, Escape Rope and
   whiteout are complete and player-verified (notes 142–143).
-- **A4:** checkpoints 01–03 added trade dialogue, ten ROM trade rows, the
-  cartridge player ID and an unwired two-phase transaction. Route 2's NPC,
-  party choice and animation remain for checkpoints 04–05; later-map trades
-  and the audit are checkpoint-06 (note 144).
-- **Tests:** last full green ROM **8,130/8,130**, no-ROM **7,736 pass / 394 skip**, 326 files
-  (2026-11-26, `--maxWorkers=2`, A4 checkpoint-03). Typecheck and build pass.
+- **A4:** checkpoints 01–04 and 05a–c added trade dialogue, ten ROM rows, the
+  cartridge player ID, transaction, party-choice host, movie assets, trade-ball
+  effects, 16-function movie and return/evolution seam. Route 2 stays inactive
+  until 05d's live integration; later-map trades and audit are checkpoint-06.
+- **Tests:** last full green ROM **8,180/8,180**, no-ROM **7,774 pass / 406 skip**, 331 files
+  (2026-11-28, `--maxWorkers=2`, A4 checkpoint-05c4). Typecheck and build pass.
 - **Opening:** 07b/08b reviews and notes 134–137 are closed. The development preview exercises the reusable
   foreground program with an original geometric cutscene. The game still reaches the title after the shooting star.
   The original 2c3 timing, live unit 3 integration, combined unit 4 audit, and O-59 remain open.

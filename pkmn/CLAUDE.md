@@ -141,12 +141,12 @@ Everything else runs inside `game/`:
 - `npm run typecheck` — strict tsc (`noUnusedLocals`, `noUnusedParameters`) over
   `src/` and `scripts/`, must stay clean
 - `npm run setup pokeyellow.gbc` — extract from the ROM (development): JSON →
-  `data/`, then rebuild `static/` (536 PNGs + 6 tilemaps + a JSON mirror). ~1.5 s
+  `data/`, then rebuild `static/` (540 PNGs + 8 tilemaps + a JSON mirror). ~1.5 s
 - `npm test` — vitest (needs `data/`; the suite exits if it is missing). Without
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-11-26 (A4 checkpoint-03): 8,130/8,130.** No-ROM 7,736 pass / 394 skip, 326 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-11-27 (A4 checkpoint-05b): 8,148/8,148.** No-ROM 7,745 pass / 403 skip, 327 files; both suites passed with `--maxWorkers=2`.
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s
@@ -159,14 +159,14 @@ Lost with the old copy (rebuild only if needed): `scripts/_extract_maps_only.ts`
 ## Where things stand
 
 Milestones **R1, V1, A6, A1, A2, A3, V2, A5, V3, V4 and V5 are done** (11 of 36); **Phase V is complete** (DECISIONS
-#139). The game runs with no ROM, from committed `data/` + `static/` (271 JSON, 536 PNGs,
-six tilemaps): 30 runtime-wired maps from Pallet Town through Pewter, Route 3 and Diglett's Cave, Brock and the
+#139). The game runs with no ROM, from committed `data/` + `static/` (272 JSON, 540 PNGs,
+eight tilemaps): 30 runtime-wired maps from Pallet Town through Pewter, Route 3 and Diglett's Cave, Brock and the
 first badge, a battle engine ported from the ASM, and the overworld at the Game Boy's 59.7275 Hz on the ASM's
 2-frame pass (DECISIONS #33, #36). Phase V has rebuilt the 30 maps the lost July–August copy had reached
 (DECISIONS #26), and V5 restored the rest of its fixes. Notes 134–137 and the 07b/08b reviews are closed.
 Note 137 adds a standalone development preview. The game's original opening integration remains open.
 
-The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). A4 checkpoints 01–03 are complete: trade assets, player ID and the unwired transaction (note 144). Plan checkpoint-04 before wiring Route 2. The restart list is in `context/STATUS.md` → *Next up*; the
+The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). A4 checkpoints 01–04 and 05a–c are complete: trade data, player ID, the transaction/dialogue host, movie assets, 16-function movie and return/evolution seam (notes 144–148). Route 2 stays inactive until checkpoint-05d's live host and browser gate; 05d is next. The restart list is in `context/STATUS.md` → *Next up*; the
 milestone-by-milestone detail is in `PROJECT.md` → *State* and `PLAN.md`.
 
 **Keep this section this short.** A finished milestone changes a line here; a slice

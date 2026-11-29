@@ -9,7 +9,7 @@ const normalize = (name: string) => name.replace(/_/g, '').toLowerCase();
 
 describe('numeric sound identity from cartridge header layout', () => {
   // A5c2 CP2: RUN adds one ID and has no bank-1-suffixed symbol.
-  it.skipIf(!existsSync(refs))('all 49 music identities and 32 SFX IDs match independent ASM header counts and banks', () => {
+  it.skipIf(!existsSync(refs))('all 49 music identities and 33 SFX IDs match independent ASM header counts and banks', () => {
     const layout = new Map<number, number>(); let bank = 0;
     for (const raw of read('layout.link').split('\n')) {
       const line = raw.split(';')[0].trim();
@@ -45,7 +45,7 @@ describe('numeric sound identity from cartridge header layout', () => {
       expect(id, name).toBe(symbols.get(name === 'run' ? 'sfxrun' : `sfx${normalize(name)}${audio3Only.includes(name) ? '' : '1'}`));
     expect(SFX_IDS.run).toBe(0x97);
     expect([SFX_IDS.intro_crash, SFX_IDS.intro_whoosh, SFX_IDS.shooting_star]).toEqual([0xbc, 0xbd, 0xc2]);
-    expect(Object.keys(SFX_IDS)).toHaveLength(32);
+    expect(Object.keys(SFX_IDS)).toHaveLength(33);
   });
 
   it('covers committed header-backed music and keeps the direct Flute routine separate', () => {
@@ -91,7 +91,7 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     const field = Object.entries(SFX_IDS).filter(([name]) => !['run', 'intro_crash', 'intro_whoosh', 'shooting_star'].includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
     const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc'].includes(name));
-    expect(shared).toHaveLength(25);
+    expect(shared).toHaveLength(26);
     for (const [name, id] of shared) expect(sfxNameForSound(id, 0x1f), name).toBe(name);
   });
 
@@ -147,12 +147,13 @@ describe('TextCommandSounds (V5g1 checkpoint-03, note 104)', () => {
     expect(rows.find(([command]) => command === 'TX_SOUND_GET_ITEM_1_DUPLICATE')?.[1]).toBe(TEXT_SOUND_IDS.get_item1);
   });
 
-  it('textSoundId reads only its own keys; SFX_GET_ITEM_1 is SFX_Level_Up in bank $08 and $98 has a file only there', () => {
+  it('textSoundId reads only its own keys; SFX_GET_ITEM_1 is SFX_Level_Up in bank $08 and $98 depends on the bank', () => {
     expect(textSoundId('get_item1')).toBe(0x86);
     expect(textSoundId('toString')).toBeUndefined(); expect(textSoundId('press_ab')).toBeUndefined();
     expect(sfxNameForSound(TEXT_SOUND_IDS.get_item1, 0x08)).toBe('level_up');
     expect(sfxNameForSound(TEXT_SOUND_IDS.dex_page_added, 0x08)).toBe('dex_page_added');
-    for (const bank of [0x02, 0x1f, 0x20]) expect(sfxNameForSound(TEXT_SOUND_IDS.dex_page_added, bank)).toBeUndefined();
+    for (const bank of [0x02, 0x1f]) expect(sfxNameForSound(TEXT_SOUND_IDS.dex_page_added, bank)).toBe('trade_machine');
+    expect(sfxNameForSound(TEXT_SOUND_IDS.dex_page_added, 0x20)).toBeUndefined();
   });
 });
 

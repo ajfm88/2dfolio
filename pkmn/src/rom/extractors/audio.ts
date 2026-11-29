@@ -126,6 +126,7 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   teleport_enter1:  { bank: 0x02, addr: 0x41e0 },
   teleport_exit2:   { bank: 0x02, addr: 0x41e3 },
   teleport_enter2:  { bank: 0x02, addr: 0x41e9 },
+  trade_machine:    { bank: 0x02, addr: 0x41c8 }, // SFX_Trade_Machine_1
   poisoned:         { bank: 0x02, addr: 0x41c5 }, // SFX_Poisoned_1
   denied:           { bank: 0x02, addr: 0x41ef }, // SFX_Denied_1
   press_ab:         { bank: 0x02, addr: 0x41b0 },
