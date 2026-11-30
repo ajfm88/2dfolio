@@ -138,6 +138,43 @@ function* service(program: Iterable<unknown>, label: string, requireFrames = fal
   if (requireFrames && frames === 0) throw new Error(`trade return ${label} omitted source-serviced frames`);
 }
 
+/** InGameTrade_RestoreScreen is called both on leaving the party picker and after the transaction. */
+export function* restoreTradeField(screen: TradeReturnScreenPort, snapshot: readonly BattleCell[],
+  enter: (phase: TradeReturnPhase) => void = () => {}): Generator<typeof FRAME> {
+  enter('restore-whiteout');
+  screen.setPalette('white');
+  yield* wait(3); // GBPalWhiteOutWithDelay3.
+
+  enter('restore-map-sprites-font');
+  screen.clearOam();
+  screen.setSpriteUpdatesEnabled(true);
+  yield* service(screen.reloadMapSpriteTilePatterns(), 'restore-map-sprites-font', true);
+
+  enter('restore-buffer2-before-textbox');
+  screen.loadScreenTilesFromBuffer2(snapshot);
+  enter('restore-textbox-patterns');
+  yield* service(screen.loadTextBoxTilePatterns(), 'restore-textbox-patterns', true);
+  enter('restore-default-palette');
+  screen.runDefaultPaletteCommand();
+  enter('restore-default-palette-delay');
+  yield* wait(3);
+
+  enter('restore-tileset-patterns');
+  screen.reloadTilesetTilePatterns();
+  enter('restore-buffer2-after-tileset');
+  screen.loadScreenTilesFromBuffer2(snapshot);
+  enter('restore-tileset-delay');
+  yield* wait(3);
+
+  enter('restore-normal-palette');
+  screen.setPalette('normal');
+  enter('restore-normal-palette-delay');
+  yield* wait(10);
+
+  enter('reload-wild-data');
+  screen.loadWildData();
+}
+
 /**
  * Standalone post-movie continuation. It resumes the real transaction iterator once, lets that iterator own
  * party/Pokédex mutation, runs forced trade evolution, then restores the saved field CPU/BG screen in ASM order.
@@ -241,34 +278,7 @@ export class TradeReturnProgram {
     this.screen.clearScreen();
     yield* this.waitIn('clear-screen-delay', 3);
 
-    this.enter('restore-whiteout');
-    this.screen.setPalette('white');
-    yield* wait(3); // GBPalWhiteOutWithDelay3.
-
-    this.enter('restore-map-sprites-font');
-    this.screen.clearOam();
-    this.screen.setSpriteUpdatesEnabled(true);
-    yield* this.portFrames('restore-map-sprites-font', () => this.screen.reloadMapSpriteTilePatterns(), true, true);
-
-    this.enter('restore-buffer2-before-textbox');
-    this.screen.loadScreenTilesFromBuffer2(this.snapshot);
-    yield* this.portFrames('restore-textbox-patterns', () => this.screen.loadTextBoxTilePatterns(), true);
-    this.enter('restore-default-palette');
-    this.screen.runDefaultPaletteCommand();
-    yield* this.waitIn('restore-default-palette-delay', 3);
-
-    this.enter('restore-tileset-patterns');
-    this.screen.reloadTilesetTilePatterns();
-    this.enter('restore-buffer2-after-tileset');
-    this.screen.loadScreenTilesFromBuffer2(this.snapshot);
-    yield* this.waitIn('restore-tileset-delay', 3);
-
-    this.enter('restore-normal-palette');
-    this.screen.setPalette('normal');
-    yield* this.waitIn('restore-normal-palette-delay', 10);
-
-    this.enter('reload-wild-data');
-    this.screen.loadWildData();
+    yield* restoreTradeField(this.screen, this.snapshot, phase => this.enter(phase));
     yield* this.portFrames('redraw-map-view', () => this.screen.redrawMapView());
     return { completed: true, action: 'tradeReturnComplete' };
   }

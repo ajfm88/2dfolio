@@ -7,6 +7,7 @@ import { potionSampleScript } from '../overworld/item_pickup';
 import { buildSleepingOldManScript, buildOldMan1Script, buildOldMan2Script } from './viridian_city';
 import { shouldPikachuFollow } from '../pikachu/pikachu_follower';
 import { getPikachuHappiness } from '../pikachu/pikachu_happiness';
+import { tradeDialogue } from './trade_dialogue';
 import { TOGGLE } from '../overworld/toggleable_objects';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
@@ -60,6 +61,7 @@ export function girlText(ctx: TextHandlerContext): ScriptCommand[] {
   return displayTextID([print(`ViridianCityPrintGirlText.${ctx.hasFlag('GOT_POKEDEX') ? 'WhenIGoShopText' : 'HasntHadHisCoffeeYetText'}`)]);
 }
 
+registerTextHandler('Route2TradeHouse', 2, ctx => tradeDialogue(1, ctx.party));
 registerTextHandler('RedsHouse1F', 1, momText);
 registerTextHandler('RedsHouse1F', 2, tvText);
 registerTextHandler('BluesHouse', 1, daisyText);

@@ -309,9 +309,8 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
       currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2') : currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL'));
     const noAuto = !mapAutoTextBox(currentMapName);
     const programCall = noAuto || currentMapName === 'DiglettsCaveRoute11' ? mapTextCall(currentMapName, npcData.textId) : undefined;
-    // No text yet: the trade kid (trades are A4) and Oak's Aide (HM05 is A2). Do nothing rather than open an
-    // empty text box. A no-auto-box map's own program needs no extracted string: Museum 1F's farcalled PrintText
-    // bodies have none (V3 checkpoint-01 fix, note 88 §11).
+    // Unhandled empty NPC entries have no display program. The Route 2 trade kid
+    // returns above through its registered text handler.
     if (!text && !(programCall?.call === 'text' || programCall?.call === 'printText')) {
       ow.interactedNpc = null;
       return null;

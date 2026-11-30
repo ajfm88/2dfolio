@@ -15,6 +15,8 @@ export const mainTest = {
   beginEscapeRope, get escapeRope() { return escapeRope; },
   set lastBlackoutWarp(value: { destMap: string; destWarpId: number }) { lastBlackoutWarp = value; },
   init, gameLoop, renderLiveBattle, startBattle, startTrainerBattle, engageTrainer, handleOverworldAction,
+  renderTrade() { if (tradeLinkState && evolutionCurrent) renderEvolution(); else tradeRender(); },
+  get tradeLoading() { return !!tradeLoading && !tradeLoading.error; },
   get pageTicks() { return pageTicks; }, get random() { return sessionRandom; },
   get boxes() { return pcBoxes; }, get money() { return playerMoney; }, set money(value: number) { playerMoney=value; },
   renderBattleEntry, get battleEntry() { return battleEntry; }, ow,
@@ -48,6 +50,7 @@ export const mainTest = {
     if (currentSession && !currentSession.done) currentSession.abort();
     state = 'overworld'; currentSession = null; battleInput = null; menuClose = null; closingSave = false;
     closeForEscapeRope = false; escapeRope = null; escapeRopeLoading = false;
+    tradeLoading = null; tradeFrames = null; tradeLinkState = 0; forceEvolution = false; evolutionCurrent = null;
     textBox.dismiss(); fadeAlpha = 0; fadeDir = null;
     fadeCallback = null; prevTickInPassState = false; pendingWarpMusic = null;
     introFrames = 0; introMapReady = false;

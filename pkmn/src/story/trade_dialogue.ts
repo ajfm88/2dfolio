@@ -1,4 +1,4 @@
-// DoInGameTradeDialogue. Deliberately not registered until the animation host exists.
+// DoInGameTradeDialogue, engine/events/in_game_trades.asm.
 import type { BattlePokemon } from '../battle';
 import { inGameTrade, inGameTradeOffer } from '../in_game_trades';
 import type { PendingTradeAnimation, ScriptCommand } from '../script/types';
@@ -8,29 +8,20 @@ export function tradeDialogue(index: number, party: BattlePokemon[]): ScriptComm
   const offer = inGameTradeOffer(index);
   const bindings = { inGameTradeGiveMonName: offer.giveMonName, inGameTradeReceiveMonName: offer.receiveMonName };
   const print = (name: string): ScriptCommand => ({ type: 'printText', program: `${name}${offer.row.dialogueSet + 1}Text`, bindings });
-  if (offer.text === 'AfterTrade') return displayTextID([print('AfterTrade')]);
-  return displayTextID([print('WannaTrade'), { type: 'yesNoChoice', no: [print('NoTrade')], yes: [
+  if (offer.text === 'AfterTrade') return displayTextID([{ type: 'saveTradeScreen' }, print('AfterTrade')]);
+  return displayTextID([{ type: 'saveTradeScreen' }, print('WannaTrade'), { type: 'yesNoChoice', no: [print('NoTrade')], yes: [
     { type: 'fieldPartyChoice', party, then: slot => {
       const iterator = inGameTrade(index, party, slot === null ? 'cancel' : slot);
       const first = iterator.next();
       if (first.done) return [print(first.value)];
       if (first.value.kind !== 'ConnectCable' || slot === null) throw new Error('Unexpected trade step');
       let pending: PendingTradeAnimation | undefined;
-      const resume = (): ScriptCommand[] => {
-        const next = iterator.next();
-        if (!next.done) {
-          if (next.value.kind !== 'TradeEvolution') throw new Error('Expected trade evolution');
-          return [{ type: 'tradeEvolution', candidate: next.value.candidate }, { type: 'tradeResume', resume }];
-        }
-        if (next.value !== 'Thanks') throw new Error('Unexpected trade result');
-        return [{ type: 'printText', program: 'TradedForText', bindings }, print('Thanks')];
-      };
-      return [{ type: 'printText', program: 'ConnectCableText', bindings }, { type: 'tradeHandoff', pending: () => {
+      return [{ type: 'printText', program: 'ConnectCableText', bindings }, { type: 'tradeHandoff', species: [offer.row.giveSpecies, offer.row.receiveSpecies], pending: () => {
         if (pending) return pending;
         const next = iterator.next();
         if (next.done || next.value.kind !== 'TradeAnimation') throw new Error('Expected trade animation');
         return pending = { iterator, animation: next.value, selectedSlot: slot };
-      } }, { type: 'tradeResume', resume }];
+      } }, { type: 'printText', program: 'TradedForText', bindings }, print('Thanks')];
     } },
   ] }]);
 }

@@ -2,6 +2,11 @@ import { getPikachuEmotionModifier, setPikachuEmotionModifier } from './pikachu/
 import { mapChangeSound } from './overworld/map_change_sound';
 import { escapeRopeDestination } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
+import { TradeFieldDisplay, type TradeFieldSnapshot } from './overworld/trade_field';
+import { TradeReturnProgram, restoreTradeField, evolutionBWouldCancel, type TradeForcedEvolutionPort } from './battle/trade_return';
+import { loadLiveTradeMedia, startLiveTradeMovie } from './battle/trade_live';
+import { TradeMovieSurface } from './battle/trade_movie_surface';
+import type { ScriptAction } from './script/script_controller';
 import { installOverworldRandom } from './overworld/overworld_random';
 import { getCompletedTradeFlags, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
 import { packOptions, unpackOptions } from './battle/battle_bridge';
@@ -32,6 +37,7 @@ import {
   getCtx,
   getScale,
   captureUi,
+  captureNative,
   beginSpriteLog,
   endSpriteLog,
   drawExclamationBubble,
@@ -193,6 +199,7 @@ type GameState =
   | "save_menu"
   | "pikachu_emotion"
   | "dex"
+  | "trade"
   | "evolution"
   | "battle_return"
   | "walking_poison"
@@ -260,6 +267,8 @@ const defeatedTrainers = new Set<string>();
 let lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
 
 // Evolution state machine
+let forceEvolution = false;
+let tradeLinkState = 0;
 let evolutionQueue: EvolutionCandidate[] = [];
 let evolutionCurrent: EvolutionCandidate | null = null;
 let evolutionPhase: 'text_evolving' | 'pre_anim' | 'animate' | 'cancelled' | 'text_evolved' | 'done' = 'done';
@@ -905,6 +914,105 @@ function resetOnBlackout(): void {
   pikachuFollower.visible = false;
 }
 
+type TradeAction = Extract<ScriptAction, { type: 'tradeAnimation' | 'restoreTradePartyScreen' }>;
+let tradeFrames: Generator<void> | null = null;
+let tradeLoading: { error?: unknown } | null = null;
+let tradeRender: () => void;
+let tradeReturnField: TradeFieldDisplay | null = null;
+
+function tradeField(saved: TradeFieldSnapshot, movie?: ReturnType<typeof startLiveTradeMovie>): TradeFieldDisplay {
+  return new TradeFieldDisplay(gameMap, player, textBox, saved, sheet => {
+    const original = player.spriteSheet;
+    player.spriteSheet = sheet;
+    try {
+      uiTiles.clear();
+      if (saved.text.border) uiTiles.cover(0, 96, 160, 48);
+      fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower);
+      return captureNative(() => renderFieldActors(player.getCameraX(), player.getCameraY()));
+    } finally { player.spriteSheet = original; }
+  }, movie && { clearCpu: () => movie.surface.clearCpu(), clearSprites: () => movie.surface.clearSprites(),
+    vblank: () => movie.surface.vblank(), render: movie.render });
+}
+
+const tradeEvolution: TradeForcedEvolutionPort = {
+  setForceEvolution: value => { forceEvolution = value; },
+  setLinkState: value => { tradeLinkState = value; },
+  *present(candidate) {
+    startEvolutionPresentation(candidate);
+    let lastFrame: HTMLCanvasElement | null = null;
+    while (evolutionCurrent) {
+      lastFrame = captureNative(renderEvolution);
+      yield;
+      updateEvolution();
+    }
+    if (lastFrame && tradeReturnField) tradeReturnField.setEvolutionClear(lastFrame);
+  },
+  playDefaultMusic: () => { const track = getMapMusic(currentMapName); if (track) playDefaultMusic(track); },
+};
+
+function* runPartyTradeRestore(action: Extract<TradeAction, { type: 'restoreTradePartyScreen' }>): Generator<void> {
+  const field = tradeField(action.saved);
+  tradeRender = () => field.render();
+  for (const _ of restoreTradeField(field, action.saved.cells)) { void _; field.frame(); yield; }
+  action.finish();
+}
+
+function* runTradeMovie(action: Extract<TradeAction, { type: 'tradeAnimation' }>,
+  media: Awaited<ReturnType<typeof loadLiveTradeMedia>>): Generator<void> {
+  const surface = new TradeMovieSurface(media.assets);
+  for (const _ of surface.loadHpBarAndStatusTilePatterns(media.assets.extra)) { void _; surface.vblank(); yield; }
+  const pending = action.pending();
+  const movie = startLiveTradeMovie(pending, media, packOptions(optionMenu.options), surface);
+  tradeRender = movie.render;
+  while (true) {
+    const step = movie.movie.advance();
+    if (step.kind === 'frame') { yield; continue; }
+    if (step.kind !== 'done') throw new Error('trade movie lost its completion result');
+    const field = tradeField(action.saved, movie);
+    tradeReturnField = field;
+    const returning = new TradeReturnProgram(step.result, pending, action.saved.cells, field, tradeEvolution);
+    tradeRender = () => field.render();
+    while (true) {
+      const next = returning.advance();
+      if (next.kind === 'frame') { yield; continue; }
+      if (next.kind !== 'done') throw new Error('trade field return lost its completion result');
+      tradeReturnField = null;
+      advanceActiveScript();
+      return;
+    }
+  }
+}
+
+function beginTradeAction(action: TradeAction): void {
+  if (tradeFrames || tradeLoading) throw new Error('trade display already active');
+  state = 'trade';
+  if (action.type === 'restoreTradePartyScreen') {
+    tradeFrames = runPartyTradeRestore(action);
+    tickTrade();
+    return;
+  }
+  tradeRender = () => { renderOverworldScene(player.getCameraX(), player.getCameraY()); textBox.render(); };
+  const loading: { error?: unknown } = {};
+  tradeLoading = loading;
+  void loadLiveTradeMedia(action.species).then(media => {
+    tradeFrames = runTradeMovie(action, media);
+    tradeLoading = null;
+  }, error => { loading.error = error; });
+}
+
+function tickTrade(): void {
+  if (!tradeFrames) throw new Error('trade frame program missing');
+  try {
+    if (!tradeFrames.next().done) return;
+  } catch (error) {
+    tradeLoading = { error };
+    throw error;
+  }
+  tradeFrames = null;
+  state = 'script';
+  updateScriptState(false, true);
+}
+
 /** Start the next evolution in the queue. */
 function startNextEvolution(): void {
   const candidate = evolutionQueue.shift();
@@ -914,6 +1022,12 @@ function startNextEvolution(): void {
     return;
   }
 
+  forceEvolution = false;
+  state = 'evolution';
+  startEvolutionPresentation(candidate);
+}
+
+function startEvolutionPresentation(candidate: EvolutionCandidate): void {
   evolutionCurrent = candidate;
   evolutionPhase = 'text_evolving';
   evolutionOldSprite = null;
@@ -921,7 +1035,6 @@ function startNextEvolution(): void {
   evolutionOldSilhouette = null;
   evolutionNewSilhouette = null;
   evolutionWaitingForInput = false;
-  state = 'evolution';
 
   const pName = candidate.pokemon.nickname;
   // assembly: _IsEvolvingText — "What? {name}\nis evolving!"
@@ -945,6 +1058,9 @@ function startNextEvolution(): void {
     evolutionNewSilhouette = createSilhouette(newSprites.front);
     // Once sprites are loaded, allow the text to be dismissed
     evolutionWaitingForInput = true;
+  }).catch(error => {
+    if (tradeLinkState) tradeLoading = { error };
+    else throw error;
   });
 }
 
@@ -989,7 +1105,7 @@ function updateEvolution(): void {
 
     case 'animate': {
       // B button cancels evolution (assembly: Evolution_CheckForCancel)
-      if (isPressed('b')) {
+      if (evolutionBWouldCancel(forceEvolution, isPressed('b'))) {
         evolutionShowNew = false;
         const pName = evolutionCurrent.pokemon.nickname;
         // assembly: _StoppedEvolvingText — "Huh? {name}\nstopped evolving!"
@@ -1012,9 +1128,11 @@ function updateEvolution(): void {
             evolutionShowNew = true; // show new species
             const pName = evolutionCurrent.pokemon.nickname;
             const newName = speciesDisplayName(evolutionCurrent.targetSpecies);
-            applyEvolution(evolutionCurrent.pokemon, evolutionCurrent.targetSpecies);
-            markOwned(evolutionCurrent.targetSpecies.id);
-            markSeen(evolutionCurrent.targetSpecies.id);
+            if (tradeLinkState === 0) {
+              applyEvolution(evolutionCurrent.pokemon, evolutionCurrent.targetSpecies);
+              markOwned(evolutionCurrent.targetSpecies.id);
+              markSeen(evolutionCurrent.targetSpecies.id);
+            }
             // assembly: _EvolvedText + _IntoText — "{name} evolved\ninto {newname}!"
             evolutionTextLines = [`${pName} evolved`, `into ${newName}!`];
             evolutionPhase = 'text_evolved';
@@ -1034,14 +1152,14 @@ function updateEvolution(): void {
     case 'cancelled':
       if (isPressed('a')) {
         evolutionCurrent = null;
-        startNextEvolution();
+        if (tradeLinkState === 0) startNextEvolution();
       }
       break;
 
     case 'text_evolved':
       if (isPressed('a')) {
         evolutionCurrent = null;
-        startNextEvolution();
+        if (tradeLinkState === 0) startNextEvolution();
       }
       break;
   }
@@ -1532,6 +1650,12 @@ function enterMapAfterBattle(): void {
 
 /** One game tick — all update logic (no rendering). */
 function gameTick(): void {
+  // Waiting for committed assets costs no cartridge VBlanks, RNG draws or audio updates.
+  if (state === 'trade' && tradeLoading) {
+    if (tradeLoading.error) throw tradeLoading.error;
+    holdAudioClock();
+    return;
+  }
   pageTicks++;
   // PlayPikachuSoundClip between `di` and `ei` (core/cpu_freeze.ts): no VBlank and no program. The hardware clock
   // above still counts. Play time is wall-clock (V5f ruling 2), so the next serviced tick adds the whole span.
@@ -1832,103 +1956,10 @@ function gameTick(): void {
     } else {
       state = "overworld";
     }
+  } else if (state === "trade") {
+    tickTrade();
   } else if (state === "script") {
-    const scriptDeps: ScriptDeps = {
-      textBox, player, gameMap, npcs, playerParty, playerBag,
-      pcItems,
-      pcStorage: { party: playerParty, boxes: pcBoxes, getCurrentBox: () => currentPcBox,
-        setCurrentBox: index => { currentPcBox = index; }, withdraw: withdrawMon, boxStats: boxStatsMon, hasFlag,
-        saveGame: writeSave, isPikachuFollowingDisabled },
-      getMoney: () => playerMoney,
-      setMoney: amount => { playerMoney = amount; },
-      restoreMapMusic: entry => {
-        const track = getMapMusic(currentMapName);
-        if (!track) return;
-        if (entry === 'nurse') restoreNurseMusic(track);
-        else if (entry === 'pn') void playMusicNew(track);
-        else playDefaultMusic(track);
-      },
-      resetPassClock: () => passClock.reset(),
-      setTrainerBeaten: npcId => {
-        const npc = npcs.find(n => n.data.id === npcId);
-        if (!npc) throw new Error(`missing trainer ${npcId}`);
-        npc.data.defeated = true;
-        markDefeated(npcId);
-      },
-      pikachuTile: pikachuFollower.visible ? { x: pikachuFollower.tileX, y: pikachuFollower.tileY } : undefined,
-      pikachuFollower,
-    };
-    const stepsBefore = player.stepsCompleted;
-    const scriptAction = runScript(scriptDeps, isPass);
-    if (isPass) passClock.delay(player.takeFrameDelay()); // a pushed hop lands too
-    if (player.stepsCompleted !== stepsBefore && player.stepWasHop && scriptAction?.type !== 'overworldStep') {
-      const action = handleStepComplete(overworldDeps(), ow, true);
-      if (action) {
-        handleOverworldAction(action);
-        return;
-      }
-    }
-    if (scriptAction) {
-      switch (scriptAction.type) {
-        case 'overworldStep': {
-          const action = handleStepComplete(overworldDeps(), ow, true);
-          if (action) handleOverworldAction(action);
-          break;
-        }
-        case 'scriptEnded': {
-          state = 'overworld';
-          applyStory();
-          const wasVis = pikachuFollower.visible;
-          pikachuFollower.visible = followerCanDraw();
-          if (pikachuFollower.visible && !wasVis) {
-            pikachuFollower.spawn(player.x, player.y, player.direction);
-          }
-          if (scriptAction.resumePass) {
-            readJoypad();
-            restOfPass(overworldDeps());
-          }
-          break;
-        }
-        case 'catchDemo': {
-          // ViridianCity.asm / PalletTown.asm set wBattleType (BATTLE_TYPE_OLD_MAN 1 / BATTLE_TYPE_PIKACHU 4),
-          // wCurOpponent and wCurEnemyLevel: a wild battle on the battle engine, which runs the simulated
-          // input and ItemUseBall's demo branches (A5f checkpoint-04).
-          const enemy = createPokemon(scriptAction.species, scriptAction.level);
-          if (!enemy) {
-            console.error(`catchDemo: unknown species ${scriptAction.species}`);
-            advanceActiveScript();
-            break;
-          }
-          const encounter: LiveBattleEncounter = {kind:'demo', battleType:scriptAction.battleType === 'OLD_MAN' ? 1 : 4,
-            species:enemy.species.id, level:enemy.level};
-          beginBattleEntry(false, enemy.level, POKEDEX_ORDER.indexOf(enemy.species.id)+1, 0, () => {
-            currentSession!.start();
-            state = 'battle';
-          }, encounter);
-          break;
-        }
-        case 'startBattleTransition':
-          startTrainerBattle(scriptAction.trainerClass, scriptAction.partyIndex, {
-            endBattleLabels: scriptAction.endBattleLabels,
-            gymLeaderNo: scriptAction.gymLeaderNo,
-          });
-          break;
-        case 'warp':
-          warpToMap(scriptAction.map, scriptAction.warpId);
-          break;
-        case 'openStartMenu':
-          openStartMenu();
-          break;
-        case 'townMap':
-          // TownMapText's farcall DisplayTownMap, inside its retained display
-          townMapFromScript = true;
-          state = "town_map";
-          townMap.show(currentMapName);
-          break;
-      }
-    }
-    const sfa = getScriptFadeAlpha();
-    if (sfa !== null) fadeAlpha = sfa;
+    updateScriptState(isPass);
   } else if (state === "pikachu_emotion") {
     if (isPikachuEmotionActive()) {
       if (pikachuEmotionPhase() === 'mapview' || pikachuEmotionPhase() === 'closing') {
@@ -2073,6 +2104,109 @@ function gameTick(): void {
   }
 }
 
+function updateScriptState(isPass: boolean, displayAdvanced = false): void {
+  const scriptDeps: ScriptDeps = {
+    textBox, player, gameMap, npcs, playerParty, playerBag,
+    pcItems,
+    pcStorage: { party: playerParty, boxes: pcBoxes, getCurrentBox: () => currentPcBox,
+      setCurrentBox: index => { currentPcBox = index; }, withdraw: withdrawMon, boxStats: boxStatsMon, hasFlag,
+      saveGame: writeSave, isPikachuFollowingDisabled },
+    getMoney: () => playerMoney,
+    setMoney: amount => { playerMoney = amount; },
+    restoreMapMusic: entry => {
+      const track = getMapMusic(currentMapName);
+      if (!track) return;
+      if (entry === 'nurse') restoreNurseMusic(track);
+      else if (entry === 'pn') void playMusicNew(track);
+      else playDefaultMusic(track);
+    },
+    resetPassClock: () => passClock.reset(),
+    setTrainerBeaten: npcId => {
+      const npc = npcs.find(n => n.data.id === npcId);
+      if (!npc) throw new Error(`missing trainer ${npcId}`);
+      npc.data.defeated = true;
+      markDefeated(npcId);
+    },
+    pikachuTile: pikachuFollower.visible ? { x: pikachuFollower.tileX, y: pikachuFollower.tileY } : undefined,
+    pikachuFollower,
+  };
+  const stepsBefore = player.stepsCompleted;
+  const scriptAction = runScript(scriptDeps, isPass, displayAdvanced);
+  if (isPass) passClock.delay(player.takeFrameDelay()); // a pushed hop lands too
+  if (player.stepsCompleted !== stepsBefore && player.stepWasHop && scriptAction?.type !== 'overworldStep') {
+    const action = handleStepComplete(overworldDeps(), ow, true);
+    if (action) {
+      handleOverworldAction(action);
+      return;
+    }
+  }
+  if (scriptAction) {
+    switch (scriptAction.type) {
+      case 'overworldStep': {
+        const action = handleStepComplete(overworldDeps(), ow, true);
+        if (action) handleOverworldAction(action);
+        break;
+      }
+      case 'scriptEnded': {
+        state = 'overworld';
+        applyStory();
+        const wasVis = pikachuFollower.visible;
+        pikachuFollower.visible = followerCanDraw();
+        if (pikachuFollower.visible && !wasVis) {
+          pikachuFollower.spawn(player.x, player.y, player.direction);
+        }
+        if (scriptAction.resumePass) {
+          readJoypad();
+          restOfPass(overworldDeps());
+        }
+        break;
+      }
+      case 'catchDemo': {
+        // ViridianCity.asm / PalletTown.asm set wBattleType (BATTLE_TYPE_OLD_MAN 1 / BATTLE_TYPE_PIKACHU 4),
+        // wCurOpponent and wCurEnemyLevel: a wild battle on the battle engine, which runs the simulated
+        // input and ItemUseBall's demo branches (A5f checkpoint-04).
+        const enemy = createPokemon(scriptAction.species, scriptAction.level);
+        if (!enemy) {
+          console.error(`catchDemo: unknown species ${scriptAction.species}`);
+          advanceActiveScript();
+          break;
+        }
+        const encounter: LiveBattleEncounter = {kind:'demo', battleType:scriptAction.battleType === 'OLD_MAN' ? 1 : 4,
+          species:enemy.species.id, level:enemy.level};
+        beginBattleEntry(false, enemy.level, POKEDEX_ORDER.indexOf(enemy.species.id)+1, 0, () => {
+          currentSession!.start();
+          state = 'battle';
+        }, encounter);
+        break;
+      }
+      case 'startBattleTransition':
+        startTrainerBattle(scriptAction.trainerClass, scriptAction.partyIndex, {
+          endBattleLabels: scriptAction.endBattleLabels,
+          gymLeaderNo: scriptAction.gymLeaderNo,
+        });
+        break;
+      case 'warp':
+        warpToMap(scriptAction.map, scriptAction.warpId);
+        break;
+      case 'openStartMenu':
+        openStartMenu();
+        break;
+      case 'tradeAnimation':
+      case 'restoreTradePartyScreen':
+        beginTradeAction(scriptAction);
+        break;
+      case 'townMap':
+        // TownMapText's farcall DisplayTownMap, inside its retained display
+        townMapFromScript = true;
+        state = "town_map";
+        townMap.show(currentMapName);
+        break;
+    }
+  }
+  const sfa = getScriptFadeAlpha();
+  if (sfa !== null) fadeAlpha = sfa;
+}
+
 /** Run the game ticks due at `now`. Returns false if none were due. */
 /** The boxes and menus drawn over the map in the current state (the UI layer). */
 function drawUiLayer(): void {
@@ -2120,6 +2254,7 @@ function checkUiEntry(): void {
   lastDisplayRevision = textBox.displayRevision;
   // START owns both DisplayTextIDInit and RedisplayStartMenu sprite hooks.
   // Still latch the opening so submenu transitions cannot add a second rising edge.
+  if (state === 'trade') { uiEntry.opened(true); return; }
   if (state === 'start_menu' || state === 'save_menu' || state === 'menu_closing') return;
   if (!rising && !newDisplay) return;
   // The faint text's DisplayTextIDInit UpdateSprites: ShouldPikachuSpawn's .dont_spawn.
@@ -2225,6 +2360,9 @@ function gameLoop(now = 0): void {
     renderBattleEntry();
   } else if (state === "battle") {
     renderLiveBattle();
+  } else if (state === "trade") {
+    if (tradeLinkState && evolutionCurrent) renderEvolution();
+    else tradeRender();
   } else if (state === "evolution") {
     renderEvolution();
   } else if (state === "battle_return") {
@@ -2321,6 +2459,10 @@ function gameLoop(now = 0): void {
  */
 function renderOverworldScene(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
   gameMap.render(camX, camY);
+  renderFieldActors(camX, camY, invertBg, playerOffsetY);
+}
+
+function renderFieldActors(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
   const bgp = invertBg ? (walkingPoison?.bgp ?? 0xe4) : 0xe4;
   const palette = invertBg && bgp !== 0xe4 ? getPaletteColors(getActivePalette()) : null;
   if (palette) applyBgShades(getCtx(), bgp, palette);

@@ -43,11 +43,11 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** A4 in-game trades. Checkpoints 01–04 and 05a–c are complete:
+**Current priority:** A4 in-game trades. Checkpoints 01–04 and 05a–d are complete:
 trade data and movie assets are extracted, player ID is saved, and the transaction,
 dialogue/party-menu host, 16-function movie and return/evolution seam are reviewed.
-Next is 05d's live Route 2 trade and browser gate (notes 144–148). Checkpoint-06
-then handles the remaining Yellow trades and audit.
+The live Route 2 trade passed the user's browser check on 2026-11-28 (note 149).
+Plan checkpoint-06 next for the remaining Yellow trades and audit.
 A2 and A3 are complete and player-verified. The battle-mechanics audit closed
 through checkpoint-11; Phase R and Phase V are complete.
 The remaining opening timing work is parked until after the main game
@@ -56,7 +56,7 @@ The remaining opening timing work is parked until after the main game
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-11-27 — A4 checkpoint-05b complete (11/36 milestones)
+## State as of 2026-11-28 — A4 checkpoint-05d complete (11/36 milestones)
 
 - **R1, V1, A6, A1, A2, A3, V2, A5, V3, V4 and V5 are done (11/36 milestones); Phase V is complete** (DECISIONS #139, note
   109 §10). The game runs with no ROM from 30 runtime-wired maps, Pallet Town through Pewter, Route 3 and Diglett's
@@ -86,12 +86,12 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   are separate work.
 - **A2–A3:** TM/HM teaching and gifts, walking poison, Repel, Escape Rope and
   whiteout are complete and player-verified (notes 142–143).
-- **A4:** checkpoints 01–04 and 05a–c added trade dialogue, ten ROM rows, the
+- **A4:** checkpoints 01–04 and 05a–d added trade dialogue, ten ROM rows, the
   cartridge player ID, transaction, party-choice host, movie assets, trade-ball
-  effects, 16-function movie and return/evolution seam. Route 2 stays inactive
-  until 05d's live integration; later-map trades and audit are checkpoint-06.
-- **Tests:** last full green ROM **8,180/8,180**, no-ROM **7,774 pass / 406 skip**, 331 files
-  (2026-11-28, `--maxWorkers=2`, A4 checkpoint-05c4). Typecheck and build pass.
+  effects, 16-function movie and return/evolution seam. Route 2's live integration
+  is reviewed and player-verified; later-map trades and audit are checkpoint-06.
+- **Tests:** last full green ROM **8,184/8,184**, no-ROM **7,778 pass / 406 skip**, 332 files
+  (2026-11-28, `--maxWorkers=2`, A4 checkpoint-05d code). Typecheck and build pass.
 - **Opening:** 07b/08b reviews and notes 134–137 are closed. The development preview exercises the reusable
   foreground program with an original geometric cutscene. The game still reaches the title after the shooting star.
   The original 2c3 timing, live unit 3 integration, combined unit 4 audit, and O-59 remain open.
