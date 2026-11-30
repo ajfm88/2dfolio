@@ -121,6 +121,12 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
   })();
 }
 
+export function tradeAnimationData() {
+  if (!data) throw new Error('trade requires loaded animation data');
+  return { animations: data.animations, tiles: data.moveAnimationTiles, poof: data.sounds.get('ball_poof')!,
+    swap: data.sounds.get('swap')! };
+}
+
 async function loadBattleCries(): Promise<ReadonlyMap<number, BattleSfx>> {
   const bodies: Promise<readonly [number, BattleSfx]>[] = [];
   for (let id = CRY_SFX_START; id < CRY_SFX_END; id += 3) {

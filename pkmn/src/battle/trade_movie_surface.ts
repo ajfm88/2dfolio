@@ -104,7 +104,6 @@ export class TradeMovieSurface {
   /** VRAM vFrontPic tiles $00..$30; CopyVideoData replaces eight per VBlank. */
   private readonly frontTiles: ({ image: RawImage; tile: number } | null)[] = Array(49).fill(null);
   private animationState?: BattleState;
-  private autoThird = 0;
   private pendingCopy: { map: MapId; third: 0 | 1 | 2 } | null = null;
   private pendingCable: { dest: 0x8c | 0x94; source: number[] } | null = null;
   private pendingFront: { image: RawImage; start: number; count: number } | null = null;
@@ -162,6 +161,15 @@ export class TradeMovieSurface {
   }
 
   clearCpu(): void { for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) this.screen.put(x, y, ' '); }
+  /** LoadHpBarAndStatusTilePatterns writes the same VRAM atlas that the movie later uses. */
+  *loadHpBarAndStatusTilePatterns(image: RawImage): Generator<void> {
+    const count = image.width * image.height / 64;
+    for (let first = 0; first <= count; first += 8) {
+      for (let tile = first; tile < Math.min(first + 8, count); tile++)
+        this.bgTiles.set(0x62 + tile, { image, tile });
+      yield;
+    }
+  }
   putCpu(x: number, y: number, cell: BattleCell): void { this.screen.put(x, y, cell); }
   cpuAt(x: number, y: number): BattleCell | null { return this.screen.at(x, y); }
   bgAt(map: MapId, x: number, y: number): number { return this.maps[map][(y & 31) * 32 + (x & 31)]; }
@@ -198,9 +206,10 @@ export class TradeMovieSurface {
   vblank(): void {
     this.screen.scx = this.hSCX & 255; this.screen.scy = this.hSCY & 255;
     if (this.autoBgTransfer && textBgTransfer.enabled) {
-      for (let y = this.autoThird * 6; y < this.autoThird * 6 + 6; y++) for (let x = 0; x < 20; x++)
+      const third = textBgTransfer.nextPortion;
+      for (let y = third * 6; y < third * 6 + 6; y++) for (let x = 0; x < 20; x++)
         this.putBg(this.autoDestination, x, y, this.cellId(this.screen.at(x, y) ?? ' '));
-      this.autoThird = (this.autoThird + 1) % 3;
+      textBgTransfer.tick();
     }
     if (this.pendingCopy) {
       const { map, third } = this.pendingCopy;

@@ -195,7 +195,8 @@ describe('internal trade movie surface, source layouts', () => {
       fx('ball_poof', 0x93), fx('trade_machine', 0x98), fx('swap', 0xae));
     state.wAnimationID = 0xaa; state.hWhoseTurn = 0; state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
     s.autoBgTransfer = true; s.autoDestination = 1; s.putCpu(1, 1, 0x31);
-    const old = textBgTransfer.enabled;
+    const old = textBgTransfer.enabled, oldPortion = textBgTransfer.nextPortion;
+    textBgTransfer.resetPortion();
     textBgTransfer.enabled = true;
     try {
       const program = playAnimation(state, host);
@@ -210,7 +211,31 @@ describe('internal trade movie surface, source layouts', () => {
       s.vblank();
       expect(s.bgAt(1, 1, 1)).toBe(0x31);
       for (const frame of program) { expect(frame).toBe('serviced'); s.vblank(); }
-    } finally { textBgTransfer.enabled = old; }
+    } finally {
+      textBgTransfer.resetPortion();
+      for (let i = 0; i < oldPortion; i++) textBgTransfer.tick();
+      textBgTransfer.enabled = old;
+    }
+  });
+
+  it.each([0, 1, 2])('inherits the field BG transfer phase %i', phase => {
+    const oldEnabled = textBgTransfer.enabled, oldPortion = textBgTransfer.nextPortion;
+    textBgTransfer.enabled = true;
+    textBgTransfer.resetPortion();
+    for (let i = 0; i < phase; i++) textBgTransfer.tick();
+    try {
+      const s = fresh();
+      s.autoBgTransfer = true; s.autoDestination = 1;
+      for (let row = 0; row < 18; row++) s.putCpu(1, row, 0x31);
+      s.vblank();
+      expect(s.bgAt(1, 1, phase * 6 + 1)).toBe(0x31);
+      expect(s.bgAt(1, 1, ((phase + 1) % 3) * 6 + 1)).toBe(0x7f);
+      expect(textBgTransfer.nextPortion).toBe((phase + 1) % 3);
+    } finally {
+      textBgTransfer.resetPortion();
+      for (let i = 0; i < oldPortion; i++) textBgTransfer.tick();
+      textBgTransfer.enabled = oldEnabled;
+    }
   });
 
   it('renders OBJ transparency and flip from the installed atlas, then restores icons after an atlas overwrite', () => {

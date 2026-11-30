@@ -146,7 +146,7 @@ Everything else runs inside `game/`:
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-11-27 (A4 checkpoint-05b): 8,148/8,148.** No-ROM 7,745 pass / 403 skip, 327 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-11-28 (A4 checkpoint-05d code): 8,184/8,184.** No-ROM 7,778 pass / 406 skip, 332 files; both suites passed with `--maxWorkers=2`.
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s
@@ -166,7 +166,7 @@ first badge, a battle engine ported from the ASM, and the overworld at the Game 
 (DECISIONS #26), and V5 restored the rest of its fixes. Notes 134–137 and the 07b/08b reviews are closed.
 Note 137 adds a standalone development preview. The game's original opening integration remains open.
 
-The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). A4 checkpoints 01–04 and 05a–c are complete: trade data, player ID, the transaction/dialogue host, movie assets, 16-function movie and return/evolution seam (notes 144–148). Route 2 stays inactive until checkpoint-05d's live host and browser gate; 05d is next. The restart list is in `context/STATUS.md` → *Next up*; the
+The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). A4 checkpoints 01–04 and 05a–d are complete: trade data, player ID, transaction/dialogue host, movie assets, 16-function movie, return/evolution seam, and the live Route 2 trade, player-verified 2026-11-28 (notes 144–149). **Plan A4 checkpoint-06 next** for the remaining Yellow trades and audit. The restart list is in `context/STATUS.md` → *Next up*; the
 milestone-by-milestone detail is in `PROJECT.md` → *State* and `PLAN.md`.
 
 **Keep this section this short.** A finished milestone changes a line here; a slice

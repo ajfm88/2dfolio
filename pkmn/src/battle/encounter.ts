@@ -8,6 +8,7 @@ import { advanceRepel, getRepelSteps } from '../overworld/repel';
 
 let currentMapWild: WildEncounterData | null = null;
 let currentMapName = '';
+let loadedWild: { map: string; data: WildEncounterData | null } | undefined;
 
 /** NewBattle / TryDoWildEncounter's gates, including Repel. */
 export interface EncounterContext {
@@ -45,9 +46,18 @@ export function encounterStep(context: EncounterContext, leadLevel: number): Bat
 
 /** Load wild encounter data for a map. Call when entering a new map. */
 export async function loadWildEncounters(mapName: string): Promise<void> {
-  if (mapName === currentMapName) return;
+  if (loadedWild?.map === mapName && currentMapName === mapName) return;
   currentMapName = mapName;
-  currentMapWild = await getWildData(mapName);
+  const data = await getWildData(mapName);
+  if (mapName !== currentMapName) return;
+  loadedWild = { map: mapName, data };
+  reloadCurrentWildData(mapName);
+}
+
+/** LoadWildData rereads this map's already loaded table without a fetch during a serviced frame. */
+export function reloadCurrentWildData(mapName: string): void {
+  if (loadedWild?.map !== mapName || currentMapName !== mapName) throw new Error('wild data not loaded for ' + mapName);
+  currentMapWild = loadedWild.data;
 }
 
 /** Check if a random encounter should trigger.

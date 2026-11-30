@@ -44,6 +44,7 @@ import type { BoxedPokemon } from '../pokemon_storage';
 export type Session=ReturnType<typeof createBattleSession>;
 export const host=(main as unknown as {mainTest:{
   reset():void;writeSave():void;loadSavedGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
+  renderTrade():void; readonly tradeLoading:boolean;
   startBattle(mon:BattlePokemon):void;startTrainerBattle(name:string,index:number,opts?:{endBattleLabels?:{win:string;lose:string}}):void;
   startScript(commands:ScriptCommand[]):void;finishFade():Promise<void>;
   handleWarpLoad(name:string,warp:number,pos?:{x:number;y:number}):Promise<void>;

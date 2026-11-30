@@ -10,7 +10,7 @@ import { MenuInput } from '../menus/menu_input';
 import type { MenuSession } from '../menus/menu_session';
 import { PcSession } from '../menus/pc';
 import type { PcStorage } from '../menus/pc';
-import type { EvolutionCandidate } from '../battle/evolution';
+import { captureTradeField, type TradeFieldSnapshot } from '../overworld/trade_field';
 import { PokemartSession } from '../menus/pokemart';
 import { ScreenTiles } from '../menus/screen_tiles';
 import { MonSpritePopup, MON_POPUP_PICTURE } from './mon_sprite_popup';
@@ -88,8 +88,8 @@ export interface ScriptDeps {
 
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
-  | { type: 'tradeAnimation'; pending: PendingTradeAnimation }
-  | { type: 'tradeEvolution'; candidate: EvolutionCandidate }
+  | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: TradeFieldSnapshot }
+  | { type: 'restoreTradePartyScreen'; saved: TradeFieldSnapshot; finish(): void }
   | { type: 'catchDemo'; battleType: CatchDemoBattleType; species: string; level: number }
   | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
   | { type: 'warp'; map: string; warpId: number }
@@ -100,6 +100,7 @@ export type ScriptAction =
 // ── Module-level script state ──────────────────────────────────────────
 
 let activeScript: ScriptRunner | null = null;
+let tradeScreen: TradeFieldSnapshot | undefined;
 let scriptSound: { name: string; played: boolean; waitForCurrent: boolean } | null = null;
 let scriptCry: ReturnType<typeof playCry> | null = null;
 let scriptDisplayWaiting = false;
@@ -260,6 +261,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptAwaitInteraction = null;
   scriptFreeSub = 'move';
   scriptChoice = null;
+  tradeScreen = undefined;
   scriptMenuBox = null;
   scriptMenu = null;
   scriptMenuSession = null;
@@ -597,7 +599,6 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       return null; // menu draws in the same tick that PrintText returns
 
     case 'fieldPartyChoice': {
-      const saved = textBox.saveScreen();
       const menu = new PartyMenu();
       menu.openFieldChoice(cmd.party);
       scriptMenuSession = {
@@ -606,25 +607,32 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
         frame: (read, sound) => {
           const result = menu.frameBattleChoice(read, sound);
           if (!result) return false;
-          textBox.restoreScreen(saved);
-          activeScript!.commands.splice(activeScript!.index + 1, 0,
-            ...cmd.then(result.kind === 'chosen' ? result.slot : null));
+          activeScript!.commands.splice(activeScript!.index + 1, 0, { type: 'restoreTradePartyScreen',
+            then: () => cmd.then(result.kind === 'chosen' ? result.slot : null) });
           return true;
         },
       };
       return null;
     }
 
-    case 'tradeHandoff':
-      return { type: 'tradeAnimation', pending: cmd.pending() };
-
-    case 'tradeResume':
-      activeScript.commands.splice(activeScript.index + 1, 0, ...cmd.resume());
+    case 'saveTradeScreen':
+      tradeScreen = captureTradeField(deps.gameMap, player, textBox);
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
 
-    case 'tradeEvolution':
-      return { type: 'tradeEvolution', candidate: cmd.candidate };
+    case 'restoreTradePartyScreen': {
+      if (!tradeScreen) throw new Error('trade party return requires Buffer2');
+      const script = activeScript;
+      return { type: 'restoreTradePartyScreen', saved: tradeScreen, finish() {
+        if (currentCommand(script) !== cmd) throw new Error('trade party choice already returned');
+        script.commands.splice(script.index + 1, 0, ...cmd.then());
+        advanceScript(script);
+      } };
+    }
+
+    case 'tradeHandoff':
+      if (!tradeScreen) throw new Error('trade movie requires Buffer2');
+      return { type: 'tradeAnimation', species: cmd.species, pending: cmd.pending, saved: tradeScreen };
 
     case 'emotionBubble':
       scriptBubble.start(cmd.target);

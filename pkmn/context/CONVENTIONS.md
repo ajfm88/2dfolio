@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,088/8,088** as of 2026-11-25 (A3 checkpoint-05). No-ROM **7,696 pass / 392 skip**, 321 files. A3 checkpoints 01-05 passed independent review where required and player checks for the visible effects; A2 teaching and gifts passed independent review and player tests. Both full suites used `--maxWorkers=2`; the unrestricted checkpoint-02 run had unrelated hook/test timeouts that passed alone and on the two-worker rerun. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,184/8,184** as of 2026-11-28 (A4 checkpoint-05d). No-ROM **7,778 pass / 406 skip**, 332 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -273,7 +273,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 
 ## The test suite
 
-**A4 current gate (note 144, checkpoint-03).** `rom/__tests__/trade_dialogue_assets.test.ts` pins 17 trade text roots and their children; `rom/__tests__/trades.test.ts` checks all ten ROM table rows and the seven Yellow caller indices. `core/player_id.test.ts` and `main_player_id.test.ts` cover the two cartridge Random draws, legacy saves and real New Game → save → Continue ownership. `in_game_trades.test.ts` pins offer/failure paths, the two-phase transaction, completion flags, three draws, raw OT bytes, party append and RICKY's evolution. `main_save_records.test.ts` carries the result through save/Continue/battle; four battle snapshots now expose existing OT bytes after the terminator. Latest full gate: ROM 8,130/8,130; no-ROM 7,736 pass / 394 skip, 326 files, two workers; typecheck and build clean. No generated files changed in checkpoint-03. Checkpoint-04 will need live Route 2 dialogue and party-menu host tests before it can close.
+**A4 current gate (notes 144–149, checkpoint-05d).** `rom/__tests__/trade_dialogue_assets.test.ts` pins the trade text roots and children; `rom/__tests__/trades.test.ts` checks all ten rows and seven Yellow caller indices. `core/player_id.test.ts`, `main_player_id.test.ts`, `in_game_trades.test.ts` and `main_save_records.test.ts` cover ID creation, save/Continue, flags, transaction, OT bytes and evolution. `story/small_text_handlers.test.ts` checks Route 2 dispatch and refusal/cancel/wrong/repeat branches. `main_trade.test.ts` drives the live movie/return host, MILES and forced RICKY, the retained window through every redraw frame, and save/Continue. `battle/trade_movie_surface.test.ts` pins all three incoming BG transfer phases. ROM 8,184/8,184; no-ROM 7,778 pass / 406 skip across 332 files, two workers; typecheck/build clean. The user verified the Route 2 trade in the browser 2026-11-28. Checkpoint-06 planning is next; no later trade caller is live yet.
 
 **Current battle audit (note 141, 2026-11-24).** Checkpoint-01 added ten
 both-actor fixed-damage and Counter immunity cases in

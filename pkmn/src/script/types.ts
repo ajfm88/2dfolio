@@ -10,7 +10,6 @@ import type { MenuInputConfig } from '../menus/menu_input';
 import type { CloseReload } from '../overworld/sprite_sets';
 import type { BattlePokemon } from '../battle';
 import type { TradeStep, TradeResult } from '../in_game_trades';
-import type { EvolutionCandidate } from '../battle/evolution';
 
 export interface PendingTradeAnimation {
   iterator: Generator<TradeStep, TradeResult>;
@@ -38,9 +37,9 @@ export type ScriptCommand = (
   | { type: 'pokemart'; items: string[] }
   | { type: 'pc'; mode: 'direct' | 'generic' }
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[] }
-  | { type: 'tradeHandoff'; pending: () => PendingTradeAnimation }
-  | { type: 'tradeResume'; resume: () => ScriptCommand[] }
-  | { type: 'tradeEvolution'; candidate: EvolutionCandidate }
+  | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }
+  | { type: 'saveTradeScreen' }
+  | { type: 'restoreTradePartyScreen'; then: () => ScriptCommand[] }
   // TextBoxBorder + PlaceString into wTileMap, kept until redrawn; null: LoadScreenTilesFromBuffer1 removed it
   | { type: 'menuBox'; layout: MenuBoxLayout | null }
   // HandleMenuInput_ (menus/menu_input.ts); `then` returns the commands for the keys it read

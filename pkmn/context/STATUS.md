@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-11-28 (local) · **Phase:** A4 checkpoint-05c complete; 05d next · **Milestones done:** 11/36.
+**Last updated:** 2026-11-28 (local) · **Phase:** A4 checkpoint-05d complete; checkpoint-06 planning next · **Milestones done:** 11/36.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -46,9 +46,9 @@ co-author line. **Never push** — there is no remote and there must never be on
 The opening's timing work (12b2c2 remainder, units 3–4) is parked to J2 (#171); the simple opening comes after the
 main game (#172, #174).
 
-**A4 checkpoints 01–04 and 05a–c are complete.** Trade dialogue/rows, player ID, transaction and party-choice host, movie assets, trade-ball effects, 16-function movie and post-movie return/evolution seam are implemented. Route 2 remains unregistered until 05d's live host and browser gate. The reviewed 05c4 baseline is ROM 8,180/8,180; no-ROM 7,774 pass / 406 skip; typecheck and build passed. See notes 144–148. A3 is complete and player-verified (note 143).
+**A4 checkpoints 01–04 and 05a–d are complete.** The Route 2 kid runs the trade movie and return; the user verified the live flow on 2026-11-28. Checkpoint-06 is next: plan the remaining Yellow trades and audit from pret and note 144. The reviewed baseline is ROM 8,184/8,184; no-ROM 7,778 pass / 406 skip; typecheck and build passed. See notes 144–149. A3 is complete and player-verified (note 143).
 
-## 📍 Where things stand — updated 2026-11-28 (A4 checkpoint-05c complete)
+## 📍 Where things stand — updated 2026-11-28 (A4 checkpoint-05d complete)
 
 ### Setup — done
 
@@ -63,7 +63,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 272 JSON → `data/`; static 540 PNG + 8 tilemaps + 272 JSON mirror (1,092 generated files). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **A4 checkpoint-05c4 (2026-11-28).** ROM 8,180/8,180; no-ROM 7,774 pass / 406 skip across 331 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; two setup runs produced identical 1,092-file manifests. |
+| Tests | **A4 checkpoint-05d code (2026-11-28).** ROM 8,184/8,184; no-ROM 7,778 pass / 406 skip across 332 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; generated data/static unchanged. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -92,7 +92,7 @@ main game (#172, #174).
 | Random numbers | ✅ **The cartridge's `Random` / `BattleRandom` everywhere** (note 74): one page-lifetime owner of `hRandomAdd` / `hRandomSub`, VBlank's per-frame call outside battle, each site's carry. No production `Math.random` (a census pins it). Battle frames skip the VBlank call (backlogged) |
 | TM/HM teaching | ✅ A2 complete: machine items, compatibility, teaching, Oak's Aide HM05 and Viridian City TM42; player-verified (note 142) |
 | Poison walking, Repel, Escape Rope | ✅ **Walking poison live (A3 checkpoint-03, player-verified 2026-11-25):** every 4th step, per-member faint text, starter clip 4 + PSNFNT and follower hide, BG-only inversion, `SFX_POISONED` on channel 1's hardware sweep (now in the synth, 128 Hz with overflow cut-off), all-party blackout. ✅ **Repel live (A3 checkpoint-04, player-verified 2026-11-25):** 100/200/250 steps, lower-level encounter gate and expiry text. ✅ **Escape Rope live (A3 checkpoint-05, player-verified 2026-11-25):** last-center outdoor warp, teleport sound and animation; sound tail finishes before control returns |
-| In-game trades | **A4 checkpoints 01–04 and 05a–c complete (notes 144–148):** dialogue, ten indexed ROM rows, saved player ID, transaction, party-choice host, trade-movie assets/animation, 16-function movie and post-movie return/evolution seam. The live host is unregistered. Route 2 interaction is 05d; later-map callers and audit are checkpoint-06. |
+| In-game trades | **A4 checkpoints 01–04 and 05a–d complete (notes 144–149):** dialogue, ten indexed ROM rows, saved player ID, transaction, party-choice host, movie and return/evolution seam. The Route 2 kid is live and player-verified. Later-map callers and audit are checkpoint-06. |
 | Text and menus | ✅ **A5a/A5b**: every overworld text, sign, hidden event, bookshelf, story scene and menu text runs the cartridge's text programs with its timing (printer, DisplayTextID open/close, PrintText); the Mart, bag, field medicine, HP bar, item/Pokécenter/Bill's PCs, START and SAVE are the cartridge's. Battle text runs on the cartridge's programs too, since A5c3f. The StatusScreen port (stats pages, shared party opening, corrected medicine timing) is user-verified |
 | Evolution, move learning, Pokédex, PC, shops, save | ✅ (see `ARCHITECTURE.md` → _Engine reference_ and `game/src/battle/ARCHITECTURE.md`) |
 | Save | `localStorage` key `p151-s` — use **`http://127.0.0.1:5173/`** |
@@ -143,7 +143,7 @@ A3 checkpoint-05 closed 2026-11-25: Escape Rope's bag gate, last-center outdoor 
 
 ## In progress
 
-**No agent is implementing. 05c4 is complete (2026-11-28):** Sol planned in note 148, Luna implemented the post-movie return and forced-evolution seam, and Terra independently reviewed PASS. The transaction remains the sole party/evolution mutation owner. ClearScreen and the saved Buffer2 return run in source order; the forced evolution port receives an ignore-B context, retains the force flag, clears link state and restores default music. Focused 13/13, no-ROM 7,774 pass / 406 skip, ROM 8,180/8,180, typecheck, build, two identical 1,092-file generated manifests and diff check passed. **05c is complete; 05d is next** for the live Route 2 host and browser gate.
+**No checkpoint is in progress.** A4 checkpoint-05d is complete: Luna implemented, Sol repaired Terra's seven findings, Terra rereviewed PASS, and the user reported the browser test works on 2026-11-28. Commit `5efdb9d`; ROM 8,184/8,184, no-ROM 7,778 pass / 406 skip, typecheck/build and diff check passed. Tomorrow's agent starts by **planning checkpoint-06**, using pret and note 144; do not start implementation from the roadmap row alone. Preserve the four pre-existing untracked root scratch/save files. Never push.
 
 ## Recent handoffs (historical)
 
@@ -195,8 +195,7 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 
 | # | Work | Scope |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0 | **A4 checkpoint-05d — live Route 2 trade house** | Plan the host binding from notes 144–148 and pret. Register only the Route 2 kid, run the reviewed movie and post-movie continuation, then verify success, refusal, cancel, repeat, save/Continue, visible field return and the browser gate. |
-| 1 | **A4 checkpoint-06 — remaining Yellow trades and audit** | After 05d, wire reachable remaining trades and audit all ten rows and three dialogue sets; record deferred live gates for unavailable maps without inventing them. See note 144. |
+| 0 | **A4 checkpoint-06 — plan remaining Yellow trades and audit** | Read note 144, its seven Yellow caller indices, note 149's live Route 2 host, and the relevant pret scripts. Write a source-backed checkpoint-06 plan before implementing one bounded part. Wire reachable remaining trades and audit all ten rows and three dialogue sets; record deferred live gates for unavailable maps without inventing them. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -278,6 +277,14 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-11-28 - User/Sol: A4 checkpoint-05d player check passed
+
+- The user tested the live Route 2 trade and reported that it all works fine. Checkpoint-05d is closed at `5efdb9d` after Terra's independent PASS and the full code gates recorded below. Checkpoint-06 planning is next; no checkpoint-06 work has begun. Note 149 holds the close-out. Preserve the four untracked root files; never push.
+
+### 2026-11-28 - Sol/Luna/Terra: A4 checkpoint-05d code reviewed, player gate pending
+
+- Luna wired the Route 2 kid to the real trade movie/return and reached a successful MILES trade in isolated Chrome. Terra's first independent review found seven screen/timing blockers; Sol repaired them, and Terra's final review passed 81/81 focused tests and typecheck. Final ROM 8,184/8,184, no-ROM 7,778 pass / 406 skip, build and diff check pass; generated assets unchanged. The user's final browser check of MILES, restored field, repeat and save/Continue remains before 05d closes. Note 149 has the details. No checkpoint-06 work started; preserve the four untracked root files; never push.
 
 ### 2026-11-28 - Sol: A4 checkpoint-05d handoff corrected
 
