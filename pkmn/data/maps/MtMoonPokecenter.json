@@ -1,0 +1,147 @@
+{
+  "name": "MtMoonPokecenter",
+  "width": 7,
+  "height": 4,
+  "tileset": "POKECENTER",
+  "connections": [],
+  "blocks": [
+    32,
+    16,
+    1,
+    2,
+    12,
+    13,
+    13,
+    39,
+    4,
+    5,
+    7,
+    7,
+    34,
+    35,
+    8,
+    15,
+    15,
+    15,
+    15,
+    15,
+    27,
+    14,
+    10,
+    11,
+    14,
+    15,
+    15,
+    14
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "Route4",
+      "destWarpId": 0
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "Route4",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "nurse",
+      "sprite": "nurse",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "Welcome to our\nPOKéMON CENTER!\fWe heal your\nPOKéMON back to\nperfect health!<PROMPT>",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "youngster",
+      "sprite": "youngster",
+      "x": 4,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "I've 6 POKé BALLs\nset in my belt.\fAt most, you can\ncarry 6 POKéMON.",
+      "direction": "up"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 7,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "TEAM ROCKET\nattacks CERULEAN\ncitizens...\fTEAM ROCKET is\nalways in the\nnews!",
+      "direction": "up"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "magikarp_salesman",
+      "sprite": "middle_aged_man",
+      "x": 10,
+      "y": 6,
+      "movement": "walk",
+      "dialogue": "",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "clipboard",
+      "sprite": "clipboard",
+      "x": 7,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "object": true
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "link_receptionist",
+      "sprite": "link_receptionist",
+      "x": 11,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Welcome to the\nCable Club!",
+      "direction": "down"
+    },
+    {
+      "textId": 7,
+      "objectId": 7,
+      "id": "chansey",
+      "sprite": "chansey",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "CHANSEY: Chaaan\nsey!",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 0,
+      "y": 4,
+      "facing": "left",
+      "program": "MtMoonPokecenterBenchGuyText",
+      "text": "If you have too\nmany POKéMON, you\nshould store them\nvia PC!"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    }
+  ]
+}

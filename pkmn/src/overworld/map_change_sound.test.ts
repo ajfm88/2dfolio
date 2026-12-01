@@ -17,7 +17,7 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     expect(mapChangeSound('CEMETERY', 0x0b)).toBe('go_outside');
   });
 
-  it('every committed warp: 19 doors play GO_INSIDE; stairs, gates, ladders and the rest play GO_OUTSIDE', async () => {
+  it('every committed warp: doors play GO_INSIDE; stairs, gates, ladders and the rest play GO_OUTSIDE', async () => {
     const dir = resolve(__dirname, '../../data/maps');
     const names = readdirSync(dir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5))
       .filter(name => Array.isArray((JSON.parse(readFileSync(resolve(dir, `${name}.json`), 'utf8')) as { warps?: unknown }).warps));
@@ -28,8 +28,13 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
         sounds.set(`${name}:${index}`, mapChangeSound(map.mapData!.tileset, map.getTileAt(2 * warp.x, 2 * warp.y)));
       });
     }
-    expect(sounds.size).toBe(83);
-    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(19);
+    expect(sounds.size).toBe(105);
+    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(20);
+    expect(sounds.get('Route4:0')).toBe('go_inside');
+    expect(sounds.get('Route4:1')).toBe('go_outside');
+    expect(sounds.get('Route4:2')).toBe('go_outside');
+    for (const [name, count] of [['MtMoon1F', 5], ['MtMoonB1F', 8], ['MtMoonB2F', 4]] as const)
+      for (let i = 0; i < count; i++) expect(sounds.get(`${name}:${i}`)).toBe('go_outside');
     for (const key of ['PalletTown:0', 'PalletTown:1', 'ViridianCity:0', 'PewterCity:0'])
       expect(sounds.get(key), key).toBe('go_inside');
     // The 18 warps the destination-name guess played as GO_INSIDE (discovery/door-sound-probe.txt).

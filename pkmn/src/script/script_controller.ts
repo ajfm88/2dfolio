@@ -58,6 +58,8 @@ import { bookshelfContext, interactionDisplay } from '../story/hidden_events';
 import { getOwnedCount } from '../pokedex_state';
 import { mapTextCall } from '../text/map_text_calls';
 import { moneyBoxLayout } from '../menus/pokemart';
+import { givePokemon } from '../field_give_pokemon';
+import { giveCommands } from '../story/give_pokemon';
 import { takeHeldFrame } from '../core/vblank_hold';
 
 // ── Dependencies passed by main.ts each frame ──────────────────────────
@@ -90,6 +92,8 @@ export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
   | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: TradeFieldSnapshot }
   | { type: 'restoreTradePartyScreen'; saved: TradeFieldSnapshot; finish(): void }
+  // AskName's DisplayNamingScreen: main runs the keyboard, calls finish() with the name, then advances the script
+  | { type: 'nicknameScreen'; speciesName: string; dex: number; finish(name: string | null): void }
   | { type: 'catchDemo'; battleType: CatchDemoBattleType; species: string; level: number }
   | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
   | { type: 'warp'; map: string; warpId: number }
@@ -614,6 +618,22 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       };
       return null;
     }
+
+    case 'givePokemon': {
+      if (!deps.pcStorage) throw new Error('givePokemon needs the party and box storage');
+      const world = { party: playerParty, boxes: deps.pcStorage.boxes, currentBox: deps.pcStorage.getCurrentBox() };
+      activeScript.commands.splice(activeScript.index + 1, 0, ...giveCommands(givePokemon(cmd.species, cmd.level, world), cmd.then));
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
+    case 'expand':
+      activeScript.commands.splice(activeScript.index + 1, 0, ...cmd.build());
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+
+    case 'nicknameScreen':
+      return { type: 'nicknameScreen', speciesName: cmd.speciesName, dex: cmd.dex, finish: cmd.finish }; // main advances the script
 
     case 'saveTradeScreen':
       tradeScreen = captureTradeField(deps.gameMap, player, textBox);

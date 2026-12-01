@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} } }));
 import { PNG } from 'pngjs';
 import { BattleState } from './battle_state';
 import { MOVE_ANIM } from './battle_move_anim';
@@ -9,6 +10,11 @@ import type { BattleAnimationData } from '../rom/extractors/battle_animations';
 import type { TextPrograms } from '../rom/extractors/text_programs';
 import { getNoTextDelay, setNoTextDelay } from '../text/text_flags';
 import { loadTradeMovieAssets, TradeMovieSurface } from './trade_movie_surface';
+import { createPokemon, getMonsterNames, loadBattleData } from './data';
+import { POKEDEX_ORDER } from './battle_state';
+import { inGameTrade, inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from '../in_game_trades';
+import { loadBattleMoveData } from './battle_move_data';
+import { decodeBattleText } from './battle_text_codec';
 import {
   TRADE_MOVIE_FUNCTIONS, TradeMovieProgram, tradeMovieAnimationPort, tradeMovieTextPort,
   type TradeMovieInput, type TradeMoviePorts,
@@ -27,8 +33,8 @@ const input: TradeMovieInput = {
   playerTrainerName: 'YELLOW', enemyTrainerName: 'RICKY', options: 0x36,
 };
 
-function rig() {
-  const surface = new TradeMovieSurface(assets), state = new BattleState(), events: string[] = [];
+function rig(movieAssets = assets, movieInput = input) {
+  const surface = new TradeMovieSurface(movieAssets), state = new BattleState(), events: string[] = [];
   surface.hSCX = 37; surface.hSCY = 19;
   state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
   const host = surface.subanimationHost(state, { play: sound => { events.push(`animation-sfx:${sound.id}`); return true; } },
@@ -47,7 +53,7 @@ function rig() {
     text: (request, options) => { events.push(`text:${request.program}:${options}`); return text(request, options); },
     textPrograms: programs,
   };
-  return { surface, state, events, ports, movie: new TradeMovieProgram(surface, input, ports) };
+  return { surface, state, events, ports, movie: new TradeMovieProgram(surface, movieInput, ports) };
 }
 
 function finish(movie: TradeMovieProgram): number {
@@ -57,6 +63,45 @@ function finish(movie: TradeMovieProgram): number {
   }
   throw new Error('trade movie did not finish');
 }
+
+it('runs the real pending movie for every used Yellow trade with its front copies and cry species', async () => {
+  await Promise.all([loadBattleData(), loadBattleMoveData(), loadInGameTrades()]);
+  const used = [0, 1, 3, 5, 7, 8, 9];
+  const species = used.flatMap(index => {
+    const row = inGameTradeOffer(index).row;
+    return [row.giveSpecies, row.receiveSpecies];
+  });
+  const committed = await loadTradeMovieAssets(species, decode, binary);
+  const names = getMonsterNames();
+  for (const index of used) {
+    restoreCompletedTradeFlags();
+    const row = inGameTradeOffer(index).row;
+    const party = [createPokemon(POKEDEX_ORDER[row.giveSpecies - 1], 10)!];
+    const tx = inGameTrade(index, party, 0);
+    expect(tx.next().value).toEqual({ kind: 'ConnectCable' });
+    const movieStep = tx.next();
+    expect(movieStep.value).toMatchObject({ kind: 'TradeAnimation' });
+    if (movieStep.done || movieStep.value.kind !== 'TradeAnimation') throw new Error('missing pending trade');
+    const pending = movieStep.value;
+    const toMovieMon = (mon: typeof pending.given) => ({ species: mon.species,
+      name: names[mon.species]!, otName: decodeBattleText(mon.otName, 0), otId: mon.otId });
+    const actualInput: TradeMovieInput = { playerMon: toMovieMon(pending.given),
+      enemyMon: toMovieMon(pending.received), playerTrainerName: 'YELLOW',
+      enemyTrainerName: decodeBattleText(pending.linkEnemyTrainerName, 0), options: 0x36 };
+    const r = rig(committed, actualInput);
+    const copy = vi.spyOn(r.surface, 'queueFrontTiles');
+    finish(r.movie);
+    expect(r.movie.result).toEqual({ completed: true, action: 'resumePendingTrade' });
+    expect(r.events.filter(e => e.startsWith('cry:'))).toEqual([
+      `cry:${row.giveSpecies}:48`, `cry:${row.receiveSpecies}:48`,
+    ]);
+    expect(copy.mock.calls.map(([id]) => id)).toEqual([
+      ...Array(7).fill(row.giveSpecies), ...Array(7).fill(row.receiveSpecies),
+    ]);
+    copy.mockRestore();
+  }
+  restoreCompletedTradeFlags();
+});
 
 describe('internal clock trade movie, standalone 16-function program', () => {
   it('uses the committed text commands, RAM names and explicit player name on the movie tilemap', () => {

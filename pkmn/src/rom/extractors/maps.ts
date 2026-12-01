@@ -17,6 +17,10 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x02: 'PewterCity',
   0x0C: 'Route1',
   0x0E: 'Route3',
+  0x0F: 'Route4',
+  0x3B: 'MtMoon1F',
+  0x3C: 'MtMoonB1F',
+  0x3D: 'MtMoonB2F',
   0x21: 'Route22',
   0x22: 'Route23',    // Referenced by Route22 connection
   0x25: 'RedsHouse1F',
@@ -39,7 +43,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x33: 'ViridianForest',
   0xC5: 'DiglettsCave',
   0x55: 'DiglettsCaveRoute11',
-  // V2 Pewter; V3 Museum + Gym (notes/88-v3-plan.md). Route3 is added in checkpoint-04; Route4 stays unnamed.
+  // V2 Pewter; V3 Museum + Gym; B1 Route 4 and its Pokécenter.
   0x34: 'Museum1F',
   0x35: 'Museum2F',
   0x36: 'PewterGym',
@@ -47,6 +51,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x38: 'PewterMart',
   0x39: 'PewterSpeechHouse',
   0x3A: 'PewterPokecenter',
+  0x44: 'MtMoonPokecenter',
   // Additional maps referenced by connections but not extracted
   0x20: 'Route21',
 };
@@ -473,7 +478,6 @@ const MAP_METADATA: Record<string, MapMeta> = {
     ] },
 
   // V2a — object_const order and directions, data/maps/objects/Pewter*.asm; note 60 §13.
-  // V3 checkpoint-04: Route4 is unextracted; its north connection remains omitted.
   Route3: {
     signTextOffsets: [symToOffset(0x28, 0x711a)],
     npcs: [
@@ -487,6 +491,53 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'youngster5' },
       { id: 'cooltrainer_f3' },
     ] },
+  Route4: {
+    signTextOffsets: [symToOffset(0x26, 0x40fc), symToOffset(0x28, 0x71e0), symToOffset(0x28, 0x71f9)],
+    hiddenEvents: [{ x: 40, y: 3, item: 'GREAT_BALL', flag: 'HIDDEN_ITEM_ROUTE_4_GREAT_BALL' }],
+    npcs: [
+      { id: 'cooltrainer_f1' },
+      { id: 'cooltrainer_f2' },
+      { id: 'tm_whirlwind', object: true },
+    ],
+  },
+  MtMoon1F: {
+    signTextOffsets: [symToOffset(0x26, 0x4a2a)],
+    npcs: [
+      { id: 'hiker' },
+      { id: 'youngster1' },
+      { id: 'cooltrainer_f1' },
+      { id: 'super_nerd' },
+      { id: 'cooltrainer_f2' },
+      { id: 'youngster2' },
+      { id: 'youngster3' },
+      { id: 'potion1', object: true },
+      { id: 'moon_stone', object: true },
+      { id: 'rare_candy', object: true },
+      { id: 'escape_rope', object: true },
+      { id: 'potion2', object: true },
+      { id: 'tm_water_gun', object: true },
+    ],
+  },
+  MtMoonB1F: { signTextOffsets: [], npcs: [] },
+  MtMoonB2F: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 18, y: 12, item: 'MOON_STONE', flag: 'HIDDEN_ITEM_MT_MOON_B2F_MOON_STONE' },
+      { x: 33, y: 9, item: 'ETHER', flag: 'HIDDEN_ITEM_MT_MOON_B2F_ETHER' },
+    ],
+    npcs: [
+      { id: 'super_nerd', scripted: true },
+      { id: 'jessie', scripted: true },
+      { id: 'rocket1' },
+      { id: 'rocket2' },
+      { id: 'rocket3' },
+      { id: 'james', scripted: true },
+      { id: 'dome_fossil', object: true, scripted: true },
+      { id: 'helix_fossil', object: true, scripted: true },
+      { id: 'hp_up', object: true },
+      { id: 'tm_mega_punch', object: true },
+    ],
+  },
   PewterCity: {
     signTextOffsets: [
       symToOffset(0x2d, 0x4d35), symToOffset(0x2d, 0x4d81),
@@ -514,6 +565,22 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'cooltrainer_f', textOffset: symToOffset(0x2a, 0x6e34) },
       { id: 'chansey', textOffset: symToOffset(0x26, 0x431d) },
     ] },
+  MtMoonPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'MtMoonPokecenterBenchGuyText', textOffset: symToOffset(0x27, 0x618b) },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', textOffset: symToOffset(0x2c, 0x7772) },
+      { id: 'youngster' },
+      { id: 'gentleman' },
+      { id: 'magikarp_salesman', scripted: true },
+      { id: 'clipboard', object: true },
+      { id: 'link_receptionist', textOffset: symToOffset(0x2c, 0x788d) },
+      { id: 'chansey', textOffset: symToOffset(0x26, 0x431d) },
+    ],
+  },
   PewterMart: {
     signTextOffsets: [],
     npcs: [
@@ -680,6 +747,11 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Museum2F: 0x35,
   PewterGym: 0x36,
   Route3: 0x0E,
+  Route4: 0x0F,
+  MtMoon1F: 0x3B,
+  MtMoonB1F: 0x3C,
+  MtMoonB2F: 0x3D,
+  MtMoonPokecenter: 0x44,
   DiglettsCave: 0xC5,
   DiglettsCaveRoute11: 0x55,
 };
@@ -1142,7 +1214,11 @@ export function extractMap(
 
     // Item ball: the item it holds
     if (isItemBall && romNpc.itemId !== undefined) {
-      npc.item = itemNames[romNpc.itemId] ?? `ITEM_${romNpc.itemId}`;
+      // constants/item_constants.asm: TM01 starts at $c9, and TMs have no ItemNames rows.
+      // Their field item key is GetMachineName's TM number, not the move constant.
+      npc.item = romNpc.itemId >= 0xc9 && romNpc.itemId <= 0xfa
+        ? `TM${String(romNpc.itemId - 0xc9 + 1).padStart(2, '0')}`
+        : itemNames[romNpc.itemId] ?? `ITEM_${romNpc.itemId}`;
     }
 
     // Standard trainer: class, 0-based party, and the texts after the battle
@@ -1213,6 +1289,11 @@ function resolveLastMap(mapName: string): string {
     PewterMart: 'PewterCity',
     PewterSpeechHouse: 'PewterCity',
     PewterPokecenter: 'PewterCity',
+    MtMoonPokecenter: 'Route4',
+    // home/overworld.asm updates wLastMap only when leaving an outside map;
+    // Route 4 is Mt. Moon's sole entrance, so indoor ladders retain Route 4.
+    MtMoon1F: 'Route4',
+    MtMoonB1F: 'Route4',
     Museum1F: 'PewterCity',
     PewterGym: 'PewterCity',
     Route2Gate: 'Route2',

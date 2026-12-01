@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 30 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(30);
+it('every NPC of all 35 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(35);
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 30 maps is its pret object_event, once, in ROM order', () =
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(106);
+  expect(npcs).toBe(139);
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -84,7 +84,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ]);
 });
 
-it('each of today\'s 23 toggle rows finds its NPC by objectId', () => {
+it('each of today\'s 36 toggle rows finds its NPC by objectId', () => {
   const ids: Record<string, number> = Object.fromEntries(maps.map(m => [m.name, -1]));
   const mapIdOf = (name: string): number => {
     const first = toggles.mapFirst[name];
@@ -103,8 +103,12 @@ it('each of today\'s 23 toggle rows finds its NPC by objectId', () => {
   expect(found.sort()).toEqual([
     'BluesHouse:1=daisy', 'BluesHouse:2=daisy_walking', 'BluesHouse:3=town_map', 'Museum1F:5=old_amber',
     'OaksLab:1=rival', 'OaksLab:2=item_ball', 'OaksLab:3=prof', 'OaksLab:4=pokedex1', 'OaksLab:5=pokedex2',
+    'MtMoon1F:8=potion1', 'MtMoon1F:9=moon_stone', 'MtMoon1F:10=rare_candy',
+    'MtMoon1F:11=escape_rope', 'MtMoon1F:12=potion2', 'MtMoon1F:13=tm_water_gun',
+    'MtMoonB2F:2=jessie', 'MtMoonB2F:6=james', 'MtMoonB2F:7=dome_fossil',
+    'MtMoonB2F:8=helix_fossil', 'MtMoonB2F:9=hp_up', 'MtMoonB2F:10=tm_mega_punch',
     'OaksLab:6=prof2', 'PalletTown:1=prof', 'PewterCity:3=super_nerd1', 'PewterCity:5=youngster',
-    'Route22:1=rival1', 'Route22:2=rival2', 'Route2:1=moon_stone', 'Route2:2=hp_up',
+    'Route22:1=rival1', 'Route22:2=rival2', 'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',
     'ViridianForest:7=potion1', 'ViridianForest:8=potion2', 'ViridianForest:9=poke_ball',
   ].sort());

@@ -14,6 +14,7 @@ export function escapeRopeDestination(
 ): { destMap: string; stepPos: { x: number; y: number } } | null {
   const rows: Record<string, { x: number; y: number }> = {
     PalletTown: { x: 5, y: 6 }, ViridianCity: { x: 23, y: 26 }, PewterCity: { x: 13, y: 26 },
+    Route4: { x: 11, y: 6 },
   };
   const stepPos = rows[last.destMap];
   return stepPos ? { destMap: last.destMap, stepPos } : null;

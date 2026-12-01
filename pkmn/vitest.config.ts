@@ -19,6 +19,7 @@ export const mainTest = {
   get tradeLoading() { return !!tradeLoading && !tradeLoading.error; },
   get pageTicks() { return pageTicks; }, get random() { return sessionRandom; },
   get boxes() { return pcBoxes; }, get money() { return playerMoney; }, set money(value: number) { playerMoney=value; },
+  get currentPcBox() { return currentPcBox; }, set currentPcBox(value: number) { currentPcBox = value; },
   renderBattleEntry, get battleEntry() { return battleEntry; }, ow,
   get evolutionText() { return evolutionTextLines; },
   get battleReturnBgp() { return battleReturn ? battleReturn.bgp : undefined; }, renderBattleReturn,

@@ -50,6 +50,8 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   // Routes
   { label: 'Route 1',        map: 'Route1',        warpId: 0, stepPos: { x: 5, y: 17 } },
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },
+  { label: 'Route 4 (west)', map: 'Route4', warpId: 0, stepPos: { x: 11, y: 6 } },
+  { label: 'Route 4 (east)', map: 'Route4', warpId: 0, stepPos: { x: 24, y: 6 } },
   { label: 'Route 22',       map: 'Route22',       warpId: 0, stepPos: { x: 17, y: 4 } },
   // Indoor (warp 0 = entrance door, auto-steps in)
   { label: "Lab",                  map: 'OaksLab',              warpId: 0 },
@@ -61,6 +63,10 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Pewter Mart',         map: 'PewterMart',           warpId: 0 },
   { label: 'Pewter Speech House', map: 'PewterSpeechHouse',    warpId: 0 },
   { label: 'Pewter Pokecenter',   map: 'PewterPokecenter',     warpId: 0 },
+  { label: 'Mt. Moon Pokecenter', map: 'MtMoonPokecenter', warpId: 0 },
+  { label: 'Mt. Moon 1F', map: 'MtMoon1F', warpId: 0 },
+  { label: 'Mt. Moon B1F exit', map: 'MtMoonB1F', warpId: 7 },
+  { label: 'Mt. Moon B2F', map: 'MtMoonB2F', warpId: 0 },
   { label: 'Pewter Gym',          map: 'PewterGym',            warpId: 0 },
   { label: 'Museum 1F',           map: 'Museum1F',             warpId: 0 },
   { label: 'Museum 2F',           map: 'Museum2F',             warpId: 0 },

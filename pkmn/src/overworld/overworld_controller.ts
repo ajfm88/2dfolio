@@ -29,6 +29,7 @@ import type { StepCounters, StepEndCheck } from './step_end';
 import { beginWalkingPoison } from './walking_poison';
 import type { WalkingPoisonPending } from './walking_poison';
 import '../story/small_text_handlers';
+import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/pewter_gym';
 import '../story/lab_text_handlers';
@@ -49,6 +50,7 @@ import {
   buildOldMan2Script,
 } from '../story/viridian_city';
 import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startTrainerWalkUp } from './map_trainers';
+import { mtMoonB2FScript } from './mt_moon_b2f';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
 import { setSpriteIndex } from './sprite_index';
 import {
@@ -365,6 +367,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // EndTrainerBattle (map_trainers.ts, A1c)
   // A trainer may spot the player at a ledge hop's midpoint (V4 checkpoint-04): the boundary
   // check above is the zero-counter test, so no busy guard is needed here.
+  if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow);
   if (TRAINER_MAPS.has(currentMapName)) return trainerMapScript(currentMapName, player, npcs, ow);
 
   if (currentMapName === PEWTER_CITY) {

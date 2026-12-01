@@ -50,7 +50,8 @@ describe('Route 3 (V3 checkpoint-04)', () => {
     expect([data.width, data.height, data.tileset, data.borderBlock]).toEqual([35, 9, 'OVERWORLD', 0x2c]);
     expect(data.warps).toEqual([]);
     expect(data.signs.map(s => [s.textId, s.x, s.y])).toEqual([[10, 59, 9]]);
-    expect(data.connections).toEqual([{ direction: 'west', mapName: 'PewterCity', offset: -4 }]);
+    expect(data.connections).toEqual([{ direction: 'north', mapName: 'Route4', offset: 25 },
+      { direction: 'west', mapName: 'PewterCity', offset: -4 }]);
     expect(map('PewterCity').connections).toContainEqual({ direction: 'east', mapName: 'Route3', offset: 4 });
   });
   it('keeps all nine objects and all eight trainer headers in cartridge order', () => {
@@ -92,13 +93,9 @@ describe('Route 3 (V3 checkpoint-04)', () => {
     const wild = JSON.parse(readFileSync('data/wild/Route3.json', 'utf8'));
     expect(wild.grassRate).toBe(20);
   });
-  it('omits unextracted Route4 and blocks every north exit with native border tiles', async () => {
+  it('connects north to Route4 at the cartridge offset', async () => {
     await world('Route3', 59, 1);
-    expect(host.gameMap.getConnection('north')).toBeNull();
-    for (let x = 0; x < 70; x++) {
-      expect(host.gameMap.getTileAt(x * 2, -1)).toBe(0x11);
-      expect(host.gameMap.isWalkable(x * 2, -2)).toBe(false);
-    }
+    expect(host.gameMap.getConnection('north')).toMatchObject({ mapName: 'Route4', offset: 25 });
   });
   it('proves every ledge midpoint candidate is already seen at its source, before input can start a hop', async () => {
     await world('Route3', 4, 9);

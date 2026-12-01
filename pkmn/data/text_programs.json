@@ -42,6 +42,7 @@
         "program": "_AccessedSomeonesPCText"
       }
     ],
+    "AddedPartyMonDummyText": [],
     "AerodactylFossilText": [
       {
         "op": "far",
@@ -200,6 +201,12 @@
       {
         "op": "far",
         "program": "_BoxFullText"
+      }
+    ],
+    "BoxIsFullText": [
+      {
+        "op": "far",
+        "program": "_BoxIsFullText"
       }
     ],
     "BuildingRageText": [
@@ -717,6 +724,16 @@
         "sound": "get_key_item"
       }
     ],
+    "GotMonText": [
+      {
+        "op": "far",
+        "program": "_GotMonText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
     "GreatlyFellText": [
       {
         "op": "pause"
@@ -1101,6 +1118,30 @@
         "program": "_MadeWhirlwindText"
       }
     ],
+    "MagikarpSalesman.IGotADealText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterMagikarpSalesmanIGotADealText"
+      }
+    ],
+    "MagikarpSalesman.NoMoneyText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterMagikarpSalesmanNoMoneyText"
+      }
+    ],
+    "MagikarpSalesman.NoRefundsText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterMagikarpSalesmanNoRefundsText"
+      }
+    ],
+    "MagikarpSalesman.NoText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterMagikarpSalesmanNoText"
+      }
+    ],
     "MartSignText": [
       {
         "op": "far",
@@ -1198,6 +1239,257 @@
       {
         "op": "far",
         "program": "_MoveWasDisabledText"
+      }
+    ],
+    "MtMoon1FBewareZubatSign": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FBewareZubatSign"
+      }
+    ],
+    "MtMoon1FCooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FCooltrainerF1AfterBattleText"
+      }
+    ],
+    "MtMoon1FCooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FCooltrainerF1BattleText"
+      }
+    ],
+    "MtMoon1FCooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FCooltrainerF1EndBattleText"
+      }
+    ],
+    "MtMoon1FCooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FCooltrainerF2AfterBattleText"
+      }
+    ],
+    "MtMoon1FCooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FCooltrainerF2BattleText"
+      }
+    ],
+    "MtMoon1FCooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FCooltrainerF2EndBattleText"
+      }
+    ],
+    "MtMoon1FHikerAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FHikerAfterBattleText"
+      }
+    ],
+    "MtMoon1FHikerBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FHikerBattleText"
+      }
+    ],
+    "MtMoon1FHikerEndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FHikerEndBattleText"
+      }
+    ],
+    "MtMoon1FSuperNerdAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FSuperNerdAfterBattleText"
+      }
+    ],
+    "MtMoon1FSuperNerdBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FSuperNerdBattleText"
+      }
+    ],
+    "MtMoon1FSuperNerdEndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FSuperNerdEndBattleText"
+      }
+    ],
+    "MtMoon1FYoungster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster1AfterBattleText"
+      }
+    ],
+    "MtMoon1FYoungster1BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster1BattleText"
+      }
+    ],
+    "MtMoon1FYoungster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster1EndBattleText"
+      }
+    ],
+    "MtMoon1FYoungster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster2AfterBattleText"
+      }
+    ],
+    "MtMoon1FYoungster2BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster2BattleText"
+      }
+    ],
+    "MtMoon1FYoungster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster2EndBattleText"
+      }
+    ],
+    "MtMoon1FYoungster3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster3AfterBattleText"
+      }
+    ],
+    "MtMoon1FYoungster3BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster3BattleText"
+      }
+    ],
+    "MtMoon1FYoungster3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoon1FYoungster3EndBattleText"
+      }
+    ],
+    "MtMoonB1FUnusedText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB1FUnusedText"
+      }
+    ],
+    "MtMoonB2FJessieJamesText": [],
+    "MtMoonB2FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket2AfterBattleText"
+      }
+    ],
+    "MtMoonB2FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket2BattleText"
+      }
+    ],
+    "MtMoonB2FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket2EndBattleText"
+      }
+    ],
+    "MtMoonB2FRocket3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket3AfterBattleText"
+      }
+    ],
+    "MtMoonB2FRocket3BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket3BattleText"
+      }
+    ],
+    "MtMoonB2FRocket3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket3EndBattleText"
+      }
+    ],
+    "MtMoonB2FRocket4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket4AfterBattleText"
+      }
+    ],
+    "MtMoonB2FRocket4BattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket4BattleText"
+      }
+    ],
+    "MtMoonB2FRocket4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FRocket4EndBattleText"
+      }
+    ],
+    "MtMoonB2FSuperNerdThenThisIsMineText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FSuperNerdThenThisIsMineText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      }
+    ],
+    "MtMoonB2FText12": [
+      {
+        "op": "far",
+        "program": "_MtMoonJessieJamesText1"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "MtMoonB2FText13": [
+      {
+        "op": "far",
+        "program": "_MtMoonJessieJamesText2"
+      }
+    ],
+    "MtMoonB2FText14": [
+      {
+        "op": "far",
+        "program": "_MtMoonJessieJamesText4"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "MtMoonPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterBenchGuyText"
+      }
+    ],
+    "MtMoonPokecenterClipboardText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterClipboardText"
+      }
+    ],
+    "MtMoonPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterGentlemanText"
+      }
+    ],
+    "MtMoonPokecenterYoungsterText": [
+      {
+        "op": "far",
+        "program": "_MtMoonPokecenterYoungsterText"
       }
     ],
     "MultiHitText": [
@@ -2823,6 +3115,42 @@
         "program": "_Route3Youngster5EndBattleText"
       }
     ],
+    "Route4CooltrainerF1Text": [
+      {
+        "op": "far",
+        "program": "_Route4CooltrainerF1Text"
+      }
+    ],
+    "Route4CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route4CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route4CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route4CooltrainerF2BattleText"
+      }
+    ],
+    "Route4CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route4CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route4MtMoonSignText": [
+      {
+        "op": "far",
+        "program": "_Route4MtMoonSignText"
+      }
+    ],
+    "Route4SignText": [
+      {
+        "op": "far",
+        "program": "_Route4SignText"
+      }
+    ],
     "SafariZoneAngryText": [
       {
         "op": "far",
@@ -2857,6 +3185,12 @@
       {
         "op": "far",
         "program": "_ScaredText"
+      }
+    ],
+    "SentToBoxText": [
+      {
+        "op": "far",
+        "program": "_SentToBoxText"
       }
     ],
     "ShallWeHealYourPokemonText": [
@@ -4225,6 +4559,12 @@
         "text": "Oops! This Box is\nfull of POKéMON.<PROMPT>"
       }
     ],
+    "_BoxIsFullText": [
+      {
+        "op": "text",
+        "text": "There's no more\nroom for POKéMON!\fThe POKéMON BOX\nis full and can't\naccept any more!\fChange the BOX at\na POKéMON CENTER!<DONE>"
+      }
+    ],
     "_BuildingRageText": [
       {
         "op": "text",
@@ -4829,6 +5169,20 @@
       {
         "op": "ram",
         "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_GotMonText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
       },
       {
         "op": "text",
@@ -5502,6 +5856,270 @@
       {
         "op": "text",
         "text": " was\ndisabled!<PROMPT>"
+      }
+    ],
+    "_MtMoon1FBewareZubatSign": [
+      {
+        "op": "text",
+        "text": "Beware! ZUBAT is\na bloodsucker!<DONE>"
+      }
+    ],
+    "_MtMoon1FCooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "How do you get\nout of here?<DONE>"
+      }
+    ],
+    "_MtMoon1FCooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "Wow! It's way\nbigger in here\nthan I thought!<DONE>"
+      }
+    ],
+    "_MtMoon1FCooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh!\nI lost it!<PROMPT>"
+      }
+    ],
+    "_MtMoon1FCooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I heard there are\nsome very rare\nfossils here.<DONE>"
+      }
+    ],
+    "_MtMoon1FCooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "What? I'm waiting\nfor my friends to\nfind me here.<DONE>"
+      }
+    ],
+    "_MtMoon1FCooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I lost?<PROMPT>"
+      }
+    ],
+    "_MtMoon1FHikerAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Kids like you\nshouldn't be\nhere!<DONE>"
+      }
+    ],
+    "_MtMoon1FHikerBattleText": [
+      {
+        "op": "text",
+        "text": "WHOA! You shocked\nme! Oh, you're\njust a kid!<DONE>"
+      }
+    ],
+    "_MtMoon1FHikerEndBattleText": [
+      {
+        "op": "text",
+        "text": "Wow!\nShocked again!<PROMPT>"
+      }
+    ],
+    "_MtMoon1FSuperNerdAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I have to find\nstronger POKéMON.<DONE>"
+      }
+    ],
+    "_MtMoon1FSuperNerdBattleText": [
+      {
+        "op": "text",
+        "text": "What! Don't sneak\nup on me!<DONE>"
+      }
+    ],
+    "_MtMoon1FSuperNerdEndBattleText": [
+      {
+        "op": "text",
+        "text": "My\nPOKéMON won't do!<PROMPT>"
+      }
+    ],
+    "_MtMoon1FYoungster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I came down here\nto show off to\ngirls.<DONE>"
+      }
+    ],
+    "_MtMoon1FYoungster1BattleText": [
+      {
+        "op": "text",
+        "text": "Did you come to\nexplore too?<DONE>"
+      }
+    ],
+    "_MtMoon1FYoungster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Losing\nstinks!<PROMPT>"
+      }
+    ],
+    "_MtMoon1FYoungster2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I saw them! I'm\nsure they're from\nTEAM ROCKET!<DONE>"
+      }
+    ],
+    "_MtMoon1FYoungster2BattleText": [
+      {
+        "op": "text",
+        "text": "Suspicious men\nare in the cave.\nWhat about you?<DONE>"
+      }
+    ],
+    "_MtMoon1FYoungster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\ngot me!<PROMPT>"
+      }
+    ],
+    "_MtMoon1FYoungster3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "ZUBAT is tough!\nBut, it can be\nuseful if you\ncatch one.<DONE>"
+      }
+    ],
+    "_MtMoon1FYoungster3BattleText": [
+      {
+        "op": "text",
+        "text": "Go through this\ncave to get to\nCERULEAN CITY!<DONE>"
+      }
+    ],
+    "_MtMoon1FYoungster3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nlost.<PROMPT>"
+      }
+    ],
+    "_MtMoonB1FUnusedText": [
+      {
+        "op": "text",
+        "text": "<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Darn it all! My\nassociates won't\nstand for this!<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "We, TEAM ROCKET,\nare POKéMON\ngangsters!<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I blew\nit!<PROMPT>"
+      }
+    ],
+    "_MtMoonB2FRocket3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If you find a\nfossil, give it\nto me and scram!<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket3BattleText": [
+      {
+        "op": "text",
+        "text": "We're pulling a\nbig job here!\nGet lost, kid!<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket3EndBattleText": [
+      {
+        "op": "text",
+        "text": "So, you\nare good.<PROMPT>"
+      }
+    ],
+    "_MtMoonB2FRocket4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON lived\nhere long before\npeople came.<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket4BattleText": [
+      {
+        "op": "text",
+        "text": "Little kids\nshould leave\ngrown-ups alone!<DONE>"
+      }
+    ],
+    "_MtMoonB2FRocket4EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nsteamed!<PROMPT>"
+      }
+    ],
+    "_MtMoonB2FSuperNerdThenThisIsMineText": [
+      {
+        "op": "text",
+        "text": "All right. Then\nthis is mine!"
+      }
+    ],
+    "_MtMoonJessieJamesText1": [
+      {
+        "op": "text",
+        "text": "Stop right there!"
+      }
+    ],
+    "_MtMoonJessieJamesText2": [
+      {
+        "op": "text",
+        "text": "That fossil is\nTEAM ROCKET's!\fSurrender now, or \nprepare to fight!<DONE>"
+      }
+    ],
+    "_MtMoonJessieJamesText4": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET, blast\noff at the speed\nof light!"
+      }
+    ],
+    "_MtMoonPokecenterBenchGuyText": [
+      {
+        "op": "text",
+        "text": "If you have too\nmany POKéMON, you\nshould store them\nvia PC!<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterClipboardText": [
+      {
+        "op": "text",
+        "text": "<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET\nattacks CERULEAN\ncitizens...\fTEAM ROCKET is\nalways in the\nnews!<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterMagikarpSalesmanIGotADealText": [
+      {
+        "op": "text",
+        "text": "MAN: Hello, there!\nHave I got a deal\njust for you!\fI'll let you have\na swell MAGIKARP\nfor just ¥500!\nWhat do you say?<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterMagikarpSalesmanNoMoneyText": [
+      {
+        "op": "text",
+        "text": "You'll need more\nmoney than that!<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterMagikarpSalesmanNoRefundsText": [
+      {
+        "op": "text",
+        "text": "MAN: Well, I don't\ngive refunds!<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterMagikarpSalesmanNoText": [
+      {
+        "op": "text",
+        "text": "No? I'm only\ndoing this as a\nfavor to you!<DONE>"
+      }
+    ],
+    "_MtMoonPokecenterYoungsterText": [
+      {
+        "op": "text",
+        "text": "I've 6 POKé BALLs\nset in my belt.\fAt most, you can\ncarry 6 POKéMON.<DONE>"
       }
     ],
     "_MultiHitText": [
@@ -7290,6 +7908,42 @@
         "text": "Done\nlike dinner!<PROMPT>"
       }
     ],
+    "_Route4CooltrainerF1Text": [
+      {
+        "op": "text",
+        "text": "Ouch! I tripped\nover a rocky\nPOKéMON, GEODUDE!<DONE>"
+      }
+    ],
+    "_Route4CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "There might not\nbe any more\nmushrooms here.\fI think I got\nthem all.<DONE>"
+      }
+    ],
+    "_Route4CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "I came to get my\nmushroom POKéMON!<DONE>"
+      }
+    ],
+    "_Route4CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh! My cute\nmushroom POKéMON!<PROMPT>"
+      }
+    ],
+    "_Route4MtMoonSignText": [
+      {
+        "op": "text",
+        "text": "MT.MOON\nTunnel Entrance<DONE>"
+      }
+    ],
+    "_Route4SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 4\nMT.MOON -\nCERULEAN CITY<DONE>"
+      }
+    ],
     "_RunAwayText": [
       {
         "op": "text",
@@ -7350,6 +8004,28 @@
       {
         "op": "text",
         "text": " is too\nscared to move!<PROMPT>"
+      }
+    ],
+    "_SentToBoxText": [
+      {
+        "op": "text",
+        "text": "There's no more\nroom for POKéMON!\n"
+      },
+      {
+        "op": "ram",
+        "binding": "caughtMonNick"
+      },
+      {
+        "op": "text",
+        "text": " was\nsent to POKéMON\nBOX "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " on PC!<DONE>"
       }
     ],
     "_ShallWeHealYourPokemonText": [
@@ -9075,6 +9751,159 @@
       {
         "call": "text",
         "program": "Route3SignText"
+      }
+    ],
+    "Route4_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route4CooltrainerF1Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route4MtMoonSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route4SignText"
+      }
+    ],
+    "MtMoon1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MtMoon1FBewareZubatSign"
+      }
+    ],
+    "MtMoonB1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "MtMoonB1FUnusedText"
+      }
+    ],
+    "MtMoonB2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonB2FJessieJamesText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonB2FJessieJamesText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonB2FSuperNerdThenThisIsMineText"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonB2FText12"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonB2FText13"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonB2FText14"
+      }
+    ],
+    "MtMoonPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonPokecenterYoungsterText"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonPokecenterGentlemanText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MtMoonPokecenterClipboardText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
       }
     ],
     "PewterCity_TextPointers": [

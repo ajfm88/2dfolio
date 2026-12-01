@@ -147,10 +147,28 @@ function initPlayerMonRecord(state: BattleState, index: number): number {
   return base;
 }
 
-/** _AddPartyMon, player's out-of-battle branch with naming suppressed. */
-export function addFieldPartyMon(state: BattleState, random: OverworldRandomOwner): number {
+/**
+ * AskName's tail (naming_screen.asm:34-49) for a caller that already ran the prompt: the typed name, or, when the
+ * player declined or submitted an empty one (wStringBuffer[0] == '@'), the species name GetMonName left in wNameBuffer.
+ */
+export function storeAskedName(state: BattleState, destination: number, typed?: Uint8Array): void {
+  state.mem[I.wNamingScreenType] = NAME_MON_SCREEN;
+  state.wNamedObjectIndex = state.wCurPartySpecies;
+  getMonName(state, state.species(state.wNamedObjectIndex));
+  if (typed && typed[0] !== 0x50) state.mem.set(typed.subarray(0, NAME_LENGTH), destination);
+  else copy11(state, A.wNameBuffer, destination);
+}
+
+/**
+ * _AddPartyMon, player's out-of-battle branch (add_mon.asm:44-53). wMonDataLocation $80 (an in-game trade) skips
+ * AskName. wMonDataLocation 0 stores the nickname the caller's prompt produced (`typed`; absent means declined)
+ * before the record is built, exactly where AskName runs.
+ */
+export function addFieldPartyMon(state: BattleState, random: OverworldRandomOwner, typed?: Uint8Array): number {
+  if (typed && state.wMonDataLocation !== 0) throw new BattleUnsupportedState('nickname outside wMonDataLocation 0');
   const index = appendPlayerSlot(state);
   if (index === undefined) throw new BattleUnsupportedState('full field party');
+  if (state.wMonDataLocation === 0) storeAskedName(state, A.wPartyMonNicks + index * NAME_LENGTH, typed);
   const base = initPlayerMonRecord(state, index);
   // AND A on wIsInBattle clears carry. LD B,A preserves the first Random's SBC borrow.
   const speedSpecial = random.random(0);
@@ -182,8 +200,8 @@ function writePlayerMonDetails(state: BattleState, base: number): void {
   state.mem[base + 33] = state.wCurEnemyLevel;
 }
 
-/** item_effects.asm:2931-3113. Front insertion. Bytes only; no pcBoxes mirror. */
-export function* sendNewMonToBox(state: BattleState, env: CaughtMonEnvironment): Program {
+/** item_effects.asm:2932-3022, up to AskName: count, species list, OT and nickname shifts, the player's OT. */
+export function sendNewMonToBoxBeforeName(state: BattleState): void {
   const count = (state.mem[I.wBoxCount] + 1) & 255;
   state.mem[I.wBoxCount] = count;
   state.wCurSpecies = state.wCurPartySpecies;
@@ -193,8 +211,11 @@ export function* sendNewMonToBox(state: BattleState, env: CaughtMonEnvironment):
   if (old !== 0) shiftDown(state, I.wBoxMonOT, NAME_LENGTH, old);
   copy11(state, A.wPlayerName, I.wBoxMon1OT);
   if (old !== 0) shiftDown(state, I.wBoxMonNicks, NAME_LENGTH, old);
-  state.mem[I.wNamingScreenType] = NAME_MON_SCREEN;
-  yield* askName(state, env, I.wBoxMon1Nick);
+}
+
+/** item_effects.asm:3026-3113, after AskName: the records shift down and the new one lands in slot 0. */
+export function sendNewMonToBoxAfterName(state: BattleState): void {
+  const old = (state.mem[I.wBoxCount] - 1) & 255;
   if (old !== 0) shiftDown(state, I.wBoxMons, BOXMON_STRUCT_LENGTH, old);
   state.mem[I.wEnemyMonBoxLevel] = state.wEnemyMonLevel;
   state.mem.copyWithin(I.wBoxMons, A.wEnemyMonSpecies, A.wEnemyMonDVs);
@@ -210,6 +231,14 @@ export function* sendNewMonToBox(state: BattleState, env: CaughtMonEnvironment):
   state.mem[dest + 16] = state.mem[A.wEnemyMonDVs + 1];
   for (let i = 0; i < NUM_MOVES; i++) state.mem[dest + 17 + i] = state.mem[A.wEnemyMonPP + i];
   if (state.wCurPartySpecies === KADABRA) state.mem[I.wBoxMons + 7] = TWISTEDSPOON_GSC;
+}
+
+/** item_effects.asm:2931-3113. Front insertion. Bytes only; no pcBoxes mirror. */
+export function* sendNewMonToBox(state: BattleState, env: CaughtMonEnvironment): Program {
+  sendNewMonToBoxBeforeName(state);
+  state.mem[I.wNamingScreenType] = NAME_MON_SCREEN;
+  yield* askName(state, env, I.wBoxMon1Nick);
+  sendNewMonToBoxAfterName(state);
 }
 
 /** The ball's two storage ports. wMonDataLocation stays whatever the ball wrote. */

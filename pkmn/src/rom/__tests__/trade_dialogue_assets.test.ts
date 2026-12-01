@@ -11,7 +11,7 @@ const roots = [0x5e5c, 0x5e61, 0x5e68, 0x5e6d, 0x5e72, 0x5e77, 0x5e7c, 0x5e81, 0
 const children = [0x6f08, 0x6f2a, 0x6f46, 0x6f79, 0x6f8b, 0x6fc3, 0x6fd0, 0x6fea, 0x7023, 0x7041, 0x7077, 0x7080, 0x70ad, 0x70e1, 0x70f1, 0x7129, 0x7137];
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
-it('keeps the trade kid a handler with no dialogue or trade host', () => {
+it('keeps the Route 2 map pointer as a handler, extracted NPC dialogue empty and no inline controller trade path', () => {
   const data = json('data/text_programs.json');
   expect(data.textPointers.Route2TradeHouse_TextPointers[1]).toEqual({ call: 'handler' });
   expect(json('data/maps/Route2TradeHouse.json').npcs.find((n: { textId: number }) => n.textId === 2).dialogue).toBe('');

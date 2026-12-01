@@ -52,6 +52,11 @@
     "Museum2F": 53,
     "PewterGym": 54,
     "Route3": 14,
+    "Route4": 15,
+    "MtMoon1F": 59,
+    "MtMoonB1F": 60,
+    "MtMoonB2F": 61,
+    "MtMoonPokecenter": 68,
     "DiglettsCave": 197,
     "DiglettsCaveRoute11": 85
   },
@@ -84,6 +89,11 @@
     "Museum2F": 5,
     "PewterGym": 3,
     "Route3": 9,
+    "Route4": 3,
+    "MtMoon1F": 13,
+    "MtMoonB1F": 0,
+    "MtMoonB2F": 10,
+    "MtMoonPokecenter": 7,
     "DiglettsCave": 0,
     "DiglettsCaveRoute11": 1
   }
