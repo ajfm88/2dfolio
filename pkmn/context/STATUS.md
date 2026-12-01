@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-11-28 (local) · **Phase:** A4 checkpoint-05d complete; checkpoint-06 planning next · **Milestones done:** 11/36.
+**Last updated:** 2026-11-29 (local) · **Phase:** B1 (Mt. Moon) checkpoint-04 complete; checkpoint-05 needs a brief · **Milestones done:** 12/36.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -46,7 +46,7 @@ co-author line. **Never push** — there is no remote and there must never be on
 The opening's timing work (12b2c2 remainder, units 3–4) is parked to J2 (#171); the simple opening comes after the
 main game (#172, #174).
 
-**A4 checkpoints 01–04 and 05a–d are complete.** The Route 2 kid runs the trade movie and return; the user verified the live flow on 2026-11-28. Checkpoint-06 is next: plan the remaining Yellow trades and audit from pret and note 144. The reviewed baseline is ROM 8,184/8,184; no-ROM 7,778 pass / 406 skip; typecheck and build passed. See notes 144–149. A3 is complete and player-verified (note 143).
+**A4 is complete (2026-11-29, DECISIONS #179).** The Route 2 kid runs the trade movie and return (player-verified 2026-11-28). Checkpoint-06 audited all ten rows, the three dialogue sets and the seven ROM callers with tests only (note 150). The six later trade NPCs are registered by C1, F1 and H2 when they extract their maps; `story/trade_callers.test.ts` fails until they do. The baseline is ROM 8,195/8,195; no-ROM 7,788 pass / 407 skip, 334 files; typecheck and build passed. **Next: plan B1 (Mt. Moon).**
 
 ## 📍 Where things stand — updated 2026-11-28 (A4 checkpoint-05d complete)
 
@@ -55,15 +55,15 @@ main game (#172, #174).
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (272 JSON) + `game/static/` (540 PNG, 8 tilemaps, 272 JSON), 1,092 generated files total. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (277 JSON) + `game/static/` (540 PNG, 8 tilemaps, 277 JSON), 1,102 generated files total. B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
 | `refs/` | All 5 on pinned branches, refreshed **2026-11-17** with `./pull-refs.sh`: `pokeyellow` master `b452f2ab` (unchanged since 2026-11-03; pret's names, R-SYNC note 78), `gen1recomp` dev `53ad85ca` (was `d85a6176`, +39: Android storage, launcher config, CI), `oldamber` main `268d571f` (unchanged), `engine` main `248eaad2` (was `1986dd93`, +6: Zig compatibility, lint), `dmg` main `5e3b785a` (unchanged). No test reads `gen1recomp` or `engine`. `file:line` citations written before note 78 refer to pret `e89ead15` |
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
-| `npm run setup` | 272 JSON → `data/`; static 540 PNG + 8 tilemaps + 272 JSON mirror (1,092 generated files). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
+| `npm run setup` | 277 JSON → `data/`; static 540 PNG + 8 tilemaps + 277 JSON mirror (1,102 generated files). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **A4 checkpoint-05d code (2026-11-28).** ROM 8,184/8,184; no-ROM 7,778 pass / 406 skip across 332 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; generated data/static unchanged. |
+| Tests | **B1 checkpoint-04 (2026-11-29).** ROM 8,302/8,302; no-ROM 7,882 pass / 420 skip across 338 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; generated data/static unchanged. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -72,7 +72,7 @@ main game (#172, #174).
 | Runtime data path | ✅ **No ROM** (R1b): the browser loads only `static/` via plain `fetch()` / `<img>`. Upstream's upload gate is deleted; the bundle has no gate code |
 | Vite | `publicDir: 'static'`, `base: '/'`, `appType: 'mpa'` (missing file = real 404). Tab title **PKMN** |
 | Background tabs | ✅ keeps running unfocused — logic + music (worker ticker, DECISIONS #27). User-verified |
-| Maps | **12 playable**: PalletTown, RedsHouse1F/2F, BluesHouse, OaksLab, Route1, Route22, ViridianCity, ViridianPokecenter, ViridianMart, ViridianSchoolHouse, ViridianNicknameHouse. **+7 playable through the debug warps since V1b:** Route2, Route2Gate, Route2TradeHouse, DiglettsCaveRoute2, ViridianForest, ViridianForestSouthGate/NorthGate, with music, palette and Pikachu. **Since V1e the walking path is open:** Viridian → Route 2 → the Forest, once the old man's demo is done. **+5 since V2a:** PewterCity, PewterPokecenter, PewterMart, PewterNidoranHouse, PewterSpeechHouse, reached from Route 2's north edge. **+3 since V3 checkpoint-01:** Museum1F, Museum2F, PewterGym (27 maps). Museum and Gym doors now reachable; the Museum ticket (checkpoint-02a) is closed; the Old Amber and the 2F hiker (checkpoint-02b) are closed; fossil pop-ups (checkpoint-02c) are closed; Brock's talk and battle (checkpoint-03b) are closed. Checkpoint-05 awards the Boulder Badge and TM34 (closed). **+1 since V3 checkpoint-04:** Route3 (28 maps), reached by the debug warp at (4,9). Pewter's east connection to Route3 is open once Brock is beaten; before that the guide still blocks the walk. Route4 stays unextracted and unnamed, so Route3's north edge is the native tree border. **V4 checkpoint-02 wires DiglettsCave and DiglettsCaveRoute11 (30 runtime-wired maps).** Dungeon2 music, CAVE palette, ladders, the gambler program, CAVERN land pairs and the failed Route11 exits are in. User-verified 2026-11-10 (note89 ?21). Route11 outdoors is not extracted. |
+| Maps | **12 playable**: PalletTown, RedsHouse1F/2F, BluesHouse, OaksLab, Route1, Route22, ViridianCity, ViridianPokecenter, ViridianMart, ViridianSchoolHouse, ViridianNicknameHouse. **+7 playable through the debug warps since V1b:** Route2, Route2Gate, Route2TradeHouse, DiglettsCaveRoute2, ViridianForest, ViridianForestSouthGate/NorthGate, with music, palette and Pikachu. **Since V1e the walking path is open:** Viridian → Route 2 → the Forest, once the old man's demo is done. **+5 since V2a:** PewterCity, PewterPokecenter, PewterMart, PewterNidoranHouse, PewterSpeechHouse, reached from Route 2's north edge. **+3 since V3 checkpoint-01:** Museum1F, Museum2F, PewterGym (27 maps). Museum and Gym doors now reachable; the Museum ticket (checkpoint-02a) is closed; the Old Amber and the 2F hiker (checkpoint-02b) are closed; fossil pop-ups (checkpoint-02c) are closed; Brock's talk and battle (checkpoint-03b) are closed. Checkpoint-05 awards the Boulder Badge and TM34 (closed). **+1 since V3 checkpoint-04:** Route3 (28 maps), reached by the debug warp at (4,9). Pewter's east connection to Route3 is open once Brock is beaten; before that the guide still blocks the walk. Route4 stays unextracted and unnamed, so Route3's north edge is the native tree border. **V4 checkpoint-02 wires DiglettsCave and DiglettsCaveRoute11 (30 runtime-wired maps).** Dungeon2 music, CAVE palette, ladders, the gambler program, CAVERN land pairs and the failed Route11 exits are in. User-verified 2026-11-10 (note89 ?21). Route11 outdoors is not extracted. **+2 since B1 checkpoint-01 (32 maps):** Route4 (Route 3 ↔ Route 4 connected; the east edge to the unextracted Cerulean is a border) and MtMoonPokecenter; player-verified 2026-11-29. **+2 since checkpoint-03 (34 maps): MtMoon1F and MtMoonB1F** (Route 4's doors lead in; B1F's exit returns to Route 4 east; player-verified 2026-11-29); **+1 since checkpoint-04 (35 maps): MtMoonB2F** (three Rockets, HP Up, TM01, hidden Moon Stone and Ether; the full walk through Mt. Moon works; the Super Nerd and fossils are inert, so the fossil gap blocks the cartridge's path to the exit until checkpoint-05; player-verified 2026-11-29 with No-Clip past the fossils); the Magikarp salesman sells his Magikarp since checkpoint-02b (player-verified 2026-11-29). |
 | Warps | ✅ since V1b: the player keeps their facing through warps, as in the ASM; Pikachu appears where Yellow's spawn states put it (`pikachu/pikachu_spawn.ts`) |
 | Demo gates | ✅ **Gone since V1e**: the invented Viridian text and Route 22's fake Blue. A test fails if "demo" appears anywhere in `data/game_text.json` or `data/maps/*.json` |
 | Viridian old men | ✅ **since V1e, as `scripts/ViridianCity.asm` runs them** (`story/viridian_city.ts`): the sleeping man's push-back; the forced demo after the Pokédex (fails, walk-away, Pikachu steps aside); the Mart spawning the walking old man and his repeatable demo (caught); the locked Gym door (hop down the ledge). The city's `wViridianCityCurScript` is saved (`mapScripts`), which keeps the Gym-door quirk (DECISIONS #34). User-verified |
@@ -92,7 +92,7 @@ main game (#172, #174).
 | Random numbers | ✅ **The cartridge's `Random` / `BattleRandom` everywhere** (note 74): one page-lifetime owner of `hRandomAdd` / `hRandomSub`, VBlank's per-frame call outside battle, each site's carry. No production `Math.random` (a census pins it). Battle frames skip the VBlank call (backlogged) |
 | TM/HM teaching | ✅ A2 complete: machine items, compatibility, teaching, Oak's Aide HM05 and Viridian City TM42; player-verified (note 142) |
 | Poison walking, Repel, Escape Rope | ✅ **Walking poison live (A3 checkpoint-03, player-verified 2026-11-25):** every 4th step, per-member faint text, starter clip 4 + PSNFNT and follower hide, BG-only inversion, `SFX_POISONED` on channel 1's hardware sweep (now in the synth, 128 Hz with overflow cut-off), all-party blackout. ✅ **Repel live (A3 checkpoint-04, player-verified 2026-11-25):** 100/200/250 steps, lower-level encounter gate and expiry text. ✅ **Escape Rope live (A3 checkpoint-05, player-verified 2026-11-25):** last-center outdoor warp, teleport sound and animation; sound tail finishes before control returns |
-| In-game trades | **A4 checkpoints 01–04 and 05a–d complete (notes 144–149):** dialogue, ten indexed ROM rows, saved player ID, transaction, party-choice host, movie and return/evolution seam. The Route 2 kid is live and player-verified. Later-map callers and audit are checkpoint-06. |
+| In-game trades | ✅ **A4 complete (notes 144–150):** dialogue, ten indexed ROM rows, saved player ID, transaction, party-choice host, movie and return/evolution seam. The Route 2 kid is live and player-verified. All ten rows, three dialogue sets and seven ROM callers are audited (checkpoint-06). The other six NPCs are registered with their maps in C1/F1/H2 (`notes/57-findings-backlog.md`); the tripwire test enforces it. |
 | Text and menus | ✅ **A5a/A5b**: every overworld text, sign, hidden event, bookshelf, story scene and menu text runs the cartridge's text programs with its timing (printer, DisplayTextID open/close, PrintText); the Mart, bag, field medicine, HP bar, item/Pokécenter/Bill's PCs, START and SAVE are the cartridge's. Battle text runs on the cartridge's programs too, since A5c3f. The StatusScreen port (stats pages, shared party opening, corrected medicine timing) is user-verified |
 | Evolution, move learning, Pokédex, PC, shops, save | ✅ (see `ARCHITECTURE.md` → _Engine reference_ and `game/src/battle/ARCHITECTURE.md`) |
 | Save | `localStorage` key `p151-s` — use **`http://127.0.0.1:5173/`** |
@@ -128,7 +128,7 @@ main game (#172, #174).
 
 ## Completed
 
-Milestones R1, V1–V5, A1, A2, A3, A5 and A6 are done (11/36; PROJECT.md *State*). The one-line-per-slice table moved
+Milestones R1, V1–V5, A1–A6 are done (12/36; PROJECT.md *State*). The one-line-per-slice table moved
 to `HISTORY.md` → *Archived STATUS sections (moved 2026-11-23)* to keep this file under 40 KB; the full per-slice
 table (results, commits, counts) is further down in HISTORY. Plans and reviews are in `notes/`.
 Battle audit checkpoint-10b closed 2026-11-24: the 10a RNG stream's affected ledgers were re-recorded,
@@ -143,7 +143,7 @@ A3 checkpoint-05 closed 2026-11-25: Escape Rope's bag gate, last-center outdoor 
 
 ## In progress
 
-**No checkpoint is in progress.** A4 checkpoint-05d is complete: Luna implemented, Sol repaired Terra's seven findings, Terra rereviewed PASS, and the user reported the browser test works on 2026-11-28. Commit `5efdb9d`; ROM 8,184/8,184, no-ROM 7,778 pass / 406 skip, typecheck/build and diff check passed. Tomorrow's agent starts by **planning checkpoint-06**, using pret and note 144; do not start implementation from the roadmap row alone. Preserve the four pre-existing untracked root scratch/save files. Never push.
+**B1 checkpoint-01 is complete** (note 151): Sol implemented, Grok blocked on the silent Mt. Moon Cable Club receptionist, Sol repaired it, Grok re-reviewed PASS, and the user passed every browser check on 2026-11-29. **Checkpoint-02 is split** (note 151 §7, per CONVENTIONS' extraction/engine rule): **02a** (text programs) is complete: Sol implemented, Claude corrected the brief's binding mistake ($de05 reuses `caughtMonNick`), Grok passed. **02b** is complete: a Claude Sonnet subagent implemented it in Sol's place (Sol was out of usage), Grok passed it with six caught mutations, and the user passed the browser checks. **Checkpoint-03 (Mt. Moon 1F and B1F) is complete:** Sol implemented, Grok passed with five caught mutations, and the user passed the browser checks. B1F's exit section is reachable only through B2F, so its exit ladder was tested by debug warp. **Checkpoint-04 (Mt. Moon B2F map, Rockets and items) is complete:** Sol implemented, Grok passed with six mutations (one exposed a weak test, below), and the user passed the browser checks, using the debug No-Clip to pass the still-inert fossils. **Tomorrow: brief checkpoint-05 (the Super Nerd and the fossil choice) from note 151 §2 item 5 and the constraints in §24.** Agent prompts are saved in `notes/` (152–155) so the user can send a path instead of pasting. Roles per DECISIONS #180. The user keeps a verified backup of their real save in the untracked root `pkmn-save.txt`; agents test on spare ports, never 5173.
 
 ## Recent handoffs (historical)
 
@@ -195,7 +195,8 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 
 | # | Work | Scope |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0 | **A4 checkpoint-06 — plan remaining Yellow trades and audit** | Read note 144, its seven Yellow caller indices, note 149's live Route 2 host, and the relevant pret scripts. Write a source-backed checkpoint-06 plan before implementing one bounded part. Wire reachable remaining trades and audit all ten rows and three dialogue sets; record deferred live gates for unavailable maps without inventing them. |
+| 0 | **B1 checkpoint-05 — the Super Nerd and the fossil choice** | **Needs a brief** (scope: note 151 §2 item 5; constraints: §24). Fill `overworld/mt_moon_b2f.ts`'s inert hooks: the (13,8) trigger and Super Nerd battle, the loss reset, YES/NO + `GiveItem` with the no-room text, `HideObject`, Pikachu's avoidance movement, his `MoveSprite` and "then this is mine", and the `BIT_NO_BATTLES` fossil area. First pin the (13,8) early return, and restore the source's same-pass ordering. Player gate. |
+| 1 | **B1 checkpoints 06a–07b** | Order and scope in note 151 §2: `GivePokemon`/Magikarp, Mt. Moon 1F+B1F, B2F map, Super Nerd fossils, Jessie & James (data, then event), field item uses (simple, then Rare Candy/Moon Stone). Each gets its own brief first. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -277,6 +278,34 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-04 complete; end of day
+
+- Sol extracted and wired Mt. Moon B2F: the three Rockets (sight 4), HP Up, TM01, the hidden Moon Stone and Ether, and the four B1F ladders. Its map script (`overworld/mt_moon_b2f.ts`) ports the fossil-gated trainer check, with the Super Nerd, Jessie & James and `BIT_NO_BATTLES` hooks inert. Grok passed it; the (13,8) fall-through mutation survived, so that test must be pinned before 05 relies on it. The user passed every browser check, using No-Clip past the inert fossils. ROM 8,302/8,302; no-ROM 7,882 pass / 420 skip, 338 files. Today closed A4 and B1 checkpoints 01, 02a, 02b, 03 and 04. **Next session: brief checkpoint-05** (note 151 §24 lists the constraints), save Sol's prompt in `notes/`, then Sol implements and Grok reviews.
+
+### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-03 complete
+
+- Sol extracted and wired Mt. Moon 1F and B1F: 7 trainers (Hiker sight 2, the rest 3), 6 balls (TM12), the Zubat sign, the ladders, both `LAST_MAP` exits to Route 4, Dungeon3/CAVE and the dungeon transition. B1F's B2F ladders fail gracefully. Grok passed with five caught mutations. The user passed the browser checks; B1F's exit ladder was checked through the debug warp because its section is only reachable through B2F. ROM 8,280/8,280; no-ROM 7,861 pass / 419 skip, 338 files. Prompts now live in `notes/` (152, 153). Next: brief checkpoint-04.
+
+### 2026-11-29 - Claude/Sonnet/Grok/User: B1 checkpoint-02b complete
+
+- Sol was out of usage, so a Claude Sonnet subagent implemented 02b: the field `givePokemon` entry point (party add with `AskName`, box send with front insertion and the box string, box-full refusal) and the live Magikarp salesman (¥500 charged only on carry). Grok passed with six caught mutations; the field `AskName` screen restore is unmodelled, and the user's browser check of the screen after naming passed. ROM 8,254/8,254; no-ROM 7,838 pass / 416 skip, 337 files; no generated data changed. Next: checkpoint-03.
+
+### 2026-11-29 - Claude/Sol/Grok: B1 checkpoint-02a complete
+
+- Sol extracted 15 text programs: the salesman's four roots and children, `GotMonText`, `SentToBoxText`, `BoxIsFullText` and `AddedPartyMonDummyText`. The brief wrongly asked for a new binding on `$de05`. Sol's first pass added a per-program override to fit it; Claude corrected the brief and Sol reverted to the existing `caughtMonNick` binding, leaving the extractor unchanged. Grok passed with four caught mutations. Only the two `text_programs.json` copies changed (1,243 → 1,258 programs). ROM 8,223/8,223; no-ROM 7,807 pass / 416 skip, 336 files. No browser gate. Next: 02b.
+
+### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-01 complete
+
+- Sol extracted and wired Route 4 and the Mt. Moon Pokécenter (two maps, Route 3 ↔ Route 4, the Lass, TM04, hidden Great Ball, centre NPCs, Route 4 escape/whiteout row). Grok blocked on the silent Cable Club receptionist (empty extracted dialogue); Sol repaired it with a three-centre interaction test that fails without the fix; Grok re-reviewed PASS. ROM 8,217/8,217; no-ROM 7,806 pass / 411 skip, 335 files; typecheck and build pass. The user passed every browser check. The user's save was found deleted from 5173 (cause unknown); their old backup was restored, and `pkmn-save.txt` now holds a checksum-verified copy of their current save. Next: checkpoint-02.
+
+### 2026-11-29 - Claude: B1 planned; checkpoint-01 briefed
+
+- Researched Route 4, the Mt. Moon Pokécenter and Mt. Moon 1F/B1F/B2F in pret and against the current engine. Before going deeper, the user settled the bar, scope and roles (DECISIONS #180). Note 151 has the map inventory, what already exists versus what's missing (`GivePokemon`, the Jessie & James theme, Audio 4's SFX table, Route 3's north connection, the Route 4 escape row, the field item gaps), nine ordered checkpoints and checkpoint-01's full brief. No code changed. Next: Sol implements checkpoint-01; Grok reviews.
+
+### 2026-11-29 - Claude/Sol/Grok: A4 checkpoint-06 complete; A4 closed
+
+- Claude planned checkpoint-06 as tests and notes only (note 150). None of the six remaining trade maps is extracted, so no handler is registered for them. Sol added 11 cases: a ROM census of all seven callers' pointers and handler bytes, dialogue sets 2/3 through the real host, all ten transactions, a trade-evolution table pin, movies for all seven used rows, flag save/Continue, and a future-map tripwire. Sol also added the C1/F1/H2 registration lines to note 57. Grok independently re-derived the source and ROM facts and passed; all five mutations failed as expected. ROM 8,195/8,195; no-ROM 7,788 pass / 407 skip, 334 files; typecheck and build passed; no production or generated file changed. No browser gate (nothing visible changed). A4 is complete (12/36). Next: plan B1.
 
 ### 2026-11-28 - User/Sol: A4 checkpoint-05d player check passed
 

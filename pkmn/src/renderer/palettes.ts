@@ -118,6 +118,11 @@ const MAP_PALETTE: Record<string, string> = {
   // (engine/gfx/palettes.asm SetPal_Overworld)
   Route2: 'ROUTE',
   Route3: 'ROUTE',
+  Route4: 'ROUTE',
+  MtMoon1F: 'CAVE',
+  MtMoonB1F: 'CAVE',
+  MtMoonB2F: 'CAVE',
+  MtMoonPokecenter: 'ROUTE',
   Route2Gate: 'ROUTE',
   Route2TradeHouse: 'ROUTE',
   ViridianForest: 'ROUTE',

@@ -17,6 +17,7 @@ registerTextHandler('PewterNidoranHouse', 1, monText('_PewterNidoranHouseNidoran
 registerTextHandler('ViridianNicknameHouse', 3, monText('ViridianNicknameHouseSpearowText.Text', 0x05));
 registerTextHandler('ViridianPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('PewterPokecenter', 6, monText('NurseChanseyText', 0x28));
+registerTextHandler('MtMoonPokecenter', 7, monText('NurseChanseyText', 0x28));
 export function momText(ctx: TextHandlerContext): ScriptCommand[] {
   if (!ctx.hasFlag('GOT_STARTER')) return displayTextID([print('RedsHouse1FPrintMomText.WakeUpText')]);
   return displayTextID([print('RedsHouse1FMomYouShouldRestText'), { type: 'fadeOut' },

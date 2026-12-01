@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { host, loadMainBattleRig, resetMainBattleRig, world, mon, tick, frameNow, until, output } from './test/main_battle_rig';
-import { getCompletedTradeFlags, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
+import { getCompletedTradeFlags, inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
 import { TradeMovieProgram } from './battle/trade_movie';
 import { TradeReturnProgram } from './battle/trade_return';
 import { TradeFieldDisplay } from './overworld/trade_field';
@@ -36,6 +36,18 @@ function content(pixels: ArrayLike<number>): number {
   for (let i = 0; i < pixels.length; i += 4) colors.add(pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]);
   return colors.size;
 }
+
+it.each([0x03ff, 1 << 9])('round-trips trade flags %i through writeSave and Continue', async flags => {
+  await world('Route2TradeHouse', 2, 2, [mon(35)]);
+  restoreCompletedTradeFlags(flags);
+  host.writeSave();
+  expect(loadGame()?.completedInGameTradeFlags).toBe(flags);
+  restoreCompletedTradeFlags();
+  await host.loadSavedGame();
+  expect(getCompletedTradeFlags()).toBe(flags);
+  for (let index = 0; index < 10; index++)
+    expect(inGameTradeOffer(index).text).toBe(flags & (1 << index) ? 'AfterTrade' : 'WannaTrade');
+});
 
 it.each([false, true])('runs the real movie, field return and retained result text (forced evolution %s)', async forced => {
   const given = mon(forced ? 104 : 35, 19);

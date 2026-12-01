@@ -23,7 +23,7 @@ const CURRENT_MAPS = [
   'ViridianNicknameHouse', 'Route2', 'DiglettsCaveRoute2', 'ViridianForestNorthGate',
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -87,6 +87,12 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   Museum2F: ['youngster', 'gramps', 'scientist', 'brunette_girl', 'hiker'],
   PewterGym: ['super_nerd', 'cooltrainer_m', 'gym_guide'],
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
+  MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
+  MtMoon1F: ['hiker', 'youngster', 'cooltrainer_f', 'super_nerd', 'cooltrainer_f', 'youngster', 'youngster',
+    'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
+  MtMoonB1F: [],
+  MtMoonB2F: ['super_nerd', 'jessie', 'rocket', 'rocket', 'rocket', 'james',
+    'fossil', 'fossil', 'poke_ball', 'poke_ball'],
   RedsHouse1F: ['mom'],
   RedsHouse2F: [],
   BluesHouse: ['daisy', 'daisy', 'pokedex'],
@@ -109,7 +115,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
 
 const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   PewterCity: 9, PewterNidoranHouse: 4, PewterMart: 4, PewterSpeechHouse: 3, PewterPokecenter: 7,
-  Route3: 9, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
+  Route3: 9, Route4: 9, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
   OaksLab: 5, ViridianPokecenter: 6, ViridianMart: 4, ViridianSchoolHouse: 4,
   ViridianNicknameHouse: 4, ViridianForest: 3, ViridianForestNorthGate: 3,
   ViridianForestSouthGate: 3, Route2Gate: 3, Route2TradeHouse: 3,
@@ -125,6 +131,8 @@ function fileOff(bank: number, addr: number): number {
 
 /** CamelCase engine map → pret constant. `2F` stays one token; `Route2TradeHouse` splits after the digit. */
 function asmMapConst(name: string): string {
+  if (name === 'MtMoonB1F') return 'MT_MOON_B1F';
+  if (name === 'MtMoonB2F') return 'MT_MOON_B2F';
   return name
     .replace(/([a-z])([A-Z])/g, '$1_$2')
     .replace(/([A-Za-z])(\d)/g, '$1_$2')

@@ -331,6 +331,11 @@ export const PICK_UP_ITEM_TEXT_ADDR = 0x23ef;
 // Text handlers starting with 0x17 (TX_FAR) contain a 3-byte far pointer to actual text.
 export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count: number }> = {
   Route3: { offset: symToOffset(0x15, 0x5525), bank: 0x15, count: 10 },
+  Route4: { offset: symToOffset(0x15, 0x5685), bank: 0x15, count: 6 },
+  MtMoon1F: { offset: symToOffset(0x12, 0x5978), bank: 0x12, count: 14 },
+  MtMoonB1F: { offset: symToOffset(0x14, 0x5a88), bank: 0x14, count: 1 },
+  MtMoonB2F: { offset: symToOffset(0x12, 0x5f9c), bank: 0x12, count: 14 },
+  MtMoonPokecenter: { offset: symToOffset(0x12, 0x52bb), bank: 0x12, count: 7 },
   PalletTown:          { offset: symToOffset(0x06, 0x4faa), bank: 0x06, count: 8 },
   Route1:              { offset: symToOffset(0x07, 0x435c), bank: 0x07, count: 3 },
   Route22:             { offset: symToOffset(0x14, 0x5169), bank: 0x14, count: 3 },

@@ -489,10 +489,11 @@ describe('walking poison through the live step', () => {
 });
 
 describe('battle-loss blackout uses the same reset and still ends the trainer', () => {
-  it('bounds wild-loss map scripts to the six loaded maps with wild data', () => {
+  it('bounds wild-loss map scripts to the loaded maps with wild data', () => {
     const maps = new Set(readdirSync('data/maps').filter(name => name.endsWith('.json')));
     const wild = readdirSync('data/wild').filter(name => maps.has(name)).sort();
-    expect(wild).toEqual(['DiglettsCave.json', 'Route1.json', 'Route2.json', 'Route22.json', 'Route3.json', 'ViridianForest.json']);
+    expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'Route1.json',
+      'Route2.json', 'Route22.json', 'Route3.json', 'Route4.json', 'ViridianForest.json']);
   });
   it('a wild loss in Forest runs the sight script and completes its bubble before blackout', async () => {
     const pokemon = mon(19, 0);

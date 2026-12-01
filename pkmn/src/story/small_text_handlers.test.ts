@@ -34,6 +34,7 @@ import { getCompletedTradeFlags, loadInGameTrades, restoreCompletedTradeFlags } 
 import { currentOverworldRandom } from '../overworld/overworld_random';
 import { getOwnedList, getSeenList } from '../pokedex_state';
 import { loadBattleMoveData } from '../battle/battle_move_data';
+import { tradeDialogue } from './trade_dialogue';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: () => false,
   isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn() }));
@@ -142,6 +143,17 @@ describe('small handlers from the cartridge branches', () => {
       'ViridianForest:7': 'A5b4 pickup', 'ViridianForest:8': 'A5b4 pickup', 'ViridianForest:9': 'A5b4 pickup',
       'ViridianPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'PewterPokecenter:4': 'Cable club: user decision',
+      'MtMoonPokecenter:6': 'Cable club: user decision',
+      'Route4:3': 'A5b4 pickup',
+      'Route4:2': 'A5b4 trainer',
+      ...Object.fromEntries(Array.from({ length: 7 }, (_, n) => [`MtMoon1F:${n + 1}`, 'A5b4 trainer'])),
+      ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`MtMoon1F:${n + 8}`, 'A5b4 pickup'])),
+      'MtMoonB2F:1': 'checkpoint-05 Super Nerd',
+      ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`MtMoonB2F:${n + 3}`, 'A5b4 trainer'])),
+      'MtMoonB2F:7': 'checkpoint-05 Dome Fossil',
+      'MtMoonB2F:8': 'checkpoint-05 Helix Fossil',
+      'MtMoonB2F:9': 'A5b4 pickup',
+      'MtMoonB2F:10': 'A5b4 pickup',
       ...Object.fromEntries(Array.from({ length: 8 }, (_, n) => [`Route3:${n + 2}`, 'A5b4 trainer'])),
       'PewterGym:2': 'A5b4 trainer',
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
@@ -157,7 +169,7 @@ describe('small handlers from the cartridge branches', () => {
         expect(!!registered !== !!excluded[key], key).toBe(true);
       }
     }
-    expect(seen).toHaveLength(54); expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
+    expect(seen).toHaveLength(81); expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });
   it.each(['branch', 'Mart give order', 'healing jingle'])('detects an in-memory %s mutation', mutation => {
@@ -288,6 +300,62 @@ describe('Route 2 trade dialogue', () => {
     ]));
   });
 
+});
+
+describe('future Cinnabar trade dialogue through the script host', () => {
+  beforeAll(async () => { await Promise.all([loadInGameTrades(), loadBattleMoveData()]); });
+  it.each([7, 8] as const)('drives all failure and repeat branches for row %i without a map handler', index => {
+    const set = index === 7 ? 2 : 3;
+    const firstLines: Record<string, string> = set === 2
+      ? { WannaTrade: 'Hello there! Do', NoTrade: 'Well, if you', WrongMon: "Hmmm? This isn't",
+          AfterTrade: 'Hello there! Your' }
+      : { WannaTrade: 'Hi! Do you have', NoTrade: "That's too bad.", WrongMon: '...This is no',
+          AfterTrade: 'How is my old' };
+    const data = getTextProgramData().programs;
+    for (const [name, line] of Object.entries(firstLines)) {
+      const ops = data[`_${name}${set}Text`];
+      expect(ops?.[0]).toMatchObject({ op: 'text' });
+      expect(ops[0].op === 'text' ? ops[0].text.split('\n')[0].replace(/<DONE>$/, '') : null).toBe(line);
+    }
+    for (const path of ['no', 'b', 'cancel', 'wrong', 'repeat'] as const) {
+      restoreCompletedTradeFlags(path === 'repeat' ? 1 << index : 0);
+      const deps = scene('Route2TradeHouse');
+      deps.playerParty.push(createPokemon(25, 10)!);
+      const before = structuredClone(deps.playerParty), dex = [getSeenList(), getOwnedList()];
+      const random = vi.spyOn(currentOverworldRandom(), 'random');
+      const printed: string[] = [];
+      const spy = vi.spyOn(deps.textBox, 'print').mockImplementation(function (this: TextBox, source, options) {
+        if ('program' in source) printed.push(source.program);
+        return TextBox.prototype.print.call(this, source, options);
+      });
+      initScript(tradeDialogue(index, deps.playerParty));
+      let choiceFrames = 0, enteredParty = false, handoff = false;
+      for (let t = 0; t < 3000 && getActiveScript(); t++) {
+        const command = getActiveScript()!.commands[getActiveScript()!.index];
+        if (command?.type === 'yesNoChoice') choiceFrames++;
+        if (command?.type === 'fieldPartyChoice') enteredParty = true;
+        const key = command?.type === 'yesNoChoice' && path === 'b' ? 'b'
+          : command?.type === 'yesNoChoice' && path === 'no' && choiceFrames < 30 ? 'down'
+          : command?.type === 'fieldPartyChoice' && path === 'cancel' ? 'b' : 'a';
+        vi.mocked(isPassPressed).mockImplementation(button => button === key && t % 4 === 0);
+        vi.mocked(isHeld).mockImplementation(button => button === 'a' && t % 4 === 0);
+        const action = updateScript(deps, false);
+        if (action?.type === 'restoreTradePartyScreen') { deps.textBox.restoreScreen(action.saved.text); action.finish(); }
+        if (action?.type === 'tradeAnimation') { handoff = true; break; }
+      }
+      expect(handoff).toBe(false);
+      expect(getActiveScript()).toBeNull();
+      expect(enteredParty).toBe(path === 'cancel' || path === 'wrong');
+      expect(printed).toEqual(path === 'repeat' ? [`AfterTrade${set}Text`] : [
+        `WannaTrade${set}Text`, `${path === 'wrong' ? 'WrongMon' : 'NoTrade'}${set}Text`,
+      ]);
+      expect(deps.playerParty).toEqual(before);
+      expect([getSeenList(), getOwnedList()]).toEqual(dex);
+      expect(getCompletedTradeFlags()).toBe(path === 'repeat' ? 1 << index : 0);
+      expect(random).not.toHaveBeenCalled();
+      random.mockRestore(); spy.mockRestore(); initScript([]);
+    }
+  });
 });
 describe('small handler frame/side-effect contracts', () => {
   it.each([

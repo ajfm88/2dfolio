@@ -38,6 +38,7 @@ import { resetListStateForEmptySlot,setPartyAndBillsSavedMenuItem } from '../lis
 import type { GameButton } from '../core';
 import type { ScriptCommand } from '../script';
 import type { OptionMenu } from '../menus/option_menu';
+import type { NamingScreen } from '../menus/naming_screen';
 import type { Bag } from '../items';
 import type { BoxedPokemon } from '../pokemon_storage';
 
@@ -51,7 +52,7 @@ export const host=(main as unknown as {mainTest:{
   overworldDeps():OverworldDeps;ow:OverworldState;state:string;session:Session|null;
   player:Player;gameMap:GameMap;pikachuFollower:PikachuFollower;playerParty:BattlePokemon[];
   readonly pageTicks:number;readonly random:BattleRandomState;readonly fade:number;money:number;
-  readonly boxes:BoxedPokemon[][];readonly bag:Bag;readonly optionMenu:OptionMenu;
+  readonly boxes:BoxedPokemon[][];currentPcBox:number;readonly namingScreen:NamingScreen;readonly bag:Bag;readonly optionMenu:OptionMenu;
   readonly battleEntry:{screen:{vblank():void}|null}|null;
 }}).mainTest;
 export {audio,input,renderer};

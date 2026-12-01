@@ -95,6 +95,23 @@ beforeAll(() => {
   pokemonInternalNames = readPokemonInternalNames(rom);
 });
 
+describe('B1 Route 4 cartridge pointers', () => {
+  it('reads all 6 Route 4 text slots from 15:5685, including the trainer and item handlers', () => {
+    const table = rom.resolvePointer(0x15, 0x5685);
+    expect(Array.from({ length: 6 }, (_, i) => rom.readWord(table + i * 2)))
+      .toEqual([0x569e, 0x56a3, 0x23ef, 0x23ea, 0x56bc, 0x56c1]);
+    expect(rom.readByte(rom.resolvePointer(0x15, 0x56a3))).toBe(0x08);
+  });
+
+  it('reads all 7 Mt. Moon center text slots from 12:52bb and both text_asm opcodes', () => {
+    const table = rom.resolvePointer(0x12, 0x52bb);
+    expect(Array.from({ length: 7 }, (_, i) => rom.readWord(table + i * 2)))
+      .toEqual([0x52c9, 0x52ca, 0x52cf, 0x52d4, 0x52e0, 0x52e5, 0x52e6]);
+    expect([0x52c9, 0x52d4, 0x52e5, 0x52e6].map(addr => rom.readByte(rom.resolvePointer(0x12, addr))))
+      .toEqual([0xff, 0x08, 0xf6, 0x08]);
+  });
+});
+
 describe('Move extraction', () => {
   it('should match moves.json exactly', () => {
     const extracted = extractMoves(rom, moveNames);
@@ -1021,10 +1038,10 @@ describe('Map extraction', () => {
     'Route2', 'Route2Gate', 'Route2TradeHouse', 'DiglettsCaveRoute2',
     'ViridianForest', 'ViridianForestSouthGate', 'ViridianForestNorthGate',
     'PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse',
-    'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'DiglettsCave', 'DiglettsCaveRoute11',
+    'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   ];
 
-  it('should extract all 30 maps', () => {
+  it('should extract all 35 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

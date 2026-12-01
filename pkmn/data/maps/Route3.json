@@ -5,6 +5,11 @@
   "tileset": "OVERWORLD",
   "connections": [
     {
+      "direction": "north",
+      "mapName": "Route4",
+      "offset": 25
+    },
+    {
       "direction": "west",
       "mapName": "PewterCity",
       "offset": -4

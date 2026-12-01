@@ -2284,6 +2284,28 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      follows the small-increment rule in `CONVENTIONS.md`; it does not alter
      the cartridge-fidelity target. No 05c production code exists yet.
 
+179. **A4 closes with an audit-only checkpoint-06; later trade NPCs register with their maps** (user-assigned
+     roles, 2026-11-29: Claude plans, Codex Sol implements, Grok reviews; note 150). None of the six remaining
+     callers' maps is extracted, so checkpoint-06 extracts no map and registers no handler for an absent map. It
+     pins all seven callers' ROM handler bytes, all ten rows, the three dialogue sets, the movie for every used
+     row, flag persistence and the trade-evolution table assumption. `story/trade_callers.test.ts` is a tripwire:
+     when C1 (UndergroundPathRoute5), F1 (Route11Gate2F, Route18Gate2F) or H2 (both Cinnabar Lab rooms) extracts
+     its map, the suite fails until that slice adds the one-line `registerTextHandler(…, ctx => tradeDialogue(i,
+     ctx.party))` listed in `notes/57-findings-backlog.md`. Recorded source equivalences, not changed:
+     `InGameTrade_CheckForTradeEvo`'s unconditional `PlayDefaultMusic` against our evolve-only path (equivalent,
+     because RICKY's Machoke is the table's only match and always evolves), RICKY's local `text_end` tail
+     (equivalent to `TextScriptEnd`), and the stale `wForceEvolution = 1` (never observed). Grok passed with five
+     caught mutations; no production or generated file changed. **A4 is complete (12/36); B1 is next.**
+
+180. **B1's bar, scope and roles** (user, 2026-11-29, before deep research per #171's lesson; note 151).
+     (1) **Fidelity:** the same bar as A2–A4. ROM data, ASM-matched logic, frame-exact timing where the systems
+     already are, independent review per checkpoint, and a player test for each visible one. (2) **Field item uses
+     join B1:** the fossils (`UnusableItem`), HP Up, Ether, Rare Candy and **Moon Stone**. This moves stone
+     evolution forward from E2, because Mt. Moon is the first place those items are obtainable and the bag's USE
+     currently does nothing. (3) **Roles:** Claude plans each checkpoint and writes the prompts, Codex GPT Sol
+     implements, and Grok independently reviews. Note 151 splits B1 into nine checkpoints (01–05, 06a/b, 07a/b),
+     roughly 12–18 sessions.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

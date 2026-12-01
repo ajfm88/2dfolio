@@ -5,6 +5,23 @@
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
 export const LATER_MAP_PROGRAMS: readonly string[] = [
+  // B1 checkpoint-04: B2F Rocket header texts and deferred story display texts.
+  'MtMoonB2FJessieJamesText', 'MtMoonB2FText12', 'MtMoonB2FText13', 'MtMoonB2FText14',
+  'MtMoonB2FSuperNerdThenThisIsMineText', '_MtMoonB2FSuperNerdThenThisIsMineText',
+  ...[2, 3, 4].flatMap(trainer => ['Battle', 'EndBattle', 'AfterBattle']
+    .flatMap(kind => [`MtMoonB2FRocket${trainer}${kind}Text`, `_MtMoonB2FRocket${trainer}${kind}Text`])),
+  '_MtMoonJessieJamesText1', '_MtMoonJessieJamesText2', '_MtMoonJessieJamesText4',
+  // B1 checkpoint-03: 1F trainer header texts, Zubat sign, and unused B1F text.
+  ...['Hiker', 'Youngster1', 'CooltrainerF1', 'SuperNerd', 'CooltrainerF2', 'Youngster2', 'Youngster3']
+    .flatMap(trainer => ['Battle', 'EndBattle', 'AfterBattle']
+      .flatMap(kind => [`MtMoon1F${trainer}${kind}Text`, `_MtMoon1F${trainer}${kind}Text`])),
+  'MtMoon1FBewareZubatSign', '_MtMoon1FBewareZubatSign',
+  'MtMoonB1FUnusedText', '_MtMoonB1FUnusedText',
+  // B1 checkpoint-02a: salesman and GivePokemon programs, after the frozen A5b baseline.
+  ...['IGotADeal', 'No', 'NoMoney', 'NoRefunds'].flatMap(name =>
+    [`MagikarpSalesman.${name}Text`, `_MtMoonPokecenterMagikarpSalesman${name}Text`]),
+  'AddedPartyMonDummyText',
+  ...['GotMonText', 'SentToBoxText', 'BoxIsFullText'].flatMap(name => [name, `_${name}`]),
   // Opening checkpoint-07a (notes/116-opening-checkpoint-07-plan.md): DoClearSaveDialogue's text. Not map text, but
   // added after the same frozen baselines, so it is listed here for the same reason.
   'ClearSaveDataText', '_ClearSaveDataText',
@@ -63,6 +80,11 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   '_Route3CooltrainerF3AfterBattleText',
   'Route3SignText',
   '_Route3SignText',
+  // B1 checkpoint-01: Route 4 and Mt. Moon Pokécenter.
+  ...['Route4CooltrainerF1', 'Route4CooltrainerF2Battle', 'Route4CooltrainerF2EndBattle',
+    'Route4CooltrainerF2AfterBattle', 'Route4MtMoonSign', 'Route4Sign',
+    'MtMoonPokecenterYoungster', 'MtMoonPokecenterGentleman', 'MtMoonPokecenterClipboard',
+    'MtMoonPokecenterBenchGuy'].flatMap(name => [`${name}Text`, `_${name}Text`]),
 
   'PewterGymBrockWaitTakeThisText', '_PewterGymBrockWaitTakeThisText', 'PewterGymReceivedTM34Text',
   '_PewterGymReceivedTM34Text', '_TM34ExplanationText', 'PewterGymTM34NoRoomText', '_PewterGymTM34NoRoomText',
@@ -94,7 +116,9 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
 ];
 
 /** The same slice's TextPointers tables. */
-export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers', 'DiglettsCaveRoute11_TextPointers', 'Route3_TextPointers', 'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers'];
+export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers', 'DiglettsCaveRoute11_TextPointers', 'Route3_TextPointers',
+  'Route4_TextPointers', 'MtMoon1F_TextPointers', 'MtMoonB1F_TextPointers', 'MtMoonB2F_TextPointers', 'MtMoonPokecenter_TextPointers',
+  'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

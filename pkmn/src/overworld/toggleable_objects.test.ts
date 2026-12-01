@@ -106,8 +106,14 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('ViridianForest')).toEqual([{ object: 7, index: 0x64 }, { object: 8, index: 0x65 }, { object: 9, index: 0x66 }]);
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
     const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
-    expect(owners).toEqual(['BluesHouse', 'Museum1F', 'OaksLab', 'PalletTown', 'PewterCity', 'Route2', 'Route22', 'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(23);
+    expect(owners).toEqual(['BluesHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
+      'PewterCity', 'Route2', 'Route22', 'Route4', 'ViridianCity', 'ViridianForest']);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(36);
+    expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
+      ({ object: n + 8, index: 0x67 + n })));
+    expect(toggleableObjectList('MtMoonB2F')).toEqual(Array.from({ length: 6 }, (_, n) =>
+      ({ object: n + 2, index: 0x6d + n })).map((row, i) => ({ ...row, object: [2, 6, 7, 8, 9, 10][i] })));
+    expect(toggleableObjectList('Route4')).toEqual([{ object: 3, index: 0x1c }]);
     expect(() => toggleableObjectList('CeruleanCity')).toThrow('CeruleanCity is not an extracted map');
   });
 
@@ -148,6 +154,7 @@ describe('older saves (migration)', () => {
   function hiddenBefore03b(map: string, id: string, keys: readonly string[], flag: (name: string) => boolean): boolean {
     // Checkpoint-04's four objects did not exist in a pre-03b save. The cartridge starts them OFF,
     // and no story rule showed them, so migration's initial() leaves them hidden.
+    if (map === 'MtMoonB2F' && (id === 'jessie' || id === 'james')) return true;
     if ((map === 'OaksLab' && id === 'prof2') || (map === 'BluesHouse' && id === 'daisy_walking')
       || (map === 'Route22' && (id === 'rival1' || id === 'rival2'))) return true;
     if (keys.includes(`${map}:${id}`)) return true;
@@ -203,10 +210,15 @@ describe('older saves (migration)', () => {
       if (index !== null) expected[`${map}:${npc.id}`] = index;
     }
     // prof2, walking Daisy and Route 22's second rival were never a saved hiddenObjects key.
-    const arrived = ['BluesHouse:daisy_walking', 'OaksLab:prof2', 'Route22:rival2'];
+    const arrived = ['BluesHouse:daisy_walking', 'OaksLab:prof2', 'Route22:rival2',
+      // Legacy hiddenObjects saves predate Mt. Moon; new pickups use the cartridge's toggle flags.
+      'MtMoon1F:potion1', 'MtMoon1F:moon_stone', 'MtMoon1F:rare_candy',
+      'MtMoon1F:escape_rope', 'MtMoon1F:potion2', 'MtMoon1F:tm_water_gun'];
+    arrived.push('MtMoonB2F:jessie', 'MtMoonB2F:james', 'MtMoonB2F:dome_fossil',
+      'MtMoonB2F:helix_fossil', 'MtMoonB2F:hp_up', 'MtMoonB2F:tm_mega_punch');
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
-    for (const key of arrived) delete legacy[key];
+    for (const key of [...arrived, 'Route4:tm_whirlwind']) delete legacy[key]; // Old hiddenObjects saves predate Route 4.
     expect(Object.keys(legacy)).toHaveLength(20);
     expect(LEGACY_HIDDEN_OBJECT_TOGGLES).toEqual(legacy);
     expect(expected['OaksLab:prof2']).toBe(TOGGLE.OAKS_LAB_OAK_2);

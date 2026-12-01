@@ -298,6 +298,8 @@ const trainerCard = new TrainerCard();
 const townMap = new TownMap();
 let townMapFromScript = false; // the Town Map sign's handler waits for DisplayTownMap to return
 let townMapFromBag = false;
+// AskName's DisplayNamingScreen for a script (GivePokemon): the script's callback for the typed name
+let nicknameFinish: ((name: string | null) => void) | null = null;
 const optionMenu = new OptionMenu();
 const saveMenu = new SaveSession(startMenu, textBox, () => {
   captureUi(() => saveMenu.paint());
@@ -1222,6 +1224,10 @@ const MAP_MUSIC: Record<string, string> = {
   Route1: 'routes1',
   Route22: 'routes1',
   Route3: 'routes3',
+  Route4: 'routes3',
+  MtMoon1F: 'dungeon3',
+  MtMoonB1F: 'dungeon3',
+  MtMoonB2F: 'dungeon3',
   // Indoor — Pallet
   RedsHouse1F: 'pallettown',
   RedsHouse2F: 'pallettown',
@@ -1248,6 +1254,7 @@ const MAP_MUSIC: Record<string, string> = {
   PewterMart: 'pokecenter',
   PewterSpeechHouse: 'cities1',
   PewterPokecenter: 'pokecenter',
+  MtMoonPokecenter: 'pokecenter',
   // V3 (data/maps/songs.asm:55-57)
   Museum1F: 'cities1',
   Museum2F: 'cities1',
@@ -1798,7 +1805,15 @@ function gameTick(): void {
     }
   } else if (state === "naming_screen") {
     const namingResult = namingScreen.update();
-    if (namingResult === 'done') {
+    if (namingResult === 'done' && nicknameFinish) {
+      // AskName returns into the retained DisplayTextID of the script that asked: no new DisplayTextIDInit.
+      const finish = nicknameFinish;
+      nicknameFinish = null;
+      finish(namingScreen.result || null);
+      uiEntry.opened(true);
+      state = "script";
+      advanceActiveScript();
+    } else if (namingResult === 'done') {
       const name = namingScreen.result;
       if (name) {
         oakSpeech.continueAfterNaming(name);
@@ -2194,6 +2209,11 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
       case 'tradeAnimation':
       case 'restoreTradePartyScreen':
         beginTradeAction(scriptAction);
+        break;
+      case 'nicknameScreen':
+        nicknameFinish = scriptAction.finish;
+        namingScreen.show('nickname', { speciesName: scriptAction.speciesName, dex: scriptAction.dex });
+        state = "naming_screen";
         break;
       case 'townMap':
         // TownMapText's farcall DisplayTownMap, inside its retained display

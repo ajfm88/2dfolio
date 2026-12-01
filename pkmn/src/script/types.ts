@@ -10,6 +10,7 @@ import type { MenuInputConfig } from '../menus/menu_input';
 import type { CloseReload } from '../overworld/sprite_sets';
 import type { BattlePokemon } from '../battle';
 import type { TradeStep, TradeResult } from '../in_game_trades';
+import type { GiveResult } from '../field_give_pokemon';
 
 export interface PendingTradeAnimation {
   iterator: Generator<TradeStep, TradeResult>;
@@ -39,6 +40,12 @@ export type ScriptCommand = (
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[] }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }
   | { type: 'saveTradeScreen' }
+  // GivePokemon (home/give.asm, engine/events/give_pokemon.asm): field_give_pokemon's steps as commands; `then` gets the carry
+  | { type: 'givePokemon'; species: number; level: number; then: (result: GiveResult) => ScriptCommand[] }
+  // The commands that continue a running host, built when this one is reached (after the player's answers)
+  | { type: 'expand'; build: () => ScriptCommand[] }
+  // AskName's DisplayNamingScreen (NAME_MON_SCREEN): main runs the screen; `finish` gets the typed name, null if empty
+  | { type: 'nicknameScreen'; speciesName: string; dex: number; finish: (name: string | null) => void }
   | { type: 'restoreTradePartyScreen'; then: () => ScriptCommand[] }
   // TextBoxBorder + PlaceString into wTileMap, kept until redrawn; null: LoadScreenTilesFromBuffer1 removed it
   | { type: 'menuBox'; layout: MenuBoxLayout | null }
