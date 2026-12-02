@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,302/8,302** as of 2026-11-29 (B1 checkpoint-04). No-ROM **7,882 pass / 420 skip**, 338 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,405/8,405** as of 2026-11-30 (B1 checkpoint-06b). No-ROM **7,973 pass / 432 skip**, 348 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -286,6 +286,71 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 **B1 checkpoint-03 (note 151 §16–§19, 2026-11-29)** adds `overworld/mt_moon.test.ts` (24 cases; ROM 8,280/8,280; no-ROM 7,861 pass / 419 skip, 338 files): both floors' structure and ROM pointers, the seven 1F trainer headers (Hiker sight 2, the rest 3) with live sight battles at both ranges, the six pickups including TM12, Route 4 ↔ 1F ↔ B1F ↔ Route 4 east travel, four guards that B1F's B2F ladders stay put (checkpoint-04 flips them), music/palette/wild data/dungeon transition/debug rows, Escape Rope and whiteout. Two `route4.test.ts` door cases flipped to live entry; 19 map-wide census tests count 34 maps.
 
 **B1 checkpoint-04 (note 151 §20–§23, 2026-11-29)** extends `overworld/mt_moon.test.ts` (ROM 8,302/8,302; no-ROM 7,882 pass / 420 skip, 338 files): B2F's structure and ROM pointers, object order and toggles (Jessie/James OFF), the three Rocket headers (sight 4, parties 2/3/1, bound by header bytes) through live sight battles, **the fossil gate** (with a fossil event set, sight does not engage but talking battles), HP Up and TM01 pickups, the hidden Moon Stone and Ether across Continue, the four B1F ↔ B2F ladders both ways (checkpoint-03's guards flipped), the full Route 4 → Route 4 east walk, and inert-hook guards for the Super Nerd, both fossils, the Jessie trigger and `BIT_NO_BATTLES`. Grok's review found the (13,8) early-return test too weak: no Rocket sees that tile, so a fall-through mutation survived. Checkpoint-05 must pin it first.
+
+**B1 checkpoint-05a (note 151 §26, §28–§29, 2026-11-30)** adds `rom/__tests__/mt_moon_fossil_text_assets.test.ts` (8 cases, 6 ROM-gated; ROM 8,311/8,311; no-ROM 7,885 pass / 426 skip, 339 files). It checks:
+- the eight Super Nerd/fossil roots and their far children against the sym file and the ROM pointer bytes;
+- exact decoded strings and terminators;
+- `ReceivedFossil`'s `stringBuffer` → `get_key_item` → `waitButton` order;
+- texts 1/7/8 still `text_asm`;
+- mirror equality.
+
+`pikachu/pikachu_movement.test.ts` pins the two avoidance programs (`$33`/`$34` = hop up-left/up-right).
+
+**B1 checkpoint-05b (note 151 §27.2, §30–§32, 2026-11-30)** adds two test files (ROM 8,329/8,329; no-ROM 7,903 pass / 426 skip, 341 files):
+- `overworld/mt_moon_b2f.test.ts` (11 cases):
+  - the (13,8) pin: `trainerMapScript` is not called there; (13,7) is the control;
+  - the blackout-pass hold-back;
+  - the `BIT_NO_BATTLES` tail over exactly the 16 tiles, for every script index;
+  - script 3's win order and loss reset, including the `EVENT_57E` hide;
+  - no wild encounter in the area, with encounters at (10,8)/(15,8).
+- `overworld/mt_moon_super_nerd.test.ts` (7 rig cases):
+  - the trigger and talk battle (SUPER_NERD set 2, meet music);
+  - the three talk states;
+  - loss → rematch;
+  - a win setting the flag in the same pass;
+  - the flag across save/Continue.
+
+Elsewhere: `escape_rope.test.ts` pins the flag's clear, `encounter.test.ts` adds `noBattles` to the guard list, and three checkpoint-04 guards flipped (fossils stay inert until 05c). Mutation e1, which forces `noBattles: false` at `checkEncounter`'s call site, survives: nothing pins the controller wiring.
+
+**B1 checkpoint-05c (note 151 §27.3, §33–§35, 2026-11-30)** adds three test files (ROM 8,366/8,366; no-ROM 7,940 pass / 426 skip, 344 files):
+- `story/mt_moon_b2f.test.ts` (9 command-level cases):
+  - texts 7/8: YES/NO, success and no-room command lists, `stringBuffer` = the item name;
+  - script 4's paths and the order helper → `setMapScript 5` → `moveNpc`;
+  - the inverted `.got_helix_fossil` label;
+  - script 5's order.
+- `overworld/mt_moon_fossils.test.ts` (13 rig cases):
+  - Dome and Helix YES with the nerd's walk and the other fossil hidden; NO; a full bag;
+  - the Pikachu step-aside, on the correct side only, with no follow refresh;
+  - the Cinnabar talk;
+  - the exit corridor walked to B1F;
+  - save and Continue.
+- `overworld/mt_moon_fossil_area_walk.test.ts` (2 rig cases): it loads B2F's wild data and paces x 11–14 on row 7. Unbeaten, the walk meets a battle; beaten, it meets none. This pins 05b's mutation e1.
+
+`overworld/mt_moon_b2f.test.ts` gains 13 dispatch cases for scripts 4/5. The fossil inert-talk guard flipped to a live question, and the `small_text_handlers` census drops MtMoonB2F 7 and 8. **Rig trap:** `world()` doesn't load wild data. A walk test that expects encounters must call `loadWildEncounters(map)` first, or it passes vacuously.
+
+**B1 checkpoint-06a (note 151 §36–§39, 2026-11-30)** adds `rom/__tests__/mt_moon_jessie_james_assets.test.ts` (14 cases, 6 ROM-gated; ROM 8,380/8,380; no-ROM 7,948 pass / 432 skip, 345 files). It pins:
+- the `meetjessiejames` theme: data/static equality, `$9c`/`$20` identity, header bytes, and every channel command for command against pret's `.asm`, with absolute loop targets;
+- the end-battle text (`12:6009` → `26:4aa4`, `<PROMPT>`);
+- texts 12–14;
+- the `$2a` Rocket party (EKANS/MEOWTH/KOFFING L14) and its pic override;
+- Jessie and James OFF.
+
+`static_export.test.ts`'s JSON count moves 277 → 278.
+
+**B1 checkpoint-06b (note 151 §40–§43, 2026-11-30)** adds three test files (ROM 8,405/8,405; no-ROM 7,973 pass / 432 skip, 348 files):
+- `overworld/mt_moon_jessie_james_script.test.ts` (14 unit cases):
+  - the trigger only on (3,5), also with either fossil taken (§24.2, review mutation g);
+  - the command order label by label;
+  - Jessie ×6 and James ×5 LEFT_FAST;
+  - the 7→12 and 10→12 fall-throughs;
+  - scripts 13–15, win and loss.
+- `overworld/mt_moon_jessie_james.test.ts` (6 rig cases):
+  - the walks and battle (ROCKET `$2a`, the pic, no meet music);
+  - no wild roll on the simulated step, with wild data loaded and a control;
+  - win, loss and save/Continue.
+- `overworld/gb_fade.test.ts` (5 cases): FadePal4..1 at 8 frames each.
+
+The earlier Jessie-trigger guards flipped, and the fossil exit-walk test sets the Jessie & James event, because every route to the exit passes (3,5).
 
 **Current battle audit (note 141, 2026-11-24).** Checkpoint-01 added ten
 both-actor fixed-damage and Counter immunity cases in

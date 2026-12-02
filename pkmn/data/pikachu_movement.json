@@ -489,6 +489,18 @@
       15,
       31,
       63
+    ],
+    "mtMoonAvoidDomeFossil": [
+      0,
+      53,
+      51,
+      63
+    ],
+    "mtMoonAvoidHelixFossil": [
+      0,
+      53,
+      52,
+      63
     ]
   }
 }

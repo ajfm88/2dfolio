@@ -11,6 +11,17 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   ...[2, 3, 4].flatMap(trainer => ['Battle', 'EndBattle', 'AfterBattle']
     .flatMap(kind => [`MtMoonB2FRocket${trainer}${kind}Text`, `_MtMoonB2FRocket${trainer}${kind}Text`])),
   '_MtMoonJessieJamesText1', '_MtMoonJessieJamesText2', '_MtMoonJessieJamesText4',
+  // B1 checkpoint-05a: the Super Nerd and fossil texts (roots and far children), after the frozen A5b baseline.
+  'MtMoonB2FDomeFossilText.YouWantText', '_MtMoonB2FDomeFossilYouWantText',
+  'MtMoonB2FHelixFossilText.YouWantText', '_MtMoonB2FHelixFossilYouWantText',
+  'MtMoonB2FReceivedFossilText.Text', '_MtMoonB2FReceivedFossilText',
+  'MtMoonB2FYouHaveNoRoomText.Text', '_MtMoonB2FYouHaveNoRoomText',
+  'MtMoonB2FSuperNerdTheyreBothMineText', '_MtMoonB2FSuperNerdTheyreBothMineText',
+  'MtMoonB2FSuperNerdOkIllShareText', '_MtMoonB2FSuperNerdOkIllShareText',
+  'MtMoonB2fSuperNerdEachTakeOneText', '_MtMoonB2fSuperNerdEachTakeOneText',
+  'MtMoonB2FSuperNerdTheresAPokemonLabText', '_MtMoonB2FSuperNerdTheresAPokemonLabText',
+  // B1 checkpoint-06a: Jessie & James's end-battle text (root and far child).
+  'MtMoonB2FJessieJamesEndBattleText', '_MtMoonJessieJamesText3',
   // B1 checkpoint-03: 1F trainer header texts, Zubat sign, and unused B1F text.
   ...['Hiker', 'Youngster1', 'CooltrainerF1', 'SuperNerd', 'CooltrainerF2', 'Youngster2', 'Youngster3']
     .flatMap(trainer => ['Battle', 'EndBattle', 'AfterBattle']

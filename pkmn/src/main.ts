@@ -1,6 +1,6 @@
 import { getPikachuEmotionModifier, setPikachuEmotionModifier } from './pikachu/pikachu_happiness';
 import { mapChangeSound } from './overworld/map_change_sound';
-import { escapeRopeDestination } from './overworld/escape_rope';
+import { escapeRopeDestination, escapeRopeItemUse } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { TradeFieldDisplay, type TradeFieldSnapshot } from './overworld/trade_field';
 import { TradeReturnProgram, restoreTradeField, evolutionBWouldCancel, type TradeForcedEvolutionPort } from './battle/trade_return';
@@ -27,6 +27,7 @@ import { battleTransition } from './overworld/battle_transition';
 import { TransitionScreen } from './overworld/transition_screen';
 import { captureTransitionScene, renderTransitionScreen } from './overworld/transition_screen_render';
 import type { TransitionCapture } from './overworld/transition_screen_render';
+import { FADE_TO_BLACK, gbFadeTriple } from './overworld/gb_fade';
 import {
   initRenderer,
   clear,
@@ -143,11 +144,11 @@ import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getTogg
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
 import { markSeen, markOwned, getSeenList, getOwnedList, getOwnedCount, restorePokedex } from "./pokedex_state";
-import type { ScriptCommand } from "./script";
+import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
   initScript, updateScript as runScript, getActiveScript,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon,
-  getScriptNpcs, getScriptFadeAlpha, lookupNpc,
+  getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, lookupNpc,
   isScriptMenuFullScreen,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderMenuSession,
 } from "./script";
@@ -1346,8 +1347,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
 }
 
 /** FadePal4 → FadePal1, home/fade.asm:49-74; each triple is held for eight frames. */
-const BLACKOUT_FADE = [[0xe4, 0xd0, 0xe0], [0xf9, 0xe4, 0xe4],
-  [0xfe, 0xfe, 0xf8], [0xff, 0xff, 0xff]] as const;
+const BLACKOUT_FADE = FADE_TO_BLACK; // overworld/gb_fade.ts, shared with the script's GBFadeOutToBlack (B1 06b)
 let blackout: {
   phase: 'fade' | 'audio' | 'entry' | 'loading' | 'dark'; frame: number; battle: boolean;
   capture: TransitionCapture | null; screen: TransitionScreen | null; pending: Promise<void> | null;
@@ -1436,6 +1436,31 @@ function tickBlackout(): boolean {
     }
   }
   return false;
+}
+
+/** The scene a script's GB fade draws over, taken for the fade object it belongs to (a later fade takes its own). */
+let scriptGbCapture: { owner: ScriptGbFade; capture: TransitionCapture; screen: TransitionScreen } | null = null;
+
+/**
+ * GBFadeOutToBlack / GBFadeInFromBlack (the script's `gbFade`): the scene as it was when the fade began, drawn with
+ * the palette of the step it is on, the way the blackout draws its own fade. True while a fade runs.
+ */
+function renderScriptGbFade(): boolean {
+  const fade = getScriptGbFade();
+  if (!fade) { scriptGbCapture = null; return false; }
+  if (scriptGbCapture?.owner !== fade) {
+    const capture = captureOverworldTransition();
+    scriptGbCapture = { owner: fade, capture, screen: new TransitionScreen(capture.slots, getSpriteIndex()) };
+  }
+  const { capture, screen } = scriptGbCapture;
+  const [bgp, obp0, obp1] = gbFadeTriple(fade.direction, fade.elapsed);
+  screen.bgp = bgp; screen.obp0 = obp0; screen.obp1 = obp1;
+  const cameraX = player.getCameraX(), cameraY = player.getCameraY(), palette = capture.palette;
+  renderTransitionScreen(screen, capture, sprite => {
+    gameMap.renderGrassOverlay(sprite.x + cameraX, sprite.y + cameraY, cameraX, cameraY,
+      (tileset, tileId, x, y) => drawTileRemapped(tileset, tileId, x, y, bgp, palette));
+  });
+  return true;
 }
 
 function renderBlackout(): void {
@@ -1857,7 +1882,8 @@ function gameTick(): void {
       bagMenu.open(playerBag, playerParty, {
         mapName: currentMapName,
         tileset: gameMap.mapData?.tileset ?? '',
-        onEscapeRopeStart: () => { pikachuFollower.visible = false; },
+        // ItemUseEscapeRope: BIT_NO_BATTLES is reset (item_effects.asm:1655), with the warp flags set
+        onEscapeRopeStart: () => { pikachuFollower.visible = false; escapeRopeItemUse(); },
       });
       state = "item_menu";
     } else if (action === "trainer") {
@@ -2434,6 +2460,8 @@ function gameLoop(now = 0): void {
     // Fully faded out — draw white screen while loading
     clear();
     drawFadeOverlay(1);
+  } else if (state !== "transition" && renderScriptGbFade()) {
+    // GBFadeOutToBlack / GBFadeInFromBlack own the screen while they run
   } else if (state !== "transition") {
     // Camera follows player at fixed screen offset (no clamping — border blocks shown at edges)
     const camX = player.getCameraX();

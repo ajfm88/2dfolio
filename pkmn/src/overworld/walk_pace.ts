@@ -681,6 +681,15 @@ export class NpcWalk {
   }
 
   /**
+   * A script writes MOVEMENTSTATUS_DELAY ($2) straight into the sprite's status (Jessie and James, MtMoonB2F.asm
+   * scripts 8, 11 and 13). That is `resting`: the delay byte is left as it was, so UpdateSpriteMovementDelay counts
+   * down from it, and a resting sprite is made ready only when the count reaches zero.
+   */
+  rest(): void {
+    this.status = 'resting';
+  }
+
+  /**
    * MoveSprite: walk these steps. The terminator turns the sprite into STAY.
    *
    * `keepStatus` is MoveSprite_ itself (home/pathfinding.asm): it leaves the movement status

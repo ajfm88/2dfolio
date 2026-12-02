@@ -406,6 +406,9 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   emotion_fd21e:     { offset: symToOffset(0x3f, 0x521e), length: 6 }, // PikachuMovementData_TurnToSide
   emotion_fd224:     { offset: symToOffset(0x3f, 0x5224), length: 8 }, // PikachuMovementData_FastJump
   emotion_fd230:     { offset: symToOffset(0x3f, 0x5230), length: 8 }, // PikachuMovementData_Jump
+  // B1 checkpoint-05a: the Mt. Moon B2F fossil avoidance programs (raw $33/$34 commands; pret scripts/MtMoonB2F.asm:171-190).
+  mtMoonAvoidDomeFossil:  { offset: symToOffset(0x12, 0x5dca), length: 4 }, // PikachuMovementData_AvoidDomeFossil
+  mtMoonAvoidHelixFossil: { offset: symToOffset(0x12, 0x5dd8), length: 4 }, // PikachuMovementData_AvoidHelixFossil
 } as const;
 
 // Internal trade movie graphics and tilemaps (pret symbols).

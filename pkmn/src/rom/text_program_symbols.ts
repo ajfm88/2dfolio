@@ -41,6 +41,27 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_MtMoonB2FRocket4BattleText", 0x26, 0x4D0D, false],
   ["_MtMoonB2FRocket4EndBattleText", 0x26, 0x4D38, false],
   ["_MtMoonB2FRocket4AfterBattleText", 0x26, 0x4D45, false],
+  // B1 checkpoint-05a: the Super Nerd and fossil texts (pret scripts/MtMoonB2F.asm:525-628). A root is a
+  // TextPointers entry's .YouWantText/.Text label; a child is its text_far target. Nothing prints them yet.
+  ["MtMoonB2FDomeFossilText.YouWantText", 0x12, 0x60AE, true],
+  ["_MtMoonB2FDomeFossilYouWantText", 0x26, 0x4AE5, false],
+  ["MtMoonB2FHelixFossilText.YouWantText", 0x12, 0x60EB, true],
+  ["_MtMoonB2FHelixFossilYouWantText", 0x26, 0x4B00, false],
+  ["MtMoonB2FReceivedFossilText.Text", 0x12, 0x60F6, true],
+  ["_MtMoonB2FReceivedFossilText", 0x26, 0x4B1C, false],
+  ["MtMoonB2FYouHaveNoRoomText.Text", 0x12, 0x6106, true],
+  ["_MtMoonB2FYouHaveNoRoomText", 0x26, 0x4B2F, false],
+  ["MtMoonB2FSuperNerdTheyreBothMineText", 0x12, 0x610C, true],
+  ["_MtMoonB2FSuperNerdTheyreBothMineText", 0x26, 0x4B53, false],
+  ["MtMoonB2FSuperNerdOkIllShareText", 0x12, 0x6111, true],
+  ["_MtMoonB2FSuperNerdOkIllShareText", 0x26, 0x4B88, false],
+  ["MtMoonB2fSuperNerdEachTakeOneText", 0x12, 0x6116, true],
+  ["_MtMoonB2fSuperNerdEachTakeOneText", 0x26, 0x4B98, false],
+  ["MtMoonB2FSuperNerdTheresAPokemonLabText", 0x12, 0x611B, true],
+  ["_MtMoonB2FSuperNerdTheresAPokemonLabText", 0x26, 0x4BBE, false],
+  // B1 checkpoint-06a: Jessie & James's end-battle text (pret scripts/MtMoonB2F.asm:466-468, text/MtMoonB2F.asm:13-16).
+  ["MtMoonB2FJessieJamesEndBattleText", 0x12, 0x6009, true],
+  ["_MtMoonJessieJamesText3", 0x26, 0x4AA4, false],
   // B1 checkpoint-03: Mt. Moon trainer header texts, sign, and unused B1F pointer.
   ["MtMoon1FHikerBattleText", 0x12, 0x5A17, true],
   ["MtMoon1FHikerEndBattleText", 0x12, 0x5A1C, true],

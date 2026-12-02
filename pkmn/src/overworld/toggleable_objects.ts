@@ -22,6 +22,10 @@ export const TOGGLE = {
   POKEDEX_2: 0x2f,
   OAKS_LAB_OAK_2: 0x30,
   OLD_AMBER: 0x33,
+  MT_MOON_B2F_JESSIE: 0x6d,
+  MT_MOON_B2F_JAMES: 0x6e,
+  MT_MOON_B2F_FOSSIL_1: 0x6f,
+  MT_MOON_B2F_FOSSIL_2: 0x70,
 } as const;
 
 /** wToggleableObjectFlags: `flag_array $100` (ram/wram.asm), one bit per global toggle index. */

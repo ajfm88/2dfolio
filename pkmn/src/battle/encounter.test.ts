@@ -54,7 +54,7 @@ describe('tryWildEncounter', () => {
 describe('Repel in TryDoWildEncounter', () => {
   it('does not decrement on the early guards and does decrement on safe ground', () => {
     setRepelSteps(2);
-    for (const gate of ['controlled', 'movementBlocked', 'onDoorOrWarp', 'outsideMap', 'disabled'] as const) {
+    for (const gate of ['controlled', 'movementBlocked', 'onDoorOrWarp', 'outsideMap', 'disabled', 'noBattles'] as const) {
       expect(encounterStep({ ...grass, [gate]: true }, 1)).toBeNull();
     }
     expect(encounterStep({ ...grass, cooldown: 1 }, 1)).toBeNull();
