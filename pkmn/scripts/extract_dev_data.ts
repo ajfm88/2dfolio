@@ -55,7 +55,7 @@ const MUSIC_TRACKS = [
   'credits', 'halloffame', 'jigglypuffsong', 'bikeriding', 'surfing',
   'gamecorner', 'dungeon1', 'dungeon3', 'cinnabarmansion', 'pokemontower',
   'silphco', 'meeteviltrainer', 'meetfemaletrainer', 'meetmaletrainer',
-  'surfingpikachu',
+  'surfingpikachu', 'meetjessiejames',
 ];
 
 const SFX_NAMES = [

@@ -44,10 +44,26 @@ describe('the extracted programs (pikachu_movement.asm, today\'s callers)', () =
       emotion_fd21e: [0x00, 0x39, 0x00, 0x3e, 0x1e, 0x3f],
       emotion_fd224: [0x00, 0x3c, 0x07, 0x2f, 0x3c, 0x07, 0x2f, 0x3f],
       emotion_fd230: [0x00, 0x3c, 0x0f, 0x1f, 0x3c, 0x0f, 0x1f, 0x3f],
+      mtMoonAvoidDomeFossil: [0x00, 0x35, 0x33, 0x3f],
+      mtMoonAvoidHelixFossil: [0x00, 0x35, 0x34, 0x3f],
     });
     expect(data.sine).toEqual([
       0, 25, 50, 74, 98, 121, 142, 162, 181, 198, 213, 226, 237, 245, 251, 255,
       256, 255, 251, 245, 237, 226, 213, 198, 181, 162, 142, 121, 98, 74, 50, 25,
+    ]);
+  });
+
+  it('decodes the Mt. Moon fossil programs: DELAY, LOOK_DOWN, then the raw $33 / $34 hops', () => {
+    // $33 and $34 have no pret constant: the database rows are "hop up left" and "hop up right" (engine/pikachu/pikachu_movement.asm:223-224).
+    expect(decodePikachuMovementProgram(data.commands, data.programs.mtMoonAvoidDomeFossil)).toEqual([
+      { opcode: 0x00, func1: 0x01, param1: 0, func2: 0x00, param2: 0 },
+      { opcode: 0x35, func1: 0x13, param1: 0x0f, func2: 0x06, param2: 0 },
+      { opcode: 0x33, func1: 0x11, param1: 0x0f, func2: 0x08, param2: 0x17 },
+    ]);
+    expect(decodePikachuMovementProgram(data.commands, data.programs.mtMoonAvoidHelixFossil)).toEqual([
+      { opcode: 0x00, func1: 0x01, param1: 0, func2: 0x00, param2: 0 },
+      { opcode: 0x35, func1: 0x13, param1: 0x0f, func2: 0x06, param2: 0 },
+      { opcode: 0x34, func1: 0x12, param1: 0x0f, func2: 0x08, param2: 0x17 },
     ]);
   });
 

@@ -41,6 +41,8 @@ describe('TOGGLE constants', () => {
       DAISY_WALKING: ['BluesHouse', 2], TOWN_MAP: ['BluesHouse', 3], OAKS_LAB_RIVAL: ['OaksLab', 1],
       STARTER_BALL_1: ['OaksLab', 2], OAKS_LAB_OAK_1: ['OaksLab', 3], POKEDEX_1: ['OaksLab', 4],
       POKEDEX_2: ['OaksLab', 5], OAKS_LAB_OAK_2: ['OaksLab', 6], OLD_AMBER: ['Museum1F', 5],
+      MT_MOON_B2F_JESSIE: ['MtMoonB2F', 2], MT_MOON_B2F_JAMES: ['MtMoonB2F', 6],
+      MT_MOON_B2F_FOSSIL_1: ['MtMoonB2F', 7], MT_MOON_B2F_FOSSIL_2: ['MtMoonB2F', 8],
     };
     for (const [name, [map, object]] of Object.entries(rows)) {
       expect([name, toggleableObjectIndex(map, object)]).toEqual([name, TOGGLE[name as keyof typeof TOGGLE]]);

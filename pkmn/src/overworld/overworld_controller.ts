@@ -51,6 +51,7 @@ import {
 } from '../story/viridian_city';
 import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startTrainerWalkUp } from './map_trainers';
 import { mtMoonB2FScript } from './mt_moon_b2f';
+import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
 import { setSpriteIndex } from './sprite_index';
 import {
@@ -367,7 +368,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // EndTrainerBattle (map_trainers.ts, A1c)
   // A trainer may spot the player at a ledge hop's midpoint (V4 checkpoint-04): the boundary
   // check above is the zero-counter test, so no busy guard is needed here.
-  if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow);
+  if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (TRAINER_MAPS.has(currentMapName)) return trainerMapScript(currentMapName, player, npcs, ow);
 
   if (currentMapName === PEWTER_CITY) {
@@ -458,6 +459,7 @@ function checkEncounter(deps: OverworldDeps, ow: OverworldState): OverworldActio
     outsideMap: !gameMap.isInBounds(x, y),
     cooldown: ow.encounterCooldown,
     disabled: isNoEncounters(),
+    noBattles: noBattles(),
   }, deps.playerParty[0]?.level ?? 0);
   if (wild === 'repelExpired') return { type: 'repelExpired' };
   return wild ? { type: 'startBattle', pokemon: wild } : null;

@@ -42,6 +42,7 @@ import { setFlag, hasFlag, clearFlag, setMapScript } from '../events';
 import { hideObject, showObject, toggleableObjectList } from '../overworld/toggleable_objects';
 import { setJoyIgnore } from '../input/joy_ignore';
 import { SimulatedJoypad } from '../overworld/simulated_joypad';
+import { GB_FADE_FRAMES } from '../overworld/gb_fade';
 import { playCry, playSFX, isSoundFinished } from '../audio';
 import type { Direction } from '../core';
 import { getPlayerId, getPlayerName } from '../core/player_state';
@@ -114,6 +115,9 @@ let scriptMoveTarget: 'npc' | 'player' | 'parallel' | null = null;
 let scriptMoveNpcId: string | null = null;
 let scriptWaitFrames = 0;
 let scriptFade: { direction: 'out' | 'in'; frames: number; elapsed: number } | null = null;
+// GBFadeOutToBlack / GBFadeInFromBlack (overworld/gb_fade.ts): the live state object, so the renderer can key its capture to it.
+export interface ScriptGbFade { readonly direction: 'out' | 'in'; elapsed: number }
+let scriptGbFade: ScriptGbFade | null = null;
 let scriptAsyncPending = false;
 let scriptBattlePending = false;
 let lastBattleWon = true; // wBattleResult == 0 for the most recent battle
@@ -224,6 +228,11 @@ export function getScriptFadeAlpha(): number | null {
   return scriptFadeAlpha;
 }
 
+/** The GB palette fade in progress (main.ts draws its palette each frame), or null. */
+export function getScriptGbFade(): ScriptGbFade | null {
+  return scriptGbFade;
+}
+
 /** Find an NPC by ID (checks both map NPCs and script-created NPCs). */
 /** The current map's NPC behind a toggle index, as IsObjectHidden pairs them: `undefined` when the toggle is
  *  another map's row, `null` when it is this map's but no NPC stands in that object's place. */
@@ -260,6 +269,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptWaitFrames = 0;
   scriptAsyncPending = false;
   scriptFade = null;
+  scriptGbFade = null;
   scriptWhiteCleared = scriptWhite; // a replaced script must not leave the screen white
   scriptWhite = false;
   scriptAwaitInteraction = null;
@@ -440,7 +450,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
   }
 
   // Preserve legacy wait/fade input ownership; migrated DelayFrames owns no reads.
-  if ((!scriptDisplayStarted && !scriptNativeTiming && scriptWaitFrames > 0) || scriptFade) {
+  if ((!scriptDisplayStarted && !scriptNativeTiming && scriptWaitFrames > 0) || scriptFade || scriptGbFade) {
     syncJoypadRead();
   }
 
@@ -462,6 +472,16 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     scriptFadeAlpha = scriptFade.direction === 'out' ? t : 1 - t;
     if (t >= 1) {
       scriptFade = null;
+      advanceScript(activeScript);
+    }
+    return null;
+  }
+
+  // GBFadeOutToBlack / GBFadeInFromBlack: four palettes of DelayFrames(8), then the script continues (overworld/gb_fade.ts)
+  if (scriptGbFade) {
+    scriptGbFade.elapsed++;
+    if (scriptGbFade.elapsed >= GB_FADE_FRAMES) {
+      scriptGbFade = null;
       advanceScript(activeScript);
     }
     return null;
@@ -868,6 +888,19 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       scriptMoveTarget = 'player';
       break;
 
+    case 'restNpc': {
+      // SetSpriteMovementStatus $2 and SetSpriteFacingDirection (the live facing, not the image)
+      const npc = lookupNpc(cmd.npcId, npcs);
+      if (!npc) throw new Error(`missing resting NPC ${cmd.npcId}`);
+      npc.restForScript(cmd.facing);
+      advanceScript(activeScript);
+      break;
+    }
+
+    case 'gbFade':
+      scriptGbFade = { direction: cmd.direction, elapsed: 0 };
+      break;
+
     case 'faceNpc': {
       const npc = lookupNpc(cmd.npcId, npcs);
       if (npc) {
@@ -913,10 +946,12 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       scriptPush = { dir: cmd.direction, started: false };
       break;
 
-    case 'tryPikachuMovement':
-      if (tryPikachuMovement(cmd.caller, deps)) scriptPikachuRun = { refresh: true };
+    case 'tryPikachuMovement': {
+      const run = tryPikachuMovement(cmd.caller, deps);
+      if (run) scriptPikachuRun = run;
       else advanceScript(activeScript); // a failed guard takes no frames and refreshes nothing
       break;
+    }
 
     case 'addPokemon': {
       // add_mon.asm:109-124: not in battle, two Random calls (the first after AND A, carry clear). The first
@@ -1264,25 +1299,39 @@ const mapStep = (o: { mapStepX: number; mapStepY: number }): { x: number; y: num
  * position (GetPikachuFacingDirection, Y first; no distance limit, its facing unread).
  * Starts the call and returns true; false takes no frames.
  */
-function tryPikachuMovement(caller: 'viridianStepAside' | 'oaksLab', deps: ScriptDeps): boolean {
+/**
+ * Returns the refresh the call owes once it returns, or null when the guard failed (no frames). TryApplyPikachuMovementData
+ * ends with RefreshPikachuFollow; MtMoonB2FScript_ApplyPikachuMovementData (MtMoonB2F_2.asm) ends after the call, so the
+ * Mt. Moon callers return refresh: false. Its guard is the same (starter out, walking, Pikachu on the side).
+ */
+function tryPikachuMovement(caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil',
+  deps: ScriptDeps): { refresh: boolean } | null {
   const { player, pikachuFollower, playerParty, gameMap } = deps;
-  if (!pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return false;
+  if (!pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return null;
   let program: PikachuMovementProgramId;
   let side: 'up' | 'down' | 'left' | 'right';
   if (caller === 'viridianStepAside') {
     // ViridianCityMovePikachu: b = SPRITE_FACING_RIGHT
     program = 'viridianStepAside';
     side = 'right';
+  } else if (caller === 'mtMoonDomeFossil') {
+    // MtMoonB2FMoveSuperNerdScript: b = SPRITE_FACING_RIGHT, PikachuMovementData_AvoidDomeFossil
+    program = 'mtMoonAvoidDomeFossil';
+    side = 'right';
+  } else if (caller === 'mtMoonHelixFossil') {
+    // MtMoonB2FMoveSuperNerdScript: b = SPRITE_FACING_LEFT, PikachuMovementData_AvoidHelixFossil
+    program = 'mtMoonAvoidHelixFossil';
+    side = 'left';
   } else {
     // OaksLabPikachuMovementScript: wYCoord = 3 → MovementData2 (LEFT), else 1 (DOWN)
     const atY3 = player.mapStepY === 3;
     program = atY3 ? 'oaksLab2' : 'oaksLab1';
     side = atY3 ? 'left' : 'down';
   }
-  if (pikachuSide(mapStep(pikachuFollower), mapStep(player)) !== side) return false;
+  if (pikachuSide(mapStep(pikachuFollower), mapStep(player)) !== side) return null;
   pikachuFollower.startMovement(getPikachuMovementData(), pikachuMovementProgram(program),
     gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY), player);
-  return true;
+  return { refresh: caller === 'viridianStepAside' || caller === 'oaksLab' };
 }
 
 /** PikachuWalksToNurseJoy.GetMovementData: null when Pikachu is above the player. */

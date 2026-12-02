@@ -11,11 +11,13 @@ import { getMapScript, hasFlag, setFlag } from '../events';
 import { getMapPalette } from '../renderer/palettes';
 import { getTextProgramData } from '../text/program_data';
 import { MapDialogue } from '../text/map_dialogue';
+import { TextBox } from '../text';
 import { TEXT_PROGRAM_SYMBOLS } from '../rom/text_program_symbols';
 import { isDungeonMap } from './battle_transition_choice';
 import { TRAINER_MAPS } from './map_trainers';
 import { createOverworldState, runMapScript } from './overworld_controller';
 import { canUseEscapeRope } from './escape_rope';
+import { noBattles, setNoBattles } from './no_battles';
 import { warpSpawnState } from '../pikachu/pikachu_spawn';
 
 const map = (name: string): MapData => JSON.parse(readFileSync(`data/maps/${name}.json`, 'utf8'));
@@ -393,11 +395,13 @@ describe('B1 checkpoint-04 Mt. Moon B2F', () => {
     until(() => shown.mock.calls.some(call => String(call[0]).includes('Darn it all!')), press, 300);
   });
 
-  it('keeps the Super Nerd tile inert and skips the Rocket sight check', async () => {
+  it('the (13,8) trigger is text 1 as a script, and the Rocket sight check does not run on that pass', async () => {
+    // Flipped in checkpoint-05b: the checkpoint-04 stub returned null here. The trigger returns text 1 (§27.2 item 3).
     await world('MtMoonB2F', 13, 8, []);
-    const shown = vi.spyOn(MapDialogue.prototype, 'show');
-    expect(runMapScript(host.overworldDeps(), createOverworldState(), true)).toBeNull();
-    expect(shown).not.toHaveBeenCalled();
+    const action = runMapScript(host.overworldDeps(), createOverworldState(), true);
+    expect(action?.type).toBe('script');
+    expect(action?.type === 'script' && action.commands.map(c => c.type === 'printText' ? c.program : c.type))
+      .toEqual(['displayOpen', 'MtMoonB2FSuperNerdTheyreBothMineText', 'callback', 'setMapScript', 'displayClose', 'startBattle']);
   });
 
   it.each([['hp_up', 24, 21, 'HP_UP'], ['tm_mega_punch', 28, 5, 'TM01']] as const)(
@@ -441,24 +445,32 @@ describe('B1 checkpoint-04 Mt. Moon B2F', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(['super_nerd', 'dome_fossil', 'helix_fossil'])(
-    'keeps %s interaction inert until checkpoint-05', async id => {
-      const target = map('MtMoonB2F').npcs.find(n => n.id === id)!;
-      await world('MtMoonB2F', target.x - 1, target.y, []);
-      host.player.direction = 'right';
-      const shown = vi.spyOn(MapDialogue.prototype, 'show');
-      for (let i = 0; i < 20; i++) tick(['a']);
-      expect(host.state).toBe('overworld');
-      expect(shown).not.toHaveBeenCalled();
+  // Flipped in checkpoint-05c (was "keeps %s interaction inert until checkpoint-05c"): the fossils' talk is live, and the
+  // question is text 7 or 8 (§27.3 item 1). Each is talked to from the tile below it, facing up (the Helix's
+  // (13,5)–(13,6) column has the Dome at (12,6) beside it, so the walk-up tile is the same for both).
+  it.each([['dome_fossil', 12, 7, 'MtMoonB2FDomeFossilText.YouWantText'],
+    ['helix_fossil', 13, 7, 'MtMoonB2FHelixFossilText.YouWantText']] as const)(
+    'talking to %s asks "You want the … FOSSIL?" from (%i,%i)', async (id, x, y, program) => {
+      expect(map('MtMoonB2F').npcs.find(n => n.id === id)).toBeDefined();
+      await world('MtMoonB2F', x, y, []);
+      host.player.direction = 'up';
+      const printed = vi.spyOn(TextBox.prototype, 'print');
+      until(() => printed.mock.calls.some(c => (c[0] as { program?: string }).program === program),
+        () => frameNow() % 8 < 4 ? ['a'] : [], 1200);
     });
 
-  it('keeps Jessie trigger and the post-Super-Nerd no-battles tail inert', async () => {
+  it('(3,5) starts Jessie and James once (checkpoint-06b); the tail clears BIT_NO_BATTLES outside the area', async () => {
+    // Flipped in checkpoint-06b: the guard used to read "inert at (3,5)". Now the first standing pass on (3,5) returns the
+    // event's script, and the host runs it. The tail is checked on (3,4), outside the fossil area, where no trigger acts.
     await world('MtMoonB2F', 3, 5, []);
-    expect(runMapScript(host.overworldDeps(), createOverworldState(), true)).toBeNull();
+    expect(runMapScript(host.overworldDeps(), createOverworldState(), true)?.type).toBe('script');
     expect(host.state).toBe('overworld');
+    await world('MtMoonB2F', 3, 4, []);
     setFlag('BEAT_MT_MOON_EXIT_SUPER_NERD');
+    setNoBattles(true);
     expect(runMapScript(host.overworldDeps(), createOverworldState(), true)).toBeNull();
     expect(host.state).toBe('overworld');
+    expect(noBattles()).toBe(false);
   });
 
   it('walks from Route 4 through all three floors and exits at Route 4 east', async () => {

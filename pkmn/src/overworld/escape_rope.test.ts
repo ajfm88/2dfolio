@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { canUseEscapeRope, escapeRopeDestination } from './escape_rope';
+import { canUseEscapeRope, escapeRopeDestination, escapeRopeItemUse } from './escape_rope';
+import { noBattles, setNoBattles } from './no_battles';
+
+describe('ItemUseEscapeRope resets BIT_NO_BATTLES (B1 checkpoint-05b, item_effects.asm:1655)', () => {
+  it('clears the flag the fossil area sets, and leaves it clear', () => {
+    setNoBattles(true);
+    expect(noBattles()).toBe(true);
+    escapeRopeItemUse();
+    expect(noBattles()).toBe(false);
+    escapeRopeItemUse();
+    expect(noBattles()).toBe(false);
+  });
+});
 
 describe('ItemUseEscapeRope', () => {
   it.each(['FOREST', 'CEMETERY', 'CAVERN', 'FACILITY', 'INTERIOR'])('allows %s', tileset => {

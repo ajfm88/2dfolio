@@ -22,6 +22,8 @@ export interface EncounterContext {
   outsideMap: boolean;
   cooldown: number;
   disabled: boolean;
+  /** wStatusFlags4 BIT_NO_BATTLES: NewBattle returns before InitBattle, so TryDoWildEncounter (and its repel step) never runs. */
+  noBattles?: boolean;
 }
 
 /** Returns the encounter pool, or null before consuming any random number. */
@@ -34,7 +36,7 @@ export function encounterTerrain(context: EncounterContext): 'grass' | 'water' |
 
 function encounterBlocked(context: EncounterContext): boolean {
   return context.controlled || context.movementBlocked || context.onDoorOrWarp ||
-    context.outsideMap || context.cooldown > 0 || context.disabled;
+    context.outsideMap || context.cooldown > 0 || context.disabled || context.noBattles === true;
 }
 
 export function encounterStep(context: EncounterContext, leadLevel: number): BattlePokemon | 'repelExpired' | null {

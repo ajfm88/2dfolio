@@ -36,9 +36,10 @@ describe('static/ export: asset keys', () => {
   // V5g3 checkpoint-02: audio/sfx/ledge.json. 210 → 211.
   // Opening checkpoint-01: audio/sfx/intro_crash.json, intro_whoosh.json and shooting_star.json (Audio 3). 211 → 214.
   // Cries checkpoint-01: cries.json and audio/sfx/cry00.json … cry25.json. 219 → 258.
-  it('includes the movie tables, cries, machine tables and prior data in the JSON mirror (277 JSON total)', () => {
+  // B1 checkpoint-06a: audio/music/meetjessiejames.json. 277 → 278.
+  it('includes the movie tables, cries, machine tables and prior data in the JSON mirror (278 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(277);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(278);
     expect(extracted.jsonData).toHaveProperty('audio/sfx/poisoned.json');
     expect(extracted.jsonData).toHaveProperty('machine_data.json');
     expect(extracted.jsonData).toHaveProperty('trades.json');

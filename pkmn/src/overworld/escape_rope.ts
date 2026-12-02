@@ -1,6 +1,16 @@
 // ItemUseEscapeRope and EscapeRopeTilesets (pret engine/items/item_effects.asm).
+import { setNoBattles } from './no_battles';
+
 const ALLOWED_TILESETS = new Set(['FOREST', 'CEMETERY', 'CAVERN', 'FACILITY', 'INTERIOR']);
 const EXCLUDED_MAPS = new Set(['AgathasRoom', 'BillsHouse', 'PokemonFanClub']);
+
+/**
+ * ItemUseEscapeRope's flag writes on a successful use (item_effects.asm:1651–1655), beside main.ts's Pikachu hide:
+ * BIT_NO_BATTLES is reset. The warp bits are the warp's own state and live with the warp.
+ */
+export function escapeRopeItemUse(): void {
+  setNoBattles(false);
+}
 
 export interface EscapeRopeLocation { mapName: string; tileset: string; inBattle?: boolean }
 

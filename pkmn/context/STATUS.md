@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-11-29 (local) · **Phase:** B1 (Mt. Moon) checkpoint-04 complete; checkpoint-05 needs a brief · **Milestones done:** 12/36.
+**Last updated:** 2026-11-30 (local) · **Phase:** B1 (Mt. Moon) checkpoints 01–06 complete and player-verified; 07a needs a brief · **Milestones done:** 12/36.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -63,7 +63,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 277 JSON → `data/`; static 540 PNG + 8 tilemaps + 277 JSON mirror (1,102 generated files). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **B1 checkpoint-04 (2026-11-29).** ROM 8,302/8,302; no-ROM 7,882 pass / 420 skip across 338 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; generated data/static unchanged. |
+| Tests | **B1 checkpoint-06b (2026-11-30).** ROM 8,405/8,405; no-ROM 7,973 pass / 432 skip across 348 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; generated data/static unchanged. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -131,63 +131,11 @@ main game (#172, #174).
 Milestones R1, V1–V5, A1–A6 are done (12/36; PROJECT.md *State*). The one-line-per-slice table moved
 to `HISTORY.md` → *Archived STATUS sections (moved 2026-11-23)* to keep this file under 40 KB; the full per-slice
 table (results, commits, counts) is further down in HISTORY. Plans and reviews are in `notes/`.
-Battle audit checkpoint-10b closed 2026-11-24: the 10a RNG stream's affected ledgers were re-recorded,
-the nine-failure census reconciled, both full suites passed and Luna independently reviewed the changes (note 141).
-Battle audit checkpoint-11 closed 2026-11-24: the move/effect census and note 57 reconciliation found no ordinary path to the two glitch tails. Terra added one loaded-record regression; Luna independently reviewed it and passed. The bounded audit is complete; unreachable glitches stay at J2 (note 141, DECISIONS #176).
-A2 checkpoint-01 closed 2026-11-24 (`6e8780d`): the machine move and price tables are extracted into committed JSON with a static mirror; Terra's implementation and Luna's post-completion review passed. A2 remains open (note 142).
-A2 checkpoint-02 closed 2026-11-24: all 55 machine IDs now have names, table prices and HM key-item behavior in the bag, Mart and PC. Full ROM 7,962/7,962; no-ROM 7,576 pass / 386 skip; typecheck and build pass. The user reported all browser play-test checks passed (note 142).
-A2 checkpoint-03 reviewed 2026-11-24: seven TM/HM compatibility bytes for each of 151 species are committed separately from `pokemon.json`, with a pure `CanLearnTM` lookup. Terra finished before Luna's independent PASS. Full ROM 7,964/7,964; no-ROM 7,577 pass / 387 skip; typecheck, generated manifest and build pass. No visible behavior changed (note 142).
-A2 checkpoint-04 closed 2026-11-25: the bag teaches TM/HM moves through shared LearnMove, with retry/cancel, TM consumption, HM retention and Pikachu happiness. Full ROM 7,998/7,998; no-ROM 7,609 pass / 389 skip; typecheck, build and generated manifest pass. The user reported the browser teaching flow works (note 142).
-A2 checkpoint-05 closed 2026-11-25: Oak's Aide gives HM05 at 10 distinct owned species, and the Viridian City fisherman gives TM42. Both gifts retry after a full bag and have saved events. Luna independently passed the source and diff review. Full ROM 8,004/8,004; no-ROM 7,615 pass / 389 skip; typecheck, build and generated manifest pass. The user confirmed both gifts in the browser. A2 is complete (note 142).
-A3 checkpoint-05 closed 2026-11-25: Escape Rope's bag gate, last-center outdoor warp, four teleport SFX and source-timed animation are live. Terra implemented the item and audio; Sol integrated the host and corrected timing after Luna's independent review; Luna passed the final implementation. ROM 8,088/8,088; no-ROM 7,696 pass / 392 skip; typecheck and build passed. The player confirmed the updated sound-tail behavior works perfectly. Commits `c7254c0`, `9d1059d`; note 143. A3 subsequently closed after checkpoint-06.
+The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HISTORY.md` → *Archived STATUS section: Completed detail (moved 2026-11-30)*.
 
 ## In progress
 
-**B1 checkpoint-01 is complete** (note 151): Sol implemented, Grok blocked on the silent Mt. Moon Cable Club receptionist, Sol repaired it, Grok re-reviewed PASS, and the user passed every browser check on 2026-11-29. **Checkpoint-02 is split** (note 151 §7, per CONVENTIONS' extraction/engine rule): **02a** (text programs) is complete: Sol implemented, Claude corrected the brief's binding mistake ($de05 reuses `caughtMonNick`), Grok passed. **02b** is complete: a Claude Sonnet subagent implemented it in Sol's place (Sol was out of usage), Grok passed it with six caught mutations, and the user passed the browser checks. **Checkpoint-03 (Mt. Moon 1F and B1F) is complete:** Sol implemented, Grok passed with five caught mutations, and the user passed the browser checks. B1F's exit section is reachable only through B2F, so its exit ladder was tested by debug warp. **Checkpoint-04 (Mt. Moon B2F map, Rockets and items) is complete:** Sol implemented, Grok passed with six mutations (one exposed a weak test, below), and the user passed the browser checks, using the debug No-Clip to pass the still-inert fossils. **Tomorrow: brief checkpoint-05 (the Super Nerd and the fossil choice) from note 151 §2 item 5 and the constraints in §24.** Agent prompts are saved in `notes/` (152–155) so the user can send a path instead of pasting. Roles per DECISIONS #180. The user keeps a verified backup of their real save in the untracked root `pkmn-save.txt`; agents test on spare ports, never 5173.
-
-## Recent handoffs (historical)
-
-**A3 checkpoint-04 complete (2026-11-25).** Sol planned; Terra (medium) implemented and finished before Luna (high) independently reviewed. Luna reported PASS with no blockers. Repel item use, counter, level gate and expiry text are live; Terra's full suites and build passed. The user observed much fewer encounters, with some still occurring, and confirmed the “REPEL's effect wore off” message. The bag consumption path passed focused tests and independent review. The brief and evidence are in note 143. Stop for the user's next checkpoint decision. Preserve the user's `context/PLAN.md` edit and untracked root files.
-
-**A3 checkpoint-03 complete (2026-11-25).** Live walking poison: Grok implemented Claude's plan revision; Claude's review found two blockers (PrintText box/Delay3, starter follower hide), Grok repaired them, and a Sonnet reviewer independently passed with two mutations caught. The player test found the poison sound wrong; Claude moved channel 1's NR10 sweep into the synthesizer (128 Hz, shadow, overflow cut-off, triggers on every CH1 note). That also changes the other 15 sweep SFX and dropped 180 fake `freq0` lines from two battle ledgers. The user confirmed poison is now exactly like the cartridge. Note 143 has the result, review and repair.
-
-**A3 checkpoint-02 complete (2026-11-25).** The field faint/blackout text roots and `SFX_POISONED` are committed as generated data. Terra implemented, Luna independently reviewed against pret and the ROM and passed. The generated manifest shows four changed/new assets and 1,070 unchanged; typecheck, focused 216/216, full no-ROM 7,620 pass / 391 skip and full ROM 8,011/8,011 passed across 317 files. Live poison remains checkpoint-03. The player's `context/PLAN.md` edit and untracked root files stay untouched.
-
-**Checkpoint-03 handoff prepared, not implemented.** `notes/143-a3-plan.md` now has the source order, existing host paths, identity/happiness and palette/audio details, acceptance cases, test gates and the Sol → implementer → separate Luna review protocol. The key correction is that walking happiness precedes poison damage in `poison.asm`, although the first A3 roadmap sentence had said otherwise. Live poison, Repel and Escape Rope remain absent. The next agent can claim checkpoint-03 without re-planning it.
-
-**A3 checkpoint-01 complete (2026-11-25).** `notes/143-a3-plan.md` splits field effects into poison, Repel, Escape Rope and whiteout checkpoints. Terra added the unwired walking-poison helper and tests; Luna independently reviewed against the ASM and passed. Typecheck, focused tests, full no-ROM 7,620 pass / 389 skip and full ROM 8,009/8,009 passed across 316 files. The next step is checkpoint-02 source data; A3 is not complete.
-
-**A2 complete 2026-11-25:** The Route 2 Aide's HM05 and Viridian City
-fisherman's TM42 are wired with full-bag retries and source text. Luna's
-post-completion independent review passed, and the player confirmed both
-gifts. No A3 work has begun. A3, A4 and B1 remain separate milestones
-(note 142, DECISIONS #177).
-
-**Battle-mechanics audit (#70) complete.** Plan, routine inventory and bounded evidence:
-`notes/141-battle-mechanics-audit-plan.md` (DECISIONS #176). Checkpoints 01–09 are reviewed:
-checkpoint-01 damage/hit/Counter (`17651c7`), checkpoint-02 turn/status/residual (`08b014d`),
-checkpoint-03 effect dispatch/status family (`3a2d4ae`), checkpoint-04 stat effect
-handlers (`e39878f`), checkpoint-05 turn effect handlers (`2734993`), checkpoint-06
-HP/copy handlers (`8f8461a`), checkpoint-07 stat arithmetic/names/loaders
-(`238272a`), checkpoint-08 trainer AI (`2be1c48`), checkpoint-09a items/catch
-(`36b2efe`), and checkpoint-09b faint/EXP/end (`5baa462`). Their checked paths matched the ASM;
-each added cross-module regression coverage and no production behavior changed.
-**Checkpoint-10 is closed.** Checkpoint-10a (`1d27f50`) added battle VBlank
-`Random` with a single frame owner, attached HRAM transfer and shared modeled
-carry. Checkpoint-10b reconciled the nine deterministic suite failures from
-that stream; Luna independently reviewed its ledger and test changes and passed
-them. Note 141 records the ASM checks, carry approximation, session-frame order
-limit, census and ledger comparison. Checkpoint-11's source-derived move census
-and Luna's independent review close the audit; unreachable glitch behavior
-remains parked at J2 under #176.
-- **Full green baseline after 11:** ROM 7,957/7,957; no-ROM 7,572 pass / 385 skip,
-  307 files; both full suites used `--maxWorkers=2`. Production code and bundle are unchanged
-  since the cries baseline `index-Bh1w6Q55.js`, 708,471 bytes; build was not rerun here.
-- **Untracked on purpose:** the root `*.py` files and `pkmn-save.txt` (the user's). `*.sav` is gitignored
-  (`da83ab1`).
-
-The opening's timing work is parked until after the main game (DECISIONS #171). Its handoff (notes 134–139, the
-preview page, timing limits) moved to `HISTORY.md` → *Archived STATUS sections (moved 2026-11-23)*.
+**B1 checkpoint-01 is complete** (note 151): Sol implemented, Grok blocked on the silent Mt. Moon Cable Club receptionist, Sol repaired it, Grok re-reviewed PASS, and the user passed every browser check on 2026-11-29. **Checkpoint-02 is split** (note 151 §7, per CONVENTIONS' extraction/engine rule): **02a** (text programs) is complete: Sol implemented, Claude corrected the brief's binding mistake ($de05 reuses `caughtMonNick`), Grok passed. **02b** is complete: a Claude Sonnet subagent implemented it in Sol's place (Sol was out of usage), Grok passed it with six caught mutations, and the user passed the browser checks. **Checkpoint-03 (Mt. Moon 1F and B1F) is complete:** Sol implemented, Grok passed with five caught mutations, and the user passed the browser checks. B1F's exit section is reachable only through B2F, so its exit ladder was tested by debug warp. **Checkpoint-04 (Mt. Moon B2F map, Rockets and items) is complete:** Sol implemented, Grok passed with six mutations (one exposed a weak test, below), and the user passed the browser checks, using the debug No-Clip to pass the still-inert fossils. **Checkpoint-05 is briefed (2026-11-30) and split** (note 151 §25): **05a is complete** (data only; §26, §28–§29): a Claude Haiku subagent implemented it in Sol's place (16 text-program labels, 1,331 → 1,347; two Pikachu programs, `$33`/`$34` = hop up-left/up-right), and a Claude Sonnet subagent reviewed it in Grok's place: PASS, seven caught mutations. No browser gate. **05b is complete** (§30–§32): Haiku implemented, Sonnet reviewed (PASS; 6 of 7 mutations caught, the controller wiring of `noBattles` unpinned), and the user passed every browser check on 2026-11-30. The (13,8) trigger and the Super Nerd battle are live. The fossil area's `BIT_NO_BATTLES` (the `NO_BATTLES` saved flag, `overworld/no_battles.ts`) stops wild encounters once he is beaten. The blackout-pass hold-back and the trainer-battle gate are J2 (`notes/57-findings-backlog.md`). **05c is complete** (§33–§35): Haiku implemented, Sonnet reviewed (PASS; 7 of 8 mutations caught), and the user passed every browser check, including Pikachu stepping aside. Claude then pinned 05b's e1 with a wild-data rig walk. The brief's "no `UpdateSprites`" was wrong; Haiku caught it, because `HideObject` ends in `jp UpdateSprites`. **Checkpoint-05 is closed.** **06a is complete** (§36–§39): the theme, the end-battle text and the `$2a` party pin. Haiku implemented; Sonnet reviewed, PASS. The only SFX under the theme is text 13's `press_ab`, so Audio 4 stays deferred. Sonnet corrected my ruling: the simulated step off (3,5) cannot roll a wild encounter (`NewBattle`'s scripted-movement gate). **06b is complete** (§40–§43). Haiku implemented the live event, adding `restNpc` and a cartridge `gbFade` that whiteout now shares. Sonnet blocked on one test gap: the trigger was untested with a fossil taken. Claude added the test, which mutation (g) now fails. The user passed every browser check. **Checkpoint-06 is closed. Next: brief 07a.** §27 sets the source facts and order for **05b** (the Super Nerd, the (13,8) pin, the no-battles tail) and **05c** (the fossil choice); their prompts are written after 05a is committed. Agent prompts are saved in `notes/` (152–155) so the user can send a path instead of pasting. Roles per DECISIONS #180. The user keeps a verified backup of their real save in the untracked root `pkmn-save.txt`; agents test on spare ports, never 5173.
 
 ## Next up — queue
 
@@ -195,8 +143,9 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 
 | # | Work | Scope |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0 | **B1 checkpoint-05 — the Super Nerd and the fossil choice** | **Needs a brief** (scope: note 151 §2 item 5; constraints: §24). Fill `overworld/mt_moon_b2f.ts`'s inert hooks: the (13,8) trigger and Super Nerd battle, the loss reset, YES/NO + `GiveItem` with the no-room text, `HideObject`, Pikachu's avoidance movement, his `MoveSprite` and "then this is mine", and the `BIT_NO_BATTLES` fossil area. First pin the (13,8) early return, and restore the source's same-pass ordering. Player gate. |
-| 1 | **B1 checkpoints 06a–07b** | Order and scope in note 151 §2: `GivePokemon`/Magikarp, Mt. Moon 1F+B1F, B2F map, Super Nerd fossils, Jessie & James (data, then event), field item uses (simple, then Rare Candy/Moon Stone). Each gets its own brief first. |
+| 0 | **B1 checkpoint-07a — simple field item uses** | **Needs a brief** (note 151 §2 item 8): `UnusableItem` for the fossils, `ItemUseVitamin` for HP Up, `ItemUsePPRestore` for Ether, each with its party/move menus and text. Player gate. |
+| — | ~~B1 checkpoint-06b~~ | Done 2026-11-30 (note 151 §40–§43) (note 151 §2 item 7; carry §39's two corrections): the (3,5) trigger, theme, ShowObjects, text 12's bubble, the simulated PAD_UP (no wild roll), both LEFT_FAST walks, text 13, the `$2a` battle and loss reset, text 14, the fade and hide, `PlayDefaultMusic`. Player gate. |
+| 1 | **B1 checkpoint-07b** | Order and scope in note 151 §2: `GivePokemon`/Magikarp, Mt. Moon 1F+B1F, B2F map, Super Nerd fossils, Jessie & James (data, then event), field item uses (simple, then Rare Candy/Moon Stone). Each gets its own brief first. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -279,144 +228,50 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-04 complete; end of day
+### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-06b complete; end of day
 
-- Sol extracted and wired Mt. Moon B2F: the three Rockets (sight 4), HP Up, TM01, the hidden Moon Stone and Ether, and the four B1F ladders. Its map script (`overworld/mt_moon_b2f.ts`) ports the fossil-gated trainer check, with the Super Nerd, Jessie & James and `BIT_NO_BATTLES` hooks inert. Grok passed it; the (13,8) fall-through mutation survived, so that test must be pinned before 05 relies on it. The user passed every browser check, using No-Clip past the inert fossils. ROM 8,302/8,302; no-ROM 7,882 pass / 420 skip, 338 files. Today closed A4 and B1 checkpoints 01, 02a, 02b, 03 and 04. **Next session: brief checkpoint-05** (note 151 §24 lists the constraints), save Sol's prompt in `notes/`, then Sol implements and Grok reviews.
+- Claude briefed 06b (note 151 §40; prompts `notes/164`/`165`). Haiku (extra-high effort) implemented the live Jessie & James event: the trigger, the walks, the `$2a` battle, the win and loss paths, and the cartridge GB fade.
+- Sonnet (medium) blocked on a test gap: no test of the trigger with a fossil taken. Claude added it, and mutation (g) now fails it. The (3,5) blackout hold-back went to the J2 backlog.
+- The user cleared 5173 for the review, then passed every browser check.
+- ROM 8,405/8,405; no-ROM 7,973 pass / 432 skip, 348 files.
+- Today closed checkpoints 05a, 05b, 05c, 06a and 06b. `pkmn-save.txt` was refreshed at end of day from Chrome's storage (read-only): Mt. Moon B2F at (3,6), 99 min, ¥6,708, with the Super Nerd and Jessie & James beaten and the Helix Fossil taken (2,823 bytes, SHA-256 `26e33c28…`). Older entries (2026-11-29) were archived to `HISTORY.md`.
+- **Next session: brief 07a.**
 
-### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-03 complete
+### 2026-11-30 - Claude/Haiku/Sonnet: B1 checkpoint-06a complete
 
-- Sol extracted and wired Mt. Moon 1F and B1F: 7 trainers (Hiker sight 2, the rest 3), 6 balls (TM12), the Zubat sign, the ladders, both `LAST_MAP` exits to Route 4, Dungeon3/CAVE and the dungeon transition. B1F's B2F ladders fail gracefully. Grok passed with five caught mutations. The user passed the browser checks; B1F's exit ladder was checked through the debug warp because its section is only reachable through B2F. ROM 8,280/8,280; no-ROM 7,861 pass / 419 skip, 338 files. Prompts now live in `notes/` (152, 153). Next: brief checkpoint-04.
+- Claude briefed 06a (note 151 §36; prompts `notes/162`/`163`). Haiku (extra-high effort) extracted the `meetjessiejames` theme (missing only from both `MUSIC_TRACKS` lists) and the end-battle text, and pinned texts 12–14 and the `$2a` party.
+- Haiku stopped on the SFX item and corrected the brief: A/B stay live, and `ManualTextScroll` plays `press_ab`. Claude ruled option (i), no Audio 4 extraction, and updated the backlog.
+- Sonnet (medium; resumed after a usage-limit cut) passed it with 5 of 6 mutations caught. It corrected two points: text 14's beep runs under the map music, and the simulated step can't roll an encounter. Both are recorded in §39 for 06b.
+- ROM 8,380/8,380; no-ROM 7,948 pass / 432 skip, 345 files. No browser gate.
+- **Next: brief 06b.**
 
-### 2026-11-29 - Claude/Sonnet/Grok/User: B1 checkpoint-02b complete
+### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-05c complete; checkpoint-05 closed
 
-- Sol was out of usage, so a Claude Sonnet subagent implemented 02b: the field `givePokemon` entry point (party add with `AskName`, box send with front insertion and the box string, box-full refusal) and the live Magikarp salesman (¥500 charged only on carry). Grok passed with six caught mutations; the field `AskName` screen restore is unmodelled, and the user's browser check of the screen after naming passed. ROM 8,254/8,254; no-ROM 7,838 pass / 416 skip, 337 files; no generated data changed. Next: checkpoint-03.
+- Claude wrote prompts `notes/160`/`161`. Haiku (extra-high effort) implemented 05c and caught a brief error: `HideObject` ends in `jp UpdateSprites`. Sonnet (medium) reviewed it, PASS, 7 of 8 mutations caught. Sonnet also found a cartridge hole: Helix taken from (13,5) leaves the nerd waiting at script 4. It confirmed the Pikachu hop lands out of his path, and that e1 had survived only because the rig never loads wild data.
+- The user passed every browser check from their own save, Pikachu's step-aside included.
+- Claude added `mt_moon_fossil_area_walk.test.ts`, which pins e1 (that mutation now fails it). Finding: the first tile stepped into from outside the area can still roll an encounter, as on the cartridge.
+- ROM 8,366/8,366; no-ROM 7,940 pass / 426 skip, 344 files.
+- The user's save was restored from `pkmn-save.txt`. It was the same save already in the browser; there was no newer copy in Chrome's storage. Later the user's new B2F save (Gyarados, Dragonair) was backed up into `pkmn-save.txt` with a matching SHA-256.
+- **Next: brief 06a.**
 
-### 2026-11-29 - Claude/Sol/Grok: B1 checkpoint-02a complete
+### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-05b complete
 
-- Sol extracted 15 text programs: the salesman's four roots and children, `GotMonText`, `SentToBoxText`, `BoxIsFullText` and `AddedPartyMonDummyText`. The brief wrongly asked for a new binding on `$de05`. Sol's first pass added a per-program override to fit it; Claude corrected the brief and Sol reverted to the existing `caughtMonNick` binding, leaving the extractor unchanged. Grok passed with four caught mutations. Only the two `text_programs.json` copies changed (1,243 → 1,258 programs). ROM 8,223/8,223; no-ROM 7,807 pass / 416 skip, 336 files. No browser gate. Next: 02b.
+- Claude wrote prompts `notes/158`/`159`. A Claude Haiku subagent (extra-high effort) implemented 05b in Sol's place; a Claude Sonnet subagent (medium) reviewed it in Grok's place, PASS. Delivered:
+  - the (13,8) pin first;
+  - `MtMoonB2F_Script`'s tail for every index;
+  - the trigger and talk handler with the inverted label ported by behaviour;
+  - script 3's win and loss reset;
+  - the saved `NO_BATTLES` flag gating wild encounters, with the Escape Rope clear.
+- Review: 6 of 7 mutations caught; e1 (the controller wiring) survived. Setup was refused for Haiku; Sonnet ran it clean.
+- Ruling (Claude, backed by Sonnet): keep the blackout-pass hold-back. On the cartridge, that path marks him beaten without a fight on the next visit; reproduce it at J2 (backlog).
+- The user passed every browser check. ROM 8,329/8,329; no-ROM 7,903 pass / 426 skip, 341 files.
+- **Next: write 05c's prompts (§27.3) as `notes/160`/`161`.**
 
-### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-01 complete
+### 2026-11-30 - Claude/Haiku/Sonnet: B1 checkpoint-05a complete
 
-- Sol extracted and wired Route 4 and the Mt. Moon Pokécenter (two maps, Route 3 ↔ Route 4, the Lass, TM04, hidden Great Ball, centre NPCs, Route 4 escape/whiteout row). Grok blocked on the silent Cable Club receptionist (empty extracted dialogue); Sol repaired it with a three-centre interaction test that fails without the fix; Grok re-reviewed PASS. ROM 8,217/8,217; no-ROM 7,806 pass / 411 skip, 335 files; typecheck and build pass. The user passed every browser check. The user's save was found deleted from 5173 (cause unknown); their old backup was restored, and `pkmn-save.txt` now holds a checksum-verified copy of their current save. Next: checkpoint-02.
+- At the user's request, a Claude Haiku subagent (extra-high effort) implemented 05a in Sol's place and a Claude Sonnet subagent (medium) reviewed it in Grok's place. Added 8 roots + 8 far children to `text_program_symbols.ts` and the two avoidance programs to `PIKACHU_MOVEMENT_PROGRAMS`; new `rom/__tests__/mt_moon_fossil_text_assets.test.ts`. Sonnet: PASS, seven mutations all caught, setup idempotent, every earlier program unchanged. ROM 8,311/8,311; no-ROM 7,885 pass / 426 skip, 339 files. **Next: write 05b's prompts (note 151 §27.2) as `notes/158`/`159`.**
 
-### 2026-11-29 - Claude: B1 planned; checkpoint-01 briefed
+### 2026-11-30 - Claude: B1 checkpoint-05 briefed and split
 
-- Researched Route 4, the Mt. Moon Pokécenter and Mt. Moon 1F/B1F/B2F in pret and against the current engine. Before going deeper, the user settled the bar, scope and roles (DECISIONS #180). Note 151 has the map inventory, what already exists versus what's missing (`GivePokemon`, the Jessie & James theme, Audio 4's SFX table, Route 3's north connection, the Route 4 escape row, the field item gaps), nine ordered checkpoints and checkpoint-01's full brief. No code changed. Next: Sol implements checkpoint-01; Grok reviews.
+- Read the B2F ASM through and split checkpoint-05 into 05a (data), 05b (Super Nerd) and 05c (fossil choice), per the extraction/engine rule (note 151 §25). Wrote 05a's brief (§26: eight text programs at `12:60ae`–`12:611b` and two Pikachu programs at `12:5dca`/`12:5dd8`) and the source facts for 05b/05c (§27). Findings: the `CheckEitherEventSet …, 1` variant is a no-op (all three events are in byte `$AF`); the Super Nerd text's labels are inverted like `.got_helix_fossil`; `BIT_NO_BATTLES` is tested only in `NewBattle`. Prompts saved as `notes/156` (Sol) and `notes/157` (Grok). No code changed. **Next: the user sends 156 to Sol, then 157 to Grok; then commit 05a.**
 
-### 2026-11-29 - Claude/Sol/Grok: A4 checkpoint-06 complete; A4 closed
-
-- Claude planned checkpoint-06 as tests and notes only (note 150). None of the six remaining trade maps is extracted, so no handler is registered for them. Sol added 11 cases: a ROM census of all seven callers' pointers and handler bytes, dialogue sets 2/3 through the real host, all ten transactions, a trade-evolution table pin, movies for all seven used rows, flag save/Continue, and a future-map tripwire. Sol also added the C1/F1/H2 registration lines to note 57. Grok independently re-derived the source and ROM facts and passed; all five mutations failed as expected. ROM 8,195/8,195; no-ROM 7,788 pass / 407 skip, 334 files; typecheck and build passed; no production or generated file changed. No browser gate (nothing visible changed). A4 is complete (12/36). Next: plan B1.
-
-### 2026-11-28 - User/Sol: A4 checkpoint-05d player check passed
-
-- The user tested the live Route 2 trade and reported that it all works fine. Checkpoint-05d is closed at `5efdb9d` after Terra's independent PASS and the full code gates recorded below. Checkpoint-06 planning is next; no checkpoint-06 work has begun. Note 149 holds the close-out. Preserve the four untracked root files; never push.
-
-### 2026-11-28 - Sol/Luna/Terra: A4 checkpoint-05d code reviewed, player gate pending
-
-- Luna wired the Route 2 kid to the real trade movie/return and reached a successful MILES trade in isolated Chrome. Terra's first independent review found seven screen/timing blockers; Sol repaired them, and Terra's final review passed 81/81 focused tests and typecheck. Final ROM 8,184/8,184, no-ROM 7,778 pass / 406 skip, build and diff check pass; generated assets unchanged. The user's final browser check of MILES, restored field, repeat and save/Continue remains before 05d closes. Note 149 has the details. No checkpoint-06 work started; preserve the four untracked root files; never push.
-
-### 2026-11-28 - Sol: A4 checkpoint-05d handoff corrected
-
-- 05c3 (`d85d9a2`) and 05c4 (`67a35b4`) are committed after Luna's implementation and Terra's independent PASS reviews. The 05c4 baseline is ROM 8,180/8,180, no-ROM 7,774 pass / 406 skip, typecheck/build and two identical generated manifests. No live trade is registered. Start 05d from note 144's live-gate outline and the 05c3/05c4 contracts in notes 147–148; source-plan the actual host before implementation. Checkpoint-06 follows 05d. Preserve the four pre-existing root scratch/save files. Never push.
-
-### 2026-11-28 - Sol/Terra/Luna: A4 checkpoint-05c2 reviewed
-
-- Sol briefed the standalone trade movie surface in note 146. Terra added the committed-asset loader, two BG maps, CPU map, pure raster, source layouts, icon/circle/bulge OBJ and 05c1 animation binding. Luna found four source blockers: pre-bind scroll loss, HELIX's adjacent fossil tiles, initial OAM offsets and transfer during CopyVideoData. Terra repaired all; Luna independently rereviewed PASS, focused 16/16 and typecheck. Final ROM 8,167/8,167 and no-ROM 7,761 pass / 406 skip passed across 329 files; build and diff check passed. Generated assets unchanged; movie timeline and Route 2 remain inactive. Next: source-plan 05c3. No push.
-
-### 2026-11-27 - Sol/Terra/Luna: A4 checkpoint-05c1 reviewed
-
-- Sol briefed the three trade-ball special effects in note 145. Terra implemented `$aa` mon-tile clear, `$ab` shadow-OAM jump/cleanup/sound and `$ac` jump/scroll/three SWAP cues/ClearScreen behind a trade-only host port. Luna found the source's extra `AnimationCleanOAM` frame; Terra repaired it and Luna rereviewed PASS. Focused 48/48, typecheck/build and diff check passed after repair. Before that isolated frame repair, full ROM 8,157/8,157 and no-ROM 7,751 pass / 406 skip passed across 328 files; generated files unchanged. Route 2 remains inactive. Next: source-plan 05c2. Preserve the user's existing PLAN/STATUS edits and root files; no push.
-
-### 2026-11-27 - Sol/Terra: A4 checkpoint-05c handoff split
-
-- Reviewed 05b is committed as `5d54d9e` (05a: `98669ac`). Terra inspected the full 05c movie brief, found it too broad for one pass, and stopped without editing or running gates. Sol split 05c into four ordered implementation/review parts in note 144. Next: 05c1's three trade-ball special effects; no agent is active, no 05c production code exists, and Route 2 is unregistered. The 05b full baseline is ROM 8,148/8,148; no-ROM 7,745 pass / 403 skip, typecheck and build passed. Preserve the user's pre-existing PLAN/STATUS edits and four untracked root files. No push.
-
-### 2026-11-27 - Sol/Terra/Luna: A4 checkpoint-05b reviewed
-
-- Sol split the source's trade-ball animation table into a data-only part and briefed it in note 144. Terra extracted four animation IDs, their reachable data and tileset 2's 64-tile alias; two setups were hash-identical across 1,092 files, changing only both animation JSON mirrors. Luna found three invalid pointer aliases accepted by a masked guard; Terra changed it to raw CPU-address validation and added mutation tests. Luna independently verified the fix and passed. Full ROM 8,148/8,148, no-ROM 7,745 pass / 403 skip, typecheck and build passed before the guard repair; focused ROM 35/35, typecheck and diff check passed on the repaired version. Next: 05c internal movie/return seam; live Route 2 remains inactive. Preserve the user's pre-existing PLAN/STATUS edits and root files.
-
-### 2026-11-27 - Sol/Terra/Luna: A4 checkpoint-05a reviewed
-
-- Sol briefed 05a in note 144. Terra extracted four PNGs, two tilemaps, twelve text programs and the trade-machine SFX; two setups were hash-identical. Luna independently checked source/ROM, all 1,092 generated hashes and bank routing and passed. Terra removed one harmless duplicate list entry after review. ROM 8,147/8,147, no-ROM 7,745 pass / 402 skip, typecheck and build passed. The later source audit split out 05b's trade-ball animation table. Preserve the user's pre-existing PLAN/STATUS edits and root files.
-
-### 2026-11-27 - Sol/Terra/Luna: A4 checkpoint-04 reviewed
-
-- Sol wrote the source-backed brief in note 144. Terra implemented the dialogue/party-choice host and explicit animation/evolution continuation, leaving Route 2 inactive until checkpoint-05. Luna blocked on incomplete acceptance tests; Terra repaired only tests; Luna rereviewed and passed. Focused 131/131 on rereview; full ROM 8,139/8,139, no-ROM 7,745 pass / 394 skip, typecheck and build passed on the same production code. No generated file changed. Next: source-plan checkpoint-05's animation, restoration and live player gate. Preserve the user's pre-existing PLAN/STATUS edits and root files.
-
-### 2026-11-26 - Sol: A4 checkpoint-04 planning handoff refreshed
-
-- Reconciled PROJECT, ARCHITECTURE, PLAN, CONVENTIONS, STATUS and the root entry point with checkpoint-03's reviewed result and 8,130/8,130 ROM baseline. Updated note 57's completed A4 Random callers. The next agent should read note 144 and pret, then write checkpoint-04's source-backed brief before implementation. No new engine work or tests in this documentation session.
-
-### 2026-11-26 - Sol/Luna/Terra: A4 checkpoint-03 complete
-
-- Luna implemented the unwired two-phase trade transaction from the source-backed brief. It preserves completion-bit and Random timing, party append, raw OT bytes and RICKY's forced evolution boundary. Terra independently reviewed against pret and reported PASS. ROM 8,130/8,130, no-ROM 7,736 pass / 394 skip, typecheck and build passed; all 1,084 generated files unchanged. Next: plan checkpoint-04's dialogue and party-menu host.
-
-### 2026-11-26 - Sol/Terra/Luna: A4 checkpoint-02 complete
-
-- Terra extracted all ten indexed trade rows and added the cartridge's two-draw player ID to new games, saves and current ownership paths. Luna found debug-owned OT IDs and a missing real New Game save/Continue test; Terra repaired both. Luna's final independent review passed. ROM 8,121/8,121, no-ROM 7,727 pass / 394 skip, typecheck and build passed. Two generated trade mirrors were added; all 1,082 prior generated files stayed unchanged. No trade interaction is wired. Next: source-plan checkpoint-03.
-
-### 2026-11-26 - Sol/Terra/Luna: A4 checkpoint-01 complete
-
-- Sol split A4 into six checkpoints (note 144). Terra extracted 17 trade dialogue roots and 17 far children with the two name bindings. Only the two generated text-program mirrors changed; all 1,080 other generated files stayed byte-identical. ROM 8,113/8,113, no-ROM 7,720 pass / 393 skip, typecheck and build passed. Luna independently checked the source, ROM, generated hashes and handler boundary and reported PASS. No runtime trade is wired yet. Next: source-plan checkpoint-02.
-
-### 2026-11-26 - User/Sol: A3 checkpoint-06 browser gate passed
-
-- The user confirmed all combined browser checks pass: walking-poison blackout, Repel and Escape Rope. Luna's final independent review passed; implementation commit `f4a3fb8`. A3 is complete. A4 checkpoint-01 is next; no A4 implementation started here.
-
-### 2026-11-26 - Sol/Terra/Luna: A3 checkpoint-06 code and review passed
-
-- Terra implemented the source-backed blackout reconciliation; Luna found and reviewed successive repairs, then passed the final reveal-frame input handoff. ROM 8,111/8,111; no-ROM 7,719 passed / 392 skipped; typecheck and build passed. The combined live-map player gate remains before A3 closes. See note 143.
-
-### 2026-11-25 - User/Sol: A3 checkpoint-05 Escape Rope browser check passed
-
-- Terra completed the item gate, destination and teleport audio; Sol integrated the warp and animation; Luna independently reviewed the finished implementation and passed after source-timing repairs. Full ROM 8,088/8,088, no-ROM 7,696 pass / 392 skip, typecheck and build passed. The player noticed the twisty teleport sound after landing and confirmed it did stop. Sol matched `PlayDefaultMusic`'s wait for the remaining SFX (focused 26/26, typecheck and build passed). The player retested and said it works perfectly. Checkpoint-05 is complete at `c7254c0` + `9d1059d`. Do not plan checkpoint-06 until requested. Note 143 has the detail. The user's unrelated `context/PLAN.md` edit and root files remain untouched.
-
-### 2026-11-25 - User/Sol: A3 checkpoint-04 browser check passed
-
-- The user played with Repel, found substantially fewer wild encounters with some still occurring, and confirmed the “REPEL's effect wore off” message. This matches the cartridge's strict lower-level gate and expiry path. Bag consumption was covered by focused tests and independent review. Checkpoint-04 is complete; stop for the user's next checkpoint decision. The user's `context/PLAN.md` edit and root files remain untouched.
-
-### 2026-11-25 - Sol/Terra/Luna: A3 checkpoint-04 reviewed; browser check pending
-
-- Sol wrote the source-backed Repel brief in note 143. Terra extracted the expiry text, implemented the field item and encounter path, and stopped editing. Luna then independently reviewed source, diff and focused tests and reported PASS with no blockers. ROM 8,049/8,049; no-ROM 7,658 pass / 391 skip; typecheck and build passed; only two generated text mirrors changed. The user's visible Repel/expiry check is next. The user's `context/PLAN.md` edit and untracked root files remain untouched.
-
-### 2026-11-25 - Claude/Grok/Sonnet: A3 checkpoint-03 complete
-
-- Grok implemented live walking poison from note 143's revision. Claude found two blockers and Grok repaired them; a Sonnet reviewer then passed it. During the 5179 play-test the user heard a wrong poison sound. Claude fixed channel 1's sweep in `synthesizer.ts` (`pulse_sweep.test.ts`; `sfx_engine.ts`/`sound_channel.ts`/`low_health_alarm.ts` now write NR10 and trigger). The user confirmed it matches the cartridge. ROM 8,041/8,041; no-ROM 7,650 pass / 391 skip, 319 files; build `index-Dz4opVZI.js`. Next: brief A3 checkpoint-04 (Repel). The user's `context/PLAN.md` edit and root files remain untouched.
-
-### 2026-11-25 - Claude: A3 checkpoint-03 plan revised; Grok implements
-
-- Claude re-checked the brief against the ASM and appended a plan revision to note 143. The corrections: PSNFNT's mood is `min(mood, $62)` (`.decreased`), not the ±1 drift; per-mon order needs a lazy iterator, because a faint text comes before the next mon's damage; the palette inversion is BG/window only and lasts about 5 inverted frames; blackout jumps straight to `HandleBlackOut`, with a reset shared with the battle loss but no `endTrainerBattle`. Roles for this checkpoint (user): Grok implements, Claude reviews (optionally with a separate Haiku reviewer), and the user play-tests. No code changed. Next: Grok implements note 143 → *checkpoint-03 plan revision*, then Claude reviews.
-
-### 2026-11-25 - Sol: A3 checkpoint-03 handoff prepared
-
-- After the checkpoint-02 stop, Sol traced `poison.asm`, the step host, field text/audio, Pikachu identity and happiness, and the blackout loader. Note 143 now briefs checkpoint-03 end to end, including source order, edge cases, verification and the two-agent review protocol. No game code or generated assets changed. The user's `context/PLAN.md` edit and untracked root files remain untouched. Next agent: claim checkpoint-03, implement only that brief, review independently, then let the user decide whether to continue A3.
-
-### 2026-11-25 - Sol/Terra/Luna: A3 checkpoint-02 assets reviewed
-
-- Terra extracted the field faint and blackout text roots and poisoned SFX in both data paths, with no live wiring. Luna independently checked the ROM text pointer, both SFX banks, the generated manifest and test inventory corrections, and reported PASS. Typecheck, focused 216/216, no-ROM 7,620 pass / 391 skip, and ROM 8,011/8,011 passed across 317 files; repeated setup kept 1,070 prior assets unchanged. Next is checkpoint-03 live poison. The user's `context/PLAN.md` edit and untracked root files remain untouched.
-
-### 2026-11-25 - Sol/Terra/Luna: A3 checkpoint-01 reviewed
-
-- Sol planned A3 in note 143. Terra implemented the source-backed walking-poison damage and faint result helper without live wiring; Luna independently compared it with the plan and `poison.asm` and reported PASS. Focused 21/21, typecheck, no-ROM 7,620 pass / 389 skip, and ROM 8,009/8,009 passed (316 files, two workers). Next is checkpoint-02, with live text, sound, Pikachu PSNFNT and whiteout. The user's `context/PLAN.md` edit and untracked root files remain untouched.
-
-### 2026-11-25 - User/Codex: A2 complete after TM42 browser test
-
-- The user tested the Viridian City fisherman's TM42 gift and reported that it works. Oak's Aide's HM05 and the checkpoint-04 teaching flow were already player-verified. All five A2 checkpoints are implemented, independently reviewed where required, and visibly verified; A2 is complete (10/36 milestones). The user explicitly requested that A3 not start. The pre-existing `context/PLAN.md` edit and untracked root files remain preserved.
-
-### 2026-11-25 - User/Codex: A2 Oak's Aide browser test passed
-
-- The user tested Oak's Aide's HM05 gift in the browser and reported that it works. All five A2 implementation checkpoints are done. The Viridian City fisherman's TM42 gift remains the final visible check before closing A2 (note 142). The pre-existing `context/PLAN.md` edit and untracked root files remain untouched.
-
-### 2026-11-25 - Codex/Luna: A2 checkpoint-05 reviewed; player gift test pending
-
-- Codex planned and implemented Route2Gate Oak's Aide HM05 and Viridian City fisherman TM42 with the cartridge's text, count/event branches, item sounds and full-bag retries. A separate Sol implementer stopped without edits; Codex completed the work before Luna began. Luna independently checked the 9/10 boundary, text operand addresses, gift flags, generated data and tests, and reported PASS with no blockers (note 142).
-- Typecheck, build, focused tests, full no-ROM 7,615 pass / 389 skip and ROM 8,004/8,004 passed across 315 files. Repeat setup and the generated manifest confirm only the two text-program mirrors changed; 1,070 other generated assets are unchanged. The user's visible gift play-test is next. The pre-existing `context/PLAN.md` edit and untracked root files remain untouched.
-
-### 2026-11-25 - User/Codex: A2 checkpoint-04 browser test passed
-
-- The user tested the machine teaching flow in the browser and reported that it works. Checkpoint-04 is closed after Terra's implementation and Luna's independent PASS (`c397d2e`, note 142). A2 remains open; next, brief Oak's Aide and remaining machine gifts. The user's `context/PLAN.md` edit and root files remain untouched.
-
-### 2026-11-25 - Codex/Terra/Luna: A2 checkpoint-04c reviewed; play-test pending
-
-- Integrated the real bag/party/shared LearnMove action, success-only TM consumption and starter happiness, and source-backed denied audio. The new sound has two generated mirrors; the manifest confirms all 1,070 prior generated files unchanged. Typecheck, focused 149/149, no-ROM 7,609 pass / 389 skip, ROM 7,998/7,998, build, repeat setup and diff check passed. Details and a TM34/HM05 player path are in note 142.
-- Terra formally completed before Luna began. Luna independently checked the source and real bag paths, reran typecheck, focused (148 pass / 1 skip), both full suites, build and generated manifest, and passed with no blockers. The visible player play-test remains pending before checkpoint-04 closes. The user's `context/PLAN.md` edit and root files remain untouched.

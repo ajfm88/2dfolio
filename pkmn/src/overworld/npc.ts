@@ -161,6 +161,17 @@ export class Npc {
     if (turnsAfterLosing(this.data.trainerClass, mapName)) this.walk.stayAndFaceAnyDirection();
   }
 
+  /** SetSpriteMovementBytesToFF (home/map_objects.asm): STAY, NONE, on the live bytes only (B1 checkpoint-05c). */
+  setMovementBytesToFF(): void {
+    this.walk.stayAndFaceAnyDirection();
+  }
+
+  /** MovementStatus $2 and the live FacingDirection, as a cutscene writes them (B1 checkpoint-06b, `restNpc`). */
+  restForScript(dir: Direction): void {
+    this.walk.rest();
+    this.walk.facing = dir;
+  }
+
   /** This sprite in DetectCollisionBetweenSprites' table. */
   collisionSprite(playerX: number, playerY: number, slot: number): CollisionSprite {
     const p = screenPixels(this.x, this.y, playerX, playerY);

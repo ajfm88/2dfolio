@@ -1379,7 +1379,38 @@
         "program": "_MtMoonB1FUnusedText"
       }
     ],
+    "MtMoonB2FDomeFossilText.YouWantText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FDomeFossilYouWantText"
+      }
+    ],
+    "MtMoonB2FHelixFossilText.YouWantText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FHelixFossilYouWantText"
+      }
+    ],
+    "MtMoonB2FJessieJamesEndBattleText": [
+      {
+        "op": "far",
+        "program": "_MtMoonJessieJamesText3"
+      }
+    ],
     "MtMoonB2FJessieJamesText": [],
+    "MtMoonB2FReceivedFossilText.Text": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FReceivedFossilText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
     "MtMoonB2FRocket2AfterBattleText": [
       {
         "op": "far",
@@ -1434,6 +1465,12 @@
         "program": "_MtMoonB2FRocket4EndBattleText"
       }
     ],
+    "MtMoonB2FSuperNerdOkIllShareText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FSuperNerdOkIllShareText"
+      }
+    ],
     "MtMoonB2FSuperNerdThenThisIsMineText": [
       {
         "op": "far",
@@ -1442,6 +1479,18 @@
       {
         "op": "sound",
         "sound": "get_key_item"
+      }
+    ],
+    "MtMoonB2FSuperNerdTheresAPokemonLabText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FSuperNerdTheresAPokemonLabText"
+      }
+    ],
+    "MtMoonB2FSuperNerdTheyreBothMineText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FSuperNerdTheyreBothMineText"
       }
     ],
     "MtMoonB2FText12": [
@@ -1466,6 +1515,21 @@
       },
       {
         "op": "asm"
+      }
+    ],
+    "MtMoonB2FYouHaveNoRoomText.Text": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2FYouHaveNoRoomText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "MtMoonB2fSuperNerdEachTakeOneText": [
+      {
+        "op": "far",
+        "program": "_MtMoonB2fSuperNerdEachTakeOneText"
       }
     ],
     "MtMoonPokecenterBenchGuyText": [
@@ -5996,6 +6060,32 @@
         "text": "<DONE>"
       }
     ],
+    "_MtMoonB2FDomeFossilYouWantText": [
+      {
+        "op": "text",
+        "text": "You want the\nDOME FOSSIL?<DONE>"
+      }
+    ],
+    "_MtMoonB2FHelixFossilYouWantText": [
+      {
+        "op": "text",
+        "text": "You want the\nHELIX FOSSIL?<DONE>"
+      }
+    ],
+    "_MtMoonB2FReceivedFossilText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got the\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
     "_MtMoonB2FRocket2AfterBattleText": [
       {
         "op": "text",
@@ -6050,10 +6140,40 @@
         "text": "I'm\nsteamed!<PROMPT>"
       }
     ],
+    "_MtMoonB2FSuperNerdOkIllShareText": [
+      {
+        "op": "text",
+        "text": "OK!\nI'll share!<PROMPT>"
+      }
+    ],
     "_MtMoonB2FSuperNerdThenThisIsMineText": [
       {
         "op": "text",
         "text": "All right. Then\nthis is mine!"
+      }
+    ],
+    "_MtMoonB2FSuperNerdTheresAPokemonLabText": [
+      {
+        "op": "text",
+        "text": "Far away, on\nCINNABAR ISLAND,\nthere's a POKéMON\nLAB.\fThey do research\non regenerating\nfossils.<DONE>"
+      }
+    ],
+    "_MtMoonB2FSuperNerdTheyreBothMineText": [
+      {
+        "op": "text",
+        "text": "Hey, stop!\fI found these\nfossils! They're\nboth mine!<DONE>"
+      }
+    ],
+    "_MtMoonB2FYouHaveNoRoomText": [
+      {
+        "op": "text",
+        "text": "Look, you've got\nno room for this."
+      }
+    ],
+    "_MtMoonB2fSuperNerdEachTakeOneText": [
+      {
+        "op": "text",
+        "text": "We'll each take\none!\nNo being greedy!<DONE>"
       }
     ],
     "_MtMoonJessieJamesText1": [
@@ -6066,6 +6186,12 @@
       {
         "op": "text",
         "text": "That fossil is\nTEAM ROCKET's!\fSurrender now, or \nprepare to fight!<DONE>"
+      }
+    ],
+    "_MtMoonJessieJamesText3": [
+      {
+        "op": "text",
+        "text": "A\nbrat beat us?<PROMPT>"
       }
     ],
     "_MtMoonJessieJamesText4": [

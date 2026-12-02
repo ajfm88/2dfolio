@@ -43,7 +43,7 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** B1, Mt. Moon. A4 (in-game trades) closed 2026-11-29: the live
+**Current priority:** B1, Mt. Moon. Checkpoints 01–05b are done, and every visible one is player-verified. That covers all three floors, the Super Nerd's battle and the fossil area's no-battles flag. Next is 05c, the fossil choice (note 151 §27.3). A4 (in-game trades) closed 2026-11-29: the live
 Route 2 trade passed the user's browser check on 2026-11-28, and checkpoint-06 audited
 every row, dialogue set and ROM caller (notes 144–150, DECISIONS #179).
 A2 and A3 are complete and player-verified. The battle-mechanics audit closed
