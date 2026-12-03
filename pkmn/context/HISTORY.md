@@ -15,6 +15,129 @@ Newest first.
 
 ## Recent session archive
 
+### Archived STATUS *In progress* paragraph, B1 checkpoints 01–07b2 (moved 2026-12-02)
+
+**B1 checkpoint-01 is complete** (note 151): Sol implemented, Grok blocked on the silent Mt. Moon Cable Club receptionist, Sol repaired it, Grok re-reviewed PASS, and the user passed every browser check on 2026-11-29. **Checkpoint-02 is split** (note 151 §7, per CONVENTIONS' extraction/engine rule): **02a** (text programs) is complete: Sol implemented, Claude corrected the brief's binding mistake ($de05 reuses `caughtMonNick`), Grok passed. **02b** is complete: a Claude Sonnet subagent implemented it in Sol's place (Sol was out of usage), Grok passed it with six caught mutations, and the user passed the browser checks. **Checkpoint-03 (Mt. Moon 1F and B1F) is complete:** Sol implemented, Grok passed with five caught mutations, and the user passed the browser checks. B1F's exit section is reachable only through B2F, so its exit ladder was tested by debug warp. **Checkpoint-04 (Mt. Moon B2F map, Rockets and items) is complete:** Sol implemented, Grok passed with six mutations (one exposed a weak test, below), and the user passed the browser checks, using the debug No-Clip to pass the still-inert fossils. **Checkpoint-05 is briefed (2026-11-30) and split** (note 151 §25): **05a is complete** (data only; §26, §28–§29): a Claude Haiku subagent implemented it in Sol's place (16 text-program labels, 1,331 → 1,347; two Pikachu programs, `$33`/`$34` = hop up-left/up-right), and a Claude Sonnet subagent reviewed it in Grok's place: PASS, seven caught mutations. No browser gate. **05b is complete** (§30–§32): Haiku implemented, Sonnet reviewed (PASS; 6 of 7 mutations caught, the controller wiring of `noBattles` unpinned), and the user passed every browser check on 2026-11-30. The (13,8) trigger and the Super Nerd battle are live. The fossil area's `BIT_NO_BATTLES` (the `NO_BATTLES` saved flag, `overworld/no_battles.ts`) stops wild encounters once he is beaten. The blackout-pass hold-back and the trainer-battle gate are J2 (`notes/57-findings-backlog.md`). **05c is complete** (§33–§35): Haiku implemented, Sonnet reviewed (PASS; 7 of 8 mutations caught), and the user passed every browser check, including Pikachu stepping aside. Claude then pinned 05b's e1 with a wild-data rig walk. The brief's "no `UpdateSprites`" was wrong; Haiku caught it, because `HideObject` ends in `jp UpdateSprites`. **Checkpoint-05 is closed.** **06a is complete** (§36–§39): the theme, the end-battle text and the `$2a` party pin. Haiku implemented; Sonnet reviewed, PASS. The only SFX under the theme is text 13's `press_ab`, so Audio 4 stays deferred. Sonnet corrected my ruling: the simulated step off (3,5) cannot roll a wild encounter (`NewBattle`'s scripted-movement gate). **06b is complete** (§40–§43). Haiku implemented the live event, adding `restNpc` and a cartridge `gbFade` that whiteout now shares. Sonnet blocked on one test gap: the trigger was untested with a fossil taken. Claude added the test, which mutation (g) now fails. The user passed every browser check. **Checkpoint-06 is closed.** **07a is split** (note 151 §44): 07a1 data (vitamin texts, `VitaminStats`), 07a2 fossils + vitamins, 07a3 field Ether/Elixers. **07a1 is complete** (§45–§47): Sol extracted the two vitamin texts (programs 1,349 → 1,353) and the 38-byte `VitaminStats` table (`vitamin_stats.json`); Grok passed it, five of five mutations caught. **07a2 is complete** (§48–§51): `UnusableItem` for its 20 rows, and HP Up–Calcium with their return that skips `.done` (P+3/29/38). Sol implemented; Grok passed it; Claude pinned the two surviving mutations; the user passed every browser check. **Checkpoint-08 is inserted** (§52, DECISIONS #181): the ROM's item prices and key flags, at the user's request. **08a is complete** (§53–§56): `item_attributes.json`, with 83 prices and 31 key flags from the ROM. Sol implemented it; Grok passed it, six of six mutations caught. **08b is complete** (§57–§60): `items.ts` reads the ROM's prices and key flags, `ITEM_DEFS` is gone, the fossils are key items and Safari Ball is key. The debug list comes from the data, without the badges (user). Sol implemented it, Grok passed it (6/6 mutations), and the user passed every browser check. **07a3 is briefed** (§61): the field Ethers/Elixers, reusing the battle port. The §44.5 sprite question is closed: the Ethers return through the Potions' tail, which reloads the map sprites. **07a3 is complete** (§61–§64): Sol implemented it, reusing the battle port. Grok blocked on two weak flow tests, which Claude pinned (§64). The user passed every browser check. **07b is split** (§65): 07b1 `RefusingText` data, 07b2 the five evolution stones with a field evolution host (on A4's trade pattern; the evolution screen stays upstream's stand-in), 07b3 Rare Candy. **07b1 is complete** (§65.4–§68): `RefusingText` and its child, programs 1,353 → 1,355; Grok passed it with four of four mutations caught. **07b2 is briefed** (§69): all five stones, ABLE / NOT ABLE, Pikachu's refusal, and a field evolution port on the trade pattern with `LearnMoveFromLevelUp` and the map music. **07b2 is complete** (§69–§72): Sol implemented it, and Grok passed it with seven of seven mutations caught. At the player gate the user found the move offer drawn over the party screen; Claude fixed it (`ClearScreen` before `LearnMoveFromLevelUp`, §72). Missing evolution music is the known stand-in gap. The forget box's row-12 overlap went to the note 57 backlog. **07b3 is briefed** (§73): Rare Candy, reusing the vitamin path, CalcStats, the stats box, FieldLearnMove and 07b2's evolution port, with B able to cancel. It includes a required trace of `wCurItem` = `wCurPartySpecies` at `TryEvolvingMon`. Prompts `notes/180` (Sol) and `notes/181` (Grok). §27 sets the source facts and order for **05b** (the Super Nerd, the (13,8) pin, the no-battles tail) and **05c** (the fossil choice); their prompts are written after 05a is committed. Agent prompts are saved in `notes/` (152–155) so the user can send a path instead of pasting. Roles per DECISIONS #180. The user keeps a verified backup of their real save in the untracked root `pkmn-save.txt`; agents test on spare ports, never 5173.
+
+### Archived STATUS session entry (moved 2026-12-02)
+
+### 2026-12-01 - Claude: B1 checkpoint-07a3 briefed
+
+- Traced the field path: the four items are in `UsableItems_PartyMenu`, so they return through the Potions' `.useItem_partyMenu` tail, which reloads the map sprites. That closes §44.5 and agrees with the user's two web checks. The Max Ether PP-Up bug is already in the battle port.
+- Briefed 07a3 (§61; prompts `notes/174`/`175`). **Next: the user sends 174 to Sol, then 175 to Grok.**
+
+### Archived STATUS session entry (moved 2026-12-02)
+
+### 2026-12-01 - Sol/Grok/Claude/User: B1 checkpoint-08b complete; checkpoint-08 closed
+
+- Sol made `items.ts` read `item_attributes.json` and deleted `ITEM_DEFS` and the debug `extras` (note 151 §58). Grok passed it (§59), six of six mutations caught.
+- At the user's request, the debug add-item list drops the eight badges. The test pins the filter (§60).
+- The user passed every browser check: fossils are key items, the Mart refuses them, HP Up sells for ¥4,900.
+- ROM 8,445/8,445; no-ROM 8,009 pass / 436 skip, 351 files.
+- **Next: brief 07a3** (field Ether/Elixers; §44.5, including the open START-menu sprite question).
+
+### Archived STATUS session entry (moved 2026-12-02)
+
+### 2026-12-01 - Sol/Grok/Claude: B1 checkpoint-08a complete; 08b briefed
+
+- Sol extracted `ItemPrices` and `KeyItemFlags` into `item_attributes.json` (note 151 §54): 83 rows, 31 key items including Safari Ball and both fossils. Grok passed it (§55), six of six mutations caught. All 23 `ITEM_DEFS` rows match the ROM.
+- The user's web check on Ether matched the trace: no lasting glitch. Only the sprites while START stays open are unconfirmed (§44.5).
+- ROM 8,434/8,434; no-ROM 7,998 pass / 436 skip, 351 files. No browser gate.
+- Briefed 08b (§57; prompts `notes/172`/`173`).
+- **Next: the user sends 172 to Sol, then 173 to Grok; then the player gate (§57.6).**
+
+### Archived STATUS session entry (moved 2026-12-01)
+
+### 2026-12-01 - Sol/Grok/Claude/User: B1 checkpoint-07a2 complete; 08a briefed
+
+- Sol implemented 07a2 (note 151 §49), and Grok passed it (§50): the return ages P+3/29/38 were re-derived independently, and 6 of 8 mutations were caught. Claude pinned the two survivors: the vitamin's own no-effect program, and the item count checked after the prompt (§51).
+- At the user's request, the debug panel lists the vitamins, Rare Candy, Moon Stone, the fossils and the Ethers/Elixers (a debug-only `extras` list in `debug.ts`). The user passed every browser check.
+- ROM 8,430/8,430; no-ROM 7,996 pass / 434 skip, 350 files.
+- Planned checkpoint-08 (§52, DECISIONS #181): `ITEM_DEFS` lacks 13 B1 items, so the fossils are tossable and HP Up sells for ¥0. Its 23 existing rows already match the ROM. 08a extracts `ItemPrices`/`KeyItemFlags`, and 08b reads them and retires the debug `extras` list. 08a is briefed (§53; prompts `notes/170`/`171`).
+- **Next: the user sends 170 to Sol, then 171 to Grok; then commit 08a and brief 08b.**
+
+### Archived STATUS session entry, 2026-12-01 (B1 checkpoint-07a2 brief; moved 2026-12-01)
+
+### 2026-12-01 - Claude: B1 checkpoint-07a2 briefed
+
+- Wrote the 07a2 brief (note 151 §48) and prompts `notes/168` (Sol) and `notes/169` (Grok). It covers `UnusableItem` and the five vitamins. Rare Candy, the PP items and PP Up stay gaps.
+- Findings: a vitamin's success and no-effect returns skip `.done`. My expected ages are P+3 / P+29 / P+38, against medicine's 8 / 34 / 43; Sol must derive them. The happiness call uses the cartridge's starter test (`isFieldStatusStarter`). Field medicine still uses the species-only `isStarterPikachu` stand-in, and is left alone here.
+- **Next: the user sends 168 to Sol, then 169 to Grok; then the player gate (§48.5).**
+
+### Archived STATUS session entry, 2026-12-01 (B1 checkpoint-07a1; moved 2026-12-01)
+
+### 2026-12-01 - Sol/Grok/Claude: B1 checkpoint-07a1 complete
+
+- Sol implemented 07a1 (note 151 §46): the four vitamin text programs and `vitamin_stats.json` (38 bytes, including Calcium's two-byte over-read `21 c5`). The brief's 277 JSON count was stale; the real count went from 278 to 279. Claude corrected the review prompt.
+- Grok passed it (§47): five of five mutations caught, setup clean. Non-blocking notes: the ROM test stops at the second `text_ram`, and the byte-35 guard fixture doesn't isolate that one condition (the exact-bytes test pins it).
+- ROM 8,410/8,410; no-ROM 7,976 pass / 434 skip, 349 files. No browser gate.
+- **Next: brief 07a2** (fossils and vitamins; §44.3–§44.4).
+
+### Archived STATUS session entry, 2026-12-01 (B1 checkpoint-07a split; moved 2026-12-01)
+
+### 2026-12-01 - Claude: B1 checkpoint-07a split; 07a1 briefed
+
+- Deleted three stray intro-debug Python files from the repo root, at the user's request (the committed harness is `notes/136-…/run-mutations.py`).
+- Read `UnusableItem`, `ItemUseVitamin`/`ItemUseMedicine`, `ItemUsePPRestore`, `StartMenu_Item`'s use paths and `MoveSelectionMenu`. The vitamin texts and `VitaminStats` aren't extracted, and Ether needs a field move menu, so 07a split into 07a1 (data), 07a2 (fossils + vitamins) and 07a3 (field PP items) (note 151 §44).
+- Findings: a vitamin's success and no-effect paths skip `.done` (no palette command or `ReloadMapData`), so their return timing differs from medicine's. Ether isn't in `UsableItems_PartyMenu`, so it returns through `ItemMenuLoop` without `RestoreScreenTilesAndReloadTilePatterns`. 07a3 must trace whether that leaves visible tile damage. Field PP Up went to the backlog.
+- Wrote the 07a1 brief (§45) and prompts `notes/166` (Sol) and `notes/167` (Grok). No code changed.
+- **Next: the user sends 166 to Sol, then 167 to Grok; then commit 07a1.**
+
+### Archived STATUS session entry, 2026-11-30 (B1 checkpoint-06b; moved 2026-12-01)
+
+### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-06b complete; end of day
+
+- Claude briefed 06b (note 151 §40; prompts `notes/164`/`165`). Haiku (extra-high effort) implemented the live Jessie & James event: the trigger, the walks, the `$2a` battle, the win and loss paths, and the cartridge GB fade.
+- Sonnet (medium) blocked on a test gap: no test of the trigger with a fossil taken. Claude added it, and mutation (g) now fails it. The (3,5) blackout hold-back went to the J2 backlog.
+- The user cleared 5173 for the review, then passed every browser check.
+- ROM 8,405/8,405; no-ROM 7,973 pass / 432 skip, 348 files.
+- Today closed checkpoints 05a, 05b, 05c, 06a and 06b. `pkmn-save.txt` was refreshed at end of day from Chrome's storage (read-only): Mt. Moon B2F at (3,6), 99 min, ¥6,708, with the Super Nerd and Jessie & James beaten and the Helix Fossil taken (2,823 bytes, SHA-256 `26e33c28…`). Older entries (2026-11-29) were archived to `HISTORY.md`.
+- **Next session: brief 07a.**
+
+### Archived STATUS session entries, 2026-11-30 (B1 checkpoints 05c and 06a; moved 2026-12-01)
+
+### 2026-11-30 - Claude/Haiku/Sonnet: B1 checkpoint-06a complete
+
+- Claude briefed 06a (note 151 §36; prompts `notes/162`/`163`). Haiku (extra-high effort) extracted the `meetjessiejames` theme (missing only from both `MUSIC_TRACKS` lists) and the end-battle text, and pinned texts 12–14 and the `$2a` party.
+- Haiku stopped on the SFX item and corrected the brief: A/B stay live, and `ManualTextScroll` plays `press_ab`. Claude ruled option (i), no Audio 4 extraction, and updated the backlog.
+- Sonnet (medium; resumed after a usage-limit cut) passed it with 5 of 6 mutations caught. It corrected two points: text 14's beep runs under the map music, and the simulated step can't roll an encounter. Both are recorded in §39 for 06b.
+- ROM 8,380/8,380; no-ROM 7,948 pass / 432 skip, 345 files. No browser gate.
+- **Next: brief 06b.**
+
+### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-05c complete; checkpoint-05 closed
+
+- Claude wrote prompts `notes/160`/`161`. Haiku (extra-high effort) implemented 05c and caught a brief error: `HideObject` ends in `jp UpdateSprites`. Sonnet (medium) reviewed it, PASS, 7 of 8 mutations caught. Sonnet also found a cartridge hole: Helix taken from (13,5) leaves the nerd waiting at script 4. It confirmed the Pikachu hop lands out of his path, and that e1 had survived only because the rig never loads wild data.
+- The user passed every browser check from their own save, Pikachu's step-aside included.
+- Claude added `mt_moon_fossil_area_walk.test.ts`, which pins e1 (that mutation now fails it). Finding: the first tile stepped into from outside the area can still roll an encounter, as on the cartridge.
+- ROM 8,366/8,366; no-ROM 7,940 pass / 426 skip, 344 files.
+- The user's save was restored from `pkmn-save.txt`. It was the same save already in the browser; there was no newer copy in Chrome's storage. Later the user's new B2F save (Gyarados, Dragonair) was backed up into `pkmn-save.txt` with a matching SHA-256.
+- **Next: brief 06a.**
+
+### Archived STATUS session entry, 2026-11-30 (B1 checkpoint-05b; moved 2026-12-01)
+
+### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-05b complete
+
+- Claude wrote prompts `notes/158`/`159`. A Claude Haiku subagent (extra-high effort) implemented 05b in Sol's place; a Claude Sonnet subagent (medium) reviewed it in Grok's place, PASS. Delivered:
+  - the (13,8) pin first;
+  - `MtMoonB2F_Script`'s tail for every index;
+  - the trigger and talk handler with the inverted label ported by behaviour;
+  - script 3's win and loss reset;
+  - the saved `NO_BATTLES` flag gating wild encounters, with the Escape Rope clear.
+- Review: 6 of 7 mutations caught; e1 (the controller wiring) survived. Setup was refused for Haiku; Sonnet ran it clean.
+- Ruling (Claude, backed by Sonnet): keep the blackout-pass hold-back. On the cartridge, that path marks him beaten without a fight on the next visit; reproduce it at J2 (backlog).
+- The user passed every browser check. ROM 8,329/8,329; no-ROM 7,903 pass / 426 skip, 341 files.
+- **Next: write 05c's prompts (§27.3) as `notes/160`/`161`.**
+
+### Archived STATUS session entries, 2026-11-30 (B1 checkpoint-05 brief and 05a; moved 2026-12-01)
+
+### 2026-11-30 - Claude/Haiku/Sonnet: B1 checkpoint-05a complete
+
+- At the user's request, a Claude Haiku subagent (extra-high effort) implemented 05a in Sol's place and a Claude Sonnet subagent (medium) reviewed it in Grok's place. Added 8 roots + 8 far children to `text_program_symbols.ts` and the two avoidance programs to `PIKACHU_MOVEMENT_PROGRAMS`; new `rom/__tests__/mt_moon_fossil_text_assets.test.ts`. Sonnet: PASS, seven mutations all caught, setup idempotent, every earlier program unchanged. ROM 8,311/8,311; no-ROM 7,885 pass / 426 skip, 339 files. **Next: write 05b's prompts (note 151 §27.2) as `notes/158`/`159`.**
+
+### 2026-11-30 - Claude: B1 checkpoint-05 briefed and split
+
+- Read the B2F ASM through and split checkpoint-05 into 05a (data), 05b (Super Nerd) and 05c (fossil choice), per the extraction/engine rule (note 151 §25). Wrote 05a's brief (§26: eight text programs at `12:60ae`–`12:611b` and two Pikachu programs at `12:5dca`/`12:5dd8`) and the source facts for 05b/05c (§27). Findings: the `CheckEitherEventSet …, 1` variant is a no-op (all three events are in byte `$AF`); the Super Nerd text's labels are inverted like `.got_helix_fossil`; `BIT_NO_BATTLES` is tested only in `NewBattle`. Prompts saved as `notes/156` (Sol) and `notes/157` (Grok). No code changed. **Next: the user sends 156 to Sol, then 157 to Grok; then commit 05a.**
+
 ### Archived STATUS session entries, 2026-11-29 (A4 checkpoint-06 to B1 checkpoint-04; moved 2026-11-30)
 
 ### 2026-11-29 - Claude/Sol/Grok/User: B1 checkpoint-04 complete; end of day

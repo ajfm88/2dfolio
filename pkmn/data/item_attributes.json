@@ -1,0 +1,419 @@
+{
+  "items": [
+    {
+      "id": "MASTER_BALL",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "ULTRA_BALL",
+      "price": 1200,
+      "keyItem": false
+    },
+    {
+      "id": "GREAT_BALL",
+      "price": 600,
+      "keyItem": false
+    },
+    {
+      "id": "POKE_BALL",
+      "price": 200,
+      "keyItem": false
+    },
+    {
+      "id": "TOWN_MAP",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "BICYCLE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "SURFBOARD",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "SAFARI_BALL",
+      "price": 1000,
+      "keyItem": true
+    },
+    {
+      "id": "POKEDEX",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "MOON_STONE",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "ANTIDOTE",
+      "price": 100,
+      "keyItem": false
+    },
+    {
+      "id": "BURN_HEAL",
+      "price": 250,
+      "keyItem": false
+    },
+    {
+      "id": "ICE_HEAL",
+      "price": 250,
+      "keyItem": false
+    },
+    {
+      "id": "AWAKENING",
+      "price": 200,
+      "keyItem": false
+    },
+    {
+      "id": "PARLYZ_HEAL",
+      "price": 200,
+      "keyItem": false
+    },
+    {
+      "id": "FULL_RESTORE",
+      "price": 3000,
+      "keyItem": false
+    },
+    {
+      "id": "MAX_POTION",
+      "price": 2500,
+      "keyItem": false
+    },
+    {
+      "id": "HYPER_POTION",
+      "price": 1500,
+      "keyItem": false
+    },
+    {
+      "id": "SUPER_POTION",
+      "price": 700,
+      "keyItem": false
+    },
+    {
+      "id": "POTION",
+      "price": 300,
+      "keyItem": false
+    },
+    {
+      "id": "BOULDERBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "CASCADEBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "THUNDERBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "RAINBOWBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "SOULBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "MARSHBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "VOLCANOBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "EARTHBADGE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "ESCAPE_ROPE",
+      "price": 550,
+      "keyItem": false
+    },
+    {
+      "id": "REPEL",
+      "price": 350,
+      "keyItem": false
+    },
+    {
+      "id": "OLD_AMBER",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "FIRE_STONE",
+      "price": 2100,
+      "keyItem": false
+    },
+    {
+      "id": "THUNDER_STONE",
+      "price": 2100,
+      "keyItem": false
+    },
+    {
+      "id": "WATER_STONE",
+      "price": 2100,
+      "keyItem": false
+    },
+    {
+      "id": "HP_UP",
+      "price": 9800,
+      "keyItem": false
+    },
+    {
+      "id": "PROTEIN",
+      "price": 9800,
+      "keyItem": false
+    },
+    {
+      "id": "IRON",
+      "price": 9800,
+      "keyItem": false
+    },
+    {
+      "id": "CARBOS",
+      "price": 9800,
+      "keyItem": false
+    },
+    {
+      "id": "CALCIUM",
+      "price": 9800,
+      "keyItem": false
+    },
+    {
+      "id": "RARE_CANDY",
+      "price": 4800,
+      "keyItem": false
+    },
+    {
+      "id": "DOME_FOSSIL",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "HELIX_FOSSIL",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "SECRET_KEY",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "ITEM_2C",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "BIKE_VOUCHER",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "X_ACCURACY",
+      "price": 950,
+      "keyItem": false
+    },
+    {
+      "id": "LEAF_STONE",
+      "price": 2100,
+      "keyItem": false
+    },
+    {
+      "id": "CARD_KEY",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "NUGGET",
+      "price": 10000,
+      "keyItem": false
+    },
+    {
+      "id": "ITEM_32",
+      "price": 9800,
+      "keyItem": false
+    },
+    {
+      "id": "POKE_DOLL",
+      "price": 1000,
+      "keyItem": false
+    },
+    {
+      "id": "FULL_HEAL",
+      "price": 600,
+      "keyItem": false
+    },
+    {
+      "id": "REVIVE",
+      "price": 1500,
+      "keyItem": false
+    },
+    {
+      "id": "MAX_REVIVE",
+      "price": 4000,
+      "keyItem": false
+    },
+    {
+      "id": "GUARD_SPEC",
+      "price": 700,
+      "keyItem": false
+    },
+    {
+      "id": "SUPER_REPEL",
+      "price": 500,
+      "keyItem": false
+    },
+    {
+      "id": "MAX_REPEL",
+      "price": 700,
+      "keyItem": false
+    },
+    {
+      "id": "DIRE_HIT",
+      "price": 650,
+      "keyItem": false
+    },
+    {
+      "id": "COIN",
+      "price": 10,
+      "keyItem": false
+    },
+    {
+      "id": "FRESH_WATER",
+      "price": 200,
+      "keyItem": false
+    },
+    {
+      "id": "SODA_POP",
+      "price": 300,
+      "keyItem": false
+    },
+    {
+      "id": "LEMONADE",
+      "price": 350,
+      "keyItem": false
+    },
+    {
+      "id": "S_S_TICKET",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "GOLD_TEETH",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "X_ATTACK",
+      "price": 500,
+      "keyItem": false
+    },
+    {
+      "id": "X_DEFEND",
+      "price": 550,
+      "keyItem": false
+    },
+    {
+      "id": "X_SPEED",
+      "price": 350,
+      "keyItem": false
+    },
+    {
+      "id": "X_SPECIAL",
+      "price": 350,
+      "keyItem": false
+    },
+    {
+      "id": "COIN_CASE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "OAKs_PARCEL",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "ITEMFINDER",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "SILPH_SCOPE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "POKE_FLUTE",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "LIFT_KEY",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "EXP_ALL",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "OLD_ROD",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "GOOD_ROD",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "SUPER_ROD",
+      "price": 0,
+      "keyItem": true
+    },
+    {
+      "id": "PP_UP",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "ETHER",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "MAX_ETHER",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "ELIXER",
+      "price": 0,
+      "keyItem": false
+    },
+    {
+      "id": "MAX_ELIXER",
+      "price": 0,
+      "keyItem": false
+    }
+  ]
+}

@@ -888,7 +888,8 @@ function buildItemsSection(): [HTMLDivElement, HTMLElement] {
 
     const itemSelect = document.createElement('select');
     itemSelect.style.cssText = 'width: 120px; background: #222; color: #eee; border: 1px solid #555; border-radius: 2px; font: 10px monospace; padding: 1px 3px;';
-    for (const id of getAllItemIds()) {
+    // Badges are item ids but never bag items (the cartridge keeps them as flags), so the add list skips them.
+    for (const id of getAllItemIds().filter(id => !id.endsWith('BADGE'))) {
       const opt = document.createElement('option');
       opt.value = id;
       opt.textContent = getItemName(id);

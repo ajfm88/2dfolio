@@ -3,7 +3,7 @@ import { tossItemPrompt, finishTossItem } from './toss_item';
 import { setListScrollOffset, getListScrollOffset } from '../list_state';
 
 describe('shared TossItem_', () => {
-  it.each(['TOWN_MAP', 'OAKS_PARCEL', 'HM01', 'HM05'])('refuses %s before confirmation', id => {
+  it.each(['TOWN_MAP', 'OAKS_PARCEL', 'HM01', 'HM05', 'DOME_FOSSIL', 'HELIX_FOSSIL'])('refuses %s before confirmation', id => {
     const source = [{ id, count: 1 }];
     expect(tossItemPrompt(id, id).program).toBe('TooImportantToTossText');
     expect(finishTossItem(source, 0, 1, id, 'yes')).toBeNull();

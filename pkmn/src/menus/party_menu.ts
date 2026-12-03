@@ -61,6 +61,7 @@ function linesOfProgram(program: string): string[] {
 export interface PartyRowOverride {
   pixels: number;
   shownHp: number;
+  maxHp?: number;
   /** The bar's color comes from this length (the last static draw). Defaults to `pixels`. */
   colorPixels?: number;
   /** The status text of the last static draw. Undefined keeps the party data's. */
@@ -94,6 +95,7 @@ export class PartyMenu {
   private sleepingText: TextBox | null = null;
   private itemTextBox: TextBox | null = null;
   private machineAble: ((mon: BattlePokemon) => boolean) | null = null;
+  private stoneAble: ((mon: BattlePokemon) => boolean) | null = null;
   /** The stats session owns actual reads and its one BG-transfer tick. */
   get statusScreenActive(): boolean { return this.stats !== null; }
   get ownsInput(): boolean { return this.statusScreenActive || this.opening !== null || this.sleepingText !== null; }
@@ -135,6 +137,7 @@ export class PartyMenu {
     this.sleepingText = null;
     this.itemTextBox = null;
     this.machineAble = null;
+    this.stoneAble = null;
     this.promptVisible = true;
     this.subCursor = 0;
     this.switchFrom = -1;
@@ -270,6 +273,12 @@ export class PartyMenu {
   showForMachine(party: BattlePokemon[], textBox: TextBox, able: (mon: BattlePokemon) => boolean): void {
     this.showForItem(party, textBox);
     this.machineAble = able;
+  }
+
+  /** EVO_STONE_PARTY_MENU prints ABLE at entry + SCREEN_WIDTH + 9. */
+  showForStone(party: BattlePokemon[], textBox: TextBox, able: (mon: BattlePokemon) => boolean): void {
+    this.showForItem(party, textBox);
+    this.stoneAble = able;
   }
 
   /** One row's frozen picture (see hpOverride); null returns it to the party data. */
@@ -463,7 +472,9 @@ export class PartyMenu {
     for (let i = 0; i < this.party.length; i++) {
       const mon = this.party[i];
       const y = i * ENTRY_HEIGHT;
-      const hpRatio = mon.maxHp > 0 ? mon.currentHp / mon.maxHp : 0;
+      const override = this.hpOverride[i] ?? null;
+      const shownMaxHp = override?.maxHp ?? mon.maxHp;
+      const hpRatio = shownMaxHp > 0 ? mon.currentHp / shownMaxHp : 0;
 
       // Party icon — only the cursor-selected Pokemon animates
       const frame = i === this.cursor ? this.frameCounter : 0;
@@ -485,22 +496,22 @@ export class PartyMenu {
       drawLevel(mon.level, LEVEL_X, y);
 
       // Status condition at column 17 (assembly: name start + 14)
-      const override = this.hpOverride[i] ?? null;
       const status = override && override.status !== undefined ? override.status : mon.status;
-      if (status && !this.machineAble) {
+      if (status && !this.machineAble && !this.stoneAble) {
         drawText(status, 17 * TILE_SIZE, y);
       }
 
       // Tile-based HP bar on second line (row N+1, column 4)
       const hpY = y + TILE_SIZE;
-      if (this.machineAble) {
-        drawText(this.machineAble(mon) ? 'ABLE' : 'NOT ABLE', 12 * TILE_SIZE, hpY);
+      if (this.machineAble || this.stoneAble) {
+        const able = this.machineAble ?? this.stoneAble!;
+        drawText(able(mon) ? 'ABLE' : 'NOT ABLE', 12 * TILE_SIZE, hpY);
         continue;
       }
       const shownHp = override?.shownHp ?? mon.currentHp;
-      drawTileHpBar(HP_X, hpY, shownHp, mon.maxHp, override?.pixels, override?.colorPixels ?? override?.pixels);
+      drawTileHpBar(HP_X, hpY, shownHp, shownMaxHp, override?.pixels, override?.colorPixels ?? override?.pixels);
       // Fraction at column 13: 3-digit current, '/', 3-digit max (DrawHP2).
-      drawText(formatHpFraction(shownHp, mon.maxHp), PARTY_HP_FRACTION_COL * TILE_SIZE, hpY);
+      drawText(formatHpFraction(shownHp, shownMaxHp), PARTY_HP_FRACTION_COL * TILE_SIZE, hpY);
     }
 
     // Bottom text box (rows 12-17, standard Game Boy text box)

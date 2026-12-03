@@ -2,44 +2,16 @@
 
 import { resetListStateForEmptySlot } from './list_state';
 import machineData from '../data/machine_data.json';
+import itemAttributes from '../data/item_attributes.json';
+import type { ItemAttributesData } from './rom/extractors/item_attributes';
 
 export interface ItemStack {
   id: string;
   count: number;
 }
 
-export type ItemCategory = "ball" | "medicine" | "key" | "other";
-
-interface ItemDef {
-  category: ItemCategory;
-  price: number;
-}
-
-const ITEM_DEFS: Record<string, ItemDef> = {
-  POKE_BALL: { category: "ball", price: 200 },
-  GREAT_BALL: { category: "ball", price: 600 },
-  ULTRA_BALL: { category: "ball", price: 1200 },
-  MASTER_BALL: { category: "ball", price: 0 },
-  POTION: { category: "medicine", price: 300 },
-  SUPER_POTION: { category: "medicine", price: 700 },
-  HYPER_POTION: { category: "medicine", price: 1500 },
-  MAX_POTION: { category: "medicine", price: 2500 },
-  FULL_RESTORE: { category: "medicine", price: 3000 },
-  ANTIDOTE: { category: "medicine", price: 100 },
-  PARALYZE_HEAL: { category: "medicine", price: 200 },
-  BURN_HEAL: { category: "medicine", price: 250 },
-  ICE_HEAL: { category: "medicine", price: 250 },
-  AWAKENING: { category: "medicine", price: 200 },
-  FULL_HEAL: { category: "medicine", price: 600 },
-  REVIVE: { category: "medicine", price: 1500 },
-  ESCAPE_ROPE: { category: "other", price: 550 },
-  REPEL: { category: "other", price: 350 },
-  SUPER_REPEL: { category: "other", price: 500 },
-  MAX_REPEL: { category: "other", price: 700 },
-  OAKS_PARCEL: { category: "key", price: 0 },
-  TOWN_MAP: { category: "key", price: 0 },
-  OLD_AMBER: { category: "key", price: 0 },
-};
+const ITEM_ATTRIBUTES = (itemAttributes as ItemAttributesData).items;
+const ATTRIBUTES_BY_ID = new Map(ITEM_ATTRIBUTES.map(row => [row.id, row]));
 
 // constants/item_constants.asm: HM01–HM05 precede TM01–TM50.
 // GetMachinePrice reads each TM's price in thousands (engine/items/tm_prices.asm).
@@ -76,45 +48,43 @@ export function initItemNames(names: Record<string, string>): void {
 }
 
 export function getAllItemIds(): string[] {
-  return [...Object.keys(ITEM_DEFS), ...MACHINE_IDS];
+  return [...ITEM_ATTRIBUTES.map(row => RUNTIME_ITEM_KEYS[row.id] ?? row.id), ...MACHINE_IDS];
 }
 
 // Runtime ids that differ from pret's constants, which key the extracted names
 // (constants/item_constants.asm: PARLYZ_HEAL, OAKs_PARCEL).
 const PRET_ITEM_KEYS: Record<string, string> = { PARALYZE_HEAL: 'PARLYZ_HEAL', OAKS_PARCEL: 'OAKs_PARCEL' };
+const RUNTIME_ITEM_KEYS: Record<string, string> = Object.fromEntries(
+  Object.entries(PRET_ITEM_KEYS).map(([runtime, pret]) => [pret, runtime]));
 
 export function getItemName(id: string): string {
   if (parseMachineId(id)) return id; // GetMachineName prints the prefix and two digits.
   return itemDisplayNames[PRET_ITEM_KEYS[id] ?? id] ?? id.replace(/_/g, " ");
 }
 
-export function getItemCategory(id: string): ItemCategory {
-  if (parseMachineId(id)?.kind === 'HM') return 'key';
-  return ITEM_DEFS[id]?.category ?? "other";
-}
-
 export function getItemPrice(id: string): number {
   const machine = parseMachineId(id);
   if (machine) return machine.kind === 'TM' ? machineData.prices[machine.number - 1] * 1000 : 0;
-  return ITEM_DEFS[id]?.price ?? 0;
+  return ATTRIBUTES_BY_ID.get(PRET_ITEM_KEYS[id] ?? id)?.price ?? 0;
 }
 
 export function isBall(id: string): boolean {
-  return getItemCategory(id) === "ball";
+  return ITEM_USE_ROUTINE[id] === 'ItemUseBall';
 }
 
 export function isKeyItem(id: string): boolean {
-  return getItemCategory(id) === "key";
-}
-
-export function isTossable(id: string): boolean {
-  return !isKeyItem(id);
+  const machine = parseMachineId(id);
+  if (machine) return machine.kind === 'HM';
+  return ATTRIBUTES_BY_ID.get(PRET_ITEM_KEYS[id] ?? id)?.keyItem ?? false;
 }
 
 /** UsableItems_PartyMenu (data/items/use_party.asm), for items that exist here. */
 export const PARTY_MENU_ITEMS = new Set([
   'ANTIDOTE', 'BURN_HEAL', 'ICE_HEAL', 'AWAKENING', 'PARALYZE_HEAL', 'FULL_RESTORE',
   'MAX_POTION', 'HYPER_POTION', 'SUPER_POTION', 'POTION', 'FULL_HEAL', 'REVIVE',
+  'HP_UP', 'PROTEIN', 'IRON', 'CARBOS', 'CALCIUM', 'RARE_CANDY',
+  'ETHER', 'MAX_ETHER', 'ELIXER', 'MAX_ELIXER',
+  'MOON_STONE', 'FIRE_STONE', 'THUNDER_STONE', 'WATER_STONE', 'LEAF_STONE',
 ]);
 
 /** UsableItems_CloseMenu (data/items/use_overworld.asm). Escape Rope is the one sold later. */
@@ -149,6 +119,21 @@ export const ITEM_USE_ROUTINE: Record<string, string> = {
   SUPER_REPEL: 'ItemUseSuperRepel',
   MAX_REPEL: 'ItemUseMaxRepel',
   OAKS_PARCEL: 'ItemUseOaksParcel',
+  HP_UP: 'ItemUseVitamin', PROTEIN: 'ItemUseVitamin', IRON: 'ItemUseVitamin',
+  CARBOS: 'ItemUseVitamin', CALCIUM: 'ItemUseVitamin',
+  RARE_CANDY: 'ItemUseVitamin',
+  ETHER: 'ItemUsePPRestore', MAX_ETHER: 'ItemUsePPRestore',
+  ELIXER: 'ItemUsePPRestore', MAX_ELIXER: 'ItemUsePPRestore',
+  MOON_STONE: 'ItemUseEvoStone', FIRE_STONE: 'ItemUseEvoStone',
+  THUNDER_STONE: 'ItemUseEvoStone', WATER_STONE: 'ItemUseEvoStone',
+  LEAF_STONE: 'ItemUseEvoStone',
+  THUNDERBADGE: 'UnusableItem', RAINBOWBADGE: 'UnusableItem', SOULBADGE: 'UnusableItem',
+  MARSHBADGE: 'UnusableItem', VOLCANOBADGE: 'UnusableItem', EARTHBADGE: 'UnusableItem',
+  OLD_AMBER: 'UnusableItem', DOME_FOSSIL: 'UnusableItem', HELIX_FOSSIL: 'UnusableItem',
+  SECRET_KEY: 'UnusableItem', ITEM_2C: 'UnusableItem', BIKE_VOUCHER: 'UnusableItem',
+  NUGGET: 'UnusableItem', ITEM_32: 'UnusableItem', COIN: 'UnusableItem',
+  S_S_TICKET: 'UnusableItem', GOLD_TEETH: 'UnusableItem', SILPH_SCOPE: 'UnusableItem',
+  LIFT_KEY: 'UnusableItem', EXP_ALL: 'UnusableItem',
 };
 
 // Assembly: constants/menu_constants.asm
@@ -231,7 +216,4 @@ export class Bag {
     return this.items.filter((i) => isBall(i.id));
   }
 
-  getMedicine(): ItemStack[] {
-    return this.items.filter((i) => getItemCategory(i.id) === "medicine");
-  }
 }

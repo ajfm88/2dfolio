@@ -1364,6 +1364,12 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["FluteWokeUpText", 0x03, 0x60BF, true], // engine/items/item_effects.asm
   ["PlayedFluteHadEffectText", 0x03, 0x60C4, true], // engine/items/item_effects.asm
   ["RestorePPWhichTechniqueText", 0x03, 0x635D, true], // engine/items/item_effects.asm
+  ["RefusingText", 0x03, 0x58A2, true], // engine/items/item_effects.asm
+  ["_RefusingText", 0x2D, 0x6B3C, false], // data/text/text_9.asm
+  ["VitaminStatRoseText", 0x03, 0x5D44, true], // engine/items/item_effects.asm
+  ["VitaminNoEffectText", 0x03, 0x5D49, true], // engine/items/item_effects.asm
+  ["_VitaminStatRoseText", 0x2D, 0x6B4E, false], // data/text/text_9.asm
+  ["_VitaminNoEffectText", 0x2D, 0x6B60, false], // data/text/text_9.asm
   ["PPRestoredText", 0x03, 0x636C, true], // engine/items/item_effects.asm
   ["ThrowBallAtTrainerMonText1", 0x03, 0x650E, true], // engine/items/item_effects.asm
   ["ThrowBallAtTrainerMonText2", 0x03, 0x6513, true], // engine/items/item_effects.asm

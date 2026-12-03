@@ -215,9 +215,9 @@ describe('PlayerPC on the retained display', () => {
     expect(r.printed[r.printed.length - 1]?.program).toBe(mode === 'withdraw' ? 'CantCarryMoreText' : 'NoRoomToStoreText');
   });
 
-  it('key items transfer quantity one with no quantity box', () => {
-    const r = rig([{ id: 'TOWN_MAP', count: 1 }], []); r.branch(1); r.tick('a');
-    expect(r.pc).toEqual([{ id: 'TOWN_MAP', count: 1 }]);
+  it.each(['TOWN_MAP', 'DOME_FOSSIL', 'HELIX_FOSSIL'])('%s transfers quantity one with no quantity box', id => {
+    const r = rig([{ id, count: 1 }], []); r.branch(1); r.tick('a');
+    expect(r.pc).toEqual([{ id, count: 1 }]);
     expect(r.bag.items).toEqual([]); expect(getListScrollOffset()).toBe(0);
     expect(r.printed.some(p => p.program === 'DepositHowManyText')).toBe(false);
   });
@@ -257,7 +257,7 @@ describe('PlayerPC on the retained display', () => {
     expect(r.pc).toEqual([{ id: 'ANTIDOTE', count: 2 }, { id: 'POTION', count: 3 }]);
   });
 
-  it.each(['TOWN_MAP', 'HM01'])('toss refuses %s without a quantity box', id => {
+  it.each(['TOWN_MAP', 'HM01', 'DOME_FOSSIL', 'HELIX_FOSSIL'])('toss refuses %s without a quantity box', id => {
     const r = rig([], [{ id, count: 1 }]); r.branch(2); r.tick('a');
     expect(r.printed[r.printed.length - 1]?.program).toBe('TooImportantToTossText');
     expect(r.printed.some(p => p.program === 'TossHowManyText')).toBe(false);

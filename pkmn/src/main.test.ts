@@ -12,6 +12,7 @@ vi.mock('./audio', () => ({ loadSfx: async (name:string) => sfxData(name), setMa
   fadeOutAndStopMusic: vi.fn(), isAudioFadingOut: vi.fn(() => false), stopAllSounds: vi.fn(),
   isMusicChannelActive: vi.fn(() => false), preloadMusic: vi.fn(async () => {}),
   loadPikachuClip: vi.fn(async () => {}), startPikachuClip: vi.fn(() => false),
+  playPikachuSoundClip: vi.fn(function* () { yield; }),
   playCry: function* () {}, requestCry: vi.fn() }));
 vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, consumeDebugWarp: () => null }));
 vi.mock('./renderer', () => ({
@@ -57,6 +58,7 @@ import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem } from '
 import * as saves from './save';
 import type { GameButton } from './core';
 import { getPlayerName } from './core/player_state';
+import { isOwned, isSeen } from './pokedex_state';
 import type { StartMenuSession } from './menus/start_menu';
 import { PartyMenu } from "./menus/party_menu";
 import type { BagSession, OptionMenu, PokedexMenu, TrainerCard, SaveSession } from './menus';
@@ -723,6 +725,52 @@ describe('V2c CP4 through main', () => {
     expect(host.bagMenu.medicineOpen).toBe(false); expect(host.state).toBe('item_menu');
     expect(mon.currentHp).toBe(1); expect(host.bag.items).toEqual([{ id: 'POTION', count: 2 }]);
     expect(isPikachuFollowingDisabled()).toBe(true);
+  });
+
+  it('Moon Stone drives the real forced field presentation, Pokédex, music and bag return', async () => {
+    const nidorino = createPokemon('NIDORINO', 5)!;
+    host.playerParty.push(nidorino);
+    host.bag.items = [{ id: 'MOON_STONE', count: 2 }];
+    setBattleAndStartSavedMenuItem(2);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+    r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24); r.step('a');
+    let sawPresentation = false;
+    for (let frame = 0; frame < 1500 && host.bagMenu.medicineOpen; frame++) {
+      r.step(...(frame % 4 === 0 ? ['a', 'b'] as const : []));
+      sawPresentation ||= host.bagMenu.stoneEvolutionVisible;
+      await Promise.resolve();
+    }
+    expect(sawPresentation).toBe(true);
+    expect(nidorino.species.name).toBe('Nidoking');
+    expect(isOwned(nidorino.species.id)).toBe(true);
+    expect(isSeen(nidorino.species.id)).toBe(true);
+    expect(host.bag.items).toEqual([{ id: 'MOON_STONE', count: 1 }]);
+    expect(host.bagMenu.medicineOpen).toBe(false);
+    expect(playDefaultMusic).toHaveBeenCalled();
+    expect(host.state).toBe('item_menu');
+  });
+
+  it('Rare Candy drives the real cancellable field presentation and still consumes one candy', async () => {
+    const weedle = createPokemon('WEEDLE', 6)!;
+    host.playerParty.push(weedle);
+    host.bag.items = [{ id: 'RARE_CANDY', count: 2 }];
+    setBattleAndStartSavedMenuItem(2);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+    r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24); r.step('a');
+    let sawPresentation = false, sawStopped = false;
+    for (let frame = 0; frame < 1500 && host.bagMenu.medicineOpen; frame++) {
+      r.step(...(frame % 4 === 0 ? ['a', 'b'] as const : []));
+      sawPresentation ||= host.bagMenu.stoneEvolutionVisible;
+      sawStopped ||= host.evolutionText.includes('stopped evolving!');
+      await Promise.resolve();
+    }
+    expect(sawPresentation).toBe(true);
+    expect(sawStopped).toBe(true);
+    expect(weedle.level).toBe(7);
+    expect(weedle.species.name).toBe('Weedle');
+    expect(host.bag.items).toEqual([{ id: 'RARE_CANDY', count: 1 }]);
+    expect(host.bagMenu.medicineOpen).toBe(false);
+    expect(playDefaultMusic).toHaveBeenCalled();
   });
 
   it('POKE_FLUTE tripwire: any future overworld use in Pewter must route through emotion 26', async () => {

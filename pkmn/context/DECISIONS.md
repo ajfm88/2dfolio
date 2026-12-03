@@ -2305,6 +2305,13 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      currently does nothing. (3) **Roles:** Claude plans each checkpoint and writes the prompts, Codex GPT Sol
      implements, and Grok independently reviews. Note 151 splits B1 into nine checkpoints (01–05, 06a/b, 07a/b),
      roughly 12–18 sessions.
+181. **B1 gains checkpoint-08: item prices and key flags from the ROM** (user, 2026-12-01; note 151 §52).
+     The user asked for the vitamins and other Mt. Moon items to be permanent in the debug panel, with real item
+     definitions. Upstream's hand-typed `ITEM_DEFS` has no row for 13 of them. So the fossils are tossable (the
+     cartridge marks them key items) and HP Up and Rare Candy sell for ¥0. The fix extracts `ItemPrices` and
+     `KeyItemFlags` (08a, data) and reads them in `items.ts` (08b, engine), rather than typing more rows. It runs
+     before 07a3. 07a was also split into 07a1/07a2/07a3 (note 151 §44): the vitamin data wasn't extracted, and the
+     field Ethers need a field move menu.
 
 ## Open — not decided, needs the user
 

@@ -26,9 +26,11 @@ import { extractBattleTransitions } from './extractors/battle_transitions';
 import { extractToggleableObjects } from './extractors/toggleable_objects';
 import { extractBattleAnimations } from './extractors/battle_animations';
 import { extractStatModText } from './extractors/stat_mod_text';
+import { extractVitaminStats } from './extractors/vitamin_stats';
 import { extractYellowIntro } from './extractors/yellow_intro';
 import { extractCries } from './extractors/cries';
 import { extractMachines } from './extractors/machines';
+import { extractItemAttributes } from './extractors/item_attributes';
 import { extractMachineCompatibility } from './extractors/machine_compatibility';
 import type { ExtractedData } from './data_provider';
 
@@ -135,6 +137,7 @@ export async function extractRom(
   data.jsonData['trades.json'] = extractTrades(rom);
   data.jsonData['item_names.json'] = readItemDisplayNames(rom);
   data.jsonData['machine_data.json'] = extractMachines(rom);
+  data.jsonData['item_attributes.json'] = extractItemAttributes(rom);
   data.jsonData['machine_compatibility.json'] = extractMachineCompatibility(rom);
   data.jsonData['move_names.json'] = readMoveDisplayNames(rom);
   data.jsonData['monster_names.json'] = readMonsterNames(rom);
@@ -151,6 +154,7 @@ export async function extractRom(
   data.jsonData['battle_animations.json'] = extractBattleAnimations(rom);
   // note 69 §10.7: setup used to be the only caller. The bytes stay the same.
   data.jsonData['stat_mod_text.json'] = extractStatModText(rom);
+  data.jsonData['vitamin_stats.json'] = extractVitaminStats(rom);
   data.jsonData['yellow_intro.json'] = extractYellowIntro(rom);
 
   // ── JSON data extractors ──

@@ -37,11 +37,12 @@ describe('static/ export: asset keys', () => {
   // Opening checkpoint-01: audio/sfx/intro_crash.json, intro_whoosh.json and shooting_star.json (Audio 3). 211 → 214.
   // Cries checkpoint-01: cries.json and audio/sfx/cry00.json … cry25.json. 219 → 258.
   // B1 checkpoint-06a: audio/music/meetjessiejames.json. 277 → 278.
-  it('includes the movie tables, cries, machine tables and prior data in the JSON mirror (278 JSON total)', () => {
+  it('includes item attributes with the prior tables in the JSON mirror (280 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(278);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(280);
     expect(extracted.jsonData).toHaveProperty('audio/sfx/poisoned.json');
     expect(extracted.jsonData).toHaveProperty('machine_data.json');
+    expect(extracted.jsonData).toHaveProperty('item_attributes.json');
     expect(extracted.jsonData).toHaveProperty('trades.json');
     expect(extracted.jsonData).toHaveProperty('cries.json');
     for (let base = 0; base < 38; base++) {
@@ -57,6 +58,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('battle_transitions.json');
     expect(extracted.jsonData).toHaveProperty('battle_animations.json');
     expect(extracted.jsonData).toHaveProperty('stat_mod_text.json');
+    expect(extracted.jsonData).toHaveProperty('vitamin_stats.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/healing_machine.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/shrink.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/run.json');

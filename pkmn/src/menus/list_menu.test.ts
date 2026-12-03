@@ -133,6 +133,20 @@ describe('DisplayListMenuID', () => {
     expect(machine.tiles.at(14, 7)).not.toBe(' ');
   });
 
+  it('omits fossil quantities and prints cartridge prices for vitamins and Rare Candy', () => {
+    const bag = rig({ kind: 'items', entries: [
+      { id: 'DOME_FOSSIL', count: 1 }, { id: 'HELIX_FOSSIL', count: 1 }, { id: 'POTION', count: 2 },
+    ] });
+    bag.frames(10);
+    expect(bag.tiles.at(14, 5)).toBe(' ');
+    expect(bag.tiles.at(14, 7)).toBe(' ');
+    expect(row(bag.tiles, 9, 14, 17)).toBe('× 2');
+    const priced = rig({ kind: 'priced', entries: [{ id: 'HP_UP' }, { id: 'RARE_CANDY' }] });
+    priced.frames(10);
+    expect(row(priced.tiles, 5, 10, 18)).toContain('¥9800');
+    expect(row(priced.tiles, 7, 10, 18)).toContain('¥4800');
+  });
+
   it('the cursor reaches only the third row, and the first read is 16 frames in', () => {
     const menu = rig({ kind: 'priced', entries: potions(10) });
     menu.frames(12);
