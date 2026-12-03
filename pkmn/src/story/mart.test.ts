@@ -571,7 +571,7 @@ describe('DisplayPokemartDialogue on one retained display', () => {
     return { printed, step, list, frame };
   }
 
-  it('refuses TOWN MAP, OAK\'s PARCEL and an HM, and shows no quantity box', () => {
+  it('refuses key items including fossils, and shows no quantity box', () => {
     const refuse = (id: string, rowTimes: boolean) => {
       const bag = new Bag();
       bag.items = [{ id, count: 1 }];
@@ -600,6 +600,26 @@ describe('DisplayPokemartDialogue on one retained display', () => {
     refuse('OAKS_PARCEL', true);
     refuse('HM01', false);
     refuse('HM05', true);
+    refuse('DOME_FOSSIL', true);
+    refuse('HELIX_FOSSIL', true);
+  });
+
+  it('offers 4,900 for HP UP through the SELL quantity path', () => {
+    const bag = new Bag(); bag.items = [{ id: 'HP_UP', count: 1 }];
+    const { deps, money } = world(3000, bag);
+    const run = openSell(deps);
+    let offered = false;
+    for (let frame = run.list + 1; !offered && frame < run.list + 800; frame++) {
+      const button = frame === run.list + 16 || frame === run.list + 18 ? 'a' as const : undefined;
+      run.step(frame, button);
+      if (run.printed.includes('PokemartTellSellPriceText')) {
+        const shown = deps.textBox.saveScreen().buffer.join('');
+        offered = shown.includes('4900') && shown.includes('for that');
+      }
+    }
+    expect(offered).toBe(true);
+    expect(money()).toBe(3000);
+    expect(bag.items).toEqual([{ id: 'HP_UP', count: 1 }]);
   });
 
   it('sells two TM34 through the Mart list and quantity menu for half the machine price', () => {
@@ -942,7 +962,7 @@ describe('DisplayPokemartDialogue on one retained display', () => {
     expect(getListScrollOffset()).toBe(0);
   });
 
-  it('every item defined today matches its key-item flag', () => {
+  it('all 83 items match the cartridge key flags', () => {
     const text = readFileSync(resolve(__dirname, '../../../refs/pokeyellow/data/items/key_items.asm'), 'utf8');
     const flags = new Map<string, boolean>();
     for (const line of text.split(/\r?\n/)) {
@@ -957,7 +977,14 @@ describe('DisplayPokemartDialogue on one retained display', () => {
       expect(isKeyItem(id), id).toBe(flags.get(name));
       if (flags.get(name)) definedTrue.push(id);
     }
-    expect(definedTrue).toEqual(['OAKS_PARCEL', 'TOWN_MAP', 'OLD_AMBER']);
+    expect(definedTrue).toEqual([
+      'TOWN_MAP', 'BICYCLE', 'SURFBOARD', 'SAFARI_BALL', 'POKEDEX',
+      'BOULDERBADGE', 'CASCADEBADGE', 'THUNDERBADGE', 'RAINBOWBADGE', 'SOULBADGE',
+      'MARSHBADGE', 'VOLCANOBADGE', 'EARTHBADGE', 'OLD_AMBER', 'DOME_FOSSIL',
+      'HELIX_FOSSIL', 'SECRET_KEY', 'ITEM_2C', 'BIKE_VOUCHER', 'CARD_KEY',
+      'S_S_TICKET', 'GOLD_TEETH', 'COIN_CASE', 'OAKS_PARCEL', 'ITEMFINDER',
+      'SILPH_SCOPE', 'POKE_FLUTE', 'LIFT_KEY', 'OLD_ROD', 'GOOD_ROD', 'SUPER_ROD',
+    ]);
     for (let i = 1; i <= 5; i++) expect(isKeyItem(`HM0${i}`)).toBe(true);
     for (let i = 1; i <= 50; i++) expect(isKeyItem(`TM${String(i).padStart(2, '0')}`)).toBe(false);
   });

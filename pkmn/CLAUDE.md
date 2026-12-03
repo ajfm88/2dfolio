@@ -146,7 +146,7 @@ Everything else runs inside `game/`:
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-11-30 (B1 checkpoint-06b): 8,405/8,405.** No-ROM 7,973 pass / 432 skip, 348 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-12-02 (B1 checkpoint-07b3): 8,477/8,477.** No-ROM 8,040 pass / 437 skip, 355 files; both suites passed with `--maxWorkers=2`.
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s
@@ -159,14 +159,14 @@ Lost with the old copy (rebuild only if needed): `scripts/_extract_maps_only.ts`
 ## Where things stand
 
 Milestones **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4 and V5 are done** (12 of 36); **Phase V is complete** (DECISIONS
-#139). The game runs with no ROM, from committed `data/` + `static/` (277 JSON, 540 PNGs,
+#139). The game runs with no ROM, from committed `data/` + `static/` (280 JSON, 540 PNGs,
 eight tilemaps): 35 runtime-wired maps from Pallet Town through Pewter, Routes 3–4, the Mt. Moon Pokécenter, all three Mt. Moon floors and Diglett's Cave, Brock and the
 first badge, a battle engine ported from the ASM, and the overworld at the Game Boy's 59.7275 Hz on the ASM's
 2-frame pass (DECISIONS #33, #36). Phase V has rebuilt the 30 maps the lost July–August copy had reached
 (DECISIONS #26), and V5 restored the rest of its fixes. Notes 134–137 and the 07b/08b reviews are closed.
 Note 137 adds a standalone development preview. The game's original opening integration remains open.
 
-The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). **A4 (in-game trades) is complete** (DECISIONS #179): the live Route 2 trade, player-verified 2026-11-28, and checkpoint-06's audit of all ten rows, three dialogue sets and seven ROM callers (notes 144–150). The six later trade NPCs are registered when C1, F1 and H2 extract their maps; a tripwire test enforces it. **B1 (Mt. Moon) is in progress** (note 151): checkpoints 01–04 (Route 4, the Mt. Moon Pokécenter, the Magikarp salesman, the field `givePokemon` entry point, all three Mt. Moon floors with their trainers and items) are player-verified, and so is **checkpoint-05** (05a data; 05b the Super Nerd and the fossil area's no-battles flag; 05c the fossil choice with Pikachu's step-aside). **Checkpoint-06** (Jessie & James: 06a data, 06b the live event with the GB fade) is player-verified. **Next: brief checkpoint-07a** (field item uses: fossils, HP Up, Ether; note 151 §2 item 8). The restart list is in `context/STATUS.md` → *Next up*; the
+The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). **A4 (in-game trades) is complete** (DECISIONS #179): the live Route 2 trade, player-verified 2026-11-28, and checkpoint-06's audit of all ten rows, three dialogue sets and seven ROM callers (notes 144–150). The six later trade NPCs are registered when C1, F1 and H2 extract their maps; a tripwire test enforces it. **B1 (Mt. Moon) is in progress** (note 151): checkpoints 01–04 (Route 4, the Mt. Moon Pokécenter, the Magikarp salesman, the field `givePokemon` entry point, all three Mt. Moon floors with their trainers and items) are player-verified, and so is **checkpoint-05** (05a data; 05b the Super Nerd and the fossil area's no-battles flag; 05c the fossil choice with Pikachu's step-aside). **Checkpoint-06** (Jessie & James: 06a data, 06b the live event with the GB fade) is player-verified. **Checkpoint-07a1** (vitamin data) and **07a2** (unusable items such as the fossils, and HP Up–Calcium; player-verified) are complete. **Checkpoint-08** (the ROM's item prices and key flags, read by `items.ts`; the fossils are key items) is complete and player-verified. **Checkpoint-07a3** (field Ether, Max Ether, Elixer and Max Elixer) is complete and player-verified. **07b1** (RefusingText data), **07b2** (the five evolution stones) and **07b3** (Rare Candy) are complete and player-verified. **Every planned B1 checkpoint is done. Next: the B1 closing walkthrough** (`context/STATUS.md` → *Next up*), then B1 closes. The restart list is in `context/STATUS.md` → *Next up*; the
 milestone-by-milestone detail is in `PROJECT.md` → *State* and `PLAN.md`.
 
 **Keep this section this short.** A finished milestone changes a line here; a slice

@@ -1,4 +1,6 @@
 import { getPikachuEmotionModifier, setPikachuEmotionModifier } from './pikachu/pikachu_happiness';
+import { loadVitaminStats } from './menus/field_vitamin';
+import type { FieldEvolutionPort } from './menus/field_stone';
 import { mapChangeSound } from './overworld/map_change_sound';
 import { escapeRopeDestination, escapeRopeItemUse } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
@@ -270,6 +272,7 @@ let lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
 // Evolution state machine
 let forceEvolution = false;
 let tradeLinkState = 0;
+let fieldEvolutionPresentation = false;
 let evolutionQueue: EvolutionCandidate[] = [];
 let evolutionCurrent: EvolutionCandidate | null = null;
 let evolutionPhase: 'text_evolving' | 'pre_anim' | 'animate' | 'cancelled' | 'text_evolved' | 'done' = 'done';
@@ -481,6 +484,7 @@ async function init(): Promise<void> {
     fetch('item_names.json').then(r => r.ok ? r.json() : {}).then(names => initItemNames(names)),
     loadGameText(),
     loadTextPrograms(),
+    loadVitaminStats(),
     loadStatusScreenAssets(),
     loadMapSpriteSets(),
     loadBattleTransitionData(),
@@ -953,6 +957,28 @@ const tradeEvolution: TradeForcedEvolutionPort = {
   playDefaultMusic: () => { const track = getMapMusic(currentMapName); if (track) playDefaultMusic(track); },
 };
 
+// ItemUseEvoStone borrows the same presentation. It remains in the bag session, so the
+// battle queue must not take over when the evolved text is acknowledged.
+const fieldEvolution: FieldEvolutionPort = {
+  *present(candidate, force = true) {
+    forceEvolution = force;
+    fieldEvolutionPresentation = true;
+    try {
+      startEvolutionPresentation(candidate);
+      while (evolutionCurrent) {
+        yield;
+        updateEvolution();
+      }
+    } finally {
+      forceEvolution = false;
+      fieldEvolutionPresentation = false;
+    }
+  },
+  render: () => renderEvolution(),
+  playDefaultMusic: () => { const track = getMapMusic(currentMapName); if (track) playDefaultMusic(track); },
+};
+bagMenu.setEvolutionPort(fieldEvolution);
+
 function* runPartyTradeRestore(action: Extract<TradeAction, { type: 'restoreTradePartyScreen' }>): Generator<void> {
   const field = tradeField(action.saved);
   tradeRender = () => field.render();
@@ -1155,14 +1181,14 @@ function updateEvolution(): void {
     case 'cancelled':
       if (isPressed('a')) {
         evolutionCurrent = null;
-        if (tradeLinkState === 0) startNextEvolution();
+        if (tradeLinkState === 0 && !fieldEvolutionPresentation) startNextEvolution();
       }
       break;
 
     case 'text_evolved':
       if (isPressed('a')) {
         evolutionCurrent = null;
-        if (tradeLinkState === 0) startNextEvolution();
+        if (tradeLinkState === 0 && !fieldEvolutionPresentation) startNextEvolution();
       }
       break;
   }
@@ -2259,7 +2285,9 @@ function drawUiLayer(): void {
   if (state === 'script' && isScriptMenuFullScreen()) { renderMenuSession(); return; }
   switch (state) {
     case 'item_menu':
-      if (bagMenu.machineShowsParty) {
+      if (bagMenu.stoneEvolutionVisible) {
+        bagMenu.renderStoneEvolution();
+      } else if (bagMenu.machineShowsParty) {
         bagMenu.renderMachine();
         textBox.render();
       } else if (bagMenu.medicineOpen && bagMenu.medicineShowsParty) {

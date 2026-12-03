@@ -2857,6 +2857,12 @@
         "program": "_ReflectGainedArmorText"
       }
     ],
+    "RefusingText": [
+      {
+        "op": "far",
+        "program": "_RefusingText"
+      }
+    ],
     "RegainedHealthText": [
       {
         "op": "far",
@@ -4170,6 +4176,18 @@
       },
       {
         "op": "waitButton"
+      }
+    ],
+    "VitaminNoEffectText": [
+      {
+        "op": "far",
+        "program": "_VitaminNoEffectText"
+      }
+    ],
+    "VitaminStatRoseText": [
+      {
+        "op": "far",
+        "program": "_VitaminStatRoseText"
       }
     ],
     "WannaTrade1Text": [
@@ -7704,6 +7722,16 @@
         "text": "<USER>\ngained armor!<PROMPT>"
       }
     ],
+    "_RefusingText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nis refusing!<PROMPT>"
+      }
+    ],
     "_RegainedHealthText": [
       {
         "op": "text",
@@ -9100,6 +9128,30 @@
       {
         "op": "text",
         "text": "GIRL: Hey! Don't\nlook at my notes!"
+      }
+    ],
+    "_VitaminNoEffectText": [
+      {
+        "op": "text",
+        "text": "It won't have any\neffect.<PROMPT>"
+      }
+    ],
+    "_VitaminStatRoseText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "'s\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " rose.<PROMPT>"
       }
     ],
     "_WannaTrade1Text": [

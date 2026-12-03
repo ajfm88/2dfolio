@@ -51,7 +51,7 @@ describe('Pikachu\'s clips: the committed files (opening checkpoint-03, data onl
     });
   }
 
-  it('only the audio facade reads the clips, with title and battle callers', () => {
+  it('only the audio facade reads the clips, with title, battle and field callers', () => {
     const sources: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -67,7 +67,7 @@ describe('Pikachu\'s clips: the committed files (opening checkpoint-03, data onl
     expect(holding(/pikachu_cr(y|ies)/)).toEqual(['audio/index.ts', 'audio/pikachu_pcm.ts']);
     expect(holding(/audio\/pikachu_cries\/pikachu_cry_\$\{/)).toEqual(['audio/index.ts']);
     expect(holding(/loadPikachuClip|startPikachuClip|playPikachuSoundClip/))
-      .toEqual(['audio/index.ts', 'battle/battle_session.ts', 'main.ts', 'menus/bills_pc.ts', 'menus/title_screen.ts']);
+      .toEqual(['audio/index.ts', 'battle/battle_session.ts', 'main.ts', 'menus/bills_pc.ts', 'menus/field_medicine.ts', 'menus/title_screen.ts']);
   });
 });
 

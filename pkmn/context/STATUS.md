@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-11-30 (local) · **Phase:** B1 (Mt. Moon) checkpoints 01–06 complete and player-verified; 07a needs a brief · **Milestones done:** 12/36.
+**Last updated:** 2026-12-02 (local) · **Phase:** B1 (Mt. Moon): every planned checkpoint (01–08) is complete and player-verified. **Next: the B1 closing walkthrough**, then B1 closes (13 of 36 milestones).
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -55,7 +55,7 @@ main game (#172, #174).
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (277 JSON) + `game/static/` (540 PNG, 8 tilemaps, 277 JSON), 1,102 generated files total. B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (280 JSON) + `game/static/` (540 PNG, 8 tilemaps, 280 JSON), 1,108 generated files total (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
@@ -63,7 +63,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 277 JSON → `data/`; static 540 PNG + 8 tilemaps + 277 JSON mirror (1,102 generated files). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **B1 checkpoint-06b (2026-11-30).** ROM 8,405/8,405; no-ROM 7,973 pass / 432 skip across 348 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; generated data/static unchanged. |
+| Tests | **B1 checkpoint-07b3 (2026-12-02).** ROM 8,477/8,477; no-ROM 8,040 pass / 437 skip across 355 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; setup is idempotent. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -135,7 +135,21 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 ## In progress
 
-**B1 checkpoint-01 is complete** (note 151): Sol implemented, Grok blocked on the silent Mt. Moon Cable Club receptionist, Sol repaired it, Grok re-reviewed PASS, and the user passed every browser check on 2026-11-29. **Checkpoint-02 is split** (note 151 §7, per CONVENTIONS' extraction/engine rule): **02a** (text programs) is complete: Sol implemented, Claude corrected the brief's binding mistake ($de05 reuses `caughtMonNick`), Grok passed. **02b** is complete: a Claude Sonnet subagent implemented it in Sol's place (Sol was out of usage), Grok passed it with six caught mutations, and the user passed the browser checks. **Checkpoint-03 (Mt. Moon 1F and B1F) is complete:** Sol implemented, Grok passed with five caught mutations, and the user passed the browser checks. B1F's exit section is reachable only through B2F, so its exit ladder was tested by debug warp. **Checkpoint-04 (Mt. Moon B2F map, Rockets and items) is complete:** Sol implemented, Grok passed with six mutations (one exposed a weak test, below), and the user passed the browser checks, using the debug No-Clip to pass the still-inert fossils. **Checkpoint-05 is briefed (2026-11-30) and split** (note 151 §25): **05a is complete** (data only; §26, §28–§29): a Claude Haiku subagent implemented it in Sol's place (16 text-program labels, 1,331 → 1,347; two Pikachu programs, `$33`/`$34` = hop up-left/up-right), and a Claude Sonnet subagent reviewed it in Grok's place: PASS, seven caught mutations. No browser gate. **05b is complete** (§30–§32): Haiku implemented, Sonnet reviewed (PASS; 6 of 7 mutations caught, the controller wiring of `noBattles` unpinned), and the user passed every browser check on 2026-11-30. The (13,8) trigger and the Super Nerd battle are live. The fossil area's `BIT_NO_BATTLES` (the `NO_BATTLES` saved flag, `overworld/no_battles.ts`) stops wild encounters once he is beaten. The blackout-pass hold-back and the trainer-battle gate are J2 (`notes/57-findings-backlog.md`). **05c is complete** (§33–§35): Haiku implemented, Sonnet reviewed (PASS; 7 of 8 mutations caught), and the user passed every browser check, including Pikachu stepping aside. Claude then pinned 05b's e1 with a wild-data rig walk. The brief's "no `UpdateSprites`" was wrong; Haiku caught it, because `HideObject` ends in `jp UpdateSprites`. **Checkpoint-05 is closed.** **06a is complete** (§36–§39): the theme, the end-battle text and the `$2a` party pin. Haiku implemented; Sonnet reviewed, PASS. The only SFX under the theme is text 13's `press_ab`, so Audio 4 stays deferred. Sonnet corrected my ruling: the simulated step off (3,5) cannot roll a wild encounter (`NewBattle`'s scripted-movement gate). **06b is complete** (§40–§43). Haiku implemented the live event, adding `restNpc` and a cartridge `gbFade` that whiteout now shares. Sonnet blocked on one test gap: the trigger was untested with a fossil taken. Claude added the test, which mutation (g) now fails. The user passed every browser check. **Checkpoint-06 is closed. Next: brief 07a.** §27 sets the source facts and order for **05b** (the Super Nerd, the (13,8) pin, the no-battles tail) and **05c** (the fossil choice); their prompts are written after 05a is committed. Agent prompts are saved in `notes/` (152–155) so the user can send a path instead of pasting. Roles per DECISIONS #180. The user keeps a verified backup of their real save in the untracked root `pkmn-save.txt`; agents test on spare ports, never 5173.
+**B1 (Mt. Moon): all planned checkpoints are done; only the closing walkthrough remains.** Note 151 is the B1 plan and log (§1–§76). Every checkpoint is player-verified:
+- 01–04: Route 4, the Mt. Moon Pokécenter and Magikarp salesman, all three floors with their trainers and items;
+- 05: the Super Nerd and the fossil choice;
+- 06: Jessie & James;
+- 07a1–07a3: the field uses of fossils, vitamins and Ethers/Elixers;
+- 07b1–07b3: the five evolution stones and Rare Candy;
+- 08: the ROM's item prices and key flags.
+
+Known gaps carried forward (in `notes/57-findings-backlog.md`):
+- the evolution screen is upstream's stand-in: no music or cries; owner E2;
+- in the field LearnMove, the forget box's bottom border sits under the text box (shared with TMs);
+- PP Up in the field;
+- Safari Ball's field USE (F2).
+
+Roles (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. Prompts live in `notes/` (the latest are 180/181). The user keeps a verified save backup in the untracked root `pkmn-save.txt`. Agents test on spare ports such as 5179, never 5173. The full checkpoint-by-checkpoint history of this section is archived in `HISTORY.md` (2026-12-02).
 
 ## Next up — queue
 
@@ -143,9 +157,11 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 
 | # | Work | Scope |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0 | **B1 checkpoint-07a — simple field item uses** | **Needs a brief** (note 151 §2 item 8): `UnusableItem` for the fossils, `ItemUseVitamin` for HP Up, `ItemUsePPRestore` for Ether, each with its party/move menus and text. Player gate. |
-| — | ~~B1 checkpoint-06b~~ | Done 2026-11-30 (note 151 §40–§43) (note 151 §2 item 7; carry §39's two corrections): the (3,5) trigger, theme, ShowObjects, text 12's bubble, the simulated PAD_UP (no wild roll), both LEFT_FAST walks, text 13, the `$2a` battle and loss reset, text 14, the fade and hide, `PlayDefaultMusic`. Player gate. |
-| 1 | **B1 checkpoint-07b** | Order and scope in note 151 §2: `GivePokemon`/Magikarp, Mt. Moon 1F+B1F, B2F map, Super Nerd fossils, Jessie & James (data, then event), field item uses (simple, then Rare Candy/Moon Stone). Each gets its own brief first. |
+| — | ~~B1 checkpoint-07a3~~ | Done 2026-12-01 (note 151 §61–§64): field Ether/Elixers; player-verified. |
+| — | ~~B1 checkpoint-07b1~~ | Done 2026-12-01 (note 151 §65.4–§68): `RefusingText` data. |
+| — | ~~B1 checkpoint-07b2~~ | Done 2026-12-02 (note 151 §69–§72): the five evolution stones; player-verified. |
+| — | ~~B1 checkpoint-07b3~~ | Done 2026-12-02 (note 151 §73–§76): Rare Candy; player-verified. |
+| 0 | **B1 closing walkthrough — START HERE** | No brief needed. The user plays one continuous run on 127.0.0.1:5173, with their real save: Pewter → Route 3 → Route 4 → Mt. Moon 1F → B1F → B2F (Rockets, the Super Nerd, the fossil choice, Jessie & James) → B1F → Route 4 east. Route 4's east edge stays a border until B2. Claude starts the dev server if needed (CLAUDE.md → *Commands*) and triages anything the user finds: a fix slice, or the note 57 backlog. When it passes: mark B1 ✅ in PLAN.md; update CLAUDE.md's *Where things stand* (13 of 36) and PROJECT.md's *Current priority*; add a DECISIONS entry if anything was decided; then plan **B2 (Cerulean)** from PLAN.md, as note 151 did for B1. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -228,50 +244,48 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-06b complete; end of day
+### 2026-12-02 - Sol/Grok/Claude/User: B1 checkpoint-07b3 complete; end of day
 
-- Claude briefed 06b (note 151 §40; prompts `notes/164`/`165`). Haiku (extra-high effort) implemented the live Jessie & James event: the trigger, the walks, the `$2a` battle, the win and loss paths, and the cartridge GB fade.
-- Sonnet (medium) blocked on a test gap: no test of the trigger with a fossil taken. Claude added it, and mutation (g) now fails it. The (3,5) blackout hold-back went to the J2 backlog.
-- The user cleared 5173 for the review, then passed every browser check.
-- ROM 8,405/8,405; no-ROM 7,973 pass / 432 skip, 348 files.
-- Today closed checkpoints 05a, 05b, 05c, 06a and 06b. `pkmn-save.txt` was refreshed at end of day from Chrome's storage (read-only): Mt. Moon B2F at (3,6), 99 min, ¥6,708, with the Super Nerd and Jessie & James beaten and the Helix Fossil taken (2,823 bytes, SHA-256 `26e33c28…`). Older entries (2026-11-29) were archived to `HISTORY.md`.
-- **Next session: brief 07a.**
+- Sol implemented Rare Candy (`field_rare_candy.ts`, `field_medicine.ts`; note 151 §74). Grok BLOCKED (§75) on two points:
+  - USEDITEM: the brief was wrong. `cp CALCIUM + 1` skips it for `$28`.
+  - The level-up offer's background was unpinned.
+- Claude fixed both and proved the mutations now fail (§76). It also corrected §73.1.
+- The user passed every browser check. ROM 8,477/8,477; no-ROM 8,040 pass / 437 skip, 355 files.
+- **All planned B1 checkpoints are done.** STATUS's *In progress* is condensed; the old paragraph is in HISTORY.
+- **Next session: the B1 closing walkthrough** (queue row 0), then close B1 and plan B2.
 
-### 2026-11-30 - Claude/Haiku/Sonnet: B1 checkpoint-06a complete
+### 2026-12-02 - Claude: B1 checkpoint-07b3 briefed
 
-- Claude briefed 06a (note 151 §36; prompts `notes/162`/`163`). Haiku (extra-high effort) extracted the `meetjessiejames` theme (missing only from both `MUSIC_TRACKS` lists) and the end-battle text, and pinned texts 12–14 and the `$2a` party.
-- Haiku stopped on the SFX item and corrected the brief: A/B stay live, and `ManualTextScroll` plays `press_ab`. Claude ruled option (i), no Audio 4 extraction, and updated the backlog.
-- Sonnet (medium; resumed after a usage-limit cut) passed it with 5 of 6 mutations caught. It corrected two points: text 14's beep runs under the map music, and the simulated step can't roll an encounter. Both are recorded in §39 for 06b.
-- ROM 8,380/8,380; no-ROM 7,948 pass / 432 skip, 345 files. No browser gate.
-- **Next: brief 06b.**
+- Briefed Rare Candy (note 151 §73; prompts `notes/180`/`181`):
+  - the vitamin opening, then level +1, the new level's minimum experience, CalcStats and the HP gain;
+  - `RareCandyText` with its `get_item_1` quirk, then the LEVEL_UP stats box;
+  - `LearnMoveFromLevelUp` without a clear, then LEVELUP happiness and the Pikachu respawn;
+  - the evolution with B able to cancel, through 07b2's port, and the vitamins' return.
+- **Next: the user sends 180 to Sol, then 181 to Grok, then the player gate. The user plans to wrap up after that; the next session takes the B1 closing walkthrough.**
 
-### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-05c complete; checkpoint-05 closed
+### 2026-12-02 - Sol/Grok/Claude/User: B1 checkpoint-07b2 complete
 
-- Claude wrote prompts `notes/160`/`161`. Haiku (extra-high effort) implemented 05c and caught a brief error: `HideObject` ends in `jp UpdateSprites`. Sonnet (medium) reviewed it, PASS, 7 of 8 mutations caught. Sonnet also found a cartridge hole: Helix taken from (13,5) leaves the nerd waiting at script 4. It confirmed the Pikachu hop lands out of his path, and that e1 had survived only because the rig never loads wild data.
-- The user passed every browser check from their own save, Pikachu's step-aside included.
-- Claude added `mt_moon_fossil_area_walk.test.ts`, which pins e1 (that mutation now fails it). Finding: the first tile stepped into from outside the area can still roll an encounter, as on the cartridge.
-- ROM 8,366/8,366; no-ROM 7,940 pass / 426 skip, 344 files.
-- The user's save was restored from `pkmn-save.txt`. It was the same save already in the browser; there was no newer copy in Chrome's storage. Later the user's new B2F save (Gyarados, Dragonair) was backed up into `pkmn-save.txt` with a matching SHA-256.
-- **Next: brief 06a.**
+- Sol implemented the five field evolution stones (`field_stone.ts`, `field_medicine.ts`, a `FieldEvolutionPort` in `main.ts`; note 151 §70). Grok passed it (§71), seven of seven mutations caught, and proved the PikachuCry28 index.
+- Player gate: the move offer after evolving was drawn over the party screen. Claude fixed it with a cleared screen, plus a test (§72). Missing evolution music is the known stand-in gap (note 57, E2). The forget box's bottom border sits under the text box in the field, shared with TMs; logged in note 57.
+- The user passed the rest. ROM 8,467/8,467; no-ROM 8,030 pass / 437 skip, 354 files.
+- **Next: brief 07b3** (Rare Candy).
 
-### 2026-11-30 - Claude/Haiku/Sonnet/User: B1 checkpoint-05b complete
+### 2026-12-01 - Sol/Grok/Claude: B1 checkpoint-07b1 complete; 07b2 briefed
 
-- Claude wrote prompts `notes/158`/`159`. A Claude Haiku subagent (extra-high effort) implemented 05b in Sol's place; a Claude Sonnet subagent (medium) reviewed it in Grok's place, PASS. Delivered:
-  - the (13,8) pin first;
-  - `MtMoonB2F_Script`'s tail for every index;
-  - the trigger and talk handler with the inverted label ported by behaviour;
-  - script 3's win and loss reset;
-  - the saved `NO_BATTLES` flag gating wild encounters, with the Escape Rope clear.
-- Review: 6 of 7 mutations caught; e1 (the controller wiring) survived. Setup was refused for Haiku; Sonnet ran it clean.
-- Ruling (Claude, backed by Sonnet): keep the blackout-pass hold-back. On the cartridge, that path marks him beaten without a fight on the next visit; reproduce it at J2 (backlog).
-- The user passed every browser check. ROM 8,329/8,329; no-ROM 7,903 pass / 426 skip, 341 files.
-- **Next: write 05c's prompts (§27.3) as `notes/160`/`161`.**
+- Sol extracted `RefusingText` (note 151 §66). Grok passed it (§67), four of four mutations caught.
+- ROM 8,458/8,458; no-ROM 8,021 pass / 437 skip, 353 files.
+- Briefed 07b2 (§69; prompts `notes/178`/`179`). Found that the stand-in evolution screen skips `LearnMoveFromLevelUp`; 07b2's field port adds it for stone evolutions.
+- **Next: the user sends 178 to Sol, then 179 to Grok.**
 
-### 2026-11-30 - Claude/Haiku/Sonnet: B1 checkpoint-05a complete
+### 2026-12-01 - Claude: B1 checkpoint-07b split; 07b1 briefed
 
-- At the user's request, a Claude Haiku subagent (extra-high effort) implemented 05a in Sol's place and a Claude Sonnet subagent (medium) reviewed it in Grok's place. Added 8 roots + 8 far children to `text_program_symbols.ts` and the two avoidance programs to `PIKACHU_MOVEMENT_PROGRAMS`; new `rom/__tests__/mt_moon_fossil_text_assets.test.ts`. Sonnet: PASS, seven mutations all caught, setup idempotent, every earlier program unchanged. ROM 8,311/8,311; no-ROM 7,885 pass / 426 skip, 339 files. **Next: write 05b's prompts (note 151 §27.2) as `notes/158`/`159`.**
+- Traced `ItemUseEvoStone`, `.useRareCandy` and `TryEvolvingMon`. The port has every piece except `RefusingText`. Field evolution reuses A4's trade pattern around upstream's stand-in evolution screen, which stays a known departure owned elsewhere.
+- Split 07b into 07b1 (data), 07b2 (the stones) and 07b3 (Rare Candy) (§65). Briefed 07b1 (§65.4; prompts `notes/176`/`177`).
+- **Next: the user sends 176 to Sol, then 177 to Grok.**
 
-### 2026-11-30 - Claude: B1 checkpoint-05 briefed and split
+### 2026-12-01 - Sol/Grok/Claude/User: B1 checkpoint-07a3 complete
 
-- Read the B2F ASM through and split checkpoint-05 into 05a (data), 05b (Super Nerd) and 05c (fossil choice), per the extraction/engine rule (note 151 §25). Wrote 05a's brief (§26: eight text programs at `12:60ae`–`12:611b` and two Pikachu programs at `12:5dca`/`12:5dd8`) and the source facts for 05b/05c (§27). Findings: the `CheckEitherEventSet …, 1` variant is a no-op (all three events are in byte `$AF`); the Super Nerd text's labels are inverted like `.got_helix_fossil`; `BIT_NO_BATTLES` is tested only in `NewBattle`. Prompts saved as `notes/156` (Sol) and `notes/157` (Grok). No code changed. **Next: the user sends 156 to Sol, then 157 to Grok; then commit 05a.**
-
+- Sol implemented the field Ether, Max Ether, Elixer and Max Elixer (`field_pp.ts`, plus `field_medicine.ts`, reusing `battle_item_pp.ts` and the type-2 move menu; note 151 §62).
+- Grok BLOCKED (§63): B-on-moves and the return tail weren't pinned. Claude added two tests; both mutations now fail (§64).
+- The user passed every browser check. ROM 8,455/8,455; no-ROM 8,019 pass / 436 skip, 352 files.
+- **Next: brief 07b** (Rare Candy and Moon Stone).

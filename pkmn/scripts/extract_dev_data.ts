@@ -31,9 +31,11 @@ import { extractBattleTransitions } from '../src/rom/extractors/battle_transitio
 import { extractToggleableObjects } from '../src/rom/extractors/toggleable_objects';
 import { extractBattleAnimations } from '../src/rom/extractors/battle_animations';
 import { extractStatModText } from '../src/rom/extractors/stat_mod_text';
+import { extractVitaminStats } from '../src/rom/extractors/vitamin_stats';
 import { extractYellowIntro } from '../src/rom/extractors/yellow_intro';
 import { extractCries } from '../src/rom/extractors/cries';
 import { extractMachines } from '../src/rom/extractors/machines';
+import { extractItemAttributes } from '../src/rom/extractors/item_attributes';
 import { extractMachineCompatibility } from '../src/rom/extractors/machine_compatibility';
 import townMapData from '../src/rom/town_map_data';
 import { extractRom } from '../src/rom/index';
@@ -135,6 +137,7 @@ let count = 0;
 writeJson('trades.json', extractTrades(rom)); count++;
 writeJson('item_names.json', readItemDisplayNames(rom)); count++;
 writeJson('machine_data.json', extractMachines(rom)); count++;
+writeJson('item_attributes.json', extractItemAttributes(rom)); count++;
 writeJson('machine_compatibility.json', extractMachineCompatibility(rom)); count++;
 writeJson('move_names.json', readMoveDisplayNames(rom)); count++;
 writeJson('monster_names.json', readMonsterNames(rom)); count++;
@@ -146,6 +149,7 @@ writeJson('toggleable_objects.json', extractToggleableObjects(rom)); count++;
 writeJson('battle_animations.json', extractBattleAnimations(rom)); count++;
 // extractRom() emits the same table. This write is what data/ holds; writeStatic mirrors it.
 writeJson('stat_mod_text.json', extractStatModText(rom)); count++;
+writeJson('vitamin_stats.json', extractVitaminStats(rom)); count++;
 writeJson('yellow_intro.json', extractYellowIntro(rom)); count++;
 writeJson('pokemon.json', extractPokemon(rom, moveNames, itemNames)); count++;
 // Cries checkpoint-01 (note 140): CryData. pokemon.json stays as it is.

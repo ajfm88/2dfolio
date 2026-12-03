@@ -1,8 +1,8 @@
 // ItemUseMedicine (engine/items/item_effects.asm) out of battle.
 // The opening, the effect, the heal animation and the white return to the bag.
-// Vitamins, drinks, PP and X items stay gaps.
+// Vitamins, PP restores and evolution stones share the party opening; drinks and X items stay gaps.
 
-import { playSFX, isSoundFinished } from '../audio';
+import { playSFX, isSoundFinished, playPikachuSoundClip } from '../audio';
 import type { BattlePokemon } from '../battle';
 import type { StatusCondition } from '../battle/types';
 import type { Bag } from '../items';
@@ -17,6 +17,26 @@ import { HpBarAnimation, staticHpBarPixels } from './hp_bar';
 import { PartyMenu } from './party_menu';
 import { PartyMenuOpening } from './party_menu_opening';
 import { holdVBlank } from '../core/vblank_hold';
+import { applyFieldVitamin, VITAMINS } from './field_vitamin';
+import { applyFieldRareCandy, rareCandyEvolution } from './field_rare_candy';
+import { EVOLUTION_STONES, stoneCandidate, stoneEvolution, type FieldEvolutionPort } from './field_stone';
+import { isFieldStatusStarter } from '../pokemon_storage';
+import { getPikachuHappiness, restorePikachuHappiness, setPikachuEmotionModifier } from '../pikachu/pikachu_happiness';
+import { getMove } from '../battle/data';
+import { createFieldLearnMove, type FieldLearnMove } from './field_learn_move';
+import { printStatsBox } from '../battle/battle_experience';
+import type { EvolutionCandidate } from '../battle/evolution';
+import { applyFieldPP } from './field_pp';
+import { BattleState, battleContext } from '../battle/battle_state';
+import { encodePartyMon } from '../battle/battle_party_codec';
+import { worldPartyRecord } from '../battle/battle_bridge';
+import { moveMenuNameSource } from '../battle/battle_move_data';
+import { moveSelectionMenu } from '../battle/move_selection_menu';
+import type { MoveMenuFlags, Program } from '../battle/battle_menu_context';
+import { ScreenTiles } from './screen_tiles';
+import { drawScreenTile } from './menu_render';
+import { GB_WIDTH, GB_HEIGHT, TILE_SIZE } from '../core';
+import { fillRect } from '../renderer';
 
 /** HandleMenuInput_ watches A and B here; any other new key goes back to .loop1 (Delay3). */
 const UNWATCHED: readonly GameButton[] = ['up', 'down', 'left', 'right', 'start', 'select'];
@@ -108,7 +128,11 @@ type Phase =
   | 'opening' | 'input-delay' | 'choose'
   | 'sound-wait' | 'animate' | 'after-anim'
   | 'msg-clear' | 'msg-palette' | 'msg-text' | 'msg-show' | 'msg-hold' | 'msg-wait'
-  | 'no-effect'
+  | 'no-effect' | 'vitamin-text'
+  | 'pp-prompt' | 'pp-move' | 'pp-result'
+  | 'stone-cry' | 'stone-refuse' | 'stone-sound-wait' | 'stone-sound-finish'
+  | 'stone-evolution' | 'stone-learn-loading' | 'stone-learn'
+  | 'rare-text' | 'rare-stats' | 'rare-learn-loading' | 'rare-learn'
   | 'return-delay' | 'return-list';
 
 /**
@@ -122,7 +146,7 @@ export class FieldMedicine {
   paletteWhite = true;
   showsParty = true;
   private phase: Phase = 'opening';
-  private readonly opening: PartyMenuOpening;
+  private opening: PartyMenuOpening;
   private wait = 3;
   private outcome: MedicineOutcome | null = null;
   private anim: HpBarAnimation | null = null;
@@ -130,6 +154,25 @@ export class FieldMedicine {
   private listFrames = 0;
   private frozen: FrozenRow | null = null;
   private returnAge = 0;
+  private vitaminReturn = false;
+  private vitaminUsed = false;
+  private readonly moveTiles = new ScreenTiles();
+  private moveProgram: Program<MoveMenuFlags> | null = null;
+  private moveState: BattleState | null = null;
+  private moveRead: () => void = () => {};
+  private ppUsed = false;
+  private readonly rareStatsTiles = new ScreenTiles();
+  private rareMove: string | null = null;
+  private rareEvolution = false;
+  private stoneProgram: Generator<void, void> | null = null;
+  private stoneCandidate: EvolutionCandidate | null = null;
+  private learner: FieldLearnMove | null = null;
+  private learnError: unknown = null;
+  private stoneRead: () => void = () => {};
+  private stonePressSound: () => void = () => {};
+  get ownsFrame(): boolean { return this.phase === 'stone-learn' || this.phase === 'rare-learn'; }
+  get stoneEvolutionVisible(): boolean { return this.phase === 'stone-evolution'; }
+  renderStoneEvolution(): void { this.evolutionPort?.render(); }
 
   constructor(
     private readonly textBox: TextBox,
@@ -137,13 +180,17 @@ export class FieldMedicine {
     private readonly bag: Bag,
     private readonly party: BattlePokemon[],
     private readonly bagIndex: number,
+    private readonly evolutionPort: FieldEvolutionPort | null = null,
   ) {
-    this.partyMenu.showForItem(party, textBox);
+    const itemId = bag.items[bagIndex]?.id;
+    if (itemId && EVOLUTION_STONES.has(itemId))
+      this.partyMenu.showForStone(party, textBox, mon => stoneEvolution(mon.species, itemId) !== null);
+    else this.partyMenu.showForItem(party, textBox);
     this.partyMenu.promptVisible = false;
     this.opening = new PartyMenuOpening(textBox, transfer, 'PartyMenuItemUseText');
   }
 
-  frame(readJoypad: () => void): MedicineStep {
+  frame(readJoypad: () => void, pressSound: () => void = () => {}): MedicineStep {
     switch (this.phase) {
       case 'opening': {
         const ready = this.opening.frame(); // BagSession already owns this frame's text/BG tick.
@@ -186,13 +233,102 @@ export class FieldMedicine {
         return this.waitPress(readJoypad);
       case 'no-effect':
         return this.noEffect();
+      case 'vitamin-text':
+        readJoypad();
+        if (!this.textBox.isComplete) return 'busy';
+        if (this.vitaminUsed) this.bag.removeAt(this.bagIndex, 1);
+        return this.beginReturn(true);
+      case 'rare-text':
+        if (!this.textBox.isComplete) return 'busy';
+        this.phase = 'rare-stats';
+        return 'busy';
+      case 'rare-stats':
+        readJoypad();
+        if (!isPassPressed('a') && !isPassPressed('b')) return 'busy';
+        this.textBox.dismiss();
+        this.beginRareLearn(readJoypad, pressSound);
+        return 'busy';
+      case 'rare-learn-loading':
+        if (this.learnError) throw this.learnError;
+        if (this.learner) this.phase = 'rare-learn';
+        return 'busy';
+      case 'rare-learn': {
+        this.stoneRead = readJoypad; this.stonePressSound = pressSound;
+        const result = this.learner?.frame();
+        if (!result) return 'busy';
+        this.learner?.dispose(); this.learner = null;
+        if (result.b === 1 && isFieldStatusStarter(this.party[this.slot]) &&
+          (this.rareMove === 'THUNDERBOLT' || this.rareMove === 'THUNDER')) {
+          setPikachuEmotionModifier(5);
+          restorePikachuHappiness(getPikachuHappiness(), 0x85);
+        }
+        return this.afterRareLearn();
+      }
+      case 'pp-prompt':
+        readJoypad();
+        if (!this.textBox.isComplete) return 'busy';
+        this.textBox.dismiss();
+        this.startMoveMenu();
+        return 'busy';
+      case 'pp-move':
+        this.moveRead = readJoypad;
+        return this.advanceMoveMenu();
+      case 'pp-result':
+        readJoypad();
+        if (!this.textBox.isComplete) return 'busy';
+        return this.beginReturn();
+      case 'stone-cry':
+        if (!this.stoneProgram?.next().done) return 'busy';
+        this.stoneProgram = null;
+        this.textBox.printStandalone({ program: 'RefusingText' }, {
+          bindings: { nameBuffer: this.party[this.slot].nickname },
+        });
+        this.phase = 'stone-refuse';
+        return 'busy';
+      case 'stone-refuse':
+        readJoypad();
+        if (!this.textBox.isComplete) return 'busy';
+        setPikachuEmotionModifier(4);
+        restorePikachuHappiness(getPikachuHappiness(), 0x82);
+        return this.beginReturn();
+      case 'stone-sound-wait':
+        if (!isSoundFinished()) return 'busy';
+        playSFX('heal_ailment');
+        this.phase = 'stone-sound-finish';
+        return 'busy';
+      case 'stone-sound-finish':
+        if (!isSoundFinished()) return 'busy';
+        if (!this.evolutionPort || !this.stoneCandidate) throw new Error('field evolution port missing');
+        this.stoneProgram = this.evolutionPort.present(this.stoneCandidate);
+        this.stoneProgram.next();
+        this.phase = 'stone-evolution';
+        return 'busy';
+      case 'stone-evolution':
+        readJoypad();
+        if (!this.stoneProgram?.next().done) return 'busy';
+        this.stoneProgram = null;
+        if (this.rareEvolution && this.party[this.slot].species.id !== this.stoneCandidate?.targetSpecies.id) {
+          this.evolutionPort?.playDefaultMusic();
+          return this.finishRareCandy();
+        }
+        this.beginStoneLearn(readJoypad, pressSound);
+        return 'busy';
+      case 'stone-learn-loading':
+        if (this.learnError) throw this.learnError;
+        if (this.learner) this.phase = 'stone-learn';
+        return 'busy';
+      case 'stone-learn':
+        this.stoneRead = readJoypad; this.stonePressSound = pressSound;
+        if (!this.learner?.frame()) return 'busy';
+        this.learner.dispose(); this.learner = null;
+        return this.finishStone();
       case 'return-delay':
         this.returnAge++;
         // The default palette (2 held + Delay3) and the white Delay3 (8), then player/font/text-box copies (26),
         // then RestoreScreenTilesAndReloadTilePatterns' default palette (2 held + Delay3) and its Delay3 (#73).
-        if (this.returnAge === 8) this.transfer.enabled = false;
-        if (this.returnAge === 34) { this.transfer.enabled = true; holdVBlank(); }
-        if (this.returnAge === 43) {
+        if (this.returnAge === (this.vitaminReturn ? 3 : 8)) this.transfer.enabled = false;
+        if (this.returnAge === (this.vitaminReturn ? 29 : 34)) { this.transfer.enabled = true; holdVBlank(); }
+        if (this.returnAge === (this.vitaminReturn ? 38 : 43)) {
           this.phase = 'return-list';
           this.showsParty = false;
           this.listFrames = 1;
@@ -209,7 +345,25 @@ export class FieldMedicine {
   }
 
   render(): void {
-    if (this.showsParty) this.partyMenu.render();
+    if (this.phase === 'stone-learn-loading' || this.phase === 'stone-learn') {
+      // Evolution_PartyMonLoop: ClearScreen after IntoText's 40 frames, then LearnMoveFromLevelUp on the blank screen.
+      fillRect(0, 0, GB_WIDTH, GB_HEIGHT, 0);
+      this.learner?.render();
+      return;
+    }
+    if (this.showsParty) {
+      this.partyMenu.render();
+      if (this.phase === 'rare-stats' || this.phase === 'rare-learn-loading' || this.phase === 'rare-learn')
+        for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) {
+          const glyph = this.rareStatsTiles.at(x, y);
+          if (glyph !== null) drawScreenTile(glyph, x * TILE_SIZE, y * TILE_SIZE);
+        }
+      this.learner?.render();
+      if (this.phase === 'pp-move') for (let y = 7; y <= 12; y++) for (let x = 4; x <= 19; x++) {
+        const glyph = this.moveTiles.at(x, y);
+        if (glyph !== null) drawScreenTile(glyph, x * TILE_SIZE, y * TILE_SIZE);
+      }
+    }
   }
 
   /**
@@ -231,11 +385,69 @@ export class FieldMedicine {
     const itemId = this.bag.items[this.bagIndex]?.id;
     const mon = this.party[this.slot];
     if (!itemId || !mon) return this.beginReturn();
+    if (itemId === 'RARE_CANDY') {
+      // ItemUseMedicine: cp CALCIUM + 1 / jr nc, .noHappinessBoost. RARE_CANDY ($28) skips USEDITEM (Grok §75).
+      const state = applyFieldRareCandy(mon);
+      this.partyMenu.promptVisible = false;
+      this.partyMenu.cursorVisible = false;
+      if (!state) {
+        this.textBox.printStandalone({ program: 'VitaminNoEffectText' });
+        this.vitaminUsed = false;
+        this.phase = 'vitamin-text';
+      } else {
+        this.rareStatsTiles.reset();
+        printStatsBox(state, this.rareStatsTiles, 1);
+        this.textBox.printStandalone({ program: 'RareCandyText' }, {
+          bindings: { nameBuffer: mon.nickname, curEnemyLevel: mon.level },
+        });
+        this.phase = 'rare-text';
+      }
+      return 'busy';
+    }
+    if (EVOLUTION_STONES.has(itemId)) {
+      const candidate = stoneCandidate(mon, this.slot, itemId);
+      this.partyMenu.promptVisible = false;
+      this.partyMenu.cursorVisible = false;
+      if (!candidate) {
+        this.textBox.printStandalone({ program: 'ItemUseNoEffectText' });
+        this.phase = 'no-effect';
+      } else if (isFieldStatusStarter(mon)) {
+        // PikachuCry28 is row 28, index 27 of PikachuCriesPointerTable;
+        // the audio loader names its file by pret's 1-based cry number.
+        this.stoneProgram = playPikachuSoundClip(28);
+        this.phase = 'stone-cry';
+      } else {
+        this.stoneCandidate = candidate;
+        this.phase = 'stone-sound-wait';
+      }
+      return 'busy';
+    }
+    if (itemId === 'ETHER' || itemId === 'MAX_ETHER' || itemId === 'ELIXER' || itemId === 'MAX_ELIXER') {
+      if (itemId === 'ETHER' || itemId === 'MAX_ETHER') {
+        this.partyMenu.promptVisible = false;
+        this.textBox.printStandalone({ program: 'RestorePPWhichTechniqueText' });
+        this.phase = 'pp-prompt';
+      } else this.applyPP(itemId, 0);
+      return 'busy';
+    }
     // The screen keeps this row's picture (bar, color, number, status) until the result
     // redraw; UpdateHPBar2 changes only the bar tiles and the number (note 46 F-2).
     const frozen: FrozenRow = {
       pixels: staticHpBarPixels(mon.currentHp, mon.maxHp), shownHp: mon.currentHp, status: mon.status,
     };
+    if (VITAMINS.includes(itemId as typeof VITAMINS[number])) {
+      const oldMaxHp = mon.maxHp;
+      const result = applyFieldVitamin(itemId, mon);
+      this.vitaminUsed = result.used;
+      this.partyMenu.setHpOverride(this.slot, { ...frozen, maxHp: oldMaxHp, colorPixels: frozen.pixels });
+      this.partyMenu.promptVisible = false;
+      if (result.used) playSFX('heal_ailment');
+      this.textBox.printStandalone({ program: result.used ? 'VitaminStatRoseText' : 'VitaminNoEffectText' }, {
+        bindings: result.used ? { nameBuffer: mon.nickname, stringBuffer: result.statName ?? '' } : undefined,
+      });
+      this.phase = 'vitamin-text';
+      return 'busy';
+    }
     const outcome = applyFieldMedicine(itemId, mon);
     this.outcome = outcome;
     if (outcome.effect !== 'none') {
@@ -251,6 +463,122 @@ export class FieldMedicine {
     this.bag.removeAt(this.bagIndex, 1);
     this.phase = 'sound-wait';
     return 'busy';
+  }
+
+  private startMoveMenu(): void {
+    const state = new BattleState();
+    encodePartyMon(state, this.slot, worldPartyRecord(this.party[this.slot]));
+    state.wWhichPokemon = this.slot;
+    state.wMoveMenuType = 2;
+    state.wPlayerMoveListIndex = 0;
+    this.moveState = state;
+    this.moveTiles.reset();
+    const names = moveMenuNameSource(state);
+    this.moveProgram = moveSelectionMenu(battleContext(state), {
+      tiles: this.moveTiles,
+      ...names,
+      getMove: () => { throw new Error('type-2 menu does not read move records'); },
+      readJoypad: () => this.moveRead(),
+      pressSound: () => playSFX('press_ab'),
+      printText: function* (): Program { return; },
+      loadScreenTilesFromBuffer1: () => {},
+    });
+    this.moveProgram.next(); // Draw .relearnmenu and wait for HandleMenuInput.
+    this.phase = 'pp-move';
+  }
+
+  private advanceMoveMenu(): MedicineStep {
+    const result = this.moveProgram?.next();
+    if (!result?.done) return 'busy';
+    this.moveProgram = null;
+    this.moveTiles.reset();
+    if (!result.value.zero) {
+      // .chooseMon reopens the full chooser, with its normal item-use prompt.
+      this.partyMenu.showForItem(this.party, this.textBox);
+      this.partyMenu.promptVisible = false;
+      this.opening = new PartyMenuOpening(this.textBox, this.transfer, 'PartyMenuItemUseText');
+      this.paletteWhite = true;
+      this.phase = 'opening';
+      return 'busy';
+    }
+    const itemId = this.bag.items[this.bagIndex]?.id;
+    if (itemId) this.applyPP(itemId, this.moveState?.wCurrentMenuItem ?? 0);
+    return 'busy';
+  }
+
+  private applyPP(itemId: string, moveSlot: number): void {
+    this.ppUsed = applyFieldPP(itemId, this.party[this.slot], moveSlot);
+    this.partyMenu.promptVisible = false;
+    this.partyMenu.cursorVisible = false;
+    if (this.ppUsed) {
+      this.bag.removeAt(this.bagIndex, 1);
+      playSFX('heal_ailment');
+    }
+    this.textBox.printStandalone({ program: this.ppUsed ? 'PPRestoredText' : 'ItemUseNoEffectText' });
+    this.phase = 'pp-result';
+  }
+
+  /** LearnMoveFromLevelUp considers the first exact-level entry, even if already known. */
+  private beginStoneLearn(readJoypad: () => void, pressSound: () => void): MedicineStep {
+    const mon = this.party[this.slot];
+    const entry = mon.species.learnset.find(row => row.level === mon.level);
+    if (!entry || mon.moves.some(move => move.id === entry.move)) return this.finishStone();
+    const move = getMove(entry.move);
+    if (!move) throw new Error(`evolution move ${entry.move} missing`);
+    this.stoneRead = readJoypad; this.stonePressSound = pressSound;
+    this.phase = 'stone-learn-loading';
+    void createFieldLearnMove(mon, move.id, {
+      textBox: this.textBox,
+      readJoypad: () => this.stoneRead(),
+      pressSound: () => this.stonePressSound(),
+    }).then(learner => { this.learner = learner; }, error => { this.learnError = error; });
+    return 'busy';
+  }
+
+  private finishStone(): MedicineStep {
+    this.evolutionPort?.playDefaultMusic();
+    if (this.rareEvolution) return this.finishRareCandy();
+    this.bag.removeAt(this.bagIndex, 1);
+    return this.beginReturn();
+  }
+
+  private beginRareLearn(readJoypad: () => void, pressSound: () => void): MedicineStep {
+    const mon = this.party[this.slot];
+    const entry = mon.species.learnset.find(row => row.level === mon.level);
+    if (!entry || mon.moves.some(move => move.id === entry.move)) return this.afterRareLearn();
+    const move = getMove(entry.move);
+    if (!move) throw new Error(`level-up move ${entry.move} missing`);
+    this.rareMove = entry.move;
+    this.stoneRead = readJoypad; this.stonePressSound = pressSound;
+    this.phase = 'rare-learn-loading';
+    void createFieldLearnMove(mon, move.id, {
+      textBox: this.textBox,
+      readJoypad: () => this.stoneRead(),
+      pressSound: () => this.stonePressSound(),
+    }).then(learner => { this.learner = learner; }, error => { this.learnError = error; });
+    return 'busy';
+  }
+
+  private afterRareLearn(): MedicineStep {
+    const mon = this.party[this.slot];
+    if (isFieldStatusStarter(mon)) {
+      modifyPikachuHappiness('LEVELUP');
+      setPikachuSpawnState(3);
+    }
+    const candidate = rareCandyEvolution(mon, this.slot);
+    if (!candidate) return this.finishRareCandy();
+    if (!this.evolutionPort) throw new Error('field evolution port missing');
+    this.rareEvolution = true;
+    this.stoneCandidate = candidate;
+    this.stoneProgram = this.evolutionPort.present(candidate, false);
+    this.stoneProgram.next();
+    this.phase = 'stone-evolution';
+    return 'busy';
+  }
+
+  private finishRareCandy(): MedicineStep {
+    this.bag.removeAt(this.bagIndex, 1);
+    return this.beginReturn(true);
   }
 
   private animate(): MedicineStep {
@@ -324,14 +652,15 @@ export class FieldMedicine {
     return this.beginReturn();
   }
 
-  private beginReturn(): MedicineStep {
+  private beginReturn(vitamin = false): MedicineStep {
     if (this.textBox.active) this.textBox.dismiss();
     this.paletteWhite = true;
     this.showsParty = true;
     this.partyMenu.promptVisible = false;
     this.phase = 'return-delay';
+    this.vitaminReturn = vitamin;
     // ItemUseMedicine's .done default palette (2 held + Delay3), then START's 37-frame restore; list at P+43.
-    holdVBlank();
+    if (!vitamin) holdVBlank();
     this.returnAge = 0;
     this.listFrames = 0;
     return 'busy';

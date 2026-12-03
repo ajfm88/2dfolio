@@ -168,7 +168,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 
 | ID | Slice | Verify |
 |---|---|---|
-| B1 🔨 | **Mt. Moon** — Route 4, Mt Moon 1F/B1F/B2F; cave trainers, items, Rockets, fossil choice event (nine checkpoints, note 151, DECISIONS #180; checkpoints 01 Route 4 + Mt. Moon Pokécenter, 02a/02b Magikarp salesman + `givePokemon`, 03 Mt. Moon 1F/B1F and 04 Mt. Moon B2F ✅ 2026-11-29; 05 next) | enter Mt Moon; battle trainers; choose Dome or Helix Fossil; exit east |
+| B1 🔨 | **Mt. Moon** — Route 4, Mt Moon 1F/B1F/B2F; cave trainers, items, Rockets, fossil choice event (note 151, DECISIONS #180–#181; 01–04 ✅ 2026-11-29; 05a–c, 06a/b ✅ 2026-11-30; 07a1, 07a2 ✅ 2026-12-01; 08a/08b item prices and key flags ✅ 2026-12-01; 07a3 field Ethers ✅ 2026-12-01; 07b1 RefusingText data, 07b2 the five stones, 07b3 Rare Candy ✅ 2026-12-01/02; next: the closing walkthrough) | enter Mt Moon; battle trainers; choose Dome or Helix Fossil; exit east |
 | B2 ⬜ | **Cerulean City** — city + buildings, Misty (Cascade Badge + TM11), Route 24 Nugget Bridge, Route 25 + Bill → S.S. Ticket, BikeShop | beat Misty; cross Nugget Bridge; help Bill → S.S. Ticket |
 
 ## Phase C — Vermilion (3 slices)

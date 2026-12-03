@@ -7,6 +7,8 @@ import { textBgTransfer } from '../text/bg_transfer';
 import { loadTextPrograms } from '../text/program_data';
 import { Bag, type ItemStack } from '../items';
 import { createPokemon, loadBattleData } from '../battle/data';
+import { loadBattleMoveData } from '../battle/battle_move_data';
+import { worldPartyRecord } from '../battle/battle_bridge';
 import type { BattlePokemon } from '../battle';
 import type { StatusCondition } from '../battle/types';
 import {
@@ -86,6 +88,119 @@ beforeAll(async () => {
   await initTextSystem();
   await loadTextPrograms();
   await loadBattleData();
+  await loadBattleMoveData();
+});
+
+describe('field PP item flow', () => {
+  function ppMenu(id: string, pp: number) {
+    const pokemon = mon('RATTATA', 20, 20);
+    pokemon.moves = [{ id: 'TACKLE', pp, maxPp: 35 }];
+    const menu = rig([{ id, count: 2 }], [pokemon]);
+    chooseUse(menu);
+    menu.release(); menu.frames(24);
+    return menu;
+  }
+  function chooseMon(menu: ReturnType<typeof rig>) {
+    menu.press('a'); menu.frame();
+    menu.release(); menu.frames(110);
+  }
+  it('draws the type-2 move box, restores PP, plays heal sound and returns to the bag', () => {
+    const menu = ppMenu('ETHER', 20);
+    const printed = vi.spyOn(menu.textBox, 'printStandalone');
+    chooseMon(menu);
+    const moveTiles = (menu.session as unknown as { medicine: { moveTiles: { at(x: number, y: number): string | null } } }).medicine.moveTiles;
+    expect(moveTiles.at(4, 7)).not.toBeNull();
+    expect([6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(x => moveTiles.at(x, 8)).join('')).toContain('TACKLE');
+    expect(menu.session.medicineOpen).toBe(true);
+    menu.press('a'); menu.frame(); // select TACKLE
+    expect(menu.party[0].moves[0].pp).toBe(30);
+    expect(worldPartyRecord(menu.party[0]).pp[0] & 63).toBe(30);
+    expect(menu.bag.items[0].count).toBe(1);
+    expect(playSFX).toHaveBeenCalledWith('heal_ailment');
+    expect(printed.mock.calls.map(call => 'program' in call[0] ? call[0].program : '')).toEqual([
+      'RestorePPWhichTechniqueText', 'PPRestoredText',
+    ]);
+    menu.release(); menu.frames(110);
+    menu.press('a'); menu.frame();
+    menu.release(); menu.frames(60);
+    expect(menu.session.medicineOpen).toBe(false);
+    expect(menu.session.paletteWhite).toBe(false);
+  });
+  it('B on moves redraws the full party chooser; B there keeps the item', () => {
+    const menu = ppMenu('ETHER', 20);
+    chooseMon(menu);
+    menu.press('b'); menu.frame();
+    expect(menu.session.medicineOpen).toBe(true);
+    expect(menu.bag.items[0].count).toBe(2);
+    menu.release(); menu.frames(24);
+    menu.press('b'); menu.frame();
+    menu.release(); menu.frames(60);
+    expect(menu.session.medicineOpen).toBe(false);
+    expect(menu.bag.items[0].count).toBe(2);
+    expect(menu.party[0].moves[0].pp).toBe(20);
+  });
+  // Claude after Grok §63 blocker 1: prove .chooseMon really reopens. A bag return would never show the move box again.
+  it('B on moves reaches the party chooser again, and A there reopens the move box', () => {
+    const menu = ppMenu('ETHER', 20);
+    chooseMon(menu);
+    const medicine = () => (menu.session as unknown as { medicine: { phase: string; moveTiles: { at(x: number, y: number): string | null } } | null }).medicine;
+    menu.press('b'); menu.frame();
+    expect(medicine()?.phase).toBe('opening');
+    menu.release(); menu.frames(24);
+    expect(medicine()?.phase).toBe('choose');
+    expect(menu.session.medicineShowsParty).toBe(true);
+    chooseMon(menu);
+    expect(medicine()?.phase).toBe('pp-move');
+    expect(medicine()?.moveTiles.at(4, 7)).not.toBeNull();
+    menu.press('a'); menu.frame();
+    expect(menu.party[0].moves[0].pp).toBe(30);
+    expect(menu.bag.items[0].count).toBe(1);
+  });
+  // Claude after Grok §63 blocker 2: the Potions' .useItem_partyMenu tail, frame by frame (field_medicine's P ages).
+  it.each([20, 35])('the PP tail from %s PP matches the Potions\' restore ages', pp => {
+    const menu = ppMenu('ETHER', pp);
+    chooseMon(menu);
+    menu.press('a'); menu.frame(); menu.release();
+    for (let i = 0; i < 400 && !menu.textBox.isWaitingForInput; i++) menu.frame();
+    expect(menu.textBox.isWaitingForInput).toBe(true);
+    menu.press('a'); // P: the prompt reads A and the caller tail begins
+    for (let i = 0; i < 10 && !menu.session.paletteWhite; i++) menu.frame();
+    menu.release();
+    expect(menu.session.paletteWhite).toBe(true);
+    expect(menu.bag.items[0].count).toBe(pp === 20 ? 1 : 2);
+    const reads = menu.read.mock.calls.length;
+    for (let frame = 1; frame <= 58; frame++) {
+      const ticks = menu.tick.mock.calls.length;
+      menu.frame();
+      expect(menu.tick.mock.calls.length - ticks, `P+${frame} VBlank`).toBe([1, 2, 35, 36].includes(frame) ? 0 : 1);
+      expect(textBgTransfer.enabled, `P+${frame} transfer`).toBe(frame < 8 || (frame >= 34 && frame < 43) || frame >= 52);
+      expect(menu.session.medicineShowsParty, `P+${frame} list`).toBe(frame < 43);
+      expect(menu.session.paletteWhite, `P+${frame} white`).toBe(frame < 55);
+      expect(menu.read).toHaveBeenCalledTimes(reads + (frame === 58 ? 1 : 0));
+    }
+    expect(menu.session.medicineOpen).toBe(false);
+  });
+  it('a full move reports no effect and preserves the Ether', () => {
+    const menu = ppMenu('ETHER', 35);
+    const printed = vi.spyOn(menu.textBox, 'printStandalone');
+    chooseMon(menu);
+    menu.press('a'); menu.frame();
+    expect(menu.bag.items[0].count).toBe(2);
+    expect(menu.party[0].moves[0].pp).toBe(35);
+    expect(menu.textBox.active).toBe(true);
+    expect(playSFX).not.toHaveBeenCalledWith('heal_ailment');
+    expect(printed.mock.calls.map(call => 'program' in call[0] ? call[0].program : '')).toEqual([
+      'RestorePPWhichTechniqueText', 'ItemUseNoEffectText',
+    ]);
+  });
+  it('Max Elixer consumes one item while filling all moves without the move chooser', () => {
+    const menu = ppMenu('MAX_ELIXER', 20);
+    const printed = vi.spyOn(menu.textBox, 'printStandalone');
+    menu.press('a'); menu.frame();
+    expect(menu.party[0].moves[0].pp).toBe(35);
+    expect(menu.bag.items[0].count).toBe(1);
+    expect(printed.mock.calls.map(call => 'program' in call[0] ? call[0].program : '')).toEqual(['PPRestoredText']);
+  });
 });
 
 beforeEach(() => {

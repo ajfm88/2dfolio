@@ -2,7 +2,7 @@
 // One frame per update. The message box and the list share one BG transfer tick,
 // and at most one of them reads the joypad.
 
-import { isBall, parseMachineId, PARTY_MENU_ITEMS, type Bag } from '../items';
+import { isBall, parseMachineId, PARTY_MENU_ITEMS, ITEM_USE_ROUTINE, type Bag } from '../items';
 import type { BattlePokemon } from '../battle';
 import {
   getBagSavedMenuItem, getListScrollOffset, setBagSavedMenuItem, setCurrentMenuItem, setListScrollOffset,
@@ -12,6 +12,7 @@ import type { TextBindings } from '../text/text_runner';
 import type { TextBox } from '../text/textbox';
 import { drawScreenTile } from './menu_render';
 import { FieldMedicine } from './field_medicine';
+import type { FieldEvolutionPort } from './field_stone';
 import { FieldMachine } from './field_machine';
 import { ListMenu, type ListChoice } from './list_menu';
 import { MenuInput } from './menu_input';
@@ -46,6 +47,7 @@ export class BagSession {
   private tossQty = 1;
   private party: BattlePokemon[] = [];
   private medicine: FieldMedicine | null = null;
+  private evolutionPort: FieldEvolutionPort | null = null;
   private machine: FieldMachine | null = null;
   useTossChoice: UseTossChoice | null = null;
   /** GBPalWhiteOut while a field item is opening or returning. */
@@ -56,6 +58,9 @@ export class BagSession {
   private escapeRopeWait = 0;
 
   get medicineOpen(): boolean { return this.medicine !== null; }
+  get stoneEvolutionVisible(): boolean { return this.medicine?.stoneEvolutionVisible ?? false; }
+  renderStoneEvolution(): void { this.medicine?.renderStoneEvolution(); }
+  setEvolutionPort(port: FieldEvolutionPort): void { this.evolutionPort = port; }
 
   constructor(
     private readonly textBox: TextBox,
@@ -92,6 +97,11 @@ export class BagSession {
       if (this.machine.frame(readJoypad, pressSound)) { this.machine = null; this.itemMenuLoop(); }
       return 'open';
     }
+    // FieldLearnMove owns the one VBlank while the evolved mon is learning.
+    if (this.medicine?.ownsFrame) {
+      this.medicine.frame(readJoypad, pressSound);
+      return 'open';
+    }
     this.present();
     if (this.escapeRopeWait > 0) {
       if (--this.escapeRopeWait === 0 && this.bag && this.selected) {
@@ -112,7 +122,7 @@ export class BagSession {
       return 'open';
     }
     if (this.medicine) {
-      const step = this.medicine.frame(readJoypad);
+      const step = this.medicine.frame(readJoypad, pressSound);
       if (step === 'start-list') this.itemMenuLoop(false); // StartMenu_Item, not ItemMenuLoop
       const runList = step === 'start-list' || step === 'run-list' || step === 'done';
       if (step === 'done') this.medicine = null;
@@ -275,7 +285,7 @@ export class BagSession {
       this.machine = new FieldMachine(this.textBox, this.transfer, this.tiles, this.bag, this.party, selected.index);
       return 'open';
     }
-    if (isBall(id)) {
+    if (isBall(id) || ITEM_USE_ROUTINE[id] === 'UnusableItem') {
       this.print('ItemUseNotTimeText', 'loop');
       return 'open';
     }
@@ -284,7 +294,7 @@ export class BagSession {
       return 'open';
     }
     if (PARTY_MENU_ITEMS.has(id)) {
-      this.medicine = new FieldMedicine(this.textBox, this.transfer, this.bag, this.party, selected.index);
+      this.medicine = new FieldMedicine(this.textBox, this.transfer, this.bag, this.party, selected.index, this.evolutionPort);
       return 'open';
     }
     // Other item routines remain gaps.

@@ -135,7 +135,8 @@ describe('inventory callers through menu input', () => {
 
 describe('item display names come from the extracted ROM names', () => {
   it('all machine names, prices, and item rules match the extracted tables and pret ranges', async () => {
-    const { getAllItemIds, getItemCategory, getItemName, getItemPrice, isKeyItem, isTossable } = await import('./items');
+    const { getAllItemIds, getItemName, getItemPrice, isKeyItem } = await import('./items');
+    const { cannotToss } = await import('./menus/toss_item');
     const machineData = (await import('../data/machine_data.json')).default;
     const ids = getAllItemIds();
     const machines = ids.filter(id => /^(?:HM|TM)\d{2}$/.test(id));
@@ -147,15 +148,13 @@ describe('item display names come from the extracted ROM names', () => {
       expect(getItemName(id)).toBe(id);
       if (id.startsWith('HM')) {
         expect(getItemPrice(id), id).toBe(0);
-        expect(getItemCategory(id), id).toBe('key');
         expect(isKeyItem(id), id).toBe(true);
-        expect(isTossable(id), id).toBe(false);
+        expect(cannotToss(id), id).toBe(true);
       } else {
         const number = Number(id.slice(2));
         expect(getItemPrice(id), id).toBe(machineData.prices[number - 1] * 1000);
-        expect(getItemCategory(id), id).toBe('other');
         expect(isKeyItem(id), id).toBe(false);
-        expect(isTossable(id), id).toBe(true);
+        expect(cannotToss(id), id).toBe(false);
       }
     }
     expect(getItemPrice('TM01')).toBe(machineData.prices[0] * 1000);
@@ -163,7 +162,8 @@ describe('item display names come from the extracted ROM names', () => {
     expect(getItemPrice('TM50')).toBe(machineData.prices[49] * 1000);
     for (const id of ['HM00', 'HM06', 'TM00', 'TM51', 'TM1', 'tm01', 'TM01_EXTRA']) {
       expect(getItemPrice(id), id).toBe(0);
-      expect(getItemCategory(id), id).toBe('other');
+      expect(isKeyItem(id), id).toBe(false);
+      expect(cannotToss(id), id).toBe(false);
       expect(getItemName(id), id).toBe(id.replace(/_/g, ' '));
     }
     expect(isKeyItem('OLD_AMBER')).toBe(true);
@@ -180,5 +180,54 @@ describe('item display names come from the extracted ROM names', () => {
     for (const id of getAllItemIds().filter(id => !/^(?:HM|TM)\d{2}$/.test(id))) {
       expect(rom.has(getItemName(id)), id).toBe(true);
     }
+  });
+});
+
+describe('cartridge item attributes at runtime (B1 checkpoint-08b)', () => {
+  it('uses every one of the 83 ordered rows and retains the 55 machine rules', async () => {
+    const { getAllItemIds, getItemPrice, isKeyItem } = await import('./items');
+    const rows = (await import('../data/item_attributes.json')).default.items;
+    const runtime = (id: string) => id === 'PARLYZ_HEAL' ? 'PARALYZE_HEAL' : id === 'OAKs_PARCEL' ? 'OAKS_PARCEL' : id;
+    const ids = getAllItemIds();
+    expect(ids).toHaveLength(138);
+    expect(new Set(ids).size).toBe(138);
+    expect(ids.slice(0, 83)).toEqual(rows.map(row => runtime(row.id)));
+    for (const row of rows) {
+      expect(getItemPrice(runtime(row.id)), row.id).toBe(row.price);
+      expect(isKeyItem(runtime(row.id)), row.id).toBe(row.keyItem);
+    }
+    expect(ids.slice(83, 88)).toEqual(['HM01', 'HM02', 'HM03', 'HM04', 'HM05']);
+    expect(ids.slice(88)).toEqual(Array.from({ length: 50 }, (_, i) => `TM${String(i + 1).padStart(2, '0')}`));
+  });
+
+  it('keeps the four field balls and the old prices while exposing fossil and vitamin attributes', async () => {
+    const { getItemPrice, isBall, isKeyItem, ITEM_USE_ROUTINE } = await import('./items');
+    const balls = Object.entries(ITEM_USE_ROUTINE).filter(([, routine]) => routine === 'ItemUseBall').map(([id]) => id);
+    expect(balls).toEqual(['MASTER_BALL', 'ULTRA_BALL', 'GREAT_BALL', 'POKE_BALL']);
+    for (const id of balls) expect(isBall(id)).toBe(true);
+    expect(isBall('SAFARI_BALL')).toBe(false);
+    expect(isKeyItem('SAFARI_BALL')).toBe(true);
+    for (const id of ['DOME_FOSSIL', 'HELIX_FOSSIL', 'OLD_AMBER']) expect(isKeyItem(id)).toBe(true);
+    expect(getItemPrice('HP_UP')).toBe(9800);
+    expect(getItemPrice('RARE_CANDY')).toBe(4800);
+    expect(getItemPrice('POTION')).toBe(300);
+    expect(isKeyItem('TOWN_MAP')).toBe(true);
+    expect(isKeyItem('OAKS_PARCEL')).toBe(true);
+    expect(getItemPrice('NO_ITEM')).toBe(0);
+    expect(isKeyItem('NO_ITEM')).toBe(false);
+  });
+
+  it('debug derives its options from the complete item list', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const source = readFileSync(resolve(__dirname, 'debug.ts'), 'utf8');
+    // The user asked to drop the eight badges from the debug list (2026-12-01): they are never bag items.
+    expect(source).toContain("for (const id of getAllItemIds().filter(id => !id.endsWith('BADGE')))");
+    expect(source).not.toMatch(/const extras\s*=/);
+    const { getAllItemIds } = await import('./items');
+    const listed = getAllItemIds().filter(id => !id.endsWith('BADGE'));
+    expect(getAllItemIds().length - listed.length).toBe(8);
+    expect(listed).toContain('HP_UP');
+    expect(listed).toContain('HELIX_FOSSIL');
   });
 });
