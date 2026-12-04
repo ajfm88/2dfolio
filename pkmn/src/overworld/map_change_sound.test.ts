@@ -28,8 +28,8 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
         sounds.set(`${name}:${index}`, mapChangeSound(map.mapData!.tileset, map.getTileAt(2 * warp.x, 2 * warp.y)));
       });
     }
-    expect(sounds.size).toBe(105);
-    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(20);
+    expect(sounds.size).toBe(129);
+    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(27);
     expect(sounds.get('Route4:0')).toBe('go_inside');
     expect(sounds.get('Route4:1')).toBe('go_outside');
     expect(sounds.get('Route4:2')).toBe('go_outside');

@@ -55,6 +55,28 @@ beforeEach(() => {
 });
 
 describe('DisplayListMenuID', () => {
+  it('prints one-byte special entries without price or quantity; SELECT leaves them intact', () => {
+    const entries = ['BOULDERBADGE', 'CASCADEBADGE', 'THUNDERBADGE', 'RAINBOWBADGE',
+      'SOULBADGE', 'MARSHBADGE', 'VOLCANOBADGE', 'EARTHBADGE'].map(id => ({ id }));
+    const original = structuredClone(entries);
+    const menu = rig({ kind: 'special', entries });
+    menu.frames(15);
+    expect(row(menu.tiles, 4, 6, 18).trim()).toBe('BOULDERBADGE');
+    expect(row(menu.tiles, 5, 11, 18)).toBe('       ');
+    expect(menu.tiles.at(18, 11)).toBe('▼');
+    menu.press('select'); menu.frame(); menu.frames(6);
+    expect(entries).toEqual(original);
+    for (let i = 0; i < 7; i++) { menu.press('down'); menu.frame(); menu.frames(6); }
+    expect(menu.menu.offset).toBe(5);
+    expect(row(menu.tiles, 8, 6, 16).trim()).toBe('EARTHBADGE');
+    menu.press('a');
+    expect(menu.frame()).toMatchObject({ type: 'chosen', id: 'EARTHBADGE', index: 7 });
+    const cancel = rig({ kind: 'special', entries, offset: 5, item: 2 });
+    cancel.frames(15);
+    expect(row(cancel.tiles, 10, 6, 12)).toBe('CANCEL');
+    cancel.press('b');
+    expect(cancel.frame()).toEqual({ type: 'cancelled' });
+  });
   it.each([1, 9, 10, 99, 100])('prints a mon name and source LV/digits for level %i', level => {
     const menu = rig({ kind: 'mons', entries: [{ name: 'Sparky', level }] });
     expect(getNoTextDelay()).toBe(true);

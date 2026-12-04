@@ -1,0 +1,60 @@
+{
+  "name": "CeruleanBadgeHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "SHIP",
+  "connections": [],
+  "blocks": [
+    61,
+    9,
+    61,
+    61,
+    11,
+    11,
+    7,
+    6,
+    11,
+    11,
+    11,
+    44,
+    11,
+    27,
+    11,
+    53
+  ],
+  "borderBlock": 12,
+  "warps": [
+    {
+      "x": 2,
+      "y": 0,
+      "destMap": "CeruleanCity",
+      "destWarpId": 9
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 8
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 8
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "middle_aged_man",
+      "sprite": "middle_aged_man",
+      "x": 5,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right"
+    }
+  ]
+}

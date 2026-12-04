@@ -22,7 +22,8 @@ const CURRENT_MAPS = [
   'BluesHouse', 'OaksLab', 'ViridianPokecenter', 'ViridianMart', 'ViridianSchoolHouse',
   'ViridianNicknameHouse', 'Route2', 'DiglettsCaveRoute2', 'ViridianForestNorthGate',
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
-  'PewterCity', 'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
+  'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop',
+  'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
   'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
 ] as const;
 
@@ -88,6 +89,12 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   PewterGym: ['super_nerd', 'cooltrainer_m', 'gym_guide'],
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
   MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
+  CeruleanPokecenter: ['nurse', 'super_nerd', 'gentleman', 'link_receptionist', 'chansey'],
+  CeruleanMart: ['clerk', 'cooltrainer_m', 'cooltrainer_f'],
+  CeruleanTrashedHouse: ['fishing_guru', 'girl'],
+  CeruleanBadgeHouse: ['middle_aged_man'],
+  CeruleanMelaniesHouse: ['girl', 'bulbasaur', 'oddish', 'sandshrew'],
+  BikeShop: ['bike_shop_clerk', 'middle_aged_woman', 'youngster'],
   MtMoon1F: ['hiker', 'youngster', 'cooltrainer_f', 'super_nerd', 'cooltrainer_f', 'youngster', 'youngster',
     'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
   MtMoonB1F: [],
@@ -123,6 +130,9 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // V3: Pikachu plus each distinct walking picture (old_amber is a still picture).
   Museum1F: 3, Museum2F: 6, PewterGym: 4,
   DiglettsCave: 1, DiglettsCaveRoute11: 2,
+  CeruleanCity: 9, CeruleanPokecenter: 6, CeruleanMart: 4,
+  CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
+  CeruleanMelaniesHouse: 5, BikeShop: 4,
 };
 
 function fileOff(bank: number, addr: number): number {

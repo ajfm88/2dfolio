@@ -112,6 +112,13 @@ const MAP_PALETTE: Record<string, string> = {
   Museum1F: 'PEWTER',  // indoor maps take wLastMap's palette (SetPal_Overworld)
   Museum2F: 'PEWTER',
   PewterGym: 'PEWTER',
+  CeruleanCity: 'CERULEAN',
+  CeruleanPokecenter: 'CERULEAN',
+  CeruleanMart: 'CERULEAN',
+  CeruleanTrashedHouse: 'CERULEAN',
+  CeruleanBadgeHouse: 'CERULEAN',
+  CeruleanMelaniesHouse: 'CERULEAN',
+  BikeShop: 'CERULEAN',
 
   // Route 2 + Viridian Forest. Gates, houses and the Forest take wLastMap's palette
   // (Route 2 → ROUTE); the CAVERN tileset forces PAL_CAVE

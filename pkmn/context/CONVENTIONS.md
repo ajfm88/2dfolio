@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,477/8,477** as of 2026-12-02 (B1 checkpoint-07b3). No-ROM **8,040 pass / 437 skip**, 355 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,566/8,566** as of 2026-12-02 (B2 checkpoint-03). No-ROM **8,117 pass / 449 skip**, 363 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -351,6 +351,14 @@ Elsewhere: `escape_rope.test.ts` pins the flag's clear, `encounter.test.ts` adds
 - `overworld/gb_fade.test.ts` (5 cases): FadePal4..1 at 8 frames each.
 
 The earlier Jessie-trigger guards flipped, and the fossil exit-walk test sets the Jessie & James event, because every route to the exit passes (3,5).
+
+**B2 checkpoint-01 (note 182 §4–§7, 2026-12-02)** adds `overworld/cerulean_city.test.ts` and the ROM-gated `rom/__tests__/cerulean_extraction.test.ts` (ROM 8,502/8,502; no-ROM 8,061 pass / 441 skip, 357 files). They pin: the three maps' headers, warps, objects, signs, hidden events, text-pointer opcodes and the Mart's eight items; Route 4 ↔ Cerulean (Route 4's only data change is east −4); the five Cerulean toggle rows and old-save defaults; Cooltrainer F1/Electrode's direct `hRandomAdd` read at every threshold; **the inert-Rocket/rival guards that checkpoint-03 flips** (no trigger at (30,7), (30,9), (20,6), (21,6); no battle; not in `TRAINER_MAPS`); the Cerulean heal → Escape Rope/whiteout at (19,18); the hidden Rare Candy across Continue (staged; the pocket is reached through the Badge House, checkpoint-02); the unextracted doors; music, palette, debug warps. Map census tests count 38 maps; the static mirror holds 283 JSON.
+
+**B2 checkpoint-02a (note 182 §9–§13, 2026-12-02)** adds `overworld/cerulean_houses.test.ts` (ROM 8,526/8,526; no-ROM 8,082 pass / 444 skip, 359 files). It pins: both houses' data, warp **indices** (the hole ↔ the city's (27,9), the Badge House north ↔ (9,9)) and Pikachu spawn states; the guru's bag-only TM28 check, including **a TM28 seeded into the real item PC through a save and talked to live**; the Badge House loop (ROM badge list and text pointers, cursor/scroll carry-over, B/CANCEL, SELECT inert, no auto box, Cities1); `ListMenu`'s new `'special'` kind (SPECIALLISTMENU); the Rare Candy through the real Badge House path and Continue; the Rocket's yard with the inert Rocket; and the edge stop in `GameMap.isWalkable` (backlogged, note 57). Map census tests count 40; the mirror holds 285 JSON.
+
+**B2 checkpoint-02b (note 182 §14–§18, 2026-12-02)** adds `story/cerulean_small_buildings.test.ts` and `rom/__tests__/cerulean_small_buildings_extraction.test.ts` (ROM 8,543/8,543; no-ROM 8,096 pass / 447 skip, 361 files). They pin: the clerk's ROM menu and its no-delay question, CantAfford even at ¥999999, normal delay after the menu, a voucher in the PC counted as absent, and the exchange; Melanie's happiness boundary, NO/YES and the full-box outer wait; and, through the live overworld, the four `text_far` + `text_asm` cries (with Pewter's Nidoran) and the Bike Shop woman's `printText` handler. Map census tests count 42; the mirror holds 287 JSON.
+
+**B2 checkpoint-03 (note 182 §19–§23, 2026-12-02)** adds `overworld/cerulean_city_event.test.ts` and `rom/__tests__/cerulean_city_event_assets.test.ts` (ROM 8,566/8,566; no-ROM 8,117 pass / 449 skip, 363 files). They pin `CeruleanCity_Script`'s five states: both rival columns (start x, walk, party 3, the exit path per column, the alternate-start music, the Bill text read after the event), both Rocket tiles and facings, party 5, the TM28 gift with no outer wait, `CeruleanHideRocket`'s fade and guard swap, the full-bag retry, the blackout pass's `ClearScripts`, and Continue.
 
 **Current battle audit (note 141, 2026-11-24).** Checkpoint-01 added ten
 both-actor fixed-damage and Counter immunity cases in

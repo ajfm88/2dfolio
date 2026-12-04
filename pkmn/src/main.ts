@@ -1247,6 +1247,7 @@ const MAP_MUSIC: Record<string, string> = {
   PalletTown: 'pallettown',
   ViridianCity: 'cities1',
   PewterCity: 'cities1',
+  CeruleanCity: 'cities2',
   // Routes
   Route1: 'routes1',
   Route22: 'routes1',
@@ -1282,6 +1283,12 @@ const MAP_MUSIC: Record<string, string> = {
   PewterSpeechHouse: 'cities1',
   PewterPokecenter: 'pokecenter',
   MtMoonPokecenter: 'pokecenter',
+  CeruleanPokecenter: 'pokecenter',
+  CeruleanMart: 'pokecenter',
+  CeruleanTrashedHouse: 'cities2',
+  CeruleanBadgeHouse: 'cities1',
+  CeruleanMelaniesHouse: 'cities2',
+  BikeShop: 'cities2',
   // V3 (data/maps/songs.asm:55-57)
   Museum1F: 'cities1',
   Museum2F: 'cities1',

@@ -8,6 +8,11 @@
       "direction": "south",
       "mapName": "Route3",
       "offset": -25
+    },
+    {
+      "direction": "east",
+      "mapName": "CeruleanCity",
+      "offset": -4
     }
   ],
   "blocks": [

@@ -12,6 +12,8 @@ import { PcSession } from '../menus/pc';
 import type { PcStorage } from '../menus/pc';
 import { captureTradeField, type TradeFieldSnapshot } from '../overworld/trade_field';
 import { PokemartSession } from '../menus/pokemart';
+import { ListMenu } from '../menus/list_menu';
+import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
 import { ScreenTiles } from '../menus/screen_tiles';
 import { MonSpritePopup, MON_POPUP_PICTURE } from './mon_sprite_popup';
 import { drawBox, drawScreenTile, drawText } from '../menus/menu_render';
@@ -52,7 +54,7 @@ import { PartyMenu } from '../menus/party_menu';
 import { EmotionBubble } from '../overworld/emotion_bubble';
 import { playMusic, playMusicNew, isMusicChannelActive } from '../audio';
 import { uiTiles } from '../renderer/ui_tiles';
-import { getTextPrograms } from '../text/program_data';
+import { getTextPrograms, getTextProgramData } from '../text/program_data';
 import { displayTextID, getTextHandler } from '../story/text_handlers';
 import { mapAutoTextBox, applyMapAutoTextBox } from '../text/auto_text_box';
 import { bookshelfContext, interactionDisplay } from '../story/hidden_events';
@@ -734,6 +736,39 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       }, cmd.items, () => fontLoadedUpdateSprites(player, deps.gameMap,
         (x, y) => tiles.at(x, y) ? 0x60 : textBox.uiTileAt(x, y), pikachuFollower));
       scriptMenuSession.enter();
+      return null;
+    }
+
+    case 'badgeList': {
+      const badgeHouse = getTextProgramData().badgeHouse;
+      if (!badgeHouse || badgeHouse.items.length !== badgeHouse.textPrograms.length) throw new Error('Badge House ROM data missing');
+      menuSessionTiles = new ScreenTiles();
+      const tiles = menuSessionTiles;
+      const list = new ListMenu(tiles, { kind: 'special', entries: badgeHouse.items.map(id => ({ id })),
+        offset: cmd.offset ?? 0, item: cmd.item ?? 0 }, textBgTransfer);
+      fontLoadedUpdateSprites(player, deps.gameMap,
+        (x, y) => tiles.at(x, y) ? 0x60 : textBox.uiTileAt(x, y), pikachuFollower);
+      scriptMenuSession = {
+        advanceText: false,
+        enter: () => {},
+        copyThird: third => tiles.copyShownThird(third),
+        renderOverlay: () => {},
+        frame: (read, sound) => {
+          const choice = list.update(read, sound);
+          setCurrentMenuItem(list.item);
+          setListScrollOffset(list.offset);
+          if (!choice) return false;
+          if (choice.type === 'cancelled') setListScrollOffset(0);
+          const next: ScriptCommand[] = choice.type === 'cancelled'
+            ? [{ type: 'printText', program: 'CeruleanBadgeHouseMiddleAgedManText.VisitAnyTimeText' }]
+            : [{ type: 'printText', program: badgeHouse.textPrograms[choice.index] },
+              { type: 'printText', program: 'CeruleanBadgeHouseMiddleAgedManText.WhichBadgeText' },
+              { type: 'badgeList', offset: list.offset, item: list.item }];
+          activeScript!.commands.splice(activeScript!.index + 1, 0, ...next);
+          menuSessionTiles = null;
+          return true;
+        },
+      };
       return null;
     }
 

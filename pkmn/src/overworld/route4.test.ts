@@ -64,7 +64,8 @@ describe('B1 checkpoint-01 Route 4 and Mt. Moon Pokécenter', () => {
   it('extracts both headers, reciprocal Route 3 connection, cartridge warps, signs and hidden events', () => {
     const route = map('Route4'), center = map('MtMoonPokecenter');
     expect([route.width, route.height, route.tileset, route.borderBlock]).toEqual([45, 9, 'OVERWORLD', 0x2c]);
-    expect(route.connections).toEqual([{ direction: 'south', mapName: 'Route3', offset: -25 }]);
+    expect(route.connections).toEqual([{ direction: 'south', mapName: 'Route3', offset: -25 },
+      { direction: 'east', mapName: 'CeruleanCity', offset: -4 }]);
     expect(map('Route3').connections).toContainEqual({ direction: 'north', mapName: 'Route4', offset: 25 });
     expect(route.warps).toEqual([
       { x: 11, y: 5, destMap: 'MtMoonPokecenter', destWarpId: 0 },

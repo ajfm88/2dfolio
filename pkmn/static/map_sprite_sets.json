@@ -23,6 +23,13 @@
     "ViridianForestSouthGate": 50,
     "ViridianForest": 51,
     "PewterCity": 2,
+    "CeruleanCity": 3,
+    "CeruleanPokecenter": 64,
+    "CeruleanMart": 67,
+    "CeruleanTrashedHouse": 62,
+    "CeruleanBadgeHouse": 230,
+    "CeruleanMelaniesHouse": 63,
+    "BikeShop": 66,
     "PewterNidoranHouse": 55,
     "PewterMart": 56,
     "PewterSpeechHouse": 57,
@@ -146,6 +153,49 @@
       7,
       12,
       12,
+      4
+    ],
+    "CeruleanCity": [
+      2,
+      24,
+      7,
+      12,
+      12,
+      62,
+      6,
+      71,
+      6,
+      12,
+      62
+    ],
+    "CeruleanPokecenter": [
+      41,
+      12,
+      16,
+      42,
+      68
+    ],
+    "CeruleanMart": [
+      38,
+      7,
+      6
+    ],
+    "CeruleanTrashedHouse": [
+      39,
+      13
+    ],
+    "CeruleanBadgeHouse": [
+      10
+    ],
+    "CeruleanMelaniesHouse": [
+      13,
+      65,
+      64,
+      63
+    ],
+    "BikeShop": [
+      21,
+      28,
       4
     ],
     "PewterNidoranHouse": [

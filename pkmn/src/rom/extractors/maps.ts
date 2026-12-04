@@ -15,6 +15,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x00: 'PalletTown',
   0x01: 'ViridianCity',
   0x02: 'PewterCity',
+  0x03: 'CeruleanCity',
   0x0C: 'Route1',
   0x0E: 'Route3',
   0x0F: 'Route4',
@@ -52,6 +53,12 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x39: 'PewterSpeechHouse',
   0x3A: 'PewterPokecenter',
   0x44: 'MtMoonPokecenter',
+  0x40: 'CeruleanPokecenter',
+  0x43: 'CeruleanMart',
+  0x3E: 'CeruleanTrashedHouse',
+  0x3F: 'CeruleanMelaniesHouse',
+  0x42: 'BikeShop',
+  0xE6: 'CeruleanBadgeHouse',
   // Additional maps referenced by connections but not extracted
   0x20: 'Route21',
 };
@@ -581,6 +588,69 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'chansey', textOffset: symToOffset(0x26, 0x431d) },
     ],
   },
+  CeruleanCity: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x54e2), symToOffset(0x2d, 0x5516),
+      symToOffset(0x26, 0x40d2), symToOffset(0x26, 0x40fc),
+      symToOffset(0x2d, 0x5562), symToOffset(0x2d, 0x558d),
+    ],
+    hiddenEvents: [{ x: 15, y: 8, item: 'RARE_CANDY', flag: 'HIDDEN_ITEM_CERULEAN_CITY_RARE_CANDY' }],
+    npcs: [
+      { id: 'rival', scripted: true },
+      { id: 'rocket', scripted: true },
+      { id: 'cooltrainer_m' },
+      { id: 'super_nerd1' },
+      { id: 'super_nerd2' },
+      { id: 'guard1' },
+      { id: 'cooltrainer_f1', scripted: true },
+      { id: 'electrode', scripted: true },
+      { id: 'cooltrainer_f2' },
+      { id: 'super_nerd3' },
+      { id: 'guard2' },
+    ],
+  },
+  CeruleanPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'CeruleanCityPokecenterBenchGuyText', textOffset: symToOffset(0x27, 0x611c) },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', textOffset: symToOffset(0x2c, 0x7772) },
+      { id: 'super_nerd' },
+      { id: 'gentleman' },
+      { id: 'link_receptionist', textOffset: symToOffset(0x2c, 0x788d) },
+      { id: 'chansey', textOffset: symToOffset(0x26, 0x431d) },
+    ],
+  },
+  CeruleanMart: {
+    signTextOffsets: [],
+    npcs: [{ id: 'clerk', textOffset: symToOffset(0x2c, 0x74a1) }, { id: 'cooltrainer_m' }, { id: 'cooltrainer_f' }],
+  },
+  CeruleanTrashedHouse: {
+    signTextOffsets: [symToOffset(0x2a, 0x6fd6)],
+    npcs: [{ id: 'fishing_guru', scripted: true }, { id: 'girl' }],
+  },
+  CeruleanBadgeHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'middle_aged_man', scripted: true }],
+  },
+  CeruleanMelaniesHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'melanie', scripted: true }, { id: 'bulbasaur' }, { id: 'oddish' }, { id: 'sandshrew' }],
+  },
+  BikeShop: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 1, y: 0, program: 'NewBicycleText', textOffset: symToOffset(0x27, 0x64af) },
+      { x: 2, y: 1, program: 'NewBicycleText', textOffset: symToOffset(0x27, 0x64af) },
+      { x: 1, y: 2, program: 'NewBicycleText', textOffset: symToOffset(0x27, 0x64af) },
+      { x: 3, y: 2, program: 'NewBicycleText', textOffset: symToOffset(0x27, 0x64af) },
+      { x: 0, y: 4, program: 'NewBicycleText', textOffset: symToOffset(0x27, 0x64af) },
+      { x: 1, y: 5, program: 'NewBicycleText', textOffset: symToOffset(0x27, 0x64af) },
+    ],
+    npcs: [{ id: 'clerk', scripted: true }, { id: 'middle_aged_woman', scripted: true }, { id: 'youngster', scripted: true }],
+  },
   PewterMart: {
     signTextOffsets: [],
     npcs: [
@@ -739,6 +809,13 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   ViridianForestSouthGate: 0x32,
   ViridianForest: 0x33,
   PewterCity: 0x02,
+  CeruleanCity: 0x03,
+  CeruleanPokecenter: 0x40,
+  CeruleanMart: 0x43,
+  CeruleanTrashedHouse: 0x3E,
+  CeruleanBadgeHouse: 0xE6,
+  CeruleanMelaniesHouse: 0x3F,
+  BikeShop: 0x42,
   PewterNidoranHouse: 0x37,
   PewterMart: 0x38,
   PewterSpeechHouse: 0x39,
@@ -1290,6 +1367,12 @@ function resolveLastMap(mapName: string): string {
     PewterSpeechHouse: 'PewterCity',
     PewterPokecenter: 'PewterCity',
     MtMoonPokecenter: 'Route4',
+    CeruleanPokecenter: 'CeruleanCity',
+    CeruleanMart: 'CeruleanCity',
+    CeruleanTrashedHouse: 'CeruleanCity',
+    CeruleanBadgeHouse: 'CeruleanCity',
+    CeruleanMelaniesHouse: 'CeruleanCity',
+    BikeShop: 'CeruleanCity',
     // home/overworld.asm updates wLastMap only when leaving an outside map;
     // Route 4 is Mt. Moon's sole entrance, so indoor ladders retain Route 4.
     MtMoon1F: 'Route4',

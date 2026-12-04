@@ -43,7 +43,7 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** B1, Mt. Moon. Every planned checkpoint (01–08, note 151) is done and player-verified (2026-12-02). That covers all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). Next is the B1 closing walkthrough (`STATUS.md`), then B2 (Cerulean). A4 (in-game trades) closed 2026-11-29: the live
+**Current priority:** B2, Cerulean (planning). **B1 (Mt. Moon) is complete** (2026-12-02, DECISIONS #182): every checkpoint (01–08, note 151) and the user's closing walkthrough passed. B1 covered all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). Next is B2's plan (`STATUS.md`). A4 (in-game trades) closed 2026-11-29: the live
 Route 2 trade passed the user's browser check on 2026-11-28, and checkpoint-06 audited
 every row, dialogue set and ROM caller (notes 144–150, DECISIONS #179).
 A2 and A3 are complete and player-verified. The battle-mechanics audit closed
@@ -54,8 +54,10 @@ The remaining opening timing work is parked until after the main game
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-11-29 — A4 complete (12/36 milestones)
+## State as of 2026-12-02 — B1 complete (13/36 milestones)
 
+- **B1 (Mt. Moon) is done** (note 151, #182): Route 4, the Mt. Moon Pokécenter, all three floors, the fossil choice,
+  Jessie & James, ROM item prices/key flags and the B1 items' field uses; closing walkthrough passed 2026-12-02.
 - **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4 and V5 are done (12/36 milestones); Phase V is complete** (DECISIONS #139, note
   109 §10). The game runs with no ROM from 35 runtime-wired maps (Route 4 and the Mt. Moon Pokécenter since B1 checkpoint-01, Mt. Moon 1F/B1F since checkpoint-03, Mt. Moon B2F since checkpoint-04), Pallet Town through Pewter, Route 3 and Diglett's
   Cave, with Brock's badge and TM34 and the ASM-ported battle engine.

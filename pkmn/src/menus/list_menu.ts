@@ -19,9 +19,9 @@ export interface ListEntry {
 }
 
 export interface MonListEntry { name: string; level: number; }
-type ListKind = 'items' | 'priced' | 'mons';
+type ListKind = 'items' | 'priced' | 'mons' | 'special';
 /** The $ff CANCEL entry is not stored. SELECT only mutates item lists. */
-export type ListMenuConfig = ({ kind: 'items' | 'priced'; entries: ListEntry[] }
+export type ListMenuConfig = ({ kind: 'items' | 'priced' | 'special'; entries: ListEntry[] }
   | { kind: 'mons'; entries: MonListEntry[] }) & {
   /** wListScrollOffset. The caller owns it across list visits. */
   offset?: number;
@@ -154,7 +154,7 @@ export class ListMenu<K extends ListKind = 'items' | 'priced'> {
       placeString(this.tiles, 6, y, getItemName(entry.id));
       if (this.config.kind === 'priced') {
         writeBcd(this.tiles, 11, y + 1, getItemPrice(entry.id), MONEY);
-      } else if (!isKeyItem(entry.id)) {
+      } else if (this.config.kind === 'items' && !isKeyItem(entry.id)) {
         this.tiles.put(14, y + 1, '×');
         writeNumber(this.tiles, 15, y + 1, entry.count ?? 1, { digits: 2, leadingZeroes: false });
       }

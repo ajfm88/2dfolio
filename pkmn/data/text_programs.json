@@ -127,6 +127,76 @@
         "program": "_BeganToNapText"
       }
     ],
+    "BikeShopBagFullText": [
+      {
+        "op": "far",
+        "program": "_BikeShopBagFullText"
+      }
+    ],
+    "BikeShopCantAffordText": [
+      {
+        "op": "far",
+        "program": "_BikeShopCantAffordText"
+      }
+    ],
+    "BikeShopClerkDoYouLikeItText": [
+      {
+        "op": "far",
+        "program": "_BikeShopClerkDoYouLikeItText"
+      }
+    ],
+    "BikeShopClerkHowDoYouLikeYourBicycleText": [
+      {
+        "op": "far",
+        "program": "_BikeShopClerkHowDoYouLikeYourBicycleText"
+      }
+    ],
+    "BikeShopClerkOhThatsAVoucherText": [
+      {
+        "op": "far",
+        "program": "_BikeShopClerkOhThatsAVoucherText"
+      }
+    ],
+    "BikeShopClerkWelcomeText": [
+      {
+        "op": "far",
+        "program": "_BikeShopClerkWelcomeText"
+      }
+    ],
+    "BikeShopComeAgainText": [
+      {
+        "op": "far",
+        "program": "_BikeShopComeAgainText"
+      }
+    ],
+    "BikeShopExchangedVoucherText": [
+      {
+        "op": "far",
+        "program": "_BikeShopExchangedVoucherText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      }
+    ],
+    "BikeShopMiddleAgedWomanText.Text": [
+      {
+        "op": "far",
+        "program": "_BikeShopMiddleAgedWomanText"
+      }
+    ],
+    "BikeShopYoungsterText.CoolBikeText": [
+      {
+        "op": "far",
+        "program": "_BikeShopYoungsterCoolBikeText"
+      }
+    ],
+    "BikeShopYoungsterText.TheseBikesAreExpensiveText": [
+      {
+        "op": "far",
+        "program": "_BikeShopYoungsterTheseBikesAreExpensiveText"
+      }
+    ],
     "BluesHouseDaisyBagFullText": [
       {
         "op": "far",
@@ -273,6 +343,320 @@
       {
         "op": "far",
         "program": "_CantTakeMonText"
+      }
+    ],
+    "CeruleanBadgeHouseBoulderBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseBoulderBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseCascadeBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseCascadeBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseEarthBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseEarthBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseMarshBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseMarshBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseMiddleAgedManText.Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseMiddleAgedManText"
+      }
+    ],
+    "CeruleanBadgeHouseMiddleAgedManText.VisitAnyTimeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseMiddleAgedManVisitAnyTimeText"
+      }
+    ],
+    "CeruleanBadgeHouseMiddleAgedManText.WhichBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseMiddleAgedManWhichBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseRainbowBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseRainbowBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseSoulBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseSoulBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseThunderBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseThunderBadgeText"
+      }
+    ],
+    "CeruleanBadgeHouseVolcanoBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanBadgeHouseVolcanoBadgeText"
+      }
+    ],
+    "CeruleanCityBikeShopSign": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityBikeShopSign"
+      }
+    ],
+    "CeruleanCityCooltrainerF1Text.ElectrodePunchText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityCooltrainerF1ElectrodePunchText"
+      }
+    ],
+    "CeruleanCityCooltrainerF1Text.ElectrodeUseSonicboomText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityCooltrainerF1ElectrodeUseSonicboomText"
+      }
+    ],
+    "CeruleanCityCooltrainerF1Text.ElectrodeWithdrawText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityCooltrainerF1ElectrodeWithdrawText"
+      }
+    ],
+    "CeruleanCityCooltrainerF2Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityCooltrainerF2Text"
+      }
+    ],
+    "CeruleanCityCooltrainerMText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityCooltrainerMText"
+      }
+    ],
+    "CeruleanCityElectrodeText.IgnoredOrdersText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityElectrodeIgnoredOrdersText"
+      }
+    ],
+    "CeruleanCityElectrodeText.IsLoafingAroundText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityElectrodeIsLoafingAroundText"
+      }
+    ],
+    "CeruleanCityElectrodeText.TookASnoozeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityElectrodeTookASnoozeText"
+      }
+    ],
+    "CeruleanCityElectrodeText.TurnedAwayText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityElectrodeTurnedAwayText"
+      }
+    ],
+    "CeruleanCityGuardText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityGuardText"
+      }
+    ],
+    "CeruleanCityGymSign": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityGymSign"
+      }
+    ],
+    "CeruleanCityPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_CeruleanPokecenterGuyText"
+      }
+    ],
+    "CeruleanCityRivalDefeatedText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRivalDefeatedText"
+      }
+    ],
+    "CeruleanCityRivalIWentToBillsText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRivalIWentToBillsText"
+      }
+    ],
+    "CeruleanCityRivalText.PreBattleText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRivalPreBattleText"
+      }
+    ],
+    "CeruleanCityRivalVictoryText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRivalVictoryText"
+      }
+    ],
+    "CeruleanCityRocketText.IGiveUpText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRocketIGiveUpText"
+      }
+    ],
+    "CeruleanCityRocketText.IllReturnTheTMText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRocketIllReturnTheTMText"
+      }
+    ],
+    "CeruleanCityRocketText.ReceivedTM28Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRocketReceivedTM28Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CeruleanCityRocketIBetterGetMovingText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeruleanCityRocketText.TM28NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRocketTM28NoRoomText"
+      }
+    ],
+    "CeruleanCityRocketText.Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityRocketText"
+      }
+    ],
+    "CeruleanCitySignText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCitySignText"
+      }
+    ],
+    "CeruleanCitySuperNerd1Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanCitySuperNerd1Text"
+      }
+    ],
+    "CeruleanCitySuperNerd2Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanCitySuperNerd2Text"
+      }
+    ],
+    "CeruleanCitySuperNerd3Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanCitySuperNerd3Text"
+      }
+    ],
+    "CeruleanCityTrainerTipsText": [
+      {
+        "op": "far",
+        "program": "_CeruleanCityTrainerTipsText"
+      }
+    ],
+    "CeruleanMartCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_CeruleanMartCooltrainerFText"
+      }
+    ],
+    "CeruleanMartCooltrainerMText": [
+      {
+        "op": "far",
+        "program": "_CeruleanMartCooltrainerMText"
+      }
+    ],
+    "CeruleanMelaniesHouseBulbasaurText": [
+      {
+        "op": "far",
+        "program": "_CeruleanMelaniesHouseBulbasaurText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeruleanMelaniesHouseOddishText": [
+      {
+        "op": "far",
+        "program": "_CeruleanMelaniesHouseOddishText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeruleanMelaniesHouseSandshrewText": [
+      {
+        "op": "far",
+        "program": "_CeruleanMelaniesHouseSandshrewText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeruleanPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_CeruleanPokecenterGentlemanText"
+      }
+    ],
+    "CeruleanPokecenterSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_CeruleanPokecenterSuperNerdText"
+      }
+    ],
+    "CeruleanTrashedHouseFishingGuruText.TheyStoleATMText": [
+      {
+        "op": "far",
+        "program": "_CeruleanTrashedHouseFishingGuruTheyStoleATMText"
+      }
+    ],
+    "CeruleanTrashedHouseFishingGuruText.WhatsLostIsLostText": [
+      {
+        "op": "far",
+        "program": "_CeruleanTrashedHouseFishingGuruWhatsLostIsLostText"
+      }
+    ],
+    "CeruleanTrashedHouseGirlText": [
+      {
+        "op": "far",
+        "program": "_CeruleanTrashedHouseGirlText"
+      }
+    ],
+    "CeruleanTrashedHouseWallHoleText": [
+      {
+        "op": "far",
+        "program": "_CeruleanTrashedHouseWallHoleText"
       }
     ],
     "ChargeMoveEffectText": [
@@ -1148,6 +1532,48 @@
         "program": "_MartSignText"
       }
     ],
+    "MelanieText1": [
+      {
+        "op": "far",
+        "program": "_MelanieText1"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "MelanieText2": [
+      {
+        "op": "far",
+        "program": "_MelanieText2"
+      }
+    ],
+    "MelanieText3": [
+      {
+        "op": "far",
+        "program": "_MelanieText3"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "MelanieText4": [
+      {
+        "op": "far",
+        "program": "_MelanieText4"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "MelanieText5": [
+      {
+        "op": "far",
+        "program": "_MelanieText5"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
     "MimicLearnedMoveText": [
       {
         "op": "far",
@@ -1726,6 +2152,12 @@
       {
         "op": "far",
         "program": "_NeedYourPokemonText"
+      }
+    ],
+    "NewBicycleText": [
+      {
+        "op": "far",
+        "program": "_NewBicycleText"
       }
     ],
     "NoEffectText": [
@@ -4569,6 +5001,72 @@
         "text": " began\nto nap!<PROMPT>"
       }
     ],
+    "_BikeShopBagFullText": [
+      {
+        "op": "text",
+        "text": "You better make\nroom for this!<DONE>"
+      }
+    ],
+    "_BikeShopCantAffordText": [
+      {
+        "op": "text",
+        "text": "Sorry! You can't\nafford it!<PROMPT>"
+      }
+    ],
+    "_BikeShopClerkDoYouLikeItText": [
+      {
+        "op": "text",
+        "text": "It's a cool BIKE!\nDo you want it?<DONE>"
+      }
+    ],
+    "_BikeShopClerkHowDoYouLikeYourBicycleText": [
+      {
+        "op": "text",
+        "text": "How do you like\nyour new BICYCLE?\fYou can take it\non CYCLING ROAD\nand in caves!<DONE>"
+      }
+    ],
+    "_BikeShopClerkOhThatsAVoucherText": [
+      {
+        "op": "text",
+        "text": "Oh, that's...\fA BIKE VOUCHER!\fOK! Here you go!<PROMPT>"
+      }
+    ],
+    "_BikeShopClerkWelcomeText": [
+      {
+        "op": "text",
+        "text": "Hi! Welcome to\nour BIKE SHOP.\fHave we got just\nthe BIKE for you!<PROMPT>"
+      }
+    ],
+    "_BikeShopComeAgainText": [
+      {
+        "op": "text",
+        "text": "Come back again\nsometime!<DONE>"
+      }
+    ],
+    "_BikeShopExchangedVoucherText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> exchanged\nthe BIKE VOUCHER\nfor a BICYCLE."
+      }
+    ],
+    "_BikeShopMiddleAgedWomanText": [
+      {
+        "op": "text",
+        "text": "A plain city BIKE\nis good enough\nfor me!\fYou can't put a\nshopping basket\non an MTB!<DONE>"
+      }
+    ],
+    "_BikeShopYoungsterCoolBikeText": [
+      {
+        "op": "text",
+        "text": "Wow. Your BIKE is\nreally cool!<DONE>"
+      }
+    ],
+    "_BikeShopYoungsterTheseBikesAreExpensiveText": [
+      {
+        "op": "text",
+        "text": "These BIKEs are\ncool, but they're\nway expensive!<DONE>"
+      }
+    ],
     "_BluesHouseDaisyBagFullText": [
       {
         "op": "text",
@@ -4735,6 +5233,306 @@
       {
         "op": "text",
         "text": "You can't take\nany more POKéMON.\fDeposit POKéMON\nfirst.<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseBoulderBadgeText": [
+      {
+        "op": "text",
+        "text": "The ATTACK of all\nPOKéMON increases\na little bit.\fIt also lets you\nuse FLASH any-\ntime you desire.<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseCascadeBadgeText": [
+      {
+        "op": "text",
+        "text": "POKéMON up to L30\nwill obey you.\fAny higher, they\nbecome unruly!\fIt also lets you\nuse CUT outside\nof battle.<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseEarthBadgeText": [
+      {
+        "op": "text",
+        "text": "All POKéMON will\nobey you!<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseMarshBadgeText": [
+      {
+        "op": "text",
+        "text": "POKéMON up to L70\nwill obey you.\fAny higher, they\nbecome unruly!<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseMiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "POKéMON BADGEs\nare owned only by\nskilled trainers.\fI see you have\nat least one.\fThose BADGEs have\namazing secrets!<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseMiddleAgedManVisitAnyTimeText": [
+      {
+        "op": "text",
+        "text": "Come visit me any-\ntime you wish.<DONE>"
+      }
+    ],
+    "_CeruleanBadgeHouseMiddleAgedManWhichBadgeText": [
+      {
+        "op": "text",
+        "text": "Now then...\fWhich of the 8\nBADGEs should I\ndescribe?<DONE>"
+      }
+    ],
+    "_CeruleanBadgeHouseRainbowBadgeText": [
+      {
+        "op": "text",
+        "text": "POKéMON up to L50\nwill obey you.\fAny higher, they\nbecome unruly!\fIt also lets you\nuse STRENGTH out-\nside of battle.<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseSoulBadgeText": [
+      {
+        "op": "text",
+        "text": "The DEFENSE of all\nPOKéMON increases\na little bit.\fIt also lets you\nuse SURF outside\nof battle.<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseThunderBadgeText": [
+      {
+        "op": "text",
+        "text": "The SPEED of all\nPOKéMON increases\na little bit.\fIt also lets you\nuse FLY outside\nof battle.<PROMPT>"
+      }
+    ],
+    "_CeruleanBadgeHouseVolcanoBadgeText": [
+      {
+        "op": "text",
+        "text": "Your POKéMON's\nSPECIAL abilities\nincrease a bit.<PROMPT>"
+      }
+    ],
+    "_CeruleanCityBikeShopSign": [
+      {
+        "op": "text",
+        "text": "Grass and caves\nhandled easily!\nBIKE SHOP<DONE>"
+      }
+    ],
+    "_CeruleanCityCooltrainerF1ElectrodePunchText": [
+      {
+        "op": "text",
+        "text": "ELECTRODE, TACKLE!\nNo! You blew it\nagain!<DONE>"
+      }
+    ],
+    "_CeruleanCityCooltrainerF1ElectrodeUseSonicboomText": [
+      {
+        "op": "text",
+        "text": "OK! ELECTRODE!\nUse SONICBOOM!\nPlease ELECTRODE,\npay attention!<DONE>"
+      }
+    ],
+    "_CeruleanCityCooltrainerF1ElectrodeWithdrawText": [
+      {
+        "op": "text",
+        "text": "ELECTRODE, SWIFT!\nNo! That's wrong!\fTraining POKéMON\nis difficult!\fYour POKéMON's\nobedience depends\non your abilities\nas a trainer!<DONE>"
+      }
+    ],
+    "_CeruleanCityCooltrainerF2Text": [
+      {
+        "op": "text",
+        "text": "I want a bright\nred BICYCLE!\fI'll keep it at\nhome, so it won't\nget dirty!<DONE>"
+      }
+    ],
+    "_CeruleanCityCooltrainerMText": [
+      {
+        "op": "text",
+        "text": "You're a trainer\ntoo? Collecting,\nfighting, it's a\ntough life.<DONE>"
+      }
+    ],
+    "_CeruleanCityElectrodeIgnoredOrdersText": [
+      {
+        "op": "text",
+        "text": "ELECTRODE\nignored orders...<DONE>"
+      }
+    ],
+    "_CeruleanCityElectrodeIsLoafingAroundText": [
+      {
+        "op": "text",
+        "text": "ELECTRODE is\nloafing around...<DONE>"
+      }
+    ],
+    "_CeruleanCityElectrodeTookASnoozeText": [
+      {
+        "op": "text",
+        "text": "ELECTRODE took a\nsnooze...<DONE>"
+      }
+    ],
+    "_CeruleanCityElectrodeTurnedAwayText": [
+      {
+        "op": "text",
+        "text": "ELECTRODE turned\naway...<DONE>"
+      }
+    ],
+    "_CeruleanCityGuardText": [
+      {
+        "op": "text",
+        "text": "These poor people\nhere were robbed.\fWe're positive\nthat TEAM ROCKET\nis behind this\nterrible deed.\fEven our POLICE\nFORCE has trouble\nwith the ROCKETs!<DONE>"
+      }
+    ],
+    "_CeruleanCityGymSign": [
+      {
+        "op": "text",
+        "text": "CERULEAN CITY\nPOKéMON GYM\nLEADER: MISTY\fThe Tomboyish\nMermaid!<DONE>"
+      }
+    ],
+    "_CeruleanCityRivalDefeatedText": [
+      {
+        "op": "text",
+        "text": "Hey!\nTake it easy!\nYou won already!<PROMPT>"
+      }
+    ],
+    "_CeruleanCityRivalIWentToBillsText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Hey,\nguess what?\fI went to BILL's\nand got him to\nshow me his rare\nPOKéMON!\fThat added a lot\nof pages to my\nPOKéDEX!\fAfter all, BILL's\nworld famous as a\nPOKéMANIAC!\fHe invented the\nPOKéMON Storage\nSystem on PC!\fSince you're using\nhis system, go\nthank him!\fWell, I better\nget rolling!\nSmell ya later!<DONE>"
+      }
+    ],
+    "_CeruleanCityRivalPreBattleText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Yo!\n<PLAYER>!\fYou're still\nstruggling along\nback here?\fI'm doing great!\nI caught a bunch\nof strong and\nsmart POKéMON!\fHere, let me see\nwhat you caught,\n<PLAYER>!<DONE>"
+      }
+    ],
+    "_CeruleanCityRivalVictoryText": [
+      {
+        "op": "text",
+        "text": "Heh!\nYou're no match\nfor my genius!<PROMPT>"
+      }
+    ],
+    "_CeruleanCityRocketIBetterGetMovingText": [
+      {
+        "op": "text",
+        "text": "\fI better get\nmoving! Bye!"
+      }
+    ],
+    "_CeruleanCityRocketIGiveUpText": [
+      {
+        "op": "text",
+        "text": "Stop!\nI give up! I'll\nleave quietly!<PROMPT>"
+      }
+    ],
+    "_CeruleanCityRocketIllReturnTheTMText": [
+      {
+        "op": "text",
+        "text": "OK! I'll return\nthe TM I stole!<PROMPT>"
+      }
+    ],
+    "_CeruleanCityRocketReceivedTM28Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> recovered\nTM28!"
+      }
+    ],
+    "_CeruleanCityRocketTM28NoRoomText": [
+      {
+        "op": "text",
+        "text": "Make room for\nthis!\fI can't run until\nI give it to you!<DONE>"
+      }
+    ],
+    "_CeruleanCityRocketText": [
+      {
+        "op": "text",
+        "text": "Hey! Stay out!\nIt's not your\nyard! Huh? Me?\fI'm an innocent\nbystander! Don't\nyou believe me?<DONE>"
+      }
+    ],
+    "_CeruleanCitySignText": [
+      {
+        "op": "text",
+        "text": "CERULEAN CITY\nA Mysterious,\nBlue Aura\nSurrounds It<DONE>"
+      }
+    ],
+    "_CeruleanCitySuperNerd1Text": [
+      {
+        "op": "text",
+        "text": "That bush in\nfront of the shop\nis in the way.\fThere might be a\nway around.<DONE>"
+      }
+    ],
+    "_CeruleanCitySuperNerd2Text": [
+      {
+        "op": "text",
+        "text": "You're making an\nencyclopedia on\nPOKéMON? That\nsounds amusing.<DONE>"
+      }
+    ],
+    "_CeruleanCitySuperNerd3Text": [
+      {
+        "op": "text",
+        "text": "This is CERULEAN\nCAVE! Horribly\nstrong POKéMON\nlive in there!\fThe POKéMON LEAGUE\nchampion is the\nonly person who\nis allowed in!<DONE>"
+      }
+    ],
+    "_CeruleanCityTrainerTipsText": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fPressing B Button\nduring evolution\ncancels the whole\nprocess.<DONE>"
+      }
+    ],
+    "_CeruleanMartCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "Have you seen any\nRARE CANDY?\fIt's supposed to\nmake POKéMON go\nup one level!<DONE>"
+      }
+    ],
+    "_CeruleanMartCooltrainerMText": [
+      {
+        "op": "text",
+        "text": "Use REPEL to keep\nbugs and weak\nPOKéMON away.\fPut your strongest\nPOKéMON at the\ntop of the list\nfor best results!<DONE>"
+      }
+    ],
+    "_CeruleanMelaniesHouseBulbasaurText": [
+      {
+        "op": "text",
+        "text": "BULBASAUR: Bubba!\nZoar!"
+      }
+    ],
+    "_CeruleanMelaniesHouseOddishText": [
+      {
+        "op": "text",
+        "text": "ODDISH: Orddissh!"
+      }
+    ],
+    "_CeruleanMelaniesHouseSandshrewText": [
+      {
+        "op": "text",
+        "text": "SANDSHREW: Pikii!"
+      }
+    ],
+    "_CeruleanPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "Have you heard\nabout BILL?\fEveryone calls\nhim a POKéMANIAC!\fI think people\nare just jealous\nof BILL, though.\fWho wouldn't want\nto boast about\ntheir POKéMON?<DONE>"
+      }
+    ],
+    "_CeruleanPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "BILL has lots of\nPOKéMON!\fHe collects rare\nones too!<DONE>"
+      }
+    ],
+    "_CeruleanPokecenterSuperNerdText": [
+      {
+        "op": "text",
+        "text": "That BILL!\fI heard that\nhe'll do whatever\nit takes to get\nrare POKéMON!<DONE>"
+      }
+    ],
+    "_CeruleanTrashedHouseFishingGuruTheyStoleATMText": [
+      {
+        "op": "text",
+        "text": "Those miserable\nROCKETs!\fLook what they\ndid here!\fThey stole a TM\nfor teaching\nPOKéMON how to\nDIG holes!\fThat cost me a\nbundle, it did!<DONE>"
+      }
+    ],
+    "_CeruleanTrashedHouseFishingGuruWhatsLostIsLostText": [
+      {
+        "op": "text",
+        "text": "I figure what's\nlost is lost!\fI decided to teach\nDIGLETT how to\nDIG without a TM!<DONE>"
+      }
+    ],
+    "_CeruleanTrashedHouseGirlText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET must\nbe trying to DIG\ntheir way into no\ngood!<DONE>"
+      }
+    ],
+    "_CeruleanTrashedHouseWallHoleText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET left\na way out!<DONE>"
       }
     ],
     "_ChargeMoveEffectText": [
@@ -5740,6 +6538,36 @@
         "text": "All your item\nneeds fulfilled!\nPOKéMON MART<DONE>"
       }
     ],
+    "_MelanieText1": [
+      {
+        "op": "text",
+        "text": "I take care of\ninjured POKéMON.\fI nursed this\nBULBASAUR back to\nhealth.\fIt needs a good\ntrainer to take\ncare of it now."
+      }
+    ],
+    "_MelanieText2": [
+      {
+        "op": "text",
+        "text": "I know! Would you\ntake care of this\nBULBASAUR?<DONE>"
+      }
+    ],
+    "_MelanieText3": [
+      {
+        "op": "text",
+        "text": "Please take care\nof BULBASAUR!"
+      }
+    ],
+    "_MelanieText4": [
+      {
+        "op": "text",
+        "text": "Is BULBASAUR\ndoing well?"
+      }
+    ],
+    "_MelanieText5": [
+      {
+        "op": "text",
+        "text": "Oh...\nThat's too bad..."
+      }
+    ],
     "_MimicLearnedMoveText": [
       {
         "op": "text",
@@ -6448,6 +7276,12 @@
       {
         "op": "text",
         "text": "No! A new BADGE\nis required.<PROMPT>"
+      }
+    ],
+    "_NewBicycleText": [
+      {
+        "op": "text",
+        "text": "A shiny new\nBICYCLE!<DONE>"
       }
     ],
     "_NoEffectText": [
@@ -10177,6 +11011,154 @@
         "program": "PewterMartSuperNerdText.Text"
       }
     ],
+    "CeruleanCity_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityCooltrainerMText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCitySuperNerd1Text"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCitySuperNerd2Text"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityGuardText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityCooltrainerF2Text"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCitySuperNerd3Text"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityGuardText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCitySignText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityTrainerTipsText"
+      },
+      {
+        "call": "text",
+        "program": "MartSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityBikeShopSign"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanCityGymSign"
+      }
+    ],
+    "CeruleanPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanPokecenterSuperNerdText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanPokecenterGentlemanText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "CeruleanMart_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanMartCooltrainerMText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanMartCooltrainerFText"
+      }
+    ],
+    "CeruleanTrashedHouse_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanTrashedHouseGirlText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanTrashedHouseWallHoleText"
+      }
+    ],
+    "CeruleanBadgeHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "CeruleanMelaniesHouse_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanMelaniesHouseBulbasaurText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanMelaniesHouseOddishText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanMelaniesHouseSandshrewText"
+      }
+    ],
+    "BikeShop_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "BikeShopMiddleAgedWomanText.Text"
+      },
+      {
+        "call": "handler"
+      }
+    ],
     "PewterNidoranHouse_TextPointers": [
       {
         "call": "text",
@@ -10273,5 +11255,34 @@
         "program": "PewterGymTM34NoRoomText"
       }
     ]
+  },
+  "badgeHouse": {
+    "items": [
+      "BOULDERBADGE",
+      "CASCADEBADGE",
+      "THUNDERBADGE",
+      "RAINBOWBADGE",
+      "SOULBADGE",
+      "MARSHBADGE",
+      "VOLCANOBADGE",
+      "EARTHBADGE"
+    ],
+    "textPrograms": [
+      "CeruleanBadgeHouseBoulderBadgeText",
+      "CeruleanBadgeHouseCascadeBadgeText",
+      "CeruleanBadgeHouseThunderBadgeText",
+      "CeruleanBadgeHouseRainbowBadgeText",
+      "CeruleanBadgeHouseSoulBadgeText",
+      "CeruleanBadgeHouseMarshBadgeText",
+      "CeruleanBadgeHouseVolcanoBadgeText",
+      "CeruleanBadgeHouseEarthBadgeText"
+    ]
+  },
+  "bikeShopMenu": {
+    "choices": [
+      "BICYCLE",
+      "CANCEL"
+    ],
+    "price": "¥1000000"
   }
 }

@@ -2312,6 +2312,19 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      `KeyItemFlags` (08a, data) and reads them in `items.ts` (08b, engine), rather than typing more rows. It runs
      before 07a3. 07a was also split into 07a1/07a2/07a3 (note 151 §44): the vitamin data wasn't extracted, and the
      field Ethers need a field move menu.
+182. **B1 (Mt. Moon) is complete** (user, 2026-12-02; note 151). Every checkpoint (01–08, with 05a–c, 06a/b,
+     07a1–a3 and 07b1–b3) was independently reviewed and, where visible, player-verified. The user then played the
+     closing walkthrough with their real save, Pewter → Route 3 → Route 4 → Mt. Moon 1F/B1F/B2F → Route 4 east, and
+     it all worked. Known gaps carried forward stay in `notes/57-findings-backlog.md` (the stand-in evolution screen,
+     E2; the field LearnMove forget box's bottom border; field PP Up; Safari Ball USE, F2). 13 of 36 milestones.
+     **Next: plan B2 (Cerulean).**
+183. **B2's bar and roles are B1's** (user, 2026-12-02, asked before deep research per #171's lesson; note 182).
+     (1) **Fidelity:** the same bar as #180. That means ROM data, ASM-matched logic, frame-exact timing where the
+     systems already have it, independent review per checkpoint, and a player test for each visible one. (2) **Roles:**
+     Claude plans each checkpoint and writes the prompts, Codex GPT Sol implements, Grok independently reviews, and
+     the user relays and play-tests. Note 182 outlines eight checkpoints (Cerulean + centre/Mart, the four small
+     buildings, the rival and Rocket thief, the Gym, Route 24, Route 25 + Bill's house map, Bill's event, the
+     closing walkthrough), roughly 12–18 sessions. B2 adds no new field item uses.
 
 ## Open — not decided, needs the user
 
