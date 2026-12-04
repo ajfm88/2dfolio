@@ -13,9 +13,10 @@
 // PrintText (Yellow's `farcall <Map>Print<Name>Text`), or a hand-ported handler.
 
 import { BinaryReader } from '../binary_reader';
-import { decodeProgramString } from './text';
+import { decodeProgramString, decodeText } from './text';
 import type { TextRow } from './text';
 import { TEXT_POINTER_TABLES, TEXT_PROGRAM_SYMBOLS } from '../text_program_symbols';
+import { readItemNames } from './text';
 
 /** What a RAM operand holds when the program runs (the caller supplies it). */
 export type TextBinding = 'gymCityName' | 'gymLeaderName' | 'stringBuffer' | 'nameBuffer' | 'linkEnemyTrainerName' | 'boxNumString' | 'money' | 'coins' | 'hpDifference'
@@ -85,6 +86,9 @@ export interface TextProgramsFile {
   programs: TextPrograms;
   /** A TextPointers table (pret's label) → its texts in ID order (index 0 = text ID 1). */
   textPointers: Record<string, MapTextCall[]>;
+  /** One-byte LoadItemList data and the matching ROM text pointer table. */
+  badgeHouse?: { items: string[]; textPrograms: string[] };
+  bikeShopMenu?: { choices: string[]; price: string };
 }
 
 type TextOperandOp = 'ram' | 'bcd' | 'decimal';
@@ -236,7 +240,26 @@ export function extractTextPrograms(rom: BinaryReader): TextProgramsFile {
       textPointers[table].push(call);
     }
   }
-  return { programs, textPointers };
+  if (!TEXT_POINTER_TABLES.some(([label]) => label === 'CeruleanBadgeHouse_TextPointers')) return { programs, textPointers };
+  const badgeList = fileOffset(0x1d, 0x46b3);
+  const count = rom.readByte(badgeList);
+  if (count !== 8 || rom.readByte(badgeList + count + 1) !== 0xff) throw new Error('Badge House list shape changed');
+  const names = readItemNames(rom);
+  const items = Array.from({ length: count }, (_, i) => {
+    const id = rom.readByte(badgeList + 1 + i);
+    const name = names[id];
+    if (!name) throw new Error(`Badge House unknown item $${id.toString(16)}`);
+    return name;
+  });
+  const textPrograms = Array.from({ length: count }, (_, i) => {
+    const addr = rom.readWord(fileOffset(0x1d, 0x46cc) + i * 2);
+    return listed(0x1d, addr, `Badge House badge ${i + 1}`);
+  });
+  const bikeMenu = fileOffset(0x07, 0x5100);
+  const bikeShopMenu = TEXT_POINTER_TABLES.some(([label]) => label === 'BikeShop_TextPointers')
+    ? { choices: decodeText(rom, bikeMenu).split('\n'), price: decodeText(rom, fileOffset(0x07, 0x510f)) }
+    : undefined;
+  return { programs, textPointers, badgeHouse: { items, textPrograms }, bikeShopMenu };
 }
 
 /** Every listed program. Multiple incoming rows must produce identical serialized ops. */

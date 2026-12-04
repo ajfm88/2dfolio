@@ -36,6 +36,7 @@ export type ScriptCommand = (
   | { type: 'playCry'; species: number }
   // DisplayPokemartDialogue_ (engine/events/pokemart.asm), after the greeting PrintText.
   | { type: 'pokemart'; items: string[] }
+  | { type: 'badgeList'; offset?: number; item?: number }
   | { type: 'pc'; mode: 'direct' | 'generic' }
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[] }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }

@@ -320,6 +320,10 @@ export class GameMap {
    *  which is the bottom-left tile of the player's 2x2 sprite area.
    *  Works for both in-bounds and out-of-bounds tiles (via connected maps). */
   isWalkable(tileX: number, tileY: number): boolean {
+    if (tileX < 0 && !this.getConnection('west')) return false;
+    if (tileX >= this.widthTiles && !this.getConnection('east')) return false;
+    if (tileY < 0 && !this.getConnection('north')) return false;
+    if (tileY >= this.heightTiles && !this.getConnection('south')) return false;
     return this.collisionTiles.has(this.getTileAt(tileX, tileY + 1));
   }
 

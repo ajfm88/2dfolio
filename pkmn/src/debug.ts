@@ -14,6 +14,7 @@ import { totalExpForLevel, expToNextLevel, initExperience } from './battle/exper
 import { markOwned } from './pokedex_state';
 import { hasFlag, setFlag, clearFlag } from './events';
 import { TOGGLE, hideObject, showObject } from './overworld/toggleable_objects';
+import { resetCeruleanEncounter } from './story/cerulean_city';
 import { BADGE_FLAGS } from './menus';
 
 let enabled = false;
@@ -47,6 +48,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Pallet Town',    map: 'PalletTown',    warpId: 0, stepPos: { x: 5, y: 6 } },
   { label: 'Viridian City',  map: 'ViridianCity',  warpId: 0, stepPos: { x: 23, y: 26 } },
   { label: 'Pewter City',    map: 'PewterCity',    warpId: 0, stepPos: { x: 13, y: 26 } },
+  { label: 'Cerulean City',  map: 'CeruleanCity',  warpId: 0, stepPos: { x: 19, y: 18 } },
   // Routes
   { label: 'Route 1',        map: 'Route1',        warpId: 0, stepPos: { x: 5, y: 17 } },
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },
@@ -64,6 +66,12 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Pewter Speech House', map: 'PewterSpeechHouse',    warpId: 0 },
   { label: 'Pewter Pokecenter',   map: 'PewterPokecenter',     warpId: 0 },
   { label: 'Mt. Moon Pokecenter', map: 'MtMoonPokecenter', warpId: 0 },
+  { label: 'Cerulean Pokecenter', map: 'CeruleanPokecenter', warpId: 0 },
+  { label: 'Cerulean Mart', map: 'CeruleanMart', warpId: 0 },
+  { label: 'Cerulean Trashed House', map: 'CeruleanTrashedHouse', warpId: 0 },
+  { label: 'Cerulean Badge House', map: 'CeruleanBadgeHouse', warpId: 1 },
+  { label: 'Melanie\'s House', map: 'CeruleanMelaniesHouse', warpId: 0 },
+  { label: 'Bike Shop', map: 'BikeShop', warpId: 0 },
   { label: 'Mt. Moon 1F', map: 'MtMoon1F', warpId: 0 },
   { label: 'Mt. Moon B1F exit', map: 'MtMoonB1F', warpId: 7 },
   { label: 'Mt. Moon B2F', map: 'MtMoonB2F', warpId: 0 },
@@ -318,6 +326,16 @@ function rebuildPanel(): void {
   warpBtn.style.padding = '4px 8px';
   warpRow.appendChild(warpBtn);
   panel.appendChild(warpRow);
+
+  const ceruleanRow = row();
+  ceruleanRow.appendChild(btn('Reset Cerulean rival/Rocket', () => {
+    resetCeruleanEncounter();
+    if (currentMap?.mapData?.name === 'CeruleanCity' && currentPlayer) {
+      pendingWarp = { map: 'CeruleanCity', warpId: 0,
+        stepPos: { x: currentPlayer.mapStepX, y: currentPlayer.mapStepY } };
+    }
+  }));
+  panel.appendChild(ceruleanRow);
 
   // Skip Intro button (only visible when intro not yet completed)
   const skipRow = row();

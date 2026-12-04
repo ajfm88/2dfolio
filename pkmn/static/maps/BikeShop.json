@@ -1,0 +1,113 @@
+{
+  "name": "BikeShop",
+  "width": 4,
+  "height": 4,
+  "tileset": "CLUB",
+  "connections": [],
+  "blocks": [
+    4,
+    5,
+    2,
+    3,
+    8,
+    8,
+    6,
+    7,
+    11,
+    10,
+    10,
+    10,
+    10,
+    1,
+    10,
+    9
+  ],
+  "borderBlock": 14,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 4
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 4
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "bike_shop_clerk",
+      "x": 6,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "middle_aged_woman",
+      "sprite": "middle_aged_woman",
+      "x": 5,
+      "y": 6,
+      "movement": "walk",
+      "dialogue": "",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "youngster",
+      "sprite": "youngster",
+      "x": 1,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 1,
+      "y": 0,
+      "program": "NewBicycleText",
+      "text": "A shiny new\nBICYCLE!"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "program": "NewBicycleText",
+      "text": "A shiny new\nBICYCLE!"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "program": "NewBicycleText",
+      "text": "A shiny new\nBICYCLE!"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "program": "NewBicycleText",
+      "text": "A shiny new\nBICYCLE!"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "program": "NewBicycleText",
+      "text": "A shiny new\nBICYCLE!"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "program": "NewBicycleText",
+      "text": "A shiny new\nBICYCLE!"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "name": "CeruleanMart",
+  "width": 4,
+  "height": 4,
+  "tileset": "MART",
+  "connections": [],
+  "blocks": [
+    18,
+    19,
+    19,
+    9,
+    37,
+    15,
+    20,
+    20,
+    24,
+    25,
+    21,
+    21,
+    23,
+    26,
+    11,
+    15
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 5
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 5
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 0,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "Hi there!\nMay I help you?",
+      "direction": "right",
+      "shopItems": [
+        "POKE_BALL",
+        "POTION",
+        "ESCAPE_ROPE",
+        "REPEL",
+        "ANTIDOTE",
+        "BURN_HEAL",
+        "AWAKENING",
+        "PARALYZE_HEAL"
+      ]
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cooltrainer_m",
+      "sprite": "cooltrainer_m",
+      "x": 3,
+      "y": 4,
+      "movement": "walk",
+      "dialogue": "Use REPEL to keep\nbugs and weak\nPOKéMON away.\fPut your strongest\nPOKéMON at the\ntop of the list\nfor best results!",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "cooltrainer_f",
+      "sprite": "cooltrainer_f",
+      "x": 6,
+      "y": 2,
+      "movement": "walk",
+      "dialogue": "Have you seen any\nRARE CANDY?\fIt's supposed to\nmake POKéMON go\nup one level!",
+      "walkDir": "left_right"
+    }
+  ]
+}

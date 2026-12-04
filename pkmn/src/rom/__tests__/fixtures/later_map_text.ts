@@ -5,6 +5,48 @@
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
 export const LATER_MAP_PROGRAMS: readonly string[] = [
+  // B2 checkpoint-03: the rival and the Rocket thief (the received TM has two far children).
+  'CeruleanCityRivalText.PreBattleText', '_CeruleanCityRivalPreBattleText',
+  'CeruleanCityRivalDefeatedText', '_CeruleanCityRivalDefeatedText',
+  'CeruleanCityRivalVictoryText', '_CeruleanCityRivalVictoryText',
+  'CeruleanCityRivalIWentToBillsText', '_CeruleanCityRivalIWentToBillsText',
+  'CeruleanCityRocketText.Text', '_CeruleanCityRocketText',
+  'CeruleanCityRocketText.ReceivedTM28Text', '_CeruleanCityRocketReceivedTM28Text',
+  '_CeruleanCityRocketIBetterGetMovingText',
+  'CeruleanCityRocketText.TM28NoRoomText', '_CeruleanCityRocketTM28NoRoomText',
+  'CeruleanCityRocketText.IGiveUpText', '_CeruleanCityRocketIGiveUpText',
+  'CeruleanCityRocketText.IllReturnTheTMText', '_CeruleanCityRocketIllReturnTheTMText',
+  // B2 checkpoint-02b: Melanie, the Bike Shop and the hidden display.
+  ...[1, 2, 3, 4, 5].flatMap(n => [`MelanieText${n}`, `_MelanieText${n}`]),
+  ...['Bulbasaur', 'Oddish', 'Sandshrew'].flatMap(mon =>
+    [`CeruleanMelaniesHouse${mon}Text`, `_CeruleanMelaniesHouse${mon}Text`]),
+  ...['Welcome', 'DoYouLikeIt', 'OhThatsAVoucher', 'HowDoYouLikeYourBicycle'].flatMap(name =>
+    [`BikeShopClerk${name}Text`, `_BikeShopClerk${name}Text`]),
+  ...['CantAfford', 'ExchangedVoucher', 'ComeAgain', 'BagFull'].flatMap(name =>
+    [`BikeShop${name}Text`, `_BikeShop${name}Text`]),
+  'BikeShopMiddleAgedWomanText.Text', '_BikeShopMiddleAgedWomanText',
+  'BikeShopYoungsterText.TheseBikesAreExpensiveText', '_BikeShopYoungsterTheseBikesAreExpensiveText',
+  'BikeShopYoungsterText.CoolBikeText', '_BikeShopYoungsterCoolBikeText',
+  'NewBicycleText', '_NewBicycleText',
+  // B2 checkpoint-02a: the two Cerulean houses and all eight badge texts.
+  ...['TheyStoleATMText', 'WhatsLostIsLostText'].map(name => `CeruleanTrashedHouseFishingGuruText.${name}`),
+  ...['TheyStoleATMText', 'WhatsLostIsLostText'].map(name => `_CeruleanTrashedHouseFishingGuru${name}`),
+  ...['GirlText', 'WallHoleText'].flatMap(name => [`CeruleanTrashedHouse${name}`, `_CeruleanTrashedHouse${name}`]),
+  ...['Text', 'WhichBadgeText', 'VisitAnyTimeText'].map(name => `CeruleanBadgeHouseMiddleAgedManText.${name}`),
+  ...['Text', 'WhichBadgeText', 'VisitAnyTimeText'].map(name => `_CeruleanBadgeHouseMiddleAgedMan${name}`),
+  ...['Boulder', 'Cascade', 'Thunder', 'Rainbow', 'Soul', 'Marsh', 'Volcano', 'Earth']
+    .flatMap(name => [`CeruleanBadgeHouse${name}BadgeText`, `_CeruleanBadgeHouse${name}BadgeText`]),
+  // B2 checkpoint-01: ordinary Cerulean talk/signs, seven random-picker branches, and two indoor maps.
+  ...['CooltrainerMText', 'SuperNerd1Text', 'SuperNerd2Text', 'GuardText', 'CooltrainerF2Text',
+    'SuperNerd3Text', 'SignText', 'TrainerTipsText', 'BikeShopSign', 'GymSign']
+    .flatMap(name => [`CeruleanCity${name}`, `_CeruleanCity${name}`]),
+  ...['ElectrodeUseSonicboomText', 'ElectrodePunchText', 'ElectrodeWithdrawText']
+    .flatMap(name => [`CeruleanCityCooltrainerF1Text.${name}`, `_CeruleanCityCooltrainerF1${name}`]),
+  ...['TookASnoozeText', 'IsLoafingAroundText', 'TurnedAwayText', 'IgnoredOrdersText']
+    .flatMap(name => [`CeruleanCityElectrodeText.${name}`, `_CeruleanCityElectrode${name}`]),
+  ...['SuperNerdText', 'GentlemanText'].flatMap(name => [`CeruleanPokecenter${name}`, `_CeruleanPokecenter${name}`]),
+  ...['CooltrainerMText', 'CooltrainerFText'].flatMap(name => [`CeruleanMart${name}`, `_CeruleanMart${name}`]),
+  'CeruleanCityPokecenterBenchGuyText', '_CeruleanPokecenterGuyText',
   // B1 checkpoint-04: B2F Rocket header texts and deferred story display texts.
   'MtMoonB2FJessieJamesText', 'MtMoonB2FText12', 'MtMoonB2FText13', 'MtMoonB2FText14',
   'MtMoonB2FSuperNerdThenThisIsMineText', '_MtMoonB2FSuperNerdThenThisIsMineText',
@@ -129,7 +171,10 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
 /** The same slice's TextPointers tables. */
 export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers', 'DiglettsCaveRoute11_TextPointers', 'Route3_TextPointers',
   'Route4_TextPointers', 'MtMoon1F_TextPointers', 'MtMoonB1F_TextPointers', 'MtMoonB2F_TextPointers', 'MtMoonPokecenter_TextPointers',
-  'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers'];
+  'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers',
+  'CeruleanCity_TextPointers', 'CeruleanPokecenter_TextPointers', 'CeruleanMart_TextPointers',
+  'CeruleanTrashedHouse_TextPointers', 'CeruleanBadgeHouse_TextPointers',
+  'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

@@ -362,6 +362,13 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   PewterCity:          { offset: symToOffset(0x06, 0x5448), bank: 0x06, count: 14 },
   PewterPokecenter:    { offset: symToOffset(0x17, 0x4486), bank: 0x17, count: 6 },
   PewterMart:          { offset: symToOffset(0x1d, 0x44f3), bank: 0x1d, count: 3 },
+  CeruleanCity:        { offset: symToOffset(0x06, 0x56cd), bank: 0x06, count: 17 },
+  CeruleanPokecenter:  { offset: symToOffset(0x17, 0x4507), bank: 0x17, count: 5 },
+  CeruleanMart:        { offset: symToOffset(0x17, 0x4766), bank: 0x17, count: 3 },
+  CeruleanTrashedHouse: { offset: symToOffset(0x07, 0x4ed3), bank: 0x07, count: 3 },
+  CeruleanBadgeHouse: { offset: symToOffset(0x1d, 0x4659), bank: 0x1d, count: 1 },
+  CeruleanMelaniesHouse: { offset: symToOffset(0x07, 0x4f44), bank: 0x07, count: 4 },
+  BikeShop: { offset: symToOffset(0x07, 0x5048), bank: 0x07, count: 3 },
   PewterNidoranHouse:  { offset: symToOffset(0x07, 0x4e40), bank: 0x07, count: 3 },
   PewterSpeechHouse:   { offset: symToOffset(0x07, 0x4e95), bank: 0x07, count: 2 },
   // V3 Museum + Gym — note 88, pret symbols.

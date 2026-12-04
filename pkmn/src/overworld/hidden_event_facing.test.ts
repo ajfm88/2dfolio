@@ -56,7 +56,9 @@ const MAP_CONSTANTS: Record<string, string> = {
   VIRIDIAN_POKECENTER: 'ViridianPokecenter', VIRIDIAN_SCHOOL_HOUSE: 'ViridianSchoolHouse', VIRIDIAN_FOREST: 'ViridianForest',
   MUSEUM_1F: 'Museum1F', PEWTER_GYM: 'PewterGym', PEWTER_POKECENTER: 'PewterPokecenter',
   ROUTE_4: 'Route4', MT_MOON_POKECENTER: 'MtMoonPokecenter',
+  CERULEAN_CITY: 'CeruleanCity', CERULEAN_POKECENTER: 'CeruleanPokecenter',
   MT_MOON_B2F: 'MtMoonB2F',
+  BIKE_SHOP: 'BikeShop',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};

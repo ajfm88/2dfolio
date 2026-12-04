@@ -10,6 +10,7 @@ import type { Player, Interaction } from './player';
 import type { GameMap } from './map';
 import type { Npc } from './npc';
 import { mapTextKind, mapTextCall } from '../text/map_text_calls';
+import { getTextProgramData } from '../text/program_data';
 import type { PikachuFollower } from '../pikachu/pikachu_follower';
 import type { BattlePokemon } from '../battle';
 import type { Bag } from '../items';
@@ -29,6 +30,7 @@ import type { StepCounters, StepEndCheck } from './step_end';
 import { beginWalkingPoison } from './walking_poison';
 import type { WalkingPoisonPending } from './walking_poison';
 import '../story/small_text_handlers';
+import '../story/cerulean_small_buildings';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/pewter_gym';
@@ -51,6 +53,7 @@ import {
 } from '../story/viridian_city';
 import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startTrainerWalkUp } from './map_trainers';
 import { mtMoonB2FScript } from './mt_moon_b2f';
+import { ceruleanCityScript } from './cerulean_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
 import { setSpriteIndex } from './sprite_index';
@@ -271,7 +274,11 @@ function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItem
   const alternate = deps.currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2')
     : deps.currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL');
   const call = mapTextCall(deps.currentMapName, textId, undefined, alternate);
-  const handler = call?.call === 'handler' ? getTextHandler(deps.currentMapName, textId)
+  // A table entry that prints a text_far and then continues in text_asm (the PlayCry mons) is code too:
+  // its registered handler runs the whole entry. So is a text_asm PrintText wrapper (the Bike Shop woman) on a
+  // map with auto text boxes, where the textbox path below has no program. Without a handler, both keep that path.
+  const asmTail = call?.call === 'text' && getTextProgramData().programs[call.program]?.some(op => op.op === 'asm');
+  const handler = call?.call === 'handler' || call?.call === 'printText' || asmTail ? getTextHandler(deps.currentMapName, textId)
     : call?.call === 'script' ? getTextScript(call.script) : undefined;
   if (!handler) return null; // unmigrated/excluded callers retain their existing path
   return { type: 'script', commands: applyMapAutoTextBox(handler(textContext(deps, shopItems)), deps.currentMapName) };
@@ -369,6 +376,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // A trainer may spot the player at a ledge hop's midpoint (V4 checkpoint-04): the boundary
   // check above is the zero-counter test, so no busy guard is needed here.
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
+  if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
   if (TRAINER_MAPS.has(currentMapName)) return trainerMapScript(currentMapName, player, npcs, ow);
 
   if (currentMapName === PEWTER_CITY) {

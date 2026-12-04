@@ -1,0 +1,78 @@
+{
+  "name": "CeruleanTrashedHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "HOUSE",
+  "connections": [],
+  "blocks": [
+    26,
+    31,
+    22,
+    23,
+    30,
+    28,
+    29,
+    27,
+    15,
+    32,
+    33,
+    15,
+    6,
+    11,
+    27,
+    34
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeruleanCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "destMap": "CeruleanCity",
+      "destWarpId": 7
+    }
+  ],
+  "signs": [
+    {
+      "textId": 3,
+      "x": 3,
+      "y": 0,
+      "text": "TEAM ROCKET left\na way out!"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "fishing_guru",
+      "sprite": "fishing_guru",
+      "x": 2,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "girl",
+      "sprite": "girl",
+      "x": 5,
+      "y": 6,
+      "movement": "walk",
+      "dialogue": "TEAM ROCKET must\nbe trying to DIG\ntheir way into no\ngood!",
+      "walkDir": "left_right"
+    }
+  ]
+}

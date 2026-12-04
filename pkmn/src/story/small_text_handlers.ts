@@ -9,6 +9,8 @@ import { shouldPikachuFollow } from '../pikachu/pikachu_follower';
 import { getPikachuHappiness } from '../pikachu/pikachu_happiness';
 import { tradeDialogue } from './trade_dialogue';
 import { TOGGLE } from '../overworld/toggleable_objects';
+import { currentOverworldRandom } from '../overworld/overworld_random';
+import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
 const monText = (program: string, species: number, box: 'new' | 'keep' = 'new') => () =>
@@ -18,6 +20,34 @@ registerTextHandler('ViridianNicknameHouse', 3, monText('ViridianNicknameHouseSp
 registerTextHandler('ViridianPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('PewterPokecenter', 6, monText('NurseChanseyText', 0x28));
 registerTextHandler('MtMoonPokecenter', 7, monText('NurseChanseyText', 0x28));
+registerTextHandler('CeruleanPokecenter', 5, monText('NurseChanseyText', 0x28));
+/** The two Cerulean handlers read hRandomAdd; neither calls Random. */
+export function ceruleanCooltrainerF1Text(): ScriptCommand[] {
+  const value = currentOverworldRandom().hRandomAdd;
+  const line = value >= 180 ? 'ElectrodeUseSonicboomText'
+    : value >= 100 ? 'ElectrodePunchText' : 'ElectrodeWithdrawText';
+  return displayTextID([print(`CeruleanCityCooltrainerF1Text.${line}`)]);
+}
+export function ceruleanElectrodeText(): ScriptCommand[] {
+  const value = currentOverworldRandom().hRandomAdd;
+  const line = value >= 180 ? 'TookASnoozeText' : value >= 120 ? 'IsLoafingAroundText'
+    : value >= 60 ? 'TurnedAwayText' : 'IgnoredOrdersText';
+  return displayTextID([print(`CeruleanCityElectrodeText.${line}`)]);
+}
+registerTextHandler('CeruleanCity', 7, ceruleanCooltrainerF1Text);
+registerTextHandler('CeruleanCity', 8, ceruleanElectrodeText);
+registerTextHandler('CeruleanTrashedHouse', 1, ctx => displayTextID([
+  print(`CeruleanTrashedHouseFishingGuruText.${ctx.bag.getCount('TM28') > 0 ? 'WhatsLostIsLostText' : 'TheyStoleATMText'}`),
+]));
+registerTextHandler('CeruleanBadgeHouse', 1, () => {
+  setCurrentMenuItem(0);
+  setListScrollOffset(0);
+  return displayTextID([
+    print('CeruleanBadgeHouseMiddleAgedManText.Text'),
+    print('CeruleanBadgeHouseMiddleAgedManText.WhichBadgeText'),
+    { type: 'badgeList' },
+  ]);
+});
 export function momText(ctx: TextHandlerContext): ScriptCommand[] {
   if (!ctx.hasFlag('GOT_STARTER')) return displayTextID([print('RedsHouse1FPrintMomText.WakeUpText')]);
   return displayTextID([print('RedsHouse1FMomYouShouldRestText'), { type: 'fadeOut' },
