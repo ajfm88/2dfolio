@@ -112,6 +112,7 @@ const MAP_PALETTE: Record<string, string> = {
   Museum1F: 'PEWTER',  // indoor maps take wLastMap's palette (SetPal_Overworld)
   Museum2F: 'PEWTER',
   PewterGym: 'PEWTER',
+  CeruleanGym: 'CERULEAN',
   CeruleanCity: 'CERULEAN',
   CeruleanPokecenter: 'CERULEAN',
   CeruleanMart: 'CERULEAN',
@@ -126,6 +127,7 @@ const MAP_PALETTE: Record<string, string> = {
   Route2: 'ROUTE',
   Route3: 'ROUTE',
   Route4: 'ROUTE',
+  Route24: 'ROUTE',
   MtMoon1F: 'CAVE',
   MtMoonB1F: 'CAVE',
   MtMoonB2F: 'CAVE',

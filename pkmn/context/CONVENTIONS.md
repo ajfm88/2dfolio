@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,566/8,566** as of 2026-12-02 (B2 checkpoint-03). No-ROM **8,117 pass / 449 skip**, 363 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,606/8,606** as of 2026-12-03 (B2 checkpoint-05). No-ROM **8,151 pass / 455 skip**, 367 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -359,6 +359,10 @@ The earlier Jessie-trigger guards flipped, and the fossil exit-walk test sets th
 **B2 checkpoint-02b (note 182 §14–§18, 2026-12-02)** adds `story/cerulean_small_buildings.test.ts` and `rom/__tests__/cerulean_small_buildings_extraction.test.ts` (ROM 8,543/8,543; no-ROM 8,096 pass / 447 skip, 361 files). They pin: the clerk's ROM menu and its no-delay question, CantAfford even at ¥999999, normal delay after the menu, a voucher in the PC counted as absent, and the exchange; Melanie's happiness boundary, NO/YES and the full-box outer wait; and, through the live overworld, the four `text_far` + `text_asm` cries (with Pewter's Nidoran) and the Bike Shop woman's `printText` handler. Map census tests count 42; the mirror holds 287 JSON.
 
 **B2 checkpoint-03 (note 182 §19–§23, 2026-12-02)** adds `overworld/cerulean_city_event.test.ts` and `rom/__tests__/cerulean_city_event_assets.test.ts` (ROM 8,566/8,566; no-ROM 8,117 pass / 449 skip, 363 files). They pin `CeruleanCity_Script`'s five states: both rival columns (start x, walk, party 3, the exit path per column, the alternate-start music, the Bill text read after the event), both Rocket tiles and facings, party 5, the TM28 gift with no outer wait, `CeruleanHideRocket`'s fade and guard swap, the full-bag retry, the blackout pass's `ClearScripts`, and Continue.
+
+**B2 checkpoint-04 (note 182 §24–§27, 2026-12-03)** adds `overworld/cerulean_gym.test.ts` and `rom/__tests__/cerulean_gym_assets.test.ts` (ROM 8,584/8,584; no-ROM 8,132 pass / 452 skip, 365 files). They pin Cerulean Gym's door, music, statues and Pikachu; both sight trainers and their meet music; Misty's `meetmaletrainer` before `gymLeaderNo` 2; the reward order (text 5, then 6 or 7); both `GiveItem` results and the nested re-talk with no outer wait; both trainers beaten after the win; the synchronous loss reset; Cascade's obedience cap and no stat boost; and Continue.
+
+**B2 checkpoint-05 (note 182 §28–§31, 2026-12-03)** adds `overworld/route24.test.ts` and `rom/__tests__/route24_assets.test.ts` (ROM 8,606/8,606; no-ROM 8,151 pass / 455 skip, 367 files). They pin Route 24's map, the Cerulean north connection (the east edge stays a border), the six header trainers' classes, parties and sight (4 for the grass Jr. Trainer M), the Rocket's Nugget-before-battle order with both jingles, the full-bag push-back and state 4, the (10,15) trigger gated on `GOT_NUGGET`, the loss (Nugget kept, no rematch) and the win, Damian's outer waits (unlike Melanie's) and all four gift branches, TM45, and Continue.
 
 **Current battle audit (note 141, 2026-11-24).** Checkpoint-01 added ten
 both-actor fixed-damage and Counter immunity cases in

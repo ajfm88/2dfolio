@@ -584,6 +584,94 @@
         "program": "_CeruleanCityTrainerTipsText"
       }
     ],
+    "CeruleanGymAfterBattleText1": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymAfterBattleText1"
+      }
+    ],
+    "CeruleanGymAfterBattleText2": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymAfterBattleText2"
+      }
+    ],
+    "CeruleanGymBattleText1": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymBattleText1"
+      }
+    ],
+    "CeruleanGymBattleText2": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymBattleText2"
+      }
+    ],
+    "CeruleanGymEndBattleText1": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymEndBattleText1"
+      }
+    ],
+    "CeruleanGymEndBattleText2": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymEndBattleText2"
+      }
+    ],
+    "CeruleanGymGymGuideText.BeatMistyText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymGymGuideBeatMistyText"
+      }
+    ],
+    "CeruleanGymGymGuideText.ChampInMakingText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymGymGuideChampInMakingText"
+      }
+    ],
+    "CeruleanGymMistyCascadeBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymMistyCascadeBadgeInfoText"
+      }
+    ],
+    "CeruleanGymMistyReceivedCascadeBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymMistyReceivedCascadeBadgeText"
+      }
+    ],
+    "CeruleanGymMistyReceivedTM11Text": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymMistyReceivedTM11Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "CeruleanGymMistyTM11NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymMistyTM11NoRoomText"
+      }
+    ],
+    "CeruleanGymMistyText.PreBattleText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymMistyPreBattleText"
+      }
+    ],
+    "CeruleanGymMistyText.TM11ExplanationText": [
+      {
+        "op": "far",
+        "program": "_CeruleanGymMistyTM11ExplanationText"
+      }
+    ],
     "CeruleanMartCooltrainerFText": [
       {
         "op": "far",
@@ -3431,6 +3519,192 @@
         "program": "_Route22RivalBeforeBattleText2"
       }
     ],
+    "Route24CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route24CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerF1BattleText"
+      }
+    ],
+    "Route24CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route24CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route24CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerF2BattleText"
+      }
+    ],
+    "Route24CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route24CooltrainerM1Text.DefeatedText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1DefeatedText"
+      }
+    ],
+    "Route24CooltrainerM1Text.JoinTeamRocketText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1JoinTeamRocketText"
+      }
+    ],
+    "Route24CooltrainerM1Text.NoRoomText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1NoRoomText"
+      }
+    ],
+    "Route24CooltrainerM1Text.ReceivedNuggetText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1ReceivedNuggetText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "promptButton"
+      }
+    ],
+    "Route24CooltrainerM1Text.YouBeatOurContestText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1YouBeatOurContestText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1YouJustEarnedAPrizeText"
+      }
+    ],
+    "Route24CooltrainerM1Text.YouCouldBecomeATopLeaderText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM1YouCouldBecomeATopLeaderText"
+      }
+    ],
+    "Route24CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route24CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM2BattleText"
+      }
+    ],
+    "Route24CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route24CooltrainerM3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM3AfterBattleText"
+      }
+    ],
+    "Route24CooltrainerM3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM3BattleText"
+      }
+    ],
+    "Route24CooltrainerM3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24CooltrainerM3EndBattleText"
+      }
+    ],
+    "Route24DamianText1": [
+      {
+        "op": "far",
+        "program": "_Route24DamianText1"
+      }
+    ],
+    "Route24DamianText2": [
+      {
+        "op": "far",
+        "program": "_Route24DamianText2"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "Route24DamianText3": [
+      {
+        "op": "far",
+        "program": "_Route24DamianText3"
+      }
+    ],
+    "Route24DamianText4": [
+      {
+        "op": "far",
+        "program": "_Route24DamianText4"
+      }
+    ],
+    "Route24Youngster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24Youngster1AfterBattleText"
+      }
+    ],
+    "Route24Youngster1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route24Youngster1BattleText"
+      }
+    ],
+    "Route24Youngster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24Youngster1EndBattleText"
+      }
+    ],
+    "Route24Youngster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24Youngster2AfterBattleText"
+      }
+    ],
+    "Route24Youngster2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route24Youngster2BattleText"
+      }
+    ],
+    "Route24Youngster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route24Youngster2EndBattleText"
+      }
+    ],
     "Route2DiglettsCaveSignText": [
       {
         "op": "far",
@@ -5461,6 +5735,90 @@
       {
         "op": "text",
         "text": "TRAINER TIPS\fPressing B Button\nduring evolution\ncancels the whole\nprocess.<DONE>"
+      }
+    ],
+    "_CeruleanGymAfterBattleText1": [
+      {
+        "op": "text",
+        "text": "You have to face\nother trainers to\nfind out how good\nyou really are.<DONE>"
+      }
+    ],
+    "_CeruleanGymAfterBattleText2": [
+      {
+        "op": "text",
+        "text": "MISTY is going to\nkeep improving!\fShe won't lose to\nsomeone like you!<DONE>"
+      }
+    ],
+    "_CeruleanGymBattleText1": [
+      {
+        "op": "text",
+        "text": "I'm more than good\nenough for you!\fMISTY can wait!<DONE>"
+      }
+    ],
+    "_CeruleanGymBattleText2": [
+      {
+        "op": "text",
+        "text": "Splash!\fI'm first up!\nLet's do it!<DONE>"
+      }
+    ],
+    "_CeruleanGymEndBattleText1": [
+      {
+        "op": "text",
+        "text": "You\noverwhelmed me!<PROMPT>"
+      }
+    ],
+    "_CeruleanGymEndBattleText2": [
+      {
+        "op": "text",
+        "text": "That\ncan't be!<PROMPT>"
+      }
+    ],
+    "_CeruleanGymGymGuideBeatMistyText": [
+      {
+        "op": "text",
+        "text": "You beat MISTY!\nWhat'd I tell ya?\fYou and me, kid,\nwe make a pretty\ndarn good team!<DONE>"
+      }
+    ],
+    "_CeruleanGymGymGuideChampInMakingText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fHere's my advice!\fThe LEADER, MISTY,\nis a pro who uses\nwater POKéMON!\fYou can drain all\ntheir water with\nplant POKéMON!\fOr, zap them with\nelectricity!<DONE>"
+      }
+    ],
+    "_CeruleanGymMistyCascadeBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "The CASCADEBADGE\nmakes all POKéMON\nup to L30 obey!\fThat includes\neven outsiders!\fThere's more, you\ncan now use CUT\nanytime!\fYou can CUT down\nsmall bushes to\nopen new paths!\fYou can also have\nmy favorite TM!<DONE>"
+      }
+    ],
+    "_CeruleanGymMistyPreBattleText": [
+      {
+        "op": "text",
+        "text": "Hi, you're a new\nface!\fWhat's your policy\non POKéMON? What\nis your approach?\fMy policy is an\nall-out offensive\nwith water-type\nPOKéMON!\fMISTY, the world-\nfamous beauty, is\nyour host!\fAre you ready,\nsweetie?<DONE>"
+      }
+    ],
+    "_CeruleanGymMistyReceivedCascadeBadgeText": [
+      {
+        "op": "text",
+        "text": "I can't\nbelieve I lost!\fAll right!\fYou can have the\nCASCADEBADGE to\nshow you beat me!<PROMPT>"
+      }
+    ],
+    "_CeruleanGymMistyReceivedTM11Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nTM11!"
+      }
+    ],
+    "_CeruleanGymMistyTM11ExplanationText": [
+      {
+        "op": "text",
+        "text": "TM11 teaches\nBUBBLEBEAM!\fUse it on an\naquatic POKéMON!<DONE>"
+      }
+    ],
+    "_CeruleanGymMistyTM11NoRoomText": [
+      {
+        "op": "text",
+        "text": "You better make\nroom for this!<DONE>"
       }
     ],
     "_CeruleanMartCooltrainerFText": [
@@ -8710,6 +9068,188 @@
         "text": "<RIVAL>: What?\n<PLAYER>! What a\nsurprise to see\nyou here!\fSo you're going to\nPOKéMON LEAGUE?\fYou collected all\nthe BADGEs too?\nThat's cool!\fThen I'll whip\nyou, <PLAYER>, as\na warmup for\nPOKéMON LEAGUE!\fCome on!<DONE>"
       }
     ],
+    "_Route24CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I did my best, so\nI've no regrets!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "I'm No. 4!\nGetting tired?<DONE>"
+      }
+    ],
+    "_Route24CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "I lost\ntoo!<PROMPT>"
+      }
+    ],
+    "_Route24CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I did my best, I\nhave no regrets!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "I'm second!\nNow it's serious!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "How could I\nlose?<PROMPT>"
+      }
+    ],
+    "_Route24CooltrainerM1DefeatedText": [
+      {
+        "op": "text",
+        "text": "Arrgh!\nYou are good!<PROMPT>"
+      }
+    ],
+    "_Route24CooltrainerM1JoinTeamRocketText": [
+      {
+        "op": "text",
+        "text": "By the way, would\nyou like to join\nTEAM ROCKET?\fWe're a group\ndedicated to evil\nusing POKéMON!\fWant to join?\fAre you sure?\fCome on, join us!\fI'm telling you\nto join!\fOK, you need\nconvincing!\fI'll make you an\noffer you can't\nrefuse!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM1NoRoomText": [
+      {
+        "op": "text",
+        "text": "You don't have\nany room!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM1ReceivedNuggetText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\na "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_Route24CooltrainerM1YouBeatOurContestText": [
+      {
+        "op": "text",
+        "text": "Congratulations!\nYou beat our 5\ncontest trainers!"
+      }
+    ],
+    "_Route24CooltrainerM1YouCouldBecomeATopLeaderText": [
+      {
+        "op": "text",
+        "text": "With your ability,\nyou could become\na top leader in\nTEAM ROCKET!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM1YouJustEarnedAPrizeText": [
+      {
+        "op": "text",
+        "text": "\fYou just earned a\nfabulous prize!<PROMPT>"
+      }
+    ],
+    "_Route24CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I hid because the\npeople on the\nbridge scared me!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "I saw your feat\nfrom the grass!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nthought not!<PROMPT>"
+      }
+    ],
+    "_Route24CooltrainerM3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I did my best, I\nhave no regrets!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM3BattleText": [
+      {
+        "op": "text",
+        "text": "OK! I'm No. 5!\nI'll stomp you!<DONE>"
+      }
+    ],
+    "_Route24CooltrainerM3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoa!\nToo much!<PROMPT>"
+      }
+    ],
+    "_Route24DamianText1": [
+      {
+        "op": "text",
+        "text": "I'm not good at\nraising POKéMON.\fI should release\nmy CHARMANDER\nbecause I haven't\nraised it well...\fIf you promise me\nyou'll care for\nit, it's yours.<DONE>"
+      }
+    ],
+    "_Route24DamianText2": [
+      {
+        "op": "text",
+        "text": "Take good care of\nmy CHARMANDER!"
+      }
+    ],
+    "_Route24DamianText3": [
+      {
+        "op": "text",
+        "text": "Oh... I'd better\nrelease it then.<DONE>"
+      }
+    ],
+    "_Route24DamianText4": [
+      {
+        "op": "text",
+        "text": "How's CHARMANDER\ndoing?<DONE>"
+      }
+    ],
+    "_Route24Youngster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I did my best, I\nhave no regrets!<DONE>"
+      }
+    ],
+    "_Route24Youngster1BattleText": [
+      {
+        "op": "text",
+        "text": "Here's No. 3!\nI won't be easy!<DONE>"
+      }
+    ],
+    "_Route24Youngster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ow!\nStomped flat!<PROMPT>"
+      }
+    ],
+    "_Route24Youngster2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I did my best, I\nhave no regrets!<DONE>"
+      }
+    ],
+    "_Route24Youngster2BattleText": [
+      {
+        "op": "text",
+        "text": "This is NUGGET\nBRIDGE! Beat us 5\ntrainers and win\na fabulous prize!\fThink you got\nwhat it takes?<DONE>"
+      }
+    ],
+    "_Route24Youngster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoo!\nGood stuff!<PROMPT>"
+      }
+    ],
     "_Route2DiglettsCaveSignText": [
       {
         "op": "text",
@@ -10789,6 +11329,35 @@
         "program": "Route4SignText"
       }
     ],
+    "Route24_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
     "MtMoon1F_TextPointers": [
       {
         "call": "handler"
@@ -11253,6 +11822,32 @@
       {
         "call": "text",
         "program": "PewterGymTM34NoRoomText"
+      }
+    ],
+    "CeruleanGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanGymMistyCascadeBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanGymMistyReceivedTM11Text"
+      },
+      {
+        "call": "text",
+        "program": "CeruleanGymMistyTM11NoRoomText"
       }
     ]
   },

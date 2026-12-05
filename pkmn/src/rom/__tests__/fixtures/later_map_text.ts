@@ -5,6 +5,24 @@
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
 export const LATER_MAP_PROGRAMS: readonly string[] = [
+  // B2 checkpoint-05: Rocket's six subtexts, six trainer headers and Damian's four texts.
+  ...['YouBeatOurContestText', 'ReceivedNuggetText', 'NoRoomText', 'JoinTeamRocketText',
+    'DefeatedText', 'YouCouldBecomeATopLeaderText'].map(name => `Route24CooltrainerM1Text.${name}`),
+  ...['YouBeatOurContestText', 'YouJustEarnedAPrizeText', 'ReceivedNuggetText', 'NoRoomText',
+    'JoinTeamRocketText', 'DefeatedText', 'YouCouldBecomeATopLeaderText'].map(name => `_Route24CooltrainerM1${name}`),
+  ...['CooltrainerM2', 'CooltrainerM3', 'CooltrainerF1', 'Youngster1', 'CooltrainerF2', 'Youngster2']
+    .flatMap(who => ['Battle', 'EndBattle', 'AfterBattle']
+      .flatMap(kind => [`Route24${who}${kind}Text`, `_Route24${who}${kind}Text`])),
+  ...[1, 2, 3, 4].flatMap(n => [`Route24DamianText${n}`, `_Route24DamianText${n}`]),
+  // B2 checkpoint-04: Misty, both trainer headers, and the guide.
+  'CeruleanGymMistyText.PreBattleText', '_CeruleanGymMistyPreBattleText',
+  'CeruleanGymMistyText.TM11ExplanationText', '_CeruleanGymMistyTM11ExplanationText',
+  ...['CascadeBadgeInfoText', 'ReceivedTM11Text', 'TM11NoRoomText', 'ReceivedCascadeBadgeText']
+    .flatMap(name => [`CeruleanGymMisty${name}`, `_CeruleanGymMisty${name}`]),
+  ...[1, 2].flatMap(n => ['Battle', 'EndBattle', 'AfterBattle']
+    .flatMap(kind => [`CeruleanGym${kind}Text${n}`, `_CeruleanGym${kind}Text${n}`])),
+  'CeruleanGymGymGuideText.ChampInMakingText', '_CeruleanGymGymGuideChampInMakingText',
+  'CeruleanGymGymGuideText.BeatMistyText', '_CeruleanGymGymGuideBeatMistyText',
   // B2 checkpoint-03: the rival and the Rocket thief (the received TM has two far children).
   'CeruleanCityRivalText.PreBattleText', '_CeruleanCityRivalPreBattleText',
   'CeruleanCityRivalDefeatedText', '_CeruleanCityRivalDefeatedText',
@@ -170,8 +188,8 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
 
 /** The same slice's TextPointers tables. */
 export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers', 'DiglettsCaveRoute11_TextPointers', 'Route3_TextPointers',
-  'Route4_TextPointers', 'MtMoon1F_TextPointers', 'MtMoonB1F_TextPointers', 'MtMoonB2F_TextPointers', 'MtMoonPokecenter_TextPointers',
-  'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers',
+  'Route4_TextPointers', 'Route24_TextPointers', 'MtMoon1F_TextPointers', 'MtMoonB1F_TextPointers', 'MtMoonB2F_TextPointers', 'MtMoonPokecenter_TextPointers',
+  'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers', 'CeruleanGym_TextPointers',
   'CeruleanCity_TextPointers', 'CeruleanPokecenter_TextPointers', 'CeruleanMart_TextPointers',
   'CeruleanTrashedHouse_TextPointers', 'CeruleanBadgeHouse_TextPointers',
   'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers'];

@@ -146,7 +146,7 @@ Everything else runs inside `game/`:
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-12-02 (B2 checkpoint-03): 8,566/8,566.** No-ROM 8,117 pass / 449 skip, 363 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-12-03 (B2 checkpoint-05): 8,606/8,606.** No-ROM 8,151 pass / 455 skip, 367 files; both suites passed with `--maxWorkers=2`.
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s
@@ -160,8 +160,8 @@ Lost with the old copy (rebuild only if needed): `scripts/_extract_maps_only.ts`
 
 Milestones **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4, V5 and B1 are done** (13 of 36); **Phase V is complete** (DECISIONS
 #139). The game runs with no ROM, from committed `data/` + `static/` (287 JSON, 540 PNGs,
-eight tilemaps): 42 runtime-wired maps from Pallet Town through Pewter, Routes 3–4, the Mt. Moon Pokécenter, all three Mt. Moon floors, Diglett's Cave and Cerulean City with its Pokécenter, Mart, Trashed House, Badge House, Bike Shop and Melanie's house, Brock and the
-first badge, a battle engine ported from the ASM, and the overworld at the Game Boy's 59.7275 Hz on the ASM's
+eight tilemaps): 44 runtime-wired maps from Pallet Town through Pewter, Routes 3–4 and 24, the Mt. Moon Pokécenter, all three Mt. Moon floors, Diglett's Cave and Cerulean City with its Pokécenter, Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Brock and
+Misty with the first two badges, Nugget Bridge and Damian's Charmander, a battle engine ported from the ASM, and the overworld at the Game Boy's 59.7275 Hz on the ASM's
 2-frame pass (DECISIONS #33, #36). Phase V has rebuilt the 30 maps the lost July–August copy had reached
 (DECISIONS #26), and V5 restored the rest of its fixes. Notes 134–137 and the 07b/08b reviews are closed.
 Note 137 adds a standalone development preview. The game's original opening integration remains open.

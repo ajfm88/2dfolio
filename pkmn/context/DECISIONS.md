@@ -2326,6 +2326,14 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      buildings, the rival and Rocket thief, the Gym, Route 24, Route 25 + Bill's house map, Bill's event, the
      closing walkthrough), roughly 12–18 sessions. B2 adds no new field item uses.
 
+184. **The attack move animations (#94) run right after B2 closes** (user, 2026-12-03).
+     *The user: "after b2 which is cerulean, sounds great".* This settles #94's open placement. The slice is the full pret
+     `move_anim` interpreter that #94 describes. Claude's rough size, given before any tracing: 7–9 checkpoints. They
+     are extraction; the interpreter core with BATTLE ANIMATION ON; screen effects; mon-sprite effects; the per-move
+     sound and timing; two audit passes over the 165 moves and the non-move animations, with a debug viewer; and
+     room for play-test fixes. It grows from A5e's sub-animation player. The roles are #183's. Claude writes the plan
+     note when B2's closing walkthrough passes.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

@@ -332,6 +332,7 @@ export const PICK_UP_ITEM_TEXT_ADDR = 0x23ef;
 export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count: number }> = {
   Route3: { offset: symToOffset(0x15, 0x5525), bank: 0x15, count: 10 },
   Route4: { offset: symToOffset(0x15, 0x5685), bank: 0x15, count: 6 },
+  Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
   MtMoon1F: { offset: symToOffset(0x12, 0x5978), bank: 0x12, count: 14 },
   MtMoonB1F: { offset: symToOffset(0x14, 0x5a88), bank: 0x14, count: 1 },
   MtMoonB2F: { offset: symToOffset(0x12, 0x5f9c), bank: 0x12, count: 14 },
@@ -375,6 +376,7 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Museum1F:            { offset: symToOffset(0x17, 0x4124), bank: 0x17, count: 5 },
   Museum2F:            { offset: symToOffset(0x17, 0x41c4), bank: 0x17, count: 7 },
   PewterGym:           { offset: symToOffset(0x17, 0x4312), bank: 0x17, count: 6 },
+  CeruleanGym:         { offset: symToOffset(0x17, 0x461a), bank: 0x17, count: 7 },
 };
 
 // ── Palette Data ──────────────────────────────────────────────

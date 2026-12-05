@@ -26,9 +26,13 @@ exports[`checkpoint-08b executable retirement manifests > keeps every surviving 
   "script/script_controller.ts imports initExperience",
   "story/cerulean_city.ts calls meetMusicFor",
   "story/cerulean_city.ts imports meetMusicFor",
+  "story/cerulean_gym.ts calls meetMusicFor",
+  "story/cerulean_gym.ts imports meetMusicFor",
   "story/mt_moon_b2f.ts calls meetMusicFor",
   "story/mt_moon_b2f.ts imports meetMusicFor",
   "story/oaks_lab.ts calls rivalStarterAfterLabBattle",
   "story/oaks_lab.ts imports rivalStarterAfterLabBattle",
+  "story/route24.ts calls meetMusicFor",
+  "story/route24.ts imports meetMusicFor",
 ]
 `;

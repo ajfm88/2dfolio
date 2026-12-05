@@ -124,7 +124,7 @@ split freely.
 
 ## Phase A — Core systems (6 slices)
 
-**A5 is complete:** A5e closed 2026-11-06 (note 85); A5f closed 2026-11-07 (note 87 §27). Attack move animations remain a separate later slice (#94). The rows below are milestones.
+**A5 is complete:** A5e closed 2026-11-06 (note 85); A5f closed 2026-11-07 (note 87 §27). Attack move animations remain a separate later slice (#94); they run right after B2 closes (#184). The rows below are milestones.
 
 Re-scoped 2026-09-22 against what upstream **already has**: whiteout
 (`handleBlackoutWarp`), badge stat boosts, hidden-item pickup, the trainer
@@ -169,7 +169,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | B1 ✅ | **Mt. Moon** — Route 4, Mt Moon 1F/B1F/B2F; cave trainers, items, Rockets, fossil choice event (note 151, DECISIONS #180–#181; 01–04 ✅ 2026-11-29; 05a–c, 06a/b ✅ 2026-11-30; 07a1, 07a2 ✅ 2026-12-01; 08a/08b item prices and key flags ✅ 2026-12-01; 07a3 field Ethers ✅ 2026-12-01; 07b1 RefusingText data, 07b2 the five stones, 07b3 Rare Candy ✅ 2026-12-01/02; closing walkthrough passed 2026-12-02 — **B1 done**, #182) | enter Mt Moon; battle trainers; choose Dome or Helix Fossil; exit east |
-| B2 🔨 | **Cerulean City** — city + buildings, Misty (Cascade Badge + TM11), Route 24 Nugget Bridge, Route 25 + Bill → S.S. Ticket, BikeShop (planned 2026-12-02: note 182, #183; 01 Cerulean City, its Pokécenter and Mart ✅ 2026-12-02; 02a the Trashed House and the Badge House ✅ 2026-12-02; 02b the Bike Shop and Melanie's house ✅ 2026-12-02; 03 the rival and the Rocket thief ✅ 2026-12-02; next: 04) | beat Misty; cross Nugget Bridge; help Bill → S.S. Ticket |
+| B2 🔨 | **Cerulean City** — city + buildings, Misty (Cascade Badge + TM11), Route 24 Nugget Bridge, Route 25 + Bill → S.S. Ticket, BikeShop (planned 2026-12-02: note 182, #183; 01 Cerulean City, its Pokécenter and Mart ✅ 2026-12-02; 02a the Trashed House and the Badge House ✅ 2026-12-02; 02b the Bike Shop and Melanie's house ✅ 2026-12-02; 03 the rival and the Rocket thief ✅ 2026-12-02; 04 the Gym and Misty ✅ 2026-12-03; 05 Route 24 and Nugget Bridge ✅ 2026-12-03; next: 06) | beat Misty; cross Nugget Bridge; help Bill → S.S. Ticket |
 
 ## Phase C — Vermilion (3 slices)
 

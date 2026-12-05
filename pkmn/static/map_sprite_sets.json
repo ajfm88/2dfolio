@@ -37,8 +37,10 @@
     "Museum1F": 52,
     "Museum2F": 53,
     "PewterGym": 54,
+    "CeruleanGym": 65,
     "Route3": 14,
     "Route4": 15,
+    "Route24": 35,
     "MtMoon1F": 59,
     "MtMoonB1F": 60,
     "MtMoonB2F": 61,
@@ -239,6 +241,12 @@
       7,
       36
     ],
+    "CeruleanGym": [
+      29,
+      6,
+      34,
+      36
+    ],
     "Route3": [
       12,
       4,
@@ -254,6 +262,17 @@
       6,
       6,
       71
+    ],
+    "Route24": [
+      7,
+      7,
+      7,
+      6,
+      4,
+      6,
+      4,
+      71,
+      7
     ],
     "MtMoon1F": [
       14,

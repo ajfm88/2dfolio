@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-12-02 (local) · **Phase:** B1 (Mt. Moon) is **complete** (DECISIONS #182; 13 of 36 milestones). **B2 (Cerulean) is planned** (note 182, #183). **B2 checkpoint-01 is complete** (note 182 §4–§7, player-verified). **B2 checkpoint-02a is complete** (note 182 §9–§13, player-verified). **B2 checkpoint-02b is complete** (note 182 §14–§18, player-verified). **B2 checkpoint-03 is complete** (note 182 §19–§23, player-verified). **Next: brief checkpoint-04** (Cerulean Gym and Misty).
+**Last updated:** 2026-12-03 (local) · **Phase:** B1 (Mt. Moon) is **complete** (DECISIONS #182; 13 of 36 milestones). **B2 (Cerulean) is planned** (note 182, #183). **B2 checkpoint-01 is complete** (note 182 §4–§7, player-verified). **B2 checkpoint-02a is complete** (note 182 §9–§13, player-verified). **B2 checkpoint-02b is complete** (note 182 §14–§18, player-verified). **B2 checkpoint-03 is complete** (note 182 §19–§23, player-verified). **B2 checkpoint-04 is complete** (note 182 §24–§27, player-verified). **B2 checkpoint-05 is complete** (note 182 §28–§31, player-verified). **Next: brief checkpoint-06** (Route 25 and Bill's house map), then 07 (Bill), the B2 walkthrough, then the move animations (#184).
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -163,7 +163,12 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~B2 checkpoint-02b~~ | Done 2026-12-02 (note 182 §14–§18): the Bike Shop and Melanie's house; player-verified. |
 | — | ~~Brief B2 checkpoint-03~~ | Done 2026-12-02 (note 182 §19; prompts `notes/189`/`190`). |
 | — | ~~B2 checkpoint-03~~ | Done 2026-12-02 (note 182 §19–§23): the rival and the Rocket thief; player-verified. |
-| 0 | **Brief B2 checkpoint-04 — START HERE** | Claude briefs Cerulean Gym and Misty (note 182 §2 item 4) and writes the Sol and Grok prompts. |
+| — | ~~Brief B2 checkpoint-04~~ | Done 2026-12-03 (note 182 §24; prompts `notes/191`/`192`). |
+| — | ~~B2 checkpoint-04~~ | Done 2026-12-03 (note 182 §24–§27): Cerulean Gym and Misty; player-verified. |
+| — | ~~Brief B2 checkpoint-05~~ | Done 2026-12-03 (note 182 §28; prompts `notes/193`/`194`). |
+| — | ~~B2 checkpoint-05~~ | Done 2026-12-03 (note 182 §28–§31): Route 24 and Nugget Bridge; player-verified. |
+| 0 | **Brief B2 checkpoint-06 — START HERE** | Route 25 and Bill's house map (note 182 outline item 6): Claude writes §32 and prompts `notes/195`/`196`, in §28's format. Open Route 24's east edge. |
+| — | **After B2 closes** | Attack move animations (#94, #184): the full pret `move_anim` interpreter, ~7–9 checkpoints. Claude plans it first. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -246,6 +251,44 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
+### 2026-12-03 - Sol/Grok/Claude/User: B2 checkpoint-05 complete; end of session
+
+- Sol implemented Route 24 and Nugget Bridge (note 182 §29). Grok BLOCKED (§30): the `GOT_NUGGET` gate on the (10,15) trigger was right but untested (mutation g passed).
+- Claude closed it (§31): a new `route24.test.ts` case pins the gate and that the trainers still engage. Mutation g now fails. The player gate passed. ROM 8,606/8,606; no-ROM 8,151 pass / 455 skip, 367 files.
+- **Next session: brief checkpoint-06** (Route 25 and Bill's house map), queue row 0. Notes for it:
+  - open Route 24's east edge (Route 24 → Route 25, offset 0; add `0x24: 'Route25'` to the map-id table);
+  - `Route25ToggleBillsScript` hides the Nugget Bridge guy (`TOGGLE_NUGGET_BRIDGE_GUY`) and toggles Bill: that is checkpoint-07;
+  - the next free note number is 195; note 182's next section is §32.
+
+### 2026-12-03 - Claude: B2 checkpoint-05 briefed
+
+- Briefed Route 24 and Nugget Bridge (note 182 §28; prompts `notes/193`/`194`).
+- Found:
+  - there are six header trainers, not five: the grass Jr. Trainer M at (5,20) has sight 4;
+  - the Rocket gives the Nugget before the battle, so a loss keeps it and he never offers a rematch;
+  - unlike Melanie, Damian never sets `wDoNotWait`, so his NO and repeat lines keep the outer wait;
+  - Route 24's east edge stays a border until checkpoint-06.
+- **Next: the user sends 193 to Sol, then 194 to Grok.**
+
+### 2026-12-03 - Sol/Grok/Claude/User: B2 checkpoint-04 complete
+
+- Sol implemented Cerulean Gym and Misty (note 182 §25). Grok PASSED (§26) with all eight mutations caught.
+- Claude's close-out read found nothing to fix (§27). The player gate passed. ROM 8,584/8,584; no-ROM 8,132 pass / 452 skip, 365 files.
+- The user placed the attack move animations right after B2 (#184).
+- **Next: brief checkpoint-05** (Route 24 and Nugget Bridge), queue row 0.
+
+### 2026-12-03 - Claude: B2 checkpoint-04 briefed
+
+- Briefed Cerulean Gym and Misty (note 182 §24; prompts `notes/191`/`192`), with Pewter Gym as the precedent and a table of how the two differ (§24.3).
+- Found:
+  - the first reward text is the badge info (text 5), and TM11's text has no explanation and no wait;
+  - nothing is toggled after the win, but both gym trainers are set beaten;
+  - the meet music is `meetmaletrainer`, because `wGymLeaderNo` is still 0 when `EngageMapTrainer` runs;
+  - the guide reads `BEAT_MISTY`, with no YES/NO;
+  - the statues are at y 11;
+  - obedience (cap 30) and "no Cascade stat boost" already hold in code, so they get tests only.
+- **Next: the user sends 191 to Sol, then 192 to Grok.**
+
 ### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-03 complete; end of day
 
 - Sol implemented the rival and the Rocket thief (note 182 §20). Grok PASSED (§21) with mutation d uncaught.
@@ -284,66 +327,3 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Backlogged the global edge stop in `GameMap.isWalkable` (note 57).
 - The player gate passed, including the hidden Rare Candy (§13). ROM 8,526/8,526; no-ROM 8,082 pass / 444 skip, 359 files.
 - **Next session: brief checkpoint-02b** (Bike Shop, Melanie), queue row 0.
-
-### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-01 complete
-
-- Sol extracted and wired Cerulean City, its Pokécenter and Mart (note 182 §5). Grok PASSED (§6), seven of seven mutations caught.
-- Claude fixed Grok's stale test title. The player gate passed (§7).
-- Brief correction: the hidden Rare Candy at (15,8) is only reachable through the Badge House's north door, so it moves to checkpoint-02's gate.
-- ROM 8,502/8,502; no-ROM 8,061 pass / 441 skip, 357 files.
-- Split checkpoint-02 into 02a (Trashed House, Badge House) and 02b (Bike Shop, Melanie) (note 182 §8). Briefed 02a (§9; prompts `notes/185`/`186`).
-- **Next: the user sends 185 to Sol, then 186 to Grok.**
-
-### 2026-12-02 - Claude/User: B1 closed; B2 outlined; checkpoint-01 briefed
-
-- The user played the B1 closing walkthrough with their real save; everything worked.
-- Marked B1 ✅ in PLAN.md, CLAUDE.md (13 of 36), PROJECT.md; DECISIONS #182.
-- Planned B2 with the user: same bar and roles as B1 (#183). Outline in `notes/182-b2-plan.md`: eight checkpoints; no new field item uses.
-- Briefed B2 checkpoint-01 (note 182 §4; prompts `notes/183`/`184`). Found: naming CeruleanCity in `maps.ts` opens Route 4's east edge by itself; the Electrode/Cooltrainer texts read `hRandomAdd` without calling `Random`; Guard1 starts OFF, Guard2 ON.
-- **Next: the user sends 183 to Sol, then 184 to Grok.**
-
-### 2026-12-02 - Sol/Grok/Claude/User: B1 checkpoint-07b3 complete; end of day
-
-- Sol implemented Rare Candy (`field_rare_candy.ts`, `field_medicine.ts`; note 151 §74). Grok BLOCKED (§75) on two points:
-  - USEDITEM: the brief was wrong. `cp CALCIUM + 1` skips it for `$28`.
-  - The level-up offer's background was unpinned.
-- Claude fixed both and proved the mutations now fail (§76). It also corrected §73.1.
-- The user passed every browser check. ROM 8,477/8,477; no-ROM 8,040 pass / 437 skip, 355 files.
-- **All planned B1 checkpoints are done.** STATUS's *In progress* is condensed; the old paragraph is in HISTORY.
-- **Next session: the B1 closing walkthrough** (queue row 0), then close B1 and plan B2.
-
-### 2026-12-02 - Claude: B1 checkpoint-07b3 briefed
-
-- Briefed Rare Candy (note 151 §73; prompts `notes/180`/`181`):
-  - the vitamin opening, then level +1, the new level's minimum experience, CalcStats and the HP gain;
-  - `RareCandyText` with its `get_item_1` quirk, then the LEVEL_UP stats box;
-  - `LearnMoveFromLevelUp` without a clear, then LEVELUP happiness and the Pikachu respawn;
-  - the evolution with B able to cancel, through 07b2's port, and the vitamins' return.
-- **Next: the user sends 180 to Sol, then 181 to Grok, then the player gate. The user plans to wrap up after that; the next session takes the B1 closing walkthrough.**
-
-### 2026-12-02 - Sol/Grok/Claude/User: B1 checkpoint-07b2 complete
-
-- Sol implemented the five field evolution stones (`field_stone.ts`, `field_medicine.ts`, a `FieldEvolutionPort` in `main.ts`; note 151 §70). Grok passed it (§71), seven of seven mutations caught, and proved the PikachuCry28 index.
-- Player gate: the move offer after evolving was drawn over the party screen. Claude fixed it with a cleared screen, plus a test (§72). Missing evolution music is the known stand-in gap (note 57, E2). The forget box's bottom border sits under the text box in the field, shared with TMs; logged in note 57.
-- The user passed the rest. ROM 8,467/8,467; no-ROM 8,030 pass / 437 skip, 354 files.
-- **Next: brief 07b3** (Rare Candy).
-
-### 2026-12-01 - Sol/Grok/Claude: B1 checkpoint-07b1 complete; 07b2 briefed
-
-- Sol extracted `RefusingText` (note 151 §66). Grok passed it (§67), four of four mutations caught.
-- ROM 8,458/8,458; no-ROM 8,021 pass / 437 skip, 353 files.
-- Briefed 07b2 (§69; prompts `notes/178`/`179`). Found that the stand-in evolution screen skips `LearnMoveFromLevelUp`; 07b2's field port adds it for stone evolutions.
-- **Next: the user sends 178 to Sol, then 179 to Grok.**
-
-### 2026-12-01 - Claude: B1 checkpoint-07b split; 07b1 briefed
-
-- Traced `ItemUseEvoStone`, `.useRareCandy` and `TryEvolvingMon`. The port has every piece except `RefusingText`. Field evolution reuses A4's trade pattern around upstream's stand-in evolution screen, which stays a known departure owned elsewhere.
-- Split 07b into 07b1 (data), 07b2 (the stones) and 07b3 (Rare Candy) (§65). Briefed 07b1 (§65.4; prompts `notes/176`/`177`).
-- **Next: the user sends 176 to Sol, then 177 to Grok.**
-
-### 2026-12-01 - Sol/Grok/Claude/User: B1 checkpoint-07a3 complete
-
-- Sol implemented the field Ether, Max Ether, Elixer and Max Elixer (`field_pp.ts`, plus `field_medicine.ts`, reusing `battle_item_pp.ts` and the type-2 move menu; note 151 §62).
-- Grok BLOCKED (§63): B-on-moves and the return tail weren't pinned. Claude added two tests; both mutations now fail (§64).
-- The user passed every browser check. ROM 8,455/8,455; no-ROM 8,019 pass / 436 skip, 352 files.
-- **Next: brief 07b** (Rare Candy and Moon Stone).

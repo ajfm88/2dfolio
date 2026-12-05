@@ -12,7 +12,7 @@ import { createPokemon, getAllSpeciesNames, getAllLoadedMoveIds, getMove } from 
 import { getPlayerId, getPlayerName } from './core/player_state';
 import { totalExpForLevel, expToNextLevel, initExperience } from './battle/experience';
 import { markOwned } from './pokedex_state';
-import { hasFlag, setFlag, clearFlag } from './events';
+import { hasFlag, setFlag, clearFlag, setMapScript } from './events';
 import { TOGGLE, hideObject, showObject } from './overworld/toggleable_objects';
 import { resetCeruleanEncounter } from './story/cerulean_city';
 import { BADGE_FLAGS } from './menus';
@@ -20,6 +20,8 @@ import { BADGE_FLAGS } from './menus';
 let enabled = false;
 let noEncounters = false;
 let noClip = false;
+let mistyResetHandler: (() => void) | null = null;
+let nuggetResetHandler: (() => void) | null = null;
 
 export function isNoEncounters(): boolean { return noEncounters; }
 export function isNoClip(): boolean { return noClip; }
@@ -54,6 +56,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },
   { label: 'Route 4 (west)', map: 'Route4', warpId: 0, stepPos: { x: 11, y: 6 } },
   { label: 'Route 4 (east)', map: 'Route4', warpId: 0, stepPos: { x: 24, y: 6 } },
+  { label: 'Route 24', map: 'Route24', warpId: 0, stepPos: { x: 10, y: 34 } },
   { label: 'Route 22',       map: 'Route22',       warpId: 0, stepPos: { x: 17, y: 4 } },
   // Indoor (warp 0 = entrance door, auto-steps in)
   { label: "Lab",                  map: 'OaksLab',              warpId: 0 },
@@ -76,6 +79,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Mt. Moon B1F exit', map: 'MtMoonB1F', warpId: 7 },
   { label: 'Mt. Moon B2F', map: 'MtMoonB2F', warpId: 0 },
   { label: 'Pewter Gym',          map: 'PewterGym',            warpId: 0 },
+  { label: 'Cerulean Gym',        map: 'CeruleanGym',          warpId: 0 },
   { label: 'Museum 1F',           map: 'Museum1F',             warpId: 0 },
   { label: 'Museum 2F',           map: 'Museum2F',             warpId: 0 },
   // Route 2 + Viridian Forest
@@ -247,8 +251,10 @@ function updatePanelVisibility(): void {
 }
 
 /** Call from main.ts each frame to keep panel in sync with battle state. */
-export function updateDebugPanel(battle: BattleState | null, bag: Bag | null, player?: Player, map?: GameMap, party?: BattlePokemon[], foreground = 'battle'): void {
+export function updateDebugPanel(battle: BattleState | null, bag: Bag | null, player?: Player, map?: GameMap, party?: BattlePokemon[], foreground = 'battle', resetMisty?: () => void, resetNugget?: () => void): void {
   if (!enabled) return;
+  mistyResetHandler = resetMisty ?? null;
+  nuggetResetHandler = resetNugget ?? null;
   if (!panel) panel = createPanel();
 
   const playerReady = !!battle?.wBattleMonSpecies && !!battle.mem[A.wBattleMonNick];
@@ -336,6 +342,26 @@ function rebuildPanel(): void {
     }
   }));
   panel.appendChild(ceruleanRow);
+
+  const mistyRow = row();
+  mistyRow.appendChild(btn('Reset Misty', () => {
+    clearFlag('BEAT_MISTY');
+    clearFlag('GOT_TM11');
+    clearFlag('BADGE_2');
+    setMapScript('CeruleanGym', 0);
+    while (currentBag?.remove('TM11')) { /* remove all copies */ }
+    mistyResetHandler?.();
+  }));
+  panel.appendChild(mistyRow);
+
+  const nuggetRow = row();
+  nuggetRow.appendChild(btn('Reset Nugget Bridge', () => {
+    for (const flag of ['GOT_NUGGET', 'NUGGET_REWARD_AVAILABLE', 'BEAT_ROUTE24_ROCKET', 'GOT_CHARMANDER_ON_ROUTE_24']) clearFlag(flag);
+    setMapScript('Route24', 0);
+    showObject(TOGGLE.ROUTE_24_ITEM);
+    nuggetResetHandler?.();
+  }));
+  panel.appendChild(nuggetRow);
 
   // Skip Intro button (only visible when intro not yet completed)
   const skipRow = row();
