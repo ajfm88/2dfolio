@@ -24,7 +24,7 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route24', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -87,6 +87,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   Museum1F: ['scientist', 'gambler', 'scientist', 'scientist', 'old_amber'],
   Museum2F: ['youngster', 'gramps', 'scientist', 'brunette_girl', 'hiker'],
   PewterGym: ['super_nerd', 'cooltrainer_m', 'gym_guide'],
+  CeruleanGym: ['brunette_girl', 'cooltrainer_f', 'swimmer', 'gym_guide'],
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
   MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
   CeruleanPokecenter: ['nurse', 'super_nerd', 'gentleman', 'link_receptionist', 'chansey'],
@@ -122,13 +123,13 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
 
 const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   PewterCity: 9, PewterNidoranHouse: 4, PewterMart: 4, PewterSpeechHouse: 3, PewterPokecenter: 7,
-  Route3: 9, Route4: 9, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
+  Route3: 9, Route4: 9, Route24: 9, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
   OaksLab: 5, ViridianPokecenter: 6, ViridianMart: 4, ViridianSchoolHouse: 4,
   ViridianNicknameHouse: 4, ViridianForest: 3, ViridianForestNorthGate: 3,
   ViridianForestSouthGate: 3, Route2Gate: 3, Route2TradeHouse: 3,
   RedsHouse1F: 2, BluesHouse: 2, DiglettsCaveRoute2: 2, RedsHouse2F: 1,
   // V3: Pikachu plus each distinct walking picture (old_amber is a still picture).
-  Museum1F: 3, Museum2F: 6, PewterGym: 4,
+  Museum1F: 3, Museum2F: 6, PewterGym: 4, CeruleanGym: 5,
   DiglettsCave: 1, DiglettsCaveRoute11: 2,
   CeruleanCity: 9, CeruleanPokecenter: 6, CeruleanMart: 4,
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
@@ -591,8 +592,8 @@ describeRom('A5b2 map sprite sets from the ROM', () => {
       if (mapId < maps.FIRST_INDOOR_MAP) {
         const setId = name === 'Route2' ? selectOutdoor(extracted, mapId, 0, 36) : selectOutdoor(extracted, mapId, 0, 0);
         w = walkingCopies(extracted.spriteSets[setId]);
-        // Route3 happens to have nine objects as well as nine walking copies; allocation still comes from its outdoor set.
-        if (name === 'Route3') expect(ids.length).toBe(9);
+        // These routes happen to have nine objects as well as nine walking copies; allocation still comes from the outdoor set.
+        if (name === 'Route3' || name === 'Route24') expect(ids.length).toBe(9);
         else expect(ids.length, name).not.toBe(w);
       } else {
         w = walkingCopies(allocateSlots(pictures.SPRITE_PIKACHU, sourceKind, ids));

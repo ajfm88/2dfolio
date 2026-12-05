@@ -34,6 +34,8 @@ import '../story/cerulean_small_buildings';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/pewter_gym';
+import '../story/cerulean_gym';
+import '../story/route24';
 import '../story/lab_text_handlers';
 import '../story/pokecenter';
 import '../story/pewter_pokecenter';
@@ -47,6 +49,8 @@ import { buildOakGrassScript, palletTownScript } from '../story/pallet_town';
 import { PEWTER_CITY, pewterCityScript } from '../story/pewter_city';
 import { MUSEUM_1F, museum1FScript } from '../story/museum_1f';
 import { PEWTER_GYM, pewterGymBrockPostBattle } from '../story/pewter_gym';
+import { CERULEAN_GYM, ceruleanGymMistyPostBattle } from '../story/cerulean_gym';
+import { ROUTE_24, ROUTE24_AFTER_ROCKET, ROUTE24_PLAYER_MOVING, route24RocketText, route24RocketWon } from '../story/route24';
 import {
   VIRIDIAN_CITY, viridianCityStep, buildSleepingOldManScript, buildGymLockedScript,
   buildOldMan2Script,
@@ -369,6 +373,31 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       return null;
     }
     return { type: 'script', commands: pewterGymBrockPostBattle() };
+  }
+  if (currentMapName === CERULEAN_GYM && getMapScript(CERULEAN_GYM) === TRAINER_SCRIPT.BROCK_POST_BATTLE) {
+    if (battleLost) {
+      setJoyIgnore('none');
+      setMapScript(CERULEAN_GYM, TRAINER_SCRIPT.DEFAULT);
+      return null;
+    }
+    return { type: 'script', commands: ceruleanGymMistyPostBattle() };
+  }
+
+  if (currentMapName === ROUTE_24) {
+    const state = getMapScript(ROUTE_24);
+    if (state === ROUTE24_AFTER_ROCKET) {
+      if (battleLost) {
+        setJoyIgnore('none');
+        setMapScript(ROUTE_24, TRAINER_SCRIPT.DEFAULT);
+        return null;
+      }
+      return { type: 'script', commands: route24RocketWon(textContext(deps)) };
+    }
+    if (state === ROUTE24_PLAYER_MOVING) return null; // pushPlayer's script waits for the step and Delay3.
+    if (state === TRAINER_SCRIPT.DEFAULT && !hasFlag('GOT_NUGGET')
+      && player.mapStepX === 10 && player.mapStepY === 15) {
+      return { type: 'script', commands: route24RocketText(textContext(deps)) };
+    }
   }
 
   // The trainer trio: CheckFightingMapTrainers / DisplayEnemyTrainerTextAndStartBattle /

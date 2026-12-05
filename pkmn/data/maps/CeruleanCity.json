@@ -5,6 +5,11 @@
   "tileset": "OVERWORLD",
   "connections": [
     {
+      "direction": "north",
+      "mapName": "Route24",
+      "offset": 5
+    },
+    {
       "direction": "west",
       "mapName": "Route4",
       "offset": 4
@@ -395,7 +400,7 @@
     {
       "x": 30,
       "y": 19,
-      "destMap": "UnknownMap_65",
+      "destMap": "CeruleanGym",
       "destWarpId": 0
     },
     {

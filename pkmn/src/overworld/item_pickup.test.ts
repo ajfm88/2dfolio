@@ -358,7 +358,7 @@ describe('ASM interaction priority', () => {
     expect(face).not.toHaveBeenCalled();
   });
   it('today’s 38 maps have no overlapping hidden events, signs and NPCs', () => {
-    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(42);
+    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(44);
     for (const file of files) {
       const map = JSON.parse(readFileSync(resolve(DATA, 'maps', file), 'utf8')) as MapData;
       const groups = [map.hiddenEvents ?? [], map.signs, map.npcs];

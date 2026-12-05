@@ -1253,6 +1253,7 @@ const MAP_MUSIC: Record<string, string> = {
   Route22: 'routes1',
   Route3: 'routes3',
   Route4: 'routes3',
+  Route24: 'routes2',
   MtMoon1F: 'dungeon3',
   MtMoonB1F: 'dungeon3',
   MtMoonB2F: 'dungeon3',
@@ -1288,6 +1289,7 @@ const MAP_MUSIC: Record<string, string> = {
   CeruleanTrashedHouse: 'cities2',
   CeruleanBadgeHouse: 'cities1',
   CeruleanMelaniesHouse: 'cities2',
+  CeruleanGym: 'gym',
   BikeShop: 'cities2',
   // V3 (data/maps/songs.asm:55-57)
   Museum1F: 'cities1',
@@ -2412,7 +2414,20 @@ function gameLoop(now = 0): void {
   if (!runDueTicks(now)) return;
 
   // Update debug panel (HTML, outside canvas)
-  updateDebugPanel(currentSession?.state ?? null, playerBag, player, gameMap, playerParty, currentSession?.foreground);
+  updateDebugPanel(currentSession?.state ?? null, playerBag, player, gameMap, playerParty, currentSession?.foreground, () => {
+    for (const id of ['cooltrainer_f', 'swimmer']) defeatedTrainers.delete(`CeruleanGym:${id}`);
+    if (currentMapName === 'CeruleanGym') {
+      for (const npc of npcs) if (npc.data.id === 'cooltrainer_f' || npc.data.id === 'swimmer') npc.data.defeated = false;
+    }
+  }, () => {
+    const ids = ['cooltrainer_m2', 'cooltrainer_m3', 'cooltrainer_f1', 'youngster1', 'cooltrainer_f2', 'youngster2'];
+    for (const id of ids) defeatedTrainers.delete(`Route24:${id}`);
+    if (currentMapName === 'Route24') {
+      for (const npc of npcs) if (ids.includes(npc.data.id)) npc.data.defeated = false;
+      const ball = npcs.find(npc => npc.data.id === 'tm_thunder_wave');
+      if (ball) ball.hidden = false;
+    }
+  });
 
   // DisplayTextIDInit checks sprite availability after the UI has written its
   // tiles. Capture those boxes first, then composite them over the scene once.

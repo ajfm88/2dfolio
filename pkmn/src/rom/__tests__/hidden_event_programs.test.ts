@@ -64,7 +64,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         if (label === 'GymStatues') {
           // tx_pre_id branches on the badge: story/pewter_gym.test.ts pins it.
           expect(predef).toBeNull();
-          expect(event!.scriptId).toBe('PEWTER_GYM_STATUES');
+          expect(event!.scriptId).toBe(map.name === 'CeruleanGym' ? 'CERULEAN_GYM_STATUES' : 'PEWTER_GYM_STATUES');
           continue;
         }
         if (label === 'AerodactylFossil' || label === 'KabutopsFossil') {

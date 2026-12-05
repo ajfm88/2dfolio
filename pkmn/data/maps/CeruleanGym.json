@@ -1,0 +1,138 @@
+{
+  "name": "CeruleanGym",
+  "width": 5,
+  "height": 7,
+  "tileset": "GYM",
+  "connections": [],
+  "blocks": [
+    20,
+    20,
+    33,
+    20,
+    20,
+    21,
+    35,
+    34,
+    35,
+    22,
+    21,
+    30,
+    30,
+    31,
+    22,
+    21,
+    28,
+    29,
+    32,
+    22,
+    21,
+    27,
+    5,
+    23,
+    22,
+    21,
+    26,
+    5,
+    25,
+    22,
+    24,
+    24,
+    4,
+    24,
+    24
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 4,
+      "y": 13,
+      "destMap": "CeruleanCity",
+      "destWarpId": 3
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "destMap": "CeruleanCity",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "misty",
+      "sprite": "brunette_girl",
+      "x": 4,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Hi, you're a new\nface!\fWhat's your policy\non POKéMON? What\nis your approach?\fMy policy is an\nall-out offensive\nwith water-type\nPOKéMON!\fMISTY, the world-\nfamous beauty, is\nyour host!\fAre you ready,\nsweetie?",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cooltrainer_f",
+      "sprite": "cooltrainer_f",
+      "x": 2,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "I'm more than good\nenough for you!\fMISTY can wait!",
+      "direction": "right",
+      "trainerClass": "JR_TRAINER_F",
+      "trainerParty": 0,
+      "sightRange": 3,
+      "endBattleText": "You\noverwhelmed me!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "CeruleanGymEndBattleText1",
+        "lose": "CeruleanGymEndBattleText1"
+      },
+      "afterBattleText": "You have to face\nother trainers to\nfind out how good\nyou really are."
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "swimmer",
+      "sprite": "swimmer",
+      "x": 8,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "Splash!\fI'm first up!\nLet's do it!",
+      "direction": "left",
+      "trainerClass": "SWIMMER",
+      "trainerParty": 0,
+      "sightRange": 3,
+      "endBattleText": "That\ncan't be!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "CeruleanGymEndBattleText2",
+        "lose": "CeruleanGymEndBattleText2"
+      },
+      "afterBattleText": "MISTY is going to\nkeep improving!\fShe won't lose to\nsomeone like you!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "gym_guide",
+      "sprite": "gym_guide",
+      "x": 7,
+      "y": 10,
+      "movement": "stay",
+      "dialogue": "Yo! Champ in\nmaking!\fHere's my advice!\fThe LEADER, MISTY,\nis a pro who uses\nwater POKéMON!\fYou can drain all\ntheir water with\nplant POKéMON!\fOr, zap them with\nelectricity!",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 3,
+      "y": 11,
+      "scriptId": "CERULEAN_GYM_STATUES",
+      "facing": "up"
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "scriptId": "CERULEAN_GYM_STATUES",
+      "facing": "up"
+    }
+  ]
+}

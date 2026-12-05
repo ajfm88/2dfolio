@@ -170,6 +170,9 @@ export function interactionDisplay(
       // GymStatues: the facing is the event's own (data), the badge picks the predef. wBeatGymFlags matches wObtainedBadges.
       return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_1') ? 'GymStatueText2' : 'GymStatueText1',
         bindings: { gymCityName: 'PEWTER CITY', gymLeaderName: 'BROCK' } }]); // PewterGym_Script's LoadGymLeaderAndCityName
+    case 'CERULEAN_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_2') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'CERULEAN CITY', gymLeaderName: 'MISTY' } }]);
     case 'OAKS_LAB_RIGHT_POSTER':
       // CountSetBits(wPokedexOwned); cp 2; jr c keeps SaveOptionText.
       return displayTextID([{ type: 'printText', box: 'keep',

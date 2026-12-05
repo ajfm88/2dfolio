@@ -41,6 +41,7 @@ describe('TOGGLE constants', () => {
       CERULEAN_GUARD_1: ['CeruleanCity', 6], CERULEAN_CAVE_GUY: ['CeruleanCity', 10],
       CERULEAN_GUARD_2: ['CeruleanCity', 11],
       ROUTE_22_RIVAL_1: ['Route22', 1], ROUTE_22_RIVAL_2: ['Route22', 2], DAISY_SITTING: ['BluesHouse', 1],
+      NUGGET_BRIDGE_GUY: ['Route24', 1], ROUTE_24_ITEM: ['Route24', 8],
       DAISY_WALKING: ['BluesHouse', 2], TOWN_MAP: ['BluesHouse', 3], OAKS_LAB_RIVAL: ['OaksLab', 1],
       STARTER_BALL_1: ['OaksLab', 2], OAKS_LAB_OAK_1: ['OaksLab', 3], POKEDEX_1: ['OaksLab', 4],
       POKEDEX_2: ['OaksLab', 5], OAKS_LAB_OAK_2: ['OaksLab', 6], OLD_AMBER: ['Museum1F', 5],
@@ -113,8 +114,9 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
     const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BluesHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'Route2', 'Route22', 'Route4', 'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(42);
+      'PewterCity', 'Route2', 'Route22', 'Route24', 'Route4', 'ViridianCity', 'ViridianForest']);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(44);
+    expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
     expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
       ({ object: n + 8, index: 0x67 + n })));
     expect(toggleableObjectList('MtMoonB2F')).toEqual(Array.from({ length: 6 }, (_, n) =>
@@ -156,7 +158,7 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
 describe('older saves (migration)', () => {
   const STORY_FLAGS = ['GOT_POKEDEX', 'BATTLED_RIVAL_IN_OAKS_LAB', 'GOT_STARTER', 'OAK_ASKED_TO_CHOOSE_MON',
     'COMPLETED_CATCH_TRAINING', 'SPAWNED_OLD_MAN_1', 'GOT_TOWN_MAP'];
-  const owners = Object.keys(file.mapFirst).filter(map => file.mapFirst[map] !== null);
+  const owners = Object.keys(file.mapFirst).filter(map => file.mapFirst[map] !== null && map !== 'Route24');
   const npcsOf = Object.fromEntries(owners.map(map => [map, mapNpcs(map)]));
   /** overworld/story_state.ts's visibility rules as they stood before checkpoint-03b (commit 5742f34), with
    *  story/viridian_city.ts's viridianOldMenVisible. Frozen here as the migration's oracle; 03a ran this case

@@ -15,6 +15,71 @@ Newest first.
 
 ## Recent session archive
 
+### Archived STATUS session entries (moved 2026-12-03)
+
+### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-01 complete
+
+- Sol extracted and wired Cerulean City, its Pokécenter and Mart (note 182 §5). Grok PASSED (§6), seven of seven mutations caught.
+- Claude fixed Grok's stale test title. The player gate passed (§7).
+- Brief correction: the hidden Rare Candy at (15,8) is only reachable through the Badge House's north door, so it moves to checkpoint-02's gate.
+- ROM 8,502/8,502; no-ROM 8,061 pass / 441 skip, 357 files.
+- Split checkpoint-02 into 02a (Trashed House, Badge House) and 02b (Bike Shop, Melanie) (note 182 §8). Briefed 02a (§9; prompts `notes/185`/`186`).
+- **Next: the user sends 185 to Sol, then 186 to Grok.**
+
+### 2026-12-02 - Claude/User: B1 closed; B2 outlined; checkpoint-01 briefed
+
+- The user played the B1 closing walkthrough with their real save; everything worked.
+- Marked B1 ✅ in PLAN.md, CLAUDE.md (13 of 36), PROJECT.md; DECISIONS #182.
+- Planned B2 with the user: same bar and roles as B1 (#183). Outline in `notes/182-b2-plan.md`: eight checkpoints; no new field item uses.
+- Briefed B2 checkpoint-01 (note 182 §4; prompts `notes/183`/`184`). Found: naming CeruleanCity in `maps.ts` opens Route 4's east edge by itself; the Electrode/Cooltrainer texts read `hRandomAdd` without calling `Random`; Guard1 starts OFF, Guard2 ON.
+- **Next: the user sends 183 to Sol, then 184 to Grok.**
+
+### 2026-12-02 - Sol/Grok/Claude/User: B1 checkpoint-07b3 complete; end of day
+
+- Sol implemented Rare Candy (`field_rare_candy.ts`, `field_medicine.ts`; note 151 §74). Grok BLOCKED (§75) on two points:
+  - USEDITEM: the brief was wrong. `cp CALCIUM + 1` skips it for `$28`.
+  - The level-up offer's background was unpinned.
+- Claude fixed both and proved the mutations now fail (§76). It also corrected §73.1.
+- The user passed every browser check. ROM 8,477/8,477; no-ROM 8,040 pass / 437 skip, 355 files.
+- **All planned B1 checkpoints are done.** STATUS's *In progress* is condensed; the old paragraph is in HISTORY.
+- **Next session: the B1 closing walkthrough** (queue row 0), then close B1 and plan B2.
+
+### 2026-12-02 - Claude: B1 checkpoint-07b3 briefed
+
+- Briefed Rare Candy (note 151 §73; prompts `notes/180`/`181`):
+  - the vitamin opening, then level +1, the new level's minimum experience, CalcStats and the HP gain;
+  - `RareCandyText` with its `get_item_1` quirk, then the LEVEL_UP stats box;
+  - `LearnMoveFromLevelUp` without a clear, then LEVELUP happiness and the Pikachu respawn;
+  - the evolution with B able to cancel, through 07b2's port, and the vitamins' return.
+- **Next: the user sends 180 to Sol, then 181 to Grok, then the player gate. The user plans to wrap up after that; the next session takes the B1 closing walkthrough.**
+
+### 2026-12-02 - Sol/Grok/Claude/User: B1 checkpoint-07b2 complete
+
+- Sol implemented the five field evolution stones (`field_stone.ts`, `field_medicine.ts`, a `FieldEvolutionPort` in `main.ts`; note 151 §70). Grok passed it (§71), seven of seven mutations caught, and proved the PikachuCry28 index.
+- Player gate: the move offer after evolving was drawn over the party screen. Claude fixed it with a cleared screen, plus a test (§72). Missing evolution music is the known stand-in gap (note 57, E2). The forget box's bottom border sits under the text box in the field, shared with TMs; logged in note 57.
+- The user passed the rest. ROM 8,467/8,467; no-ROM 8,030 pass / 437 skip, 354 files.
+- **Next: brief 07b3** (Rare Candy).
+
+### 2026-12-01 - Sol/Grok/Claude: B1 checkpoint-07b1 complete; 07b2 briefed
+
+- Sol extracted `RefusingText` (note 151 §66). Grok passed it (§67), four of four mutations caught.
+- ROM 8,458/8,458; no-ROM 8,021 pass / 437 skip, 353 files.
+- Briefed 07b2 (§69; prompts `notes/178`/`179`). Found that the stand-in evolution screen skips `LearnMoveFromLevelUp`; 07b2's field port adds it for stone evolutions.
+- **Next: the user sends 178 to Sol, then 179 to Grok.**
+
+### 2026-12-01 - Claude: B1 checkpoint-07b split; 07b1 briefed
+
+- Traced `ItemUseEvoStone`, `.useRareCandy` and `TryEvolvingMon`. The port has every piece except `RefusingText`. Field evolution reuses A4's trade pattern around upstream's stand-in evolution screen, which stays a known departure owned elsewhere.
+- Split 07b into 07b1 (data), 07b2 (the stones) and 07b3 (Rare Candy) (§65). Briefed 07b1 (§65.4; prompts `notes/176`/`177`).
+- **Next: the user sends 176 to Sol, then 177 to Grok.**
+
+### 2026-12-01 - Sol/Grok/Claude/User: B1 checkpoint-07a3 complete
+
+- Sol implemented the field Ether, Max Ether, Elixer and Max Elixer (`field_pp.ts`, plus `field_medicine.ts`, reusing `battle_item_pp.ts` and the type-2 move menu; note 151 §62).
+- Grok BLOCKED (§63): B-on-moves and the return tail weren't pinned. Claude added two tests; both mutations now fail (§64).
+- The user passed every browser check. ROM 8,455/8,455; no-ROM 8,019 pass / 436 skip, 352 files.
+- **Next: brief 07b** (Rare Candy and Moon Stone).
+
 ### Archived STATUS *In progress* paragraph, B1 checkpoints 01–07b2 (moved 2026-12-02)
 
 **B1 checkpoint-01 is complete** (note 151): Sol implemented, Grok blocked on the silent Mt. Moon Cable Club receptionist, Sol repaired it, Grok re-reviewed PASS, and the user passed every browser check on 2026-11-29. **Checkpoint-02 is split** (note 151 §7, per CONVENTIONS' extraction/engine rule): **02a** (text programs) is complete: Sol implemented, Claude corrected the brief's binding mistake ($de05 reuses `caughtMonNick`), Grok passed. **02b** is complete: a Claude Sonnet subagent implemented it in Sol's place (Sol was out of usage), Grok passed it with six caught mutations, and the user passed the browser checks. **Checkpoint-03 (Mt. Moon 1F and B1F) is complete:** Sol implemented, Grok passed with five caught mutations, and the user passed the browser checks. B1F's exit section is reachable only through B2F, so its exit ladder was tested by debug warp. **Checkpoint-04 (Mt. Moon B2F map, Rockets and items) is complete:** Sol implemented, Grok passed with six mutations (one exposed a weak test, below), and the user passed the browser checks, using the debug No-Clip to pass the still-inert fossils. **Checkpoint-05 is briefed (2026-11-30) and split** (note 151 §25): **05a is complete** (data only; §26, §28–§29): a Claude Haiku subagent implemented it in Sol's place (16 text-program labels, 1,331 → 1,347; two Pikachu programs, `$33`/`$34` = hop up-left/up-right), and a Claude Sonnet subagent reviewed it in Grok's place: PASS, seven caught mutations. No browser gate. **05b is complete** (§30–§32): Haiku implemented, Sonnet reviewed (PASS; 6 of 7 mutations caught, the controller wiring of `noBattles` unpinned), and the user passed every browser check on 2026-11-30. The (13,8) trigger and the Super Nerd battle are live. The fossil area's `BIT_NO_BATTLES` (the `NO_BATTLES` saved flag, `overworld/no_battles.ts`) stops wild encounters once he is beaten. The blackout-pass hold-back and the trainer-battle gate are J2 (`notes/57-findings-backlog.md`). **05c is complete** (§33–§35): Haiku implemented, Sonnet reviewed (PASS; 7 of 8 mutations caught), and the user passed every browser check, including Pikachu stepping aside. Claude then pinned 05b's e1 with a wild-data rig walk. The brief's "no `UpdateSprites`" was wrong; Haiku caught it, because `HideObject` ends in `jp UpdateSprites`. **Checkpoint-05 is closed.** **06a is complete** (§36–§39): the theme, the end-battle text and the `$2a` party pin. Haiku implemented; Sonnet reviewed, PASS. The only SFX under the theme is text 13's `press_ab`, so Audio 4 stays deferred. Sonnet corrected my ruling: the simulated step off (3,5) cannot roll a wild encounter (`NewBattle`'s scripted-movement gate). **06b is complete** (§40–§43). Haiku implemented the live event, adding `restNpc` and a cartridge `gbFade` that whiteout now shares. Sonnet blocked on one test gap: the trigger was untested with a fossil taken. Claude added the test, which mutation (g) now fails. The user passed every browser check. **Checkpoint-06 is closed.** **07a is split** (note 151 §44): 07a1 data (vitamin texts, `VitaminStats`), 07a2 fossils + vitamins, 07a3 field Ether/Elixers. **07a1 is complete** (§45–§47): Sol extracted the two vitamin texts (programs 1,349 → 1,353) and the 38-byte `VitaminStats` table (`vitamin_stats.json`); Grok passed it, five of five mutations caught. **07a2 is complete** (§48–§51): `UnusableItem` for its 20 rows, and HP Up–Calcium with their return that skips `.done` (P+3/29/38). Sol implemented; Grok passed it; Claude pinned the two surviving mutations; the user passed every browser check. **Checkpoint-08 is inserted** (§52, DECISIONS #181): the ROM's item prices and key flags, at the user's request. **08a is complete** (§53–§56): `item_attributes.json`, with 83 prices and 31 key flags from the ROM. Sol implemented it; Grok passed it, six of six mutations caught. **08b is complete** (§57–§60): `items.ts` reads the ROM's prices and key flags, `ITEM_DEFS` is gone, the fossils are key items and Safari Ball is key. The debug list comes from the data, without the badges (user). Sol implemented it, Grok passed it (6/6 mutations), and the user passed every browser check. **07a3 is briefed** (§61): the field Ethers/Elixers, reusing the battle port. The §44.5 sprite question is closed: the Ethers return through the Potions' tail, which reloads the map sprites. **07a3 is complete** (§61–§64): Sol implemented it, reusing the battle port. Grok blocked on two weak flow tests, which Claude pinned (§64). The user passed every browser check. **07b is split** (§65): 07b1 `RefusingText` data, 07b2 the five evolution stones with a field evolution host (on A4's trade pattern; the evolution screen stays upstream's stand-in), 07b3 Rare Candy. **07b1 is complete** (§65.4–§68): `RefusingText` and its child, programs 1,353 → 1,355; Grok passed it with four of four mutations caught. **07b2 is briefed** (§69): all five stones, ABLE / NOT ABLE, Pikachu's refusal, and a field evolution port on the trade pattern with `LearnMoveFromLevelUp` and the map music. **07b2 is complete** (§69–§72): Sol implemented it, and Grok passed it with seven of seven mutations caught. At the player gate the user found the move offer drawn over the party screen; Claude fixed it (`ClearScreen` before `LearnMoveFromLevelUp`, §72). Missing evolution music is the known stand-in gap. The forget box's row-12 overlap went to the note 57 backlog. **07b3 is briefed** (§73): Rare Candy, reusing the vitamin path, CalcStats, the stats box, FieldLearnMove and 07b2's evolution port, with B able to cancel. It includes a required trace of `wCurItem` = `wCurPartySpecies` at `TryEvolvingMon`. Prompts `notes/180` (Sol) and `notes/181` (Grok). §27 sets the source facts and order for **05b** (the Super Nerd, the (13,8) pin, the no-battles tail) and **05c** (the fossil choice); their prompts are written after 05a is committed. Agent prompts are saved in `notes/` (152–155) so the user can send a path instead of pasting. Roles per DECISIONS #180. The user keeps a verified backup of their real save in the untracked root `pkmn-save.txt`; agents test on spare ports, never 5173.

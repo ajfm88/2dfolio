@@ -24,6 +24,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x3D: 'MtMoonB2F',
   0x21: 'Route22',
   0x22: 'Route23',    // Referenced by Route22 connection
+  0x23: 'Route24',
   0x25: 'RedsHouse1F',
   0x26: 'RedsHouse2F',
   0x27: 'BluesHouse',
@@ -48,6 +49,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x34: 'Museum1F',
   0x35: 'Museum2F',
   0x36: 'PewterGym',
+  0x41: 'CeruleanGym',
   0x37: 'PewterNidoranHouse',
   0x38: 'PewterMart',
   0x39: 'PewterSpeechHouse',
@@ -507,6 +509,21 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'tm_whirlwind', object: true },
     ],
   },
+  Route24: {
+    signTextOffsets: [],
+    hiddenEvents: [],
+    npcs: [
+      { id: 'cooltrainer_m1' },
+      { id: 'cooltrainer_m2' },
+      { id: 'cooltrainer_m3' },
+      { id: 'cooltrainer_f1' },
+      { id: 'youngster1' },
+      { id: 'cooltrainer_f2' },
+      { id: 'youngster2' },
+      { id: 'tm_thunder_wave', object: true },
+      { id: 'cooltrainer_m4' },
+    ],
+  },
   MtMoon1F: {
     signTextOffsets: [symToOffset(0x26, 0x4a2a)],
     npcs: [
@@ -683,6 +700,19 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'cooltrainer_m' }, // PewterGymTrainerHeader0
       { id: 'gym_guide' },      // PewterGymGuideText (story/pewter_gym.ts)
     ] },
+  CeruleanGym: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 3, y: 11, scriptId: 'CERULEAN_GYM_STATUES', facing: 'up' },
+      { x: 6, y: 11, scriptId: 'CERULEAN_GYM_STATUES', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'misty' },
+      { id: 'cooltrainer_f' },
+      { id: 'swimmer' },
+      { id: 'gym_guide' },
+    ],
+  },
   Museum1F: {
     signTextOffsets: [],
     // data/events/hidden_events.asm. The argument SPRITE_FACING_UP isn't read: any facing finds them (V3 checkpoint-02c).
@@ -823,8 +853,10 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Museum1F: 0x34,
   Museum2F: 0x35,
   PewterGym: 0x36,
+  CeruleanGym: 0x41,
   Route3: 0x0E,
   Route4: 0x0F,
+  Route24: 0x23,
   MtMoon1F: 0x3B,
   MtMoonB1F: 0x3C,
   MtMoonB2F: 0x3D,
@@ -1379,6 +1411,7 @@ function resolveLastMap(mapName: string): string {
     MtMoonB1F: 'Route4',
     Museum1F: 'PewterCity',
     PewterGym: 'PewterCity',
+    CeruleanGym: 'CeruleanCity',
     Route2Gate: 'Route2',
     Route2TradeHouse: 'Route2',
     DiglettsCaveRoute11: 'Route11', // scripts/DiglettsCaveRoute11.asm forces wLastMap = ROUTE_11

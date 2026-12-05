@@ -21,10 +21,11 @@ beforeEach(() => resetMainBattleRig());
 afterEach(() => vi.restoreAllMocks());
 
 describe('B2 checkpoint-01 Cerulean', () => {
-  it('extracts three headers and just the reciprocal Route 4/Cerulean edge', () => {
+  it('extracts three headers and the Route 4 and Route 24 connections', () => {
     const city = map('CeruleanCity'), center = map('CeruleanPokecenter'), mart = map('CeruleanMart');
     expect([city.width, city.height, city.tileset, city.borderBlock]).toEqual([20, 18, 'OVERWORLD', 10]);
-    expect(city.connections).toEqual([{ direction: 'west', mapName: 'Route4', offset: 4 }]);
+    expect(city.connections).toEqual([{ direction: 'north', mapName: 'Route24', offset: 5 },
+      { direction: 'west', mapName: 'Route4', offset: 4 }]);
     expect(map('Route4').connections).toEqual([{ direction: 'south', mapName: 'Route3', offset: -25 },
       { direction: 'east', mapName: 'CeruleanCity', offset: -4 }]);
     expect([center.width, center.height, center.tileset, center.borderBlock]).toEqual([7, 4, 'POKECENTER', 0]);
@@ -32,11 +33,11 @@ describe('B2 checkpoint-01 Cerulean', () => {
     expect(center.connections).toEqual([]); expect(mart.connections).toEqual([]);
   });
 
-  it('keeps ten city doors in ROM order; the Gym and the cave stay unextracted', () => {
+  it('keeps ten city doors in ROM order; the Gym opens and the cave stays unextracted', () => {
     const city = map('CeruleanCity');
     expect(city.warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
       [27, 11, 'CeruleanTrashedHouse', 0], [13, 15, 'CeruleanMelaniesHouse', 0],
-      [19, 17, 'CeruleanPokecenter', 0], [30, 19, 'UnknownMap_65', 0],
+      [19, 17, 'CeruleanPokecenter', 0], [30, 19, 'CeruleanGym', 0],
       [13, 25, 'BikeShop', 0], [25, 25, 'CeruleanMart', 0],
       [4, 11, 'UnknownMap_228', 0], [27, 9, 'CeruleanTrashedHouse', 2],
       [9, 11, 'CeruleanBadgeHouse', 1], [9, 9, 'CeruleanBadgeHouse', 0],
@@ -228,10 +229,10 @@ describe('B2 checkpoint-01 Cerulean', () => {
     for (const name of ['CeruleanPokecenter', 'CeruleanMart']) expect(debug).toContain(`map: '${name}', warpId: 0`);
   });
 
-  it('leaves the source map intact for the four still unextracted city doors', async () => {
+  it('leaves the source map intact for the unextracted cave door', async () => {
     await world('CeruleanCity', 19, 18);
     const city = map('CeruleanCity');
-    for (const warp of city.warps.filter(w => ['UnknownMap_65', 'UnknownMap_228'].includes(w.destMap))) {
+    for (const warp of city.warps.filter(w => w.destMap === 'UnknownMap_228')) {
       await host.handleWarpLoad(warp.destMap, warp.destWarpId);
       expect(host.gameMap.mapData?.name).toBe('CeruleanCity');
       expect(host.state).toBe('overworld');
