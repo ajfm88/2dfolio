@@ -1,0 +1,81 @@
+{
+  "name": "BillsHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "INTERIOR",
+  "connections": [],
+  "blocks": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    1,
+    2,
+    14,
+    14,
+    3,
+    12,
+    3,
+    3
+  ],
+  "borderBlock": 13,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "Route25",
+      "destWarpId": 0
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "Route25",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "bill_pokemon",
+      "sprite": "monster",
+      "x": 6,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "bill1",
+      "sprite": "super_nerd",
+      "x": 4,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "bill2",
+      "sprite": "super_nerd",
+      "x": 6,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": ""
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 1,
+      "y": 4,
+      "scriptId": "BILLS_HOUSE_PC",
+      "facing": "up"
+    }
+  ]
+}

@@ -166,6 +166,7 @@ export const TITLE_PIKACHU_TILEMAP      = symToOffset(0x3d, 0x468f);  // 108 byt
 
 // Emote sprites
 export const SHOCK_EMOTE    = symToOffset(0x10, 0x51e5);  // 2bpp, 4 tiles
+export const QUESTION_EMOTE = symToOffset(0x10, 0x5225);  // 2bpp, 4 tiles, QuestionEmote
 export const ZZZ_EMOTE      = symToOffset(0x10, 0x5365);  // ZzzEmote — 2bpp, 4 tiles (V2c CP2)
 
 // Player sprites (compressed .pic format)
@@ -270,6 +271,8 @@ export const PIKACHU_EMOTION_SPRITES: Record<string, PikachuEmotionEntry> = {
   'e4e70': { offset: symToOffset(0x39, 0x4e70), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'e5000': { offset: symToOffset(0x39, 0x5000), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'e50af': { offset: symToOffset(0x39, 0x50af), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
+  'e718f': { offset: symToOffset(0x39, 0x718f), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 }, // PikachuConfused1GFX
+  'e731f': { offset: symToOffset(0x39, 0x731f), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 }, // PikachuConfused2GFX
   // V2c CP2: waking-sequence overlays for emotion 26 (PikaPicAnimScript_WakeUp)
   'e7b83': { offset: symToOffset(0x39, 0x7b83), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'e7d13': { offset: symToOffset(0x39, 0x7d13), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
@@ -290,6 +293,8 @@ export const PIKACHU_EMOTION_SPRITES: Record<string, PikachuEmotionEntry> = {
   'e6587': { offset: symToOffset(0x39, 0x6587), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'e6646': { offset: symToOffset(0x39, 0x6646), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'f0cf4': { offset: symToOffset(0x3c, 0x4cf4), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
+  'f0abf': { offset: symToOffset(0x3c, 0x4abf), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 }, // PikachuSurprised1Pic
+  'f0b64': { offset: symToOffset(0x3c, 0x4b64), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 }, // PikachuSurprised2GFX
   'f0d82': { offset: symToOffset(0x3c, 0x4d82), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
 };
 
@@ -333,6 +338,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Route3: { offset: symToOffset(0x15, 0x5525), bank: 0x15, count: 10 },
   Route4: { offset: symToOffset(0x15, 0x5685), bank: 0x15, count: 6 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
+  Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
+  BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },
   MtMoon1F: { offset: symToOffset(0x12, 0x5978), bank: 0x12, count: 14 },
   MtMoonB1F: { offset: symToOffset(0x14, 0x5a88), bank: 0x14, count: 1 },
   MtMoonB2F: { offset: symToOffset(0x12, 0x5f9c), bank: 0x12, count: 14 },
@@ -418,6 +425,12 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   // B1 checkpoint-05a: the Mt. Moon B2F fossil avoidance programs (raw $33/$34 commands; pret scripts/MtMoonB2F.asm:171-190).
   mtMoonAvoidDomeFossil:  { offset: symToOffset(0x12, 0x5dca), length: 4 }, // PikachuMovementData_AvoidDomeFossil
   mtMoonAvoidHelixFossil: { offset: symToOffset(0x12, 0x5dd8), length: 4 }, // PikachuMovementData_AvoidHelixFossil
+  billsHouseConfused: { offset: symToOffset(0x3c, 0x6505), length: 6 },
+  billsHouseWatchPlayer1: { offset: symToOffset(0x3c, 0x651c), length: 5 },
+  billsHouseWatchPlayer2: { offset: symToOffset(0x3c, 0x6521), length: 7 },
+  billsHouseEnterSeparatorDown: { offset: symToOffset(0x07, 0x614d), length: 5 },
+  billsHouseEnterSeparatorNotDown: { offset: symToOffset(0x07, 0x6152), length: 8 },
+  billsHouseExitSeparator: { offset: symToOffset(0x07, 0x61dc), length: 3 },
 } as const;
 
 // Internal trade movie graphics and tilemaps (pret symbols).

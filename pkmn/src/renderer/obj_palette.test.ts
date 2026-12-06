@@ -2,21 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { injectRawImage, loadSpriteMapped, loadSprite, loadTileset, obpMapping, OBP0_MAPPING } from './renderer';
 import { getPaletteColors } from './palettes';
 import { installNodeImageData } from '../rom/node_image_data';
-import { initRenderer, loadEmoteSprite, drawZzzBubble, drawExclamationBubble } from './renderer';
+import { initRenderer, loadEmoteSprite, drawZzzBubble, drawExclamationBubble, drawQuestionBubble } from './renderer';
 import { PNG } from 'pngjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 afterEach(() => vi.unstubAllGlobals());
 describe('OBJ register mapping and asset cache', () => {
-  it('preloads the committed ZZZ and shock sprites and draws the correct 16x16 sheet above its target', async () => {
+  it('preloads the committed ZZZ, shock and question sprites and draws each above its target', async () => {
     installNodeImageData();
     const draw = vi.fn();
     const screen = { width: 0, height: 0, style: {}, getContext: () => ({ drawImage: draw }) };
     vi.stubGlobal('document', { getElementById: (id: string) => id === 'screen' ? screen : null,
       createElement: () => ({ width: 0, height: 0, getContext: () => ({ putImageData() {} }) }) });
     vi.stubGlobal('window', { innerWidth: 480, innerHeight: 432, addEventListener() {} });
-    for (const name of ['shock', 'zzz']) {
+    for (const name of ['shock', 'zzz', 'question']) {
       const png = PNG.sync.read(readFileSync(resolve(__dirname, `../../static/gfx/emotes/${name}.png`)));
       injectRawImage(`/gfx/emotes/${name}.png`, new ImageData(new Uint8ClampedArray(png.data), png.width, png.height));
     }
@@ -26,6 +26,10 @@ describe('OBJ register mapping and asset cache', () => {
     expect(zzz).toBe(await loadSprite('/gfx/emotes/zzz.png'));
     expect(zzz).not.toBe(shock); expect([zzz.width, zzz.height]).toEqual([16, 16]);
     expect(draw.mock.calls[1].slice(1)).toEqual([0, 0, 16, 16, 72, 28, 16, 16]);
+    drawQuestionBubble(56, 40); const question = draw.mock.calls[2][0];
+    expect(question).toBe(await loadSprite('/gfx/emotes/question.png'));
+    expect(question).not.toBe(shock);
+    expect(draw.mock.calls[2].slice(1)).toEqual([0, 0, 16, 16, 56, 24, 16, 16]);
   });
   it('decodes the three source registers, keeping the existing OBP0 mapping', () => {
     expect(obpMapping(0xd0)).toEqual(OBP0_MAPPING);

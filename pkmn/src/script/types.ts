@@ -11,6 +11,7 @@ import type { CloseReload } from '../overworld/sprite_sets';
 import type { BattlePokemon } from '../battle';
 import type { TradeStep, TradeResult } from '../in_game_trades';
 import type { GiveResult } from '../field_give_pokemon';
+import type { PikachuMovementProgramId } from '../rom/extractors/pikachu_movement';
 
 export interface PendingTradeAnimation {
   iterator: Generator<TradeStep, TradeResult>;
@@ -54,6 +55,11 @@ export type ScriptCommand = (
   | { type: 'menuInput'; menu: MenuInputConfig; then: (keys: GameButton[], item: number) => ScriptCommand[] }
   // LoadScreenTilesFromBuffer1 back to the empty box saved after DisplayTextIDInit: no menu box, blank interior
   | { type: 'restoreSavedScreen' }
+  // BillsHousePokemonList saves its drawn list and cursor in wTileMapBackup2.
+  | { type: 'saveScreenBuffer2' }
+  | { type: 'restoreScreenBuffer2' }
+  // DisplayPokedex (home/map_objects.asm) takes an internal species ID.
+  | { type: 'displayPokedex'; species: number }
   /** DisplayMonFrontSpriteInBox: a picture in the MON_SPRITE_POPUP box, before DisplayTextID. */
   | { type: 'monSpritePopup'; picture: MonPopupPicture }
   | { type: 'displayClose'; outerWait: boolean; reload?: CloseReload }
@@ -65,8 +71,12 @@ export type ScriptCommand = (
   | { type: 'townMap' }
   | { type: 'displayHide' } // LoadCurrentMapView, retaining the DisplayTextID session.
   | { type: 'yesNoChoice'; yes: ScriptCommand[]; no: ScriptCommand[]; pokeCenter?: boolean }
-  | { type: 'emotionBubble'; target: 'player' | string }
+  | { type: 'emotionBubble'; target: 'player' | string; kind?: 'exclamation' | 'question' }
+  | { type: 'pikachuEmotion' }
+  | { type: 'applyPikachuMovement'; program: PikachuMovementProgramId }
+  | { type: 'stopPlayer' }
   | { type: 'healJingle' }
+  | { type: 'stopAllMusic' }
   // TextCommand_SOUND (home/text.asm), optionally PlaySoundWaitForCurrent first.
   | { type: 'sound'; name: string; waitForCurrent?: boolean }
   // WaitForTextScrollButtonPress (home/joypad2.asm): silent, no arrow.
@@ -109,7 +119,7 @@ export type ScriptCommand = (
   // picks its program and side by the player's Y (OaksLabPikachuMovementScript).
   // Mt. Moon B2F's helpers (MtMoonB2F_2.asm) run the same guard and call, but do not refresh: the
   // Dome expects RIGHT (mtMoonAvoidDomeFossil), the Helix LEFT (mtMoonAvoidHelixFossil). B1 checkpoint-05c.
-  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' }
+  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' }
   | { type: 'addPokemon'; species: string | number; level: number }
   | { type: 'showNpc'; npcId: string; x: number; y: number; sprite: string; direction?: Direction; textId?: number }
   | { type: 'hideNpc'; npcId: string }

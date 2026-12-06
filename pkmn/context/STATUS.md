@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-12-03 (local) · **Phase:** B1 (Mt. Moon) is **complete** (DECISIONS #182; 13 of 36 milestones). **B2 (Cerulean) is planned** (note 182, #183). **B2 checkpoint-01 is complete** (note 182 §4–§7, player-verified). **B2 checkpoint-02a is complete** (note 182 §9–§13, player-verified). **B2 checkpoint-02b is complete** (note 182 §14–§18, player-verified). **B2 checkpoint-03 is complete** (note 182 §19–§23, player-verified). **B2 checkpoint-04 is complete** (note 182 §24–§27, player-verified). **B2 checkpoint-05 is complete** (note 182 §28–§31, player-verified). **Next: brief checkpoint-06** (Route 25 and Bill's house map), then 07 (Bill), the B2 walkthrough, then the move animations (#184).
+**Last updated:** 2026-12-04 (local) · **Phase:** B1 (Mt. Moon) is **complete** (DECISIONS #182; 13 of 36 milestones). **B2 (Cerulean) is planned** (note 182, #183). **B2 checkpoints 01–06 are complete** (note 182 §4–§35, each player-verified). **Checkpoint-07 is split into 07a/07b/07c** (§36, #185): **07a** (§36–§39, reviewed; no player gate) and **07b** (§40–§43; Nemotron PASS 11/11; player-verified) are complete. **07c is complete** (§44–§47; opencode PASS 8/8; player-verified). **Next: the user's B2 closing walkthrough** (row 0), then B2 closes, then the move animations (#184).
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -48,22 +48,22 @@ main game (#172, #174).
 
 **A4 is complete (2026-11-29, DECISIONS #179).** The Route 2 kid runs the trade movie and return (player-verified 2026-11-28). Checkpoint-06 audited all ten rows, the three dialogue sets and the seven ROM callers with tests only (note 150). The six later trade NPCs are registered by C1, F1 and H2 when they extract their maps; `story/trade_callers.test.ts` fails until they do. The baseline is ROM 8,195/8,195; no-ROM 7,788 pass / 407 skip, 334 files; typecheck and build passed. **Next: plan B1 (Mt. Moon).**
 
-## 📍 Where things stand — updated 2026-11-28 (A4 checkpoint-05d complete)
+## 📍 Where things stand — updated 2026-12-04 (B2 checkpoint-06 complete)
 
 ### Setup — done
 
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (287 JSON) + `game/static/` (540 PNG, 8 tilemaps, 287 JSON), 1,122 generated files total (B2 checkpoints 01, 02a and 02b added seven Cerulean maps) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (295 JSON) + `game/static/` (545 PNG, 8 tilemaps, 295 JSON), 1,143 generated files total (B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
 | `refs/` | All 5 on pinned branches, refreshed **2026-11-17** with `./pull-refs.sh`: `pokeyellow` master `b452f2ab` (unchanged since 2026-11-03; pret's names, R-SYNC note 78), `gen1recomp` dev `53ad85ca` (was `d85a6176`, +39: Android storage, launcher config, CI), `oldamber` main `268d571f` (unchanged), `engine` main `248eaad2` (was `1986dd93`, +6: Zig compatibility, lint), `dmg` main `5e3b785a` (unchanged). No test reads `gen1recomp` or `engine`. `file:line` citations written before note 78 refer to pret `e89ead15` |
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
-| `npm run setup` | 277 JSON → `data/`; static 540 PNG + 8 tilemaps + 277 JSON mirror (1,102 generated files). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
+| `npm run setup` | 295 JSON → `data/`; static 545 PNG + 8 tilemaps + 295 JSON mirror (1,143 generated files, as of B2 checkpoint-07b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **B2 checkpoint-02a (2026-12-02).** ROM 8,526/8,526; no-ROM 8,082 pass / 444 skip across 359 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; setup is idempotent. |
+| Tests | **B2 checkpoint-07c (2026-12-04).** ROM 8,675/8,675; no-ROM 8,212 pass / 463 skip across 375 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`; setup is idempotent. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -72,14 +72,14 @@ main game (#172, #174).
 | Runtime data path | ✅ **No ROM** (R1b): the browser loads only `static/` via plain `fetch()` / `<img>`. Upstream's upload gate is deleted; the bundle has no gate code |
 | Vite | `publicDir: 'static'`, `base: '/'`, `appType: 'mpa'` (missing file = real 404). Tab title **PKMN** |
 | Background tabs | ✅ keeps running unfocused — logic + music (worker ticker, DECISIONS #27). User-verified |
-| Maps | **12 playable**: PalletTown, RedsHouse1F/2F, BluesHouse, OaksLab, Route1, Route22, ViridianCity, ViridianPokecenter, ViridianMart, ViridianSchoolHouse, ViridianNicknameHouse. **+7 playable through the debug warps since V1b:** Route2, Route2Gate, Route2TradeHouse, DiglettsCaveRoute2, ViridianForest, ViridianForestSouthGate/NorthGate, with music, palette and Pikachu. **Since V1e the walking path is open:** Viridian → Route 2 → the Forest, once the old man's demo is done. **+5 since V2a:** PewterCity, PewterPokecenter, PewterMart, PewterNidoranHouse, PewterSpeechHouse, reached from Route 2's north edge. **+3 since V3 checkpoint-01:** Museum1F, Museum2F, PewterGym (27 maps). Museum and Gym doors now reachable; the Museum ticket (checkpoint-02a) is closed; the Old Amber and the 2F hiker (checkpoint-02b) are closed; fossil pop-ups (checkpoint-02c) are closed; Brock's talk and battle (checkpoint-03b) are closed. Checkpoint-05 awards the Boulder Badge and TM34 (closed). **+1 since V3 checkpoint-04:** Route3 (28 maps), reached by the debug warp at (4,9). Pewter's east connection to Route3 is open once Brock is beaten; before that the guide still blocks the walk. Route4 stays unextracted and unnamed, so Route3's north edge is the native tree border. **V4 checkpoint-02 wires DiglettsCave and DiglettsCaveRoute11 (30 runtime-wired maps).** Dungeon2 music, CAVE palette, ladders, the gambler program, CAVERN land pairs and the failed Route11 exits are in. User-verified 2026-11-10 (note89 ?21). Route11 outdoors is not extracted. **+2 since B1 checkpoint-01 (32 maps):** Route4 (Route 3 ↔ Route 4 connected; the east edge to the unextracted Cerulean is a border) and MtMoonPokecenter; player-verified 2026-11-29. **+2 since checkpoint-03 (34 maps): MtMoon1F and MtMoonB1F** (Route 4's doors lead in; B1F's exit returns to Route 4 east; player-verified 2026-11-29); **+1 since checkpoint-04 (35 maps): MtMoonB2F** (three Rockets, HP Up, TM01, hidden Moon Stone and Ether; the full walk through Mt. Moon works; the Super Nerd and fossils are inert, so the fossil gap blocks the cartridge's path to the exit until checkpoint-05; player-verified 2026-11-29 with No-Clip past the fossils); the Magikarp salesman sells his Magikarp since checkpoint-02b (player-verified 2026-11-29). **+3 since B2 checkpoint-01 (38 maps): CeruleanCity, CeruleanPokecenter, CeruleanMart** (Route 4 ↔ Cerulean connected; the rival and Rocket thief inert until checkpoint-03; other doors fail safely; player-verified 2026-12-02). **+2 since checkpoint-02a (40 maps): CeruleanTrashedHouse and CeruleanBadgeHouse** (the hole into the Rocket's yard, the badge list, the north door to the hidden Rare Candy; player-verified 2026-12-02). |
+| Maps | **12 playable**: PalletTown, RedsHouse1F/2F, BluesHouse, OaksLab, Route1, Route22, ViridianCity, ViridianPokecenter, ViridianMart, ViridianSchoolHouse, ViridianNicknameHouse. **+7 playable through the debug warps since V1b:** Route2, Route2Gate, Route2TradeHouse, DiglettsCaveRoute2, ViridianForest, ViridianForestSouthGate/NorthGate, with music, palette and Pikachu. **Since V1e the walking path is open:** Viridian → Route 2 → the Forest, once the old man's demo is done. **+5 since V2a:** PewterCity, PewterPokecenter, PewterMart, PewterNidoranHouse, PewterSpeechHouse, reached from Route 2's north edge. **+3 since V3 checkpoint-01:** Museum1F, Museum2F, PewterGym (27 maps). Museum and Gym doors now reachable; the Museum ticket (checkpoint-02a) is closed; the Old Amber and the 2F hiker (checkpoint-02b) are closed; fossil pop-ups (checkpoint-02c) are closed; Brock's talk and battle (checkpoint-03b) are closed. Checkpoint-05 awards the Boulder Badge and TM34 (closed). **+1 since V3 checkpoint-04:** Route3 (28 maps), reached by the debug warp at (4,9). Pewter's east connection to Route3 is open once Brock is beaten; before that the guide still blocks the walk. Route4 stays unextracted and unnamed, so Route3's north edge is the native tree border. **V4 checkpoint-02 wires DiglettsCave and DiglettsCaveRoute11 (30 runtime-wired maps).** Dungeon2 music, CAVE palette, ladders, the gambler program, CAVERN land pairs and the failed Route11 exits are in. User-verified 2026-11-10 (note89 ?21). Route11 outdoors is not extracted. **+2 since B1 checkpoint-01 (32 maps):** Route4 (Route 3 ↔ Route 4 connected; the east edge to the unextracted Cerulean is a border) and MtMoonPokecenter; player-verified 2026-11-29. **+2 since checkpoint-03 (34 maps): MtMoon1F and MtMoonB1F** (Route 4's doors lead in; B1F's exit returns to Route 4 east; player-verified 2026-11-29); **+1 since checkpoint-04 (35 maps): MtMoonB2F** (three Rockets, HP Up, TM01, hidden Moon Stone and Ether; the full walk through Mt. Moon works; the Super Nerd and fossils are inert, so the fossil gap blocks the cartridge's path to the exit until checkpoint-05; player-verified 2026-11-29 with No-Clip past the fossils); the Magikarp salesman sells his Magikarp since checkpoint-02b (player-verified 2026-11-29). **+3 since B2 checkpoint-01 (38 maps): CeruleanCity, CeruleanPokecenter, CeruleanMart** (Route 4 ↔ Cerulean connected; the rival and Rocket thief inert until checkpoint-03; other doors fail safely; player-verified 2026-12-02). **+2 since checkpoint-02a (40 maps): CeruleanTrashedHouse and CeruleanBadgeHouse** (the hole into the Rocket's yard, the badge list, the north door to the hidden Rare Candy; player-verified 2026-12-02). **+2 since checkpoint-02b (42 maps): BikeShop and CeruleanMelaniesHouse** (player-verified 2026-12-02). **+1 since checkpoint-04 (43 maps): CeruleanGym** (Misty; player-verified 2026-12-03). **+1 since checkpoint-05 (44 maps): Route24** (Nugget Bridge, Damian; Cerulean ↔ Route 24 connected; player-verified 2026-12-03). **+2 since checkpoint-06 (46 maps): Route25 and BillsHouse** (Route 24 ↔ Route 25 connected; nine trainers, TM19, hidden Ether/Elixer; Bill-as-Pokémon talks and the PC shows its monitor text, the rest of Bill's event is checkpoint-07; player-verified 2026-12-04). |
 | Warps | ✅ since V1b: the player keeps their facing through warps, as in the ASM; Pikachu appears where Yellow's spawn states put it (`pikachu/pikachu_spawn.ts`) |
 | Demo gates | ✅ **Gone since V1e**: the invented Viridian text and Route 22's fake Blue. A test fails if "demo" appears anywhere in `data/game_text.json` or `data/maps/*.json` |
 | Viridian old men | ✅ **since V1e, as `scripts/ViridianCity.asm` runs them** (`story/viridian_city.ts`): the sleeping man's push-back; the forced demo after the Pokédex (fails, walk-away, Pikachu steps aside); the Mart spawning the walking old man and his repeatable demo (caught); the locked Gym door (hop down the ledge). The city's `wViridianCityCurScript` is saved (`mapScripts`), which keeps the Gym-door quirk (DECISIONS #34). User-verified |
 | Route 22 | no NPCs (the rivals are I1). Its gate door leads to the unextracted `Route22Gate` and fails gracefully |
 | Wild data | 57 `wild/*.json` |
 | Music | **46** tracks extract; A5c3e checkpoint-02 removes the invalid `pokefluteinbattle` music entry (the real streams are unused SFX data) |
-| SFX | **85** SFX JSON files (38 are cry00–cry25); **32** preloaded by the field, with battle sounds loaded by the battle session. The title now plays `intro_crash` and `intro_whoosh`; the star plays `shooting_star` (checkpoint-09, reviewed and user-verified, note 120 §11). Every field request is `Audio1_PlaySound`: the current music's bank picks the file through `SFX_FILES` (V5g1; Audio 3's `save_3`, `turn_on_pc_3`, `enter_pc_3`), the header walk sets priority and two SFX play at once on different channels (V5g2), and the call sites match the cartridge on today's maps: door sound by tile, `SFX_LEDGE`, the Town Map's `SFX_TINK`, text sounds through `TEXT_SOUND_IDS` (V5g3). The battle's sounds and text sounds use the same table. The title preloads clips 1 and 11. Startup preloads clips 4, 11, 17, 28, 35, 37 and 40 (battle, status screen, Bill's PC). Pokémon cries play with their waits in battle (checkpoint-03), in Oak's speech, the Nidoran/Spearow houses, the Pokécenter Chansey, the status screen (starter: clip 17) and the Pokédex data page and side-menu CRY (checkpoint-04); all reviewed and user-verified (note 140 §8.15–§8.16, §8.25–§8.26). Bill's PC plays regular cries for deposit, withdraw and release, with their waits, and the starter's clips 28/35/40 (checkpoint-05, reviewed PASS, note 140 §8.34). Still not in: the field party's `SFX_SWAP` (J2) |
+| SFX | **87** SFX JSON files (38 are cry00–cry25; counted 2026-12-04, B2 07a added `switch`); **33** preloaded by the field, with battle sounds loaded by the battle session. The title now plays `intro_crash` and `intro_whoosh`; the star plays `shooting_star` (checkpoint-09, reviewed and user-verified, note 120 §11). Every field request is `Audio1_PlaySound`: the current music's bank picks the file through `SFX_FILES` (V5g1; Audio 3's `save_3`, `turn_on_pc_3`, `enter_pc_3`), the header walk sets priority and two SFX play at once on different channels (V5g2), and the call sites match the cartridge on today's maps: door sound by tile, `SFX_LEDGE`, the Town Map's `SFX_TINK`, text sounds through `TEXT_SOUND_IDS` (V5g3). The battle's sounds and text sounds use the same table. The title preloads clips 1 and 11. Startup preloads clips 4, 11, 17, 28, 35, 37 and 40 (battle, status screen, Bill's PC). Pokémon cries play with their waits in battle (checkpoint-03), in Oak's speech, the Nidoran/Spearow houses, the Pokécenter Chansey, the status screen (starter: clip 17) and the Pokédex data page and side-menu CRY (checkpoint-04); all reviewed and user-verified (note 140 §8.15–§8.16, §8.25–§8.26). Bill's PC plays regular cries for deposit, withdraw and release, with their waits, and the starter's clips 28/35/40 (checkpoint-05, reviewed PASS, note 140 §8.34). Still not in: the field party's `SFX_SWAP` (J2) |
 | Type chart | ✅ **The old PSYCHIC string-key bug is absent.** The live engine compares byte 24 on both sides; Bug 2×, Fighting ½×, Psychic ½× and Ghost 0× are pinned through wild, trainer and party loaders plus the AI by `battle_type_chart_live.test.ts` (V5a checkpoint-01). The ROM chart stays unmodified; #10's fix is withdrawn (#111). |
 | Hidden items | ✅ **A1b, user-verified; A5b4 timing reviewed and user-verified:** DisplayTextID opens, found program begins at T+20 before give, flag on success, longer jingle and full map close; cartridge full-bag waits. Forest Potion/Antidote and Viridian City Potion |
 | Item balls | ✅ **A1b, user-verified; A5b4 timing reviewed and user-verified:** extracted `item` selects `PickUpItem`; box opens at T, give/hide T+20, found program T+23, `get_item1`, full map close after sound and A's release. Saved `hiddenObjects` keeps balls gone and tiles free. Full-bag failure keeps the ball. Route 1's sample preserves the flag-first quirk. Oak's Aide's A2 handler is complete; the trade kid remains A4 |
@@ -135,7 +135,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 ## In progress
 
-**B2 (Cerulean): checkpoints 01, 02a, 02b and 03 complete** (2026-12-02; note 182, DECISIONS #183): eight checkpoints, the same bar and roles as B1. Checkpoints 01 (Cerulean City, its Pokécenter and Mart), 02a (the Trashed House, the Badge House) 02b (the Bike Shop, Melanie's house) and 03 (the rival and the Rocket thief) are player-verified. The Trashed House door guard moves only for Bill's S.S. Ticket (checkpoint-07) or the Rocket. B1 closed after the user's walkthrough (#182; note 151 holds its full log).
+**B2 (Cerulean): checkpoints 01–07c complete** (2026-12-04; note 182, DECISIONS #183): eight checkpoints, the same bar and roles as B1. Checkpoints 01 (Cerulean City, its Pokécenter and Mart), 02a (the Trashed House, the Badge House), 02b (the Bike Shop, Melanie's house), 03 (the rival and the Rocket thief), 04 (the Gym and Misty), 05 (Route 24 and Nugget Bridge) and 06 (Route 25 and Bill's house map) are player-verified. Checkpoint-07 is split into 07a (Pikachu's assets and emotions; complete, §36–§39), 07b (the live event; complete, player-verified, §40–§43) and 07c (the Eevee list; complete, player-verified, §44–§47). Only the closing walkthrough remains. The Trashed House door guard moves only for Bill's S.S. Ticket (checkpoint-07) or the Rocket. B1 closed after the user's walkthrough (#182; note 151 holds its full log).
 
 Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - the evolution screen is upstream's stand-in: no music or cries; owner E2;
@@ -143,7 +143,7 @@ Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - PP Up in the field;
 - Safari Ball's field USE (F2).
 
-Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps a verified save backup in the untracked root `pkmn-save.txt`. Agents test on spare ports such as 5179, never 5173.
+Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps a verified save backup in the untracked root `pkmn-save.txt` (refreshed 2026-12-04 on Route 25; the Nov 30 Mt. Moon copy is `pkmn-save-2026-11-30.txt`). Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -167,7 +167,15 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~B2 checkpoint-04~~ | Done 2026-12-03 (note 182 §24–§27): Cerulean Gym and Misty; player-verified. |
 | — | ~~Brief B2 checkpoint-05~~ | Done 2026-12-03 (note 182 §28; prompts `notes/193`/`194`). |
 | — | ~~B2 checkpoint-05~~ | Done 2026-12-03 (note 182 §28–§31): Route 24 and Nugget Bridge; player-verified. |
-| 0 | **Brief B2 checkpoint-06 — START HERE** | Route 25 and Bill's house map (note 182 outline item 6): Claude writes §32 and prompts `notes/195`/`196`, in §28's format. Open Route 24's east edge. |
+| — | ~~Brief B2 checkpoint-06~~ | Done 2026-12-04 (note 182 §32; prompts `notes/195`/`196`). |
+| — | ~~B2 checkpoint-06~~ | Done 2026-12-04 (note 182 §32–§35): Route 25 and Bill's house map; player-verified. |
+| — | ~~Brief B2 checkpoint-07~~ | Done 2026-12-04: split into 07a/07b/07c (note 182 §36, DECISIONS #185); 07a briefed (prompts `notes/197`/`198`). |
+| — | ~~B2 checkpoint-07a~~ | Done 2026-12-04 (note 182 §36–§39): Pikachu's Bill's-house movement programs, emotions 23/27/31/32, clips 9/19/26, `switch`; Grok PASS 8/8 mutations. |
+| — | ~~Brief B2 checkpoint-07b~~ | Done 2026-12-04 (note 182 §40; prompts `notes/199`/`200`). |
+| — | ~~B2 checkpoint-07b~~ | Done 2026-12-04 (note 182 §40–§43): Bill's event and the S.S. Ticket; Nemotron PASS 11/11; player-verified after Claude's gate fix (Bill-Pokémon drawn on entry). |
+| — | ~~Brief B2 checkpoint-07c~~ | Done 2026-12-04 (note 182 §44; prompts `notes/201`/`202`). |
+| — | ~~B2 checkpoint-07c~~ | Done 2026-12-04 (note 182 §44–§47): Bill's Eevee list on his PC; opencode PASS 8/8 mutations; player-verified. |
+| 0 | **B2 closing walkthrough — START HERE** | The user's walkthrough (note 182 §2 item 8): Route 4 east → Cerulean → Route 24 → Route 25 → Bill → back, then Misty, the rival and the Rocket. Then B2 closes (PLAN, DECISIONS). |
 | — | **After B2 closes** | Attack move animations (#94, #184): the full pret `move_anim` interpreter, ~7–9 checkpoints. Claude plans it first. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -251,79 +259,24 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-12-03 - Sol/Grok/Claude/User: B2 checkpoint-05 complete; end of session
+### 2026-12-04 - Sol/opencode/Claude/User: B2 checkpoint-07c complete; end of day
 
-- Sol implemented Route 24 and Nugget Bridge (note 182 §29). Grok BLOCKED (§30): the `GOT_NUGGET` gate on the (10,15) trigger was right but untested (mutation g passed).
-- Claude closed it (§31): a new `route24.test.ts` case pins the gate and that the trainers still engage. Mutation g now fails. The player gate passed. ROM 8,606/8,606; no-ROM 8,151 pass / 455 skip, 367 files.
-- **Next session: brief checkpoint-06** (Route 25 and Bill's house map), queue row 0. Notes for it:
-  - open Route 24's east edge (Route 24 → Route 25, offset 0; add `0x24: 'Route25'` to the map-id table);
-  - `Route25ToggleBillsScript` hides the Nugget Bridge guy (`TOGGLE_NUGGET_BRIDGE_GUY`) and toggles Bill: that is checkpoint-07;
-  - the next free note number is 195; note 182's next section is §32.
+- Sol implemented Bill's Eevee list (BillsHousePokemonList): the LEFT_BILLS_HOUSE_AFTER_HELPING branch of `BILLS_HOUSE_PC` (`story/hidden_events.ts`), script commands `saveScreenBuffer2`/`restoreScreenBuffer2`/`displayPokedex`, and `main.ts`'s `field_pokedex`/`field_pokedex_return` states reusing `PokedexMenu.showData`. **Sol did not write §45** (reported in chat only); §47 records what changed instead.
+- opencode reviewed with `notes/202`: PASS, 8/8 mutations (§46).
+- Claude re-ran every gate: ROM 8,675/8,675; no-ROM 8,212 pass / 463 skip, 375 files; typecheck, build, `git diff --check` clean; setup changes nothing. Fixed style only: an unindented line, a duplicate `audio_flags` import, a trailing space in §46. Close-out §47.
+- **The user passed the whole §44.5 player gate.** Checkpoint 07 (a/b/c) is done; every B2 checkpoint is complete.
+- Save backups unchanged: `pkmn-save.txt`, `pkmn-save-2026-12-04-before-bill.txt`, `pkmn-save-2026-11-30.txt` (untracked user data, never touch or commit).
+- **Next: the user's B2 closing walkthrough (note 182 §2 item 8).** No prompt needed. When it passes, Claude closes B2: PLAN (B2 ✅, 14/36), DECISIONS (a closing entry like #182), CLAUDE.md *Where things stand*, PROJECT, STATUS. Then Claude plans the attack move animations (#94, #184).
 
-### 2026-12-03 - Claude: B2 checkpoint-05 briefed
+### 2026-12-04 - Sol/Grok/Nemotron/Claude/User: B2 checkpoints 07a and 07b complete; end of day
 
-- Briefed Route 24 and Nugget Bridge (note 182 §28; prompts `notes/193`/`194`).
-- Found:
-  - there are six header trainers, not five: the grass Jr. Trainer M at (5,20) has sight 4;
-  - the Rocket gives the Nugget before the battle, so a loss keeps it and he never offers a rematch;
-  - unlike Melanie, Damian never sets `wDoNotWait`, so his NO and repeat lines keep the outer wait;
-  - Route 24's east edge stays a border until checkpoint-06.
-- **Next: the user sends 193 to Sol, then 194 to Grok.**
-
-### 2026-12-03 - Sol/Grok/Claude/User: B2 checkpoint-04 complete
-
-- Sol implemented Cerulean Gym and Misty (note 182 §25). Grok PASSED (§26) with all eight mutations caught.
-- Claude's close-out read found nothing to fix (§27). The player gate passed. ROM 8,584/8,584; no-ROM 8,132 pass / 452 skip, 365 files.
-- The user placed the attack move animations right after B2 (#184).
-- **Next: brief checkpoint-05** (Route 24 and Nugget Bridge), queue row 0.
-
-### 2026-12-03 - Claude: B2 checkpoint-04 briefed
-
-- Briefed Cerulean Gym and Misty (note 182 §24; prompts `notes/191`/`192`), with Pewter Gym as the precedent and a table of how the two differ (§24.3).
-- Found:
-  - the first reward text is the badge info (text 5), and TM11's text has no explanation and no wait;
-  - nothing is toggled after the win, but both gym trainers are set beaten;
-  - the meet music is `meetmaletrainer`, because `wGymLeaderNo` is still 0 when `EngageMapTrainer` runs;
-  - the guide reads `BEAT_MISTY`, with no YES/NO;
-  - the statues are at y 11;
-  - obedience (cap 30) and "no Cascade stat boost" already hold in code, so they get tests only.
-- **Next: the user sends 191 to Sol, then 192 to Grok.**
-
-### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-03 complete; end of day
-
-- Sol implemented the rival and the Rocket thief (note 182 §20). Grok PASSED (§21) with mutation d uncaught.
-- Claude closed it (§22): both events' texts now read the event as they run (`expand`), so the order is pinned, and `PAD_CTRL_PAD` is now `'dpad'`. Bill's S.S. Ticket also swaps the door guards; this is noted for checkpoint-07.
-- The player gate passed (§23). The Rocket correctly shows no "!". ROM 8,566/8,566; no-ROM 8,117 pass / 449 skip, 363 files.
-- **Next session: brief checkpoint-04** (Cerulean Gym and Misty), queue row 0.
-
-### 2026-12-02 - Claude: B2 checkpoint-03 briefed
-
-- Briefed the Cerulean rival and the Rocket thief (note 182 §19; prompts `notes/189`/`190`).
-- Found:
-  - two inverted ASM labels: `.playerBelowRocketThief` is the (30,9) case, and `.playerOnRightSideOfBridge` is x 20 in both rival scripts. At x 21 the rival starts at x 21 (MAPX 25) and exits LEFT.
-  - after the win, the rival's text prints the Bill line, because the event is set first.
-  - the rival and Rocket texts were never extracted.
-  - the Rocket must start his battle from his handler, with no `trainerClass` in the map data.
-- **Next: the user sends 189 to Sol, then 190 to Grok.**
-
-### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-02b complete
-
-- Sol implemented the Bike Shop and Melanie's house (note 182 §15). Grok BLOCKED on four points (§16).
-- Claude fixed them (§17). Talking now runs a registered handler for `text_far` + `text_asm` entries, so the three mons cry. This also fixes **Pewter's Nidoran, which had never cried**. Melanie's full-box close now waits for a button (the brief's §14.3 was wrong). The PC-only voucher and the normal delay after the menu are now pinned.
-- At the player gate, the Bike Shop woman was silent: her `printText` entry never reached her handler. That dispatch is fixed and covered by a live test; no other map has the case.
-- The player gate then passed (§18). ROM 8,543/8,543; no-ROM 8,096 pass / 447 skip, 361 files.
-- **Next session: brief checkpoint-03** (the rival and the Rocket thief), queue row 0.
-
-### 2026-12-02 - Claude: B2 checkpoint-02b briefed
-
-- Briefed the Bike Shop and Melanie's house (note 182 §14; prompts `notes/187`/`188`).
-- Found: the clerk never compares the price with money; Yellow resets `BIT_NO_TEXT_DELAY` before the menu (Red's instatext fix); all three Bike Shop texts are `text_asm`; there are **six** `PrintNewBikeText` tiles, not four (§8 was wrong); Melanie sets the no-outer-wait flag on every branch, and her box path adds a button wait.
-- **Next: the user sends 187 to Sol, then 188 to Grok.**
-
-### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-02a complete; end of day
-
-- Sol implemented the Trashed House and the Badge House, with a `'special'` ListMenu kind (note 182 §10). Grok BLOCKED (§11): the PC-only guru test never reached the PC.
-- Claude fixed it with a live save-seeded PC test, and mutation b now fails. Claude also replaced Sol's runtime `UnknownMap_62/230` shim by naming both houses in `maps.ts`; the brief had wrongly said the city already named them (§12).
-- Backlogged the global edge stop in `GameMap.isWalkable` (note 57).
-- The player gate passed, including the hidden Rare Candy (§13). ROM 8,526/8,526; no-ROM 8,082 pass / 444 skip, 359 files.
-- **Next session: brief checkpoint-02b** (Bike Shop, Melanie), queue row 0.
+- Sol implemented Pikachu's Bill's-house assets and emotions (note 182 §37); Grok PASSED (§38), 8/8 mutations caught, and appended cleanly (insertions only).
+- Claude re-ran the gates: ROM 8,645/8,645; no-ROM 8,183 pass / 462 skip, 372 files; setup idempotent (295 JSON, 544 PNGs, 1,142 files). Claude fixed a trailing blank line both missed and the static-export test title (§39), and updated the count lines.
+- No player gate: nothing changes in normal play. The faces and cries are first seen at 07b's gate.
+- Claude then briefed 07b (§40): `BillsHouse_Script` 0–9, the cell separator, the S.S. Ticket and guard swap, Bill 2 and `Route25ToggleBillsScript`. Engine pieces: the "?" emote, Pikachu's face from a map script, an unguarded Pikachu program call, the saved `BIT_PIKACHU_MAP_SCRIPT_ACTIVE` (it also gates the poison step, so the Pewter Pokécenter changes too) and a Route 25 load latch. Prompts `notes/199`/`200`.
+- The user sent 199 to Sol (§41) and 200 to Nemotron, which reviewed in Grok's role: PASS, 11/11 mutations (§42). Claude re-ran the gates: ROM 8,664/8,664; no-ROM 8,201 pass / 463 skip, 374 files; setup idempotent (545 PNGs, 1,143 files); no whitespace errors. Close-out §43; count lines updated.
+- **Player gate: Bill-Pokémon was invisible during Pikachu's entry sequence** (screens 2026-12-04). Script 0's two UpdateSprites used the font-loaded variant, which updates only Pikachu; Claude switched them to the plain UpdateSprites (`fontLoaded: false`, as `pewter_city.ts`) and added a live test without the rig's sprite refresh (fails on the old code). ROM 8,665/8,665; no-ROM 8,202 pass / 463 skip. The user then passed the whole §40.6 gate.
+- Backlog note 57:522 (Bill's half) is resolved.
+- The user's save was backed up again from Chrome's storage files (Route 25 (44,6) after Bill, 2.07 h). **Three untracked root save backups now, all user data, never touch or commit:** `pkmn-save.txt` (latest), `pkmn-save-2026-12-04-before-bill.txt` (Route 25 before Bill's event) and `pkmn-save-2026-11-30.txt` (Mt. Moon). Future prompts should name all three.
+- Claude then briefed 07c (§44): the PC's Eevee list, reusing the catch's Pokédex page and the blackboard's menu loop; cartridge details pinned: the cursor returns on the viewed species, menu order is internal ID ($66–$69), and the species is marked SEEN after its page. Prompts `notes/201`/`202` (the review prompt is reviewer-neutral).
+- The user then sent 201 to Sol and 202 to opencode (next entry).

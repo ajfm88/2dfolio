@@ -34,9 +34,9 @@ import type { PikachuMovementProgramId } from '../rom/extractors/pikachu_movemen
 import type { PikachuSpawnState } from '../pikachu/pikachu_spawn';
 import { createPokemon, initExperience } from '../battle';
 import type { Bag, ItemStack } from '../items';
-import { drawExclamationBubble, drawTile, loadTileset } from '../renderer';
+import { drawExclamationBubble, drawQuestionBubble, drawTile, loadTileset } from '../renderer';
 import { HealingMachineSession } from '../overworld/healing_machine';
-import { fadeOutAndStopMusic, isAudioFadingOut, preloadMusic } from '../audio';
+import { fadeOutAndStopMusic, isAudioFadingOut, preloadMusic, stopAllMusic } from '../audio';
 import { isPassPressed, readJoypad, syncJoypadRead } from '../input';
 import { updateSprites, recordStepForPikachu, spriteTable } from '../overworld/sprites';
 import { fontLoadedUpdateSprites, setOpeningSpriteUpdates } from '../overworld/ui_entry';
@@ -102,6 +102,8 @@ export type ScriptAction =
   | { type: 'warp'; map: string; warpId: number }
   | { type: 'openStartMenu' }
   | { type: 'townMap' }
+  | { type: 'displayPokedex'; species: number }
+  | { type: 'pikachuEmotion' }
   | { type: 'overworldStep' }; // native simulated steps still check warps/connections
 
 // ── Module-level script state ──────────────────────────────────────────
@@ -128,13 +130,16 @@ const yesNoMenu = new YesNoMenu();
 let scriptChoice: { yes: ScriptCommand[]; no: ScriptCommand[] } | null = null;
 // A menu box a handler drew over the map (TextBoxBorder + PlaceString), and the ▶
 // PlaceMenuCursor left in it; HandleMenuInput_ while it reads
-let scriptMenuBox: { layout: MenuBoxLayout; cursor: { x: number; y: number } | null } | null = null;
+type ScriptMenuBox = { layout: MenuBoxLayout; cursor: { x: number; y: number } | null };
+let scriptMenuBox: ScriptMenuBox | null = null;
+let screenBuffer2: ScriptMenuBox | null = null;
 let scriptMenu: { input: MenuInput; then: (keys: GameButton[], item: number) => ScriptCommand[] } | null = null;
 let scriptMenuSession: MenuSession | null = null;
 let menuSessionTiles: ScreenTiles | null = null;
 let scriptMonPopup: MonSpritePopup | null = null;
 let scriptMonPopupSheet: HTMLCanvasElement | null = null;
 const scriptBubble = new EmotionBubble<'player' | string>();
+let scriptBubbleKind: 'exclamation' | 'question' = 'exclamation';
 let scriptHealingMusic: { ready: boolean } | null = null;
 
 let scriptAwaitInteraction: {
@@ -279,6 +284,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptChoice = null;
   tradeScreen = undefined;
   scriptMenuBox = null;
+  screenBuffer2 = null;
   scriptMenu = null;
   scriptMenuSession = null;
   menuSessionTiles = null;
@@ -677,8 +683,12 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       return { type: 'tradeAnimation', species: cmd.species, pending: cmd.pending, saved: tradeScreen };
 
     case 'emotionBubble':
+      scriptBubbleKind = cmd.kind ?? 'exclamation';
       scriptBubble.start(cmd.target);
       return null;
+
+    case 'pikachuEmotion':
+      return { type: 'pikachuEmotion' };
 
     case 'healJingle': {
       const music = { ready: false };
@@ -687,6 +697,10 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       void playMusicNew('pkmnhealed').then(() => { music.ready = true; });
       return null;
     }
+    case 'stopAllMusic':
+      stopAllMusic();
+      advanceScript(activeScript);
+      break;
     case 'displayOpen':
       scriptDisplayStarted = true;
       textBox.open({ autoBox: cmd.autoBox ?? mapAutoTextBox(deps.gameMap.mapData?.name ?? ''), spriteUpdate: cmd.spriteUpdate, windowUp: cmd.windowUp });
@@ -726,6 +740,21 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       textBox.clearInterior();
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
+
+    case 'saveScreenBuffer2':
+      screenBuffer2 = scriptMenuBox ? { layout: scriptMenuBox.layout,
+        cursor: scriptMenuBox.cursor ? { ...scriptMenuBox.cursor } : null } : null;
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+
+    case 'restoreScreenBuffer2':
+      scriptMenuBox = screenBuffer2 ? { layout: screenBuffer2.layout,
+        cursor: screenBuffer2.cursor ? { ...screenBuffer2.cursor } : null } : null;
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+
+    case 'displayPokedex':
+      return { type: 'displayPokedex', species: cmd.species };
 
     case 'pokemart': {
       menuSessionTiles = new ScreenTiles();
@@ -979,6 +1008,19 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     case 'pushPlayer':
       player.cancelMovement();
       scriptPush = { dir: cmd.direction, started: false };
+      break;
+
+    case 'stopPlayer':
+      player.cancelMovement();
+      advanceScript(activeScript);
+      break;
+
+    case 'applyPikachuMovement':
+      if (pikachuFollower?.visible) {
+        pikachuFollower.startMovement(getPikachuMovementData(), pikachuMovementProgram(cmd.program),
+          deps.gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY), player);
+        scriptPikachuRun = { refresh: false };
+      } else advanceScript(activeScript);
       break;
 
     case 'tryPikachuMovement': {
@@ -1339,7 +1381,7 @@ const mapStep = (o: { mapStepX: number; mapStepY: number }): { x: number; y: num
  * ends with RefreshPikachuFollow; MtMoonB2FScript_ApplyPikachuMovementData (MtMoonB2F_2.asm) ends after the call, so the
  * Mt. Moon callers return refresh: false. Its guard is the same (starter out, walking, Pikachu on the side).
  */
-function tryPikachuMovement(caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil',
+function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMovement' }>['caller'],
   deps: ScriptDeps): { refresh: boolean } | null {
   const { player, pikachuFollower, playerParty, gameMap } = deps;
   if (!pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return null;
@@ -1357,6 +1399,9 @@ function tryPikachuMovement(caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDom
     // MtMoonB2FMoveSuperNerdScript: b = SPRITE_FACING_LEFT, PikachuMovementData_AvoidHelixFossil
     program = 'mtMoonAvoidHelixFossil';
     side = 'left';
+  } else if (caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2') {
+    program = caller;
+    side = caller === 'billsHouseWatchPlayer1' ? 'up' : 'right';
   } else {
     // OaksLabPikachuMovementScript: wYCoord = 3 → MovementData2 (LEFT), else 1 (DOWN)
     const atY3 = player.mapStepY === 3;
@@ -1366,7 +1411,8 @@ function tryPikachuMovement(caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDom
   if (pikachuSide(mapStep(pikachuFollower), mapStep(player)) !== side) return null;
   pikachuFollower.startMovement(getPikachuMovementData(), pikachuMovementProgram(program),
     gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY), player);
-  return { refresh: caller === 'viridianStepAside' || caller === 'oaksLab' };
+  return { refresh: caller === 'viridianStepAside' || caller === 'oaksLab'
+    || caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2' };
 }
 
 /** PikachuWalksToNurseJoy.GetMovementData: null when Pikachu is above the player. */
@@ -1488,7 +1534,8 @@ export function renderScriptExclamation(
   camX: number,
   camY: number,
   player: Player,
-  mapNpcs: Npc[]
+  mapNpcs: Npc[],
+  pikachuFollower?: PikachuFollower,
 ): void {
   const target = scriptBubble.showing;
   if (target === undefined || target === null) return;
@@ -1496,12 +1543,16 @@ export function renderScriptExclamation(
   if (target === 'player') {
     exScreenX = player.x - camX;
     exScreenY = player.y - camY;
+  } else if (target === 'pikachu' && pikachuFollower?.visible) {
+    exScreenX = pikachuFollower.x - camX;
+    exScreenY = pikachuFollower.y - camY;
   } else {
     const npc = lookupNpc(target, mapNpcs);
     exScreenX = npc ? npc.x - camX : 0;
     exScreenY = npc ? npc.y - camY : 0;
   }
-  drawExclamationBubble(exScreenX, exScreenY);
+  if (scriptBubbleKind === 'question') drawQuestionBubble(exScreenX, exScreenY);
+  else drawExclamationBubble(exScreenX, exScreenY);
 }
 
 /** Transferred menu tiles paint after text so the list can cover its row-12 border. */

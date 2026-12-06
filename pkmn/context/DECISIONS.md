@@ -2334,6 +2334,17 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      room for play-test fixes. It grows from A5e's sub-animation player. The roles are #183's. Claude writes the plan
      note when B2's closing walkthrough passes.
 
+185. **B2 checkpoint-07 splits into 07a, 07b and 07c** (Claude, 2026-12-04; note 182 §36). Bill's event needs
+     several pieces the engine lacks: six Pikachu movement programs; four Pikachu emotions (Confused, Surprised,
+     Confused2, Confused3; today they fall back to emotion 1's face); the `switch` SFX; and a field `DisplayPokedex`
+     for the Eevee list. The parts:
+     - **07a:** the data and emotion logic, with tests only and no player gate;
+     - **07b:** the live event (scripts 0–9, the cell separator, the S.S. Ticket and guard swap, Bill 2,
+       `Route25ToggleBillsScript`), with a player gate;
+     - **07c:** the Eevee list, with a player gate.
+
+     The roles stay #183's.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

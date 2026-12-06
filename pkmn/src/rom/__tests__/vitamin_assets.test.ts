@@ -18,7 +18,7 @@ const decode = (bytes: number[]) => bytes.slice(0, bytes.indexOf(0x50)).map(b =>
 describe('B1 checkpoint-07a1 committed assets', () => {
   const programs = (JSON.parse(readFileSync('data/text_programs.json', 'utf8')) as TextProgramsFile).programs;
   it('adds only the two vitamin roots and their children, with RAM bindings and prompt endings', () => {
-    expect(Object.keys(programs)).toHaveLength(1573); // B2 checkpoint-05 adds Route 24 programs.
+    expect(Object.keys(programs)).toHaveLength(1655); // B2 checkpoint-06 adds Route 25 and Bill programs.
     expect(programs.VitaminStatRoseText).toEqual([{ op: 'far', program: '_VitaminStatRoseText' }]);
     expect(programs.VitaminNoEffectText).toEqual([{ op: 'far', program: '_VitaminNoEffectText' }]);
     expect(programs._VitaminStatRoseText).toEqual([

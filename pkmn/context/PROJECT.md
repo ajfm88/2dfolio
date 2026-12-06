@@ -43,7 +43,7 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** B2, Cerulean (planning). **B1 (Mt. Moon) is complete** (2026-12-02, DECISIONS #182): every checkpoint (01–08, note 151) and the user's closing walkthrough passed. B1 covered all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). Next is B2's plan (`STATUS.md`). A4 (in-game trades) closed 2026-11-29: the live
+**Current priority:** B2, Cerulean (note 182, DECISIONS #183). Checkpoints 01–06 are player-verified: Cerulean City and its six buildings, the rival and the Rocket thief, Misty, Route 24's Nugget Bridge, and Route 25 with Bill's house map; 07a–07c (Bill's event, the S.S. Ticket and his Eevee list) are complete and player-verified. Next is the user's B2 closing walkthrough. The attack move animations follow B2 (#184). **B1 (Mt. Moon) is complete** (2026-12-02, DECISIONS #182): every checkpoint (01–08, note 151) and the user's closing walkthrough passed. B1 covered all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). The live queue is in `STATUS.md`. A4 (in-game trades) closed 2026-11-29: the live
 Route 2 trade passed the user's browser check on 2026-11-28, and checkpoint-06 audited
 every row, dialogue set and ROM caller (notes 144–150, DECISIONS #179).
 A2 and A3 are complete and player-verified. The battle-mechanics audit closed
@@ -61,7 +61,7 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 - **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4 and V5 are done (12/36 milestones); Phase V is complete** (DECISIONS #139, note
   109 §10). The game runs with no ROM from 35 runtime-wired maps (Route 4 and the Mt. Moon Pokécenter since B1 checkpoint-01, Mt. Moon 1F/B1F since checkpoint-03, Mt. Moon B2F since checkpoint-04), Pallet Town through Pewter, Route 3 and Diglett's
   Cave, with Brock's badge and TM34 and the ASM-ported battle engine.
-- **No ROM at runtime.** 272 committed JSON files and their static mirror, 540 PNGs and 8 tilemaps (1,092 generated
+- **No ROM at runtime.** 295 committed JSON files and their static mirror, 545 PNGs and 8 tilemaps (1,143 generated
   files total). Vanilla art, local play, no remote and no push. The intro movie's JSON, PNGs and tilemaps are extracted and unused until checkpoints 11–14.
 - **V5, the recovered fixes, all reviewed and, where a player sees or hears the change, user-verified:**
   V5a the type chart's Psychic rows pinned (note 91); V5b the battle return (note 92); V5c the map-object audit
@@ -92,8 +92,10 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   is reviewed and player-verified. Checkpoint-06 audited all ten rows, three
   dialogue sets and seven ROM callers; the six later NPCs are registered with
   their maps (C1, F1, H2), enforced by a tripwire test. **A4 is complete.**
-- **Tests:** last full green ROM **8,302/8,302**, no-ROM **7,882 pass / 420 skip**, 338 files
-  (2026-11-29, `--maxWorkers=2`, B1 checkpoint-04). Typecheck and build pass.
+- **B2 (in progress, note 182):** checkpoints 01–07c bring the runtime to 46 maps, Bill's whole event and his PC's Eevee list (Cerulean City, its Pokécenter,
+  Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Routes 24–25 and Bill's house), 295 committed JSON files.
+- **Tests:** last full green ROM **8,675/8,675**, no-ROM **8,212 pass / 463 skip**, 375 files
+  (2026-12-04, `--maxWorkers=2`, B2 checkpoint-07c). Typecheck and build pass.
 - **Opening:** 07b/08b reviews and notes 134–137 are closed. The development preview exercises the reusable
   foreground program with an original geometric cutscene. The game still reaches the title after the shooting star.
   The original 2c3 timing, live unit 3 integration, combined unit 4 audit, and O-59 remain open.

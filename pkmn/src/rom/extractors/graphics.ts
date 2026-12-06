@@ -15,6 +15,7 @@ import {
   GAMEFREAK_LOGO_GFX,
   TITLE_POKEMON_LOGO_TILEMAP, TITLE_PIKA_BUBBLE_TILEMAP, TITLE_PIKACHU_TILEMAP,
   SHOCK_EMOTE,
+  QUESTION_EMOTE,
   ZZZ_EMOTE,
   RED_PIC_FRONT, RED_PIC_BACK, PROF_OAK_PIC_BACK, OLD_MAN_PIC_BACK, GHOST_PIC, FOSSIL_KABUTOPS_PIC, FOSSIL_AERODACTYL_PIC, SHRINK_PIC_1, SHRINK_PIC_2,
   HEAL_MACHINE_GFX, LEDGE_HOPPING_SHADOW,
@@ -476,6 +477,7 @@ export function extractEmotes(rom: BinaryReader): Record<string, ImageData> {
   // Each emote is 4 tiles (2x2) = 64 bytes of 2bpp
   const emotes: { name: string; offset: number }[] = [
     { name: 'shock', offset: SHOCK_EMOTE },
+    { name: 'question', offset: QUESTION_EMOTE },
     { name: 'zzz',   offset: ZZZ_EMOTE },
   ];
   for (const e of emotes) {

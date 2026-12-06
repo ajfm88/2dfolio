@@ -49,7 +49,7 @@ it('commits the 239 rows in ROM order, equal to pret, with the static mirror', (
 it("gives each extracted map its first row, or null for NoToggleData, and pins the rows today's maps own", () => {
   expect(Object.keys(file.mapFirst).sort()).toEqual(Object.keys(EXTRACTABLE_MAPS).sort());
   const owned = Object.fromEntries(Object.entries(file.mapFirst).filter(([, first]) => first !== null));
-  expect(owned).toEqual({ PalletTown: 0, ViridianCity: 1, PewterCity: 4, CeruleanCity: 6, Route2: 26, Route22: 35, Route24: 37, BluesHouse: 40,
+  expect(owned).toEqual({ PalletTown: 0, ViridianCity: 1, PewterCity: 4, CeruleanCity: 6, Route2: 26, Route22: 35, Route24: 37, Route25: 39, BluesHouse: 40, BillsHouse: 97,
     OaksLab: 43, Museum1F: 51, CeruleanMelaniesHouse: 52, ViridianForest: 100, Route4: 28, MtMoon1F: 103, MtMoonB2F: 109 });
   const rows = (name: string) => {
     const first = file.mapFirst[name]!, id = EXTRACTABLE_MAPS[name];
@@ -64,6 +64,8 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   expect(rows('ViridianCity')).toEqual([[5, true], [7, false], [8, false]]);
   expect(rows('Route22')).toEqual([[1, false], [2, false]]);
   expect(rows('Route24')).toEqual([[1, true], [8, true]]);
+  expect(rows('Route25')).toEqual([[10, true]]);
+  expect(rows('BillsHouse')).toEqual([[1, true], [2, false], [3, false]]);
   expect(rows('Route4')).toEqual([[3, true]]);
   expect(rows('CeruleanCity')).toEqual([[1, false], [2, true], [6, false], [10, true], [11, true]]);
   expect(rows('MtMoon1F')).toEqual([[8, true], [9, true], [10, true], [11, true], [12, true], [13, true]]);

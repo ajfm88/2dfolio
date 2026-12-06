@@ -37,7 +37,7 @@ it('commits one new data file with literal dungeon lists and the 38 extracted ma
   expect(file.dungeonMaps).toEqual([51, 82, 192, 232]);
   expect(file.dungeonRanges).toEqual([[59, 61], [95, 118], [141, 151], [207, 228]]);
   expect(file.mapIds).toEqual(EXTRACTABLE_MAPS);
-  expect(Object.keys(file.mapIds)).toHaveLength(44);
+  expect(Object.keys(file.mapIds)).toHaveLength(46);
   for (const name of Object.keys(file.mapIds)) {
     const map = JSON.parse(readFileSync(resolve(DATA, `maps/${name}.json`), 'utf8'));
     expect(map).not.toHaveProperty('mapId'); expect(map).not.toHaveProperty('id');

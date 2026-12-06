@@ -13,5 +13,5 @@ export const EXTRACTED_SFX: readonly string[] = [
   // V5g3 checkpoint-03: the ledge hop and the Town Map's input.
   'ledge', 'tink',
   // Opening checkpoint-05: the title's two sounds (Audio 3 only); checkpoint 09: the star's.
-  'intro_crash', 'intro_whoosh', 'shooting_star',
+  'intro_crash', 'intro_whoosh', 'shooting_star', 'switch',
 ];

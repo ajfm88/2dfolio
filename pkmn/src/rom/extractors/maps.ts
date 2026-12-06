@@ -25,6 +25,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x21: 'Route22',
   0x22: 'Route23',    // Referenced by Route22 connection
   0x23: 'Route24',
+  0x24: 'Route25',
   0x25: 'RedsHouse1F',
   0x26: 'RedsHouse2F',
   0x27: 'BluesHouse',
@@ -60,6 +61,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x3E: 'CeruleanTrashedHouse',
   0x3F: 'CeruleanMelaniesHouse',
   0x42: 'BikeShop',
+  0x58: 'BillsHouse',
   0xE6: 'CeruleanBadgeHouse',
   // Additional maps referenced by connections but not extracted
   0x20: 'Route21',
@@ -524,6 +526,24 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'cooltrainer_m4' },
     ],
   },
+  Route25: {
+    signTextOffsets: [symToOffset(0x29, 0x75f5)],
+    hiddenEvents: [
+      { x: 38, y: 3, item: 'ETHER', flag: 'HIDDEN_ITEM_ROUTE_25_ETHER' },
+      { x: 10, y: 1, item: 'ELIXER', flag: 'HIDDEN_ITEM_ROUTE_25_ELIXER' },
+    ],
+    npcs: [
+      { id: 'youngster1' }, { id: 'youngster2' }, { id: 'cooltrainer_m' },
+      { id: 'cooltrainer_f1' }, { id: 'youngster3' }, { id: 'cooltrainer_f2' },
+      { id: 'hiker1' }, { id: 'hiker2' }, { id: 'hiker3' },
+      { id: 'tm_seismic_toss', object: true },
+    ],
+  },
+  BillsHouse: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 1, y: 4, scriptId: 'BILLS_HOUSE_PC', facing: 'up' }],
+    npcs: [{ id: 'bill_pokemon' }, { id: 'bill1' }, { id: 'bill2' }],
+  },
   MtMoon1F: {
     signTextOffsets: [symToOffset(0x26, 0x4a2a)],
     npcs: [
@@ -846,6 +866,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CeruleanBadgeHouse: 0xE6,
   CeruleanMelaniesHouse: 0x3F,
   BikeShop: 0x42,
+  BillsHouse: 0x58,
   PewterNidoranHouse: 0x37,
   PewterMart: 0x38,
   PewterSpeechHouse: 0x39,
@@ -857,6 +878,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Route3: 0x0E,
   Route4: 0x0F,
   Route24: 0x23,
+  Route25: 0x24,
   MtMoon1F: 0x3B,
   MtMoonB1F: 0x3C,
   MtMoonB2F: 0x3D,
@@ -1405,6 +1427,7 @@ function resolveLastMap(mapName: string): string {
     CeruleanBadgeHouse: 'CeruleanCity',
     CeruleanMelaniesHouse: 'CeruleanCity',
     BikeShop: 'CeruleanCity',
+    BillsHouse: 'Route25',
     // home/overworld.asm updates wLastMap only when leaving an outside map;
     // Route 4 is Mt. Moon's sole entrance, so indoor ladders retain Route 4.
     MtMoon1F: 'Route4',

@@ -17,13 +17,16 @@ import type { Bag } from '../items';
 import type { ScriptCommand } from '../script';
 import { isPassPressed } from '../input';
 import { updateSprites, recordStepForPikachu, spriteTable } from './sprites';
-import { hasFlag, setFlag, getMapScript, setMapScript } from '../events';
+import { hasFlag, setFlag, getMapScript, setMapScript, isPikachuMapScriptActive,
+  setPikachuMapScriptActive } from '../events';
 import { setJoyIgnore } from '../input/joy_ignore';
 import { itemBallScript, hiddenItemScript } from './item_pickup';
 import { toggleableObjectIndex } from './toggleable_objects';
 import { encounterStep } from '../battle/encounter';
 import { isNoEncounters } from '../debug';
 import { shouldPikachuFollow } from '../pikachu';
+import { isFieldStatusStarter } from '../pokemon_storage';
+import { isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
 import { updatePikachuWalking } from '../pikachu/pikachu_happiness';
 import { countStep, runStepEnd } from './step_end';
 import type { StepCounters, StepEndCheck } from './step_end';
@@ -36,6 +39,8 @@ import '../story/machine_gifts';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
 import '../story/route24';
+import '../story/bills_house';
+import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
 import '../story/lab_text_handlers';
 import '../story/pokecenter';
 import '../story/pewter_pokecenter';
@@ -70,6 +75,8 @@ import {
 /** Mutable state tracked across overworld frames. `seenByTrainer` / `engagedNpc` are
  *  BIT_SEEN_BY_TRAINER and wSpriteIndex (map_trainers.ts). */
 export interface OverworldState extends StepCounters, TrainerSightState {
+  /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_2: EnterMap/battle set, Route 25 consumes. */
+  curMapLoaded2: boolean;
   doorExitStep: boolean;
   justWarped: boolean;
   pikachuDeferredSpawn: boolean;
@@ -116,6 +123,7 @@ const DIR_TO_CONN = {
 /** Create a fresh OverworldState. */
 export function createOverworldState(): OverworldState {
   return {
+    curMapLoaded2: true,
     doorExitStep: false,
     justWarped: false,
     pikachuDeferredSpawn: false,
@@ -364,6 +372,8 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
   if (ow.doorExitStep) return null;
+  if (currentMapName === 'PewterPokecenter') setPikachuMapScriptActive(true);
+  if (currentMapName === PEWTER_CITY) setPikachuMapScriptActive(false);
 
   // PewterGymBrockPostBattle branches on LOST_BATTLE before its reward script.
   if (currentMapName === PEWTER_GYM && getMapScript(PEWTER_GYM) === TRAINER_SCRIPT.BROCK_POST_BATTLE) {
@@ -406,6 +416,19 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // check above is the zero-counter test, so no busy guard is needed here.
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
+  if (currentMapName === 'BillsHouse') {
+    const commands = billsHouseMapScript({ facing: player.direction,
+      starterSpawned: pikachuFollower.visible,
+      starterStatus: !!playerParty.find(isFieldStatusStarter)?.status,
+      followingDisabled: isPikachuFollowingDisabled(), party: playerParty, text: textContext(deps) });
+    return commands ? { type: 'script', commands } : null;
+  }
+  if (currentMapName === 'Route25') {
+    const trainerAction = trainerMapScript(currentMapName, player, npcs, ow);
+    route25ToggleBillsScript(ow.curMapLoaded2);
+    ow.curMapLoaded2 = false;
+    return trainerAction;
+  }
   if (TRAINER_MAPS.has(currentMapName)) return trainerMapScript(currentMapName, player, npcs, ow);
 
   if (currentMapName === PEWTER_CITY) {
@@ -528,6 +551,7 @@ export function handleStepComplete(deps: OverworldDeps, ow: OverworldState, simu
         Object.assign(ow, countStep(ow));
         return null;
       case 'pikachu':
+        if (isPikachuMapScriptActive()) return null;
         // ApplyOutOfBattlePoisonDamage skips happiness when the party is empty.
         // starterAlive is species-only; the cartridge's OT check stays logged for A3/J2.
         if (deps.playerParty.length > 0) {
@@ -536,6 +560,7 @@ export function handleStepComplete(deps: OverworldDeps, ow: OverworldState, simu
         }
         return null;
       case 'poison': {
+        if (isPikachuMapScriptActive()) return null;
         // A normal completed step cannot coincide with an active Pikachu map script:
         // movementActive blocks the pass (main.ts). Simulated steps never reach this stage,
         // and the port has no link connection. Both are the cartridge's early returns.

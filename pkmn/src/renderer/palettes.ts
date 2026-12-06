@@ -128,6 +128,8 @@ const MAP_PALETTE: Record<string, string> = {
   Route3: 'ROUTE',
   Route4: 'ROUTE',
   Route24: 'ROUTE',
+  Route25: 'ROUTE',
+  BillsHouse: 'ROUTE',
   MtMoon1F: 'CAVE',
   MtMoonB1F: 'CAVE',
   MtMoonB2F: 'CAVE',

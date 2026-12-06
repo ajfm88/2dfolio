@@ -398,14 +398,15 @@ export function fillRect(
 // Preloaded emote sprite (loaded on first use)
 let emoteSprite: HTMLCanvasElement | null = null;
 let zzzSprite: HTMLCanvasElement | null = null;
+let questionSprite: HTMLCanvasElement | null = null;
 let emoteLoading = false;
 
 /** Preload the shock and ZZZ emotes used by trainer and Pikachu interactions. */
 export async function loadEmoteSprite(): Promise<void> {
   if (emoteSprite || emoteLoading) return;
   emoteLoading = true;
-  [emoteSprite, zzzSprite] = await Promise.all([
-    loadSprite("/gfx/emotes/shock.png"), loadSprite("/gfx/emotes/zzz.png"),
+  [emoteSprite, zzzSprite, questionSprite] = await Promise.all([
+    loadSprite("/gfx/emotes/shock.png"), loadSprite("/gfx/emotes/zzz.png"), loadSprite("/gfx/emotes/question.png"),
   ]);
 }
 
@@ -417,6 +418,10 @@ export function drawExclamationBubble(screenX: number, screenY: number): void {
 
 export function drawZzzBubble(screenX: number, screenY: number): void {
   if (zzzSprite) drawEmote(zzzSprite, screenX, screenY);
+}
+
+export function drawQuestionBubble(screenX: number, screenY: number): void {
+  if (questionSprite) drawEmote(questionSprite, screenX, screenY);
 }
 
 function drawEmote(sprite: HTMLCanvasElement, screenX: number, screenY: number): void {

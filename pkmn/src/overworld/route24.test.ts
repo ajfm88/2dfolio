@@ -33,7 +33,8 @@ describe('Route 24 map and script', () => {
   it('connects only south, opens Cerulean north, and keeps both toggles on', () => {
     const route = map('Route24');
     expect([route.width, route.height, route.tileset, route.borderBlock]).toEqual([10, 18, 'OVERWORLD', 44]);
-    expect(route.connections).toEqual([{ direction: 'south', mapName: 'CeruleanCity', offset: -5 }]);
+    expect(route.connections).toEqual([{ direction: 'south', mapName: 'CeruleanCity', offset: -5 },
+      { direction: 'east', mapName: 'Route25', offset: 0 }]);
     expect(map('CeruleanCity').connections[0]).toEqual({ direction: 'north', mapName: 'Route24', offset: 5 });
     expect(route.warps).toEqual([]); expect(route.signs).toEqual([]); expect(route.hiddenEvents ?? []).toEqual([]);
     expect(route.npcs.map(n => n.id)).toEqual(['cooltrainer_m1', 'cooltrainer_m2', 'cooltrainer_m3',

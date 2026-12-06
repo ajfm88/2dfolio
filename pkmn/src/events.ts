@@ -32,6 +32,17 @@ export function restoreFlags(saved: string[]): void {
 
 const mapScripts = new Map<string, number>();
 
+/** wPikachuMapScriptFlags bit 7, inside wMainDataStart...End. */
+let pikachuMapScriptFlags = 0;
+export function isPikachuMapScriptActive(): boolean { return (pikachuMapScriptFlags & 0x80) !== 0; }
+export function setPikachuMapScriptActive(active: boolean): void {
+  pikachuMapScriptFlags = active ? pikachuMapScriptFlags | 0x80 : pikachuMapScriptFlags & ~0x80;
+}
+/** Route25ToggleBillsScript clears bits 2, 3, 4 and 7 on every run. */
+export function resetRoute25PikachuMapFlags(): void { pikachuMapScriptFlags &= ~0x9c; }
+export function getPikachuMapScriptFlags(): number { return pikachuMapScriptFlags; }
+export function restorePikachuMapScriptFlags(value: number): void { pikachuMapScriptFlags = value & 0xff; }
+
 export function getMapScript(mapName: string): number {
   return mapScripts.get(mapName) ?? 0;
 }
