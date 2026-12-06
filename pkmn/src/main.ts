@@ -55,8 +55,9 @@ import {
 import { initAudio, resumeAudio, playMusic, stopMusic, tickAudio, playSFX, suspendAudio, resumeAudioOutput,
   playMusicNew, playDefaultMusic, playDefaultMusicFadeOutCurrent, restoreNurseMusic, updateMusic6Times,
   fadeOutAndStopMusic, isAudioFadingOut, stopAllSounds, isSoundFinished, preloadMusic, playBattleMusic,
-  holdAudioClock, playCry, requestCry, startPikachuClip, playPikachuSoundClip } from "./audio";
-import { isNoMapMusic, setNoMapMusic } from "./audio/audio_flags";
+  holdAudioClock, playCry, requestCry, startPikachuClip, playPikachuSoundClip, loadPikachuClip,
+  setMasterVolume } from "./audio";
+import { isNoMapMusic, setNoMapMusic, setNoAudioFadeOut } from "./audio/audio_flags";
 import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, initTouchControls } from "./input";
 import { MapDialogue } from './text/map_dialogue';
 import { PassClock } from "./overworld/walk_pace";
@@ -91,6 +92,7 @@ import {
   isPikachuEmotionActive, isPikachuEmotionExpired, clearPikachuEmotion,
   pikachuEmotionPhase, tickPikachuEmotionEntry,
   pikachuEmotionNumber, pikachuEmotionBubble, beginPikachuEmotionExit, tickPikachuEmotionExit,
+  takeBillEmotionCry,
 } from "./pikachu";
 import {
   initTextSystem,
@@ -141,11 +143,12 @@ import { setFastTextDelay } from "./text/text_flags";
 import { setBattleAndStartSavedMenuItem } from './list_state';
 import type { StartReturn } from './menus/start_menu';
 import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, hasSavedGame, type SaveData } from "./save";
-import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts } from "./events";
+import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
+  getPikachuMapScriptFlags, restorePikachuMapScriptFlags } from "./events";
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
-import { markSeen, markOwned, getSeenList, getOwnedList, getOwnedCount, restorePokedex } from "./pokedex_state";
+import { markSeen, markOwned, isOwned, getSeenList, getOwnedList, getOwnedCount, restorePokedex } from "./pokedex_state";
 import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
   initScript, updateScript as runScript, getActiveScript,
@@ -202,12 +205,15 @@ type GameState =
   | "save_menu"
   | "pikachu_emotion"
   | "dex"
+  | "field_pokedex"
+  | "field_pokedex_return"
   | "trade"
   | "evolution"
   | "battle_return"
   | "walking_poison"
   | "escape_rope";
 let state: GameState = "title_screen";
+let pikachuEmotionFromScript = false;
 let stateBeforeMenu: GameState = "overworld"; // where to return after start_menu/textbox
 let paused = false;
 let menuClose: CloseSequence | null = null;
@@ -238,6 +244,17 @@ let introMapReady = false;
 
 // Pokedex
 const pokedexMenu = new PokedexMenu({ cry: playCry, requestCry });
+type FieldPokedex = { dex: number; phase: 'loading' | 'intro' | 'page'; frames: number; ready: boolean };
+let fieldPokedex: FieldPokedex | null = null;
+
+function openFieldPokedex(species: number): void {
+  const dex = POKEDEX_ORDER[species - 1];
+  if (!dex) throw new RangeError(`DisplayPokedex: invalid species ${species}`);
+  const page: FieldPokedex = { dex, phase: 'loading', frames: 0, ready: false };
+  fieldPokedex = page;
+  state = 'field_pokedex';
+  void pokedexMenu.load().then(() => { page.ready = true; });
+}
 
 
 // Overworld state (mutable, passed to overworld controller)
@@ -567,6 +584,7 @@ function writeSave(): void {
     getPikachuEmotionModifier(),
     getPlayerId(),
     getCompletedTradeFlags(),
+    getPikachuMapScriptFlags(),
   );
 }
 
@@ -637,6 +655,7 @@ async function loadSavedGame(): Promise<void> {
   if (hasFlag("GOT_TOWN_MAP")) setFlag("ENTERED_BLUES_HOUSE");
   // Saves made before V1e have no map script states: derive Viridian's from its events
   restoreMapScripts(saved.mapScripts ?? { [VIRIDIAN_CITY]: initialViridianScript(hasFlag) });
+  restorePikachuMapScriptFlags(saved.pikachuMapScriptFlags ?? 0);
   // A save from before V5c checkpoint-03b has no flags: derive them from its keys and events (restored above).
   restoreToggleableObjectFlags(saved.toggleableObjectFlags ?? legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
   restorePikachuHappiness(saved.pikachuHappiness ?? 90, saved.pikachuMood ?? 128);
@@ -702,6 +721,7 @@ async function startNewGame(): Promise<void> {
   restoreFlags([]);           // clear all event flags
   restoreCompletedTradeFlags();
   restoreMapScripts({});      // init_player_data.asm clears wGameProgressFlags
+  restorePikachuMapScriptFlags(0);
   initializeToggleableObjectFlags(); // init_player_data.asm: InitializeToggleableObjectsFlags
   restorePokedex([], []);     // clear pokedex
   setRivalStarter(undefined);
@@ -1254,6 +1274,7 @@ const MAP_MUSIC: Record<string, string> = {
   Route3: 'routes3',
   Route4: 'routes3',
   Route24: 'routes2',
+  Route25: 'routes2',
   MtMoon1F: 'dungeon3',
   MtMoonB1F: 'dungeon3',
   MtMoonB2F: 'dungeon3',
@@ -1272,6 +1293,7 @@ const MAP_MUSIC: Record<string, string> = {
   Route2: 'routes1',
   Route2Gate: 'cities1',
   Route2TradeHouse: 'cities1',
+  BillsHouse: 'cities2',
   DiglettsCaveRoute2: 'dungeon2',
   DiglettsCave: 'dungeon2',
   DiglettsCaveRoute11: 'dungeon2',
@@ -1553,6 +1575,7 @@ async function handleWarpLoad(
   currentMapName = destMapName;
   npcs = result.npcs;
   Object.assign(ow, enterMapCounters(ow));
+  ow.curMapLoaded2 = true; // EnterMap
   setJoyIgnore('none'); // EnterMap ends with wJoyIgnore = 0
   enablePikachuFollowing(); // SchedulePikachuSpawnForAfterText: enable unless BIT_BATTLE_OVER_OR_BLACKOUT
   pendingWarpMusic = destMapName; // after the door sound (DECISIONS #68)
@@ -1586,6 +1609,7 @@ async function connectToMap(
   );
   currentMapName = destMapName;
   playMapMusic(destMapName);
+  ow.curMapLoaded2 = true; // connection LoadMapData
   state = "overworld";
 }
 
@@ -1712,6 +1736,7 @@ function runOverworldFrame(isPass: boolean): boolean {
 /** EnterMap's UpdateSprites after a battle (.battleOccurred → EnterMap): sprites aren't
  *  re-initialized, so this refreshes their images before the first pass (A1c). */
 function enterMapAfterBattle(): void {
+  ow.curMapLoaded2 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
   updateSprites(npcs, gameMap, player, pikachuFollower);
 }
 
@@ -2014,6 +2039,35 @@ function gameTick(): void {
     if (pokedexMenu.update() === "closed") {
       returnToStart('dex');
     }
+  } else if (state === 'field_pokedex') {
+    const page = fieldPokedex;
+    if (!page) throw new Error('DisplayPokedex page missing');
+    if (page.phase === 'loading' && page.ready) {
+      page.phase = 'intro';
+      page.frames = 3; // GBPalWhiteOutWithDelay3
+    } else if (page.phase === 'intro' && --page.frames === 0) {
+      setNoAudioFadeOut(true);
+      setMasterVolume(3, 3);
+      pokedexMenu.showData(page.dex, { owned: isOwned(page.dex),
+        pressSound: () => playSFX('press_ab'), cry: playCry });
+      pokedexMenu.startDataCry();
+      page.phase = 'page';
+    } else if (page.phase === 'page' && pokedexMenu.update() === 'closed') {
+      setNoAudioFadeOut(false);
+      setMasterVolume(7, 7);
+      fadeAlpha = 0;
+      page.frames = 10; // ReloadMapData, then DelayFrames 10 before FlagAction(SEEN).
+      state = 'field_pokedex_return';
+    }
+  } else if (state === 'field_pokedex_return') {
+    const page = fieldPokedex;
+    if (!page) throw new Error('DisplayPokedex return missing');
+    if (--page.frames === 0) {
+      markSeen(page.dex);
+      fieldPokedex = null;
+      state = 'script';
+      advanceActiveScript(); // LoadScreenTilesFromBuffer2 is the next script command.
+    }
   } else if (state === "town_map") {
     if (townMap.update() !== "closed") {
       // still open
@@ -2041,7 +2095,11 @@ function gameTick(): void {
       if (pikachuEmotionPhase() === 'mapview' || pikachuEmotionPhase() === 'closing') {
         if (tickPikachuEmotionExit(pikachuExitDeps())) {
           clearPikachuEmotion();
-          state = 'overworld';
+          if (pikachuEmotionFromScript) {
+            pikachuEmotionFromScript = false;
+            state = 'script';
+            advanceActiveScript();
+          } else state = 'overworld';
         }
       } else if (pikachuEmotionPhase() !== 'portrait') {
         // The movement prelude and the border: nothing reads input, nothing can close it
@@ -2052,18 +2110,24 @@ function gameTick(): void {
           captureBorder: () => { captureUi(drawUiLayer); },
           coveredUpdate: () => fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower),
         });
+        const cry = takeBillEmotionCry();
+        if (cry !== null) void loadPikachuClip(cry).then(() => startPikachuClip(cry));
       } else if (isPressed('a') || isPressed('b') || isPikachuEmotionExpired()) {
-        if (pikachuEmotionNumber() === 26) {
+        if (pikachuEmotionNumber() === 26 || pikachuEmotionNumber() === 23 || pikachuEmotionNumber() === 31) {
           beginPikachuEmotionExit(pikachuExitDeps());
           return;
         }
         // A press is an edge (input.ts): A or B held since the prelude closes nothing
-        state = 'overworld';
+        state = pikachuEmotionFromScript ? 'script' : 'overworld';
+        if (pikachuEmotionFromScript) {
+          pikachuEmotionFromScript = false;
+          advanceActiveScript();
+        }
         clearPikachuEmotion();
         pikachuFollower.cancelMovement();
       } else {
         updatePikachuEmotionAnim();
-        if (pikachuEmotionNumber() === 26 && isPikachuEmotionExpired()) beginPikachuEmotionExit(pikachuExitDeps());
+        if ((pikachuEmotionNumber() === 26 || pikachuEmotionNumber() === 23 || pikachuEmotionNumber() === 31) && isPikachuEmotionExpired()) beginPikachuEmotionExit(pikachuExitDeps());
       }
     }
   } else if (state === "textbox") {
@@ -2223,6 +2287,12 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
         if (action) handleOverworldAction(action);
         break;
       }
+      case 'pikachuEmotion':
+        pikachuEmotionFromScript = true;
+        startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction,
+          { script: getMapScript('BillsHouse'), metBill2: hasFlag('MET_BILL_2') });
+        state = 'pikachu_emotion';
+        break;
       case 'scriptEnded': {
         state = 'overworld';
         applyStory();
@@ -2281,6 +2351,9 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
         townMapFromScript = true;
         state = "town_map";
         townMap.show(currentMapName);
+        break;
+      case 'displayPokedex':
+        openFieldPokedex(scriptAction.species);
         break;
     }
   }
@@ -2427,6 +2500,15 @@ function gameLoop(now = 0): void {
       const ball = npcs.find(npc => npc.data.id === 'tm_thunder_wave');
       if (ball) ball.hidden = false;
     }
+  }, () => {
+    const ids = ['youngster1', 'youngster2', 'cooltrainer_m', 'cooltrainer_f1', 'youngster3',
+      'cooltrainer_f2', 'hiker1', 'hiker2', 'hiker3'];
+    for (const id of ids) defeatedTrainers.delete(`Route25:${id}`);
+    if (currentMapName === 'Route25') {
+      for (const npc of npcs) if (ids.includes(npc.data.id)) npc.data.defeated = false;
+      const ball = npcs.find(npc => npc.data.id === 'tm_seismic_toss');
+      if (ball) ball.hidden = false;
+    }
   });
 
   // DisplayTextIDInit checks sprite availability after the UI has written its
@@ -2498,6 +2580,15 @@ function gameLoop(now = 0): void {
   } else if (state === "dex") {
     clear();
     pokedexMenu.render();
+  } else if (state === 'field_pokedex') {
+    clear();
+    if (fieldPokedex?.phase === 'page') pokedexMenu.render();
+    else drawFadeOverlay(1); // GBPalWhiteOutWithDelay3 before ShowPokedexData.
+  } else if (state === 'field_pokedex_return') {
+    const camX = player.getCameraX();
+    const camY = player.getCameraY();
+    clear();
+    renderOverworldScene(camX, camY);
   } else if (state === "town_map") {
     clear();
     townMap.render();
@@ -2520,7 +2611,7 @@ function gameLoop(now = 0): void {
     clear();
     renderOverworldScene(camX, camY);
     renderHealingMachine();
-    renderScriptExclamation(camX, camY, player, npcs);
+    renderScriptExclamation(camX, camY, player, npcs, pikachuFollower);
     // EmotionBubble's OAM entries come first: over every sprite
     const bubble = state === 'emotion_bubble' ? emotionBubble.showing : null;
     if (bubble) drawExclamationBubble(bubble.x - camX, bubble.y - camY - 4);
@@ -2611,7 +2702,8 @@ function renderPikachuEmotionScene(): void {
 function handleOverworldAction(action: OverworldAction): void {
   switch (action.type) {
     case 'pikachuEmotion':
-      startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction);
+      startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction,
+        currentMapName === 'BillsHouse' ? { script: getMapScript('BillsHouse'), metBill2: hasFlag('MET_BILL_2') } : undefined);
       state = 'pikachu_emotion';
       break;
     case 'textbox':

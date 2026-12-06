@@ -30,6 +30,7 @@
     "CeruleanBadgeHouse": 230,
     "CeruleanMelaniesHouse": 63,
     "BikeShop": 66,
+    "BillsHouse": 88,
     "PewterNidoranHouse": 55,
     "PewterMart": 56,
     "PewterSpeechHouse": 57,
@@ -41,6 +42,7 @@
     "Route3": 14,
     "Route4": 15,
     "Route24": 35,
+    "Route25": 36,
     "MtMoon1F": 59,
     "MtMoonB1F": 60,
     "MtMoonB2F": 61,
@@ -200,6 +202,11 @@
       28,
       4
     ],
+    "BillsHouse": [
+      5,
+      12,
+      12
+    ],
     "PewterNidoranHouse": [
       5,
       53,
@@ -273,6 +280,18 @@
       4,
       71,
       7
+    ],
+    "Route25": [
+      4,
+      4,
+      7,
+      6,
+      4,
+      6,
+      14,
+      14,
+      14,
+      71
     ],
     "MtMoon1F": [
       14,

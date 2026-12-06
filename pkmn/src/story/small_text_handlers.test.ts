@@ -149,6 +149,8 @@ describe('small handlers from the cartridge branches', () => {
       'Route4:2': 'A5b4 trainer',
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route24:${n + 2}`, 'A5b4 trainer'])),
       'Route24:8': 'A5b4 pickup',
+      ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`Route25:${n + 1}`, 'A5b4 trainer'])),
+      'Route25:10': 'A5b4 pickup',
       ...Object.fromEntries(Array.from({ length: 7 }, (_, n) => [`MtMoon1F:${n + 1}`, 'A5b4 trainer'])),
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`MtMoon1F:${n + 8}`, 'A5b4 pickup'])),
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`MtMoonB2F:${n + 3}`, 'A5b4 trainer'])),
@@ -170,7 +172,7 @@ describe('small handlers from the cartridge branches', () => {
         expect(!!registered !== !!excluded[key], key).toBe(true);
       }
     }
-    expect(seen).toHaveLength(107); expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
+    expect(seen).toHaveLength(119); expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });
   it.each(['branch', 'Mart give order', 'healing jingle'])('detects an in-memory %s mutation', mutation => {

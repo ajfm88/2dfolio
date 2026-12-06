@@ -217,6 +217,13 @@ const ANIM_SCRIPTS: Record<number, PikachuAnimScript> = {
     frames: [d(8), o(12), d(8), o(12)],
     duration: 50,
   },
+  // Confused: BGFrames_5 holds base; BGFrames_29 delays 16 then shows tilemap 37 for 16, twice.
+  23: {
+    baseFace: `${P}/unknown_e718f.png`,
+    overlays: [{ path: `${P}/unknown_e731f.png`, x: 0, y: 0 }],
+    frames: [d(16), o(16), d(16), o(16)],
+    duration: 70,
+  },
   // PikaPicAnimScript_WakeUp / PikaPicAnimBGFrames_32: sleeping, waking, awake.
   26: {
     baseFace: `${P}/unknown_e5000.png`,
@@ -228,6 +235,13 @@ const ANIM_SCRIPTS: Record<number, PikachuAnimScript> = {
     frames: [d(20), o(8, 0), d(20), o(8, 0), o(8, 1), o(100, 2)],
     duration: 100,
   },
+  // Surprised: BGFrames_4 holds base; BGFrames_33 delays 4 then shows tilemap 9 for 100.
+  27: {
+    baseFace: `${P}/unknown_f0abf.png`,
+    overlays: [{ path: `${P}/unknown_f0b64.png`, x: 0, y: 0 }],
+    frames: [d(4), o(100)],
+    duration: 30,
+  },
   // Script 28 — Sick (oscillation)
   28: {
     baseFace: `${P}/unknown_f0cf4.png`,
@@ -235,13 +249,33 @@ const ANIM_SCRIPTS: Record<number, PikachuAnimScript> = {
     frames: [d(12), o(12), d(12), o(100)],
     duration: 64,
   },
+  31: {
+    baseFace: `${P}/unknown_e718f.png`,
+    overlays: [{ path: `${P}/unknown_e731f.png`, x: 0, y: 0 }],
+    frames: [d(16), o(16), d(16), o(16)],
+    duration: 70,
+  },
+  32: {
+    baseFace: `${P}/unknown_e718f.png`,
+    overlays: [{ path: `${P}/unknown_e731f.png`, x: 0, y: 0 }],
+    frames: [d(16), o(16), d(16), o(16)],
+    duration: 70,
+  },
 };
 
 /** The emotion (wExpressionNumber) talking to Pikachu shows: asleep 11, another status
  *  28, otherwise the happiness × mood matrix. The face and its movement prelude both
  *  follow this one number. */
-export function selectPikachuEmotion(party: BattlePokemon[], mapName?: string): number {
+export interface BillEmotionState { script: number; metBill2: boolean }
+
+export function selectPikachuEmotion(party: BattlePokemon[], mapName?: string, bill?: BillEmotionState): number {
   if (mapName === 'PewterPokecenter' && isPikachuFollowingDisabled()) return 26;
+  if (mapName === 'BillsHouse' && isPikachuFollowingDisabled() && bill) {
+    const state = bill.script;
+    if (state === 5) return 27;
+    if (state === 0) return 23;
+    return bill.metBill2 ? 31 : 32;
+  }
   const pikachu = party.find(p => p.species.id === 25);
   if (pikachu) {
     if (pikachu.status === 'SLP') return 11;

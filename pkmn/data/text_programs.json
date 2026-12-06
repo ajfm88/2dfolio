@@ -197,6 +197,97 @@
         "program": "_BikeShopYoungsterTheseBikesAreExpensiveText"
       }
     ],
+    "BillsHouseBillDontLeaveText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillDontLeaveText"
+      }
+    ],
+    "BillsHouseInitiatedText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseInitiatedText"
+      },
+      {
+        "op": "promptButton"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "BillsHouseMonitorText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseMonitorText"
+      }
+    ],
+    "BillsHousePokemonListText1": [
+      {
+        "op": "far",
+        "program": "_BillsHousePokemonListText1"
+      }
+    ],
+    "BillsHousePokemonListText2": [
+      {
+        "op": "far",
+        "program": "_BillsHousePokemonListText2"
+      }
+    ],
+    "BillsHousePrintBillCheckOutMyRarePokemonText.text": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillCheckOutMyRarePokemonText"
+      }
+    ],
+    "BillsHousePrintBillPokemonText.ImNotAPokemonText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillImNotAPokemonText"
+      }
+    ],
+    "BillsHousePrintBillPokemonText.NoYouGottaHelpText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillNoYouGottaHelpText"
+      }
+    ],
+    "BillsHousePrintBillPokemonText.UseSeparationSystemText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillUseSeparationSystemText"
+      }
+    ],
+    "BillsHousePrintBillSSTicketText.SSTicketNoRoomText": [
+      {
+        "op": "far",
+        "program": "_SSTicketNoRoomText"
+      }
+    ],
+    "BillsHousePrintBillSSTicketText.SSTicketReceivedText": [
+      {
+        "op": "far",
+        "program": "_SSTicketReceivedText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "promptButton"
+      }
+    ],
+    "BillsHousePrintBillSSTicketText.ThankYouText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillThankYouText"
+      }
+    ],
+    "BillsHousePrintBillSSTicketText.WhyDontYouGoInsteadOfMeText": [
+      {
+        "op": "far",
+        "program": "_BillsHouseBillWhyDontYouGoInsteadOfMeText"
+      }
+    ],
     "BluesHouseDaisyBagFullText": [
       {
         "op": "far",
@@ -3705,6 +3796,174 @@
         "program": "_Route24Youngster2EndBattleText"
       }
     ],
+    "Route25BillSignText": [
+      {
+        "op": "far",
+        "program": "_Route25BillSignText"
+      }
+    ],
+    "Route25CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route25CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerF1BattleText"
+      }
+    ],
+    "Route25CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route25CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route25CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerF2BattleText"
+      }
+    ],
+    "Route25CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route25CooltrainerMAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerMAfterBattleText"
+      }
+    ],
+    "Route25CooltrainerMBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerMBattleText"
+      }
+    ],
+    "Route25CooltrainerMEndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25CooltrainerMEndBattleText"
+      }
+    ],
+    "Route25Hiker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker1AfterBattleText"
+      }
+    ],
+    "Route25Hiker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker1BattleText"
+      }
+    ],
+    "Route25Hiker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker1EndBattleText"
+      }
+    ],
+    "Route25Hiker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker2AfterBattleText"
+      }
+    ],
+    "Route25Hiker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker2BattleText"
+      }
+    ],
+    "Route25Hiker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker2EndBattleText"
+      }
+    ],
+    "Route25Hiker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker3AfterBattleText"
+      }
+    ],
+    "Route25Hiker3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker3BattleText"
+      }
+    ],
+    "Route25Hiker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Hiker3EndBattleText"
+      }
+    ],
+    "Route25Youngster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster1AfterBattleText"
+      }
+    ],
+    "Route25Youngster1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster1BattleText"
+      }
+    ],
+    "Route25Youngster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster1EndBattleText"
+      }
+    ],
+    "Route25Youngster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster2AfterBattleText"
+      }
+    ],
+    "Route25Youngster2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster2BattleText"
+      }
+    ],
+    "Route25Youngster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster2EndBattleText"
+      }
+    ],
+    "Route25Youngster3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster3AfterBattleText"
+      }
+    ],
+    "Route25Youngster3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster3BattleText"
+      }
+    ],
+    "Route25Youngster3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route25Youngster3EndBattleText"
+      }
+    ],
     "Route2DiglettsCaveSignText": [
       {
         "op": "far",
@@ -5339,6 +5598,72 @@
       {
         "op": "text",
         "text": "These BIKEs are\ncool, but they're\nway expensive!<DONE>"
+      }
+    ],
+    "_BillsHouseBillCheckOutMyRarePokemonText": [
+      {
+        "op": "text",
+        "text": "BILL: Look, bud,\njust check out\nsome of my rare\nPOKéMON on my PC!<DONE>"
+      }
+    ],
+    "_BillsHouseBillDontLeaveText": [
+      {
+        "op": "text",
+        "text": "Whoa, don't go\nanywhere, wait!<DONE>"
+      }
+    ],
+    "_BillsHouseBillImNotAPokemonText": [
+      {
+        "op": "text",
+        "text": "Hiya! I'm a\nPOKéMON...\n...No I'm not!\fCall me BILL!\nI'm a true blue\nPOKéMANIAC! Hey!\nWhat's with that\nskeptical look?\fI'm not joshing\nyou, I screwed up\nan experiment and\ngot combined with\na POKéMON!\fSo, how about it?\nHelp me out here!<DONE>"
+      }
+    ],
+    "_BillsHouseBillNoYouGottaHelpText": [
+      {
+        "op": "text",
+        "text": "No!? Come on, you\ngotta help a guy\nin deep trouble!\fWhat do you say,\nchief? Please?\nOK? All right!<PROMPT>"
+      }
+    ],
+    "_BillsHouseBillThankYouText": [
+      {
+        "op": "text",
+        "text": "BILL: Yeehah!\nThanks, bud! I\nowe you one!\fSo, did you come\nto see my POKéMON\ncollection?\nYou didn't?\nThat's a bummer.\fI've got to thank\nyou... Oh here,\nmaybe this'll do.<PROMPT>"
+      }
+    ],
+    "_BillsHouseBillUseSeparationSystemText": [
+      {
+        "op": "text",
+        "text": "When I'm in the\nTELEPORTER, go to\nmy PC and run the\nCell Separation\nSystem!<DONE>"
+      }
+    ],
+    "_BillsHouseBillWhyDontYouGoInsteadOfMeText": [
+      {
+        "op": "text",
+        "text": "That cruise ship,\nS.S.ANNE, is in\nVERMILION CITY.\nIts passengers\nare all trainers!\fThey invited me\nto their party,\nbut I can't stand\nfancy do's. Why\ndon't you go\ninstead of me?<DONE>"
+      }
+    ],
+    "_BillsHouseInitiatedText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> initiated\nTELEPORTER's Cell\nSeparator!"
+      }
+    ],
+    "_BillsHouseMonitorText": [
+      {
+        "op": "text",
+        "text": "TELEPORTER is\ndisplayed on the\nPC monitor.<DONE>"
+      }
+    ],
+    "_BillsHousePokemonListText1": [
+      {
+        "op": "text",
+        "text": "BILL's favorite\nPOKéMON list!<PROMPT>"
+      }
+    ],
+    "_BillsHousePokemonListText2": [
+      {
+        "op": "text",
+        "text": "Which POKéMON do\nyou want to see?<DONE>"
       }
     ],
     "_BluesHouseDaisyBagFullText": [
@@ -9250,6 +9575,174 @@
         "text": "Whoo!\nGood stuff!<PROMPT>"
       }
     ],
+    "_Route25BillSignText": [
+      {
+        "op": "text",
+        "text": "SEA COTTAGE\nBILL lives here!<DONE>"
+      }
+    ],
+    "_Route25CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wish my guy was\nas good as you!<DONE>"
+      }
+    ],
+    "_Route25CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "Hi! My boy\nfriend is cool!<DONE>"
+      }
+    ],
+    "_Route25CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm in\na slump!<PROMPT>"
+      }
+    ],
+    "_Route25CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You came from MT.\nMOON? May I have\na CLEFAIRY?<DONE>"
+      }
+    ],
+    "_Route25CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "My friend has a\ncute POKéMON.\nI'm so jealous!<DONE>"
+      }
+    ],
+    "_Route25CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nnot so jealous!<PROMPT>"
+      }
+    ],
+    "_Route25CooltrainerMAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Oh well. My girl\nwill cheer me up.<DONE>"
+      }
+    ],
+    "_Route25CooltrainerMBattleText": [
+      {
+        "op": "text",
+        "text": "I'm a cool guy.\nI've got a girl\nfriend!<DONE>"
+      }
+    ],
+    "_Route25CooltrainerMEndBattleText": [
+      {
+        "op": "text",
+        "text": "Aww,\ndarn...<PROMPT>"
+      }
+    ],
+    "_Route25Hiker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Drat!\nA ZUBAT bit me\nback in there.<DONE>"
+      }
+    ],
+    "_Route25Hiker1BattleText": [
+      {
+        "op": "text",
+        "text": "I just got down\nfrom MT.MOON,\nbut I'm ready!<DONE>"
+      }
+    ],
+    "_Route25Hiker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nworked hard!<PROMPT>"
+      }
+    ],
+    "_Route25Hiker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The collector has\nmany rare kinds\nof POKéMON.<DONE>"
+      }
+    ],
+    "_Route25Hiker2BattleText": [
+      {
+        "op": "text",
+        "text": "I'm off to see a\nPOKéMON collector\nat the cape!<DONE>"
+      }
+    ],
+    "_Route25Hiker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\ngot me.<PROMPT>"
+      }
+    ],
+    "_Route25Hiker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The trail below\nis a shortcut to\nCERULEAN CITY.<DONE>"
+      }
+    ],
+    "_Route25Hiker3BattleText": [
+      {
+        "op": "text",
+        "text": "You're going to\nsee BILL? First,\nlet's fight!<DONE>"
+      }
+    ],
+    "_Route25Hiker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "You're\nsomething.<PROMPT>"
+      }
+    ],
+    "_Route25Youngster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "All POKéMON have\nweaknesses. It's\nbest to raise\ndifferent kinds.<DONE>"
+      }
+    ],
+    "_Route25Youngster1BattleText": [
+      {
+        "op": "text",
+        "text": "Local trainers\ncome here to\npractice!<DONE>"
+      }
+    ],
+    "_Route25Youngster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "You're\ndecent.<PROMPT>"
+      }
+    ],
+    "_Route25Youngster2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "On S.S.ANNE, I\nsaw trainers from\naround the world.<DONE>"
+      }
+    ],
+    "_Route25Youngster2BattleText": [
+      {
+        "op": "text",
+        "text": "Dad took me to a\ngreat party on\nS.S.ANNE at\nVERMILION CITY!<DONE>"
+      }
+    ],
+    "_Route25Youngster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nnot mad!<PROMPT>"
+      }
+    ],
+    "_Route25Youngster3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If your POKéMON\ngets confused or\nfalls asleep,\nswitch it!<DONE>"
+      }
+    ],
+    "_Route25Youngster3BattleText": [
+      {
+        "op": "text",
+        "text": "I knew I had to\nfight you!<DONE>"
+      }
+    ],
+    "_Route25Youngster3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I knew\nI'd lose too!<PROMPT>"
+      }
+    ],
     "_Route2DiglettsCaveSignText": [
       {
         "op": "text",
@@ -9476,6 +9969,26 @@
       {
         "op": "text",
         "text": "Hurry, get away!<PROMPT>"
+      }
+    ],
+    "_SSTicketNoRoomText": [
+      {
+        "op": "text",
+        "text": "You've got too\nmuch stuff, bud!<DONE>"
+      }
+    ],
+    "_SSTicketReceivedText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nan "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
       }
     ],
     "_SafariZoneAngryText": [
@@ -11356,6 +11869,58 @@
       },
       {
         "call": "handler"
+      }
+    ],
+    "Route25_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route25BillSignText"
+      }
+    ],
+    "BillsHouse_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "BillsHousePrintBillCheckOutMyRarePokemonText.text"
+      },
+      {
+        "call": "text",
+        "program": "BillsHouseBillDontLeaveText"
       }
     ],
     "MtMoon1F_TextPointers": [

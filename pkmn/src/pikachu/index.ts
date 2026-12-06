@@ -5,4 +5,4 @@ export { getPikachuFacePath, getPikachuAnimScript, modifyPikachuHappiness, reset
 export type { PikachuAnimScript, AnimFrame, OverlayInfo } from './pikachu_happiness';
 export { startPikachuEmotion, updatePikachuEmotionAnim, renderPikachuEmotionBox, isPikachuEmotionActive, isPikachuEmotionExpired, clearPikachuEmotion, pikachuEmotionPhase, tickPikachuEmotionEntry } from './pikachu_emotion';
 export { loadPikachuMovementData } from './pikachu_movement_data';
-export { pikachuEmotionNumber, pikachuEmotionBubble, beginPikachuEmotionExit, tickPikachuEmotionExit } from './pikachu_emotion';
+export { pikachuEmotionNumber, pikachuEmotionBubble, beginPikachuEmotionExit, tickPikachuEmotionExit, takeBillEmotionCry, billEmotionCry } from './pikachu_emotion';

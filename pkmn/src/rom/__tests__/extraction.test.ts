@@ -1038,11 +1038,11 @@ describe('Map extraction', () => {
     'Route2', 'Route2Gate', 'Route2TradeHouse', 'DiglettsCaveRoute2',
     'ViridianForest', 'ViridianForestSouthGate', 'ViridianForestNorthGate',
     'PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse',
-    'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'Route24', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
-    'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop',
+    'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+    'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   ];
 
-  it('should extract all 44 maps', () => {
+  it('should extract all 46 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

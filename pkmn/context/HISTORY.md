@@ -15,6 +15,106 @@ Newest first.
 
 ## Recent session archive
 
+### Archived STATUS session entries (moved 2026-12-04)
+
+### 2026-12-04 - Sol/Grok/Claude/User: B2 checkpoint-06 complete
+
+- Sol implemented Route 25 and Bill's house map (note 182 §33). Grok PASSED (§34), with all nine mutations caught.
+- Grok's write replaced the whole working copy of note 182 with §34. Claude rebuilt it from `ab239e4`, Sol's §33 from the session and Grok's clean copy (§35). **Future review prompts must say: append with an editor tool, never a PowerShell string or a whole-file write.**
+- The player gate passed (§32.7). ROM 8,629/8,629; no-ROM 8,170 pass / 459 skip, 370 files.
+- The user's cleared browser save was restored from `pkmn-save.txt`; the backup is now refreshed from Chrome's storage on Route 25.
+- Claude then split checkpoint-07 in three (§36, #185) and briefed 07a: six Pikachu movement programs, four emotions (Confused, Surprised, Confused2/3) with faces, cries and `CHECKBILLSHOUSE`, and the `switch` SFX. Prompts `notes/197`/`198`; the Grok prompt now says how to append safely.
+- The user then sent 197 to Sol and 198 to Grok (next entry).
+
+### 2026-12-04 - Claude: B2 checkpoint-06 briefed
+
+- Briefed Route 25 and Bill's house map (note 182 §32; prompts `notes/195`/`196`).
+- Found:
+  - Route 25's `def_trainers` has no argument, so header 0 is object 1. The sights are 2,3,3,2,4,4,3,2,2. Its Jr. Trainer M shares Route 24's party row 2.
+  - Bill's house text 4 (`DontLeave`) has no object and nothing displays it.
+  - Bill's text 1 writes state 2 itself, on both answers, and closes with the outer wait.
+  - `BillsHouse_CheckPikachuEmotion` only applies once following is disabled, so Pikachu needs nothing in 06.
+- Boundary: 06 extracts all of Bill's house texts but makes only Bill-as-Pokémon's talk and the PC's monitor text live. Everything else (scripts 0–9, the toggle script, Pikachu, the S.S. Ticket) is 07.
+- Fixed stale lines: STATUS (map list, file counts, the tests row, *In progress*), CLAUDE.md, PROJECT.md, ARCHITECTURE.md's extractor counts, and PLAN's B2 row. Moved the three oldest log entries (02a, 02b) to HISTORY to stay under 40 KB.
+- **Next: the user sends 195 to Sol, then 196 to Grok.**
+
+### 2026-12-03 - Sol/Grok/Claude/User: B2 checkpoint-05 complete; end of session
+
+- Sol implemented Route 24 and Nugget Bridge (note 182 §29). Grok BLOCKED (§30): the `GOT_NUGGET` gate on the (10,15) trigger was right but untested (mutation g passed).
+- Claude closed it (§31): a new `route24.test.ts` case pins the gate and that the trainers still engage. Mutation g now fails. The player gate passed. ROM 8,606/8,606; no-ROM 8,151 pass / 455 skip, 367 files.
+- **Next session: brief checkpoint-06** (Route 25 and Bill's house map), queue row 0. Notes for it:
+  - open Route 24's east edge (Route 24 → Route 25, offset 0; add `0x24: 'Route25'` to the map-id table);
+  - `Route25ToggleBillsScript` hides the Nugget Bridge guy (`TOGGLE_NUGGET_BRIDGE_GUY`) and toggles Bill: that is checkpoint-07;
+  - the next free note number is 195; note 182's next section is §32.
+
+### 2026-12-03 - Claude: B2 checkpoint-05 briefed
+
+- Briefed Route 24 and Nugget Bridge (note 182 §28; prompts `notes/193`/`194`).
+- Found:
+  - there are six header trainers, not five: the grass Jr. Trainer M at (5,20) has sight 4;
+  - the Rocket gives the Nugget before the battle, so a loss keeps it and he never offers a rematch;
+  - unlike Melanie, Damian never sets `wDoNotWait`, so his NO and repeat lines keep the outer wait;
+  - Route 24's east edge stays a border until checkpoint-06.
+- **Next: the user sends 193 to Sol, then 194 to Grok.**
+
+### 2026-12-03 - Sol/Grok/Claude/User: B2 checkpoint-04 complete
+
+- Sol implemented Cerulean Gym and Misty (note 182 §25). Grok PASSED (§26) with all eight mutations caught.
+- Claude's close-out read found nothing to fix (§27). The player gate passed. ROM 8,584/8,584; no-ROM 8,132 pass / 452 skip, 365 files.
+- The user placed the attack move animations right after B2 (#184).
+- **Next: brief checkpoint-05** (Route 24 and Nugget Bridge), queue row 0.
+
+### 2026-12-03 - Claude: B2 checkpoint-04 briefed
+
+- Briefed Cerulean Gym and Misty (note 182 §24; prompts `notes/191`/`192`), with Pewter Gym as the precedent and a table of how the two differ (§24.3).
+- Found:
+  - the first reward text is the badge info (text 5), and TM11's text has no explanation and no wait;
+  - nothing is toggled after the win, but both gym trainers are set beaten;
+  - the meet music is `meetmaletrainer`, because `wGymLeaderNo` is still 0 when `EngageMapTrainer` runs;
+  - the guide reads `BEAT_MISTY`, with no YES/NO;
+  - the statues are at y 11;
+  - obedience (cap 30) and "no Cascade stat boost" already hold in code, so they get tests only.
+- **Next: the user sends 191 to Sol, then 192 to Grok.**
+
+### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-03 complete; end of day
+
+- Sol implemented the rival and the Rocket thief (note 182 §20). Grok PASSED (§21) with mutation d uncaught.
+- Claude closed it (§22): both events' texts now read the event as they run (`expand`), so the order is pinned, and `PAD_CTRL_PAD` is now `'dpad'`. Bill's S.S. Ticket also swaps the door guards; this is noted for checkpoint-07.
+- The player gate passed (§23). The Rocket correctly shows no "!". ROM 8,566/8,566; no-ROM 8,117 pass / 449 skip, 363 files.
+- **Next session: brief checkpoint-04** (Cerulean Gym and Misty), queue row 0.
+
+### 2026-12-02 - Claude: B2 checkpoint-03 briefed
+
+- Briefed the Cerulean rival and the Rocket thief (note 182 §19; prompts `notes/189`/`190`).
+- Found:
+  - two inverted ASM labels: `.playerBelowRocketThief` is the (30,9) case, and `.playerOnRightSideOfBridge` is x 20 in both rival scripts. At x 21 the rival starts at x 21 (MAPX 25) and exits LEFT.
+  - after the win, the rival's text prints the Bill line, because the event is set first.
+  - the rival and Rocket texts were never extracted.
+  - the Rocket must start his battle from his handler, with no `trainerClass` in the map data.
+- **Next: the user sends 189 to Sol, then 190 to Grok.**
+
+### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-02b complete
+
+- Sol implemented the Bike Shop and Melanie's house (note 182 §15). Grok BLOCKED on four points (§16).
+- Claude fixed them (§17). Talking now runs a registered handler for `text_far` + `text_asm` entries, so the three mons cry. This also fixes **Pewter's Nidoran, which had never cried**. Melanie's full-box close now waits for a button (the brief's §14.3 was wrong). The PC-only voucher and the normal delay after the menu are now pinned.
+- At the player gate, the Bike Shop woman was silent: her `printText` entry never reached her handler. That dispatch is fixed and covered by a live test; no other map has the case.
+- The player gate then passed (§18). ROM 8,543/8,543; no-ROM 8,096 pass / 447 skip, 361 files.
+- **Next session: brief checkpoint-03** (the rival and the Rocket thief), queue row 0.
+
+### 2026-12-02 - Claude: B2 checkpoint-02b briefed
+
+- Briefed the Bike Shop and Melanie's house (note 182 §14; prompts `notes/187`/`188`).
+- Found: the clerk never compares the price with money; Yellow resets `BIT_NO_TEXT_DELAY` before the menu (Red's instatext fix); all three Bike Shop texts are `text_asm`; there are **six** `PrintNewBikeText` tiles, not four (§8 was wrong); Melanie sets the no-outer-wait flag on every branch, and her box path adds a button wait.
+- **Next: the user sends 187 to Sol, then 188 to Grok.**
+
+### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-02a complete; end of day
+
+- Sol implemented the Trashed House and the Badge House, with a `'special'` ListMenu kind (note 182 §10). Grok BLOCKED (§11): the PC-only guru test never reached the PC.
+- Claude fixed it with a live save-seeded PC test, and mutation b now fails. Claude also replaced Sol's runtime `UnknownMap_62/230` shim by naming both houses in `maps.ts`; the brief had wrongly said the city already named them (§12).
+- Backlogged the global edge stop in `GameMap.isWalkable` (note 57).
+- The player gate passed, including the hidden Rare Candy (§13). ROM 8,526/8,526; no-ROM 8,082 pass / 444 skip, 359 files.
+- **Next session: brief checkpoint-02b** (Bike Shop, Melanie), queue row 0.
+
 ### Archived STATUS session entries (moved 2026-12-03)
 
 ### 2026-12-02 - Sol/Grok/Claude/User: B2 checkpoint-01 complete

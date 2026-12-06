@@ -58,7 +58,7 @@ import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem } from '
 import * as saves from './save';
 import type { GameButton } from './core';
 import { getPlayerName } from './core/player_state';
-import { isOwned, isSeen } from './pokedex_state';
+import { isOwned, isSeen, markOwned, restorePokedex } from './pokedex_state';
 import type { StartMenuSession } from './menus/start_menu';
 import { PartyMenu } from "./menus/party_menu";
 import type { BagSession, OptionMenu, PokedexMenu, TrainerCard, SaveSession } from './menus';
@@ -71,6 +71,7 @@ import type { TextBox } from './text/textbox';
 import { setTextSpeed } from './text/textbox';
 import { disablePikachuFollowing, enablePikachuFollowing, isPikachuFollowingDisabled } from './pikachu/pikachu_following';
 import type { ScriptCommand } from './script/types';
+import { buildBillsHousePokemonListScript } from './story/hidden_events';
 import * as scriptModule from './script';
 import { pokemonToBoxed } from './pokemon_storage';
 import { getMenuSessionTiles } from './script/script_controller';
@@ -120,6 +121,84 @@ beforeEach(() => {
   textBgTransfer.enabled = true; textBgTransfer.resetPortion();
   for (const key of buttons) input.setKey(key, false);
   input.updateInput(); input.syncJoypadRead();
+});
+
+describe('Bill field DisplayPokedex', () => {
+  it('passes OWNED to the data page for an already caught species', async () => {
+    restorePokedex([], []);
+    markOwned(133);
+    vi.spyOn(host.pokedexMenu, 'load').mockResolvedValue();
+    const show = vi.spyOn(host.pokedexMenu, 'showData').mockImplementation(() => {});
+    vi.spyOn(host.pokedexMenu, 'startDataCry').mockImplementation(() => {});
+    vi.spyOn(host.pokedexMenu, 'update').mockReturnValue('closed');
+    host.startScript([{ type: 'displayPokedex', species: 0x66 }]);
+    host.gameTick(); await Promise.resolve();
+    for (let i = 0; i < 4; i++) host.gameTick();
+    expect(show).toHaveBeenCalledWith(133, expect.objectContaining({ owned: true }));
+    for (let i = 0; i < 11; i++) host.gameTick();
+  });
+
+  it('drives the PC through JOLTEON, returns to that cursor, and B closes to the field', async () => {
+    restorePokedex([], []);
+    vi.spyOn(host.pokedexMenu, 'load').mockResolvedValue();
+    const show = vi.spyOn(host.pokedexMenu, 'showData').mockImplementation(() => {});
+    vi.spyOn(host.pokedexMenu, 'startDataCry').mockImplementation(() => {});
+    vi.spyOn(host.pokedexMenu, 'update').mockImplementation(() => {
+      input.readJoypad();
+      return input.isPassPressed('b') ? 'closed' : 'open';
+    });
+    host.startScript(buildBillsHousePokemonListScript());
+    const r = driver();
+    for (let i = 0; i < 1000 && scriptModule.getActiveScript()?.commands[scriptModule.getActiveScript()!.index].type !== 'menuInput'; i++) {
+      if (i % 8 === 0) r.step('a'); else r.step();
+    }
+    expect(scriptModule.getActiveScript()?.commands[scriptModule.getActiveScript()!.index].type).toBe('menuInput');
+    r.wait(3);
+    r.step('down'); r.wait(3); r.step('down'); r.wait(3); r.step('a');
+    expect(host.state).toBe('field_pokedex');
+    await Promise.resolve();
+    r.wait(5);
+    expect(show).toHaveBeenCalledWith(135, expect.objectContaining({ owned: false }));
+    expect(isSeen(135)).toBe(false);
+    r.step('b');
+    expect(host.state).toBe('field_pokedex_return');
+    r.wait(10);
+    expect(isSeen(135)).toBe(true);
+    for (let i = 0; i < 20 && scriptModule.getActiveScript()?.commands[scriptModule.getActiveScript()!.index].type !== 'menuInput'; i++) r.step();
+    const current = scriptModule.getActiveScript()?.commands[scriptModule.getActiveScript()!.index];
+    expect(current).toMatchObject({ type: 'menuInput', menu: { item: 2 } });
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 80 && host.state !== 'overworld'; i++) r.step();
+    expect(host.state).toBe('overworld');
+  });
+
+  it('shows JOLTEON before setting SEEN, then waits ten map frames before resuming the script', async () => {
+    restorePokedex([], []);
+    vi.spyOn(host.pokedexMenu, 'load').mockResolvedValue();
+    const show = vi.spyOn(host.pokedexMenu, 'showData').mockImplementation(() => {});
+    vi.spyOn(host.pokedexMenu, 'startDataCry').mockImplementation(() => {});
+    const update = vi.spyOn(host.pokedexMenu, 'update').mockReturnValue('open');
+    const resumed = vi.fn();
+    host.startScript([{ type: 'displayPokedex', species: 0x68 }, { type: 'callback', fn: resumed }]);
+    host.gameTick();
+    expect(host.state).toBe('field_pokedex');
+    await Promise.resolve();
+    for (let i = 0; i < 4; i++) host.gameTick();
+    expect(show).toHaveBeenCalledWith(135, expect.objectContaining({ owned: false }));
+    expect(isSeen(135)).toBe(false);
+    update.mockReturnValue('closed');
+    host.gameTick();
+    expect(host.state).toBe('field_pokedex_return');
+    for (let i = 0; i < 9; i++) host.gameTick();
+    expect(isSeen(135)).toBe(false);
+    expect(resumed).not.toHaveBeenCalled();
+    host.gameTick();
+    expect(isSeen(135)).toBe(true);
+    host.gameTick();
+    expect(resumed).toHaveBeenCalledOnce();
+    host.gameTick();
+    expect(host.state).toBe('overworld');
+  });
 });
 
 describe('checkpoint-02 main storage callback', () => {

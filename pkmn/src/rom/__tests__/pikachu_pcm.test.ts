@@ -30,7 +30,7 @@ const CLIPS = [
 
 describe('Pikachu\'s clips: the committed files (opening checkpoint-03, data only)', () => {
   it('setup writes exactly the eight clips used by the title, battle, status screen and Bill\'s PC, with identical static mirrors', () => {
-    expect([...PIKACHU_CLIP_NUMBERS]).toEqual([1, 4, 11, 17, 28, 35, 37, 40]);
+    expect([...PIKACHU_CLIP_NUMBERS]).toEqual([1, 4, 9, 11, 17, 19, 26, 28, 35, 37, 40]);
     const names = PIKACHU_CLIP_NUMBERS.map(number => `pikachu_cry_${number}.json`).sort();
     for (const root of ['data', 'static'] as const) {
       expect(readdirSync(resolve(GAME, root, 'audio/pikachu_cries')).sort()).toEqual(names);

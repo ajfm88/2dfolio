@@ -1,8 +1,6 @@
 // wPikachuOverworldStateFlags bit 1: DisablePikachuFollowingPlayer.
-// Not saved: the flag can only be set in PewterPokecenter (where bit 4 is already
-// clear), so every warp out or CONTINUE runs enablePikachuFollowing() before
-// the player can save. The cartridge stores it in WRAM (wMainDataStart…End) and
-// SaveData carries it, but CONTINUE's LoadMapData always re-enables it first.
+// Pewter Pokecenter and Bill's house can disable following. This transient flag
+// is cleared by warp loads and CONTINUE's LoadMapData, which re-enables following.
 let followingDisabled = false;
 
 export function isPikachuFollowingDisabled(): boolean { return followingDisabled; }

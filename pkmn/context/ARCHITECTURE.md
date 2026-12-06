@@ -682,12 +682,12 @@ the tree (Hard rule #6) — never import them again (Hard rule #1). `index.ts`'s
   Convert dex → internal ID by scanning `PokedexOrder` in reverse. `PokedexToIndex`
   at `10:5086` is **machine code, not a data table** — never read bytes from it.
 - **Implemented extractors** (upstream): pokemon, moves, types, trainers, wild,
-  blocksets, collision, pokedex, maps (**27**: upstream's 12 + the Route 2 /
-  Viridian Forest set from V1a + Pewter City and its four buildings from V2a + Museum 1F, Museum 2F and Pewter Gym from V3 checkpoint-01; NPCs can carry `item` and trainer fields), music (47 listed, all 47
+  blocksets, collision, pokedex, maps (**44** as of B2 checkpoint-05: upstream's 12 + the Route 2 /
+  Viridian Forest set from V1a + Pewter City and its four buildings from V2a + Museum 1F, Museum 2F and Pewter Gym from V3 checkpoint-01, then Route 3, Diglett's Cave, Route 4 and Mt. Moon, Cerulean and Route 24 (`STATUS.md` lists them); NPCs can carry `item` and trainer fields), music (47 listed, all 47
   extract since V1c fixed the `meeteviltrainer` typo), SFX (**33** extract: the item/key-item jingles and PC sounds since A5b3, `run` since A5c2 CP2, unused Audio2 `level_up`/`faint_fall`/`faint_thud` since A5c3d checkpoint-03, the two
   field-medicine sounds since A5b7c2, `healing_machine`, intro CP2's `shrink`, and `ball_poof` (Audio 2, A5e checkpoint-05), `ball_toss` and `tink` (Audio 2, A5f checkpoint-01); only names with an entry in `audio.ts` `SFX_HEADERS` —
   `index.ts` lists 41 unique names, the setup script 49, and `extractSfx()` returns null
-  for the rest; V5 expands `SFX_HEADERS`; `data/audio/sfx/` holds 34 files, one of them `pokeflute_in_battle`),
+  for the rest; V5 expands `SFX_HEADERS`; `data/audio/sfx/` held 34 files then and holds 86 as of B2 checkpoint-05, 38 of them cries; the counts above are historical),
   `battle_animations` (A5f checkpoint-01: the six TossBallAnimation IDs `$C1`–`$C6`; #94 still limits attack animations),
   wave samples, noise instruments, font / font_extra / font_battle_extra,
   tilesets, battle HUD, title screen (+ tilemaps), overworld sprites (~70),

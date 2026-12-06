@@ -79,6 +79,13 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(event!.program).toBeUndefined();
           continue;
         }
+        if (label === 'BillsHousePC') {
+          // Three branch targets; checkpoint-06 runs only the monitor result.
+          expect(predef).toBeNull();
+          expect(event!.scriptId).toBe('BILLS_HOUSE_PC');
+          expect(event!.program).toBeUndefined();
+          continue;
+        }
         expect(event!.program, `${map.name} (${x},${y}) ${label}`).toBe(predef);
         checked++;
       }

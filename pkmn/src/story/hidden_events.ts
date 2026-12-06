@@ -88,6 +88,34 @@ export function buildSchoolBlackboardScript(): ScriptCommand[] {
   return displayTextID([print('ViridianSchoolBlackboardText1'), ...blackboardLoop(0, 0)], { outerWait: false });
 }
 
+// BillsHousePokemonList: internal species order $66-$69, distinct from Pokédex order.
+const BILLS_LIST_BOX: MenuBoxLayout = {
+  x: 0, y: 0, width: 11, height: 12,
+  labels: ['EEVEE', 'FLAREON', 'JOLTEON', 'VAPOREON', 'CANCEL']
+    .map((text, i) => ({ x: 2, y: 2 + i * 2, text })),
+};
+
+function billsPokemonLoop(item: number): ScriptCommand[] {
+  return [
+    { type: 'menuBox', layout: BILLS_LIST_BOX },
+    { type: 'printText', program: 'BillsHousePokemonListText2', noDelay: true },
+    { type: 'saveScreenBuffer2' },
+    { type: 'menuInput', menu: { watched: ['a', 'b'], maxItem: 4, topX: 1, topY: 2, item },
+      then: (keys, current) => keys.includes('b') || current === 4
+        ? [{ type: 'restoreScreenBuffer2' }]
+        : [{ type: 'displayPokedex', species: 0x66 + current },
+          { type: 'restoreScreenBuffer2' }, ...billsPokemonLoop(current)],
+    },
+  ];
+}
+
+export function buildBillsHousePokemonListScript(): ScriptCommand[] {
+  return displayTextID([
+    print('BillsHousePokemonListText1'),
+    ...billsPokemonLoop(0),
+  ], { outerWait: false });
+}
+
 /**
  * TownMapText (engine/events/hidden_events/town_map.asm), a bookshelf predef: PrintBookshelfText
  * enables the automatic box, DisplayTextID prints "A TOWN MAP." directly, then
@@ -125,7 +153,25 @@ function buildFossilScript(picture: MonPopupPicture, program: string): ScriptCom
 }
 
 /** Build script commands for scripted hidden events. Returns null if no script. */
-export function getHiddenEventScript(scriptId: string): ScriptCommand[] | null {
+export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext): ScriptCommand[] | null {
+  if (scriptId === 'BILLS_HOUSE_PC') {
+    if (!ctx || ctx.facing !== 'up') return null;
+    if (ctx.hasFlag('LEFT_BILLS_HOUSE_AFTER_HELPING')) return buildBillsHousePokemonListScript();
+    if (ctx.hasFlag('USED_CELL_SEPARATOR_ON_BILL'))
+      return displayTextID([print('BillsHouseMonitorText')]);
+    if (ctx.hasFlag('BILL_SAID_USE_CELL_SEPARATOR')) return displayTextID([
+      print('BillsHouseInitiatedText'),
+      { type: 'stopAllMusic' }, { type: 'wait', frames: 16 },
+      { type: 'sound', name: 'switch' }, { type: 'wait', frames: 60 },
+      { type: 'wait', frames: 32 }, { type: 'sound', name: 'tink' },
+      { type: 'wait', frames: 80 }, { type: 'sound', name: 'shrink' },
+      { type: 'wait', frames: 48 }, { type: 'sound', name: 'tink' },
+      { type: 'wait', frames: 32 }, { type: 'sound', name: 'get_item1' },
+      { type: 'restoreMapMusic' },
+      { type: 'setFlag', flag: 'USED_CELL_SEPARATOR_ON_BILL' },
+    ], { outerWait: false });
+    return displayTextID([print('BillsHouseMonitorText')]);
+  }
   if (scriptId === 'RED_PC') return displayTextID([{ type: 'pc', mode: 'direct' }], { outerWait: false });
   if (scriptId === 'POKECENTER_PC') return displayTextID([{ type: 'pc', mode: 'generic' }], { autoBox: false, outerWait: false });
   if (scriptId === 'VIRIDIAN_SCHOOL_NOTEBOOK') return buildSchoolNotebookScript();
@@ -193,6 +239,10 @@ export function interactionDisplay(
       return handler ? handler(ctx) : null;
     }
     default:
-      return getHiddenEventScript(interaction.scriptId);
+      return getHiddenEventScript(interaction.scriptId, ctx);
   }
 }
+
+
+
+

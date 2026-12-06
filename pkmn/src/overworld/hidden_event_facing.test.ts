@@ -49,13 +49,13 @@ beforeEach(() => { vi.mocked(isPassPressed).mockImplementation(key => key === 'a
 
 /** The routines on today's maps that test the player's facing themselves, and what they require. */
 const FACING_ROUTINES: Record<string, Direction> = {
-  OpenPokemonCenterPC: 'up', GymStatues: 'up', DisplayOakLabEmailText: 'up', PrintBenchGuyText: 'left',
+  OpenPokemonCenterPC: 'up', GymStatues: 'up', DisplayOakLabEmailText: 'up', PrintBenchGuyText: 'left', BillsHousePC: 'up',
 };
 const MAP_CONSTANTS: Record<string, string> = {
   REDS_HOUSE_2F: 'RedsHouse2F', BLUES_HOUSE: 'BluesHouse', OAKS_LAB: 'OaksLab', VIRIDIAN_CITY: 'ViridianCity',
   VIRIDIAN_POKECENTER: 'ViridianPokecenter', VIRIDIAN_SCHOOL_HOUSE: 'ViridianSchoolHouse', VIRIDIAN_FOREST: 'ViridianForest',
   MUSEUM_1F: 'Museum1F', PEWTER_GYM: 'PewterGym', CERULEAN_GYM: 'CeruleanGym', PEWTER_POKECENTER: 'PewterPokecenter',
-  ROUTE_4: 'Route4', MT_MOON_POKECENTER: 'MtMoonPokecenter',
+  ROUTE_4: 'Route4', ROUTE_25: 'Route25', BILLS_HOUSE: 'BillsHouse', MT_MOON_POKECENTER: 'MtMoonPokecenter',
   CERULEAN_CITY: 'CeruleanCity', CERULEAN_POKECENTER: 'CeruleanPokecenter',
   MT_MOON_B2F: 'MtMoonB2F',
   BIKE_SHOP: 'BikeShop',

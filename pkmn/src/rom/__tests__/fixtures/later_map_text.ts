@@ -5,6 +5,25 @@
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
 export const LATER_MAP_PROGRAMS: readonly string[] = [
+  // B2 checkpoint-06: Route 25's nine trainer headers, sign, and Bill's house programs.
+  ...['Youngster1', 'Youngster2', 'CooltrainerM', 'CooltrainerF1', 'Youngster3',
+    'CooltrainerF2', 'Hiker1', 'Hiker2', 'Hiker3'].flatMap(who =>
+    ['Battle', 'EndBattle', 'AfterBattle'].flatMap(kind =>
+      [`Route25${who}${kind}Text`, `_Route25${who}${kind}Text`])),
+  'Route25BillSignText', '_Route25BillSignText',
+  'BillsHouseBillDontLeaveText', '_BillsHouseBillDontLeaveText',
+  ...['ImNotAPokemonText', 'UseSeparationSystemText', 'NoYouGottaHelpText']
+    .map(name => `BillsHousePrintBillPokemonText.${name}`),
+  ...['ThankYouText', 'SSTicketReceivedText', 'SSTicketNoRoomText', 'WhyDontYouGoInsteadOfMeText']
+    .map(name => `BillsHousePrintBillSSTicketText.${name}`),
+  'BillsHousePrintBillCheckOutMyRarePokemonText.text',
+  ...['BillsHouseMonitorText', 'BillsHouseInitiatedText', 'BillsHousePokemonListText1',
+    'BillsHousePokemonListText2'].flatMap(name => [name, `_${name}`]),
+  ...['BillsHouseBillImNotAPokemonText', 'BillsHouseBillUseSeparationSystemText',
+    'BillsHouseBillNoYouGottaHelpText', 'BillsHouseBillThankYouText',
+    'SSTicketReceivedText', 'SSTicketNoRoomText',
+    'BillsHouseBillWhyDontYouGoInsteadOfMeText', 'BillsHouseBillCheckOutMyRarePokemonText']
+    .map(name => `_${name}`),
   // B2 checkpoint-05: Rocket's six subtexts, six trainer headers and Damian's four texts.
   ...['YouBeatOurContestText', 'ReceivedNuggetText', 'NoRoomText', 'JoinTeamRocketText',
     'DefeatedText', 'YouCouldBecomeATopLeaderText'].map(name => `Route24CooltrainerM1Text.${name}`),
@@ -188,7 +207,7 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
 
 /** The same slice's TextPointers tables. */
 export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers', 'DiglettsCaveRoute11_TextPointers', 'Route3_TextPointers',
-  'Route4_TextPointers', 'Route24_TextPointers', 'MtMoon1F_TextPointers', 'MtMoonB1F_TextPointers', 'MtMoonB2F_TextPointers', 'MtMoonPokecenter_TextPointers',
+  'Route4_TextPointers', 'Route24_TextPointers', 'Route25_TextPointers', 'BillsHouse_TextPointers', 'MtMoon1F_TextPointers', 'MtMoonB1F_TextPointers', 'MtMoonB2F_TextPointers', 'MtMoonPokecenter_TextPointers',
   'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers', 'CeruleanGym_TextPointers',
   'CeruleanCity_TextPointers', 'CeruleanPokecenter_TextPointers', 'CeruleanMart_TextPointers',
   'CeruleanTrashedHouse_TextPointers', 'CeruleanBadgeHouse_TextPointers',

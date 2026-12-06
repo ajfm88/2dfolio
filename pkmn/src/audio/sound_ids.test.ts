@@ -45,7 +45,7 @@ describe('numeric sound identity from cartridge header layout', () => {
       expect(id, name).toBe(symbols.get(name === 'run' ? 'sfxrun' : `sfx${normalize(name)}${audio3Only.includes(name) ? '' : '1'}`));
     expect(SFX_IDS.run).toBe(0x97);
     expect([SFX_IDS.intro_crash, SFX_IDS.intro_whoosh, SFX_IDS.shooting_star]).toEqual([0xbc, 0xbd, 0xc2]);
-    expect(Object.keys(SFX_IDS)).toHaveLength(33);
+    expect(Object.keys(SFX_IDS)).toHaveLength(34);
   });
 
   it('covers committed header-backed music and keeps the direct Flute routine separate', () => {
@@ -91,7 +91,7 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     const field = Object.entries(SFX_IDS).filter(([name]) => !['run', 'intro_crash', 'intro_whoosh', 'shooting_star'].includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
     const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc'].includes(name));
-    expect(shared).toHaveLength(26);
+    expect(shared).toHaveLength(27);
     for (const [name, id] of shared) expect(sfxNameForSound(id, 0x1f), name).toBe(name);
   });
 

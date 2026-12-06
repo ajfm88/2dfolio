@@ -501,6 +501,52 @@
       53,
       52,
       63
+    ],
+    "billsHouseConfused": [
+      0,
+      32,
+      32,
+      32,
+      30,
+      63
+    ],
+    "billsHouseWatchPlayer1": [
+      0,
+      31,
+      29,
+      56,
+      63
+    ],
+    "billsHouseWatchPlayer2": [
+      0,
+      30,
+      31,
+      31,
+      29,
+      56,
+      63
+    ],
+    "billsHouseEnterSeparatorDown": [
+      0,
+      30,
+      30,
+      30,
+      63
+    ],
+    "billsHouseEnterSeparatorNotDown": [
+      0,
+      30,
+      31,
+      30,
+      30,
+      32,
+      54,
+      63
+    ],
+    "billsHouseExitSeparator": [
+      0,
+      55,
+      63
     ]
   }
 }

@@ -60,6 +60,8 @@ then closes to that caller. show clears that state and retains the list's side-m
 Front-sprite loading stays asynchronous. These remain stand-ins: the screen-frame, input,
 auto-lowercase, cry and volume departures await J2. The catch wiring/outer frames are08f.
 Evidence: note72 §10.16.
+B2 checkpoint-07c adds a field caller: Bill's PC Eevee list runs DisplayPokedex through main.ts's
+field_pokedex states (white-out 3 frames, showData at volume 3/7, bare map 10 frames, then SEEN). Note 182 §44–§47.
 
 A5c3f checkpoint-08d gives PartyMenu an optional TextDisplayHost constructor argument for
 openingTextBox. The unused battle session shares its own text/audio host with BattleMenuScreen;

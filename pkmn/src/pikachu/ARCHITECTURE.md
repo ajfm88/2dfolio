@@ -14,7 +14,7 @@ the modifier to0. See note72 §10.23.5 and InitPlayerData2.
 | `follow_buffer.ts` | — | Yellow's 16-byte follow buffer, retained newest command, pop and catch-up rules (A6d, pure) |
 | `pikachu_idle.ts` | — | Idle glances and the four antics (`PikachuMovementState_Idle`, statuses 6–9), follow-command bytes (A6c, pure) |
 | `pikachu_spawn.ts` | 129 | Where Pikachu appears after a warp: Yellow's spawn states and the per-map lists (see below) |
-| `pikachu_happiness.ts` | — | Happiness/mood state, emotion face selection (21 animation scripts), happiness modifiers |
+| `pikachu_happiness.ts` | — | Happiness/mood state, emotion face selection (25 animation scripts), happiness modifiers |
 | `pikachu_emotion.ts` | 145 | Emotion face display: bordered box with animated 40x40 face, frame compositing |
 
 ## Happiness & Mood
@@ -136,6 +136,18 @@ result reconciliation, parent returns and final close.
   the ordinary trailing sprite update. The temporary live turn never repaints the image.
   Main owns map/UI updates and the close cost (19 frames in Pewter). Other emotions'
   bubbles/exits and all cries remain for J2.
+- B2 checkpoint-07a (note 182 §36–§39) adds Bill's-house emotions 23 Confused, 27 Surprised,
+  31 Confused2 and 32 Confused3: faces e718f/e731f (Confused, also 31/32) and f0abf/f0b64
+  (Surprised), cries 19/9/19/26 played at the portrait. `selectPikachuEmotion` picks them after
+  Pewter, only in BillsHouse with following disabled (state 5 → 27, 0 → 23, else MET_BILL_2 →
+  31/32). 31's `CHECKBILLSHOUSE` re-enables following in BillsHouse only. The six
+  `billsHouse*` movement programs are extracted; 07b's map script runs them.
+- B2 checkpoint-07b (note 182 §40–§43): Bill's house disables following (script 0) and shows
+  faces from the map script (`pikachuEmotion`, InitializePikachuTextID) with a "?" or "!"
+  bubble over Pikachu. `wPikachuMapScriptFlags` is saved (`pikachuMapScriptFlags`); bit 7
+  (BIT_PIKACHU_MAP_SCRIPT_ACTIVE) is set by Bill's house and the Pewter Pokécenter, cleared by
+  Route 25 and Pewter City, and while set the step skips happiness/mood and poison
+  (poison.asm). CONTINUE still re-enables following.
 - Door steps: the automatic step out of a door is an ordinary step for Pikachu
   (`PlayerStepOutFromDoor` just simulates a DOWN press), so it follows it like any other
 

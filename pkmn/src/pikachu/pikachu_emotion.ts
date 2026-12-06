@@ -13,7 +13,7 @@
 import { loadTileset, getCtx, getScale } from "../renderer";
 import { drawBox } from "../menus";
 import type { BattlePokemon } from "../battle";
-import type { PikachuAnimScript } from "./pikachu_happiness";
+import type { PikachuAnimScript, BillEmotionState } from "./pikachu_happiness";
 import { selectPikachuEmotion, pikachuAnimScriptFor } from "./pikachu_happiness";
 import type { PikachuFollower } from "./pikachu_follower";
 import type { PikachuMovementProgramId } from "../rom/extractors/pikachu_movement";
@@ -31,6 +31,8 @@ export type PikachuEmotionPhase = 'entry' | 'bubble' | 'prelude' | 'border' | 'p
 interface PikachuEmotionAnim {
   /** wExpressionNumber */
   emotion: number;
+  mapName?: string;
+  cryStarted: boolean;
   savedFacing: Direction | null;
   exitFrames: number;
   close: CloseSequence | null;
@@ -63,6 +65,33 @@ export const EMOTION_MOVEMENTS: Readonly<Record<number, readonly PikachuMovement
   9: ['emotion_fd218'],                  // after cry 6; then skull bubble, portrait 9
   13: ['emotion_fd21e'],                 // then portrait 13
 };
+
+/** data/pikachu/pikachu_emotions.asm: PCM operand, dummy2 opcode and trailing subcommands. */
+export const BILL_EMOTIONS = {
+  23: { cry: 19, dummy2: true, subcommands: ['SHOWMAPVIEW'] },
+  27: { cry: 9, dummy2: true, subcommands: [] },
+  31: { cry: 19, dummy2: false, subcommands: ['SHOWMAPVIEW', 'CHECKBILLSHOUSE'] },
+  32: { cry: 26, dummy2: false, subcommands: [] },
+} as const;
+
+export function billEmotionCry(emotion: number): number | null {
+  return Object.prototype.hasOwnProperty.call(BILL_EMOTIONS, emotion)
+    ? BILL_EMOTIONS[emotion as keyof typeof BILL_EMOTIONS].cry : null;
+}
+
+/** CHECKPEWTERCENTER and CHECKBILLSHOUSE, after SHOWMAPVIEW where present. */
+export function applyPikachuEmotionFollowCheck(emotion: number, mapName?: string): void {
+  if ((emotion === 26 && mapName === 'PewterPokecenter') ||
+      (emotion === 31 && mapName === 'BillsHouse')) enablePikachuFollowing();
+}
+
+/** Pikapic's cry command fires once after the border and before the first animation tick. */
+export function takeBillEmotionCry(): number | null {
+  const anim = emotionAnim;
+  if (!anim || anim.phase !== 'portrait' || anim.cryStarted) return null;
+  anim.cryStarted = true;
+  return billEmotionCry(anim.emotion);
+}
 
 /** PlacePikapicTextBoxBorder: Delay3, UpdateSprites, Delay3. */
 const BORDER_UPDATE_FRAME = 3;
@@ -188,9 +217,11 @@ export function tickPikachuEmotionExit(deps: PikachuEmotionExitDeps): boolean {
   if (!anim) return true;
   if (anim.phase === 'mapview') {
     if (++anim.exitFrames < 3) return false;
-    enablePikachuFollowing();
-    const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
-    deps.follower.setLiveFacing(opposite[deps.playerFacing]);
+    applyPikachuEmotionFollowCheck(anim.emotion, anim.mapName);
+    if (anim.emotion === 26) {
+      const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+      deps.follower.setLiveFacing(opposite[deps.playerFacing]);
+    }
     anim.phase = 'closing';
     anim.close = new CloseSequence(deps.closeFrames(), deps.updateSprites);
     return false;
@@ -202,9 +233,9 @@ export function tickPikachuEmotionExit(deps: PikachuEmotionExitDeps): boolean {
 }
 
 /** Start displaying Pikachu's emotion face with animation. */
-export function startPikachuEmotion(party: BattlePokemon[], mapName?: string, savedFacing: Direction | null = null): void {
+export function startPikachuEmotion(party: BattlePokemon[], mapName?: string, savedFacing: Direction | null = null, bill?: BillEmotionState): void {
   setSpriteIndex(0xd4); // InitializePikachuTextID: TEXT_PIKACHU_ANIM
-  const emotion = selectPikachuEmotion(party, mapName);
+  const emotion = selectPikachuEmotion(party, mapName, bill);
   const script = pikachuAnimScriptFor(emotion);
 
   const composited = document.createElement("canvas");
@@ -213,6 +244,8 @@ export function startPikachuEmotion(party: BattlePokemon[], mapName?: string, sa
 
   emotionAnim = {
     emotion,
+    mapName,
+    cryStarted: false,
     savedFacing,
     exitFrames: 0,
     close: null,
