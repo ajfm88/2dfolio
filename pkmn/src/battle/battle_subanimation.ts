@@ -2,8 +2,10 @@
 // pret b452f2ab engine/battle/animations.asm: DrawFrameBlock 3-188, PlayAnimation 191-293, LoadSubanimation
 // 295-372, LoadMoveAnimationTiles 375-392, PlaySubanimation 619-683, AnimationCleanOAM 685-695,
 // DoSpecialEffectByAnimationId 700-718, DoBallTossSpecialEffects 724-777, DoBallShakeSpecialEffects 779-811,
-// DoPoofSpecialEffects 813-818. Only battle_animations.json's IDs play (DECISIONS #94, #99); anything else throws
-// BattleUnsupportedState. A5f checkpoint-02 (note 87): the ball effects, unused until checkpoint-03 binds `ball`.
+// DoPoofSpecialEffects 813-818. Move animation checkpoint-02 (note 203 §15): the move interpreter, sound
+// commands, tileset 1, E1/FE command effects and every AnimationIdSpecialEffects row are live. Checkpoint-03
+// adds FD/FC/F0/F9 BG palettes, F8 long flash, FB horizontal shake and FA water droplets; other command effects
+// stay at the 30-frame stand-in in battle_move_anim.ts. A5f checkpoint-02 (note 87): the ball effects.
 import type { BattleState } from './battle_state';
 import type { BattleScreen } from './battle_screen';
 import type { BattleAudio, BattleSfx } from './battle_audio';
@@ -13,20 +15,26 @@ import type {
 } from '../rom/extractors/battle_animations';
 import { delayFrames, type Program } from './battle_menu_context';
 import { BattleUnsupportedState } from './battle_move_data';
-import { MOVE_ANIM } from './battle_move_anim';
+import { MOVE_ANIM, shakeHorizontallyFast, shakeVertically } from './battle_move_anim';
 import { I } from './battle_item_state';
 import { INTRO_SCROLL } from './battle_intro_timing';
+import { getCryData } from '../audio/cries';
+import { sfxModifierState } from '../audio/sfx_modifiers';
+import { MOVE_SFX_FILES } from '../audio/sound_ids';
+import type { MoveSound } from '../rom/extractors/move_sounds';
+import { animationHideMonPic } from './battle_pic_variants';
 
 /** pret ram/wram.asm; pokeyellow.sym 573535d. Several alias live variables (note 81 §5.2). */
 export const SUBANIM = {
   wTempTilesetNumTiles: 0xd07c, // = wPartyMenuTypeOrMessageID
   wBaseCoordX: 0xd080, wBaseCoordY: 0xd081, wFBTileCounter: 0xd083, wSubAnimFrameDelay: 0xd085,
   wSubAnimCounter: 0xd086, wNumFBTiles: 0xd088,
+  wFlashScreenLongCounter: 0xd089, // = wUnusedWaterDropletsByte
   wSubAnimTransform: 0xd08a, // = wSlideMonDelay
   wSubAnimAddrPtr: 0xd093, wSubAnimSubEntryAddr: 0xd095,
   wFBDestAddr: 0xd09b, // high byte first
   wFBMode: 0xd09d,
-  wWhichBattleAnimTileset: 0xd09e, // = wSlideMonUpBottomRowLeftTile and others
+  wDropletTile: 0xd09e, wWhichBattleAnimTileset: 0xd09e, // aliases; = wSlideMonUpBottomRowLeftTile and others
   wBattleObjPalID: 0xdef4,
   hROMBankTemp: 0xff8b, // = hBaseTileID
 } as const;
@@ -53,11 +61,19 @@ const OAM_YFLIP = 0x40;
 
 export interface SubanimationHost {
   screen: BattleScreen;
-  audio: Pick<BattleAudio, 'play'>;
+  audio: Pick<BattleAudio, 'play'> & Partial<Pick<BattleAudio, 'frequencyModifier' | 'tempoModifier'>>;
   /** The session's shared $8000 atlas, replaced (never mutated) as VBlank copies land. */
   renderTiles: Pick<BattleRenderTiles, 'sprites'>;
   /** Decoded gfx/battle/move_anim_0.png (MoveAnimationTiles0). */
   moveAnimationTiles: RawImage;
+  /** Decoded gfx/battle/move_anim_1.png (MoveAnimationTiles1). Trade commands do not use it. */
+  moveAnimationTiles1?: RawImage;
+  /** MoveSoundTable rows keyed by their raw command byte. */
+  moveSoundRows?: readonly MoveSound[];
+  /** The 48 MoveSoundTable SFX bodies keyed by Audio 2 ID. */
+  moveSounds?: ReadonlyMap<number, BattleSfx>;
+  /** Session cry bodies keyed by their Audio 2 ID. */
+  cries?: ReadonlyMap<number, BattleSfx>;
   ballPoof: BattleSfx;
   animations: BattleAnimationData;
   /** A5f: the toss's and the shake's Audio 2 sounds (SFX_BALL_TOSS $91, SFX_TINK $8C). Their effects throw without them. */
@@ -71,7 +87,24 @@ function setWord(state: BattleState, at: number, value: number): void {
   state.mem[at] = value & 0xff; state.mem[at + 1] = value >> 8 & 0xff;
 }
 
-/** PlayAnimation (animations.asm:191-293): sub-animation commands only. */
+const NO_SOUND = 0xff;
+const DELAY_ANIMATION_10 = 0xe1, FLASH_SCREEN = 0xfe;
+const FLASH_SCREEN_LONG = 0xf8, SHAKE_SCREEN = 0xfb, WATER_DROPLETS = 0xfa;
+const DARK_SCREEN_PALETTE = 0xfd, RESET_SCREEN_PALETTE = 0xfc, LIGHT_SCREEN_PALETTE = 0xf0, DARKEN_MON_PALETTE = 0xf9;
+const BG_PALETTES: Readonly<Record<number, number>> = {
+  [DARK_SCREEN_PALETTE]: 0x6f, [RESET_SCREEN_PALETTE]: 0xe4,
+  [LIGHT_SCREEN_PALETTE]: 0x90, [DARKEN_MON_PALETTE]: 0xf4,
+};
+const FLASH_EVERY_BLOCK = new Set([0x05, 0x0c, 0x19, 0x1d, 0x32, 0x3d, 0x73]);
+const FLASH_EVERY_FOUR = new Set([0x3f, 0x93]);
+const FLASH_EVERY_EIGHT = 0x55, BLIZZARD = 0x3b, ROAR = 0x2e, TAIL_WHIP = 0x27;
+const EXPLOSIONS = new Set([0x78, 0x99]), ROCK_SLIDE = 0x9d;
+export const PORTED_SPECIAL_EFFECTS: ReadonlySet<number> = new Set([
+  DELAY_ANIMATION_10, FLASH_SCREEN, FLASH_SCREEN_LONG, SHAKE_SCREEN, WATER_DROPLETS,
+  DARK_SCREEN_PALETTE, RESET_SCREEN_PALETTE, LIGHT_SCREEN_PALETTE, DARKEN_MON_PALETTE,
+]);
+
+/** PlayAnimation (animations.asm:191-293): table-backed effects, sounds and all frame-block routines. */
 export function* playAnimation(state: BattleState, host: SubanimationHost): Program {
   state.mem[SUBANIM.hROMBankTemp] = 0;
   state.mem[SUBANIM.wSubAnimTransform] = 0;
@@ -79,9 +112,33 @@ export function* playAnimation(state: BattleState, host: SubanimationHost): Prog
   const animation = host.animations.animations.find(entry => entry.id === id);
   if (!animation) throw new BattleUnsupportedState(`animation $${id.toString(16)} has no traced data (#94)`);
   for (const command of animation.commands) {
+    if (command.kind === 'specialEffect') {
+      let found = false;
+      // SpecialEffectPointers is an ordered table searched one three-byte row at a time.
+      for (const row of host.animations.specialEffects) if (row.id === command.effect) { found = true; break; }
+      if (!found) throw new BattleUnsupportedState(`special effect $${command.effect.toString(16)} is not in SpecialEffectPointers`);
+      if (command.sound !== NO_SOUND) {
+        state.mem[MOVE_ANIM.wAnimSoundID] = command.sound;
+        host.audio.play(getMoveSound(state, host, command.sound));
+      }
+      if (!PORTED_SPECIAL_EFFECTS.has(command.effect))
+        throw new BattleUnsupportedState(`special effect $${command.effect.toString(16)} is not ported`);
+      if (command.effect === DELAY_ANIMATION_10) yield* delayFrames(10);
+      else if (command.effect === FLASH_SCREEN) yield* animationFlashScreen(host.screen);
+      else if (command.effect === FLASH_SCREEN_LONG)
+        yield* animationFlashScreenLong(state, host.screen, host.animations.tables.flashScreenLongSGB);
+      else if (command.effect === SHAKE_SCREEN) yield* shakeHorizontallyFast(state, host.screen, 8);
+      else if (command.effect === WATER_DROPLETS) yield* animationWaterDropletsEverywhere(state, host);
+      else {
+        const palette = BG_PALETTES[command.effect];
+        if (palette === undefined) throw new BattleUnsupportedState(`special effect $${command.effect.toString(16)} is not ported`);
+        host.screen.bgp = palette; // SetAnimationBGPalette -> UpdateCGBPal_BGP; no frames.
+      }
+      continue;
+    }
+    state.mem[MOVE_ANIM.wAnimSoundID] = command.sound;
     state.mem[SUBANIM.wSubAnimFrameDelay] = command.delay;
     state.mem[SUBANIM.wWhichBattleAnimTileset] = command.tileset;
-    state.mem[MOVE_ANIM.wAnimSoundID] = 0xff; // NO_MOVE - 1: the only sound byte the data allows.
     const sub = host.animations.subanimations.find(entry => entry.id === command.subanimation);
     if (!sub) throw new BattleUnsupportedState(`subanimation ${command.subanimation} has no data`);
     setWord(state, SUBANIM.wSubAnimAddrPtr, sub.pointer);
@@ -100,7 +157,9 @@ export function* loadMoveAnimationTiles(state: BattleState, host: SubanimationHo
   const tileset = host.animations.tilesets.find(entry => entry.id === which);
   if (!tileset) throw new BattleUnsupportedState(`move animation tileset ${which} has no data`);
   state.mem[SUBANIM.wTempTilesetNumTiles] = tileset.tiles;
-  const atlas = host.renderTiles.sprites, source = host.moveAnimationTiles;
+  const atlas = host.renderTiles.sprites;
+  const source = which === 1 ? host.moveAnimationTiles1 : host.moveAnimationTiles;
+  if (!source) throw new BattleUnsupportedState('move animation tileset 1 image is not bound');
   const across = atlas.width >>> 3, sourceAcross = source.width >>> 3;
   if (atlas.width * atlas.height < (BASE_TILE + tileset.tiles) * 64 || source.width * source.height < tileset.tiles * 64)
     throw new BattleUnsupportedState('move animation sprite atlas');
@@ -140,7 +199,8 @@ export function loadSubanimation(state: BattleState, sub: Subanimation): void {
 
 /** PlaySubanimation (619-683). */
 export function* playSubanimation(state: BattleState, host: SubanimationHost, sub: Subanimation): Program {
-  if (state.mem[MOVE_ANIM.wAnimSoundID] !== 0xff) throw new BattleUnsupportedState('move sounds are #94');
+  const sound = state.mem[MOVE_ANIM.wAnimSoundID];
+  if (sound !== NO_SOUND) host.audio.play(getMoveSound(state, host, sound));
   state.mem[SUBANIM.wFBDestAddr] = SHADOW_OAM >> 8; state.mem[SUBANIM.wFBDestAddr + 1] = SHADOW_OAM & 0xff;
   for (;;) {
     const at = word(state, SUBANIM.wSubAnimSubEntryAddr) - (sub.address + 1);
@@ -228,7 +288,137 @@ function* doSpecialEffectByAnimationId(state: BattleState, host: SubanimationHos
   if (id === POOF_ANIM) { doPoofSpecialEffects(state, host); return; }
   if (id === TOSS_ANIM || id === GREATTOSS_ANIM || id === ULTRATOSS_ANIM) { doBallTossSpecialEffects(state, host); return; }
   if (id === SHAKE_ANIM) { yield* doBallShakeSpecialEffects(state, host); return; }
-  throw new BattleUnsupportedState(`special effects for $${id.toString(16)} are #94`);
+  const counter = state.mem[SUBANIM.wSubAnimCounter];
+  if (FLASH_EVERY_BLOCK.has(id)) { yield* animationFlashScreen(host.screen); return; }
+  if (FLASH_EVERY_FOUR.has(id)) {
+    if ((counter & 3) === 0) yield* animationFlashScreen(host.screen);
+    return;
+  }
+  if (id === FLASH_EVERY_EIGHT) {
+    if ((counter & 7) === 0) yield* animationFlashScreen(host.screen);
+    return;
+  }
+  if (id === BLIZZARD) {
+    if ([13, 9, 5, 1].includes(counter)) yield* animationFlashScreen(host.screen);
+    return;
+  }
+  if (EXPLOSIONS.has(id)) {
+    if (counter === 1) animationHideMonPic(state, host.screen);
+    else if ((counter & 3) === 0) yield* animationFlashScreen(host.screen);
+    return;
+  }
+  if (id === ROCK_SLIDE) {
+    if (counter >= 12) return;
+    if (counter >= 8) {
+      yield* shakeHorizontallyFast(state, host.screen, 1);
+      yield* shakeVertically(state, host.screen, 1);
+    } else if (counter === 1) yield* animationFlashScreen(host.screen);
+    return;
+  }
+  if (id === GROWL) {
+    for (let slot = 0; slot < 4; slot++) host.screen.setOam(slot + 4, host.screen.shadowOam(slot));
+    if (((counter - 1) & 0xff) === 0) { yield* delayFrames(1); clearSprites(host.screen); }
+    return;
+  }
+  if (id === TAIL_WHIP) return;
+  throw new BattleUnsupportedState(`AnimationIdSpecialEffects row $${id.toString(16)} has no routine`);
+}
+
+/** GetMoveSound (animations.asm:2361-2413). The command byte is a raw MoveSoundTable row index. */
+export function getMoveSound(state: BattleState, host: SubanimationHost, index: number): BattleSfx {
+  const row = host.moveSoundRows?.[index];
+  if (!row || row.index !== index) throw new BattleUnsupportedState(`MoveSoundTable row ${index} is not bound`);
+  const frequency = host.audio.frequencyModifier, tempo = host.audio.tempoModifier;
+  if (frequency === undefined || tempo === undefined)
+    throw new BattleUnsupportedState('move animation sound modifiers are not bound');
+  let id = row.sound;
+  const cryMove = state.wAnimationID === GROWL || state.wAnimationID === ROAR;
+  if (cryMove) {
+    id = getCryData(state.hWhoseTurn === 0 ? state.wBattleMonSpecies : state.wEnemyMonSpecies);
+    // GetCryData writes the shared audio modifier bytes before GetMoveSound adds the row.
+    host.audio.frequencyModifier = (sfxModifierState.frequency + row.pitch) & 0xff;
+    host.audio.tempoModifier = (sfxModifierState.tempo + row.tempo) & 0xff;
+  } else {
+    host.audio.frequencyModifier = row.pitch;
+    host.audio.tempoModifier = row.tempo;
+  }
+  const mapped = cryMove ? host.cries?.get(id) : MOVE_SFX_FILES[id] ? host.moveSounds?.get(id) : undefined;
+  if (!mapped)
+    throw new BattleUnsupportedState(`move animation sound ${cryMove ? 'cry' : 'SFX'} $${id.toString(16)} is not bound`);
+  return mapped;
+}
+
+/** AnimationFlashScreen (animations.asm:1080-1097), including each UpdateCGBPal_BGP write. */
+function* animationFlashScreen(screen: BattleScreen): Program {
+  const saved = screen.bgp;
+  screen.bgp = 0x1b;
+  yield* delayFrames(2);
+  screen.bgp = 0;
+  yield* delayFrames(2);
+  screen.bgp = saved;
+}
+
+/** AnimationFlashScreenLong (animations.asm:1007-1078). Each packed table byte is written once per cycle. */
+function* animationFlashScreenLong(state: BattleState, screen: BattleScreen, table: readonly number[]): Program {
+  const terminator = table.indexOf(1);
+  if (terminator < 0) throw new BattleUnsupportedState('FlashScreenLongSGB has no $01 terminator');
+  state.mem[SUBANIM.wFlashScreenLongCounter] = 3;
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const counter = state.mem[SUBANIM.wFlashScreenLongCounter];
+    for (let index = 0; index < terminator; index++) {
+      screen.bgp = table[index]; // ld [hli]; ldh [rBGP], a; call UpdateCGBPal_BGP
+      yield* delayFrames(counter === 3 ? 2 : 1);
+    }
+    state.mem[SUBANIM.wFlashScreenLongCounter] = (counter - 1) & 0xff;
+  }
+}
+
+/** AnimationWaterDropletsEverywhere (animations.asm:1158-1183). */
+function* animationWaterDropletsEverywhere(state: BattleState, host: SubanimationHost): Program {
+  state.mem[SUBANIM.wWhichBattleAnimTileset] = 0;
+  yield* loadMoveAnimationTiles(state, host); // tileset 0: 79 tiles, 10 CopyVideoData frames
+  state.mem[SUBANIM.wBaseCoordX] = 0xf0;
+  state.mem[SUBANIM.wDropletTile] = 0x71; // aliases and overwrites wWhichBattleAnimTileset
+  for (let pass = 0; pass < 32; pass++) {
+    state.mem[SUBANIM.wBaseCoordY] = 16;
+    state.mem[SUBANIM.wFlashScreenLongCounter] = 0; // same byte as wUnusedWaterDropletsByte
+    yield* animationWaterDroplets(state, host.screen);
+    state.mem[SUBANIM.wBaseCoordY] = 24;
+    state.mem[SUBANIM.wFlashScreenLongCounter] = 32;
+    yield* animationWaterDroplets(state, host.screen);
+  }
+}
+
+/** _AnimationWaterDroplets (animations.asm:1185-1223), exported so its OAM bound can be tested directly. */
+export function* animationWaterDroplets(state: BattleState, screen: BattleScreen): Program {
+  let slot = 0;
+  for (;;) {
+    if (slot >= 40) throw new BattleUnsupportedState('water droplets exceed shadow OAM slot 39');
+    const y = state.mem[SUBANIM.wBaseCoordY];
+    const x = (state.mem[SUBANIM.wBaseCoordX] + 27) & 0xff;
+    let palette = 1;
+    if (y >= 40) palette++;
+    state.mem[SUBANIM.wBaseCoordX] = x;
+    if (x >= 88) palette = (palette + 2) & 3;
+    screen.setOam(slot, { y, x, tile: state.mem[SUBANIM.wDropletTile], attributes: palette });
+    slot++;
+    if (x >= 144) {
+      state.mem[SUBANIM.wBaseCoordX] = (x - 168) & 0xff;
+      const nextY = (y + 16) & 0xff;
+      state.mem[SUBANIM.wBaseCoordY] = nextY;
+      if (nextY >= 112) break;
+    }
+  }
+  // AnimationCleanOAM is DelayFrame + ClearSprites, followed by the routine's DelayFrame.
+  yield* delayFrames(1);
+  clearSprites(screen);
+  yield* delayFrames(1);
+}
+
+/** TailWhipAnimationUnused (animations.asm:976-982); no committed attack animation calls it. */
+export function* tailWhipAnimationUnused(state: BattleState): Program {
+  state.mem[SUBANIM.wSubAnimCounter] = 1;
+  yield* delayFrames(20);
 }
 
 /** TradeHidePokemon (884-890) -> ClearMonPicFromTileMap (2264-2277). */

@@ -1,0 +1,127 @@
+{
+  "channels": [
+    {
+      "id": 5,
+      "commands": [
+        {
+          "cmd": "duty_cycle_pattern",
+          "d0": 2,
+          "d1": 2,
+          "d2": 0,
+          "d3": 1
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1600
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 3,
+          "frequency": 1664
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 2,
+          "frequency": 1568
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 4,
+          "target": 0
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1600
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "commands": [
+        {
+          "cmd": "duty_cycle_pattern",
+          "d0": 2,
+          "d1": 3,
+          "d2": 0,
+          "d3": 3
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 3,
+          "frequency": 1393
+        },
+        {
+          "cmd": "square_note",
+          "length": 7,
+          "volume": 14,
+          "fade": 3,
+          "frequency": 1329
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1361
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 4,
+          "target": 0
+        },
+        {
+          "cmd": "square_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1393
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "commands": [
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 13,
+          "fade": 1,
+          "param": 74
+        },
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 13,
+          "fade": 2,
+          "param": 42
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 21,
+          "target": 0
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

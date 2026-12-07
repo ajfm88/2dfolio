@@ -1,0 +1,128 @@
+{
+  "channels": [
+    {
+      "id": 5,
+      "commands": [
+        {
+          "cmd": "execute_music"
+        },
+        {
+          "cmd": "vibrato",
+          "delay": 10,
+          "depth": 2,
+          "rate": 4
+        },
+        {
+          "cmd": "duty_cycle",
+          "value": 2
+        },
+        {
+          "cmd": "note_type",
+          "speed": 10,
+          "volume": 8,
+          "fade": 7
+        },
+        {
+          "cmd": "octave",
+          "value": 5
+        },
+        {
+          "cmd": "note",
+          "pitch": 8,
+          "length": 8
+        },
+        {
+          "cmd": "octave",
+          "value": 6
+        },
+        {
+          "cmd": "note",
+          "pitch": 6,
+          "length": 4
+        },
+        {
+          "cmd": "note",
+          "pitch": 4,
+          "length": 4
+        },
+        {
+          "cmd": "octave",
+          "value": 5
+        },
+        {
+          "cmd": "note",
+          "pitch": 8,
+          "length": 8
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "commands": [
+        {
+          "cmd": "execute_music"
+        },
+        {
+          "cmd": "vibrato",
+          "delay": 10,
+          "depth": 2,
+          "rate": 3
+        },
+        {
+          "cmd": "duty_cycle",
+          "value": 2
+        },
+        {
+          "cmd": "note_type",
+          "speed": 11,
+          "volume": 6,
+          "fade": 7
+        },
+        {
+          "cmd": "octave",
+          "value": 5
+        },
+        {
+          "cmd": "note",
+          "pitch": 8,
+          "length": 8
+        },
+        {
+          "cmd": "note_type",
+          "speed": 10,
+          "volume": 6,
+          "fade": 7
+        },
+        {
+          "cmd": "octave",
+          "value": 6
+        },
+        {
+          "cmd": "note",
+          "pitch": 6,
+          "length": 4
+        },
+        {
+          "cmd": "note",
+          "pitch": 4,
+          "length": 4
+        },
+        {
+          "cmd": "octave",
+          "value": 5
+        },
+        {
+          "cmd": "note",
+          "pitch": 8,
+          "length": 8
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

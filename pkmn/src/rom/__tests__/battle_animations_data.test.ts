@@ -1,16 +1,25 @@
-// A5e checkpoint-05 (note 80): data only. Independent source parse -> committed JSON; ROM -> extractor -> JSON.
-// A5f checkpoint-01 (note 87): TossBallAnimation's five further IDs.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { PNG } from 'pngjs';
 import { BinaryReader } from '../binary_reader';
 import {
-  extractBattleAnimations, PRESENTATION_ANIMATIONS, type BattleAnimationData, type Subanimation,
+  extractBattleAnimations, NUM_ATTACK_ANIMS, NUM_BASECOORDS, NUM_FRAMEBLOCKS, NUM_SUBANIMS,
+  type BattleAnimationData, type BattleAnimationCommand,
 } from '../extractors/battle_animations';
 import {
-  ATTACK_ANIMATION_POINTERS, SUBANIMATION_POINTERS, FRAME_BLOCK_POINTERS, FRAME_BLOCK_BASE_COORDS,
-  MOVE_ANIMATION_TILES_POINTERS, ANIMATION_MINIMIZE_MON, MINIMIZED_MON_SPRITE, symToOffset,
+  ANIMATION_ID_SPECIAL_EFFECTS, ANIMATION_ID_SPECIAL_EFFECTS_LD, ATTACK_ANIMATION_POINTERS, ATTACK_ANIMATION_POINTERS_LD,
+  ANIMATION_MINIMIZE_MON, MINIMIZED_MON_SPRITE,
+  FALLING_OBJECTS_DELTA_XS, FALLING_OBJECTS_DELTA_XS_LD, FALLING_OBJECTS_INITIAL_MOVEMENT_DATA,
+  FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD, FALLING_OBJECTS_INITIAL_X_COORDS, FALLING_OBJECTS_INITIAL_X_COORDS_LD,
+  FLASH_SCREEN_LONG_MONOCHROME, FLASH_SCREEN_LONG_MONOCHROME_LD, FLASH_SCREEN_LONG_SGB, FLASH_SCREEN_LONG_SGB_LD,
+  FRAME_BLOCK_BASE_COORDS, FRAME_BLOCK_BASE_COORDS_LD, FRAME_BLOCK_POINTERS, FRAME_BLOCK_POINTERS_LD,
+  MOVE_ANIMATION_TILES_POINTERS, MOVE_ANIMATION_TILES_POINTERS_LD, MOVE_ANIM_TILES_1,
+  SPECIAL_EFFECT_POINTERS, SPECIAL_EFFECT_POINTERS_LD, SPIRAL_BALL_COORDINATES,
+  SPIRAL_BALL_COORDINATES_LD, SUBANIMATION_POINTERS, SUBANIMATION_POINTERS_LD, UPWARD_BALLS_X_ENEMY_TURN,
+  UPWARD_BALLS_X_ENEMY_TURN_LD, UPWARD_BALLS_X_PLAYER_TURN, UPWARD_BALLS_X_PLAYER_TURN_LD,
+  WAVY_SCREEN_LINE_OFFSETS, WAVY_SCREEN_LINE_OFFSETS_LD, symToOffset,
 } from '../rom_offsets';
 
 const ROM_PATH = process.env.ROM_PATH;
@@ -28,291 +37,408 @@ function body(path: string, label: string): string[] {
   const next = lines.findIndex((line, i) => i > start && /^\w+::?$/.test(line));
   return lines.slice(start + 1, next < 0 ? undefined : next);
 }
-const hex = (token: string): number => parseInt(token.replace(/^\$/, ''), 16);
-/** The index of `dw <label>` in a pointer table. */
-function tableIndex(path: string, table: string, label: string): number {
-  const rows = body(path, table).filter(line => line.startsWith('dw '));
-  const index = rows.indexOf(`dw ${label}`);
-  if (index < 0) throw new Error(`${label} not in ${table}`);
-  return index;
+function animationBody(label: string): string[] {
+  const lines = source('data/moves/animations.asm');
+  const start = lines.findIndex(line => line === `${label}:` || line === `${label}::`);
+  if (start < 0) throw new Error(`missing animation source ${label}`);
+  const rows: string[] = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^db -1(?:\s|$)/.test(line)) { rows.push(line); return rows; }
+    if (/^\w+::?$/.test(line)) continue; // shared bodies have consecutive labels
+    if (line.startsWith('battle_anim ')) rows.push(line);
+  }
+  throw new Error(`${label}: missing db -1`);
 }
-/** Names declared by `const` after the const_def that precedes `first`, in order. */
+const number = (value: string): number => value.startsWith('$') ? parseInt(value.slice(1), 16) : Number(value);
+const byte = (value: string): number => number(value) & 0xff;
+
+/** Names declared in the contiguous const block beginning at first. */
 function constBlock(path: string, first: string): string[] {
-  const lines = source(path);
-  const start = lines.indexOf(`const ${first}`);
-  if (start < 0 || lines[start - 1] !== 'const_def') throw new Error(`no const_def block at ${first}`);
+  const lines = source(path), start = lines.indexOf(`const ${first}`);
+  if (start < 0 || (first !== 'SHOWPIC_ANIM' && !lines[start - 1]?.startsWith('const_def') && !lines[start - 1]?.startsWith('DEF NUM_ATTACKS')))
+    throw new Error(`no const_def block at ${first}`);
   const names: string[] = [];
   for (let i = start; lines[i]?.startsWith('const '); i++) names.push(lines[i].slice(6).trim());
   return names;
 }
-const OAM_FLAGS: Record<string, number> = { OAM_XFLIP: 0x20, OAM_YFLIP: 0x40 };
-const flags = (expr: string): number => expr === '0' ? 0 : expr.split('|').reduce((value, name) => {
-  const flag = OAM_FLAGS[name.trim()];
-  if (flag === undefined) throw new Error(`unsupported OAM flag ${name}`);
-  return value | flag;
-}, 0);
-
-/** A5f checkpoint-01 (note 87): the traced IDs and their pret labels, in move_constants.asm order. */
-const SOURCE_ANIMATIONS: readonly (readonly [string, string])[] = [
-  ['TRADE_BALL_DROP_ANIM', 'TradeBallDropAnim'], ['TRADE_BALL_SHAKE_ANIM', 'TradeBallAppear1Anim'],
-  ['TRADE_BALL_TILT_ANIM', 'TradeBallAppear2Anim'], ['TRADE_BALL_POOF_ANIM', 'TradeBallPoofAnim'],
-  ['TOSS_ANIM', 'BallTossAnim'], ['SHAKE_ANIM', 'BallShakeAnim'], ['POOF_ANIM', 'BallPoofAnim'],
-  ['BLOCKBALL_ANIM', 'BallBlockAnim'], ['GREATTOSS_ANIM', 'GreatTossAnim'], ['ULTRATOSS_ANIM', 'UltraTossAnim'],
-];
-/** A constant's value: its position among the `const` lines after the file's first const_def (DEF lines don't count). */
+/** Resolve RGBDS const/const_skip blocks without relying on the extractor's numeric tables. */
 function constValue(path: string, name: string): number {
-  const lines = source(path);
-  const start = lines.indexOf('const_def');
-  if (start < 0) throw new Error(`no const_def in ${path}`);
   let value = -1;
-  for (let i = start + 1; i < lines.length && lines[i] !== 'const_def'; i++) {
-    if (!lines[i].startsWith('const ')) continue;
-    value++;
-    if (lines[i].slice(6).trim() === name) return value;
+  for (const line of source(path)) {
+    const start = /^const_def(?:\s+(\S+))?$/.exec(line);
+    if (start) { value = start[1] ? number(start[1]) - 1 : -1; continue; }
+    const skip = /^const_skip\s+(\S+)$/.exec(line);
+    if (skip) { value += number(skip[1]); continue; }
+    const entry = /^const\s+(\w+)/.exec(line);
+    if (entry) { value++; if (entry[1] === name) return value; }
   }
   throw new Error(`${name} not in ${path}`);
 }
 
-/** Source text can't give assembled addresses, so a source subanimation has no pointer/address (checkpoint-06a). */
-type SourceData = Omit<BattleAnimationData, 'subanimations'> & { subanimations: Omit<Subanimation, 'pointer' | 'address'>[] };
-/** Built only from pret's source text: macros/gfx.asm dbsprite, the subanim and battle_anim macros, the tables. */
-function fromSource(): SourceData {
-  const subanimConsts = constBlock('constants/move_animation_constants.asm', 'SUBANIM_0_STAR');
-  const subanimLabels = body('data/battle_anims/subanimations.asm', 'SubanimationPointers')
-    .filter(line => line.startsWith('dw ')).map(line => line.slice(3));
-  const subtypes = constBlock('constants/move_animation_constants.asm', 'SUBANIMTYPE_NORMAL');
-  const tilesetRows = body('engine/battle/animations.asm', 'MoveAnimationTilesPointers').filter(l => l.startsWith('anim_tileset'));
-  const animations: SourceData['animations'] = [];
-  const subanimations = new Map<number, SourceData['subanimations'][number]>();
-  const tilesets = new Map<number, { id: number; tiles: number }>();
-  for (const [name, label] of SOURCE_ANIMATIONS) {
-    const id = tableIndex('data/moves/animations.asm', 'AttackAnimationPointers', label) + 1;
-    expect(constValue('constants/move_constants.asm', name)).toBe(id);
-    const [command, ...rest] = body('data/moves/animations.asm', label);
-    expect(rest).toEqual(['db -1']);
-    const anim = /^battle_anim NO_MOVE, (\w+), (\d+), (\d+)$/.exec(command);
-    if (!anim) throw new Error(`unexpected ${label} command ${command}`);
-    const subanimId = subanimConsts.indexOf(anim[1]);
-    if (subanimId < 0) throw new Error(`${anim[1]} is not a SUBANIM_ constant`);
-    const tileset = Number(anim[2]);
-    expect(tilesetRows[tileset]).toMatch(new RegExp(`^anim_tileset \\d+, MoveAnimationTiles${tileset}$`));
-    tilesets.set(tileset, { id: tileset, tiles: Number(/^anim_tileset (\d+),/.exec(tilesetRows[tileset])![1]) });
-    animations.push({ id, name, commands: [{ tileset, delay: Number(anim[3]), sound: null, subanimation: subanimId }] });
-    if (subanimations.has(subanimId)) continue;
-    const [header, ...rows] = body('data/battle_anims/subanimations.asm', subanimLabels[subanimId]);
-    const sub = /^subanim (\w+), (\d+)$/.exec(header);
-    if (!sub) throw new Error(`unexpected subanim header ${header}`);
-    const entries = rows.map(row => {
-      const m = /^db FRAMEBLOCK_(\w\w), BASECOORD_(\w\w), FRAMEBLOCKMODE_(\w\w)$/.exec(row);
-      if (!m) throw new Error(`unexpected subentry ${row}`);
-      return { frameBlock: hex(m[1]), baseCoord: hex(m[2]), mode: hex(m[3]) };
-    });
-    expect(entries).toHaveLength(Number(sub[2]));
-    subanimations.set(subanimId, { id: subanimId, type: subtypes.indexOf(sub[1]), entries });
-  }
-  const allEntries = [...subanimations.values()].flatMap(sub => sub.entries);
-  const frameBlocks = [...new Set(allEntries.map(e => e.frameBlock))].sort((a, b) => a - b).map(fb => {
-    const label = `FrameBlock${fb.toString(16).padStart(2, '0')}`;
-    expect(tableIndex('data/battle_anims/frame_blocks.asm', 'FrameBlockPointers', label)).toBe(fb);
-    const [count, ...sprites] = body('data/battle_anims/frame_blocks.asm', label);
-    expect(count).toBe(`db ${sprites.length}`);
-    return { id: fb, tiles: sprites.map(line => {
-      const m = /^dbsprite\s+(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*\$(\w\w),\s*(.+)$/.exec(line);
-      if (!m) throw new Error(`unexpected sprite ${line}`);
-      const [xt, yt, xp, yp] = m.slice(1, 5).map(Number);
-      return { y: (yt * 8 + yp) % 256, x: (xt * 8 + xp) % 256, tile: hex(m[5]), flags: flags(m[6]) };
-    }) };
-  });
-  const coordRows = body('data/battle_anims/base_coords.asm', 'FrameBlockBaseCoords').filter(l => l.startsWith('db '));
-  const baseCoords = [...new Set(allEntries.map(e => e.baseCoord))].sort((a, b) => a - b).map(bc => {
-    const m = /^db \$(\w\w), \$(\w\w)$/.exec(coordRows[bc]);
-    if (!m) throw new Error(`unexpected base coord ${coordRows[bc]}`);
-    return { id: bc, y: hex(m[1]), x: hex(m[2]) };
-  });
-  return {
-    animations: animations.sort((a, b) => a.id - b.id),
-    subanimations: [...subanimations.values()].sort((a, b) => a.id - b.id),
-    frameBlocks, baseCoords,
-    tilesets: [...tilesets.values()].sort((a, b) => a.id - b.id),
-    minimizedMonSprite: minimizedFromSource(),
-  };
+const symbolText = execFileSync('git', ['-C', REFS, 'show', 'origin/symbols:pokeyellow.sym'], { encoding: 'utf8' });
+function symbolBankAddress(label: string): [number, number] {
+  const row = symbolText.split('\n').map(line => /^(\w+):(\w+) (\S+)\s*$/.exec(line)).find(m => m?.[3] === label);
+  if (!row) throw new Error(`missing pinned symbol ${label}`);
+  return [parseInt(row[1], 16), parseInt(row[2], 16)];
+}
+const symbolOffset = (label: string): number => symToOffset(...symbolBankAddress(label));
+const symbolAddress = (label: string): number => symbolBankAddress(label)[1];
+
+const OAM_FLAGS: Record<string, number> = { OAM_XFLIP: 0x20, OAM_YFLIP: 0x40, OAM_PAL1: 0x10, OAM_HIGH_PALS: 0x04, OAM_PRIO: 0x80 };
+function flagValue(expression: string): number {
+  if (expression === '0') return 0;
+  return expression.split('|').reduce((value, name) => {
+    const flag = OAM_FLAGS[name.trim()];
+    if (flag === undefined) throw new Error(`unsupported OAM flag ${name}`);
+    return value | flag;
+  }, 0);
 }
 
-/** A5e checkpoint-08a: `pusho b.X` makes `.` a 0 bit and `X` a 1 bit in each `db %` row. */
+function sourceAnimationCommand(line: string, subanimNames: string[]): BattleAnimationCommand {
+  const match = /^battle_anim\s+(\w+),\s*(\w+)(?:,\s*(\d+),\s*(\d+))?$/.exec(line);
+  if (!match) throw new Error(`unexpected battle_anim macro ${line}`);
+  const [, soundName, target, tileset, delay] = match;
+  const sound = soundName === 'NO_MOVE' ? 0xff : constValue('constants/move_constants.asm', soundName) - 1;
+  if (target.startsWith('SE_')) return { kind: 'specialEffect', effect: constValue('constants/move_animation_constants.asm', target), sound };
+  const subanimation = subanimNames.indexOf(target);
+  if (subanimation < 0 || tileset === undefined || delay === undefined) throw new Error(`unexpected subanimation command ${line}`);
+  return { kind: 'subanimation', tileset: Number(tileset), delay: Number(delay), sound, subanimation };
+}
+
+function bytesFromSource(path: string, label: string): number[] {
+  return body(path, label).flatMap(line => {
+    const row = /^(db|dc)\s+(.+)$/.exec(line);
+    if (!row) return [];
+    const values = row[2].split(',').map(token => byte(token.trim()));
+    return row[1] === 'dc' ? [values.reduce((packed, value, index) => packed | (value & 3) << ((values.length - index - 1) * 2), 0)] : values;
+  });
+}
 function minimizedFromSource(): number[] {
   const lines = body('engine/battle/animations.asm', 'MinimizedMonSprite');
   expect([lines[0], lines[lines.length - 1]]).toEqual(['pusho b.X', 'popo']);
   return lines.slice(1, -1).map(line => {
-    const m = /^db %([.X]{8})$/.exec(line);
-    if (!m) throw new Error(`unexpected MinimizedMonSprite row ${line}`);
-    return parseInt(m[1].replace(/\./g, '0').replace(/X/g, '1'), 2);
+    const match = /^db %([.X]{8})$/.exec(line);
+    if (!match) throw new Error(`unexpected MinimizedMonSprite row ${line}`);
+    return parseInt(match[1].replace(/\./g, '0').replace(/X/g, '1'), 2);
   });
 }
 
-describe('battle_animations.json (A5e checkpoint-05)', () => {
-  it('commits the trade and TossBallAnimation IDs and the tables they reach', () => {
-    expect(PRESENTATION_ANIMATIONS).toEqual({
-      TRADE_BALL_DROP_ANIM: 0xaa, TRADE_BALL_SHAKE_ANIM: 0xab, TRADE_BALL_TILT_ANIM: 0xac, TRADE_BALL_POOF_ANIM: 0xad,
-      TOSS_ANIM: 0xc1, SHAKE_ANIM: 0xc2, POOF_ANIM: 0xc3, BLOCKBALL_ANIM: 0xc4, GREATTOSS_ANIM: 0xc5, ULTRATOSS_ANIM: 0xc6,
+/** Full source-side model. Addresses are resolved only through pret's pinned symbols file. */
+function fromSource(): BattleAnimationData {
+  expect(source('constants/move_constants.asm')).toContain('DEF NUM_ATTACK_ANIMS EQU const_value - 1');
+  const animationConstants = source('constants/move_animation_constants.asm');
+  expect(animationConstants).toContain('DEF NUM_SUBANIMS EQU const_value');
+  expect(animationConstants).toContain('DEF NUM_FRAMEBLOCKS EQU const_value');
+  expect(animationConstants).toContain('DEF NUM_BASECOORDS EQU const_value');
+  const moveNames = constBlock('constants/move_constants.asm', 'NO_MOVE').slice(1);
+  const nonMoveNames = constBlock('constants/move_constants.asm', 'SHOWPIC_ANIM');
+  const attackLabels = body('data/moves/animations.asm', 'AttackAnimationPointers').filter(line => line.startsWith('dw ')).map(line => line.slice(3));
+  expect(moveNames).toHaveLength(165);
+  expect(nonMoveNames).toHaveLength(37);
+  expect(attackLabels).toHaveLength(NUM_ATTACK_ANIMS);
+  expect(moveNames.length + nonMoveNames.length).toBe(NUM_ATTACK_ANIMS);
+
+  const subanimNames = constBlock('constants/move_animation_constants.asm', 'SUBANIM_0_STAR');
+  const subtypeNames = constBlock('constants/move_animation_constants.asm', 'SUBANIMTYPE_NORMAL');
+  const frameBlockNames = constBlock('constants/move_animation_constants.asm', 'FRAMEBLOCK_00');
+  const subLabels = body('data/battle_anims/subanimations.asm', 'SubanimationPointers').filter(line => line.startsWith('dw ')).map(line => line.slice(3));
+  expect(subanimNames).toHaveLength(NUM_SUBANIMS);
+  expect(subLabels).toHaveLength(NUM_SUBANIMS);
+  const subanimations = subLabels.map((label, id) => {
+    const [header, ...rows] = body('data/battle_anims/subanimations.asm', label);
+    const parsed = /^subanim\s+(\w+),\s*(\d+)$/.exec(header);
+    if (!parsed) throw new Error(`unexpected subanim header ${header}`);
+    const entries = rows.map(row => {
+      const match = /^db FRAMEBLOCK_(\w+), BASECOORD_(\w+), FRAMEBLOCKMODE_(\w+)$/.exec(row);
+      if (!match) throw new Error(`unexpected subentry ${row}`);
+      return { frameBlock: frameBlockNames.indexOf(`FRAMEBLOCK_${match[1]}`), baseCoord: parseInt(match[2], 16),
+        mode: constValue('constants/move_animation_constants.asm', `FRAMEBLOCKMODE_${match[3]}`) };
     });
-    expect(Object.keys(file)).toEqual(['animations', 'subanimations', 'frameBlocks', 'baseCoords', 'tilesets', 'minimizedMonSprite']);
-    const command = (delay: number, subanimation: number) => [{ tileset: 0, delay, sound: null, subanimation }];
-    expect(file.animations.filter(a => a.id >= 0xc1)).toEqual([
-      { id: 0xc1, name: 'TOSS_ANIM', commands: command(3, 6) },
-      { id: 0xc2, name: 'SHAKE_ANIM', commands: command(4, 9) },
-      { id: 0xc3, name: 'POOF_ANIM', commands: command(4, 10) },
-      { id: 0xc4, name: 'BLOCKBALL_ANIM', commands: command(3, 11) },
-      { id: 0xc5, name: 'GREATTOSS_ANIM', commands: command(3, 7) },
-      { id: 0xc6, name: 'ULTRATOSS_ANIM', commands: command(2, 8) },
-    ]);
-    // [id, pointer, address, type, entries]: DoBallTossSpecialEffects' counter starts at 11, the shake's restart rewinds 4.
-    expect(file.subanimations.filter(s => s.id <= 11).map(s => [s.id, s.pointer, s.address, s.type, s.entries.length])).toEqual([
-      [6, 0x6921, 0x6a13, 0, 11], [7, 0x6923, 0x69f1, 0, 11], [8, 0x6925, 0x69cf, 0, 11],
-      [9, 0x6927, 0x6a35, 0, 4], [10, 0x6929, 0x6a42, 2, 6], [11, 0x692b, 0x6a55, 0, 4],
-    ]);
-    expect(file.subanimations.find(s => s.id === 9)!.entries.every(e => e.mode === 4)).toBe(true);
-    expect(file.subanimations.find(s => s.id === 10)!.entries).toEqual([
-      { frameBlock: 6, baseCoord: 0x1b, mode: 0 }, { frameBlock: 7, baseCoord: 0x1b, mode: 0 },
-      { frameBlock: 8, baseCoord: 0x36, mode: 0 }, { frameBlock: 9, baseCoord: 0x36, mode: 0 },
-      { frameBlock: 10, baseCoord: 0x15, mode: 0 }, { frameBlock: 10, baseCoord: 0x15, mode: 0 },
-    ]);
-    expect(file.frameBlocks.map(fb => [fb.id, fb.tiles.length])).toEqual(
-      [[1, 9], [3, 4], [4, 4], [5, 4], [6, 12], [7, 16], [8, 16], [9, 12], [10, 12]]);
-    expect(file.baseCoords.length).toBeGreaterThanOrEqual(35);
-    expect(file.baseCoords.filter(bc => [0x15, 0x1b, 0x36].includes(bc.id)))
-      .toEqual([{ id: 0x15, y: 0x28, x: 0x68 }, { id: 0x1b, y: 0x30, x: 0x70 }, { id: 0x36, y: 0x2c, x: 0x6c }]);
-    expect(file.tilesets).toEqual([{ id: 0, tiles: 79 }, { id: 2, tiles: 64 }]);
-    expect(file.minimizedMonSprite).toEqual([0x18, 0x3c, 0x7e, 0x3c, 0x24]); // A5e checkpoint-08a
+    expect(entries).toHaveLength(Number(parsed[2]));
+    return { id, pointer: symbolAddress('SubanimationPointers') + id * 2, address: symbolAddress(label), type: subtypeNames.indexOf(parsed[1]), entries };
   });
 
-  it('matches an independent parse of pret source, tile by tile', () => {
-    // A5e checkpoint-06a: assembled addresses aren't in the source text; the ROM block pins them to the symbol file.
-    const withoutAddresses = { ...file, subanimations: file.subanimations.map(({ pointer: _p, address: _a, ...rest }) => rest) };
-    expect(withoutAddresses).toEqual(fromSource());
+  const frameLabels = body('data/battle_anims/frame_blocks.asm', 'FrameBlockPointers').filter(line => line.startsWith('dw ')).map(line => line.slice(3));
+  expect(frameBlockNames).toHaveLength(NUM_FRAMEBLOCKS);
+  expect(frameLabels).toHaveLength(NUM_FRAMEBLOCKS);
+  const frameBlocks = frameLabels.map((label, id) => {
+    const rows = body('data/battle_anims/frame_blocks.asm', label), count = rows[0], sprites = rows.filter(row => row.startsWith('dbsprite '));
+    const declaredCount = Number(count.slice(3));
+    if (label === 'FrameBlock62') expect(sprites).toHaveLength(declaredCount + 1); // the source has one unconsumed trailing dbsprite row
+    else expect(count, label).toBe(`db ${sprites.length}`);
+    const tiles = sprites.slice(0, declaredCount).map(line => {
+      const match = /^dbsprite\s+(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*\$(\w\w),\s*(.+)$/.exec(line);
+      if (!match) throw new Error(`unexpected sprite ${line}`);
+      const [xt, yt, xp, yp] = match.slice(1, 5).map(Number);
+      return { y: (yt * 8 + yp) & 0xff, x: (xt * 8 + xp) & 0xff, tile: parseInt(match[5], 16), flags: flagValue(match[6]) };
+    });
+    return { id, tiles };
+  });
+  const baseNames = constBlock('constants/move_animation_constants.asm', 'BASECOORD_00');
+  const coordRows = body('data/battle_anims/base_coords.asm', 'FrameBlockBaseCoords').filter(line => line.startsWith('db '));
+  expect(baseNames).toHaveLength(NUM_BASECOORDS);
+  expect(coordRows).toHaveLength(NUM_BASECOORDS);
+  const baseCoords = coordRows.map((row, id) => {
+    const match = /^db\s+\$(\w\w),\s*\$(\w\w)$/.exec(row);
+    if (!match) throw new Error(`unexpected base coord ${row}`);
+    return { id, y: parseInt(match[1], 16), x: parseInt(match[2], 16) };
   });
 
-  it('is mirrored byte for byte in static/', () => {
+  const animations = attackLabels.map((label, index) => {
+    const id = index + 1, name = [...moveNames, ...nonMoveNames][index];
+    expect(constValue('constants/move_constants.asm', name)).toBe(id);
+    return { id, name, address: symbolAddress(label), commands: animationBody(label).filter(line => line.startsWith('battle_anim '))
+      .map(line => sourceAnimationCommand(line, subanimNames)) };
+  });
+  const tilesetRows = body('engine/battle/animations.asm', 'MoveAnimationTilesPointers').filter(line => line.startsWith('anim_tileset '));
+  const tilesets = tilesetRows.map((row, id) => {
+    const match = /^anim_tileset\s+(\d+),\s*(\w+)$/.exec(row);
+    if (!match) throw new Error(`unexpected tileset row ${row}`);
+    return { id, tiles: Number(match[1]), address: symbolAddress(match[2]) };
+  });
+  const specialEffects = body('data/battle_anims/special_effect_pointers.asm', 'SpecialEffectPointers')
+    .filter(line => line.startsWith('special_effect ')).map(line => {
+      const match = /^special_effect\s+(\w+),\s*(\w+)$/.exec(line);
+      if (!match) throw new Error(`unexpected special effect pointer ${line}`);
+      return { id: constValue('constants/move_animation_constants.asm', match[1]), routine: symbolAddress(match[2]) };
+    });
+  const animationIdSpecialEffects = body('data/battle_anims/special_effects.asm', 'AnimationIdSpecialEffects')
+    .filter(line => line.startsWith('anim_special_effect ')).map(line => {
+      const match = /^anim_special_effect\s+(\w+),\s*(\w+)$/.exec(line);
+      if (!match) throw new Error(`unexpected animation-id effect ${line}`);
+      return { id: constValue('constants/move_constants.asm', match[1]), routine: symbolAddress(match[2]) };
+    });
+
+  const tables = {
+    flashScreenLongMonochrome: bytesFromSource('engine/battle/animations.asm', 'FlashScreenLongMonochrome'),
+    flashScreenLongSGB: bytesFromSource('engine/battle/animations.asm', 'FlashScreenLongSGB'),
+    spiralBallCoordinates: bytesFromSource('engine/battle/animations.asm', 'SpiralBallAnimationCoordinates'),
+    upwardBallsXPlayerTurn: bytesFromSource('engine/battle/animations.asm', 'UpwardBallsAnimXCoordinatesPlayerTurn'),
+    upwardBallsXEnemyTurn: bytesFromSource('engine/battle/animations.asm', 'UpwardBallsAnimXCoordinatesEnemyTurn'),
+    fallingObjectsDeltaXs: bytesFromSource('engine/battle/animations.asm', 'FallingObjects_DeltaXs'),
+    fallingObjectsInitialXCoords: bytesFromSource('engine/battle/animations.asm', 'FallingObjects_InitialXCoords'),
+    fallingObjectsInitialMovementData: bytesFromSource('engine/battle/animations.asm', 'FallingObjects_InitialMovementData'),
+    wavyScreenLineOffsets: bytesFromSource('engine/battle/animations.asm', 'WavyScreenLineOffsets'),
+  };
+  return { animations, subanimations, frameBlocks, baseCoords, tilesets, specialEffects, animationIdSpecialEffects, tables,
+    minimizedMonSprite: minimizedFromSource() };
+}
+
+describe('battle_animations.json (checkpoint-01a)', () => {
+  it('contains every animation and every source table entry', () => {
+    expect(Object.keys(file)).toEqual(['animations', 'subanimations', 'frameBlocks', 'baseCoords', 'tilesets',
+      'specialEffects', 'animationIdSpecialEffects', 'tables', 'minimizedMonSprite']);
+    expect(file.animations).toHaveLength(NUM_ATTACK_ANIMS);
+    expect(file.subanimations).toHaveLength(NUM_SUBANIMS);
+    expect(file.frameBlocks).toHaveLength(NUM_FRAMEBLOCKS);
+    expect(file.baseCoords).toHaveLength(NUM_BASECOORDS);
+    expect(file.tilesets).toHaveLength(3);
+    expect(file.specialEffects).toHaveLength(39);
+    expect(file.animationIdSpecialEffects).toHaveLength(24);
+    expect(file.tables).toMatchObject({
+      flashScreenLongMonochrome: expect.arrayContaining([1]), flashScreenLongSGB: expect.arrayContaining([1]),
+      spiralBallCoordinates: expect.arrayContaining([0xff]), upwardBallsXPlayerTurn: expect.arrayContaining([0xff]),
+      upwardBallsXEnemyTurn: expect.arrayContaining([0xff]), wavyScreenLineOffsets: expect.arrayContaining([0x80]),
+    });
+    expect(Object.values(file.tables).map(table => table.length)).toEqual([13, 13, 43, 7, 7, 9, 20, 20, 33]);
+    expect(file.specialEffects.map(row => row.id)).toEqual(Array.from({ length: 39 }, (_, i) => 0xfe - i));
+    expect(file.specialEffects.find(row => row.id === 0xe3)?.routine).toBe(file.specialEffects.find(row => row.id === 0xe4)?.routine);
+    expect(Object.values(file.tables).every((table: number[]) => table.every((value: number) => Number.isInteger(value) && value >= 0 && value <= 0xff))).toBe(true);
     expect(readFileSync(resolve(STATIC, 'battle_animations.json'), 'utf8')).toBe(raw);
     expect(raw).toBe(JSON.stringify(file, null, 2) + '\n');
   });
+
+  it('matches an independent source parse for all 202 commands and every table', () => {
+    expect(file).toEqual(fromSource());
+  });
+
+  it('pins the requested move and sub-animation examples against source-derived values', () => {
+    const pound = file.animations.find(animation => animation.name === 'POUND')!;
+    const struggle = file.animations.find(animation => animation.name === 'STRUGGLE')!;
+    expect(pound.address).toBe(struggle.address);
+    const thunderPunch = file.animations.find(animation => animation.name === 'THUNDERPUNCH')!;
+    expect(thunderPunch.id).toBe(9);
+    expect(thunderPunch.commands).toEqual([
+      { kind: 'subanimation', tileset: 0, delay: 6, sound: 0x08, subanimation: 2 },
+      { kind: 'specialEffect', effect: 0xfd, sound: 0xff },
+      { kind: 'subanimation', tileset: 1, delay: 6, sound: 0xff, subanimation: 43 },
+      { kind: 'specialEffect', effect: 0xfc, sound: 0xff },
+    ]);
+    const psychic = file.animations.find(animation => animation.id === 0x5e)!;
+    expect(psychic.commands).toEqual([
+      { kind: 'specialEffect', effect: 0xf8, sound: 0x5d },
+      { kind: 'specialEffect', effect: 0xd8, sound: 0xff },
+    ]);
+    const reverse = file.subanimations.find(row => row.type === 4)!;
+    const enemy = file.subanimations.find(row => row.type === 5)!;
+    expect([reverse.id, reverse.type]).toEqual([16, 4]);
+    expect([enemy.id, enemy.type]).toEqual([24, 5]);
+    const largest = file.frameBlocks.reduce((max, row) => row.tiles.length > max.tiles.length ? row : max);
+    expect([largest.id, largest.tiles.length]).toEqual([34, 19]);
+  });
+
 });
 
-describe.skipIf(!ROM_PATH)('battle_animations ROM extraction (A5e checkpoint-05)', () => {
-  let rom: Uint8Array, reader: BinaryReader, symbols: string;
+describe.skipIf(!ROM_PATH)('battle_animations ROM extraction (checkpoint-01a)', () => {
+  let rom: Uint8Array, reader: BinaryReader;
   beforeAll(() => {
     rom = Uint8Array.from(readFileSync(ROM_PATH!));
     reader = new BinaryReader(rom.slice().buffer);
-    symbols = execFileSync('git', ['-C', REFS, 'show', '573535d:pokeyellow.sym'], { encoding: 'utf8' });
   });
-  function bankAddress(label: string): [number, number] {
-    const match = symbols.split('\n').map(line => /^(\w+):(\w+) (\S+)\s*$/.exec(line)).find(m => m?.[3] === label);
-    if (!match) throw new Error(`missing pinned symbol ${label}`);
-    return [parseInt(match[1], 16), parseInt(match[2], 16)];
-  }
-  /** A ROM label's file offset. */
-  const symbol = (label: string): number => symToOffset(...bankAddress(label));
-  /** A label's CPU address: WRAM, or a ROM label as code sees it. */
-  const address = (label: string): number => bankAddress(label)[1];
   const word = (at: number): number => rom[at] | rom[at + 1] << 8;
   const target = (table: number, index: number): number => symToOffset(0x1e, word(table + index * 2));
+  const animationPointer = (id: number): number => target(ATTACK_ANIMATION_POINTERS, id - 1);
+  const subanimationPointer = (id: number): number => target(SUBANIMATION_POINTERS, id);
+  const frameBlockPointer = (id: number): number => target(FRAME_BLOCK_POINTERS, id);
 
-  it('extracts the committed file', () => {
+  it('extracts the exact committed data and pins each table to origin/symbols', () => {
     expect(extractBattleAnimations(reader)).toEqual(file);
+    const offsets: [number, string][] = [
+      [ATTACK_ANIMATION_POINTERS, 'AttackAnimationPointers'], [SUBANIMATION_POINTERS, 'SubanimationPointers'],
+      [FRAME_BLOCK_POINTERS, 'FrameBlockPointers'], [FRAME_BLOCK_BASE_COORDS, 'FrameBlockBaseCoords'],
+      [MOVE_ANIMATION_TILES_POINTERS, 'MoveAnimationTilesPointers'], [ANIMATION_ID_SPECIAL_EFFECTS, 'AnimationIdSpecialEffects'],
+      [SPECIAL_EFFECT_POINTERS, 'SpecialEffectPointers'], [FLASH_SCREEN_LONG_MONOCHROME, 'FlashScreenLongMonochrome'],
+      [FLASH_SCREEN_LONG_SGB, 'FlashScreenLongSGB'], [SPIRAL_BALL_COORDINATES, 'SpiralBallAnimationCoordinates'],
+      [UPWARD_BALLS_X_PLAYER_TURN, 'UpwardBallsAnimXCoordinatesPlayerTurn'], [UPWARD_BALLS_X_ENEMY_TURN, 'UpwardBallsAnimXCoordinatesEnemyTurn'],
+      [WAVY_SCREEN_LINE_OFFSETS, 'WavyScreenLineOffsets'], [FALLING_OBJECTS_DELTA_XS, 'FallingObjects_DeltaXs'],
+      [FALLING_OBJECTS_INITIAL_X_COORDS, 'FallingObjects_InitialXCoords'], [FALLING_OBJECTS_INITIAL_MOVEMENT_DATA, 'FallingObjects_InitialMovementData'],
+    ];
+    for (const [offset, label] of offsets) expect(offset).toBe(symbolOffset(label));
+    const operands: [number, string][] = [
+      [ATTACK_ANIMATION_POINTERS_LD, 'AttackAnimationPointers'], [SPECIAL_EFFECT_POINTERS_LD, 'SpecialEffectPointers'],
+      [SUBANIMATION_POINTERS_LD, 'SubanimationPointers'], [ANIMATION_ID_SPECIAL_EFFECTS_LD, 'AnimationIdSpecialEffects'],
+      [FRAME_BLOCK_POINTERS_LD, 'FrameBlockPointers'],
+      [FRAME_BLOCK_BASE_COORDS_LD, 'FrameBlockBaseCoords'], [MOVE_ANIMATION_TILES_POINTERS_LD, 'MoveAnimationTilesPointers'],
+      [FLASH_SCREEN_LONG_MONOCHROME_LD, 'FlashScreenLongMonochrome'], [FLASH_SCREEN_LONG_SGB_LD, 'FlashScreenLongSGB'],
+      [SPIRAL_BALL_COORDINATES_LD, 'SpiralBallAnimationCoordinates'], [UPWARD_BALLS_X_PLAYER_TURN_LD, 'UpwardBallsAnimXCoordinatesPlayerTurn'],
+      [UPWARD_BALLS_X_ENEMY_TURN_LD, 'UpwardBallsAnimXCoordinatesEnemyTurn'], [WAVY_SCREEN_LINE_OFFSETS_LD, 'WavyScreenLineOffsets'],
+      [FALLING_OBJECTS_DELTA_XS_LD, 'FallingObjects_DeltaXs'], [FALLING_OBJECTS_INITIAL_X_COORDS_LD, 'FallingObjects_InitialXCoords'],
+      [FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD, 'FallingObjects_InitialMovementData'],
+    ];
+    for (const [instruction, label] of operands) expect(word(instruction + 1)).toBe(symbolAddress(label));
+    for (const animation of file.animations)
+      expect(target(ATTACK_ANIMATION_POINTERS, animation.id - 1)).toBe(symbolOffset(animation.name === 'POUND' ? 'PoundAnim' :
+        body('data/moves/animations.asm', 'AttackAnimationPointers').filter(line => line.startsWith('dw '))[animation.id - 1].slice(3)));
+    expect([rom[MOVE_ANIMATION_TILES_POINTERS], word(MOVE_ANIMATION_TILES_POINTERS + 1), rom[MOVE_ANIMATION_TILES_POINTERS + 3],
+      rom[MOVE_ANIMATION_TILES_POINTERS + 4], word(MOVE_ANIMATION_TILES_POINTERS + 5), rom[MOVE_ANIMATION_TILES_POINTERS + 7],
+      rom[MOVE_ANIMATION_TILES_POINTERS + 8], word(MOVE_ANIMATION_TILES_POINTERS + 9), rom[MOVE_ANIMATION_TILES_POINTERS + 11]])
+      .toEqual([79, symbolAddress('MoveAnimationTiles0'), 0xff, 79, symbolAddress('MoveAnimationTiles1'), 0xff,
+        64, symbolAddress('MoveAnimationTiles2'), 0xff]);
   });
 
-  it('pins every table offset and every pointer it follows to the symbol file', () => {
-    expect(ATTACK_ANIMATION_POINTERS).toBe(symbol('AttackAnimationPointers'));
-    expect(SUBANIMATION_POINTERS).toBe(symbol('SubanimationPointers'));
-    expect(FRAME_BLOCK_POINTERS).toBe(symbol('FrameBlockPointers'));
-    expect(FRAME_BLOCK_BASE_COORDS).toBe(symbol('FrameBlockBaseCoords'));
-    expect(MOVE_ANIMATION_TILES_POINTERS).toBe(symbol('MoveAnimationTilesPointers'));
-    // A5f checkpoint-01: all six animation pointers and the six subanimations they reach.
-    const anims: [number, string][] = [[0xaa, 'TradeBallDropAnim'], [0xab, 'TradeBallAppear1Anim'],
-      [0xac, 'TradeBallAppear2Anim'], [0xad, 'TradeBallPoofAnim'], [0xc1, 'BallTossAnim'], [0xc2, 'BallShakeAnim'], [0xc3, 'BallPoofAnim'],
-      [0xc4, 'BallBlockAnim'], [0xc5, 'GreatTossAnim'], [0xc6, 'UltraTossAnim']];
-    for (const [id, label] of anims) expect(target(ATTACK_ANIMATION_POINTERS, id - 1)).toBe(symbol(label));
-    const subs: [number, string][] = [[72, 'Subanim_2TradeBallDrop'], [73, 'Subanim_2TradeBallShake'],
-      [74, 'Subanim_2TradeBallAppear'], [75, 'Subanim_2TradeBallPoof'], [6, 'Subanim_0BallTossHigh'], [7, 'Subanim_0BallTossMiddle'], [8, 'Subanim_0BallTossLow'],
-      [9, 'Subanim_0BallShakeEnemy'], [10, 'Subanim_0BallPoofEnemy'], [11, 'Subanim_0BallBlock']];
-    for (const [id, label] of subs) {
-      expect(target(SUBANIMATION_POINTERS, id)).toBe(symbol(label));
-      // A5e checkpoint-06a: the two WRAM pointer values, as CPU addresses.
-      const sub = file.subanimations.find(s => s.id === id)!;
-      expect(sub.pointer).toBe(address('SubanimationPointers') + id * 2);
-      expect(sub.address).toBe(address(label));
-    }
-    for (const fb of file.frameBlocks.map(f => f.id))
-      expect(target(FRAME_BLOCK_POINTERS, fb)).toBe(symbol(`FrameBlock${fb.toString(16).padStart(2, '0')}`));
-    const ts = MOVE_ANIMATION_TILES_POINTERS;
-    expect([rom[ts], word(ts + 1), rom[ts + 3]]).toEqual([79, address('MoveAnimationTiles0'), 0xff]);
-    expect([rom[ts + 8], word(ts + 9), rom[ts + 11]]).toEqual([64, address('MoveAnimationTiles2'), 0xff]);
-  });
-
-  it('pins trade command bytes and special-effect dispatch to ROM and pret', () => {
+  it('pins the four trade animation command bytes and AnimationIdSpecialEffects rows', () => {
     const expected: [number, string, number, number, number][] = [
       [0xaa, 'TradeHidePokemon', 6, 72, 0x86], [0xab, 'TradeShakePokeball', 4, 73, 0x84],
       [0xac, 'TradeJumpPokeball', 6, 74, 0x86], [0xad, '', 6, 75, 0x86],
     ];
     const sourceRows = body('data/battle_anims/special_effects.asm', 'AnimationIdSpecialEffects');
     const rows: [number, number][] = [];
-    for (let at = symbol('AnimationIdSpecialEffects'); rom[at] !== 0xff; at += 3) rows.push([rom[at], word(at + 1)]);
-    for (const [id, effect, delay, sub, op] of expected) {
-      const anim = file.animations.find(a => a.id === id)!;
-      expect(anim.commands).toEqual([{ tileset: 2, delay, sound: null, subanimation: sub }]);
-      const at = target(ATTACK_ANIMATION_POINTERS, id - 1);
-      expect([...rom.subarray(at, at + 4)]).toEqual([op, 0xff, sub, 0xff]);
-      expect(rows.filter(([rowId]) => rowId === id)).toEqual(effect ? [[id, address(effect)]] : []);
-      if (effect) expect(sourceRows.some(row => row.replace(/\s+/g, ' ') === `anim_special_effect ${anim.name}, ${effect}`)).toBe(true);
+    for (let at = symbolOffset('AnimationIdSpecialEffects'); rom[at] !== 0xff; at += 3) rows.push([rom[at], word(at + 1)]);
+    for (const [id, effect, delay, subanimation, opcode] of expected) {
+      const animation = file.animations.find(row => row.id === id)!;
+      expect(animation.commands).toEqual([{ kind: 'subanimation', tileset: 2, delay, sound: 0xff, subanimation }]);
+      expect([...rom.subarray(animationPointer(id), animationPointer(id) + 4)]).toEqual([opcode, 0xff, subanimation, 0xff]);
+      expect(rows.filter(([rowId]) => rowId === id)).toEqual(effect ? [[id, symbolAddress(effect)]] : []);
+      if (effect) expect(sourceRows.some(row => row.replace(/\s+/g, ' ') === `anim_special_effect ${animation.name}, ${effect}`)).toBe(true);
     }
   });
 
-  it("pins POOF_ANIM's special-effect row and DoPoofSpecialEffects' counter and sound for checkpoint-06", () => {
+  it("pins POOF_ANIM's special-effect row and DoPoofSpecialEffects' counter and sound", () => {
     const rows: [number, number][] = [];
-    for (let at = symbol('AnimationIdSpecialEffects'); rom[at] !== 0xff; at += 3) rows.push([rom[at], word(at + 1)]);
-    expect(rows.filter(([id]) => id === 0xc3)).toEqual([[0xc3, address('DoPoofSpecialEffects')]]);
-    const at = symbol('DoPoofSpecialEffects'), counter = address('wSubAnimCounter'), playSound = address('PlaySound');
+    for (let at = symbolOffset('AnimationIdSpecialEffects'); rom[at] !== 0xff; at += 3) rows.push([rom[at], word(at + 1)]);
+    expect(rows.filter(([id]) => id === 0xc3)).toEqual([[0xc3, symbolAddress('DoPoofSpecialEffects')]]);
+    const at = symbolOffset('DoPoofSpecialEffects'), counter = symbolAddress('wSubAnimCounter'), playSound = symbolAddress('PlaySound');
     // ld a, [wSubAnimCounter]; cp 5; ret nz; ld a, SFX_BALL_POOF; jp PlaySound
     expect([...rom.subarray(at, at + 11)]).toEqual([0xfa, counter & 255, counter >> 8, 0xfe, 5, 0xc0, 0x3e, 0x93, 0xc3,
       playSound & 255, playSound >> 8]);
   });
 
-  it('pins MinimizedMonSprite and both routines that copy it, for checkpoint-08', () => {
-    expect([ANIMATION_MINIMIZE_MON, MINIMIZED_MON_SPRITE]).toEqual([symbol('AnimationMinimizeMon'), symbol('MinimizedMonSprite')]);
-    const sprite = address('MinimizedMonSprite'), length = address('MinimizedMonSpriteEnd') - sprite;
+  it('pins MinimizedMonSprite and both routines that copy it', () => {
+    expect([ANIMATION_MINIMIZE_MON, MINIMIZED_MON_SPRITE]).toEqual([symbolOffset('AnimationMinimizeMon'), symbolOffset('MinimizedMonSprite')]);
+    const sprite = symbolAddress('MinimizedMonSprite'), length = symbolAddress('MinimizedMonSpriteEnd') - sprite;
     // ld de, MinimizedMonSprite; ld c, MinimizedMonSpriteEnd - MinimizedMonSprite
     const load = [0x11, sprite & 255, sprite >> 8, 0x0e, length];
     expect([length, ...rom.subarray(ANIMATION_MINIMIZE_MON + 16, ANIMATION_MINIMIZE_MON + 21)]).toEqual([5, ...load]);
     // HideSubstituteShowMonAnim's .monIsMinimized copies the same rows; ReshowSubstituteAnim follows it.
-    const hide = symbol('HideSubstituteShowMonAnim'), end = symbol('ReshowSubstituteAnim'), body = [...rom.subarray(hide, end)];
-    const hits = body.flatMap((_, i) => load.every((b, k) => body[i + k] === b) ? [i] : []);
+    const hide = symbolOffset('HideSubstituteShowMonAnim'), end = symbolOffset('ReshowSubstituteAnim'), code = [...rom.subarray(hide, end)];
+    const hits = code.flatMap((_, index) => load.every((value, byteIndex) => code[index + byteIndex] === value) ? [index] : []);
     expect(hits).toHaveLength(1);
   });
 
-  const poof = (): number => target(ATTACK_ANIMATION_POINTERS, 0xc3 - 1);
-  const sub = (): number => target(SUBANIMATION_POINTERS, 10);
-  const set = (at: () => number, value: number) => (r: Uint8Array) => { r[at()] = value; };
+  it('decodes the committed tileset-1 PNG from the ROM 2bpp bytes', () => {
+    const png = PNG.sync.read(readFileSync(resolve(STATIC, 'gfx/battle/move_anim_1.png')));
+    const pixels = new Uint8Array(128 * 40 * 4), shades = [255, 170, 85, 0];
+    for (let tile = 0; tile < 79; tile++) for (let row = 0; row < 8; row++) {
+      const lo = rom[MOVE_ANIM_TILES_1 + tile * 16 + row * 2], hi = rom[MOVE_ANIM_TILES_1 + tile * 16 + row * 2 + 1];
+      for (let col = 0; col < 8; col++) {
+        const bit = 7 - col, shade = ((hi >> bit) & 1) * 2 + ((lo >> bit) & 1), x = (tile % 16) * 8 + col, y = Math.floor(tile / 16) * 8 + row;
+        const at = (y * 128 + x) * 4;
+        pixels[at] = pixels[at + 1] = pixels[at + 2] = shades[shade]; pixels[at + 3] = 255;
+      }
+    }
+    expect([png.width, png.height]).toEqual([128, 40]);
+    expect(png.data).toEqual(Buffer.from(pixels));
+  });
+
+  const codeOperands: [string, number][] = [
+    ['AttackAnimationPointers', ATTACK_ANIMATION_POINTERS_LD], ['SpecialEffectPointers', SPECIAL_EFFECT_POINTERS_LD],
+    ['SubanimationPointers', SUBANIMATION_POINTERS_LD], ['AnimationIdSpecialEffects', ANIMATION_ID_SPECIAL_EFFECTS_LD],
+    ['FrameBlockPointers', FRAME_BLOCK_POINTERS_LD], ['FrameBlockBaseCoords', FRAME_BLOCK_BASE_COORDS_LD],
+    ['MoveAnimationTilesPointers', MOVE_ANIMATION_TILES_POINTERS_LD], ['FlashScreenLongMonochrome', FLASH_SCREEN_LONG_MONOCHROME_LD],
+    ['FlashScreenLongSGB', FLASH_SCREEN_LONG_SGB_LD], ['SpiralBallAnimationCoordinates', SPIRAL_BALL_COORDINATES_LD],
+    ['UpwardBallsAnimXCoordinatesPlayerTurn', UPWARD_BALLS_X_PLAYER_TURN_LD],
+    ['UpwardBallsAnimXCoordinatesEnemyTurn', UPWARD_BALLS_X_ENEMY_TURN_LD], ['WavyScreenLineOffsets', WAVY_SCREEN_LINE_OFFSETS_LD],
+    ['FallingObjects_DeltaXs', FALLING_OBJECTS_DELTA_XS_LD], ['FallingObjects_InitialXCoords', FALLING_OBJECTS_INITIAL_X_COORDS_LD],
+    ['FallingObjects_InitialMovementData', FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD],
+  ];
+  const movedOperandCases = codeOperands.map(([label, instruction]) => [
+    `a moved ${label} code operand`, (changed: Uint8Array) => { changed[instruction + 1] ^= 1; }, 'code operand',
+  ] as [string, (r: Uint8Array) => void, string]);
+  const set = (offset: number | (() => number), value: number) => (changed: Uint8Array) => {
+    changed[typeof offset === 'function' ? offset() : offset] = value;
+  };
+  // A special-effect opcode outside $D8-$FE cannot be represented: below $D8 it is a subanimation byte, and $FF terminates the stream.
   it.each<[string, (r: Uint8Array) => void, string]>([
-    ['a move sound', set(() => poof() + 1, 0x20), 'belongs to the attack-animation slice'],
-    ['a special-effect command', set(poof, 0xd8), 'is not a traced presentation command'],
-    ['a missing terminator', r => { for (let i = 0; i < 17 * 3; i++) r[target(ATTACK_ANIMATION_POINTERS, 0xaa - 1) + i] = [0x04, 0xff, 0x0a][i % 3]; },
-      'TRADE_BALL_DROP_ANIM: missing terminator'],
-    ['an untraced tileset', set(poof, 0x44), 'tileset 1 is not traced'],
-    ['an invalid subanimation type', set(sub, 0xc6), 'invalid type 6'],
-    ['an invalid frame block mode', set(() => sub() + 3, 5), 'invalid frame block mode 5'],
-    ['an empty frame block', set(() => target(FRAME_BLOCK_POINTERS, 6), 0), 'invalid tile count 0'],
-    ['a tileset 2 pointer alias $0237', set(() => MOVE_ANIMATION_TILES_POINTERS + 10, 0x02), 'tileset 2: pointer is not MoveAnimationTiles0'],
-    ['a tileset 2 pointer alias $8237', set(() => MOVE_ANIMATION_TILES_POINTERS + 10, 0x82), 'tileset 2: pointer is not MoveAnimationTiles0'],
-    ['a tileset 2 pointer alias $c237', set(() => MOVE_ANIMATION_TILES_POINTERS + 10, 0xc2), 'tileset 2: pointer is not MoveAnimationTiles0'],
-    ['a moved tileset pointer', set(() => MOVE_ANIMATION_TILES_POINTERS + 1, 0x38), 'not MoveAnimationTiles0'],
-    // A5e checkpoint-06a: note 80 section 6 finding 1, witnesses for the three guards checkpoint-05 left untested.
-    ['a sub-animation with no frame blocks', set(sub, 0x40), 'no frame blocks'],
-    ['a sub-animation pointer outside the bank', r => { r[SUBANIMATION_POINTERS + 20] = 0; r[SUBANIMATION_POINTERS + 21] = 0; },
-      'is outside bank $1e'],
-    ['a frame block over 40 tiles', set(() => target(FRAME_BLOCK_POINTERS, 6), 41), 'invalid tile count 41'],
-    // A5e checkpoint-08a: MinimizedMonSprite is read only through AnimationMinimizeMon's own operands.
-    ['a moved ld de', set(() => ANIMATION_MINIMIZE_MON + 16, 0x21), 'ld de / ld c are not where they were traced'],
-    ['a different sprite pointer', set(() => ANIMATION_MINIMIZE_MON + 17, 0x94), 'is not MinimizedMonSprite'],
-    ['a different row count', set(() => ANIMATION_MINIMIZE_MON + 20, 6), 'MinimizedMonSprite: 6 rows, not 5'],
+    ['a move sound above $A5', set(() => animationPointer(1) + 1, 0xa6), 'invalid move sound byte'],
+    ['a missing terminator', changed => {
+      const start = animationPointer(0xaa);
+      for (let i = 0; i < 17 * 3; i++) changed[start + i] = [0x04, 0xff, 0x0a][i % 3];
+    }, 'TRADE_BALL_DROP_ANIM: missing terminator'],
+    ['tileset index 3', set(() => animationPointer(1), 0xc4), 'invalid tileset 3'],
+    ['an invalid subanimation type', set(() => subanimationPointer(0), 0xc6), 'invalid type 6'],
+    ['an invalid frame block mode', set(() => subanimationPointer(0) + 3, 5), 'invalid frame block mode 5'],
+    ['an empty frame block', set(() => frameBlockPointer(6), 0), 'invalid tile count 0'],
+    ['a tileset 2 pointer alias $0237', set(MOVE_ANIMATION_TILES_POINTERS + 10, 0x02), 'tileset 2: pointer is not MoveAnimationTiles0'],
+    ['a tileset 2 pointer alias $8237', set(MOVE_ANIMATION_TILES_POINTERS + 10, 0x82), 'tileset 2: pointer is not MoveAnimationTiles0'],
+    ['a tileset 2 pointer alias $c237', set(MOVE_ANIMATION_TILES_POINTERS + 10, 0xc2), 'tileset 2: pointer is not MoveAnimationTiles0'],
+    ['a moved tileset 0 pointer', set(MOVE_ANIMATION_TILES_POINTERS + 1, 0x38), 'tileset 0: pointer is not MoveAnimationTiles0'],
+    ['a moved tileset 1 pointer', set(MOVE_ANIMATION_TILES_POINTERS + 5, 0x28), 'tileset 1: pointer is not MoveAnimationTiles1'],
+    ['a moved tileset 2 pointer', set(MOVE_ANIMATION_TILES_POINTERS + 9, 0x38), 'tileset 2: pointer is not MoveAnimationTiles0'],
+    ['a tileset 1 pointer alias to MoveAnimationTiles0', changed => {
+      changed[MOVE_ANIMATION_TILES_POINTERS + 5] = 0x37; changed[MOVE_ANIMATION_TILES_POINTERS + 6] = 0x42;
+    }, 'tileset 1: pointer is not MoveAnimationTiles1'],
+    ['a sub-animation with no frame blocks', set(() => subanimationPointer(0), 0x40), 'no frame blocks'],
+    ['a sub-animation pointer outside the bank', changed => {
+      changed[SUBANIMATION_POINTERS + 20] = 0; changed[SUBANIMATION_POINTERS + 21] = 0;
+    }, 'is outside bank $1e'],
+    ['a frame block over 40 tiles', set(() => frameBlockPointer(6), 41), 'invalid tile count 41'],
+    ['a moved ld de opcode', set(ANIMATION_MINIMIZE_MON + 16, 0x21), 'ld de / ld c are not where they were traced'],
+    ['a different minimized sprite pointer', set(ANIMATION_MINIMIZE_MON + 17, 0x94), 'is not MinimizedMonSprite'],
+    ['a different minimized sprite row count', set(ANIMATION_MINIMIZE_MON + 20, 6), 'MinimizedMonSprite: 6 rows, not 5'],
+    ...movedOperandCases,
+    ['a missing FlashScreenLongSGB terminator', set(FLASH_SCREEN_LONG_SGB + 12, 0), 'FlashScreenLongSGB: expected $1 terminator'],
+    // Grok's review (note 203 §9, mutation 8): a witness for every other terminated table.
+    ['a missing FlashScreenLongMonochrome terminator', set(FLASH_SCREEN_LONG_MONOCHROME + 12, 0),
+      'FlashScreenLongMonochrome: expected $1 terminator'],
+    ['a missing SpiralBallAnimationCoordinates terminator', set(SPIRAL_BALL_COORDINATES + 42, 0),
+      'SpiralBallAnimationCoordinates: expected $ff terminator'],
+    ['a missing UpwardBallsAnimXCoordinatesPlayerTurn terminator', set(UPWARD_BALLS_X_PLAYER_TURN + 6, 0),
+      'UpwardBallsAnimXCoordinatesPlayerTurn: expected $ff terminator'],
+    ['a missing UpwardBallsAnimXCoordinatesEnemyTurn terminator', set(UPWARD_BALLS_X_ENEMY_TURN + 6, 0),
+      'UpwardBallsAnimXCoordinatesEnemyTurn: expected $ff terminator'],
+    ['a missing WavyScreenLineOffsets terminator', set(WAVY_SCREEN_LINE_OFFSETS + 32, 0),
+      'WavyScreenLineOffsets: expected $80 terminator'],
   ])('fails loudly on %s', (_, mutate, message) => {
     const changed = rom.slice();
     mutate(changed);

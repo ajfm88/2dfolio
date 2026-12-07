@@ -36,7 +36,7 @@ export function startLiveTradeMovie(pending: PendingTradeAnimation, media: Await
   const mon = (m: typeof given) => ({ species: m.species, name: names[m.species]!,
     otName: decodeBattleText(m.otName, 0), otId: m.otId });
   const programs = getTextPrograms();
-  state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+  state.mem[MOVE_ANIM.wAnimPalette] = 0xf0; // LoadSGB (engine/gfx/palettes.asm:543-557) sets wOnSGB on CGB.
   const animation = surface.subanimationHost(state, { play(sound) {
     if (sound.id === SFX_IDS.trade_machine) void playSFX('trade_machine');
     else if (sound.id === SFX_IDS.swap) void playSFX('swap');

@@ -142,6 +142,20 @@ export const SFX_FILES: Readonly<Record<0x02 | 0x08 | 0x1f | 0x20, Readonly<Reco
   0x20: { 0x86: 'get_item1', 0x89: 'get_item2', 0x8c: 'tink', 0x8d: 'heal_hp', 0x8e: 'heal_ailment', 0x8f: 'start_menu', 0x90: 'press_ab' },
 };
 
+/** MoveSoundTable's SFX ID to decoded file name. Data only until move animation checkpoint-02. */
+export const MOVE_SFX_FILES: Readonly<Record<number, string>> = {
+  0x9d: 'peck', 0x9e: 'faint_fall', 0x9f: 'battle_09', 0xa0: 'pound', 0xa1: 'battle_0b', 0xa2: 'battle_0c',
+  0xa3: 'battle_0d', 0xa4: 'battle_0e', 0xa5: 'battle_0f', 0xa6: 'damage', 0xa7: 'not_very_effective',
+  0xa8: 'battle_12', 0xa9: 'battle_13', 0xaa: 'battle_14', 0xab: 'vine_whip', 0xad: 'battle_17',
+  0xae: 'battle_18', 0xaf: 'battle_19', 0xb0: 'super_effective', 0xb1: 'battle_1b', 0xb2: 'battle_1c',
+  0xb3: 'doubleslap', 0xb4: 'battle_1e', 0xb6: 'horn_drill', 0xb7: 'battle_20', 0xb8: 'battle_21',
+  0xb9: 'battle_22', 0xba: 'battle_23', 0xbb: 'battle_24', 0xbd: 'battle_25', 0xbe: 'battle_26',
+  0xbf: 'battle_27', 0xc2: 'battle_28', 0xc5: 'battle_29', 0xc7: 'battle_2a', 0xca: 'battle_2b',
+  0xcc: 'battle_2c', 0xcf: 'psybeam', 0xd2: 'battle_2e', 0xd5: 'battle_2f', 0xd8: 'psychic_m',
+  0xdb: 'battle_31', 0xdd: 'battle_32', 0xdf: 'battle_33', 0xe1: 'battle_34', 0xe4: 'battle_35',
+  0xe6: 'battle_36', 0xe9: 'trainer_appeared',
+};
+
 /** DetermineAudioFunction: banks $02, $08 and $1f pick their engines; any other bank falls to Audio 4. */
 export function sfxNameForSound(id: number, bank: number): string | undefined {
   if (isCry(id) && (id - CRY_SFX_START) % 3 === 0) {

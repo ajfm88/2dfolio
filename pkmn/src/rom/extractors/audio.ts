@@ -170,6 +170,50 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   not_very_effective:  { bank: 0x08, addr: 0x41f5 }, // SFX_Not_Very_Effective, $A7, channel 8
   super_effective:     { bank: 0x08, addr: 0x4210 }, // SFX_Super_Effective, $B0, channel 8
   trainer_appeared:    { bank: 0x08, addr: 0x42bb }, // SFX_Trainer_Appeared, $E9, channel 5
+  // Move animations checkpoint-01b: Audio 2 battle sounds, unused until checkpoint-02.
+  peck:                { bank: 0x08, addr: 0x41d7 }, // SFX_Peck, $9D, 1 channel; present in MoveSoundTable, omitted from the 11.2 census
+  battle_09:           { bank: 0x08, addr: 0x41dd }, // SFX_Battle_09, $9F, 1 channel
+  pound:               { bank: 0x08, addr: 0x41e0 }, // SFX_Pound, $A0, 1 channel
+  battle_0b:           { bank: 0x08, addr: 0x41e3 }, // SFX_Battle_0B, $A1, 1 channel
+  battle_0c:           { bank: 0x08, addr: 0x41e6 }, // SFX_Battle_0C, $A2, 1 channel
+  battle_0d:           { bank: 0x08, addr: 0x41e9 }, // SFX_Battle_0D, $A3, 1 channel
+  battle_0e:           { bank: 0x08, addr: 0x41ec }, // SFX_Battle_0E, $A4, 1 channel
+  battle_0f:           { bank: 0x08, addr: 0x41ef }, // SFX_Battle_0F, $A5, 1 channel
+  battle_12:           { bank: 0x08, addr: 0x41f8 }, // SFX_Battle_12, $A8, 1 channel
+  battle_13:           { bank: 0x08, addr: 0x41fb }, // SFX_Battle_13, $A9, 1 channel
+  battle_14:           { bank: 0x08, addr: 0x41fe }, // SFX_Battle_14, $AA, 1 channel
+  vine_whip:           { bank: 0x08, addr: 0x4201 }, // SFX_Vine_Whip, $AB, 1 channel
+  battle_17:           { bank: 0x08, addr: 0x4207 }, // SFX_Battle_17, $AD, 1 channel
+  battle_18:           { bank: 0x08, addr: 0x420a }, // SFX_Battle_18, $AE, 1 channel
+  battle_19:           { bank: 0x08, addr: 0x420d }, // SFX_Battle_19, $AF, 1 channel
+  battle_1b:           { bank: 0x08, addr: 0x4213 }, // SFX_Battle_1B, $B1, 1 channel
+  battle_1c:           { bank: 0x08, addr: 0x4216 }, // SFX_Battle_1C, $B2, 1 channel
+  doubleslap:          { bank: 0x08, addr: 0x4219 }, // SFX_Doubleslap, $B3, 1 channel
+  battle_1e:           { bank: 0x08, addr: 0x421c }, // SFX_Battle_1E, $B4, 2 channels
+  horn_drill:          { bank: 0x08, addr: 0x4222 }, // SFX_Horn_Drill, $B6, 1 channel
+  battle_20:           { bank: 0x08, addr: 0x4225 }, // SFX_Battle_20, $B7, 1 channel
+  battle_21:           { bank: 0x08, addr: 0x4228 }, // SFX_Battle_21, $B8, 1 channel
+  battle_22:           { bank: 0x08, addr: 0x422b }, // SFX_Battle_22, $B9, 1 channel
+  battle_23:           { bank: 0x08, addr: 0x422e }, // SFX_Battle_23, $BA, 1 channel
+  battle_24:           { bank: 0x08, addr: 0x4231 }, // SFX_Battle_24, $BB, 2 channels
+  battle_25:           { bank: 0x08, addr: 0x4237 }, // SFX_Battle_25, $BD, 1 channel
+  battle_26:           { bank: 0x08, addr: 0x423a }, // SFX_Battle_26, $BE, 1 channel
+  battle_27:           { bank: 0x08, addr: 0x423d }, // SFX_Battle_27, $BF, 3 channels
+  battle_28:           { bank: 0x08, addr: 0x4246 }, // SFX_Battle_28, $C2, 3 channels
+  battle_29:           { bank: 0x08, addr: 0x424f }, // SFX_Battle_29, $C5, 2 channels
+  battle_2a:           { bank: 0x08, addr: 0x4255 }, // SFX_Battle_2A, $C7, 3 channels
+  battle_2b:           { bank: 0x08, addr: 0x425e }, // SFX_Battle_2B, $CA, 2 channels
+  battle_2c:           { bank: 0x08, addr: 0x4264 }, // SFX_Battle_2C, $CC, 3 channels
+  psybeam:             { bank: 0x08, addr: 0x426d }, // SFX_Psybeam, $CF, 3 channels
+  battle_2e:           { bank: 0x08, addr: 0x4276 }, // SFX_Battle_2E, $D2, 3 channels
+  battle_2f:           { bank: 0x08, addr: 0x427f }, // SFX_Battle_2F, $D5, 3 channels
+  psychic_m:           { bank: 0x08, addr: 0x4288 }, // SFX_Psychic_M, $D8, 3 channels
+  battle_31:           { bank: 0x08, addr: 0x4291 }, // SFX_Battle_31, $DB, 2 channels
+  battle_32:           { bank: 0x08, addr: 0x4297 }, // SFX_Battle_32, $DD, 2 channels
+  battle_33:           { bank: 0x08, addr: 0x429d }, // SFX_Battle_33, $DF, 2 channels
+  battle_34:           { bank: 0x08, addr: 0x42a3 }, // SFX_Battle_34, $E1, 3 channels
+  battle_35:           { bank: 0x08, addr: 0x42ac }, // SFX_Battle_35, $E4, 2 channels
+  battle_36:           { bank: 0x08, addr: 0x42b2 }, // SFX_Battle_36, $E6, 3 channels
   // A5e checkpoint-05 (note 80): Audio 2 only, sfxheaders2.asm:345-348. The battle session preloads it (checkpoint-07).
   ball_poof:           { bank: 0x08, addr: 0x41b9 }, // SFX_Ball_Poof, $93, channels 5 and 8
   // A5f checkpoint-01 (note 87): Audio 2, sfxheaders2.asm:320-322,340-343. DoBallTossSpecialEffects and

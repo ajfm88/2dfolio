@@ -1,0 +1,38 @@
+{
+  "channels": [
+    {
+      "id": 8,
+      "commands": [
+        {
+          "cmd": "noise_note",
+          "length": 8,
+          "volume": 4,
+          "fade": 15,
+          "param": 35
+        },
+        {
+          "cmd": "noise_note",
+          "length": 4,
+          "volume": 12,
+          "fade": 4,
+          "param": 34
+        },
+        {
+          "cmd": "noise_note",
+          "length": 6,
+          "volume": 15,
+          "fade": 2,
+          "param": 35
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 4,
+          "target": 0
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

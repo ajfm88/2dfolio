@@ -9,6 +9,7 @@ import { installNodeImageData } from '../node_image_data';
 import { extractRom } from '../index';
 import { encodePng, staticPathFor } from '../static_export';
 import type { ExtractedData } from '../data_provider';
+import { MOVE_SFX_FILES } from '../../audio/sound_ids';
 
 const ROM_PATH = process.env.ROM_PATH;
 const DATA_DIR = resolve(__dirname, '../../../data');
@@ -39,9 +40,10 @@ describe('static/ export: asset keys', () => {
   // B1 checkpoint-06a: audio/music/meetjessiejames.json. 277 → 278.
   // B2 checkpoint-01: maps/CeruleanCity, CeruleanPokecenter, CeruleanMart. 280 → 283.
   // B2 checkpoint-07a: pikachu_cry_{9,19,26}.json and audio/sfx/switch.json. 291 → 295.
-  it('includes item attributes with the prior tables in the JSON mirror (295 JSON total)', () => {
+  // Move animations checkpoint-01b: move_sounds.json plus 43 Audio 2 move SFX. 295 → 339.
+  it('includes item attributes and move sounds in the JSON mirror (339 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(295);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(339);
     expect(extracted.jsonData).toHaveProperty('audio/sfx/poisoned.json');
     expect(extracted.jsonData).toHaveProperty('machine_data.json');
     expect(extracted.jsonData).toHaveProperty('item_attributes.json');
@@ -59,6 +61,11 @@ describe('static/ export: asset keys', () => {
     for (const name of ['Museum1F', 'Museum2F', 'PewterGym', 'DiglettsCave', 'DiglettsCaveRoute11']) expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('battle_transitions.json');
     expect(extracted.jsonData).toHaveProperty('battle_animations.json');
+    expect(extracted.jsonData).toHaveProperty('move_sounds.json');
+    const existingMoveSfx = new Set(['damage', 'not_very_effective', 'super_effective', 'faint_fall', 'trainer_appeared']);
+    const newMoveSfx = [...new Set(Object.values(MOVE_SFX_FILES).filter(name => !existingMoveSfx.has(name)))];
+    expect(newMoveSfx).toHaveLength(43);
+    for (const name of newMoveSfx) expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('stat_mod_text.json');
     expect(extracted.jsonData).toHaveProperty('vitamin_stats.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/healing_machine.json');

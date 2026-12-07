@@ -2,7 +2,7 @@
 import { getBattleAudioEngines, loadPikachuClip, loadSfx, setMasterVolume, startPikachuClip } from '../audio';
 import { setNoAudioFadeOut } from '../audio/audio_flags';
 import { soundFinished } from '../audio/sound_wait';
-import { musicIdentity, SFX_IDS, sfxNameForSound, textSoundId } from '../audio/sound_ids';
+import { musicIdentity, MOVE_SFX_FILES, SFX_IDS, sfxNameForSound, textSoundId } from '../audio/sound_ids';
 import { CRY_SFX_END } from '../audio/low_health_alarm';
 import { playCryProgram } from '../audio/cries';
 import { CRY_SFX_START } from '../audio/sfx_modifiers';
@@ -40,6 +40,7 @@ import { loadBattleRenderTiles, type PictureDecoder } from './battle_pictures';
 import { browserPictureDecoder } from './battle_picture_decode';
 import { renderBattleScreen, type RawImage, type BattleRenderTiles } from './battle_screen_render';
 import type { BattleAnimationData } from '../rom/extractors/battle_animations';
+import type { MoveSound } from '../rom/extractors/move_sounds';
 import { IntroRasterCapture } from './battle_intro_raster';
 import type { TurnPorts } from './battle_turn';
 import { delayFrames, type Program } from './battle_menu_context';
@@ -73,7 +74,8 @@ const HOST_SOUNDS = { trainer_appeared: 0xe9, faint_fall: 0x9e, faint_thud: 0x95
   damage: 0xa6, super_effective: 0xb0, not_very_effective: 0xa7, ball_poof: 0x93,
   ball_toss: 0x91, tink: 0x8c } as const; // A5f checkpoint-03: SFX_BALL_TOSS, SFX_TINK (Audio 2)
 interface SessionData { renderTiles: BattleRenderTiles; pokeballTiles: RawImage; mapTilesets: ReadonlyMap<string, string>;
-  moveAnimationTiles: RawImage; monsterSprite: RawImage; animations: BattleAnimationData;
+  moveAnimationTiles: RawImage; moveAnimationTiles1: RawImage; moveSoundRows: readonly MoveSound[];
+  moveSounds: ReadonlyMap<number, BattleSfx>; monsterSprite: RawImage; animations: BattleAnimationData;
   sounds: ReadonlyMap<string, BattleSfx>; cries: ReadonlyMap<number, BattleSfx>;
   itemSounds: ReadonlyMap<number, BattleSfx>; flute: SfxData }
 let data: SessionData | undefined;
@@ -86,7 +88,7 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
     const pictures = loadBattleRenderTiles(async file => {
       const image = await decode(file); if (file === 'gfx/battle/balls.png') balls = image; return image;
     });
-    const names = [...new Set([...Object.keys(HOST_SOUNDS), 'level_up', 'get_item1'])];
+    const names = [...new Set([...Object.keys(HOST_SOUNDS), ...Object.values(MOVE_SFX_FILES), 'level_up', 'get_item1'])];
     // Committed map JSON supplies tilesets without changing BattleWorld or duplicating its map inventory.
     const maps = loadBattleBridgeData().then(() => Promise.all(battleMapNames().map(async name => {
       const response = await fetch(`maps/${name}.json`);
@@ -97,7 +99,7 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
       if (!response.ok) throw new Error(`battle_animations.json: HTTP ${response.status}`);
       return await response.json() as BattleAnimationData;
     });
-    const [renderTiles, itemSounds, sounds, mapTilesets, , , , moveAnimationTiles, animationData, monsterSprite, cries] = await Promise.all([
+    const [renderTiles, itemSounds, sounds, mapTilesets, , , , moveAnimationTiles, animationData, monsterSprite, cries, , moveAnimationTiles1, moveSoundRows] = await Promise.all([
       pictures, loadBattleItemSounds(), Promise.all(names.map(async name => {
         const value = await loadSfx(name); if (!value) throw new Error(`session sound ${name}`);
         const id = HOST_SOUNDS[name as keyof typeof HOST_SOUNDS] ?? SFX_IDS.get_item1;
@@ -109,6 +111,11 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
       decode('gfx/battle/move_anim_0.png'), animations, decode('gfx/sprites/monster.png'),
       loadBattleCries(),
       Promise.all([4, 11, 17, 28, 35, 37, 40].map(loadPikachuClip)),
+      decode('gfx/battle/move_anim_1.png'),
+      fetch('move_sounds.json').then(async response => {
+        if (!response.ok) throw new Error(`move_sounds.json: HTTP ${response.status}`);
+        return await response.json() as MoveSound[];
+      }),
     ]);
     const flute = await loadSfx('pokeflute_in_battle');
     if (!flute) throw new Error('session flute stream missing');
@@ -116,8 +123,14 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
     for (const [id, name] of BATTLE_ITEM_SOUND_ASSETS) {
       if (name === 'caught_mon' || name === 'dex_page_added') soundsByName.set(name, itemSounds.get(id)!);
     }
+    const moveSounds = new Map<number, BattleSfx>();
+    for (const [rawId, name] of Object.entries(MOVE_SFX_FILES)) {
+      const id = Number(rawId), body = soundsByName.get(name);
+      if (!body) throw new BattleUnsupportedState(`session move sound ${name} ($${id.toString(16)})`);
+      moveSounds.set(id, { id, data: body.data });
+    }
     data = { renderTiles, pokeballTiles: balls!, sounds: soundsByName, cries, itemSounds, mapTilesets: new Map(mapTilesets), flute,
-      moveAnimationTiles, monsterSprite, animations: animationData };
+      moveAnimationTiles, moveAnimationTiles1, moveSoundRows, moveSounds, monsterSprite, animations: animationData };
   })();
 }
 
@@ -356,7 +369,9 @@ export function createBattleSession(world: BattleWorld, deps: BattleSessionDeps)
     animation: s => {
       // A5f checkpoint-03: one PlayAnimation host for the send-out poof and TossBallAnimation's sub-animations.
       const subanimation: SubanimationHost = { screen, audio, renderTiles, moveAnimationTiles: assets.moveAnimationTiles,
-        ballPoof: sound('ball_poof'), animations: assets.animations, ball: { toss: sound('ball_toss'), tink: sound('tink') } };
+        moveAnimationTiles1: assets.moveAnimationTiles1, moveSoundRows: assets.moveSoundRows, moveSounds: assets.moveSounds,
+        cries: assets.cries, ballPoof: sound('ball_poof'), animations: assets.animations,
+        ball: { toss: sound('ball_toss'), tink: sound('tink') } };
       return moveAnimation(s, { screen, audio,
         sounds: { damage: sound('damage'), superEffective: sound('super_effective'), notVeryEffective: sound('not_very_effective') },
         waitForSound: host.waitForSound, tossBall: state => tossBallAnimation(state, { screen, audio, faintThud: host.faintThud,

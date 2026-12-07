@@ -43,7 +43,7 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** B2, Cerulean (note 182, DECISIONS #183). Checkpoints 01–06 are player-verified: Cerulean City and its six buildings, the rival and the Rocket thief, Misty, Route 24's Nugget Bridge, and Route 25 with Bill's house map; 07a–07c (Bill's event, the S.S. Ticket and his Eevee list) are complete and player-verified. Next is the user's B2 closing walkthrough. The attack move animations follow B2 (#184). **B1 (Mt. Moon) is complete** (2026-12-02, DECISIONS #182): every checkpoint (01–08, note 151) and the user's closing walkthrough passed. B1 covered all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). The live queue is in `STATUS.md`. A4 (in-game trades) closed 2026-11-29: the live
+**Current priority:** the attack move animations (note 203, DECISIONS #184/#186): the full pret `move_anim` interpreter, frame-exact, 9–10 checkpoints. **B2 (Cerulean) is complete** (2026-12-05, DECISIONS #187): Cerulean City and its six buildings, the rival and the Rocket thief, Misty, Nugget Bridge, Route 25 and Bill's event with the S.S. Ticket; the closing walkthrough passed. **B1 (Mt. Moon) is complete** (2026-12-02, DECISIONS #182): every checkpoint (01–08, note 151) and the user's closing walkthrough passed. B1 covered all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). The live queue is in `STATUS.md`. A4 (in-game trades) closed 2026-11-29: the live
 Route 2 trade passed the user's browser check on 2026-11-28, and checkpoint-06 audited
 every row, dialogue set and ROM caller (notes 144–150, DECISIONS #179).
 A2 and A3 are complete and player-verified. The battle-mechanics audit closed
@@ -54,7 +54,10 @@ The remaining opening timing work is parked until after the main game
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-02 — B1 complete (13/36 milestones)
+## State as of 2026-12-05 — B2 complete (14/36 milestones)
+
+- **B2 (Cerulean) is done** (note 182, #187): 46 runtime-wired maps; Misty's Cascade Badge, Nugget Bridge, Bill's event
+  and the S.S. Ticket; closing walkthrough passed 2026-12-05.
 
 - **B1 (Mt. Moon) is done** (note 151, #182): Route 4, the Mt. Moon Pokécenter, all three floors, the fossil choice,
   Jessie & James, ROM item prices/key flags and the B1 items' field uses; closing walkthrough passed 2026-12-02.
@@ -92,7 +95,7 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   is reviewed and player-verified. Checkpoint-06 audited all ten rows, three
   dialogue sets and seven ROM callers; the six later NPCs are registered with
   their maps (C1, F1, H2), enforced by a tripwire test. **A4 is complete.**
-- **B2 (in progress, note 182):** checkpoints 01–07c bring the runtime to 46 maps, Bill's whole event and his PC's Eevee list (Cerulean City, its Pokécenter,
+- **B2 (complete, note 182):** checkpoints 01–07c bring the runtime to 46 maps, Bill's whole event and his PC's Eevee list (Cerulean City, its Pokécenter,
   Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Routes 24–25 and Bill's house), 295 committed JSON files.
 - **Tests:** last full green ROM **8,675/8,675**, no-ROM **8,212 pass / 463 skip**, 375 files
   (2026-12-04, `--maxWorkers=2`, B2 checkpoint-07c). Typecheck and build pass.

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} } }));
 import { PNG } from 'pngjs';
 import { BattleState, POKEDEX_ORDER } from './battle_state';
 import { textBgTransfer } from '../text/bg_transfer';
@@ -193,7 +194,7 @@ describe('internal trade movie surface, source layouts', () => {
     const fx = (name: string, id: number): BattleSfx => ({ id, data: JSON.parse(readFileSync(resolve(ROOT, 'data/audio/sfx', name + '.json'), 'utf8')) });
     const host = s.subanimationHost(state, { play: () => true }, data, await decode('gfx/battle/move_anim_0.png'),
       fx('ball_poof', 0x93), fx('trade_machine', 0x98), fx('swap', 0xae));
-    state.wAnimationID = 0xaa; state.hWhoseTurn = 0; state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+    state.wAnimationID = 0xaa; state.hWhoseTurn = 0; state.mem[MOVE_ANIM.wAnimPalette] = 0xf0; // finding 3.1.
     s.autoBgTransfer = true; s.autoDestination = 1; s.putCpu(1, 1, 0x31);
     const old = textBgTransfer.enabled, oldPortion = textBgTransfer.nextPortion;
     textBgTransfer.resetPortion();
@@ -241,6 +242,7 @@ describe('internal trade movie surface, source layouts', () => {
   it('renders OBJ transparency and flip from the installed atlas, then restores icons after an atlas overwrite', () => {
     const s = fresh();
     s.screen.obp0 = 0xe4;
+    expect(s.sgb).toBe(true); // finding 3.1: LoadSGB marks CGB for the SGB palette branch.
     const empty = s.render();
     s.writeBulge(16, 16, false); s.vblank();
     const shown = s.render();
@@ -262,7 +264,7 @@ describe('internal trade movie surface, source layouts', () => {
 
   it('feeds 05c1 the same screen and OBJ atlas without a second copy', async () => {
     const s = fresh(), state = new BattleState(); state.wAnimationID = 0xaa; state.hWhoseTurn = 0;
-    state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+    state.mem[MOVE_ANIM.wAnimPalette] = 0xf0; // finding 3.1: trade animation commands use the CGB SGB branch.
     const data: BattleAnimationData = JSON.parse(readFileSync(resolve(ROOT, 'data/battle_animations.json'), 'utf8'));
     const fx = (name: string, id: number): BattleSfx => ({ id, data: JSON.parse(readFileSync(resolve(ROOT, 'data/audio/sfx', name + '.json'), 'utf8')) });
     const moves = await decode('gfx/battle/move_anim_0.png');

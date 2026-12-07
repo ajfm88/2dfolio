@@ -1,0 +1,47 @@
+{
+  "channels": [
+    {
+      "id": 8,
+      "commands": [
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 15,
+          "fade": 1,
+          "param": 51
+        },
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 12,
+          "fade": 1,
+          "param": 50
+        },
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 10,
+          "fade": 1,
+          "param": 49
+        },
+        {
+          "cmd": "noise_note",
+          "length": 15,
+          "volume": 8,
+          "fade": 2,
+          "param": 50
+        },
+        {
+          "cmd": "noise_note",
+          "length": 8,
+          "volume": 15,
+          "fade": 1,
+          "param": 52
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,14 @@
-// A5c3f checkpoint-05; ON branch since A5e checkpoint-07. pret e89ead15 engine/battle/animations.asm, engine/gfx/screen_effects.asm.
+// A5c3f checkpoint-05; ON branch since A5e checkpoint-07; interpreter core checkpoint-02 (note 203 §15).
+// The gate is computed from animation rows; IDs with command effects outside the ported set retain #94's 30 frames.
+// Source order keeps TOSS_ANIM before the option check. CGB LoadSGB selects SetAnimationPalette's SGB values.
 import type { BattleState } from './battle_state';
 import type { BattleScreen } from './battle_screen';
 import type { BattleAudio, BattleSfx } from './battle_audio';
 import { delayFrames, type Program } from './battle_menu_context';
 import { textBgTransfer } from '../text/bg_transfer';
 import { bindEntryBattleScreen } from './battle_screen_binding';
-import { playAnimation, type SubanimationHost } from './battle_subanimation';
+import { playAnimation, PORTED_SPECIAL_EFFECTS, type SubanimationHost } from './battle_subanimation';
+import type { BattleAnimationData } from '../rom/extractors/battle_animations';
 
 /** pret ram/{wram,hram}.asm; pokeyellow.sym 573535d. Byte views, including the low byte at D095. */
 export const MOVE_ANIM = {
@@ -13,6 +16,12 @@ export const MOVE_ANIM = {
   wSubAnimSubEntryAddr: 0xd095, wUnusedMoveAnimByte: 0xd09a, wDisableVBlankWYUpdate: 0xd09f,
   hBaseTileID: 0xff8b, hMutateWY: 0xff96, hMutateWX: 0xff97, hWY: 0xffb0,
 } as const;
+export function computePlayableAnimationIds(data: BattleAnimationData): ReadonlySet<number> {
+  return new Set(data.animations.filter(animation => animation.commands.every(command =>
+    command.kind !== 'specialEffect' || PORTED_SPECIAL_EFFECTS.has(command.effect))).map(animation => animation.id));
+}
+/** The gate is computed from the session's animation rows, never maintained as a literal ID list. */
+export const PLAYABLE_ANIMATION_IDS = computePlayableAnimationIds;
 export interface MoveAnimationHost {
   screen: BattleScreen;
   audio: BattleAudio;
@@ -21,7 +30,7 @@ export interface MoveAnimationHost {
   waitForSound(): Program;
   /** TossBallAnimation owns the BG steps; its OAM sub-animations remain A5f cues. */
   tossBall(state: BattleState): Program;
-  /** A5e checkpoint-07: PlayAnimation's owner. Only IDs in its battle_animations.json play (#94, #99). */
+  /** PlayAnimation's owner; the session table computes the ON gate for its own data. */
   subanimation: SubanimationHost;
 }
 
@@ -47,10 +56,10 @@ export function* playApplyingAttackSound(state: BattleState, host: MoveAnimation
 }
 
 /** pret engine/gfx/screen_effects.asm:16-40. Later passes seed hMutateWY with B, not zero. */
-function* shakeVertically(state: BattleState, screen: BattleScreen): Program {
+export function* shakeVertically(state: BattleState, screen: BattleScreen, count = 8): Program {
   state.mem[MOVE_ANIM.wDisableVBlankWYUpdate] = 1;
-  for (let b = 8; b > 0; b--) {
-    state.mem[MOVE_ANIM.hMutateWY] = b === 8 ? 0 : b;
+  for (let b = count; b > 0; b--) {
+    state.mem[MOVE_ANIM.hMutateWY] = b === count ? 0 : b;
     for (let call = 0; call < 2; call++) {
       state.mem[MOVE_ANIM.hMutateWY] ^= b;
       screen.wy = state.mem[MOVE_ANIM.hMutateWY];
@@ -117,22 +126,23 @@ export function* playApplyingAttackAnimation(state: BattleState, host: MoveAnima
   else if (type === 4) yield* blinkOpponent(state, host.screen);
 }
 
-/** pret animations.asm:417-463,565-597 (non-SGB). With wOptions bit7 clear (ON), ShareMoveAnimations then
- * PlayAnimation for the IDs the data holds (POOF_ANIM only, checkpoint-07); every other ID keeps the OFF
- * branch's 30 frames as its stand-in until the attack-animation slice (#94). */
+/** pret animations.asm:417-463,565-597. On CGB, LoadSGB (palettes.asm:543-557) sets wOnSGB=1, so
+ * SetAnimationPalette uses the SGB values. ON gates regular IDs; TOSS_ANIM still precedes that check in both modes. */
 export function* moveAnimation(state: BattleState, host: MoveAnimationHost): Program {
   bindEntryBattleScreen(state, host.screen);
   host.screen.bindWindowRegisters({ get wy() { return state.mem[MOVE_ANIM.hWY]; },
     get disabled() { return state.mem[MOVE_ANIM.wDisableVBlankWYUpdate]; } });
   yield* host.waitForSound();
-  state.mem[MOVE_ANIM.wAnimPalette] = host.screen.obp0 = 0xe4;
+  const paletteID = state.wAnimationID;
+  state.mem[MOVE_ANIM.wAnimPalette] = 0xf0;
+  host.screen.obp0 = paletteID >= 0xaa && paletteID <= 0xad ? 0xf0 : 0xe4;
   host.screen.obp1 = 0x6c;
   if (state.wAnimationID === 0xc1) yield* host.tossBall(state);
   else if (state.wAnimationID !== 0) {
     if ((state.wOptions & 0x80) === 0) {
       shareMoveAnimations(state);
       const id = state.wAnimationID;
-      if (host.subanimation.animations.animations.some(entry => entry.id === id)) yield* playAnimation(state, host.subanimation);
+      if (PLAYABLE_ANIMATION_IDS(host.subanimation.animations).has(id)) yield* playAnimation(state, host.subanimation);
       else yield* delayFrames(30); // #94 stand-in
     } else yield* delayFrames(30);
     yield* playApplyingAttackAnimation(state, host);

@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { soundFinished } from './sound_wait';
 import { EXTRACTED_SFX } from './sfx_names';
+import { MOVE_SFX_FILES } from './sound_ids';
 import { SFX_HEADERS } from '../rom/extractors/audio';
 import { rig, track, sfxData } from '../test/audio_rig';
 import type { MusicCommand } from './music_engine';
@@ -172,11 +173,16 @@ describe('the SFX preload list', () => {
     // A3 checkpoint-03: poisoned is preloaded; the field plays it after the palette flash.
     const cries = Array.from({ length: 38 }, (_, base) => `cry${base.toString(16).padStart(2, '0')}`);
     const unused = [
-      'ball_poof', 'ball_toss', 'caught_mon', ...cries, 'damage', 'dex_page_added', 'faint_fall', 'faint_thud',
-      'level_up', 'not_very_effective', 'pokeflute_in_battle', 'super_effective', 'trade_machine', 'trainer_appeared',
+      'ball_poof', 'ball_toss',
+      'caught_mon', ...cries, 'dex_page_added', 'faint_thud',
+      'level_up', 'pokeflute_in_battle', 'trade_machine',
     ];
-    expect(files.filter(name => !EXTRACTED_SFX.includes(name))).toEqual(unused);
-    expect([...EXTRACTED_SFX, ...unused].sort()).toEqual(files);
+    const battleSession = [...new Set(Object.values(MOVE_SFX_FILES))].sort();
+    // Checkpoint-02 moves all 48 mapped files into the session inventory (43 new preloads; 5 already loaded).
+    expect(battleSession).toHaveLength(48);
+    const unextracted = files.filter(name => !EXTRACTED_SFX.includes(name)).sort();
+    expect(unextracted).toEqual([...unused, ...battleSession].sort());
+    expect([...EXTRACTED_SFX, ...unused, ...battleSession].sort()).toEqual(files);
   });
 
   it('both setup name lists carry every SFX header, so setup and the static export write the same files', () => {
