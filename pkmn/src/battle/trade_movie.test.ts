@@ -34,9 +34,9 @@ const input: TradeMovieInput = {
 };
 
 function rig(movieAssets = assets, movieInput = input) {
-  const surface = new TradeMovieSurface(movieAssets), state = new BattleState(), events: string[] = [];
+  const surface = new TradeMovieSurface(movieAssets), state = new BattleState(), events: string[] = [], paletteAtAnimation: number[] = [];
   surface.hSCX = 37; surface.hSCY = 19;
-  state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+  state.mem[MOVE_ANIM.wAnimPalette] = 0xf0; // finding 3.1: LoadSGB selects the SGB animation palette on CGB.
   const host = surface.subanimationHost(state, { play: sound => { events.push(`animation-sfx:${sound.id}`); return true; } },
     animations, PNG.sync.read(readFileSync(resolve(ROOT, 'static/gfx/battle/move_anim_0.png'))),
     fx('ball_poof', 0x93), fx('trade_machine', 0x98), fx('swap', 0xae));
@@ -47,13 +47,13 @@ function rig(movieAssets = assets, movieInput = input) {
   const ports: TradeMoviePorts = {
     frame: () => surface.vblank(),
     setOptions: value => { state.wOptions = value; events.push(`options:${value}`); },
-    animation: (id, options) => { events.push(`anim:${id}:${options}`); return tradeMovieAnimationPort(surface, state, host)(id, options); },
+    animation: (id, options) => { paletteAtAnimation.push(surface.screen.obp0); events.push(`anim:${id}:${options}`); return tradeMovieAnimationPort(surface, state, host)(id, options); },
     cry: function* (species, options) { events.push(`cry:${species}:${options}`); yield 'serviced'; yield 'serviced'; },
     sound: (id, options) => events.push(`sound:${id}:${options}`),
     text: (request, options) => { events.push(`text:${request.program}:${options}`); return text(request, options); },
     textPrograms: programs,
   };
-  return { surface, state, events, ports, movie: new TradeMovieProgram(surface, movieInput, ports) };
+  return { surface, state, events, paletteAtAnimation, ports, movie: new TradeMovieProgram(surface, movieInput, ports) };
 }
 
 function finish(movie: TradeMovieProgram): number {
@@ -141,6 +141,8 @@ describe('internal clock trade movie, standalone 16-function program', () => {
     expect(r.events.filter(e => e.startsWith('anim:'))).toEqual([
       'anim:173:48', 'anim:170:48', 'anim:171:48', 'anim:172:48', 'anim:173:48',
     ]);
+    // finding 3.1: LoadSGB's SGB palette is installed before the first three attacks; the movie resets OBP0 before the last two.
+    expect(r.paletteAtAnimation).toEqual([0xf0, 0xf0, 0xf0, 0xe4, 0xe4]);
     expect(r.events.filter(e => e.startsWith('cry:'))).toEqual(['cry:84:48', 'cry:9:48']);
     expect(r.events.filter(e => e.startsWith('text:'))).toEqual([
       'text:TradeWentToText:48', 'text:TradeForText:48', 'text:TradeSendsText:48',

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} } }));
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
@@ -37,7 +38,7 @@ function rig(id: number, trade = true): Rig {
   } };
   state.wAnimationID = id;
   state.hWhoseTurn = 0;
-  state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+  state.mem[MOVE_ANIM.wAnimPalette] = 0xf0; // finding 3.1: trade IDs use the CGB SGB branch.
   state.mem[INTRO_SCROLL.hSCX] = 4;
   screen.scx = 4;
   return r;
@@ -56,7 +57,10 @@ const ys = (screen: BattleScreen, shown = false) => Array.from({ length: 5 }, (_
 
 describe('trade special effects on committed animation rows', () => {
   it('uses the four extracted trade animation IDs and their subentries', () => {
-    expect([ID.DROP, ID.SHAKE, ID.TILT, ID.POOF].map(id => animations.animations.find(a => a.id === id)?.commands[0].subanimation))
+    expect([ID.DROP, ID.SHAKE, ID.TILT, ID.POOF].map(id => {
+      const command = animations.animations.find(a => a.id === id)?.commands[0];
+      return command?.kind === 'subanimation' ? command.subanimation : undefined;
+    }))
       .toEqual([72, 73, 74, 75]);
     expect([72, 73, 74].map(id => animations.subanimations.find(s => s.id === id)?.entries.length)).toEqual([6, 4, 1]);
     expect(animations.tilesets.find(t => t.id === 2)?.tiles).toBe(64);
@@ -155,7 +159,7 @@ describe('trade special effects on committed animation rows', () => {
     expect(r.screen.shadowOam(4).y).toBe(0xf0); // ClearScreen does not clear OAM.
   });
 
-  it('requires the trade port, while an ordinary poof and unsupported attack keep their behavior', () => {
+  it('requires the trade port while poof runs and a move sound request needs its sound map', () => {
     for (const id of [ID.DROP, ID.SHAKE, ID.TILT]) {
       const r = rig(id, false);
       expect(() => run(r)).toThrow(new BattleUnsupportedState('the trade sub-animation port is not bound'));
@@ -164,7 +168,11 @@ describe('trade special effects on committed animation rows', () => {
     expect(() => run(poofRig)).not.toThrow();
     expect(poofRig.plays).toEqual([]); // $ad has no special effect, unlike catch POOF $c3.
     const attack = rig(0x05, false);
-    attack.host.animations = { ...animations, animations: [{ ...animations.animations.find(a => a.id === ID.DROP)!, id: 0x05 }] };
-    expect(() => run(attack)).toThrow(new BattleUnsupportedState('special effects for $5 are #94'));
+    const punch = animations.animations.find(a => a.id === 0x05)!;
+    attack.host.animations = { ...animations, animations: [{ ...punch, commands: [
+      { kind: 'subanimation', tileset: 0, delay: 6, sound: 4, subanimation: 4 },
+    ] }] };
+    expect(() => run(attack, () => {})).toThrow('MoveSoundTable row 4 is not bound');
+    expect(attack.frame).toBeGreaterThan(0); // tile copying reaches the missing sound-map request.
   });
 });

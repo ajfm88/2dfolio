@@ -146,7 +146,7 @@ Everything else runs inside `game/`:
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-12-04 (B2 checkpoint-07c): 8,675/8,675.** No-ROM 8,212 pass / 463 skip, 375 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-12-05 (move animations checkpoint-03): 8,792/8,792.** No-ROM 8,256 pass / 536 skip, 378 files; both suites passed with `--maxWorkers=2`.
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s
@@ -158,15 +158,15 @@ Lost with the old copy (rebuild only if needed): `scripts/_extract_maps_only.ts`
 
 ## Where things stand
 
-Milestones **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4, V5 and B1 are done** (13 of 36); **Phase V is complete** (DECISIONS
-#139). The game runs with no ROM, from committed `data/` + `static/` (295 JSON, 545 PNGs,
+Milestones **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4, V5, B1 and B2 are done** (14 of 36); **Phase V is complete** (DECISIONS
+#139). The game runs with no ROM, from committed `data/` + `static/` (339 JSON, 545 PNGs,
 eight tilemaps): 46 runtime-wired maps from Pallet Town through Pewter, Routes 3–4 and 24–25, Bill's house, the Mt. Moon Pokécenter, all three Mt. Moon floors, Diglett's Cave and Cerulean City with its Pokécenter, Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Brock and
 Misty with the first two badges, Nugget Bridge and Damian's Charmander, a battle engine ported from the ASM, and the overworld at the Game Boy's 59.7275 Hz on the ASM's
 2-frame pass (DECISIONS #33, #36). Phase V has rebuilt the 30 maps the lost July–August copy had reached
 (DECISIONS #26), and V5 restored the rest of its fixes. Notes 134–137 and the 07b/08b reviews are closed.
 Note 137 adds a standalone development preview. The game's original opening integration remains open.
 
-The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). **A4 (in-game trades) is complete** (DECISIONS #179): the live Route 2 trade, player-verified 2026-11-28, and checkpoint-06's audit of all ten rows, three dialogue sets and seven ROM callers (notes 144–150). The six later trade NPCs are registered when C1, F1 and H2 extract their maps; a tripwire test enforces it. **B1 (Mt. Moon) is complete** (note 151, DECISIONS #182): Route 4, the Mt. Moon Pokécenter and Magikarp salesman, all three floors with their trainers, Rockets and items, the fossil choice, Jessie & James, the ROM's item prices and key flags, and the field uses of fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy. The user's closing walkthrough passed 2026-12-02. **B2 (Cerulean) is in progress** (note 182, DECISIONS #183): checkpoints 01–07c are complete (07b Bill's event and the S.S. Ticket, 07c his Eevee list; player-verified 2026-12-04); only the user's closing walkthrough is next (`context/STATUS.md` → *Next up*). The
+The battle-mechanics audit is complete through checkpoint-11 (`notes/141-battle-mechanics-audit-plan.md`). A2 and A3 are complete and player-verified (notes 142–143). **A4 (in-game trades) is complete** (DECISIONS #179): the live Route 2 trade, player-verified 2026-11-28, and checkpoint-06's audit of all ten rows, three dialogue sets and seven ROM callers (notes 144–150). The six later trade NPCs are registered when C1, F1 and H2 extract their maps; a tripwire test enforces it. **B1 (Mt. Moon) is complete** (note 151, DECISIONS #182): Route 4, the Mt. Moon Pokécenter and Magikarp salesman, all three floors with their trainers, Rockets and items, the fossil choice, Jessie & James, the ROM's item prices and key flags, and the field uses of fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy. The user's closing walkthrough passed 2026-12-02. **B2 (Cerulean) is complete** (note 182, DECISIONS #187): Cerulean and its buildings, the rival and the Rocket thief, Misty, Nugget Bridge, Route 25 and Bill's whole event with the S.S. Ticket; the user's closing walkthrough passed 2026-12-05. **Next: the attack move animations** (note 203, DECISIONS #186; `context/STATUS.md` → *Next up*). The
 milestone-by-milestone detail is in `PROJECT.md` → *State* and `PLAN.md`.
 
 **Keep this section this short.** A finished milestone changes a line here; a slice

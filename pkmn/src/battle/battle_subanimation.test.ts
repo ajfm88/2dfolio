@@ -1,5 +1,6 @@
 // A5e checkpoint-06b (note 81): the unused OAM sub-animation player, driven one serviced VBlank per yield.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} } }));
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
@@ -10,8 +11,10 @@ import type { RawImage } from './battle_screen_render';
 import { BattleUnsupportedState } from './battle_move_data';
 import { MOVE_ANIM } from './battle_move_anim';
 import type { BattleAnimationData, FrameBlock, Subanimation } from '../rom/extractors/battle_animations';
+import { MOVE_SFX_FILES } from '../audio/sound_ids';
+import { CRY_SFX_START } from '../audio/sfx_modifiers';
 import {
-  SUBANIM, SUBANIMTYPE, drawFrameBlock, loadSubanimation, playAnimation, type SubanimationHost,
+  SPECIAL_EFFECT_IDS, SUBANIM, SUBANIMTYPE, drawFrameBlock, loadMoveAnimationTiles, loadSubanimation, playAnimation, type SubanimationHost,
 } from './battle_subanimation';
 import type { Program } from './battle_menu_context';
 
@@ -19,9 +22,48 @@ const ROOT = resolve(__dirname, '../..');
 const data: BattleAnimationData = JSON.parse(readFileSync(resolve(ROOT, 'data/battle_animations.json'), 'utf8'));
 const png = (file: string): RawImage => PNG.sync.read(readFileSync(resolve(ROOT, 'static/gfx', file)));
 const moveTiles = png('battle/move_anim_0.png');
+const moveTiles1 = png('battle/move_anim_1.png');
+const moveSoundRows = JSON.parse(readFileSync(resolve(ROOT, 'data/move_sounds.json'), 'utf8')) as { index: number; sound: number; pitch: number; tempo: number }[];
+const moveSounds = new Map<number, BattleSfx>(Object.entries(MOVE_SFX_FILES).map(([rawId, name]) => {
+  const id = Number(rawId); return [id, { id, data: JSON.parse(readFileSync(resolve(ROOT, `data/audio/sfx/${name}.json`), 'utf8')) }];
+}));
+const cries = new Map<number, BattleSfx>(Array.from({ length: 38 }, (_, base) => {
+  const id = CRY_SFX_START + base * 3, name = `cry${base.toString(16).padStart(2, '0')}`;
+  return [id, { id, data: JSON.parse(readFileSync(resolve(ROOT, `data/audio/sfx/${name}.json`), 'utf8')) }];
+}));
 const ballPoof: BattleSfx = { id: 0x93, data: JSON.parse(readFileSync(resolve(ROOT, 'data/audio/sfx/ball_poof.json'), 'utf8')) };
 const POOF = 0xc3;
 const SENTINEL: BattleOam = { y: 0x50, x: 0x50, tile: 0x31, attributes: 0x01 };
+
+describe('checkpoint-01a animation tables', () => {
+  it('keeps the interpreter special-effect ID list aligned with the extracted table', () => {
+    expect(SPECIAL_EFFECT_IDS).toEqual(data.animationIdSpecialEffects.map(row => row.id));
+  });
+
+  it('stores a raw command sound and now resolves and plays it', () => {
+    const r = rig(), original = data.animations.find(animation => animation.id === POOF)!;
+    r.state.wAnimationID = 0x01; // POUND: no per-ID effect is needed for this sound-path witness.
+    r.host.animations = { ...data, animations: [{ ...original, id: 0x01, commands: [
+      { kind: 'subanimation', tileset: 0, delay: 4, sound: 0x00, subanimation: 10 },
+    ] }] };
+    run(r, playAnimation(r.state, r.host));
+    expect(r.state.mem[MOVE_ANIM.wAnimSoundID]).toBe(0x00);
+    expect(r.requests[0]).toEqual({ at: 10, id: 0xa0, frequency: 0, tempo: 0x80 });
+  });
+
+  it('rejects unported special-effect commands and copies tileset 1', () => {
+    const r = rig(); r.state.wAnimationID = 0x5e;
+    const special = () => run(r, playAnimation(r.state, r.host));
+    expect(special).toThrow('special effect $d8 is not ported');
+    expect(r.state.mem[MOVE_ANIM.wAnimSoundID]).toBe(0x5d); // the command sound precedes the unsupported routine.
+    expect(r.requests[0]).toEqual({ at: 0, id: 0xd8, frequency: 0, tempo: 0x80 });
+    r.state.mem[SUBANIM.wWhichBattleAnimTileset] = 1;
+    let copied = 0;
+    for (const frame of loadMoveAnimationTiles(r.state, r.host)) { expect(frame).toBe('serviced'); r.screen.vblank(); copied++; }
+    expect(copied).toBe(10); expect(r.state.mem[SUBANIM.wTempTilesetNumTiles]).toBe(79);
+    expect(tilePixels(r.host.renderTiles.sprites, 0x31 + 78)).toEqual(tilePixels(moveTiles1, 78));
+  });
+});
 
 function atlas(): RawImage {
   const image = { width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) };
@@ -35,16 +77,20 @@ function tilePixels(image: RawImage, tile: number): number[] {
   return out;
 }
 
-interface Rig { state: BattleState; screen: BattleScreen; host: SubanimationHost; plays: number[]; frames: number }
+interface Rig { state: BattleState; screen: BattleScreen; host: SubanimationHost; plays: number[];
+  requests: { at: number; id: number; frequency: number | undefined; tempo: number | undefined }[]; frames: number }
 function rig(): Rig {
-  const state = new BattleState(), screen = new BattleScreen(), plays: number[] = [];
-  const r: Rig = { state, screen, plays, frames: 0, host: {
-    screen, audio: { play: sound => { plays.push(r.frames); expect(sound).toBe(ballPoof); return true; } },
-    renderTiles: { sprites: atlas() }, moveAnimationTiles: moveTiles, ballPoof, animations: data,
+  const state = new BattleState(), screen = new BattleScreen(), plays: number[] = [], requests: Rig['requests'] = [];
+  const audio = { frequencyModifier: 0, tempoModifier: 0, play: (sound: BattleSfx) => {
+    plays.push(r.frames); requests.push({ at: r.frames, id: sound.id, frequency: audio.frequencyModifier, tempo: audio.tempoModifier }); return true;
+  } };
+  const r: Rig = { state, screen, plays, requests, frames: 0, host: {
+    screen, audio, renderTiles: { sprites: atlas() }, moveAnimationTiles: moveTiles, moveAnimationTiles1: moveTiles1,
+    moveSoundRows, moveSounds, cries, ballPoof, animations: data,
   } };
   state.wAnimationID = POOF;
   state.hWhoseTurn = 1;
-  state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+  state.mem[MOVE_ANIM.wAnimPalette] = 0xf0;
   screen.obp0 = 0xe4;
   for (let slot = 0; slot < 40; slot++) screen.setOam(slot, SENTINEL);
   screen.vblank();
@@ -139,9 +185,9 @@ describe('playAnimation(POOF_ANIM) on the player side (hWhoseTurn = 1)', () => {
     expect(r.screen.obp0).toBe(0xe4);
   });
 
-  it('refuses an animation ID with no traced data before any frame', () => {
+  it('refuses an animation ID outside the complete data table before any frame', () => {
     const r = rig();
-    r.state.wAnimationID = 0x01;
+    r.state.wAnimationID = 0xcb;
     expect(() => run(r, playAnimation(r.state, r.host))).toThrow(BattleUnsupportedState);
     expect(r.frames).toBe(0);
   });

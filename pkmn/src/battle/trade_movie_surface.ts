@@ -119,7 +119,7 @@ export class TradeMovieSurface {
   set hSCX(value: number) { this.scrollX = value & 255; if (this.animationState) this.animationState.mem[INTRO_SCROLL.hSCX] = this.scrollX; }
   get hSCY(): number { return this.animationState?.mem[INTRO_SCROLL.hSCY] ?? this.scrollY; }
   set hSCY(value: number) { this.scrollY = value & 255; if (this.animationState) this.animationState.mem[INTRO_SCROLL.hSCY] = this.scrollY; }
-  readonly sgb = false;
+  readonly sgb = true; // LoadSGB (engine/gfx/palettes.asm:543-557) sets wOnSGB on CGB.
   paletteName = 'MEWMON';
 
   constructor(assets: TradeMovieAssets) {

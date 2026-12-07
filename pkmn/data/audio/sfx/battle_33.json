@@ -1,0 +1,98 @@
+{
+  "channels": [
+    {
+      "id": 5,
+      "commands": [
+        {
+          "cmd": "duty_cycle",
+          "value": 2
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1280
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1408
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1536
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1664
+        },
+        {
+          "cmd": "square_note",
+          "length": 8,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1792
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "commands": [
+        {
+          "cmd": "duty_cycle",
+          "value": 3
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 14,
+          "fade": 1,
+          "frequency": 1296
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 14,
+          "fade": 1,
+          "frequency": 1424
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 14,
+          "fade": 1,
+          "frequency": 1552
+        },
+        {
+          "cmd": "square_note",
+          "length": 6,
+          "volume": 14,
+          "fade": 1,
+          "frequency": 1680
+        },
+        {
+          "cmd": "square_note",
+          "length": 8,
+          "volume": 14,
+          "fade": 1,
+          "frequency": 1808
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

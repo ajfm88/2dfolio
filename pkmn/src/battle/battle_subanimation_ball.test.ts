@@ -1,5 +1,6 @@
 // A5f checkpoint-02 (note 87): DoBallTossSpecialEffects and DoBallShakeSpecialEffects on the committed data, unused.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} } }));
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
@@ -41,7 +42,7 @@ function rig(id: number, setup: Partial<{ item: number; battle: number; animData
   state.mem[I.wCurItem] = setup.item ?? BALL.POKE;
   state.mem[I.wPokeBallAnimData] = setup.animData ?? 0x43;
   state.mem[I.wNumShakes] = setup.shakes ?? 3;
-  state.mem[MOVE_ANIM.wAnimPalette] = 0xe4;
+  state.mem[MOVE_ANIM.wAnimPalette] = 0xf0; // finding 3.1: CGB LoadSGB selects the SGB animation register value.
   screen.obp0 = 0xe4;
   return r;
 }
@@ -74,10 +75,11 @@ describe('DoSpecialEffectByAnimationId (A5f checkpoint-02)', () => {
     expect(SPECIAL_EFFECT_IDS).not.toContain(ID.BLOCKBALL);
   });
 
-  it('a listed ID whose routine is not ported still throws (#94)', () => {
+  it('a listed ID dispatches its now-ported AnimationFlashScreen routine', () => {
     const r = rig(0x05); // MEGA_PUNCH, given the toss's data so it reaches the table
     r.host.animations = { ...data, animations: [{ ...data.animations.find(a => a.id === ID.TOSS)!, id: 0x05, name: 'MEGA_PUNCH' }] };
-    expect(() => run(r)).toThrow(new BattleUnsupportedState('special effects for $5 are #94'));
+    expect(run(r)).toBeGreaterThan(0);
+    expect(r.screen.bgp).toBe(0xe4);
   });
 });
 
@@ -93,14 +95,18 @@ describe('DoBallTossSpecialEffects (animations.asm:724-777)', () => {
 
   it('a Poké or Great Ball keeps OBP0; a Master or Ultra Ball complements colours 1 and 2 at every frame block', () => {
     const poke = rig(ID.TOSS, { item: BALL.POKE }); run(poke);
-    expect(new Set(poke.obp0)).toEqual(new Set([0xe4]));
+    // finding 3.1: the sub-animation inherits wAnimPalette=$F0 from LoadSGB on CGB.
+    expect(new Set(poke.obp0)).toEqual(new Set([0xf0]));
+    expect(poke.screen.obp0).toBe(0xe4); // finding 3.1: PlayAnimation restores SetAnimationPalette's ordinary OBP0.
     const great = rig(ID.GREATTOSS, { item: BALL.GREAT }); run(great);
-    expect(new Set(great.obp0)).toEqual(new Set([0xe4]));
+    // finding 3.1: this direct animation fixture uses the same SGB-branch value.
+    expect(new Set(great.obp0)).toEqual(new Set([0xf0]));
+    expect(great.screen.obp0).toBe(0xe4); // finding 3.1: the SGB animation value is restored after each command.
     const master = rig(ID.ULTRATOSS, { item: BALL.MASTER }); run(master);
-    // Block k is drawn, waits 2 + 1 frames, then flashes: block 0's frames see $E4, block 1's $D8, and so on.
+    // finding 3.1 sets $F0 during PlayAnimation; block k sees $F0 or its XOR-$3C complement $CC.
     const perBlock = Array.from({ length: 11 }, (_, k) => master.obp0[TILE_COPY + k * 3]);
-    expect(perBlock).toEqual(Array.from({ length: 11 }, (_, k) => k % 2 ? 0xe4 ^ 0x3c : 0xe4));
-    // PlayAnimation pops rOBP0 after PlaySubanimation, though 11 flashes leave it complemented.
+    expect(perBlock).toEqual(Array.from({ length: 11 }, (_, k) => k % 2 ? 0xf0 ^ 0x3c : 0xf0));
+    // PlayAnimation restores its SetAnimationPalette value ($E4) after the whole sub-animation.
     expect(master.screen.obp0).toBe(0xe4);
   });
 

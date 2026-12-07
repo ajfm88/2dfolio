@@ -30,7 +30,7 @@ import { installNodeImageData } from '../node_image_data';
 import { decode2bpp as decode2bppRun } from '../tile_decoder';
 import { rig } from '../../test/audio_rig';
 import { soundFinished } from '../../audio/sound_wait';
-import { SFX_FILES, SFX_IDS, TEXT_SOUND_IDS, musicNameForSound } from '../../audio/sound_ids';
+import { MOVE_SFX_FILES, SFX_FILES, SFX_IDS, TEXT_SOUND_IDS, musicNameForSound } from '../../audio/sound_ids';
 
 const ROM_PATH = process.env.ROM_PATH;
 const DATA_DIR = resolve(__dirname, '../../../data');
@@ -872,6 +872,8 @@ describe('Audio: the SFX each bank plays for the field\'s ids (V5g1 checkpoint-0
     const dir = resolve(__dirname, '../../../data/audio/sfx');
     const files = readdirSync(dir).filter(f => f.endsWith('.json'))
       .map(f => [f.slice(0, -5), JSON.parse(readFileSync(resolve(dir, f), 'utf8'))] as const);
+    const existingMoveSfx = new Set(['damage', 'not_very_effective', 'super_effective', 'faint_fall', 'trainer_appeared']);
+    const moveOnlyFiles = new Set(Object.values(MOVE_SFX_FILES).filter(name => !existingMoveSfx.has(name)));
     const computed: Record<number, Record<number, string>> = {};
     for (const bank of [0x02, 0x08, 0x1f, 0x20]) {
       computed[bank] = {};
@@ -879,8 +881,15 @@ describe('Audio: the SFX each bank plays for the field\'s ids (V5g1 checkpoint-0
         if (musicNameForSound(id, bank)) continue; // DetermineAudioFunction never reaches an SFX there
         const body = JSON.parse(JSON.stringify(extractSfxAt(rom, bank, 0x4000 + id * 3)));
         const hits = files.filter(([, data]) => isDeepStrictEqual(data, body)).map(([name]) => name);
-        expect(hits.length, `$${bank.toString(16)}:$${id.toString(16)}`).toBeLessThanOrEqual(1);
-        if (hits.length) computed[bank][id] = hits[0];
+        if (hits.length > 1) {
+          // Checkpoint-01b extracts SFX_Battle_22 separately; its body is the same as this field-only intro SFX.
+          expect([bank, id]).toEqual([0x1f, 0xbc]);
+          expect([...hits].sort()).toEqual(['battle_22', 'intro_crash']);
+        }
+        // Move-only files use MOVE_SFX_FILES and must not shadow the field lookup in SFX_FILES.
+        const fieldHits = hits.filter(name => !moveOnlyFiles.has(name));
+        expect(fieldHits.length, `$${bank.toString(16)}:$${id.toString(16)}`).toBeLessThanOrEqual(1);
+        if (fieldHits.length) computed[bank][id] = fieldHits[0];
       }
     }
     expect(SFX_FILES).toEqual(computed);

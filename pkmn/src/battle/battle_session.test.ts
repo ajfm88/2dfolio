@@ -10,7 +10,7 @@ import { rig, musicData, sfxData } from '../test/audio_rig';
 import { PlaySound } from '../audio/play_sound';
 import { isCry, sfxModifierState } from '../audio/sfx_modifiers';
 import { engineHost } from '../audio/request_host';
-import { musicIdentity, musicNameForSound } from '../audio/sound_ids';
+import { MOVE_SFX_FILES, musicIdentity, musicNameForSound } from '../audio/sound_ids';
 import { setLowHealthAlarm, setLowHealthAlarmDisabled, setLowHealthChannel5, lowHealthAlarm, lowHealthChannel5 } from '../audio/low_health_alarm';
 import { setPlayerName } from '../core/player_state';
 import { resetListStateForEmptySlot } from '../list_state';
@@ -155,6 +155,7 @@ it('Route1 wild win uses the production session, real input, 123-frame first Tac
  expect(h.session.textLog.every(t=>t.complete)).toBe(true);
  const ledger={initial:h.initial,frames:h.frames,writes:h.deltas,texts:h.session.textLog,audio:h.r.synth.log,result};
  if(process.env.PKMN_SESSION_AUDIT)writeFileSync(process.env.PKMN_SESSION_AUDIT,JSON.stringify(ledger));
+ // finding 3.1: this retained route ledger now records SetAnimationPalette's $F0 wAnimPalette byte.
  if(!process.env.PKMN_SESSION_SKIP_SNAPSHOT)expect(ledger).toMatchSnapshot();
 });
 it('the production session presents the bound intro, two dark ticks and three white frames',()=>{
@@ -237,7 +238,7 @@ it('the bound animation port runs the real108-frame Tackle body and its applying
  const h=setup(),s=h.session.state;s.wAnimationID=33;s.wAnimationType=4;s.wDamageMultipliers=10;
  const animation=h.session.animation(s);let next=animation.next(),frames=0;
  while(!next.done&&frames<300){expect(next.value).toBe('serviced');h.r.update();h.session.video.vblank();frames++;next=animation.next();}
- expect(next.done).toBe(true);expect(frames).toBe(108);expect(s.mem[MOVE_ANIM.wAnimPalette]).toBe(0xe4);
+ expect(next.done).toBe(true);expect(frames).toBe(108);expect(s.mem[MOVE_ANIM.wAnimPalette]).toBe(0xf0); // finding 3.1.
  expect(h.r.synth.log.some(w=>w.m==='noise')).toBe(true);expect(h.session.handoffs).toEqual({trainerEnvironment:0,other:0});
 });
 it('RUN succeeds through the real menu, requests SFX_RUN, preserves the party, money and bag, and only adds seen',()=>{
@@ -341,14 +342,17 @@ it('the session loader is once-only and the second call decodes and fetches noth
   ...['trainer_appeared','faint_fall','faint_thud','run','swap','press_ab','damage','super_effective','not_very_effective',
   'level_up','get_item1','caught_mon','dex_page_added','heal_hp','heal_ailment','pokeflute_in_battle','ball_poof',
   'ball_toss','tink'].map(name=>`audio/sfx/${name}.json`), // A5f checkpoint-03
+  ...Array.from(new Set(Object.values(MOVE_SFX_FILES))).filter(name=>!['trainer_appeared','faint_fall','damage','super_effective','not_very_effective'].includes(name))
+    .map(name=>`audio/sfx/${name}.json`),
   ...Array.from({length:38},(_,base)=>`audio/sfx/cry${base.toString(16).padStart(2,'0')}.json`),
   ...[4,11,17,28,35,37,40].map(id=>`audio/pikachu_cries/pikachu_cry_${id}.json`),
-  'battle_animations.json'];
+  'battle_animations.json','move_sounds.json'];
  expect([...firstFetches.keys()].sort()).toEqual(expected.sort());
  expect([...firstFetches.values()]).toEqual(expected.map(()=>1));
- expect(firstDecodes.size).toBe(360);expect([...firstDecodes.values()]).toEqual(Array(360).fill(1));
+ expect(firstDecodes.size).toBe(361);expect([...firstDecodes.values()]).toEqual(Array(361).fill(1));
  expect(firstDecodes.get('gfx/sprites/monster.png')).toBe(1);
  expect(firstDecodes.get('gfx/battle/balls.png')).toBe(1);expect(firstDecodes.get('gfx/battle/move_anim_0.png')).toBe(1);
+ expect(firstDecodes.get('gfx/battle/move_anim_1.png')).toBe(1);
  for(let dex=1;dex<=151;dex++)for(const side of ['front','back'])expect(firstDecodes.get(`gfx/sprites/${side}/${dex}.png`)).toBe(1);
  const decodeAgain=vi.fn(decode);const fetchAgain=vi.spyOn(globalThis,'fetch');await loadBattleSessionData(decodeAgain);
  expect(decodeAgain).not.toHaveBeenCalled();expect(fetchAgain).not.toHaveBeenCalled();

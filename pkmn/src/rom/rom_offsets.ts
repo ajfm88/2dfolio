@@ -24,12 +24,45 @@ export const NO_TOGGLE_DATA = symToOffset(0x03, 0x488f);
 export const TOGGLEABLE_OBJECT_STATES = symToOffset(0x03, 0x4892);
 
 // Battle animation tables (engine/battle/animations.asm, data/moves/animations.asm, data/battle_anims/*.asm;
-// pokeyellow.sym 573535d). A5e checkpoint-05: battle_animations.ts reads only the IDs it lists.
+// pokeyellow.sym origin/symbols). Checkpoint-01a extracts the complete pret tables.
 export const ATTACK_ANIMATION_POINTERS = symToOffset(0x1e, 0x622a);
 export const SUBANIMATION_POINTERS = symToOffset(0x1e, 0x6915);
 export const FRAME_BLOCK_POINTERS = symToOffset(0x1e, 0x711c);
 export const FRAME_BLOCK_BASE_COORDS = symToOffset(0x1e, 0x7e2d);
 export const MOVE_ANIMATION_TILES_POINTERS = symToOffset(0x1e, 0x422b);
+export const ANIMATION_ID_SPECIAL_EFFECTS = symToOffset(0x1e, 0x4f5d);
+export const SPECIAL_EFFECT_POINTERS = symToOffset(0x1e, 0x5145);
+export const FLASH_SCREEN_LONG_MONOCHROME = symToOffset(0x1e, 0x51fc);
+export const FLASH_SCREEN_LONG_SGB = symToOffset(0x1e, 0x5209);
+export const SPIRAL_BALL_COORDINATES = symToOffset(0x1e, 0x5545);
+export const UPWARD_BALLS_X_PLAYER_TURN = symToOffset(0x1e, 0x5660);
+export const UPWARD_BALLS_X_ENEMY_TURN = symToOffset(0x1e, 0x5667);
+export const WAVY_SCREEN_LINE_OFFSETS = symToOffset(0x1e, 0x578e);
+export const FALLING_OBJECTS_DELTA_XS = symToOffset(0x1e, 0x5e96);
+export const FALLING_OBJECTS_INITIAL_X_COORDS = symToOffset(0x1e, 0x5ec7);
+export const FALLING_OBJECTS_INITIAL_MOVEMENT_DATA = symToOffset(0x1e, 0x5eec);
+// MoveSoundTable (engine/battle/animations.asm, symbols branch; 166 raw rows).
+export const MOVE_SOUND_TABLE = symToOffset(0x1e, 0x5a18);
+export const MOVE_SOUND_TABLE_LD = symToOffset(0x1e, 0x59cb); // GetMoveSound: ld hl, MoveSoundTable
+
+// ld hl/de operands that consume the tables above. Operand offsets were traced from the corresponding
+// routine labels in the symbols branch; the extractor verifies opcode and pointer against these.
+export const ATTACK_ANIMATION_POINTERS_LD = symToOffset(0x1e, 0x4132);
+export const SPECIAL_EFFECT_POINTERS_LD = symToOffset(0x1e, 0x4143);
+export const SUBANIMATION_POINTERS_LD = symToOffset(0x1e, 0x4188);
+export const ANIMATION_ID_SPECIAL_EFFECTS_LD = symToOffset(0x1e, 0x4f45);
+export const FRAME_BLOCK_POINTERS_LD = symToOffset(0x1e, 0x4edf);
+export const FRAME_BLOCK_BASE_COORDS_LD = symToOffset(0x1e, 0x4eee);
+export const MOVE_ANIMATION_TILES_POINTERS_LD = symToOffset(0x1e, 0x4210);
+export const FLASH_SCREEN_LONG_MONOCHROME_LD = symToOffset(0x1e, 0x51d9);
+export const FLASH_SCREEN_LONG_SGB_LD = symToOffset(0x1e, 0x51de);
+export const SPIRAL_BALL_COORDINATES_LD = symToOffset(0x1e, 0x54fc);
+export const UPWARD_BALLS_X_PLAYER_TURN_LD = symToOffset(0x1e, 0x5638);
+export const UPWARD_BALLS_X_ENEMY_TURN_LD = symToOffset(0x1e, 0x563f);
+export const WAVY_SCREEN_LINE_OFFSETS_LD = symToOffset(0x1e, 0x574b);
+export const FALLING_OBJECTS_DELTA_XS_LD = symToOffset(0x1e, 0x5e55);
+export const FALLING_OBJECTS_INITIAL_X_COORDS_LD = symToOffset(0x1e, 0x5eb6);
+export const FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD = symToOffset(0x1e, 0x5ede);
 // A5e checkpoint-08a: the routine that names MinimizedMonSprite and its length, and the data itself.
 export const ANIMATION_MINIMIZE_MON = symToOffset(0x1e, 0x566e);
 export const MINIMIZED_MON_SPRITE = symToOffset(0x1e, 0x5693);

@@ -2345,6 +2345,24 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
 
      The roles stay #183's.
 
+186. **The attack move animations' bar and roles** (user, 2026-12-05, asked before deep research per #171's
+     lesson; note 203). (1) **Bar: frame-exact**, the same as A5e's poof player. Every frame block, OAM, palette,
+     scroll and sound write happens on the ASM's frame and in its order, pinned by frame ledgers. There's no cycle
+     timing. The one HBlank effect (the wavy screen) gets a frame-level per-line model, measured once with the
+     pinned SameBoy probe if that fits in a session. (2) **Roles:** Claude plans each checkpoint and writes the
+     prompts, **Luna** (extra high) implements, Grok independently reviews, and the user relays and play-tests.
+     Note 203 outlines 9–10 checkpoints (01a data, 01b sounds, 02 core, 03 screen, 04 mon pictures, 05 OAM
+     objects, 06 wavy screen, 07–08 audits with a debug viewer). It also records a finding in live code: on CGB,
+     Yellow's `LoadSGB` sets `wOnSGB` = 1, so `wAnimPalette` is `$F0`. Our poof, ball and trade OAM use `$E4`.
+     Checkpoint-02 fixes it.
+
+187. **B2 (Cerulean) is complete** (user, 2026-12-05; note 182). Every checkpoint (01, 02a/b, 03–06, 07a–c) was
+     independently reviewed and, where visible, player-verified. The user then played the closing walkthrough:
+     Route 4 east → Cerulean → Route 24 → Route 25 → Bill → back, then Misty, the rival and the Rocket. *The user:
+     "all of the walkthrough passed".* PLAN's gate is met: Misty beaten, Nugget Bridge crossed, the S.S. Ticket
+     obtained. Known gaps stay in `notes/57-findings-backlog.md`. 14 of 36 milestones. **Next: the attack move
+     animations** (#94, #184, #186, note 203).
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

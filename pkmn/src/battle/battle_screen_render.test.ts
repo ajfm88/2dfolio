@@ -200,6 +200,25 @@ describe('battle screen renderer', () => {
     expect(pixel(renderBattleScreen(screen, tiles), 0, 0)).not.toEqual(mid);
   });
 
+  it('maps each OBJ shade through OBP0 $F0 on base palette 2', () => {
+    const target = new BattleScreen(), renderTiles = load(target, solid(56, 56, 255));
+    const colors = [255, 170, 85, 0];
+    const sprite = solid(8, 8, 255);
+    colors.forEach((gray, x) => { const at = x * 4; sprite.data[at] = sprite.data[at + 1] = sprite.data[at + 2] = gray; });
+    renderTiles.sprites = sprite;
+    const install = target.setPalBattle({ partySpecies: 25, enemySpecies2: 1, playerBar: 0, enemyBar: 2 });
+    while (!install.next().done) { /* colours are installed before the first wait */ }
+    target.obp0 = 0xf0;
+    target.setOam(0, { y: 16, x: 8, tile: 0, attributes: 2 });
+    target.vblank();
+    const output = renderBattleScreen(target, renderTiles);
+    const base = target.bgPalette(2), mapped = [0, 0, 3, 3];
+    expect(target.objPalette(2)).toEqual(mapped.map(index => base[index]));
+    // OBJ shade zero is transparent in hardware; the other three pixels exercise scanout.
+    for (let shade = 1; shade < 4; shade++)
+      expect(pixel(output, shade, 0)).toEqual([...base[mapped[shade]], 255]);
+  });
+
   it('renders a cached frame in under a millisecond and presents it scaled from a native offscreen buffer', () => {
     const screen = new BattleScreen();
     const tiles = load(screen, solid(56, 56, 85));

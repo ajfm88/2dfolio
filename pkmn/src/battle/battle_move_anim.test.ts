@@ -6,7 +6,7 @@ vi.mock('../renderer', () => ({ drawTile: vi.fn(), fillRect: vi.fn(), loadFont: 
 import { A, BattleState } from './battle_state';
 import { BattleHost } from './battle_host';
 import { BattleAudio } from './battle_audio';
-import { MOVE_ANIM as M, moveAnimation, type MoveAnimationHost } from './battle_move_anim';
+import { computePlayableAnimationIds, MOVE_ANIM as M, moveAnimation, PLAYABLE_ANIMATION_IDS, type MoveAnimationHost } from './battle_move_anim';
 import { rig, sfxData } from '../test/audio_rig';
 import { soundFinished } from '../audio/sound_wait';
 import { sfxModifierState } from '../audio/sfx_modifiers';
@@ -28,9 +28,11 @@ import * as status from './battle_turn_status';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
-import type { BattleScreen } from './battle_screen';
+import { BattleScreen } from './battle_screen';
 import type { SubanimationHost } from './battle_subanimation';
 import type { BattleAnimationData } from '../rom/extractors/battle_animations';
+import { MOVE_SFX_FILES } from '../audio/sound_ids';
+import { CRY_SFX_START } from '../audio/sfx_modifiers';
 
 const sounds: MoveAnimationHost['sounds'] = {
   damage: { id: 0xa6, data: sfxData('damage') }, superEffective: { id: 0xb0, data: sfxData('super_effective') },
@@ -39,10 +41,20 @@ const sounds: MoveAnimationHost['sounds'] = {
 const ROOT = resolve(__dirname, '../..');
 const animations: BattleAnimationData = JSON.parse(readFileSync(resolve(ROOT, 'data/battle_animations.json'), 'utf8'));
 const moveAnimationTiles = PNG.sync.read(readFileSync(resolve(ROOT, 'static/gfx/battle/move_anim_0.png')));
+const moveAnimationTiles1 = PNG.sync.read(readFileSync(resolve(ROOT, 'static/gfx/battle/move_anim_1.png')));
+const moveSoundRows = JSON.parse(readFileSync(resolve(ROOT, 'data/move_sounds.json'), 'utf8')) as { index: number; sound: number; pitch: number; tempo: number }[];
+const moveSounds = new Map<number, { id: number; data: ReturnType<typeof sfxData> }>(Object.entries(MOVE_SFX_FILES).map(([rawId, name]) => {
+  const id = Number(rawId); return [id, { id, data: sfxData(name) }];
+}));
+const crySounds = new Map<number, { id: number; data: ReturnType<typeof sfxData> }>(Array.from({ length: 38 }, (_, base) => {
+  const id = CRY_SFX_START + 3 * base; return [id, { id, data: sfxData(`cry${base.toString(16).padStart(2, '0')}`) }];
+}));
 const ballPoof = { id: 0x93, data: sfxData('ball_poof') };
 /** Checkpoint-07: a real player host over the committed data and a fresh white atlas. */
-function subanimation(screen: BattleScreen, audio: BattleAudio): SubanimationHost {
-  return { screen, audio, moveAnimationTiles, ballPoof, animations,
+function subanimation(screen: BattleScreen, audio: SubanimationHost['audio']): SubanimationHost {
+  return { screen, audio, moveAnimationTiles, moveAnimationTiles1, moveSoundRows, moveSounds, cries: crySounds, ballPoof, animations,
+    ball: { toss: { id: 0x91, data: sfxData('ball_toss') }, tink: { id: 0x8c, data: sfxData('tink') } },
+    trade: { machine: { id: 0x98, data: sfxData('trade_machine') }, swap: { id: 0xae, data: sfxData('swap') } },
     renderTiles: { sprites: { width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) } } };
 }
 beforeAll(async () => { await loadBattleData(); await loadBattleMoveData(); await loadStatEffectData(); await loadTextPrograms(); await initTextSystem(); });
@@ -106,12 +118,75 @@ const oamUsed = (screen: BattleScreen) => Array.from({ length: 40 }, (_, i) => s
 function cleanup(r: ReturnType<typeof fixture>) {
   expect([r.s.mem[M.wSubAnimSubEntryAddr], r.s.mem[M.wUnusedMoveAnimByte], r.s.mem[M.wSubAnimTransform], r.s.mem[M.wAnimSoundID]]).toEqual([0, 0, 0, 255]);
   expect(r.s.mem[M.wSubAnimSubEntryAddr + 1]).toBe(0xb6); // LD [D095], A does not clear the high byte.
-  expect(r.s.mem[M.wAnimPalette]).toBe(0xe4); expect(r.final.obp).toEqual([0xe4, 0x6c]);
+  expect(r.s.mem[M.wAnimPalette]).toBe(0xf0); // finding 3.1: LoadSGB selects the SGB register value on CGB.
+  expect(r.final.obp).toEqual([0xe4, 0x6c]);
   expect(r.waits).toHaveLength([0, 3, 6].includes(r.s.wAnimationType) || [0, 0xc1].includes(r.s.wAnimationID) ? 2 : 3);
 }
 const numericPic = (base: number) => Array.from({ length: 49 }, (_, i) => base + Math.floor(i / 7) + 7 * (i % 7));
 
 describe('checkpoint-05 OFF animation through real host, screen and audio', () => {
+  it('ON gate computes every playable ID and keeps non-gate animations at the 30-frame stand-in', () => {
+    const computed = computePlayableAnimationIds(animations);
+    expect(computed.size).toBe(155);
+    expect(PLAYABLE_ANIMATION_IDS(animations)).toEqual(computed);
+    for (const animation of animations.animations.filter(entry => computed.has(entry.id)))
+        expect(animation.commands.every(command => command.kind !== 'specialEffect' ||
+          [0xe1, 0xfe, 0xfd, 0xfc, 0xf0, 0xf9, 0xf8, 0xfb, 0xfa].includes(command.effect))).toBe(true);
+
+    const runOnTurn = (id: number, turn: number, options: number): number => {
+      const state = new BattleState(), screen = new BattleScreen();
+      const fakeAudio = { frequencyModifier: 0, tempoModifier: 0, play: () => true };
+      const sub = subanimation(screen, fakeAudio);
+      const host = { screen, audio: fakeAudio, sounds, waitForSound: function* () {}, tossBall: function* () {}, subanimation: sub } as unknown as MoveAnimationHost;
+      state.wAnimationID = id; state.wAnimationType = 0; state.hWhoseTurn = turn; state.mem[A.wOptions] = options;
+      state.wBattleMonSpecies = 84; state.wEnemyMonSpecies = 9;
+      let frames = 0;
+      for (const yielded of moveAnimation(state, host)) { expect(yielded).toBe('serviced'); screen.vblank(); frames++; }
+      return frames;
+    };
+    for (const animation of animations.animations.filter(entry => computed.has(entry.id))) {
+      for (const turn of [0, 1])
+        expect(() => runOnTurn(animation.id, turn, 0), `ON animation ${animation.id} (${animation.name}), turn ${turn}`).not.toThrow();
+      if (animation.id !== 0xc1)
+        expect(runOnTurn(animation.id, 0, 0x80), `OFF animation ${animation.id} (${animation.name})`).toBe(30);
+    }
+
+    const unsupported = animations.animations.filter(entry => !computed.has(entry.id));
+    expect(unsupported).toHaveLength(47);
+    for (const animation of unsupported) {
+      const state = new BattleState(), screen = new BattleScreen();
+      state.wAnimationID = animation.id; state.wAnimationType = 0; state.mem[A.wOptions] = 0;
+      const host = { screen, waitForSound: function* () {}, tossBall: function* () {}, subanimation: { animations } } as unknown as MoveAnimationHost;
+      const program = moveAnimation(state, host);
+      let frames = 0;
+      for (;;) { const step = program.next(); if (step.done) break; frames++; }
+      expect(frames, `animation ${animation.id} (${animation.name})`).toBe(30);
+      expect(runOnTurn(animation.id, 0, 0x80), `OFF animation ${animation.id} (${animation.name})`).toBe(30);
+    }
+    // Finding 15.4: MoveAnimation handles TOSS_ANIM before options, so OFF does not use its 30-frame path.
+    const tossState = new BattleState(), tossScreen = new BattleScreen(); tossState.wAnimationID = 0xc1; tossState.wOptions = 0x80;
+    let tosses = 0;
+    const tossHost = { screen: tossScreen, waitForSound: function* () {}, tossBall: function* () { tosses++; } } as unknown as MoveAnimationHost;
+    expect(Array.from(moveAnimation(tossState, tossHost))).toEqual([]);
+    expect(tosses).toBe(1);
+  });
+
+  it('SetAnimationPalette takes the CGB SGB branch before ShareMoveAnimations rewrites an ID', () => {
+    const cases = [
+      [0x21, 0, 0x80, 0x21, 0xe4], // ordinary move
+      [0xaa, 0, 0x80, 0xaa, 0xf0], // first trade ID
+      [0xad, 0, 0x80, 0xad, 0xf0], // last trade ID
+      [0xae, 0, 0x80, 0xae, 0xe4], // immediately after the trade range
+      [0x85, 1, 0, 0xbf, 0xe4], // enemy Amnesia becomes CONF_ANIM after the palette write
+    ] as const;
+    for (const [id, turn, options, finalId, obp0] of cases) {
+      const r = fixture({ id, turn, options, multiplier: 0 });
+      // Finding 3.1: LoadSGB makes the CGB SetAnimationPalette take the SGB branch.
+      expect([r.s.mem[M.wAnimPalette], r.final.obp, r.s.wAnimationID])
+        .toEqual([0xf0, [obp0, 0x6c], finalId]);
+    }
+  });
+
   it.each([[0, 30], [1, 78], [2, 102], [3, 78], [4, 108], [5, 53], [6, 54]])('type%i: exact applying frames and cleanup (total%i)', (type, total) => {
     // Synthetic nonzero hWY proves the VBlank restore reads its shadow, rather than writing a fixed zero.
     const r = fixture({ type, wy: type === 1 ? 17 : 0 }); cleanup(r);
@@ -173,15 +248,16 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
     expect(r.rows[0].obp).toEqual([0xd0, 0xe0]); expect(r.waits[0].active).toBe(true);
     expect(r.bridge.channelId(5)).toBe(0); expect(r.ledger()).toMatchSnapshot();
   });
-  it('ON: ShareMoveAnimations turns the enemy Amnesia into CONF_ANIM, which has no data, so the 30-frame stand-in (#94)', () => {
-    const r = fixture({ id: 133, type: 0, turn: 1, options: 0 }); cleanup(r); // enemy Amnesia
-    expect(r.returnedAt).toBe(30); expect(r.s.wAnimationID).toBe(0xbf); expect(r.ledger()).toMatchSnapshot();
+  it('ON: ShareMoveAnimations turns enemy Amnesia into CONF_ANIM and runs its newly ported animation', () => {
+    const r = fixture({ id: 133, type: 0, turn: 1, options: 0 }); // enemy Amnesia
+    expect(r.returnedAt).toBe(56); expect(r.s.wAnimationID).toBe(0xbf); expect(r.ledger()).toMatchSnapshot();
   });
 
   it('ON: the enemy Rest becomes SLP_ANIM; the player turn rewrites neither, and OFF never runs ShareMoveAnimations', () => {
     const cases = [[0x9c, 1, 0, 0xbd], [0x85, 0, 0, 0x85], [0x9c, 0, 0, 0x9c], [0x85, 1, 0x80, 0x85]] as const;
-    expect(cases.map(([id, turn, options]) => { const r = fixture({ id, turn, options }); cleanup(r); return [r.s.wAnimationID, r.returnedAt]; }))
-      .toEqual(cases.map(([, , , id]) => [id, 30]));
+    expect(cases.map(([id, turn, options]) => {
+      const r = fixture({ id, turn, options }); return [r.s.wAnimationID, r.returnedAt];
+    })).toEqual([[0xbd, 122], [0x85, 56], [0x9c, 122], [0x85, 30]]);
   });
   it('ON POOF_ANIM on the player side: 40 frames of PlayAnimation, the poof sound, its wait, then the cleanup', () => {
     const r = fixture({ id: 0xc3, turn: 1, options: 0, multiplier: 0 });
@@ -192,6 +268,9 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
       r.s.mem[M.wSubAnimTransform], r.s.mem[M.wAnimSoundID]]).toEqual([0, 0x6a, 0, 0, 0xff]);
     expect([r.final.obp, r.rows.every(row => row.wy === 0), oamUsed(r.screen), cells(r.s)])
       .toEqual([[0xe4, 0x6c], true, 0, [79, 0x68, 0x28, 0, 0, 2, 0]]);
+    expect(r.rows.map(row => row.obp)).toEqual([
+      ...Array.from({ length: 40 }, () => [0xf0, 0x6c]), [0xe4, 0x6c],
+    ]); // finding 3.1: F0 for 40 frames, then restore SetAnimationPalette's E4.
     const atlas = r.host.subanimation.renderTiles.sprites;
     for (let n = 0; n < 79; n++) expect(tilePixels(atlas, 0x31 + n)).toEqual(tilePixels(moveAnimationTiles, n));
   });
@@ -245,6 +324,7 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
     expect(spans).toEqual([123]); expect(ports).toEqual([108]);
     expect(played.find(sound => sound.id === 0xa6)).toMatchObject({ frequency: 0x20, tempo: 0x30 });
     expect(r.events.some(e => e.name === 'text:GainedText')).toBe(true);
+    // finding 3.1 changes the absolute wAnimPalette byte in this retained route ledger from $E4 to $F0.
     expect({ spans, ports, frames, played, battle: r.ledger() }).toMatchSnapshot();
   });
 });

@@ -25,6 +25,7 @@ import { extractMapSpriteSets } from './extractors/map_sprite_sets';
 import { extractBattleTransitions } from './extractors/battle_transitions';
 import { extractToggleableObjects } from './extractors/toggleable_objects';
 import { extractBattleAnimations } from './extractors/battle_animations';
+import { extractMoveSounds } from './extractors/move_sounds';
 import { extractStatModText } from './extractors/stat_mod_text';
 import { extractVitaminStats } from './extractors/vitamin_stats';
 import { extractYellowIntro } from './extractors/yellow_intro';
@@ -92,6 +93,14 @@ const SFX_NAMES = [
   'ball_poof',
   // A5f checkpoint-01 (note 87): Audio 2 only.
   'ball_toss',
+  // Move animations checkpoint-01b: Audio 2 battle sounds, unused until checkpoint-02.
+  'peck',
+  'battle_09', 'pound', 'battle_0b', 'battle_0c', 'battle_0d', 'battle_0e', 'battle_0f',
+  'battle_12', 'battle_13', 'battle_14', 'vine_whip', 'battle_17', 'battle_18', 'battle_19',
+  'battle_1b', 'battle_1c', 'doubleslap', 'battle_1e', 'horn_drill', 'battle_20', 'battle_21',
+  'battle_22', 'battle_23', 'battle_24', 'battle_25', 'battle_26', 'battle_27', 'battle_28',
+  'battle_29', 'battle_2a', 'battle_2b', 'battle_2c', 'psybeam', 'battle_2e', 'battle_2f',
+  'psychic_m', 'battle_31', 'battle_32', 'battle_33', 'battle_34', 'battle_35', 'battle_36',
   // V5g1 checkpoint-01 (note 101): Audio 3's differing copies.
   'turn_on_pc_3', 'enter_pc_3', 'save_3',
   // Opening checkpoint-01 (note 110): Audio 3 only. intro_whoosh was already listed above.
@@ -152,6 +161,8 @@ export async function extractRom(
   data.jsonData['toggleable_objects.json'] = extractToggleableObjects(rom);
   // A5e checkpoint-05 (note 80): the poof's animation data. The battle session reads it (checkpoint-07).
   data.jsonData['battle_animations.json'] = extractBattleAnimations(rom);
+  // Move animations checkpoint-01b: raw MoveSoundTable; playback starts in checkpoint-02.
+  data.jsonData['move_sounds.json'] = extractMoveSounds(rom);
   // note 69 §10.7: setup used to be the only caller. The bytes stay the same.
   data.jsonData['stat_mod_text.json'] = extractStatModText(rom);
   data.jsonData['vitamin_stats.json'] = extractVitaminStats(rom);

@@ -1,0 +1,110 @@
+{
+  "channels": [
+    {
+      "id": 5,
+      "commands": [
+        {
+          "cmd": "duty_cycle",
+          "value": 2
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 3,
+          "fade": 15,
+          "frequency": 1984
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 13,
+          "fade": 15,
+          "frequency": 1984
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 4,
+          "target": 2
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 13,
+          "fade": 1,
+          "frequency": 1984
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "commands": [
+        {
+          "cmd": "duty_cycle_pattern",
+          "d0": 2,
+          "d1": 3,
+          "d2": 0,
+          "d3": 3
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 2,
+          "fade": 15,
+          "frequency": 1992
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 12,
+          "fade": 15,
+          "frequency": 1991
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 4,
+          "target": 2
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 12,
+          "fade": 1,
+          "frequency": 1992
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "commands": [
+        {
+          "cmd": "noise_note",
+          "length": 3,
+          "volume": 9,
+          "fade": 7,
+          "param": 18
+        },
+        {
+          "cmd": "noise_note",
+          "length": 3,
+          "volume": 10,
+          "fade": 1,
+          "param": 17
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 10,
+          "target": 0
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "channels": [
+    {
+      "id": 8,
+      "commands": [
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 14,
+          "fade": 1,
+          "param": 75
+        },
+        {
+          "cmd": "noise_note",
+          "length": 10,
+          "volume": 15,
+          "fade": 1,
+          "param": 68
+        },
+        {
+          "cmd": "noise_note",
+          "length": 2,
+          "volume": 14,
+          "fade": 1,
+          "param": 58
+        },
+        {
+          "cmd": "noise_note",
+          "length": 6,
+          "volume": 15,
+          "fade": 1,
+          "param": 52
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}
