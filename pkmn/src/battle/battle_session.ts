@@ -288,6 +288,7 @@ export function createBattleSession(world: BattleWorld, deps: BattleSessionDeps)
   const handoffs = { trainerEnvironment: 0, other: 0 };
   const pictures: PicVariantHost = { screen, renderTiles, monsterSprite: assets.monsterSprite,
     minimizedMonSprite: assets.animations.minimizedMonSprite,
+    tileIdLists: assets.animations.tables.tileIdLists,
     frontPicture: s => `front/${POKEDEX_ORDER[s.wCurPartySpecies - 1]}`,
     backPicture: s => `back/${POKEDEX_ORDER[s.wBattleMonSpecies2 - 1]}` };
   const hideSubstitute = (s: BattleState) => hideSubstituteShowMonAnim(s, pictures);
@@ -368,15 +369,18 @@ export function createBattleSession(world: BattleWorld, deps: BattleSessionDeps)
     marowakAnimation: function* () { throw new BattleUnsupportedState('unreachable Marowak'); },
     animation: s => {
       // A5f checkpoint-03: one PlayAnimation host for the send-out poof and TossBallAnimation's sub-animations.
-      const subanimation: SubanimationHost = { screen, audio, renderTiles, moveAnimationTiles: assets.moveAnimationTiles,
+      const subanimation: SubanimationHost = { screen, pictures, audio, renderTiles, moveAnimationTiles: assets.moveAnimationTiles,
         moveAnimationTiles1: assets.moveAnimationTiles1, moveSoundRows: assets.moveSoundRows, moveSounds: assets.moveSounds,
         cries: assets.cries, ballPoof: sound('ball_poof'), animations: assets.animations,
+        saveScreenTilesToBuffer1: () => video.saveScreenTilesToBuffer1(),
+        loadScreenTilesFromBuffer1: () => video.loadScreenTilesFromBuffer1(),
         ball: { toss: sound('ball_toss'), tink: sound('tink') } };
       return moveAnimation(s, { screen, audio,
         sounds: { damage: sound('damage'), superEffective: sound('super_effective'), notVeryEffective: sound('not_very_effective') },
         waitForSound: host.waitForSound, tossBall: state => tossBallAnimation(state, { screen, audio, faintThud: host.faintThud,
           // playBallAnimation has stored wAnimationID (animations.asm:2810-2814).
-          ballSubanimation: function* () { yield* playAnimation(state, subanimation); } }),
+          ballSubanimation: function* () { yield* playAnimation(state, subanimation); },
+          pictureSubanimation: function* () { yield* playAnimation(state, subanimation); } }),
         subanimation });
     },
     stopAllMusic: () => { owners.banks.stopAllMusic(); },

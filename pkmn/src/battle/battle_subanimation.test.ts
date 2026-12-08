@@ -54,7 +54,8 @@ describe('checkpoint-01a animation tables', () => {
   it('rejects unported special-effect commands and copies tileset 1', () => {
     const r = rig(); r.state.wAnimationID = 0x5e;
     const special = () => run(r, playAnimation(r.state, r.host));
-    expect(special).toThrow('special effect $d8 is not ported');
+    expect(special).not.toThrow();
+    expect(r.frames).toBe(191); // FlashScreenLong's 48 frames plus AnimationWavyScreen's 143 (§39.1).
     expect(r.state.mem[MOVE_ANIM.wAnimSoundID]).toBe(0x5d); // the command sound precedes the unsupported routine.
     expect(r.requests[0]).toEqual({ at: 0, id: 0xd8, frequency: 0, tempo: 0x80 });
     r.state.mem[SUBANIM.wWhichBattleAnimTileset] = 1;

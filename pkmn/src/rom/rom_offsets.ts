@@ -41,6 +41,11 @@ export const WAVY_SCREEN_LINE_OFFSETS = symToOffset(0x1e, 0x578e);
 export const FALLING_OBJECTS_DELTA_XS = symToOffset(0x1e, 0x5e96);
 export const FALLING_OBJECTS_INITIAL_X_COORDS = symToOffset(0x1e, 0x5ec7);
 export const FALLING_OBJECTS_INITIAL_MOVEMENT_DATA = symToOffset(0x1e, 0x5eec);
+// Battle picture tile-ID lists (engine/battle/animations.asm, data/tilemaps.asm; symbols branch).
+export const TILE_ID_LIST_POINTER_TABLE = symToOffset(0x1e, 0x5c46);
+export const MON_TILES = symToOffset(0x1e, 0x5c80);
+export const SLIDE_DOWN_MON_TILES_7X5 = symToOffset(0x1e, 0x5cb1);
+export const SLIDE_DOWN_MON_TILES_7X3 = symToOffset(0x1e, 0x5cd4);
 // MoveSoundTable (engine/battle/animations.asm, symbols branch; 166 raw rows).
 export const MOVE_SOUND_TABLE = symToOffset(0x1e, 0x5a18);
 export const MOVE_SOUND_TABLE_LD = symToOffset(0x1e, 0x59cb); // GetMoveSound: ld hl, MoveSoundTable
@@ -63,9 +68,16 @@ export const WAVY_SCREEN_LINE_OFFSETS_LD = symToOffset(0x1e, 0x574b);
 export const FALLING_OBJECTS_DELTA_XS_LD = symToOffset(0x1e, 0x5e55);
 export const FALLING_OBJECTS_INITIAL_X_COORDS_LD = symToOffset(0x1e, 0x5eb6);
 export const FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD = symToOffset(0x1e, 0x5ede);
+export const GET_TILE_ID_LIST_LD = symToOffset(0x1e, 0x599e); // GetTileIDList: ld hl, TileIDListPointerTable
 // A5e checkpoint-08a: the routine that names MinimizedMonSprite and its length, and the data itself.
 export const ANIMATION_MINIMIZE_MON = symToOffset(0x1e, 0x566e);
 export const MINIMIZED_MON_SPRITE = symToOffset(0x1e, 0x5693);
+
+// CGB battle BG attribute packets (note 203 §28): the shared loader selects these by table entry.
+export const BG_MAP_ATTRIBUTES_POINTERS = symToOffset(0x2f, 0x74de);
+export const BG_MAP_ATTRIBUTES_POINTERS_LD = symToOffset(0x2f, 0x7450);
+export const BG_MAP_ATTRIBUTES_BATTLE = symToOffset(0x2f, 0x6960);
+export const BG_MAP_ATTRIBUTES_SHAKE_ENEMY_HUD = symToOffset(0x2f, 0x6fc0);
 
 // ── Pokemon Data ──────────────────────────────────────────────
 export const BASE_STATS          = symToOffset(0x0e, 0x43de);  // 151 entries × 0x1C bytes

@@ -22,14 +22,16 @@ import { initTextSystem, setTextSpeed } from '../text/textbox';
 import { resetListStateForEmptySlot } from '../list_state';
 import { D } from './battle_end_state';
 import { installTrainerSpecies } from './battle_trainer_party';
+import { loadTrainerSpeciesData } from './battle_trainer_data';
 import { loadBattleMonFromParty, loadEnemyMonData } from './battle_loaders';
 import { partySlotFromPokemon, writePartySlot } from '../test/party_slot_fixture';
 import * as status from './battle_turn_status';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import { BattleScreen } from './battle_screen';
-import type { SubanimationHost } from './battle_subanimation';
+import { PORTED_SPECIAL_EFFECTS, type SubanimationHost } from './battle_subanimation';
 import type { BattleAnimationData } from '../rom/extractors/battle_animations';
 import { MOVE_SFX_FILES } from '../audio/sound_ids';
 import { CRY_SFX_START } from '../audio/sfx_modifiers';
@@ -52,12 +54,19 @@ const crySounds = new Map<number, { id: number; data: ReturnType<typeof sfxData>
 const ballPoof = { id: 0x93, data: sfxData('ball_poof') };
 /** Checkpoint-07: a real player host over the committed data and a fresh white atlas. */
 function subanimation(screen: BattleScreen, audio: SubanimationHost['audio']): SubanimationHost {
+  let buffer1 = screen.cells;
   return { screen, audio, moveAnimationTiles, moveAnimationTiles1, moveSoundRows, moveSounds, cries: crySounds, ballPoof, animations,
     ball: { toss: { id: 0x91, data: sfxData('ball_toss') }, tink: { id: 0x8c, data: sfxData('tink') } },
     trade: { machine: { id: 0x98, data: sfxData('trade_machine') }, swap: { id: 0xae, data: sfxData('swap') } },
-    renderTiles: { sprites: { width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) } } };
+    renderTiles: { sprites: { width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) } },
+    pictures: { screen, renderTiles: { pictures: new Map() }, tileIdLists: animations.tables.tileIdLists,
+      monsterSprite: { width: 16, height: 32, data: new Uint8ClampedArray(16 * 32 * 4).fill(255) },
+      minimizedMonSprite: animations.minimizedMonSprite, frontPicture: () => 'front/test', backPicture: () => 'back/test' },
+    saveScreenTilesToBuffer1() { buffer1 = screen.cells; },
+    loadScreenTilesFromBuffer1() { buffer1.forEach((cell, index) => screen.put(index % 20, Math.floor(index / 20), cell)); textBgTransfer.enabled = true; },
+  };
 }
-beforeAll(async () => { await loadBattleData(); await loadBattleMoveData(); await loadStatEffectData(); await loadTextPrograms(); await initTextSystem(); });
+beforeAll(async () => { await loadBattleData(); await loadTrainerSpeciesData(); await loadBattleMoveData(); await loadStatEffectData(); await loadTextPrograms(); await initTextSystem(); });
 beforeEach(() => {
   vi.clearAllMocks(); resetListStateForEmptySlot(); setTextSpeed('fast'); textBgTransfer.enabled = true; textBgTransfer.resetPortion();
   setLowHealthAlarm(0); setLowHealthAlarmDisabled(false); setLowHealthChannel5(0);
@@ -127,32 +136,65 @@ const numericPic = (base: number) => Array.from({ length: 49 }, (_, i) => base +
 describe('checkpoint-05 OFF animation through real host, screen and audio', () => {
   it('ON gate computes every playable ID and keeps non-gate animations at the 30-frame stand-in', () => {
     const computed = computePlayableAnimationIds(animations);
-    expect(computed.size).toBe(155);
+    expect(computed.size).toBe(202);
     expect(PLAYABLE_ANIMATION_IDS(animations)).toEqual(computed);
+    const headData = JSON.parse(execFileSync('git', ['show', 'HEAD:game/data/battle_animations.json'], { cwd: resolve(ROOT, '..'), encoding: 'utf8' })) as BattleAnimationData;
+    const headWithoutD8 = new Set(headData.animations.filter(animation => animation.commands.every(command =>
+      command.kind !== 'specialEffect' || (command.effect !== 0xd8 && PORTED_SPECIAL_EFFECTS.has(command.effect)))).map(animation => animation.id));
+    expect(headWithoutD8.size).toBe(199);
+    expect([...computed].filter(id => !headWithoutD8.has(id)).sort((a, b) => a - b)).toEqual([0x5e, 0x65, 0x95]);
+    const previousEffects = new Set([0xe1, 0xfe, 0xfd, 0xfc, 0xf0, 0xf9, 0xf8, 0xfb, 0xfa]);
+    const previousGate = new Set(headData.animations.filter(animation => animation.commands.every(command =>
+      command.kind !== 'specialEffect' || previousEffects.has(command.effect))).map(animation => animation.id));
+    expect([...computed].filter(id => !previousGate.has(id)).sort((a, b) => a - b)).toEqual([
+      0x12, 0x13, 0x21, 0x22, 0x24, 0x26, 0x27, 0x3f, 0x42, 0x43, 0x44, 0x45, 0x46, 0x4a, 0x4b, 0x50,
+      0x5b, 0x5e, 0x62, 0x64, 0x65, 0x68, 0x69, 0x6b, 0x6e, 0x74, 0x76, 0x7f, 0x87, 0x8f, 0x90, 0x95, 0x96, 0x97, 0xa4,
+      0xa6, 0xa7, 0xa8, 0xa9, 0xae, 0xaf, 0xb2, 0xb3, 0xb6, 0xb7, 0xc0, 0xc8,
+    ]);
     for (const animation of animations.animations.filter(entry => computed.has(entry.id)))
         expect(animation.commands.every(command => command.kind !== 'specialEffect' ||
-          [0xe1, 0xfe, 0xfd, 0xfc, 0xf0, 0xf9, 0xf8, 0xfb, 0xfa].includes(command.effect))).toBe(true);
+          [0xe2, 0xed, 0xec, 0xe7, 0xe6, 0xe1, 0xfe, 0xfd, 0xfc, 0xf0, 0xf9, 0xf8, 0xfb, 0xfa, 0xf7, 0xf6, 0xf5, 0xf4, 0xf3, 0xf2,
+            0xf1, 0xef, 0xee, 0xeb, 0xea, 0xe9, 0xe8, 0xe5, 0xe4, 0xe3, 0xe0, 0xdf, 0xde, 0xdd, 0xdc, 0xdb, 0xda, 0xd9, 0xd8].includes(command.effect))).toBe(true);
 
-    const runOnTurn = (id: number, turn: number, options: number): number => {
+    const runOnTurn = (id: number, turn: number, options: number, onWavyEntry?: (screen: BattleScreen) => void): number => {
       const state = new BattleState(), screen = new BattleScreen();
+      if (onWavyEntry) {
+        const bind = screen.bindWindowRegisters.bind(screen);
+        vi.spyOn(screen, 'bindWindowRegisters').mockImplementation(registers => { onWavyEntry(screen); bind(registers); });
+      }
+      installTrainerSpecies(state);
       const fakeAudio = { frequencyModifier: 0, tempoModifier: 0, play: () => true };
       const sub = subanimation(screen, fakeAudio);
       const host = { screen, audio: fakeAudio, sounds, waitForSound: function* () {}, tossBall: function* () {}, subanimation: sub } as unknown as MoveAnimationHost;
       state.wAnimationID = id; state.wAnimationType = 0; state.hWhoseTurn = turn; state.mem[A.wOptions] = options;
       state.wBattleMonSpecies = 84; state.wEnemyMonSpecies = 9;
+      state.wBattleMonSpecies2 = 84; state.wEnemyMonSpecies2 = 9;
       let frames = 0;
-      for (const yielded of moveAnimation(state, host)) { expect(yielded).toBe('serviced'); screen.vblank(); frames++; }
+      for (const yielded of moveAnimation(state, host)) {
+        expect(['serviced', 'held']).toContain(yielded);
+        if (yielded === 'serviced') screen.vblank();
+        frames++;
+      }
       return frames;
     };
     for (const animation of animations.animations.filter(entry => computed.has(entry.id))) {
-      for (const turn of [0, 1])
-        expect(() => runOnTurn(animation.id, turn, 0), `ON animation ${animation.id} (${animation.name}), turn ${turn}`).not.toThrow();
+      for (const turn of [0, 1]) {
+        let oamAtWavyEntry: number[] | undefined;
+        const inspectWavyEntry = animation.id === 0x5e || animation.id === 0x65 ? (screen: BattleScreen) => {
+          const occupied = (shown: boolean) => Array.from({ length: 40 }, (_, index) => shown ? screen.oam(index) : screen.shadowOam(index))
+            .filter(entry => entry.y || entry.x || entry.tile || entry.attributes).length;
+          oamAtWavyEntry = [occupied(true), occupied(false)];
+        } : undefined;
+        expect(() => runOnTurn(animation.id, turn, 0, inspectWavyEntry),
+          `ON animation ${animation.id} (${animation.name}), turn ${turn}`).not.toThrow();
+        if (inspectWavyEntry) expect(oamAtWavyEntry, `Psychic/Night Shade OAM before D8, turn ${turn}`).toEqual([0, 0]);
+      }
       if (animation.id !== 0xc1)
         expect(runOnTurn(animation.id, 0, 0x80), `OFF animation ${animation.id} (${animation.name})`).toBe(30);
     }
 
     const unsupported = animations.animations.filter(entry => !computed.has(entry.id));
-    expect(unsupported).toHaveLength(47);
+    expect(unsupported).toHaveLength(0);
     for (const animation of unsupported) {
       const state = new BattleState(), screen = new BattleScreen();
       state.wAnimationID = animation.id; state.wAnimationType = 0; state.mem[A.wOptions] = 0;
@@ -163,12 +205,29 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
       expect(frames, `animation ${animation.id} (${animation.name})`).toBe(30);
       expect(runOnTurn(animation.id, 0, 0x80), `OFF animation ${animation.id} (${animation.name})`).toBe(30);
     }
+    for (const [id, frames] of [[0x5e, 191], [0x65, 191], [0x95, 223]] as const)
+      for (const turn of [0, 1]) expect(runOnTurn(id, turn, 0), `animation ${id} turn ${turn}`).toBe(frames);
     // Finding 15.4: MoveAnimation handles TOSS_ANIM before options, so OFF does not use its 30-frame path.
     const tossState = new BattleState(), tossScreen = new BattleScreen(); tossState.wAnimationID = 0xc1; tossState.wOptions = 0x80;
     let tosses = 0;
     const tossHost = { screen: tossScreen, waitForSound: function* () {}, tossBall: function* () { tosses++; } } as unknown as MoveAnimationHost;
     expect(Array.from(moveAnimation(tossState, tossHost))).toEqual([]);
     expect(tosses).toBe(1);
+  });
+
+  it('ON marks an injected unported row unplayable and plays the 30-frame stand-in', () => {
+    const standInId = 0x1ff;
+    const injected: BattleAnimationData = { ...animations, animations: [...animations.animations, {
+      id: standInId, name: 'synthetic unported effect', address: 0,
+      commands: [{ kind: 'specialEffect', effect: 0xd7, sound: 0xff }],
+    }] };
+    expect(computePlayableAnimationIds(injected).has(standInId)).toBe(false);
+
+    const state = new BattleState(), screen = new BattleScreen();
+    state.wAnimationID = standInId; state.wAnimationType = 0; state.mem[A.wOptions] = 0;
+    const host = { screen, waitForSound: function* () {}, tossBall: function* () {},
+      subanimation: { animations: injected } } as unknown as MoveAnimationHost;
+    expect(Array.from(moveAnimation(state, host))).toEqual(Array(30).fill('serviced'));
   });
 
   it('SetAnimationPalette takes the CGB SGB branch before ShareMoveAnimations rewrites an ID', () => {
@@ -287,7 +346,7 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
       [73, 3], [76, 0], [79, 2], [82, 0], [85, 1]]);
   });
 
-  it('real Route1 Tackle through battleLoop: Delay3 +30 +78 blink +12 refresh =123 frames', () => {
+  it('real Route1 Tackle through battleLoop: Delay3 + 14 sound-wait frames + 6 picture + 78 blink + 12 refresh =113', () => {
     // The old rig's pre-loop phase is named unexpected; plan its two actual wild-loader DV draws explicitly.
     const r = battleLedger({ playerMove: 33, enemyMove: 33, draws: { unexpected: [0x16, 0x47], crit: [255], range: [255], hit: [0] } });
     const s = r.s; installTrainerSpecies(s);
@@ -304,8 +363,10 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
       r.screen.put(12 + col, row, row + 7 * col); r.screen.put(1 + col, 5 + row, 0x31 + row + 7 * col);
     }
     r.video.saveScreenTilesToBuffer1();
-    const host: MoveAnimationHost = { screen: r.screen, audio: r.bridge, sounds, waitForSound: () => r.host.waitForSound(), tossBall: function* () { throw new Error('unexpected toss'); }, subanimation: subanimation(r.screen, r.bridge) };
-    let clock = 0; const spans: number[] = [], ports: number[] = [], frames: string[] = [];
+    let clock = 0; const spans: number[] = [], ports: number[] = [], waits: number[] = [], frames: string[] = [];
+    const host: MoveAnimationHost = { screen: r.screen, audio: r.bridge, sounds,
+      waitForSound: function* () { const at = clock; yield* r.host.waitForSound(); waits.push(clock - at); },
+      tossBall: function* () { throw new Error('unexpected toss'); }, subanimation: subanimation(r.screen, r.bridge) };
     const played: { at: number; id: number; frequency: number; tempo: number }[] = [];
     const priorPlay = vi.mocked(r.bridge.play).getMockImplementation()!;
     vi.mocked(r.bridge.play).mockImplementation(sound => {
@@ -321,10 +382,10 @@ describe('checkpoint-05 OFF animation through real host, screen and audio', () =
     vi.spyOn(status, 'playMoveAnimation').mockImplementation(function* (...args) { const at = clock; yield* original(...args); spans.push(clock - at); });
     expect(r.runBattle()).toBe('end'); expect(s.wBattleResult).toBe(0);
     expect(s.mem[D.wDestinationWarpID]).toBe(255);
-    expect(spans).toEqual([123]); expect(ports).toEqual([108]);
+    expect(spans).toEqual([113]); expect(ports).toEqual([98]); expect(waits).toEqual([0, 14, 0]);
     expect(played.find(sound => sound.id === 0xa6)).toMatchObject({ frequency: 0x20, tempo: 0x30 });
     expect(r.events.some(e => e.name === 'text:GainedText')).toBe(true);
     // finding 3.1 changes the absolute wAnimPalette byte in this retained route ledger from $E4 to $F0.
-    expect({ spans, ports, frames, played, battle: r.ledger() }).toMatchSnapshot();
+    expect({ spans, ports, waits, frames, played, battle: r.ledger() }).toMatchSnapshot();
   });
 });

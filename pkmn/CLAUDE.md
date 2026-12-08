@@ -146,7 +146,7 @@ Everything else runs inside `game/`:
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-12-05 (move animations checkpoint-03): 8,792/8,792.** No-ROM 8,256 pass / 536 skip, 378 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-12-07 (move animations checkpoint-06): 8,847/8,847.** No-ROM 8,305 pass / 542 skip, 382 files; both suites passed with `--maxWorkers=2`.
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s

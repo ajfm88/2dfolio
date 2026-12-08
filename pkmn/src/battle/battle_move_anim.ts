@@ -14,7 +14,7 @@ import type { BattleAnimationData } from '../rom/extractors/battle_animations';
 export const MOVE_ANIM = {
   wAnimPalette: 0xcc79, wAnimSoundID: 0xcf07, wSubAnimTransform: 0xd08a,
   wSubAnimSubEntryAddr: 0xd095, wUnusedMoveAnimByte: 0xd09a, wDisableVBlankWYUpdate: 0xd09f,
-  hBaseTileID: 0xff8b, hMutateWY: 0xff96, hMutateWX: 0xff97, hWY: 0xffb0,
+  hBaseTileID: 0xff8b, hMutateWY: 0xff96, hMutateWX: 0xff97, hWY: 0xffb0, hAutoBGTransferEnabled: 0xffba,
 } as const;
 export function computePlayableAnimationIds(data: BattleAnimationData): ReadonlySet<number> {
   return new Set(data.animations.filter(animation => animation.commands.every(command =>
@@ -130,6 +130,9 @@ export function* playApplyingAttackAnimation(state: BattleState, host: MoveAnima
  * SetAnimationPalette uses the SGB values. ON gates regular IDs; TOSS_ANIM still precedes that check in both modes. */
 export function* moveAnimation(state: BattleState, host: MoveAnimationHost): Program {
   bindEntryBattleScreen(state, host.screen);
+  host.screen.bindAutoBGTransferRegister(enabled => {
+    state.mem[MOVE_ANIM.hAutoBGTransferEnabled] = Number(enabled);
+  });
   host.screen.bindWindowRegisters({ get wy() { return state.mem[MOVE_ANIM.hWY]; },
     get disabled() { return state.mem[MOVE_ANIM.wDisableVBlankWYUpdate]; } });
   yield* host.waitForSound();

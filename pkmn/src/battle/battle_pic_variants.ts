@@ -7,6 +7,7 @@
 import { W_SPRITE_FLIPPED, indexToPokedex, type BattleState } from './battle_state';
 import type { BattleScreen } from './battle_screen';
 import type { BattleRenderTiles, RawImage } from './battle_screen_render';
+import type { TileIdList } from '../rom/extractors/battle_animations';
 import { delayFrames, type Program } from './battle_menu_context';
 import { getMonHeader } from './battle_loaders';
 import { animationSlideMonOff, loadMonBackPic, loadMonFrontSprite } from './battle_slides';
@@ -34,6 +35,8 @@ export interface PicVariantHost {
   monsterSprite: RawImage;
   /** battle_animations.json minimizedMonSprite (checkpoint-08a). */
   minimizedMonSprite: readonly number[];
+  /** ROM-extracted lists used by AnimationShowMonPic and its partial variants. */
+  tileIdLists: readonly TileIdList[];
   /** The session's existing name owners: front from wCurPartySpecies, back from wBattleMonSpecies2. */
   frontPicture(state: BattleState): string;
   backPicture(state: BattleState): string;
@@ -94,20 +97,23 @@ function writeMinimized(state: BattleState, host: PicVariantHost): void {
   for (const row of host.minimizedMonSprite) { state.mem[at++] = row; state.mem[at++] = row; }
 }
 
-/** CopyPicTiles over GetMonSpriteTileMapPointerFromRowCount: `rows` rows of MonTiles, 7 - rows lower. */
-function copyPicTiles(state: BattleState, screen: BattleScreen, rows: number): void {
+/** CopyPicTiles / CopyTileIDs_NoBGTransfer using the ROM list at a chosen top-left cell. */
+function copyPicTiles(state: BattleState, screen: BattleScreen, tileList: TileIdList, rows: number, x: number, y: number): void {
+  if (rows < 1 || rows > tileList.height || tileList.tiles.length !== tileList.width * tileList.height)
+    throw new Error(`${tileList.label}: invalid ${rows}-row copy from ${tileList.width}x${tileList.height}`);
   const base = playerTurn(state) ? 0x31 : 0;
   state.mem[PIC_VARIANT.hBaseTileID] = base;
-  const x = playerTurn(state) ? 1 : 12, y = (playerTurn(state) ? 5 : 0) + 7 - rows;
+  const drawY = y + 7 - rows;
   textBgTransfer.enabled = false; // CopyTileIDs_NoBGTransfer
-  for (let row = 0; row < rows; row++) for (let col = 0; col < 7; col++)
-    screen.put(x + col, y + row, (base + row + 7 * col) & 255);
+  for (let row = 0; row < rows; row++) for (let col = 0; col < tileList.width; col++)
+    screen.put(x + col, drawY + row, (base + tileList.tiles[row * tileList.width + col]) & 255);
   textBgTransfer.enabled = true;
 }
 
 /** AnimationShowMonPic: CopyPicTiles, then Delay3. */
-export function* animationShowMonPic(state: BattleState, screen: BattleScreen): Program {
-  copyPicTiles(state, screen, 7);
+export function* animationShowMonPic(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
+  const x = playerTurn(state) ? 1 : 12, y = playerTurn(state) ? 5 : 0;
+  copyPicTiles(state, screen, tileIdLists[0], 7, x, y);
   yield* delayFrames(3);
 }
 
@@ -118,12 +124,114 @@ export function animationHideMonPic(state: BattleState, screen: BattleScreen): v
 }
 
 /** AnimationSlideMonDown: seven steps, each drawn one row lower, held for Delay3, then cleared. */
-export function* animationSlideMonDown(state: BattleState, screen: BattleScreen): Program {
+export function* animationSlideMonDown(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
   for (let rows = 7; rows > 0; rows--) {
-    copyPicTiles(state, screen, rows);
+    copyPicTiles(state, screen, tileIdLists[0], rows, playerTurn(state) ? 1 : 12, playerTurn(state) ? 5 : 0);
     yield* delayFrames(3);
     animationHideMonPic(state, screen);
   }
+}
+
+const listAt = (tileIdLists: readonly TileIdList[], index: number): TileIdList => {
+  const list = tileIdLists[index];
+  if (!list) throw new Error(`battle tile-ID list ${index} is not bound`);
+  return list;
+};
+
+/** AnimationMoveMonHorizontally: hide, redraw one cell across, Delay3. */
+export function* animationMoveMonHorizontally(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
+  animationHideMonPic(state, screen);
+  copyPicTiles(state, screen, listAt(tileIdLists, 0), 7, playerTurn(state) ? 2 : 11, playerTurn(state) ? 5 : 0);
+  yield* delayFrames(3);
+}
+
+/** AnimationResetMonPosition: clear its shifted 7x7 area, then ShowMonPic. */
+export function* animationResetMonPosition(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
+  const x = playerTurn(state) ? 2 : 11, y = playerTurn(state) ? 5 : 0;
+  for (let row = 0; row < 7; row++) for (let col = 0; col < 7; col++) screen.put(x + col, y + row, ' ');
+  yield* animationShowMonPic(state, screen, tileIdLists);
+}
+
+/** _AnimationSlideMonUp: seven upward copies, with the aliased tile counter incremented per pass. */
+export function* animationSlideMonUp(state: BattleState, screen: BattleScreen): Program {
+  const player = playerTurn(state), x = player ? 1 : 12, y = player ? 5 : 0;
+  state.mem[0xd09e] = player ? 0x30 : 0xff; // wSlideMonUpBottomRowLeftTile = wWhichBattleAnimTileset
+  for (let pass = 0; pass < 7; pass++) {
+    for (let row = 0; row < 6; row++) for (let col = 0; col < 7; col++)
+      screen.put(x + col, y + row, screen.at(x + col, y + row + 1) ?? ' ');
+    const first = (state.mem[0xd09e] + 1) & 0xff;
+    state.mem[0xd09e] = first;
+    for (let col = 0; col < 7; col++) screen.put(x + col, y + 6, (first + 7 * col) & 0xff);
+    yield* delayFrames(2);
+  }
+}
+
+/** AnimationBlinkMon: six hide/show cycles, including both held delays. */
+export function* animationBlinkMon(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
+  for (let cycle = 0; cycle < 6; cycle++) {
+    animationHideMonPic(state, screen); yield* delayFrames(5);
+    yield* animationShowMonPic(state, screen, tileIdLists); yield* delayFrames(5);
+  }
+}
+
+/** AnimationShakeBackAndForth: the second clear deliberately uses HL again, leaving the mon gone. */
+export function* animationShakeBackAndForth(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
+  const x = playerTurn(state) ? 0 : 11, y = playerTurn(state) ? 5 : 0, shiftedX = x + 2;
+  for (let pass = 0; pass < 16; pass++) {
+    copyPicTiles(state, screen, listAt(tileIdLists, 0), 7, x, y);
+    yield* delayFrames(3);
+    for (let row = 0; row < 7; row++) for (let col = 0; col < 9; col++) screen.put(x + col, y + row, ' ');
+    copyPicTiles(state, screen, listAt(tileIdLists, 0), 7, shiftedX, y);
+    yield* delayFrames(3);
+    for (let row = 0; row < 7; row++) for (let col = 0; col < 9; col++) screen.put(x + col, y + row, ' ');
+  }
+}
+
+/** AnimCopyRowLeft/Right and AnimationSquishMonPic, preserving their pointer stepping exactly. */
+export function* animationSquishMonPic(state: BattleState, screen: BattleScreen): Program {
+  const player = playerTurn(state), y = player ? 5 : 0, leftX = player ? 5 : 16, rightX = player ? 3 : 14;
+  for (let cycle = 0; cycle < 4; cycle++) for (const direction of [0, 1]) {
+    state.mem[0xd09e] = direction; // wSquishMonCurrentDirection alias
+    const x = direction === 0 ? leftX : rightX;
+    for (let row = 0; row < 7; row++) {
+      if (direction === 0) {
+        for (let col = 0; col < 3; col++) screen.put(x - 1 + col, y + row, screen.at(x + col, y + row) ?? ' ');
+        screen.put(x + 2, y + row, ' '); // AnimCopyRowLeft returns at HL+3; caller DEC HL before blanking.
+      } else {
+        for (let col = 0; col < 3; col++) screen.put(x + 1 - col, y + row, screen.at(x - col, y + row) ?? ' ');
+        screen.put(x - 2, y + row, ' '); // AnimCopyRowRight returns at HL-3; caller INC HL before blanking.
+      }
+    }
+    yield* delayFrames(3);
+  }
+  animationHideMonPic(state, screen);
+  yield* delayFrames(1); // ld c,2 is dead before jp DelayFrame
+}
+
+/** AnimationSlideMonDownAndHide: two extracted partial lists then the blank wTempPic transfer. */
+export function* animationSlideMonDownAndHide(state: BattleState, host: PicVariantHost): Program {
+  const x = playerTurn(state) ? 1 : 12, y = playerTurn(state) ? 5 : 0;
+  for (const index of [1, 2]) {
+    const tileList = listAt(host.tileIdLists, index);
+    animationHideMonPic(state, host.screen);
+    copyPicTiles(state, host.screen, tileList, tileList.height, x, y);
+    yield* delayFrames(8);
+  }
+  animationHideMonPic(state, host.screen);
+  clearTempPic(state);
+  yield* copyTempPicToMonPic(state, host);
+}
+
+/** AnimationBoundUpAndDown: five full slide-down cycles, then ShowMonPic. */
+export function* animationBoundUpAndDown(state: BattleState, screen: BattleScreen, tileIdLists: readonly TileIdList[]): Program {
+  for (let i = 0; i < 5; i++) yield* animationSlideMonDown(state, screen, tileIdLists);
+  yield* animationShowMonPic(state, screen, tileIdLists);
+}
+
+/** AnimationSlideMonHalfOff: four columns at four frames each, then Delay3. */
+export function* animationSlideMonHalfOff(state: BattleState, screen: BattleScreen): Program {
+  yield* animationSlideMonOff(state, screen, 4, 4);
+  yield* delayFrames(3);
 }
 
 /** LoadFrontSpriteByMonIndex (home/pokemon.asm:98-137), including the "Rhydon trap". */
@@ -154,7 +262,7 @@ export function* changeMonPic(state: BattleState, host: PicVariantHost): Program
   state.wBattleMonSpecies2 = state.wCurSpecies = state.mem[PIC_VARIANT.wChangeMonPicPlayerTurnSpecies];
   getMonHeader(state, state.wCurSpecies);
   yield* loadMonBackPic(state, host.screen, host.backPicture(state));
-  copyPicTiles(state, host.screen, 7);
+  copyPicTiles(state, host.screen, listAt(host.tileIdLists, 0), 7, playerTurn(state) ? 1 : 12, playerTurn(state) ? 5 : 0);
   state.wBattleMonSpecies2 = saved;
   yield* setPalBattle(state, host.screen);
 }
@@ -192,7 +300,7 @@ export function* animationSubstitute(state: BattleState, host: PicVariantHost): 
     copyMonsterTile(state, host, 6, 3, 5); copyMonsterTile(state, host, 7, 4, 5);
   }
   yield* copyTempPicToMonPic(state, host);
-  yield* animationShowMonPic(state, host.screen);
+  yield* animationShowMonPic(state, host.screen, host.tileIdLists);
 }
 
 /** AnimationMinimizeMon: the black blob, Delay3, then shown. */
@@ -201,7 +309,7 @@ export function* animationMinimizeMon(state: BattleState, host: PicVariantHost):
   writeMinimized(state, host);
   yield* copyTempPicToMonPic(state, host);
   yield* delayFrames(3);
-  yield* animationShowMonPic(state, host.screen);
+  yield* animationShowMonPic(state, host.screen, host.tileIdLists);
 }
 
 /** HideSubstituteShowMonAnim: slide the doll away and bring the real (or minimized) mon back. */
@@ -212,7 +320,7 @@ export function* hideSubstituteShowMonAnim(state: BattleState, host: PicVariantH
   const move = player ? state.wPlayerMoveNum : state.wEnemyMoveNum;
   const status2 = player ? state.wPlayerBattleStatus2 : state.wEnemyBattleStatus2;
   if (status2 & HAS_SUBSTITUTE_UP) yield* animationSlideMonOff(state, host.screen);
-  else yield* animationSlideMonDown(state, host.screen);
+  else yield* animationSlideMonDown(state, host.screen, host.tileIdLists);
   if ((status1 & INVULNERABLE) === 0 && (move === FLY || move === DIG)) {
     // .flyOrDig: the picture VRAM is reloaded, but nothing is placed on the tilemap.
     if ((player ? state.wPlayerMonMinimized : state.wEnemyMonMinimized) !== 0) {
@@ -229,14 +337,14 @@ export function* hideSubstituteShowMonAnim(state: BattleState, host: PicVariantH
   }
   if (minimized !== 0) { yield* animationMinimizeMon(state, host); return; }
   yield* animationFlashMonPic(state, host);
-  yield* animationShowMonPic(state, host.screen);
+  yield* animationShowMonPic(state, host.screen, host.tileIdLists);
 }
 
 /** ReshowSubstituteAnim: slide off, the doll, and AnimationShowMonPic once more. */
 export function* reshowSubstituteAnim(state: BattleState, host: PicVariantHost): Program {
   yield* animationSlideMonOff(state, host.screen);
   yield* animationSubstitute(state, host);
-  yield* animationShowMonPic(state, host.screen);
+  yield* animationShowMonPic(state, host.screen, host.tileIdLists);
 }
 
 /** AnimateSubstituteBreaking: the minimized blob, or the mon's own picture again. */
@@ -246,5 +354,5 @@ export function* animateSubstituteBreaking(state: BattleState, host: PicVariantH
     return;
   }
   yield* animationFlashMonPic(state, host);
-  yield* animationShowMonPic(state, host.screen);
+  yield* animationShowMonPic(state, host.screen, host.tileIdLists);
 }
