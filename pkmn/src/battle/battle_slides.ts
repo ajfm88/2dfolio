@@ -6,10 +6,17 @@ import { battleGlyphTile } from './battle_screen';
 
 /** pret animations.asm:1259–1270,1870–1938. wSlideMonDelay aliases wSubAnimTransform ($D08A).
  * EnemyNextTile deliberately keeps the cartridge's comparison against $30. */
-export function* animationSlideMonOff(state: BattleState, screen: BattleScreen): Program {
-  state.mem[0xd08a] = 3;
+export function* callWithTurnFlipped<T>(state: BattleState, routine: () => Program<T>): Program<T> {
+  const savedTurn = state.hWhoseTurn;
+  state.hWhoseTurn = savedTurn ^ 1;
+  try { return yield* routine(); }
+  finally { state.hWhoseTurn = savedTurn; }
+}
+
+export function* animationSlideMonOff(state: BattleState, screen: BattleScreen, amount = 8, delay = 3): Program {
+  state.mem[0xd08a] = delay & 0xff;
   const enemy = state.hWhoseTurn !== 0, x = enemy ? 12 : 0, y = enemy ? 0 : 5;
-  for (let step = 0; step < 8; step++) {
+  for (let step = 0; step < amount; step++) {
     for (let row = 0; row < 7; row++) for (let col = 0; col < 8; col++) {
       const cell = screen.at(x + col, y + row) ?? ' ';
       const tile = typeof cell === 'number' ? cell : battleGlyphTile(cell);
@@ -20,9 +27,7 @@ export function* animationSlideMonOff(state: BattleState, screen: BattleScreen):
   }
 }
 export function* animationSlideEnemyMonOff(state: BattleState, screen: BattleScreen): Program {
-  state.hWhoseTurn ^= 1;
-  yield* animationSlideMonOff(state, screen);
-  state.hWhoseTurn ^= 1;
+  yield* callWithTurnFlipped(state, () => animationSlideMonOff(state, screen));
 }
 
 /** pret core.asm:6695-6718. HUD1 three tiles, HUD2+3 six; never the thirty-tile font entry at6692. */

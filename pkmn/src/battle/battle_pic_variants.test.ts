@@ -46,6 +46,7 @@ function rig(turn: 0 | 1): Rig {
   const renderTiles: BattleRenderTiles = { ...shared, pictures: new Map(shared.pictures) };
   return { s, driver, host: {
     screen, renderTiles, monsterSprite: monster, minimizedMonSprite: animations.minimizedMonSprite,
+    tileIdLists: animations.tables.tileIdLists,
     frontPicture: st => `front/${POKEDEX_ORDER[st.wCurPartySpecies - 1]}`,
     backPicture: st => `back/${POKEDEX_ORDER[st.wBattleMonSpecies2 - 1]}`,
   } };
@@ -132,7 +133,7 @@ describe('tilemap helpers', () => {
   it('AnimationSlideMonDown: seven Delay3 steps, each one row lower, cleared after each; 21 frames', () => {
     const r = rig(0), steps: (number | string | null)[][] = [];
     for (let i = 0; i < 49; i++) screen(r).put(1 + (i % 7), 5 + Math.floor(i / 7), 0x31 + Math.floor(i / 7) + 7 * (i % 7));
-    const out = run(r, animationSlideMonDown(r.s, screen(r)), frame => { if (frame % 3 === 1) steps.push(area(r, true)); });
+    const out = run(r, animationSlideMonDown(r.s, screen(r), r.host.tileIdLists), frame => { if (frame % 3 === 1) steps.push(area(r, true)); });
     expect(out.frames).toBe(21);
     steps.forEach((cells, step) => expect(cells, `step ${step}`).toEqual(Array.from({ length: 49 }, (_, i) => {
       const row = Math.floor(i / 7) - step;

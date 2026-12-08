@@ -2363,6 +2363,16 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      obtained. Known gaps stay in `notes/57-findings-backlog.md`. 14 of 36 milestones. **Next: the attack move
      animations** (#94, #184, #186, note 203).
 
+188. **Move animations checkpoint-04 splits into 04a and 04b** (Claude, 2026-12-06; note 203 §23.0). The enemy HUD
+     shake (`$E4`, and the unused `$E3`) needs renderer surface nothing else in the slice uses: separate BG maps 0
+     and 1, the window as a screen copy at `hWY` = 56, a BG-only `hSCX` shake, the CGB attribute maps 13 and 11, and
+     the back pic as 35 OAM entries.
+     - **04a:** the other 24 mon-picture effects, CallWithTurnFlipped, and the three battle tile-ID lists extracted
+       into `battle_animations.json`. The gate goes from 155 to 182.
+     - **04b:** the HUD shake, with its own brief. `ENEMY_HUD_SHAKE_ANIM` (`$A9`) keeps the stand-in until then.
+
+     The roles stay #186's.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

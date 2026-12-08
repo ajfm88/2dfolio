@@ -107,7 +107,7 @@ function blob(h: ReturnType<typeof setup>, enemy=false) {
   for(let y=0;y<56;y++)for(let x=0;x<56;x++)if(image.data[(y*56+x)*4]===0)black.push(y*56+x);
   expect(black).toEqual([1931,1932,1986,1987,1988,1989,2041,2042,2043,2044,2045,2046,2098,2099,2100,2101,2154,2157]);
 }
-it.each(['OFF','ON'] as const)('live Substitute turn respects the %s boundary and renders the published doll only OFF', animation => {
+it.each(['OFF','ON'] as const)('live Substitute turn respects the %s boundary and renders the published doll', animation => {
   const h=setup(animation);let left=false;
   for(let n=0;n<1500;n++) {
     h.tick();if(!h.menu())left=true;
@@ -126,13 +126,16 @@ it.each(['OFF','ON'] as const)('live Substitute turn respects the %s boundary an
     const area=renderBattleScreen(h.screen,h.session.renderTiles);
     expect(area.length).toBe(160*144*4);
     expect(h.s.mem.subarray(PIC_VARIANT.wTempPic,PIC_VARIANT.wTempPic+784).some(byte=>byte!==0)).toBe(true);
-  } else expect(picture(h)).toBe('back/151');
+  } else {
+    expect(picture(h)).toMatch(/^wTempPic#/);
+    expect(h.s.mem.subarray(PIC_VARIANT.wTempPic,PIC_VARIANT.wTempPic+784).some(byte=>byte!==0)).toBe(true);
+  }
 });
-it.each(['OFF','ON'] as const)('live Transform turn changes the back picture only with %s direct animation', animation => {
+it.each(['OFF','ON'] as const)('live Transform turn changes the back picture with %s animation', animation => {
   const h=setup(animation,'TRANSFORM');let left=false;
   for(let n=0;n<1500;n++){h.tick();if(!h.menu())left=true;if(left&&h.menu())break;}
   expect(left&&h.menu()).toBe(true);expect(h.s.wPlayerBattleStatus3&8).toBe(8);
-  expect(picture(h)).toBe(animation==='OFF'?'back/19':'back/151');
+  expect(picture(h)).toBe('back/19');
 });
 it('all execute/effect/trainer/item hide and reshow owners use the session screen and registry', () => {
   const h=setup(),s=h.s;

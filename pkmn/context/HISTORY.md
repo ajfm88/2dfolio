@@ -15,6 +15,70 @@ Newest first.
 
 ## Recent session archive
 
+### Archived STATUS session entries (moved 2026-12-06)
+
+### 2026-12-05 - Luna/Grok/Claude/User: move animations checkpoint-03 complete; end of day
+
+- Luna ported the four BG palettes (the SGB C byte on CGB), FlashScreenLong (SGB table, 2/1/1-frame delays, 48 frames), ShakeScreen (b = 8) and the water droplets (X carries over, 138 frames). The gate is 155 IDs (note 203 §20).
+- Grok PASS, 12 mutations (§21). Its one "miss" was false: Claude re-ran it, and checkpoint-02 tests catch it. Luna correctly found that the brief's Thunderpunch example had no nested flash; 12 real IDs do (§22).
+- Claude re-ran the gates: ROM 8,792/8,792; no-ROM 8,256 pass / 536 skip, 378 files; setup unchanged. The user's play-test passed.
+- **Next: Claude briefs checkpoint-04** (mon-picture effects plus CallWithTurnFlipped; queue row 0).
+
+### 2026-12-05 - Luna/Grok/Claude: move animations checkpoint-02 complete
+
+- Luna ported the interpreter core (note 203 §16): special-effect dispatch with `$E1`/`$FE`, both move-sound points (Growl/Roar add to the cry's modifiers), tileset 1, every per-ID routine, and the CGB's SGB-branch palettes (`wAnimPalette` `$F0`, the trade movie's `$F0`). The gate is computed from the data: 121 IDs now animate.
+- Grok PASS, 12/12 mutations (§17). Claude re-ran the gates: ROM 8,778/8,778; no-ROM 8,242 pass / 536 skip, 377 files; setup unchanged (§18).
+- The user's play-test passed. Their question about Route 25's striped patch south of Bill's house: it is a dock tile, not grass, as on the cartridge.
+- **Next: Claude briefs checkpoint-03** (screen and palette effects).
+- Claude briefed checkpoint-03 (note 203 §19; prompts `notes/211`/`212`): seven effects, gate 155.
+
+### 2026-12-05 - Luna/Grok/Claude: move animations checkpoint-01b complete
+
+- Luna extracted MoveSoundTable (166 raw rows) and the 43 Audio 2 battle sounds the moves use, plus `MOVE_SFX_FILES` (note 203 §12). She found that the brief's list missed `SFX_Peck` and added it from the source.
+- Grok PASS, 8 mutations (§13). Its one finding (the setup `SFX_NAMES` list unchecked) was false: Claude re-ran the mutation and `sfx_jingles.test.ts` catches it (§14).
+- Gates: ROM 8,756/8,756; no-ROM 8,220 pass / 536 skip, 376 files; typecheck, build, diff-check; setup idempotent with 44 + 44 new generated files. Nothing changes in play.
+- **Next: Claude briefs checkpoint-02** (the interpreter core, the `$F0` fix, a player gate).
+- Claude briefed checkpoint-02 (note 203 §15; prompts `notes/209`/`210`). A census of the data puts 121 IDs in the gate set; CallWithTurnFlipped moves to 04 (only special effects call it).
+
+### 2026-12-05 - Luna/Grok/Claude: move animations checkpoint-01a complete (`c1e7cd2`)
+
+- Luna extracted the whole animation data (note 203 §8). Claude's pre-review caught 15 deleted old test witnesses (§8.1). Luna restored them (`notes/206`, §8.2), +23 net tests.
+- Grok first returned a gate re-run instead of a review. On a follow-up it reviewed properly: PASS, 8 mutations (§9), with one low finding (an unwitnessed terminator guard). Claude added five terminator rows (§10).
+- Gates: ROM 8,703/8,703; no-ROM 8,216 pass / 487 skip, 375 files; typecheck, build, diff-check; setup idempotent. Nothing changes in play.
+- **Next: Claude briefs checkpoint-01b** (move sounds).
+
+### 2026-12-05 - Claude: move-animation plan (note 203) while the user walks B2
+
+- The user is playing B2's closing walkthrough. The result isn't in yet, and B2 stays open until it passes.
+- The user settled the move animations' bar and roles first (#186): frame-exact; Luna (extra high) implements, Grok reviews.
+- Claude traced `animations.asm` and the data and wrote note 203: 202 IDs, 39 special-effect commands, ~43 new battle SFX plus `MoveSoundTable`. There are 9–10 checkpoints, and IDs go live as their parts land (the gate set).
+- **Finding:** on CGB, Yellow sets `wOnSGB` = 1, so `wAnimPalette` is `$F0`. The live poof, ball and trade OAM use `$E4`. Checkpoint-02 fixes it, with a player check.
+- **The user's B2 closing walkthrough passed** ("all of the walkthrough passed"). Claude closed B2: PLAN (B2 ✅), DECISIONS #187, CLAUDE.md, PROJECT, STATUS. 14 of 36 milestones.
+- The user approved note 203 with §6's defaults (the palette fix in 02; the SameBoy measurement in 06). Claude briefed checkpoint-01a (note 203 §7) and wrote the prompts `notes/204` (Luna) and `notes/205` (Grok).
+- **Next:** the user sends 204 to Luna, then 205 to Grok; Claude then re-runs the gates and closes 01a out.
+
+### 2026-12-04 - Sol/opencode/Claude/User: B2 checkpoint-07c complete; end of day
+
+- Sol implemented Bill's Eevee list (BillsHousePokemonList): the LEFT_BILLS_HOUSE_AFTER_HELPING branch of `BILLS_HOUSE_PC` (`story/hidden_events.ts`), script commands `saveScreenBuffer2`/`restoreScreenBuffer2`/`displayPokedex`, and `main.ts`'s `field_pokedex`/`field_pokedex_return` states reusing `PokedexMenu.showData`. **Sol did not write §45** (reported in chat only); §47 records what changed instead.
+- opencode reviewed with `notes/202`: PASS, 8/8 mutations (§46).
+- Claude re-ran every gate: ROM 8,675/8,675; no-ROM 8,212 pass / 463 skip, 375 files; typecheck, build, `git diff --check` clean; setup changes nothing. Fixed style only: an unindented line, a duplicate `audio_flags` import, a trailing space in §46. Close-out §47.
+- **The user passed the whole §44.5 player gate.** Checkpoint 07 (a/b/c) is done; every B2 checkpoint is complete.
+- Save backups unchanged: `pkmn-save.txt`, `pkmn-save-2026-12-04-before-bill.txt`, `pkmn-save-2026-11-30.txt` (untracked user data, never touch or commit).
+- **Next: the user's B2 closing walkthrough (note 182 §2 item 8).** No prompt needed. When it passes, Claude closes B2: PLAN (B2 ✅, 14/36), DECISIONS (a closing entry like #182), CLAUDE.md *Where things stand*, PROJECT, STATUS. Then Claude plans the attack move animations (#94, #184).
+
+### 2026-12-04 - Sol/Grok/Nemotron/Claude/User: B2 checkpoints 07a and 07b complete; end of day
+
+- Sol implemented Pikachu's Bill's-house assets and emotions (note 182 §37); Grok PASSED (§38), 8/8 mutations caught, and appended cleanly (insertions only).
+- Claude re-ran the gates: ROM 8,645/8,645; no-ROM 8,183 pass / 462 skip, 372 files; setup idempotent (295 JSON, 544 PNGs, 1,142 files). Claude fixed a trailing blank line both missed and the static-export test title (§39), and updated the count lines.
+- No player gate: nothing changes in normal play. The faces and cries are first seen at 07b's gate.
+- Claude then briefed 07b (§40): `BillsHouse_Script` 0–9, the cell separator, the S.S. Ticket and guard swap, Bill 2 and `Route25ToggleBillsScript`. Engine pieces: the "?" emote, Pikachu's face from a map script, an unguarded Pikachu program call, the saved `BIT_PIKACHU_MAP_SCRIPT_ACTIVE` (it also gates the poison step, so the Pewter Pokécenter changes too) and a Route 25 load latch. Prompts `notes/199`/`200`.
+- The user sent 199 to Sol (§41) and 200 to Nemotron, which reviewed in Grok's role: PASS, 11/11 mutations (§42). Claude re-ran the gates: ROM 8,664/8,664; no-ROM 8,201 pass / 463 skip, 374 files; setup idempotent (545 PNGs, 1,143 files); no whitespace errors. Close-out §43; count lines updated.
+- **Player gate: Bill-Pokémon was invisible during Pikachu's entry sequence** (screens 2026-12-04). Script 0's two UpdateSprites used the font-loaded variant, which updates only Pikachu; Claude switched them to the plain UpdateSprites (`fontLoaded: false`, as `pewter_city.ts`) and added a live test without the rig's sprite refresh (fails on the old code). ROM 8,665/8,665; no-ROM 8,202 pass / 463 skip. The user then passed the whole §40.6 gate.
+- Backlog note 57:522 (Bill's half) is resolved.
+- The user's save was backed up again from Chrome's storage files (Route 25 (44,6) after Bill, 2.07 h). **Three untracked root save backups now, all user data, never touch or commit:** `pkmn-save.txt` (latest), `pkmn-save-2026-12-04-before-bill.txt` (Route 25 before Bill's event) and `pkmn-save-2026-11-30.txt` (Mt. Moon). Future prompts should name all three.
+- Claude then briefed 07c (§44): the PC's Eevee list, reusing the catch's Pokédex page and the blackboard's menu loop; cartridge details pinned: the cursor returns on the viewed species, menu order is internal ID ($66–$69), and the species is marked SEEN after its page. Prompts `notes/201`/`202` (the review prompt is reviewer-neutral).
+- The user then sent 201 to Sol and 202 to opencode (next entry).
+
 ### Archived STATUS session entries (moved 2026-12-04)
 
 ### 2026-12-04 - Sol/Grok/Claude/User: B2 checkpoint-06 complete

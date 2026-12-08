@@ -14,6 +14,8 @@ import {
 import { getMonsterPalette, getPaletteColors } from '../renderer/palettes';
 import { dmgShadeMapping } from '../renderer/palette_shades';
 import { TileMap, VideoCopyQueue, captureTextBox } from '../renderer/screen_model';
+import { BATTLE_BG_ATTRIBUTE_MAP } from './battle_attributes';
+import type { BgMapAttributePacket } from '../rom/extractors/battle_animations';
 
 export type BattleCell = number | string;
 export type Rgb = readonly [number, number, number];
@@ -106,26 +108,40 @@ export class BattleScreen {
   wx = 7;
   /** rWY. $90 hides the window below the screen; serviced VBlank copies a bound hWY. */
   wy = 0;
-  private windowRegisters?: { readonly wy: number; readonly disabled: number };
+  private windowRegisters?: { readonly wy: number; readonly disabled: number; readonly scx?: number };
   /** pret home/vblank.asm:19-26. Bind the animation's WRAM/HRAM views, without duplicate register storage. */
-  bindWindowRegisters(registers: { readonly wy: number; readonly disabled: number }): void {
+  bindWindowRegisters(registers: { readonly wy: number; readonly disabled: number; readonly scx?: number }): void {
     this.windowRegisters = registers;
+  }
+  private writeAutoBGTransferEnabled?: (enabled: boolean) => void;
+  /** Bind hAutoBGTransferEnabled for CPU routines that toggle transfers while copying Buffer 2. */
+  bindAutoBGTransferRegister(writeEnabled: (enabled: boolean) => void): void {
+    this.writeAutoBGTransferEnabled = writeEnabled;
+  }
+  private setAutoBGTransferEnabled(enabled: boolean): void {
+    textBgTransfer.enabled = enabled;
+    this.writeAutoBGTransferEnabled?.(enabled);
   }
   get disableVBlankWYUpdate(): number { return this.windowRegisters?.disabled ?? 0; }
   /** pret init_battle.asm:104-117: transfer into the shown BG1 window by default. */
-  transferDestination: 0x98 | 0x9c = 0x9c;
+  transferDestination: 0x98 | 0x9c | 0x9b20 = 0x9c;
   scx = 0;
   scy = 0;
   /** Whole-scanline SCX for LY 64–95. Null disables both split overrides. */
   scxSplit: number | null = null;
   /** core.asm:80: after LY96's write. Null retains scx; used only while scxSplit is active. */
   scxAfterSplit: number | null = null;
+  /** BG-only SCX latched for each visible line. Null keeps the existing register/raster path. */
+  scxLines: readonly number[] | null = null;
   lcdOn = true;
   /** Non-zero while SET_PAL_BATTLE is in its discarded-VBlank hold. vblank() throws. */
   paletteHold = 0;
+  private bgMapAttributesHold = 0;
 
   private readonly map = new TileMap<BattleCell>(() => ' ');
   private readonly background: BattleCell[] = Array(BG_COLUMNS * BG_ROWS).fill(' ');
+  private readonly bg0Attributes = [...BATTLE_BG_ATTRIBUTE_MAP];
+  private readonly bg1Attributes = [...BATTLE_BG_ATTRIBUTE_MAP];
   private buffer2: readonly BattleCell[] = this.cells;
   private readonly front: (BattlePicSlot | null)[] = Array(49).fill(null);
   private readonly back: (BattlePicSlot | null)[] = Array(49).fill(null);
@@ -148,6 +164,10 @@ export class BattleScreen {
   bgAt(x: number, y: number): BattleCell | null {
     if (x < 0 || x >= BG_COLUMNS || y < 0 || y >= BG_ROWS) return null;
     return this.background[y * BG_COLUMNS + x];
+  }
+  bgAttributeAt(map: 0 | 1, x: number, y: number): number {
+    if (x < 0 || x >= BG_COLUMNS || y < 0 || y >= BG_ROWS) return 0;
+    return (map === 0 ? this.bg0Attributes : this.bg1Attributes)[y * BG_COLUMNS + x] ?? 0;
   }
   put(x: number, y: number, value: BattleCell): void { this.map.put(x, y, value); }
   putBg(x: number, y: number, value: BattleCell): void {
@@ -189,6 +209,14 @@ export class BattleScreen {
   /** pret core.asm:6433-6443, init_battle.asm:173-178. Same seven serviced frames, separate sprite VRAM. */
   *copySpritePicture(picture: string, flipped = false): Generator<void> {
     yield* this.copyTiles(49, index => { this.spritePictures[index] = { picture, tile: index }; this.spriteFlips[index] = flipped; });
+  }
+  /** AnimationShakeEnemyHUD: CopyVideoData from the live vBackPic slots to vSprites, retaining owner and flip. */
+  *copyBackPictureToSprites(): Generator<void> {
+    yield* this.copyTiles(49, index => {
+      const slot = this.back[index];
+      this.spritePictures[index] = slot && { ...slot };
+      this.spriteFlips[index] = this.backFlips[index];
+    });
   }
   /** pret core.asm:6692-6693. Extra font (30), then the HUD-only entry (3 + 6). */
   *loadHudAndHpBarAndStatusTilePatterns(): Generator<void> {
@@ -247,6 +275,21 @@ export class BattleScreen {
     yield* this.paletteFrames();
   }
 
+  /** LoadBGMapAttributes: each packet replaces 576 bytes in both maps and leaves rows 18–31 untouched. */
+  *loadBgMapAttributes(packet: BgMapAttributePacket): Program {
+    if (packet.bg0.length !== 18 * BG_COLUMNS || packet.bg1.length !== 18 * BG_COLUMNS)
+      throw new Error('BG attribute packet halves must each be 576 bytes');
+    this.bg0Attributes.splice(0, packet.bg0.length, ...packet.bg0);
+    this.bg1Attributes.splice(0, packet.bg1.length, ...packet.bg1);
+    if (!this.lcdOn) return;
+    this.bgMapAttributesHold = 2;
+    try {
+      yield 'held';
+      this.bgMapAttributesHold = 1;
+      yield 'held';
+    } finally { this.bgMapAttributesHold = 0; }
+  }
+
   /** pret animations.asm:599-617,2770-2775; home/copy2.asm:226-239, tilemap.asm:9-28.
    * ClearScreen and both destination writes each include Delay3, plus the enabled BG0 Delay3.
    * BG0 is the backdrop exposed by wy; the renderer's shown window always reads BG1.
@@ -272,9 +315,9 @@ export class BattleScreen {
 
   /** pret home/tilemap.asm:15-28. Restore CPU tiles and leave automatic transfers enabled. */
   loadScreenTilesFromBuffer2(): void {
-    textBgTransfer.enabled = false;
+    this.setAutoBGTransferEnabled(false);
     this.buffer2.forEach((cell, index) => { this.map.set(index, cell); });
-    textBgTransfer.enabled = true;
+    this.setAutoBGTransferEnabled(true);
   }
 
   /**
@@ -283,12 +326,24 @@ export class BattleScreen {
    */
   vblank(box?: TextBox, advanceText = false): number | null {
     if (this.paletteHold > 0) throw new Error('SET_PAL_BATTLE hold');
+    if (this.bgMapAttributesHold > 0) throw new Error('LoadBGMapAttributes hold');
     if (box?.active && box.displaySession) throw new Error('Battle text requires standalone PrintText');
     if (this.windowRegisters && this.disableVBlankWYUpdate === 0) this.wy = this.windowRegisters.wy;
+    if (this.windowRegisters?.scx !== undefined) this.scx = this.windowRegisters.scx;
     this.captureText(box);
-    const third = this.map.transferThird(this.transferDestination === 0x98
-      ? (source, cell) => { this.background[Math.floor(source / SCREEN_WIDTH) * BG_COLUMNS + source % SCREEN_WIDTH] = cell; }
-      : undefined);
+    const third = this.transferDestination === 0x98
+      ? this.map.transferThird((source, cell) => {
+        this.background[Math.floor(source / SCREEN_WIDTH) * BG_COLUMNS + source % SCREEN_WIDTH] = cell;
+      })
+      : this.transferDestination === 0x9b20
+        ? this.map.transferThird((source, cell) => {
+          const row = Math.floor(source / SCREEN_WIDTH), column = source % SCREEN_WIDTH;
+          if (row < 7) this.background[(25 + row) * BG_COLUMNS + column] = cell;
+        }, source => {
+          const row = Math.floor(source / SCREEN_WIDTH), column = source % SCREEN_WIDTH;
+          return row < 7 ? null : (row - 7) * SCREEN_WIDTH + column;
+        })
+        : this.map.transferThird();
     this.copies.service();
     this.shownOam = this.pending.map(entry => ({ ...entry }));
     if (box?.active) {

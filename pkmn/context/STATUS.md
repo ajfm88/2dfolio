@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-12-05 (local) · **Phase:** **B2 (Cerulean) is complete** (DECISIONS #187; 14 of 36 milestones): the user's closing walkthrough passed 2026-12-05. **Now: the attack move animations** (#94, #184, #186), note 203; checkpoints 01a–03 are complete (155 of 202 IDs play under ON). **Next: Claude briefs checkpoint-04.** Luna implements, Grok reviews, the user play-tests.
+**Last updated:** 2026-12-07 (local) · **Phase:** **B2 (Cerulean) is complete** (DECISIONS #187; 14 of 36 milestones): the user's closing walkthrough passed 2026-12-05. **Now: the attack move animations** (#94, #184, #186), note 203; checkpoints 01a–06 are complete and player-verified (**all 202 IDs play under ON**). **Next: checkpoint-06b, the SameBoy measurement** (note 203 §43): the user sends `notes/223` to Luna, then `notes/224` to Grok.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -135,7 +135,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 ## In progress
 
-**B2 (Cerulean) is complete** (2026-12-05, #187); the user's closing walkthrough passed. **The move animations (note 203) are in progress:** checkpoints 01a, 01b, 02 and 03 are complete and player-verified, and 155 of 202 animation IDs play under ON. Next: Claude briefs checkpoint-04. The B2 detail below is kept for reference.
+**B2 (Cerulean) is complete** (2026-12-05, #187); the user's closing walkthrough passed. **The move animations (note 203) are in progress:** checkpoints 01a, 01b, 02 and 03 are complete and player-verified. 04a is complete (note 203 §27), and 182 of 202 animation IDs play under ON. 04b is complete too (§28–§31, Grok PASS), and so is 05 (§32–§35, Grok PASS): 199 of 202 IDs play under ON. 06 is complete too (§36–§42): the wavy screen. It FAILed its first review on Claude's brief, was repaired, and then passed. **All 202 IDs play under ON.** **The user's play-test of 04a, 04b, 05 and 06 passed (2026-12-07).** Next is 06b, the SameBoy measurement. When the user is away, reviews go to a Claude Haiku subagent (high effort) instead of Grok or Nemotron. Luna's browser smoke is always time-boxed to about 30 minutes, with no walking for random encounters. The B2 detail below is kept for reference.
 
 **B2 (Cerulean): checkpoints 01–07c complete** (2026-12-04; note 182, DECISIONS #183): eight checkpoints, the same bar and roles as B1. Checkpoints 01 (Cerulean City, its Pokécenter and Mart), 02a (the Trashed House, the Badge House), 02b (the Bike Shop, Melanie's house), 03 (the rival and the Rocket thief), 04 (the Gym and Misty), 05 (Route 24 and Nugget Bridge) and 06 (Route 25 and Bill's house map) are player-verified. Checkpoint-07 is split into 07a (Pikachu's assets and emotions; complete, §36–§39), 07b (the live event; complete, player-verified, §40–§43) and 07c (the Eevee list; complete, player-verified, §44–§47). Only the closing walkthrough remains. The Trashed House door guard moves only for Bill's S.S. Ticket (checkpoint-07) or the Rocket. B1 closed after the user's walkthrough (#182; note 151 holds its full log).
 
@@ -186,7 +186,17 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~Move animations checkpoint-02~~ | Done 2026-12-05 (note 203 §15–§18): the interpreter core; 121 animation IDs play under ON; the `$F0` palette fix; Luna; Grok PASS 12/12 mutations; player-verified. |
 | — | ~~Brief move animations checkpoint-03~~ | Done 2026-12-05 (note 203 §19; prompts `notes/211`/`212`). |
 | — | ~~Move animations checkpoint-03~~ | Done 2026-12-05 (note 203 §19–§22): the four BG palettes, FlashScreenLong, ShakeScreen, water droplets; 155 IDs play under ON; Luna; Grok PASS; player-verified. |
-| 0 | **Brief move animations checkpoint-04 — START HERE** | Claude writes note 203 §23 and prompts `notes/213` (Luna) / `notes/214` (Grok), same bar and roles. Scope: note 203 §2 item 5, the mon-picture effects (wire the ported 08b routines as commands; port slide up/half off/down-and-hide, move horizontally/reset, both blinks, squish, bounce, shake back and forth, enemy HUD shake), plus CallWithTurnFlipped (§15.3.6). Recompute the gate from the data before writing the brief; Tackle and Quick Attack go live here. Name real moves in the brief only after checking their rows in `data/moves/animations.asm` (§22: the §19 Thunderpunch example was wrong). |
+| — | ~~Brief move animations checkpoint-04~~ | Done 2026-12-06: split into 04a/04b (#188); 04a briefed (note 203 §23; prompts `notes/213`/`214`). |
+| — | ~~Move animations checkpoint-04a~~ | Done 2026-12-06 (note 203 §23–§27): 22 mon-picture effects (31 ported in all), CallWithTurnFlipped, the three tile-ID lists, ball HIDEPIC/SHOWPIC through PlayAnimation; 182 IDs play under ON; Luna; Haiku-subagent review FAIL on tests, then Luna's fixes (§26) and Claude's re-run passed. Player gate passed 2026-12-07. |
+| — | ~~Brief move animations checkpoint-04b~~ | Done 2026-12-06 (note 203 §28; prompts `notes/215`/`216`). |
+| — | ~~Move animations checkpoint-04b~~ | Done 2026-12-06 (note 203 §28–§31): the enemy HUD shake `$A9`; the `$9B20` transfer, per-map CGB attributes, SCX from `hSCX`; 183 IDs play under ON; Luna; Grok PASS (one test gap, which Claude closed). Player gate passed 2026-12-07. |
+| — | ~~Brief move animations checkpoint-05~~ | Done 2026-12-06 (note 203 §32; prompts `notes/217`/`218`). |
+| — | ~~Move animations checkpoint-05~~ | Done 2026-12-06 (note 203 §32–§35): the OAM object effects `$E2`/`$ED`/`$EC`/`$E7`/`$E6`; six ROM tables (DeltaXs 128 bytes, the Petal Dance overrun kept); 199 IDs play under ON; Luna; Grok PASS (one low test gap at `$CD3D`, which Claude closed). Player gate passed 2026-12-07. |
+| — | ~~Brief move animations checkpoint-06~~ | Done 2026-12-06 (note 203 §36; prompts `notes/219`/`220`). |
+| — | ~~Move animations checkpoint-06~~ | Done 2026-12-07 (note 203 §36–§42): the `$D8` wavy screen. 143 frames (127 visible scans; the pointer steps by 2); rows Psychic/Night Shade 191, Psywave 223; per-line BG SCX in the renderer; **202 of 202 IDs play under ON**. Luna; Grok FAIL on Claude's brief (§38), repaired (§40), Grok PASS (§41). Player gate passed 2026-12-07. |
+| 0 | **Move animations checkpoint-06b — SameBoy measurement — START HERE** (user request, 2026-12-07) | The plan's §3.6 recommendation, which Claude's §36 brief left out. Capture Psychic's per-line SCX on the user's ROM with the pinned-SameBoy probe pipeline (`notes/128-opening-checkpoint-12b2c2/`: fetch-sameboy.py, movie-sameboy.c) and commit it as a fixture that the wavy-screen ledger must match. It confirms §39.1's count by measurement (Claude's §36 count was wrong; Grok's §38 count, adopted in §39, passed §41). **Briefed** (note 203 §43): the user sends `notes/223` to Luna, then `notes/224` to Grok (§45). If the measurement disagrees, Luna stops and reports. |
+| 1 | Move animations checkpoint-07 | Audit pass 1 and the debug animation viewer (note 203 §4 item 8). |
+| 2 | Move animations checkpoint-08 | Audit pass 2 and close-out, with the user's battles (note 203 §4 item 9). Then C1 (Vermilion). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -269,64 +279,55 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-12-05 - Luna/Grok/Claude/User: move animations checkpoint-03 complete; end of day
+### 2026-12-07 - Luna/Grok/Claude: move animations checkpoint-06 complete (player gate pending)
 
-- Luna ported the four BG palettes (the SGB C byte on CGB), FlashScreenLong (SGB table, 2/1/1-frame delays, 48 frames), ShakeScreen (b = 8) and the water droplets (X carries over, 138 frames). The gate is 155 IDs (note 203 §20).
-- Grok PASS, 12 mutations (§21). Its one "miss" was false: Claude re-ran it, and checkpoint-02 tests catch it. Luna correctly found that the brief's Thunderpunch example had no nested flash; 12 real IDs do (§22).
-- Claude re-ran the gates: ROM 8,792/8,792; no-ROM 8,256 pass / 536 skip, 378 files; setup unchanged. The user's play-test passed.
-- **Next: Claude briefs checkpoint-04** (mon-picture effects plus CallWithTurnFlipped; queue row 0).
+- Luna repaired `$D8` to §39 (§40): 143 frames, the pointer stepping by 2, a stand-in branch test and the `$FFBA` mirror.
+- Grok re-reviewed (§41): PASS, no findings, 13 mutations all caught.
+- Claude re-ran the gates: ROM 8,847/8,847; no-ROM 8,305 pass / 542 skip, 382 files; build clean. Claude closed out (§42) and committed.
+- The §38 review ran overnight because every mutation ran the full suite. Prompts now run each mutation against its covering files only.
+- **Next:** 06b (SameBoy measurement; Claude briefs it).
+- **The user's play-test passed** (2026-12-07): the player gates for 04a (§23.6), 04b (§28.7), 05 (§32.6) and 06 (§36.7). The user asked whether a burn showing the poison-style animation is right: it is. `HandlePoisonBurnLeechSeed` plays `BURN_PSN_ANIM` for both (`core.asm:479-504`).
+- Claude briefed 06b (note 203 §43; prompts `notes/223` Luna, `notes/224` review): inject the ROM's `AnimationWavyScreen` into pinned SameBoy (note 128's toolchain), record per-line SCX at mode-3 entry, and commit a fixture that a ROM-free test holds the port's ledger to.
 
-### 2026-12-05 - Luna/Grok/Claude: move animations checkpoint-02 complete
+### 2026-12-06/07 - Luna/Grok/Claude: move animations checkpoint-06 FAIL (repaired the next morning)
 
-- Luna ported the interpreter core (note 203 §16): special-effect dispatch with `$E1`/`$FE`, both move-sound points (Growl/Roar add to the cry's modifiers), tileset 1, every per-ID routine, and the CGB's SGB-branch palettes (`wAnimPalette` `$F0`, the trade movie's `$F0`). The gate is computed from the data: 121 IDs now animate.
-- Grok PASS, 12/12 mutations (§17). Claude re-ran the gates: ROM 8,778/8,778; no-ROM 8,242 pass / 536 skip, 377 files; setup unchanged (§18).
-- The user's play-test passed. Their question about Route 25's striped patch south of Bill's house: it is a dock tile, not grass, as on the cartridge.
-- **Next: Claude briefs checkpoint-03** (screen and palette effects).
-- Claude briefed checkpoint-03 (note 203 §19; prompts `notes/211`/`212`): seven effects, gate 155.
+- Luna implemented `$D8` (note 203 §37) to Claude's §36 brief: the renderer's per-line BG SCX override, WavyScreenLineOffsets, and the routine; the gate is 202 of 202. Smoke not completed: there was no browser tool in her environment.
+- Grok reviewed (§38): **FAIL**. High: the loop exits **twice** per frame, because the `rLY` check after H-blank's second write lands in the next line. So there are 128 scans (127 visible), the pointer steps by 2, and the routine is 143 frames, not 269. Low: the ON stand-in branch is unreached by any test. Note: `loadScreenTilesFromBuffer2` doesn't mirror `$FFBA`.
+- Both were Claude's brief errors (§36.3.2, and the Psywave rings, which mode 0 already clears). Claude re-checked Grok's cycle count and agrees. §39 holds the corrected model and the repair brief; `notes/221` (Luna) and `notes/222` (Grok) are ready.
+- **Nothing is committed.** Luna's code, her §37, Grok's §38, Claude's §39 and the prompts sit in the working tree.
+- The user asked for **06b (the SameBoy measurement)** in the queue. It is row 1, after the repair.
 
-### 2026-12-05 - Luna/Grok/Claude: move animations checkpoint-01b complete
+### 2026-12-06 - Luna/Grok/Claude: move animations checkpoint-05 complete (player gate pending)
 
-- Luna extracted MoveSoundTable (166 raw rows) and the 43 Audio 2 battle sounds the moves use, plus `MOVE_SFX_FILES` (note 203 §12). She found that the brief's list missed `SFX_Peck` and added it from the source.
-- Grok PASS, 8 mutations (§13). Its one finding (the setup `SFX_NAMES` list unchecked) was false: Claude re-ran the mutation and `sfx_jingles.test.ts` catches it (§14).
-- Gates: ROM 8,756/8,756; no-ROM 8,220 pass / 536 skip, 376 files; typecheck, build, diff-check; setup idempotent with 44 + 44 new generated files. Nothing changes in play.
-- **Next: Claude briefs checkpoint-02** (the interpreter core, the `$F0` fix, a player gate).
-- Claude briefed checkpoint-02 (note 203 §15; prompts `notes/209`/`210`). A census of the data puts 121 IDs in the gate set; CallWithTurnFlipped moves to 04 (only special effects call it).
+- Luna ported the five OAM object effects (note 203 §33): the spiral (110 frames), shoot balls (21), shoot many (109), leaves and petals (166 each). She extracted six ROM tables at their sym addresses; DeltaXs is 128 bytes, so Petal Dance's overrun bug reads the ROM's bytes. The gate is 199; 14 mutations were all caught. Her smoke was blocked by a policy on the Edge launch and is recorded as not completed.
+- Grok reviewed: PASS (§34). Its one low finding: no test read the `$CD3D` alias (wSavedY = wFallingObjectsMovementData). Claude added a test that catches that mutation (§35).
+- Claude re-ran the gates: ROM 8,836/8,836; no-ROM 8,295 pass / 541 skip, 381 files; setup unchanged.
+- **Next:** Claude briefs checkpoint-06 (`$D8` wavy screen: Psychic, Night Shade, Psywave). The user play-tests 04a, 04b and 05.
+- Claude briefed checkpoint-06 (note 203 §36; prompts `notes/219` Luna, `notes/220` review). The loop races the beam: by Claude's M-cycle count there are two rSCX writes per H-blank and one outer iteration per frame, so 255 iterations, 254 visible wavy frames and 269 frames in all. gen1recomp's 128 frames contradicts that, so the brief has Luna and the reviewer re-derive it. Quirks to keep: line 0 shows `hSCX` (2 after the intro); ClearScreen's blank lands in the hidden BG0; Psywave's sound-wave sprites stay on screen.
 
-### 2026-12-05 - Luna/Grok/Claude: move animations checkpoint-01a complete (`c1e7cd2`)
+### 2026-12-06 - Luna/Grok/Claude: move animations checkpoint-04b complete (player gate pending)
 
-- Luna extracted the whole animation data (note 203 §8). Claude's pre-review caught 15 deleted old test witnesses (§8.1). Luna restored them (`notes/206`, §8.2), +23 net tests.
-- Grok first returned a gate re-run instead of a review. On a follow-up it reviewed properly: PASS, 8 mutations (§9), with one low finding (an unwitnessed terminator guard). Claude added five terminator rows (§10).
-- Gates: ROM 8,703/8,703; no-ROM 8,216 pass / 487 skip, 375 files; typecheck, build, diff-check; setup idempotent. Nothing changes in play.
-- **Next: Claude briefs checkpoint-01b** (move sounds).
+- Luna ported the enemy HUD shake (`$E4`/`$E3`, `$A9`; note 203 §29). It is 67 frames, 4 of them held. She extracted both CGB attribute packets from the ROM and made the first battle-renderer change: the `$9B20` split transfer, per-map attributes, and SCX latched from `hSCX`. The gate is 183. She caught one weak test herself, with her own mutations.
+- The user is home again, so Grok reviewed: PASS (§30). Its one test gap (the unaligned window path reading BG0's attributes) was closed by Claude's new test, which catches that mutation.
+- Brief error: the "overrun" in §28.2.1 was wrong. The block has 18 source rows. Corrected in §31.
+- Claude re-ran the gates: ROM 8,818/8,818; no-ROM 8,278 pass / 540 skip, 380 files; setup unchanged.
+- **Next:** the user play-tests 04a and 04b; then Claude briefs checkpoint-05.
+- Claude briefed checkpoint-05 (note 203 §32; prompts `notes/217` Luna, `notes/218` Grok): five OAM effects, with frame totals 110/21/109/166/166. Finding: Petal Dance's petals 9 and 10 skip the wrap test, so their X deltas run into the ROM bytes after FallingObjects_DeltaXs. A Gen 1 bug, kept; 128 bytes are extracted.
 
-### 2026-12-05 - Claude: move-animation plan (note 203) while the user walks B2
+### 2026-12-06 - Luna/Haiku/Claude: move animations checkpoint-04a complete (player gate pending)
 
-- The user is playing B2's closing walkthrough. The result isn't in yet, and B2 stays open until it passes.
-- The user settled the move animations' bar and roles first (#186): frame-exact; Luna (extra high) implements, Grok reviews.
-- Claude traced `animations.asm` and the data and wrote note 203: 202 IDs, 39 special-effect commands, ~43 new battle SFX plus `MoveSoundTable`. There are 9–10 checkpoints, and IDs go live as their parts land (the gate set).
-- **Finding:** on CGB, Yellow sets `wOnSGB` = 1, so `wAnimPalette` is `$F0`. The live poof, ball and trade OAM use `$E4`. Checkpoint-02 fixes it, with a player check.
-- **The user's B2 closing walkthrough passed** ("all of the walkthrough passed"). Claude closed B2: PLAN (B2 ✅), DECISIONS #187, CLAUDE.md, PROJECT, STATUS. 14 of 36 milestones.
-- The user approved note 203 with §6's defaults (the palette fix in 02; the SameBoy measurement in 06). Claude briefed checkpoint-01a (note 203 §7) and wrote the prompts `notes/204` (Luna) and `notes/205` (Grok).
-- **Next:** the user sends 204 to Luna, then 205 to Grok; Claude then re-runs the gates and closes 01a out.
+- Luna ported checkpoint-04a (note 203 §24): the three tile-ID lists extracted from the ROM, CallWithTurnFlipped, and 22 picture effects (§23.1 miscounted them as 24; the right total is 31). The gate is 182 IDs. She corrected Squish's tile shifts to the ASM. Her browser smoke stalled for over an hour on Route 1 waiting for an encounter, and was dropped.
+- The user is away, so a Claude Haiku subagent reviewed (§25): FAIL on the tests, not the code. It found one undisclosed weakened assertion, 4 of 16 mutations missed, and thin ledgers. Luna fixed the tests only (§26).
+- Claude re-ran the gates (§27): ROM 8,811/8,811; no-ROM 8,272 pass / 539 skip, 379 files; typecheck, build, diff-check; setup unchanged. Two of the previously missed mutations are now caught.
+- **Next: Claude briefs 04b.** The user play-tests 04a (§23.6) when home.
+- Claude briefed 04b (note 203 §28; prompts `notes/215` Luna, `notes/216` review). The enemy HUD shake is 67 frames. Its CGB attribute packet's BG1 half reads 192 bytes past its block, which is pinned as ROM bytes. The smoke test is time-boxed to 30 minutes.
 
-### 2026-12-04 - Sol/opencode/Claude/User: B2 checkpoint-07c complete; end of day
+### 2026-12-06 - Claude: move animations checkpoint-04a briefed
 
-- Sol implemented Bill's Eevee list (BillsHousePokemonList): the LEFT_BILLS_HOUSE_AFTER_HELPING branch of `BILLS_HOUSE_PC` (`story/hidden_events.ts`), script commands `saveScreenBuffer2`/`restoreScreenBuffer2`/`displayPokedex`, and `main.ts`'s `field_pokedex`/`field_pokedex_return` states reusing `PokedexMenu.showData`. **Sol did not write §45** (reported in chat only); §47 records what changed instead.
-- opencode reviewed with `notes/202`: PASS, 8/8 mutations (§46).
-- Claude re-ran every gate: ROM 8,675/8,675; no-ROM 8,212 pass / 463 skip, 375 files; typecheck, build, `git diff --check` clean; setup changes nothing. Fixed style only: an unindented line, a duplicate `audio_flags` import, a trailing space in §46. Close-out §47.
-- **The user passed the whole §44.5 player gate.** Checkpoint 07 (a/b/c) is done; every B2 checkpoint is complete.
-- Save backups unchanged: `pkmn-save.txt`, `pkmn-save-2026-12-04-before-bill.txt`, `pkmn-save-2026-11-30.txt` (untracked user data, never touch or commit).
-- **Next: the user's B2 closing walkthrough (note 182 §2 item 8).** No prompt needed. When it passes, Claude closes B2: PLAN (B2 ✅, 14/36), DECISIONS (a closing entry like #182), CLAUDE.md *Where things stand*, PROJECT, STATUS. Then Claude plans the attack move animations (#94, #184).
-
-### 2026-12-04 - Sol/Grok/Nemotron/Claude/User: B2 checkpoints 07a and 07b complete; end of day
-
-- Sol implemented Pikachu's Bill's-house assets and emotions (note 182 §37); Grok PASSED (§38), 8/8 mutations caught, and appended cleanly (insertions only).
-- Claude re-ran the gates: ROM 8,645/8,645; no-ROM 8,183 pass / 462 skip, 372 files; setup idempotent (295 JSON, 544 PNGs, 1,142 files). Claude fixed a trailing blank line both missed and the static-export test title (§39), and updated the count lines.
-- No player gate: nothing changes in normal play. The faces and cries are first seen at 07b's gate.
-- Claude then briefed 07b (§40): `BillsHouse_Script` 0–9, the cell separator, the S.S. Ticket and guard swap, Bill 2 and `Route25ToggleBillsScript`. Engine pieces: the "?" emote, Pikachu's face from a map script, an unguarded Pikachu program call, the saved `BIT_PIKACHU_MAP_SCRIPT_ACTIVE` (it also gates the poison step, so the Pewter Pokécenter changes too) and a Route 25 load latch. Prompts `notes/199`/`200`.
-- The user sent 199 to Sol (§41) and 200 to Nemotron, which reviewed in Grok's role: PASS, 11/11 mutations (§42). Claude re-ran the gates: ROM 8,664/8,664; no-ROM 8,201 pass / 463 skip, 374 files; setup idempotent (545 PNGs, 1,143 files); no whitespace errors. Close-out §43; count lines updated.
-- **Player gate: Bill-Pokémon was invisible during Pikachu's entry sequence** (screens 2026-12-04). Script 0's two UpdateSprites used the font-loaded variant, which updates only Pikachu; Claude switched them to the plain UpdateSprites (`fontLoaded: false`, as `pewter_city.ts`) and added a live test without the rig's sprite refresh (fails on the old code). ROM 8,665/8,665; no-ROM 8,202 pass / 463 skip. The user then passed the whole §40.6 gate.
-- Backlog note 57:522 (Bill's half) is resolved.
-- The user's save was backed up again from Chrome's storage files (Route 25 (44,6) after Bill, 2.07 h). **Three untracked root save backups now, all user data, never touch or commit:** `pkmn-save.txt` (latest), `pkmn-save-2026-12-04-before-bill.txt` (Route 25 before Bill's event) and `pkmn-save-2026-11-30.txt` (Mt. Moon). Future prompts should name all three.
-- Claude then briefed 07c (§44): the PC's Eevee list, reusing the catch's Pokédex page and the blackboard's menu loop; cartridge details pinned: the cursor returns on the viewed species, menu order is internal ID ($66–$69), and the species is marked SEEN after its page. Prompts `notes/201`/`202` (the review prompt is reviewer-neutral).
-- The user then sent 201 to Sol and 202 to opencode (next entry).
+- Claude read the checkpoint-04 routines in `animations.asm` (993-1004, 1226-1552, 1647-1702, 1808-1957, 2020-2353, 2415-2468, 2654-2766) and computed the gate from the data.
+- **Split (#188):** the enemy HUD shake (`$E4`/`$E3`) needs separate BG maps, the window copy, CGB attribute maps 13/11 and back-pic OAM, so it is checkpoint-04b. 04a has the other 24 effects plus CallWithTurnFlipped, and grows the gate from 155 to 182 (Tackle, Quick Attack, Seismic Toss, Dig, Splash, Substitute, Transform, …).
+- **Two findings drove the brief:**
+  - Acid Armor's `SlideDownMonTiles_7x5`/`7x3` are ROM bytes, so 04a extracts the three tile-ID lists. Only `battle_animations.json` changes.
+  - The ball toss inlines HIDEPIC/SHOWPIC. They now go through PlayAnimation, and the ball tests stay unchanged.
+- Note 203 §23 holds the brief; the prompts are `notes/213` (Luna) and `notes/214` (Grok). The cited moves were checked against their data rows.
+- **Next:** the user sends 213 to Luna, then 214 to Grok. Claude then re-runs the gates and closes out.

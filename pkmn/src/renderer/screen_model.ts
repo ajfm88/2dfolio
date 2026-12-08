@@ -40,13 +40,18 @@ export class TileMap<C> {
    * AutoBgMapTransfer's copy, without the tick: the third it copies now, or null while disabled. By default the
    * cells go to the shown copy; a destination writer receives each wTileMap index instead (BattleScreen's BG0).
    */
-  transferThird(destination?: (index: number, cell: C) => void): number | null {
+  transferThird(destination?: (index: number, cell: C) => void,
+    shownIndex?: (index: number, cell: C) => number | null): number | null {
     if (!textBgTransfer.enabled) return null;
     const third = textBgTransfer.nextPortion;
     const start = third * THIRD_CELLS;
     for (let index = start; index < start + THIRD_CELLS; index++) {
-      if (destination) destination(index, this.logical[index]);
-      else this.shown[index] = this.logical[index];
+      const cell = this.logical[index];
+      if (destination) destination(index, cell);
+      if (shownIndex) {
+        const shown = shownIndex(index, cell);
+        if (shown !== null) this.shown[shown] = cell;
+      } else if (!destination) this.shown[index] = cell;
     }
     return third;
   }

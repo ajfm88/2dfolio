@@ -1,7 +1,6 @@
 // Pure battle scanout. The browser wrapper only calls putImageData. No HUD writers and no clock.
 import { getCtx, getScale } from '../renderer';
 import { dmgShadeMapping } from '../renderer/palette_shades';
-import { BATTLE_BG_ATTRIBUTES } from './battle_attributes';
 import { battleGlyphTile } from './battle_screen';
 import type { BattleCell, BattleHudSlot, BattlePicSlot, BattleScreen, Rgb } from './battle_screen';
 
@@ -108,6 +107,8 @@ function paintTile(
 
 /** 160 × 144 RGBA. BGP maps the tile index, then the attribute slot picks the corrected palette. */
 export function renderBattleScreen(screen: BattleScreen, tiles: BattleRenderTiles): Uint8ClampedArray {
+  if (screen.scxLines !== null && screen.scxLines.length !== HEIGHT) throw new Error('scxLines must have 144 entries');
+  if (screen.scxLines !== null && screen.scxSplit !== null) throw new Error('scxLines cannot combine with scxSplit');
   const pixels = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
   const shades = new Uint8Array(WIDTH * HEIGHT);
   const mapping = dmgShadeMapping(screen.bgp);
@@ -122,10 +123,11 @@ export function renderBattleScreen(screen: BattleScreen, tiles: BattleRenderTile
   };
   for (let y = 0; y < HEIGHT; ) {
     const split = screen.scxSplit !== null && y >= 64 && y < 96;
-    const scrollX = split ? screen.scxSplit! : screen.scxSplit !== null && y >= 96
+    const splitScrollX = split ? screen.scxSplit! : screen.scxSplit !== null && y >= 96
       ? (screen.scxAfterSplit ?? screen.scx) : screen.scx;
+    const scrollX = screen.scxLines?.[y] ?? splitScrollX;
     const windowBand = y >= screen.wy;
-    const aligned = (scrollX & 7) === 0 && (y + screen.scy) % 8 === 0
+    const aligned = screen.scxLines === null && (scrollX & 7) === 0 && (y + screen.scy) % 8 === 0
       && (!windowBand || ((windowLeft & 7) === 0 && (y - screen.wy) % 8 === 0));
     const bandStays = screen.scxSplit === null || y + 8 <= 64 || y >= 96 || (y >= 64 && y + 8 <= 96);
     // A band that starts above wy and crosses it cannot share one window decision.
@@ -147,7 +149,7 @@ export function renderBattleScreen(screen: BattleScreen, tiles: BattleRenderTile
           attrColumn = bgX >> 3; attrRow = bgY >> 3;
           cell = screen.bgAt(attrColumn, attrRow) ?? ' ';
         }
-        const palette = screen.bgPalette(BATTLE_BG_ATTRIBUTES[attrRow * 32 + attrColumn] ?? 0);
+        const palette = screen.bgPalette(screen.bgAttributeAt(inWindow ? 1 : 0, attrColumn, attrRow));
         paintTile(pixels, shades, indicesOf(cell), x, y, mapping, palette);
       }
       y += 8;
@@ -171,7 +173,7 @@ export function renderBattleScreen(screen: BattleScreen, tiles: BattleRenderTile
         cell = screen.bgAt(column, row) ?? ' ';
       }
       const indices = indicesOf(cell);
-      const palette = screen.bgPalette(BATTLE_BG_ATTRIBUTES[row * 32 + column] ?? 0);
+      const palette = screen.bgPalette(screen.bgAttributeAt(inWindow ? 1 : 0, column, row));
       writePixel(pixels, shades, x, y, indices ? indices[py * 8 + px] : 0, mapping, palette);
     }
     y++;

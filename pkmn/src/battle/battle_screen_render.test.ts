@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
@@ -31,6 +32,14 @@ function solid(width: number, height: number, gray: number): { width: number; he
     data[offset + 3] = 255;
   }
   return { width, height, data };
+}
+function patternedFont(): RawImage {
+  const font = solid(16, 8, 85);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const at = (y * font.width + x + 8) * 4;
+    font.data[at] = font.data[at + 1] = font.data[at + 2] = 0;
+  }
+  return font;
 }
 function load(screen: BattleScreen, picture: RawImage): BattleRenderTiles {
   screen.lcdOn = false;
@@ -65,6 +74,8 @@ describe('battle screen renderer', () => {
     const samples = [[0, 0, 0], [8, 0, 1], [0, 32, 2], [88, 0, 3]] as const;
     screen.vblank(); screen.vblank(); screen.vblank();
     let buffer = renderBattleScreen(screen, tiles);
+    expect(createHash('sha256').update(buffer).digest('hex'))
+      .toBe('2f49091761c4c18c3882d12271cb0d2dbf14419ef87f121a11670c9a493a804c');
     for (const [x, y, slot] of samples) expect(pixel(buffer, x, y), `${x},${y} slot ${slot}`).toEqual(colour(screen, slot, 2));
     const distinct = new Set(samples.map(([, , slot]) => screen.bgPalette(slot)[2].join()));
     expect(distinct.size).toBe(4);
@@ -124,6 +135,60 @@ describe('battle screen renderer', () => {
     const zeroSplit = renderBattleScreen(screen, tiles);
     expect(pixel(zeroSplit, 0, 63)).toEqual(colour(screen, 0, 0));
     expect(pixel(zeroSplit, 0, 64)).toEqual(colour(screen, 0, 3));
+  });
+
+  it('uses per-line BG SCX while keeping the window and OBJ fixed, following scrolled attributes and blank edges', () => {
+    const screen = new BattleScreen();
+    const tiles = load(screen, solid(56, 56, 0));
+    tiles.font = patternedFont();
+    const install = screen.setPalBattle({ partySpecies: 25, enemySpecies2: 1, playerBar: 0, enemyBar: 2 });
+    while (!install.next().done) { /* install */ }
+    const attrs = Array<number>(18 * 32).fill(0);
+    attrs[1] = 2; // BG0 column 1 uses palette 2 after the line's 8px scroll.
+    const windowAttrs = Array<number>(18 * 32).fill(1);
+    windowAttrs[3] = 2; // The tile at window column 3 also uses a visibly different palette.
+    const packet = screen.loadBgMapAttributes({ bg0: attrs, bg1: windowAttrs });
+    while (!packet.next().done) { /* install */ }
+    screen.putBg(0, 0, 0x80); screen.putBg(1, 0, 0x80);
+    screen.put(0, 0, 0x81); // Window content has a distinct BG1 tile.
+    screen.put(2, 0, 0x80); // A scanline scroll applied to the window would expose this different tile.
+    screen.put(1, 0, 0x81);
+    screen.put(3, 0, 0x80);
+    screen.wx = 7; screen.wy = 4;
+    screen.vblank();
+    const sprite = solid(8, 8, 85);
+    tiles.sprites = sprite;
+    screen.setOam(0, { y: 16, x: 8, tile: 0, attributes: 0 });
+    screen.vblank();
+    const lines = Array<number>(144).fill(0);
+    lines[0] = 2; lines[1] = 8; lines[2] = 1; lines[3] = 254;
+    lines[4] = 16;
+    screen.scxLines = lines;
+    const wavy = renderBattleScreen(screen, tiles);
+    expect(pixel(wavy, 8, 0)).toEqual(colour(screen, 2, 2)); // line 0's hSCX=2 reaches BG0 column 1's attribute
+    expect(pixel(wavy, 8, 1)).toEqual(colour(screen, 0, 0)); // line 1 independently reaches blank column 2
+    expect(screen.bgAt(20, 0)).toBe(' ');
+    expect(screen.bgAt(31, 0)).toBe(' ');
+    screen.scxLines = null; screen.scx = 1;
+    const rightBlankReference = renderBattleScreen(screen, tiles);
+    expect(pixel(wavy, 159, 2)).toEqual(pixel(rightBlankReference, 159, 2)); // SCX=1 exposes blank BG0 column 20
+    screen.scx = 254;
+    const leftBlankReference = renderBattleScreen(screen, tiles);
+    expect(pixel(wavy, 0, 3)).toEqual(pixel(leftBlankReference, 0, 3)); // SCX=$FE exposes blank BG0 column 31
+    screen.scxLines = lines;
+
+    const windowPixel = pixel(wavy, 8, 4), objPixel = pixel(wavy, 0, 0);
+    screen.scxLines = null;
+    const unshifted = renderBattleScreen(screen, tiles);
+    expect(windowPixel).toEqual(pixel(unshifted, 8, 4));
+    expect(objPixel).toEqual(pixel(unshifted, 0, 0));
+
+    screen.scxLines = Array<number>(144).fill(0);
+    screen.scxSplit = 8;
+    expect(() => renderBattleScreen(screen, tiles)).toThrow('scxLines cannot combine with scxSplit');
+    screen.scxSplit = null;
+    screen.scxLines = [0];
+    expect(() => renderBattleScreen(screen, tiles)).toThrow('scxLines must have 144 entries');
   });
 
   it('splits a band that crosses a window at wy 4', () => {

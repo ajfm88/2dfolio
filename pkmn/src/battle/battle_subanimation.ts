@@ -2,10 +2,9 @@
 // pret b452f2ab engine/battle/animations.asm: DrawFrameBlock 3-188, PlayAnimation 191-293, LoadSubanimation
 // 295-372, LoadMoveAnimationTiles 375-392, PlaySubanimation 619-683, AnimationCleanOAM 685-695,
 // DoSpecialEffectByAnimationId 700-718, DoBallTossSpecialEffects 724-777, DoBallShakeSpecialEffects 779-811,
-// DoPoofSpecialEffects 813-818. Move animation checkpoint-02 (note 203 §15): the move interpreter, sound
-// commands, tileset 1, E1/FE command effects and every AnimationIdSpecialEffects row are live. Checkpoint-03
-// adds FD/FC/F0/F9 BG palettes, F8 long flash, FB horizontal shake and FA water droplets; other command effects
-// stay at the 30-frame stand-in in battle_move_anim.ts. A5f checkpoint-02 (note 87): the ball effects.
+// DoPoofSpecialEffects 813-818. Move-animation checkpoint-04a (note 203 §23) adds the extracted picture tile
+// lists, CallWithTurnFlipped, 22 mon-picture command effects and the $E3/$E4 enemy HUD shake (04b);
+// effects scheduled for checkpoints 05/06 keep the 30-frame stand-in in battle_move_anim.ts.
 import type { BattleState } from './battle_state';
 import type { BattleScreen } from './battle_screen';
 import type { BattleAudio, BattleSfx } from './battle_audio';
@@ -21,8 +20,17 @@ import { INTRO_SCROLL } from './battle_intro_timing';
 import { getCryData } from '../audio/cries';
 import { sfxModifierState } from '../audio/sfx_modifiers';
 import { MOVE_SFX_FILES } from '../audio/sound_ids';
+import { textBgTransfer } from '../text/bg_transfer';
 import type { MoveSound } from '../rom/extractors/move_sounds';
-import { animationHideMonPic } from './battle_pic_variants';
+import {
+  animationBlinkMon, animationBoundUpAndDown, animationFlashMonPic, animationHideMonPic, animationMinimizeMon,
+  animationMoveMonHorizontally, animationResetMonPosition, animationShakeBackAndForth, animationShowMonPic,
+  animationSlideMonDown, animationSlideMonDownAndHide, animationSlideMonHalfOff, animationSlideMonUp,
+  animationSquishMonPic, animationSubstitute, animationTransformMon, type PicVariantHost,
+} from './battle_pic_variants';
+import { animationSlideEnemyMonOff, animationSlideMonOff, callWithTurnFlipped } from './battle_slides';
+import { animationShakeEnemyHUD, battleAnimWriteOamEntry } from './battle_enemy_hud_shake';
+import { animationWavyScreen } from './battle_wavy_screen';
 
 /** pret ram/wram.asm; pokeyellow.sym 573535d. Several alias live variables (note 81 §5.2). */
 export const SUBANIM = {
@@ -61,6 +69,8 @@ const OAM_YFLIP = 0x40;
 
 export interface SubanimationHost {
   screen: BattleScreen;
+  /** Existing session owner for picture VRAM, picture variants and extracted tile-ID lists. */
+  pictures?: PicVariantHost;
   audio: Pick<BattleAudio, 'play'> & Partial<Pick<BattleAudio, 'frequencyModifier' | 'tempoModifier'>>;
   /** The session's shared $8000 atlas, replaced (never mutated) as VBlank copies land. */
   renderTiles: Pick<BattleRenderTiles, 'sprites'>;
@@ -80,6 +90,8 @@ export interface SubanimationHost {
   ball?: { toss: BattleSfx; tink: BattleSfx };
   /** Internal trade movie only; absent from ordinary battles. */
   trade?: { machine: BattleSfx; swap: BattleSfx };
+  saveScreenTilesToBuffer1?: () => void;
+  loadScreenTilesFromBuffer1?: () => void;
 }
 
 const word = (state: BattleState, at: number): number => state.mem[at] | state.mem[at + 1] << 8;
@@ -88,9 +100,30 @@ function setWord(state: BattleState, at: number, value: number): void {
 }
 
 const NO_SOUND = 0xff;
+const SHAKE_ENEMY_HUD = 0xe4, UNUSED_SHAKE_ENEMY_HUD = 0xe3;
+const SPIRAL_BALLS_INWARD = 0xe2, SHOOT_BALLS_UPWARD = 0xed, SHOOT_MANY_BALLS_UPWARD = 0xec;
+const LEAVES_FALLING = 0xe7, PETALS_FALLING = 0xe6;
 const DELAY_ANIMATION_10 = 0xe1, FLASH_SCREEN = 0xfe;
 const FLASH_SCREEN_LONG = 0xf8, SHAKE_SCREEN = 0xfb, WATER_DROPLETS = 0xfa;
 const DARK_SCREEN_PALETTE = 0xfd, RESET_SCREEN_PALETTE = 0xfc, LIGHT_SCREEN_PALETTE = 0xf0, DARKEN_MON_PALETTE = 0xf9;
+const ANIMATION_SLIDE_MON_UP = 0xf7, ANIMATION_SLIDE_MON_DOWN = 0xf6, ANIMATION_FLASH_MON_PIC = 0xf5;
+const ANIMATION_SLIDE_MON_OFF = 0xf4, ANIMATION_BLINK_MON = 0xf3, ANIMATION_MOVE_MON_HORIZONTALLY = 0xf2;
+const ANIMATION_RESET_MON_POSITION = 0xf1, ANIMATION_HIDE_MON_PIC = 0xef, ANIMATION_SQUISH_MON_PIC = 0xee;
+const ANIMATION_BOUND_UP_AND_DOWN = 0xeb, ANIMATION_MINIMIZE_MON = 0xea, ANIMATION_SLIDE_MON_DOWN_AND_HIDE = 0xe9;
+const ANIMATION_TRANSFORM_MON = 0xe8, ANIMATION_SLIDE_MON_HALF_OFF = 0xe5, ANIMATION_FLASH_ENEMY_MON_PIC = 0xe0;
+const ANIMATION_HIDE_ENEMY_MON_PIC = 0xdf, ANIMATION_BLINK_ENEMY_MON = 0xde, ANIMATION_SHOW_MON_PIC = 0xdd;
+const ANIMATION_SHOW_ENEMY_MON_PIC = 0xdc, ANIMATION_SLIDE_ENEMY_MON_OFF = 0xdb;
+const ANIMATION_SHAKE_BACK_AND_FORTH = 0xda, ANIMATION_SUBSTITUTE = 0xd9;
+const ANIMATION_WAVY_SCREEN = 0xd8;
+const PICTURE_SPECIAL_EFFECTS = new Set([
+  ANIMATION_SLIDE_MON_UP, ANIMATION_SLIDE_MON_DOWN, ANIMATION_FLASH_MON_PIC, ANIMATION_SLIDE_MON_OFF,
+  ANIMATION_BLINK_MON, ANIMATION_MOVE_MON_HORIZONTALLY, ANIMATION_RESET_MON_POSITION, ANIMATION_HIDE_MON_PIC,
+  ANIMATION_SQUISH_MON_PIC, ANIMATION_BOUND_UP_AND_DOWN, ANIMATION_MINIMIZE_MON,
+  ANIMATION_SLIDE_MON_DOWN_AND_HIDE, ANIMATION_TRANSFORM_MON, ANIMATION_SLIDE_MON_HALF_OFF,
+  ANIMATION_FLASH_ENEMY_MON_PIC, ANIMATION_HIDE_ENEMY_MON_PIC, ANIMATION_BLINK_ENEMY_MON,
+  ANIMATION_SHOW_MON_PIC, ANIMATION_SHOW_ENEMY_MON_PIC, ANIMATION_SLIDE_ENEMY_MON_OFF,
+  ANIMATION_SHAKE_BACK_AND_FORTH, ANIMATION_SUBSTITUTE,
+]);
 const BG_PALETTES: Readonly<Record<number, number>> = {
   [DARK_SCREEN_PALETTE]: 0x6f, [RESET_SCREEN_PALETTE]: 0xe4,
   [LIGHT_SCREEN_PALETTE]: 0x90, [DARKEN_MON_PALETTE]: 0xf4,
@@ -100,8 +133,17 @@ const FLASH_EVERY_FOUR = new Set([0x3f, 0x93]);
 const FLASH_EVERY_EIGHT = 0x55, BLIZZARD = 0x3b, ROAR = 0x2e, TAIL_WHIP = 0x27;
 const EXPLOSIONS = new Set([0x78, 0x99]), ROCK_SLIDE = 0x9d;
 export const PORTED_SPECIAL_EFFECTS: ReadonlySet<number> = new Set([
+  SPIRAL_BALLS_INWARD, SHOOT_BALLS_UPWARD, SHOOT_MANY_BALLS_UPWARD, LEAVES_FALLING, PETALS_FALLING,
   DELAY_ANIMATION_10, FLASH_SCREEN, FLASH_SCREEN_LONG, SHAKE_SCREEN, WATER_DROPLETS,
   DARK_SCREEN_PALETTE, RESET_SCREEN_PALETTE, LIGHT_SCREEN_PALETTE, DARKEN_MON_PALETTE,
+  ANIMATION_SLIDE_MON_UP, ANIMATION_SLIDE_MON_DOWN, ANIMATION_FLASH_MON_PIC, ANIMATION_SLIDE_MON_OFF,
+  ANIMATION_BLINK_MON, ANIMATION_MOVE_MON_HORIZONTALLY, ANIMATION_RESET_MON_POSITION, ANIMATION_HIDE_MON_PIC,
+  ANIMATION_SQUISH_MON_PIC, ANIMATION_BOUND_UP_AND_DOWN, ANIMATION_MINIMIZE_MON,
+  ANIMATION_SLIDE_MON_DOWN_AND_HIDE, ANIMATION_TRANSFORM_MON, ANIMATION_SLIDE_MON_HALF_OFF,
+  ANIMATION_FLASH_ENEMY_MON_PIC, ANIMATION_HIDE_ENEMY_MON_PIC, ANIMATION_BLINK_ENEMY_MON,
+  ANIMATION_SHOW_MON_PIC, ANIMATION_SHOW_ENEMY_MON_PIC, ANIMATION_SLIDE_ENEMY_MON_OFF,
+  ANIMATION_SHAKE_BACK_AND_FORTH, ANIMATION_SUBSTITUTE,
+  SHAKE_ENEMY_HUD, UNUSED_SHAKE_ENEMY_HUD, ANIMATION_WAVY_SCREEN,
 ]);
 
 /** PlayAnimation (animations.asm:191-293): table-backed effects, sounds and all frame-block routines. */
@@ -129,6 +171,16 @@ export function* playAnimation(state: BattleState, host: SubanimationHost): Prog
         yield* animationFlashScreenLong(state, host.screen, host.animations.tables.flashScreenLongSGB);
       else if (command.effect === SHAKE_SCREEN) yield* shakeHorizontallyFast(state, host.screen, 8);
       else if (command.effect === WATER_DROPLETS) yield* animationWaterDropletsEverywhere(state, host);
+      else if (command.effect === ANIMATION_WAVY_SCREEN)
+        yield* animationWavyScreen(state, host.screen, host.animations.tables.wavyScreenLineOffsets);
+      else if (command.effect === SHAKE_ENEMY_HUD || command.effect === UNUSED_SHAKE_ENEMY_HUD)
+        yield* animationShakeEnemyHUD(state, host);
+      else if (command.effect === SPIRAL_BALLS_INWARD) yield* animationSpiralBallsInward(state, host);
+      else if (command.effect === SHOOT_BALLS_UPWARD) yield* animationShootBallsUpward(state, host);
+      else if (command.effect === SHOOT_MANY_BALLS_UPWARD) yield* animationShootManyBallsUpward(state, host);
+      else if (command.effect === LEAVES_FALLING) yield* animationLeavesFalling(state, host);
+      else if (command.effect === PETALS_FALLING) yield* animationPetalsFalling(state, host);
+      else if (isPictureEffect(command.effect)) yield* playPictureSpecialEffect(state, host, command.effect);
       else {
         const palette = BG_PALETTES[command.effect];
         if (palette === undefined) throw new BattleUnsupportedState(`special effect $${command.effect.toString(16)} is not ported`);
@@ -148,6 +200,51 @@ export function* playAnimation(state: BattleState, host: SubanimationHost): Prog
     loadSubanimation(state, sub);
     yield* playSubanimation(state, host, sub);
     host.screen.obp0 = saved;
+  }
+}
+
+function isPictureEffect(effect: number): boolean {
+  return PICTURE_SPECIAL_EFFECTS.has(effect);
+}
+
+function pictureHost(host: SubanimationHost): PicVariantHost {
+  if (!host.pictures) throw new BattleUnsupportedState('picture special effect needs the session picture owner');
+  return host.pictures;
+}
+
+function* playPictureSpecialEffect(state: BattleState, host: SubanimationHost, effect: number): Program {
+  const pictures = pictureHost(host), screen = pictures.screen, tileLists = pictures.tileIdLists;
+  switch (effect) {
+    case ANIMATION_SLIDE_MON_UP: yield* animationSlideMonUp(state, screen); return;
+    case ANIMATION_SLIDE_MON_DOWN: yield* animationSlideMonDown(state, screen, tileLists); return;
+    case ANIMATION_FLASH_MON_PIC: yield* animationFlashMonPic(state, pictures); return;
+    case ANIMATION_SLIDE_MON_OFF: yield* animationSlideMonOff(state, screen); return;
+    case ANIMATION_BLINK_MON: yield* animationBlinkMon(state, screen, tileLists); return;
+    case ANIMATION_MOVE_MON_HORIZONTALLY: yield* animationMoveMonHorizontally(state, screen, tileLists); return;
+    case ANIMATION_RESET_MON_POSITION: yield* animationResetMonPosition(state, screen, tileLists); return;
+    case ANIMATION_HIDE_MON_PIC: animationHideMonPic(state, screen); return;
+    case ANIMATION_SQUISH_MON_PIC: yield* animationSquishMonPic(state, screen); return;
+    case ANIMATION_BOUND_UP_AND_DOWN: yield* animationBoundUpAndDown(state, screen, tileLists); return;
+    case ANIMATION_MINIMIZE_MON: yield* animationMinimizeMon(state, pictures); return;
+    case ANIMATION_SLIDE_MON_DOWN_AND_HIDE: yield* animationSlideMonDownAndHide(state, pictures); return;
+    case ANIMATION_TRANSFORM_MON: yield* animationTransformMon(state, pictures); return;
+    case ANIMATION_SLIDE_MON_HALF_OFF: yield* animationSlideMonHalfOff(state, screen); return;
+    case ANIMATION_FLASH_ENEMY_MON_PIC:
+      yield* callWithTurnFlipped(state, () => animationFlashMonPic(state, pictures)); return;
+    case ANIMATION_HIDE_ENEMY_MON_PIC:
+      textBgTransfer.enabled = false;
+      try { yield* callWithTurnFlipped(state, function* () { animationHideMonPic(state, screen); }); }
+      finally { textBgTransfer.enabled = true; }
+      yield* delayFrames(3); return;
+    case ANIMATION_BLINK_ENEMY_MON:
+      yield* callWithTurnFlipped(state, () => animationBlinkMon(state, screen, tileLists)); return;
+    case ANIMATION_SHOW_MON_PIC: yield* animationShowMonPic(state, screen, tileLists); return;
+    case ANIMATION_SHOW_ENEMY_MON_PIC:
+      yield* callWithTurnFlipped(state, () => animationShowMonPic(state, screen, tileLists)); return;
+    case ANIMATION_SLIDE_ENEMY_MON_OFF: yield* animationSlideEnemyMonOff(state, screen); return;
+    case ANIMATION_SHAKE_BACK_AND_FORTH: yield* animationShakeBackAndForth(state, screen, tileLists); return;
+    case ANIMATION_SUBSTITUTE: yield* animationSubstitute(state, pictures); return;
+    default: throw new BattleUnsupportedState(`picture special effect $${effect.toString(16)} has no routine`);
   }
 }
 
@@ -413,6 +510,177 @@ export function* animationWaterDroplets(state: BattleState, screen: BattleScreen
   yield* delayFrames(1);
   clearSprites(screen);
   yield* delayFrames(1);
+}
+
+// engine/battle/animations.asm:1553-1618, 1703-1806, 2231-2250, 2472-2652.
+// These are the source's live aliases, not extra animation state:
+// D089 = wSpiralBallsBaseY = wNumShootingBalls = wFallingObjectMovementByte;
+// D08A = wSpiralBallsBaseX = wNumFallingObjects = wSubAnimTransform;
+// CD3D = wSavedY = wFallingObjectsMovementData = wTempSCX.
+const W_OBJECT_BASE_Y_OR_COUNT = 0xd089, W_OBJECT_BASE_X_OR_COUNT = 0xd08a;
+const W_OBJECT_MOVEMENT_DATA_OR_SAVED_Y = 0xcd3d;
+
+/** InitMultipleObjectsOAM: LoadMoveAnimationTiles, then B/ C sequential Y entries with X zero. */
+function* initMultipleObjectsOam(state: BattleState, host: SubanimationHost, tileset: number, count: number, tile: number): Program {
+  const { screen } = host;
+  state.mem[SUBANIM.wWhichBattleAnimTileset] = tileset;
+  yield* loadMoveAnimationTiles(state, host);
+  state.mem[SUBANIM.wBaseCoordX] = 0;
+  let e = 0;
+  for (let slot = 0; slot < count; slot++)
+    e = battleAnimWriteOamEntry(state, screen, slot, e, tile);
+}
+
+/** The spiral ORs its palette into the old attribute's high nibble (not the falling-object palette rule). */
+export function writeSpiralBallOamEntry(screen: BattleScreen, slot: number, baseY: number, baseX: number,
+  deltaY: number, deltaX: number): void {
+  const old = screen.shadowOam(slot), x = (baseX + deltaX) & 0xff;
+  const palette = x >= 88 ? 3 : 2;
+  screen.setOam(slot, { ...old, y: (baseY + deltaY) & 0xff, x,
+    attributes: (old.attributes & 0xf0) | palette });
+}
+
+function* animationSpiralBallsInward(state: BattleState, host: SubanimationHost): Program {
+  const enemyTurn = state.hWhoseTurn !== 0;
+  state.mem[W_OBJECT_BASE_Y_OR_COUNT] = enemyTurn ? 0xd8 : 0;
+  state.mem[W_OBJECT_BASE_X_OR_COUNT] = enemyTurn ? 80 : 0;
+  yield* initMultipleObjectsOam(state, host, 0, 3, 0x7a);
+
+  const coordinates = host.animations.tables.spiralBallCoordinates;
+  let foundEnd = false;
+  for (let start = 0; start < coordinates.length; start += 2) {
+    for (let slot = 0; slot < 3; slot++) {
+      const at = start + slot * 2, deltaY = coordinates[at];
+      if (deltaY === 0xff) { foundEnd = true; break; }
+      const deltaX = coordinates[at + 1];
+      if (deltaX === undefined) throw new BattleUnsupportedState('SpiralBallAnimationCoordinates has an incomplete pair');
+      writeSpiralBallOamEntry(host.screen, slot, state.mem[W_OBJECT_BASE_Y_OR_COUNT],
+        state.mem[W_OBJECT_BASE_X_OR_COUNT], deltaY, deltaX);
+    }
+    if (foundEnd) break;
+    yield* delayFrames(5);
+  }
+  if (!foundEnd) throw new BattleUnsupportedState('SpiralBallAnimationCoordinates has no $FF terminator');
+  yield* animationCleanOam(host.screen);
+  yield* animationFlashScreen(host.screen);
+}
+
+/** _AnimationShootBallsUpward: each call reloads tileset 0 and leaves counted-off balls moving above Y=0. */
+function* animationShootBallsUpwardPillar(state: BattleState, host: SubanimationHost, count: number, delay: number): Program {
+  const { screen } = host;
+  state.mem[SUBANIM.wWhichBattleAnimTileset] = 0;
+  yield* loadMoveAnimationTiles(state, host);
+  let e = state.mem[SUBANIM.wBaseCoordY];
+  for (let slot = 0; slot < count; slot++) e = battleAnimWriteOamEntry(state, screen, slot, e, 0x7a);
+  yield* delayFrames(1);
+
+  state.mem[W_OBJECT_BASE_Y_OR_COUNT] = count;
+  let remaining = count;
+  const top = (state.mem[SUBANIM.wBaseCoordY] + 8) & 0xff;
+  while (remaining !== 0) {
+    for (let slot = 0; slot < count; slot++) {
+      const old = screen.shadowOam(slot);
+      if (old.y === top) {
+        screen.setOam(slot, { ...old, y: 0 });
+        remaining--;
+        state.mem[W_OBJECT_BASE_Y_OR_COUNT] = remaining;
+      } else screen.setOam(slot, { ...old, y: (old.y - 4) & 0xff });
+    }
+    yield* delayFrames(delay);
+  }
+}
+
+function* animationCleanOam(screen: BattleScreen): Program {
+  yield* delayFrames(1); // AnimationCleanOAM calls DelayFrame before ClearSprites.
+  clearSprites(screen);
+}
+
+function* animationShootBallsUpward(state: BattleState, host: SubanimationHost): Program {
+  const enemyTurn = state.hWhoseTurn !== 0;
+  state.mem[SUBANIM.wBaseCoordY] = enemyTurn ? 0 : 6 * 8;
+  state.mem[SUBANIM.wBaseCoordX] = enemyTurn ? 16 * 8 : 5 * 8;
+  yield* animationShootBallsUpwardPillar(state, host, 5, 1);
+  yield* animationCleanOam(host.screen);
+}
+
+function* animationShootManyBallsUpward(state: BattleState, host: SubanimationHost): Program {
+  const enemyTurn = state.hWhoseTurn !== 0;
+  const coordinates = enemyTurn ? host.animations.tables.upwardBallsXEnemyTurn
+    : host.animations.tables.upwardBallsXPlayerTurn;
+  state.mem[W_OBJECT_MOVEMENT_DATA_OR_SAVED_Y] = enemyTurn ? 0x28 : 0x50;
+  let foundEnd = false;
+  for (const x of coordinates) {
+    if (x === 0xff) { foundEnd = true; break; }
+    state.mem[SUBANIM.wBaseCoordY] = state.mem[W_OBJECT_MOVEMENT_DATA_OR_SAVED_Y];
+    state.mem[SUBANIM.wBaseCoordX] = x;
+    yield* animationShootBallsUpwardPillar(state, host, 4, 1);
+  }
+  if (!foundEnd) throw new BattleUnsupportedState('UpwardBallsAnimXCoordinates has no $FF terminator');
+  yield* animationCleanOam(host.screen);
+}
+
+/** FallingObjects_UpdateOAMEntry: independent palette wrap, directional XFLIP, and Y>=112 clamp. */
+export function updateFallingObjectOamEntry(state: BattleState, screen: BattleScreen, slot: number,
+  deltaXs: readonly number[]): void {
+  const movement = state.mem[W_OBJECT_BASE_Y_OR_COUNT], index = movement & 0x7f, dx = deltaXs[index];
+  if (dx === undefined) throw new BattleUnsupportedState(`FallingObjects_DeltaXs has no ROM byte at index ${index}`);
+  const old = screen.shadowOam(slot);
+  let y = (old.y + 2) & 0xff;
+  if (y >= 112) y = 160;
+  let palette = 1;
+  if (y >= 40) palette++;
+  const movingLeft = (movement & 0x80) !== 0;
+  const x = movingLeft ? (old.x - dx) & 0xff : (old.x + dx) & 0xff;
+  if (x >= 88) palette = (palette + 2) & 3;
+  state.mem[SUBANIM.wBattleObjPalID] = palette;
+  screen.setOam(slot, { ...old, y, x, attributes: palette | (movingLeft ? OAM_XFLIP : 0) });
+}
+
+function updateFallingObjectMovementByte(value: number): number {
+  const incremented = (value + 1) & 0xff;
+  if ((incremented & 0x7f) !== 9) return incremented;
+  return (incremented & 0x80) ^ 0x80;
+}
+
+function* animationFallingObjects(state: BattleState, host: SubanimationHost, tile: number): Program {
+  const { screen, animations } = host;
+  const count = state.mem[W_OBJECT_BASE_X_OR_COUNT];
+  if (count > animations.tables.fallingObjectsInitialXCoords.length ||
+      count > animations.tables.fallingObjectsInitialMovementData.length)
+    throw new BattleUnsupportedState('FallingObjects initial tables are shorter than wNumFallingObjects');
+  yield* initMultipleObjectsOam(state, host, 1, count, tile);
+  for (let slot = 0; slot < count; slot++) {
+    const old = screen.shadowOam(slot), x = animations.tables.fallingObjectsInitialXCoords[slot];
+    if (x === undefined) throw new BattleUnsupportedState(`FallingObjects_InitialXCoords has no entry ${slot}`);
+    screen.setOam(slot, { ...old, x });
+    const movement = animations.tables.fallingObjectsInitialMovementData[slot];
+    if (movement === undefined) throw new BattleUnsupportedState(`FallingObjects_InitialMovementData has no entry ${slot}`);
+    state.mem[W_OBJECT_MOVEMENT_DATA_OR_SAVED_Y + slot] = movement;
+  }
+  screen.setOam(0, { ...screen.shadowOam(0), y: 0 });
+
+  for (;;) {
+    for (let slot = 0; slot < count; slot++) {
+      const movementAt = W_OBJECT_MOVEMENT_DATA_OR_SAVED_Y + slot;
+      state.mem[W_OBJECT_BASE_Y_OR_COUNT] = updateFallingObjectMovementByte(state.mem[movementAt]);
+      updateFallingObjectOamEntry(state, screen, slot, animations.tables.fallingObjectsDeltaXs);
+      state.mem[movementAt] = state.mem[W_OBJECT_BASE_Y_OR_COUNT];
+    }
+    yield* delayFrames(3); // Delay3 is inside the 52-pass falling loop.
+    if (screen.shadowOam(0).y === 104) return;
+  }
+}
+
+function* animationLeavesFalling(state: BattleState, host: SubanimationHost): Program {
+  host.screen.obp0 = state.mem[MOVE_ANIM.wAnimPalette]; // UpdateCGBPal_OBP0 is register-only.
+  state.mem[W_OBJECT_BASE_X_OR_COUNT] = 3;
+  yield* animationFallingObjects(state, host, 0x37);
+}
+
+function* animationPetalsFalling(state: BattleState, host: SubanimationHost): Program {
+  state.mem[W_OBJECT_BASE_X_OR_COUNT] = 20;
+  yield* animationFallingObjects(state, host, 0x71);
+  clearSprites(host.screen); // ClearSprites has no frame; the last shown OAM remains until the next DMA.
 }
 
 /** TailWhipAnimationUnused (animations.asm:976-982); no committed attack animation calls it. */

@@ -3,10 +3,12 @@
 import { BinaryReader } from '../binary_reader';
 import {
   ANIMATION_ID_SPECIAL_EFFECTS, ANIMATION_ID_SPECIAL_EFFECTS_LD, ANIMATION_MINIMIZE_MON, ATTACK_ANIMATION_POINTERS, ATTACK_ANIMATION_POINTERS_LD,
+  BG_MAP_ATTRIBUTES_BATTLE, BG_MAP_ATTRIBUTES_POINTERS, BG_MAP_ATTRIBUTES_POINTERS_LD, BG_MAP_ATTRIBUTES_SHAKE_ENEMY_HUD,
   FALLING_OBJECTS_DELTA_XS, FALLING_OBJECTS_DELTA_XS_LD, FALLING_OBJECTS_INITIAL_MOVEMENT_DATA,
   FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD, FALLING_OBJECTS_INITIAL_X_COORDS, FALLING_OBJECTS_INITIAL_X_COORDS_LD,
   FLASH_SCREEN_LONG_MONOCHROME, FLASH_SCREEN_LONG_MONOCHROME_LD, FLASH_SCREEN_LONG_SGB, FLASH_SCREEN_LONG_SGB_LD,
   FRAME_BLOCK_BASE_COORDS, FRAME_BLOCK_BASE_COORDS_LD, FRAME_BLOCK_POINTERS, FRAME_BLOCK_POINTERS_LD,
+  GET_TILE_ID_LIST_LD, MON_TILES, SLIDE_DOWN_MON_TILES_7X3, SLIDE_DOWN_MON_TILES_7X5, TILE_ID_LIST_POINTER_TABLE,
   MOVE_ANIMATION_TILES_POINTERS, MOVE_ANIMATION_TILES_POINTERS_LD, MOVE_ANIM_TILES_0, MOVE_ANIM_TILES_1,
   MINIMIZED_MON_SPRITE, NUM_MOVES, SPECIAL_EFFECT_POINTERS, SPECIAL_EFFECT_POINTERS_LD, SPIRAL_BALL_COORDINATES,
   SPIRAL_BALL_COORDINATES_LD, SUBANIMATION_POINTERS, SUBANIMATION_POINTERS_LD,
@@ -31,6 +33,8 @@ export const NUM_ATTACK_ANIMS = 202;
 export const NUM_SUBANIMS = 86;
 export const NUM_FRAMEBLOCKS = 122;
 export const NUM_BASECOORDS = 177;
+// The ROM table has 9 declared deltas; Petal Dance indexes through byte 61, so keep its ROM overrun.
+const FALLING_OBJECTS_DELTA_XS_BYTES = 128;
 
 const FIRST_SE_ID = 0xd8; // FIRST_SE_ID after const_skip $18 from $C0
 const NO_SOUND = 0xff; // NO_MOVE - 1
@@ -53,6 +57,12 @@ export interface FrameBlock { id: number; tiles: FrameBlockTile[] }
 export interface BaseCoord { id: number; y: number; x: number }
 export interface MoveAnimationTileset { id: number; tiles: number; address: number }
 export interface AnimationEffect { id: number; routine: number }
+export interface TileIdList { index: number; label: string; width: number; height: number; address: number; tiles: number[] }
+export interface BgMapAttributePacket { bg0: number[]; bg1: number[] }
+export function validateTileIdList(list: Pick<TileIdList, 'label' | 'width' | 'height' | 'tiles'>): void {
+  if (list.tiles.length !== list.width * list.height)
+    throw new Error(`${list.label}: ${list.tiles.length} tile IDs, expected ${list.width * list.height}`);
+}
 export interface BattleAnimationTables {
   flashScreenLongMonochrome: number[];
   flashScreenLongSGB: number[];
@@ -63,6 +73,8 @@ export interface BattleAnimationTables {
   fallingObjectsInitialXCoords: number[];
   fallingObjectsInitialMovementData: number[];
   wavyScreenLineOffsets: number[];
+  tileIdLists: TileIdList[];
+  bgMapAttributes: { shakeEnemyHud: BgMapAttributePacket; battle: BgMapAttributePacket };
 }
 export interface BattleAnimationData {
   animations: BattleAnimation[];
@@ -174,6 +186,15 @@ export function extractBattleAnimations(rom: BinaryReader): BattleAnimationData 
   assertTableOperand(rom, FALLING_OBJECTS_DELTA_XS_LD, 0x11, FALLING_OBJECTS_DELTA_XS, 'FallingObjects_DeltaXs');
   assertTableOperand(rom, FALLING_OBJECTS_INITIAL_X_COORDS_LD, 0x11, FALLING_OBJECTS_INITIAL_X_COORDS, 'FallingObjects_InitialXCoords');
   assertTableOperand(rom, FALLING_OBJECTS_INITIAL_MOVEMENT_DATA_LD, 0x11, FALLING_OBJECTS_INITIAL_MOVEMENT_DATA, 'FallingObjects_InitialMovementData');
+  assertTableOperand(rom, GET_TILE_ID_LIST_LD, 0x21, TILE_ID_LIST_POINTER_TABLE, 'TileIDListPointerTable');
+
+  assertTableOperand(rom, BG_MAP_ATTRIBUTES_POINTERS_LD, 0x21, BG_MAP_ATTRIBUTES_POINTERS, 'BGMapAttributesPointers');
+  const bgMapAttributes = {
+    shakeEnemyHud: readBgMapAttributePacket(rom, 13, BG_MAP_ATTRIBUTES_SHAKE_ENEMY_HUD, 0x024d, 'ShakeEnemyHUD'),
+    battle: readBgMapAttributePacket(rom, 11, BG_MAP_ATTRIBUTES_BATTLE, 0x000d, 'Battle'),
+  };
+
+  const tileIdLists = readTileIdLists(rom);
 
   return {
     animations, subanimations, frameBlocks, baseCoords, tilesets, specialEffects, animationIdSpecialEffects,
@@ -183,13 +204,52 @@ export function extractBattleAnimations(rom: BinaryReader): BattleAnimationData 
       spiralBallCoordinates: readTerminatedBytes(rom, SPIRAL_BALL_COORDINATES, 43, 0xff, 'SpiralBallAnimationCoordinates'),
       upwardBallsXPlayerTurn: readTerminatedBytes(rom, UPWARD_BALLS_X_PLAYER_TURN, 7, 0xff, 'UpwardBallsAnimXCoordinatesPlayerTurn'),
       upwardBallsXEnemyTurn: readTerminatedBytes(rom, UPWARD_BALLS_X_ENEMY_TURN, 7, 0xff, 'UpwardBallsAnimXCoordinatesEnemyTurn'),
-      fallingObjectsDeltaXs: readFixedBytes(rom, FALLING_OBJECTS_DELTA_XS, 9),
+      fallingObjectsDeltaXs: readFixedBytes(rom, FALLING_OBJECTS_DELTA_XS, FALLING_OBJECTS_DELTA_XS_BYTES),
       fallingObjectsInitialXCoords: readFixedBytes(rom, FALLING_OBJECTS_INITIAL_X_COORDS, 20),
       fallingObjectsInitialMovementData: readFixedBytes(rom, FALLING_OBJECTS_INITIAL_MOVEMENT_DATA, 20),
       wavyScreenLineOffsets: readTerminatedBytes(rom, WAVY_SCREEN_LINE_OFFSETS, 33, 0x80, 'WavyScreenLineOffsets'),
+      tileIdLists,
+      bgMapAttributes,
     },
     minimizedMonSprite: readMinimizedMonSprite(rom),
   };
+}
+
+/** BGMapAttributesPointers selects a 16-byte header; LoadBGMapAttributes copies two 576-byte halves. */
+function readBgMapAttributePacket(rom: BinaryReader, packet: number, expectedOffset: number, expectedDisplacement: number,
+  name: string): BgMapAttributePacket {
+  const pointerAt = BG_MAP_ATTRIBUTES_POINTERS + (packet - 1) * 2;
+  const pointer = rom.readWord(pointerAt);
+  const expectedPointer = 0x4000 | (expectedOffset & 0x3fff);
+  if (pointer !== expectedPointer) throw new Error(`${name}: BGMapAttributesPointers entry ${packet} is not $${expectedPointer.toString(16)}`);
+  const header = symToOffset(0x2f, pointer);
+  const count = rom.readByte(header), displacement = rom.readWord(header + 1);
+  if (count !== 0x23 || displacement !== expectedDisplacement)
+    throw new Error(`${name}: expected header $23/$${expectedDisplacement.toString(16).padStart(4, '0')}`);
+  const bytes = (at: number): number[] => Array.from(rom.readBytes(at, 576));
+  return { bg0: bytes(header + 16), bg1: bytes(header + 3 + displacement) };
+}
+
+const TILE_ID_LIST_SPECS = [
+  { label: 'MonTiles', offset: MON_TILES, width: 7, height: 7 },
+  { label: 'SlideDownMonTiles_7x5', offset: SLIDE_DOWN_MON_TILES_7X5, width: 7, height: 5 },
+  { label: 'SlideDownMonTiles_7x3', offset: SLIDE_DOWN_MON_TILES_7X3, width: 7, height: 3 },
+] as const;
+function readTileIdLists(rom: BinaryReader): TileIdList[] {
+  return TILE_ID_LIST_SPECS.map((spec, index) => {
+    const row = TILE_ID_LIST_POINTER_TABLE + index * 3;
+    const address = rom.readWord(row), dimensions = rom.readByte(row + 2);
+    const width = dimensions & 0x0f, height = dimensions >> 4;
+    const expectedAddress = 0x4000 | (spec.offset & 0x3fff);
+    if (address !== expectedAddress)
+      throw new Error(`${spec.label}: pointer $${address.toString(16)} is not $${expectedAddress.toString(16)}`);
+    if (width !== spec.width || height !== spec.height)
+      throw new Error(`${spec.label}: dimensions ${width}x${height}, expected ${spec.width}x${spec.height}`);
+    const tiles = readFixedBytes(rom, symToOffset(ANIM_BANK, address), width * height);
+    const list = { index, label: spec.label, width, height, address, tiles };
+    validateTileIdList(list);
+    return list;
+  });
 }
 
 function readEffectTable(rom: BinaryReader, table: number, name: string, rows: number): AnimationEffect[] {

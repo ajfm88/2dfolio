@@ -17313,6 +17313,7 @@ exports[`Route1 wild win uses the production session, real input, 123-frame firs
     {
       "at": 347,
       "cells": [
+        "ffba:1",
         "ffd3:d8",
         "ffd4:96",
       ],

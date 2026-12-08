@@ -27,3 +27,8 @@ export const BATTLE_BG_ATTRIBUTES: readonly number[] = [
 ].flat();
 
 if (BATTLE_BG_ATTRIBUTES.length !== 18 * 32) throw new Error('battle attribute map must be 18 rows by 32 columns');
+
+/** The 32×32 map; the 14 rows outside the visible battle area retain zero attributes. */
+export const BATTLE_BG_ATTRIBUTE_MAP: readonly number[] = [
+  ...BATTLE_BG_ATTRIBUTES, ...Array<number>(14 * 32).fill(0),
+];
