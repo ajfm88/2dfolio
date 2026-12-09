@@ -24,7 +24,9 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'VermilionCity', 'VermilionPokecenter', 'VermilionMart',
+  'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -94,6 +96,14 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   CeruleanMart: ['clerk', 'cooltrainer_m', 'cooltrainer_f'],
   CeruleanTrashedHouse: ['fishing_guru', 'girl'],
   CeruleanBadgeHouse: ['middle_aged_man'],
+  // C1 checkpoint-04: the Pidgey house's youngster, bird and letter (paper, a still picture), the guru and the gentleman.
+  VermilionPidgeyHouse: ['youngster', 'bird', 'paper'], VermilionOldRodHouse: ['fishing_guru'], VermilionTradeHouse: ['gentleman'],
+  Route5Gate: ['guard'],
+  UndergroundPathRoute5: ['little_girl'],
+  // C1 checkpoint-02: the Route 6 gate's guard, the Underground Path's girl (object_event SPRITE_GIRL), and the tunnel's none.
+  Route6Gate: ['guard'],
+  UndergroundPathRoute6: ['girl'],
+  UndergroundPathNorthSouth: [],
   CeruleanMelaniesHouse: ['girl', 'bulbasaur', 'oddish', 'sandshrew'],
   BikeShop: ['bike_shop_clerk', 'middle_aged_woman', 'youngster'],
   BillsHouse: ['monster', 'super_nerd', 'super_nerd'],
@@ -108,6 +118,8 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   OaksLab: ['blue', 'poke_ball', 'prof', 'pokedex', 'pokedex', 'prof', 'girl', 'scientist', 'scientist'],
   ViridianPokecenter: ['nurse', 'gentleman', 'cooltrainer_m', 'link_receptionist', 'chansey'],
   ViridianMart: ['clerk', 'youngster', 'cooltrainer_m'],
+  VermilionPokecenter: ['nurse', 'fishing_guru', 'sailor', 'link_receptionist', 'chansey'],
+  VermilionMart: ['clerk', 'cooltrainer_m', 'cooltrainer_f'],
   ViridianSchoolHouse: ['brunette_girl', 'cooltrainer_f', 'little_girl'],
   ViridianNicknameHouse: ['balding_guy', 'little_girl', 'bird', 'clipboard'],
   DiglettsCave: [], DiglettsCaveRoute11: ['gambler'],
@@ -132,9 +144,19 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // V3: Pikachu plus each distinct walking picture (old_amber is a still picture).
   Museum1F: 3, Museum2F: 6, PewterGym: 4, CeruleanGym: 5,
   DiglettsCave: 1, DiglettsCaveRoute11: 2,
+  // C1 checkpoint-01: Route 5's north half uses SPRITESET_PEWTER_CERULEAN (SPLITSET_ROUTE_5), so 9 as Routes 3 and 4 do; the
+  // gate and the Underground Path each hold Pikachu plus one object picture.
+  Route5: 9, Route5Gate: 2, UndergroundPathRoute5: 2,
+  // C1 checkpoint-02: Route 6 is a split map (SPLITSET_ROUTE_6, divider y=2: SAFFRON above it, VERMILION from y=2). Both
+  // halves hold nine walking copies, as Route 5's SAFFRON south half does (pinned below). The tunnel holds Pikachu only.
+  Route6: 9, Route6Gate: 2, UndergroundPathRoute6: 2, UndergroundPathNorthSouth: 1,
   CeruleanCity: 9, CeruleanPokecenter: 6, CeruleanMart: 4,
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
+  // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
+  VermilionCity: 9, VermilionPokecenter: 6, VermilionMart: 4,
+  // C1 checkpoint-04: Pikachu plus each distinct walking picture: the youngster and the bird (the letter is still), the guru, the gentleman.
+  VermilionPidgeyHouse: 3, VermilionOldRodHouse: 2, VermilionTradeHouse: 2,
 };
 
 function fileOff(bank: number, addr: number): number {
@@ -397,6 +419,10 @@ describe('A5b2 committed map sprite sets', () => {
         if (name === 'Route2') {
           expect(walkingCopies(file.spriteSets[selectOutdoor(file, mapId, 0, 37)])).toBe(EXPECTED_W.Route2);
         }
+        // C1 checkpoint-01 follow-up: Route 5's south half (divider y=33) is SPRITESET_SAFFRON; C1 checkpoint-02: Route 6's
+        // south half (divider y=2) is SPRITESET_VERMILION. Both are nine walking copies.
+        if (name === 'Route5') expect(walkingCopies(file.spriteSets[selectOutdoor(file, mapId, 0, 33)])).toBe(9);
+        if (name === 'Route6') expect(walkingCopies(file.spriteSets[selectOutdoor(file, mapId, 0, 2)])).toBe(9);
       } else {
         slots = allocateSlots(file.pikachuPictureId, of, idsFor(file, INDOOR_OBJECTS[name]));
       }

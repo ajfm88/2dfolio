@@ -382,6 +382,12 @@ export const PICK_UP_ITEM_TEXT_ADDR = 0x23ef;
 export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count: number }> = {
   Route3: { offset: symToOffset(0x15, 0x5525), bank: 0x15, count: 10 },
   Route4: { offset: symToOffset(0x15, 0x5685), bank: 0x15, count: 6 },
+  Route5: { offset: symToOffset(0x15, 0x56c9), bank: 0x15, count: 1 },
+  Route5Gate: { offset: symToOffset(0x07, 0x58ae), bank: 0x07, count: 3 },
+  UndergroundPathRoute5: { offset: symToOffset(0x17, 0x55bb), bank: 0x17, count: 1 },
+  Route6: { offset: symToOffset(0x16, 0x4f60), bank: 0x16, count: 7 },
+  Route6Gate: { offset: symToOffset(0x07, 0x59c2), bank: 0x07, count: 3 },
+  UndergroundPathRoute6: { offset: symToOffset(0x17, 0x5602), bank: 0x17, count: 1 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
   Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
   BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },
@@ -418,6 +424,14 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeruleanCity:        { offset: symToOffset(0x06, 0x56cd), bank: 0x06, count: 17 },
   CeruleanPokecenter:  { offset: symToOffset(0x17, 0x4507), bank: 0x17, count: 5 },
   CeruleanMart:        { offset: symToOffset(0x17, 0x4766), bank: 0x17, count: 3 },
+  // C1 checkpoint-03: Vermilion City (14 pointers), its Pokecenter (5) and Mart (3).
+  VermilionCity:       { offset: symToOffset(0x06, 0x592b), bank: 0x06, count: 14 },
+  VermilionPokecenter: { offset: symToOffset(0x17, 0x4877), bank: 0x17, count: 5 },
+  VermilionMart:       { offset: symToOffset(0x17, 0x48da), bank: 0x17, count: 3 },
+  // C1 checkpoint-04: the three small Vermilion houses (Pidgey 3, guru 1, gentleman 1).
+  VermilionPidgeyHouse: { offset: symToOffset(0x07, 0x5408), bank: 0x07, count: 3 },
+  VermilionOldRodHouse: { offset: symToOffset(0x15, 0x6063), bank: 0x15, count: 1 },
+  VermilionTradeHouse:  { offset: symToOffset(0x06, 0x5d14), bank: 0x06, count: 1 },
   CeruleanTrashedHouse: { offset: symToOffset(0x07, 0x4ed3), bank: 0x07, count: 3 },
   CeruleanBadgeHouse: { offset: symToOffset(0x1d, 0x4659), bank: 0x1d, count: 1 },
   CeruleanMelaniesHouse: { offset: symToOffset(0x07, 0x4f44), bank: 0x07, count: 4 },

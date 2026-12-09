@@ -12,7 +12,7 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-12-07 (local) · **Phase:** **B2 (Cerulean) is complete** (DECISIONS #187; 14 of 36 milestones): the user's closing walkthrough passed 2026-12-05. **Now: the attack move animations** (#94, #184, #186), note 203; checkpoints 01a–06 are complete and player-verified (**all 202 IDs play under ON**). **Next: checkpoint-06b, the SameBoy measurement** (note 203 §43): the user sends `notes/223` to Luna, then `notes/224` to Grok.
+**Last updated:** 2026-12-07 (local) · **Phase:** **B2 (Cerulean) is complete** (DECISIONS #187; 14 of 36 milestones): the user's closing walkthrough passed 2026-12-05. **The attack move animations are complete** (DECISIONS #191, note 203): all 202 IDs play under ON, and the user's closing battles passed 2026-12-07. **Next: brief C1 (Vermilion)**, the first slice of Phase C.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -135,7 +135,9 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 ## In progress
 
-**B2 (Cerulean) is complete** (2026-12-05, #187); the user's closing walkthrough passed. **The move animations (note 203) are in progress:** checkpoints 01a, 01b, 02 and 03 are complete and player-verified. 04a is complete (note 203 §27), and 182 of 202 animation IDs play under ON. 04b is complete too (§28–§31, Grok PASS), and so is 05 (§32–§35, Grok PASS): 199 of 202 IDs play under ON. 06 is complete too (§36–§42): the wavy screen. It FAILed its first review on Claude's brief, was repaired, and then passed. **All 202 IDs play under ON.** **The user's play-test of 04a, 04b, 05 and 06 passed (2026-12-07).** Next is 06b, the SameBoy measurement. When the user is away, reviews go to a Claude Haiku subagent (high effort) instead of Grok or Nemotron. Luna's browser smoke is always time-boxed to about 30 minutes, with no walking for random encounters. The B2 detail below is kept for reference.
+**C1 (Vermilion) is in progress** (note 231, DECISIONS #192). The bar is B2's. The roles are a trial the user is happy with: Claude plans and briefs; a Haiku subagent implements, at max effort for complex checkpoints, extra high for somewhat complex ones and high for simple ones; a Sonnet subagent at medium effort reviews; Claude closes out and commits; the user only does the player gates. Prompts are kept in `notes/232`–`239`. Copy the last pair, `notes/238`/`239`, for each new checkpoint. If the auto-mode check refuses mutations on the real tree, the reviewer mutates a scratch copy of `game/`. Checkpoints 01–04 are complete and player-verified: Route 5 and its gate, the Underground Path, Route 6, Vermilion City with its Pokécenter and Mart, and the three small houses with the Old Rod. **Next: brief checkpoint-05 (the Fan Club)**, then checkpoint-06 (the Bicycle), then the closing walkthrough. **After C1: overworld water and flower tile animation** (the user, 2026-12-07). **Open, check first next session:** during the checkpoint-03 play-test (2026-12-07) the user saved in Vermilion, but a later Continue did not come back there. It's unknown where it loaded. A fresh save in Vermilion (2026-12-08) is in the browser and in `pkmn-save.txt`. Ask the user where Continue put them. Then test save, reload and Continue in Vermilion City, the Pokécenter, the Mart and a house, e.g. whether `VermilionCity` loads at its saved position.
+
+**B2 (Cerulean) is complete** (2026-12-05, #187); the user's closing walkthrough passed. **The move animations (note 203) are complete** (#191; closing battles passed 2026-12-07): checkpoints 01a, 01b, 02 and 03 are complete and player-verified. 04a is complete (note 203 §27), and 182 of 202 animation IDs play under ON. 04b is complete too (§28–§31, Grok PASS), and so is 05 (§32–§35, Grok PASS): 199 of 202 IDs play under ON. 06 is complete too (§36–§42): the wavy screen. It FAILed its first review on Claude's brief, was repaired, and then passed. **All 202 IDs play under ON.** **The user's play-test of 04a, 04b, 05 and 06 passed (2026-12-07).** 06b (the SameBoy measurement) is complete too (§43–§51). The merged, lean checkpoint-07 (#190) is complete (§52–§55), and the user's closing battles passed. **Next: brief C1 (Vermilion).** When the user is away, reviews go to a Claude Haiku subagent (high effort) instead of Grok or Nemotron. Luna's browser smoke is always time-boxed to about 30 minutes, with no walking for random encounters. The B2 detail below is kept for reference.
 
 **B2 (Cerulean): checkpoints 01–07c complete** (2026-12-04; note 182, DECISIONS #183): eight checkpoints, the same bar and roles as B1. Checkpoints 01 (Cerulean City, its Pokécenter and Mart), 02a (the Trashed House, the Badge House), 02b (the Bike Shop, Melanie's house), 03 (the rival and the Rocket thief), 04 (the Gym and Misty), 05 (Route 24 and Nugget Bridge) and 06 (Route 25 and Bill's house map) are player-verified. Checkpoint-07 is split into 07a (Pikachu's assets and emotions; complete, §36–§39), 07b (the live event; complete, player-verified, §40–§43) and 07c (the Eevee list; complete, player-verified, §44–§47). Only the closing walkthrough remains. The Trashed House door guard moves only for Bill's S.S. Ticket (checkpoint-07) or the Rocket. B1 closed after the user's walkthrough (#182; note 151 holds its full log).
 
@@ -145,7 +147,7 @@ Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - PP Up in the field;
 - Safari Ball's field USE (F2).
 
-Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps a verified save backup in the untracked root `pkmn-save.txt` (refreshed 2026-12-04 on Route 25; the Nov 30 Mt. Moon copy is `pkmn-save-2026-11-30.txt`). Agents test on spare ports such as 5179, never 5173.
+Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-08 after C1 checkpoint-04. On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -194,9 +196,17 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~Move animations checkpoint-05~~ | Done 2026-12-06 (note 203 §32–§35): the OAM object effects `$E2`/`$ED`/`$EC`/`$E7`/`$E6`; six ROM tables (DeltaXs 128 bytes, the Petal Dance overrun kept); 199 IDs play under ON; Luna; Grok PASS (one low test gap at `$CD3D`, which Claude closed). Player gate passed 2026-12-07. |
 | — | ~~Brief move animations checkpoint-06~~ | Done 2026-12-06 (note 203 §36; prompts `notes/219`/`220`). |
 | — | ~~Move animations checkpoint-06~~ | Done 2026-12-07 (note 203 §36–§42): the `$D8` wavy screen. 143 frames (127 visible scans; the pointer steps by 2); rows Psychic/Night Shade 191, Psywave 223; per-line BG SCX in the renderer; **202 of 202 IDs play under ON**. Luna; Grok FAIL on Claude's brief (§38), repaired (§40), Grok PASS (§41). Player gate passed 2026-12-07. |
-| 0 | **Move animations checkpoint-06b — SameBoy measurement — START HERE** (user request, 2026-12-07) | The plan's §3.6 recommendation, which Claude's §36 brief left out. Capture Psychic's per-line SCX on the user's ROM with the pinned-SameBoy probe pipeline (`notes/128-opening-checkpoint-12b2c2/`: fetch-sameboy.py, movie-sameboy.c) and commit it as a fixture that the wavy-screen ledger must match. It confirms §39.1's count by measurement (Claude's §36 count was wrong; Grok's §38 count, adopted in §39, passed §41). **Briefed** (note 203 §43): the user sends `notes/223` to Luna, then `notes/224` to Grok (§45). If the measurement disagrees, Luna stops and reports. |
-| 1 | Move animations checkpoint-07 | Audit pass 1 and the debug animation viewer (note 203 §4 item 8). |
-| 2 | Move animations checkpoint-08 | Audit pass 2 and close-out, with the user's battles (note 203 §4 item 9). Then C1 (Vermilion). |
+| — | ~~Move animations checkpoint-06b~~ | Done 2026-12-07 (note 203 §43–§51): the pinned-SameBoy probe and fixture of the ROM's wavy screen. It confirmed the frame model and found the wave one frame late, now fixed (frames 7–133; VBlank 134 missed). The line-level SCX is parked to J2 (#189). Luna; Grok FAIL ×1 (§47), repaired (§49), Grok PASS (§50). |
+| — | ~~Move animations checkpoint-07 + closing battles~~ | Done 2026-12-07 (note 203 §52–§55): the all-IDs sweep, caller audit and OFF check (Grok PASS); the user's closing battles passed. The slice is closed (#191). |
+| — | ~~Plan C1 + brief checkpoint-01~~ | Done 2026-12-07: note 231 (7 checkpoints), #192 (B2's bar; Haiku subagent implements, Sonnet subagent reviews); prompts `notes/232`/`233`. |
+| — | ~~C1 checkpoint-01~~ | Done 2026-12-07 (note 231 §3–§6): Route 5, Route5Gate, UndergroundPathRoute5; the Saffron guard, the RICKY trade; Haiku (max), Sonnet PASS; player-verified. ROM 8,892/8,892; no-ROM 8,345 pass / 547 skip, 387 files. |
+| — | ~~C1 checkpoint-02~~ | Done 2026-12-07 (note 231 §7–§10): the Underground Path and Route 6, the Route 6 guard; Haiku (xhigh), Sonnet PASS; player-verified. ROM 8,932/8,932; no-ROM 8,379 pass / 553 skip, 390 files. |
+| — | ~~Brief C1 checkpoint-03~~ | Done 2026-12-07 (note 231 §11; prompts `notes/236`/`237`). |
+| — | ~~C1 checkpoint-03~~ | Done 2026-12-07 (note 231 §11–§14): Vermilion City, its Pokécenter and Mart; Haiku (max), Sonnet PASS; player-verified. ROM 8,980/8,980; no-ROM 8,424 pass / 556 skip, 391 files. |
+| — | ~~Brief C1 checkpoint-04~~ | Done 2026-12-07 (note 231 §15; prompts `notes/238`/`239`). |
+| — | ~~C1 checkpoint-04~~ | Done 2026-12-08 (note 231 §15–§18): the three small houses and the Old Rod gift; Haiku (high), Sonnet PASS; player-verified. ROM 9,008/9,008; no-ROM 8,448 pass / 560 skip, 393 files. |
+| 0 | **Brief C1 checkpoint-05 — the Pokémon Fan Club** | **Next.** Note 231 §2 item 5: the fans, the Clefairy/Seel cries, the chairman's Bike Voucher, Pikachu's run to the Clefairy (`scripts/PokemonFanClub.asm`, sets `BIT_PIKACHU_MAP_SCRIPT_ACTIVE`), the print branch (investigate; likely J2). Brief as §19, prompts `notes/240`/`241`; Haiku effort by complexity (likely max). Then checkpoint-06 (the Bicycle) and the C1 closing walkthrough. |
+| 1 | **Overworld tile animation (water, flowers)** | Right after C1 closes (the user, 2026-12-07). `UpdateMovingBgTiles`; never ported (backlog line 111). Small slice. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -279,6 +289,36 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
+### 2026-12-07 - Claude: C1 planned; autonomous roles trial
+- The user set C1's bar (B2's) and new roles (#192): Claude plans, a Haiku subagent implements, a Sonnet subagent reviews, the user only does player gates.
+- Claude read the C1 ASM and wrote note 231: the outline (7 checkpoints) and checkpoint-01's brief (§3); prompts `notes/232`/`233`.
+- Haiku (max) implemented checkpoint-01 in ~57 min (§4, PASS, 7/8 mutations caught, the 8th equivalent); Sonnet (medium) reviewed in ~10 min (§5, PASS, 15/16 caught, same equivalent). Claude closed out (§6).
+- The user's player gate passed ("all works well"). Committed. Next: checkpoint-02.
+- Checkpoint-02: Haiku (xhigh) ~43 min, PASS (§8); Sonnet ~11 min, PASS (§9); Claude closed out (§10). The user's gate passed. Committed. Next: brief checkpoint-03 (Vermilion City, Pokécenter, Mart).
+- Checkpoint-03: Haiku (max) ~85 min, PASS (§12); Sonnet PASS (§13; MAX_ETHER is Surf-only; connection-crossing `curMapLoaded2` bug → C2 backlog); Claude closed out (§14). The user's gate passed. Committed. The user scheduled water/flower tile animation right after C1. Next: checkpoint-04 (the three small houses).
+- Checkpoint-04: Haiku (high) ~26 min, PASS (§16); Sonnet PASS (§17); Claude closed out (§18). The user's gate passed (2026-12-08). Committed. The user deleted the old root save backups and a fresh one was taken (`pkmn-save.txt`). Next session: brief checkpoint-05 (the Fan Club).
+
+### 2026-12-07 - Claude: the move animations slice is closed
+
+- The user's closing battles passed (note 203 §52.5): ON and OFF, both sides, status, stat, ball and item.
+- Claude closed the slice: DECISIONS #191, the PLAN line, CLAUDE.md and STATUS.
+- Next session: brief C1 (Vermilion).
+
+### 2026-12-07 - Luna/Grok/Claude: move animations checkpoint-07 complete (closing battles pending)
+
+- Luna added `battle_move_anim_sweep.test.ts`: all 202 IDs on both turns. It checks the end-state registers, palettes, transfer and holds, and has a cited exception table. She also audited every animation caller and the OFF path, and added a trade-movie OFF-option test (§53). No runtime fix was needed.
+- Grok PASSed it (§54) with 9 mutations, all caught. Claude fixed both findings (§55): the sweep now pins the picture-VRAM replacements (Minimize, Acid Armor, Substitute, Transform, `$A8`), and `$78` is renamed Selfdestruct.
+- Gates: ROM 8,856/8,856; no-ROM 8,314 pass / 542 skip, 384 files; typecheck and build clean.
+- Next: the user's closing battles (§52.5).
+
+### 2026-12-07 - Luna/Grok/Claude: move animations checkpoint-06b complete (SameBoy measurement)
+
+- Luna built a pinned-SameBoy probe that runs the ROM's `AnimationWavyScreen`, and committed a fixture (§44). It confirmed the frame model; the per-line SCX is cycle timing and is parked to J2 (#189, §45).
+- Grok FAILed the completion (§47): the scanout → frame mapping is equal ordinals, so the port's wave was one frame late. Luna repaired it (§48–§49): visible frames 7–133, with VBlank 134 missed during `SaveScreenTilesToBuffer2`. Grok PASSed it (§50); Claude fixed its stale-comment finding.
+- Claude re-ran the gates: ROM 8,854/8,854; no-ROM 8,312 pass / 542 skip, 383 files; build clean; the fixture reproduces byte for byte.
+- The user approved merging 07 and 08 into one lean checkpoint (#190), with an MVP-first priority: end to end within about a year.
+- Claude briefed the merged checkpoint-07 (note 203 §52; prompts `notes/229` Luna, `notes/230` review).
+
 ### 2026-12-07 - Luna/Grok/Claude: move animations checkpoint-06 complete (player gate pending)
 
 - Luna repaired `$D8` to §39 (§40): 143 frames, the pointer stepping by 2, a stand-in branch test and the `$FFBA` mirror.
@@ -286,6 +326,8 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Claude re-ran the gates: ROM 8,847/8,847; no-ROM 8,305 pass / 542 skip, 382 files; build clean. Claude closed out (§42) and committed.
 - The §38 review ran overnight because every mutation ran the full suite. Prompts now run each mutation against its covering files only.
 - **Next:** 06b (SameBoy measurement; Claude briefs it).
+- **06b:** Luna's SameBoy measurement (§44) confirmed the frame model but not the per-line SCX: the VBlank handler's audio work leaves a flat top band, and the writes per line drift. Both are cycle timing; the user parked them to J2 (DECISIONS #189). Claude wrote the completion brief (§45; prompts `notes/225`/`226`). Luna's probe and fixture are uncommitted.
+- 06b completion: Grok FAILed it (§47) on the mapping; the wave is one frame late. Claude agrees and briefed the repair (§48; prompts `notes/227`/`228`). The user approved merging 07 and 08 into one lean checkpoint (#190).
 - **The user's play-test passed** (2026-12-07): the player gates for 04a (§23.6), 04b (§28.7), 05 (§32.6) and 06 (§36.7). The user asked whether a burn showing the poison-style animation is right: it is. `HandlePoisonBurnLeechSeed` plays `BURN_PSN_ANIM` for both (`core.asm:479-504`).
 - Claude briefed 06b (note 203 §43; prompts `notes/223` Luna, `notes/224` review): inject the ROM's `AnimationWavyScreen` into pinned SameBoy (note 128's toolchain), record per-line SCX at mode-3 entry, and commit a fixture that a ROM-free test holds the port's ledger to.
 

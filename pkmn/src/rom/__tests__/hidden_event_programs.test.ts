@@ -90,7 +90,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         checked++;
       }
     }
-    expect(checked).toBe(17); // Six Bike Shop displays join the prior eleven.
+    expect(checked).toBe(18); // Six Bike Shop displays join the prior eleven. C1 checkpoint-03 adds Vermilion Pokecenter's bench guy.
   });
 
   it('every committed hidden-event program and every bookshelf predef target is extracted', () => {

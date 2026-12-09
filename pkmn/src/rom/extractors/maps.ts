@@ -16,6 +16,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x01: 'ViridianCity',
   0x02: 'PewterCity',
   0x03: 'CeruleanCity',
+  0x05: 'VermilionCity',
   0x0C: 'Route1',
   0x0E: 'Route3',
   0x0F: 'Route4',
@@ -62,7 +63,22 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x3F: 'CeruleanMelaniesHouse',
   0x42: 'BikeShop',
   0x58: 'BillsHouse',
+  0x59: 'VermilionPokecenter',
+  0x5B: 'VermilionMart',
+  // C1 checkpoint-04: the three small Vermilion houses (constants/map_constants.asm).
+  0x5D: 'VermilionPidgeyHouse',
+  0xA3: 'VermilionOldRodHouse',
+  0xC4: 'VermilionTradeHouse',
   0xE6: 'CeruleanBadgeHouse',
+  // C1 checkpoint-01: Route 5, the Saffron guard's gate and the Underground Path entrance (constants/map_constants.asm)
+  0x10: 'Route5',
+  0x46: 'Route5Gate',
+  0x47: 'UndergroundPathRoute5',
+  // C1 checkpoint-02: Route 6, its gate, the Route 6 Underground Path entrance and the tunnel between them
+  0x11: 'Route6',
+  0x49: 'Route6Gate',
+  0x4A: 'UndergroundPathRoute6',
+  0x77: 'UndergroundPathNorthSouth',
   // Additional maps referenced by connections but not extracted
   0x20: 'Route21',
 };
@@ -511,6 +527,103 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'tm_whirlwind', object: true },
     ],
   },
+  // C1 checkpoint-01: Route 5 and its two indoor maps. The guard (text_asm, the drink) and the little girl (the RICKY
+  // trade) print from engine code, so their dialogue is empty.
+  Route5: {
+    signTextOffsets: [symToOffset(0x28, 0x721a)], // _Route5UndergroundPathSignText (text/Route5.asm)
+    npcs: [],
+  },
+  Route5Gate: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard', scripted: true }],
+  },
+  UndergroundPathRoute5: {
+    signTextOffsets: [],
+    npcs: [{ id: 'little_girl', scripted: true }],
+  },
+  // C1 checkpoint-02: Route 6 (six trainers: TRAINER_MAPS), its gate's guard (text_asm, the drink) and the Underground
+  // Path entrance's girl (a plain text_far). The tunnel has no objects; its two hidden items are the only events.
+  Route6: {
+    signTextOffsets: [symToOffset(0x28, 0x74a7)], // _Route6UndergroundPathSignText (text/Route6.asm)
+    npcs: [
+      { id: 'cooltrainer_m1' },
+      { id: 'cooltrainer_f1' },
+      { id: 'youngster1' },
+      { id: 'cooltrainer_m2' },
+      { id: 'cooltrainer_f2' },
+      { id: 'youngster2' },
+    ],
+  },
+  Route6Gate: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard', scripted: true }],
+  },
+  UndergroundPathRoute6: {
+    signTextOffsets: [],
+    npcs: [{ id: 'girl' }],
+  },
+  UndergroundPathNorthSouth: {
+    signTextOffsets: [],
+    npcs: [],
+    hiddenEvents: [
+      { x: 3, y: 4, item: 'FULL_RESTORE', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_NORTH_SOUTH_FULL_RESTORE' },
+      { x: 4, y: 34, item: 'X_SPECIAL', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_NORTH_SOUTH_X_SPECIAL' },
+    ],
+  },
+  // C1 checkpoint-03: Vermilion City's seven objects. The five farcall signs print the bank-3C `.text` roots, whose
+  // text_far children (bank 2D) are the signs' text; the Mart and Pokecenter signs are the shared MartSignText and
+  // PokeCenterSignText. The Machop's text_far is followed by its cry (a handler); the Gambler1, Sailor1 and Jenny
+  // texts are text_asm handlers, so their dialogue comes from engine code.
+  VermilionCity: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x5b88), symToOffset(0x2d, 0x5bb6),
+      symToOffset(0x26, 0x40d2), symToOffset(0x26, 0x40fc),
+      symToOffset(0x2d, 0x5c2d), symToOffset(0x2d, 0x5c53),
+      symToOffset(0x2d, 0x5c96),
+    ],
+    hiddenEvents: [{ x: 14, y: 11, item: 'MAX_ETHER', flag: 'HIDDEN_ITEM_VERMILION_CITY_MAX_ETHER' }],
+    npcs: [
+      { id: 'beauty' },
+      { id: 'gambler1', scripted: true },
+      { id: 'sailor1', scripted: true },
+      { id: 'gambler2' },
+      { id: 'machop', scripted: true },
+      { id: 'sailor2' },
+      { id: 'officer_jenny', scripted: true },
+    ],
+  },
+  VermilionPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },  // pret's hidden_events_for order: the PC first
+      { x: 0, y: 4, facing: 'left', program: 'VermilionCityPokecenterBenchGuyText', textOffset: symToOffset(0x27, 0x6257) },  // PrintBenchGuyText: BenchGuyTextPointers' LEFT (the row's UP is not read)
+    ],
+    npcs: [
+      { id: 'nurse', textOffset: symToOffset(0x2c, 0x7772) },
+      { id: 'fishing_guru' },
+      { id: 'sailor' },
+      { id: 'link_receptionist', textOffset: symToOffset(0x2c, 0x788d) },
+      { id: 'chansey', textOffset: symToOffset(0x26, 0x431d) },
+    ],
+  },
+  VermilionMart: {
+    signTextOffsets: [],
+    npcs: [{ id: 'clerk', textOffset: symToOffset(0x2c, 0x74a1) }, { id: 'cooltrainer_m' }, { id: 'cooltrainer_f' }],
+  },
+  // C1 checkpoint-04: the three small houses. The Pidgey (text_far, then PlayCry) and the guru (text_asm) are engine
+  // handlers, so they emit no dialogue; the youngster, the letter and the gentleman are text_far only.
+  VermilionPidgeyHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'youngster' }, { id: 'pidgey', scripted: true }, { id: 'letter' }],
+  },
+  VermilionOldRodHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'fishing_guru', scripted: true }],
+  },
+  VermilionTradeHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'gentleman' }],
+  },
   Route24: {
     signTextOffsets: [],
     hiddenEvents: [],
@@ -877,6 +990,13 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CeruleanGym: 0x41,
   Route3: 0x0E,
   Route4: 0x0F,
+  Route5: 0x10,
+  Route5Gate: 0x46,
+  UndergroundPathRoute5: 0x47,
+  Route6: 0x11,
+  Route6Gate: 0x49,
+  UndergroundPathRoute6: 0x4A,
+  UndergroundPathNorthSouth: 0x77,
   Route24: 0x23,
   Route25: 0x24,
   MtMoon1F: 0x3B,
@@ -885,6 +1005,12 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   MtMoonPokecenter: 0x44,
   DiglettsCave: 0xC5,
   DiglettsCaveRoute11: 0x55,
+  VermilionCity: 0x05,
+  VermilionPokecenter: 0x59,
+  VermilionMart: 0x5B,
+  VermilionPidgeyHouse: 0x5D,
+  VermilionOldRodHouse: 0xA3,
+  VermilionTradeHouse: 0xC4,
 };
 
 // ── ROM parsing ────────────────────────────────────────────────
@@ -1435,12 +1561,24 @@ function resolveLastMap(mapName: string): string {
     Museum1F: 'PewterCity',
     PewterGym: 'PewterCity',
     CeruleanGym: 'CeruleanCity',
+    // scripts/Route5Gate.asm has no wLastMap write, but its only doors lead to Route 5 (LAST_MAP warps)
+    Route5Gate: 'Route5',
+    UndergroundPathRoute5: 'Route5', // scripts/UndergroundPathRoute5.asm sets wLastMap = ROUTE_5 on every pass
+    // scripts/Route6Gate.asm has no wLastMap write; the player came from Route 6 (its LAST_MAP warps). The Route 6
+    // Underground Path's script sets wLastMap = ROUTE_6 on every pass (scripts/UndergroundPathRoute6.asm).
+    Route6Gate: 'Route6',
+    UndergroundPathRoute6: 'Route6',
     Route2Gate: 'Route2',
     Route2TradeHouse: 'Route2',
     DiglettsCaveRoute11: 'Route11', // scripts/DiglettsCaveRoute11.asm forces wLastMap = ROUTE_11
     DiglettsCaveRoute2: 'Route2',  // its map script also forces wLastMap = ROUTE_2
     ViridianForestSouthGate: 'Route2',
     ViridianForestNorthGate: 'Route2',
+    VermilionPokecenter: 'VermilionCity',
+    VermilionMart: 'VermilionCity',
+    VermilionPidgeyHouse: 'VermilionCity',
+    VermilionOldRodHouse: 'VermilionCity',
+    VermilionTradeHouse: 'VermilionCity',
   };
   return parentMap[mapName] || 'PalletTown';
 }

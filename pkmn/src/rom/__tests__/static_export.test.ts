@@ -41,9 +41,18 @@ describe('static/ export: asset keys', () => {
   // B2 checkpoint-01: maps/CeruleanCity, CeruleanPokecenter, CeruleanMart. 280 → 283.
   // B2 checkpoint-07a: pikachu_cry_{9,19,26}.json and audio/sfx/switch.json. 291 → 295.
   // Move animations checkpoint-01b: move_sounds.json plus 43 Audio 2 move SFX. 295 → 339.
-  it('includes item attributes and move sounds in the JSON mirror (339 JSON total)', () => {
+  // C1 checkpoint-01: maps/Route5, Route5Gate, UndergroundPathRoute5. 339 → 342.
+  // C1 checkpoint-02: maps/Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth. 342 → 346. C1 checkpoint-03: maps/VermilionCity, VermilionPokecenter and VermilionMart. C1 checkpoint-04: maps/VermilionPidgeyHouse, VermilionOldRodHouse and VermilionTradeHouse, 349 → 352. 346 → 349.
+  it('includes item attributes and move sounds in the JSON mirror (352 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(339);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(352);
+    expect(extracted.jsonData).toHaveProperty('maps/Route5.json');
+    expect(extracted.jsonData).toHaveProperty('maps/Route5Gate.json');
+    expect(extracted.jsonData).toHaveProperty('maps/UndergroundPathRoute5.json');
+    expect(extracted.jsonData).toHaveProperty('maps/Route6.json');
+    expect(extracted.jsonData).toHaveProperty('maps/Route6Gate.json');
+    expect(extracted.jsonData).toHaveProperty('maps/UndergroundPathRoute6.json');
+    expect(extracted.jsonData).toHaveProperty('maps/UndergroundPathNorthSouth.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/poisoned.json');
     expect(extracted.jsonData).toHaveProperty('machine_data.json');
     expect(extracted.jsonData).toHaveProperty('item_attributes.json');

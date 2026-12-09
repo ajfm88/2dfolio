@@ -1235,6 +1235,13 @@
     "CeruleanGym": null,
     "Route3": null,
     "Route4": 28,
+    "Route5": null,
+    "Route5Gate": null,
+    "UndergroundPathRoute5": null,
+    "Route6": null,
+    "Route6Gate": null,
+    "UndergroundPathRoute6": null,
+    "UndergroundPathNorthSouth": null,
     "Route24": 37,
     "Route25": 39,
     "MtMoon1F": 103,
@@ -1242,6 +1249,12 @@
     "MtMoonB2F": 109,
     "MtMoonPokecenter": null,
     "DiglettsCave": null,
-    "DiglettsCaveRoute11": null
+    "DiglettsCaveRoute11": null,
+    "VermilionCity": null,
+    "VermilionPokecenter": null,
+    "VermilionMart": null,
+    "VermilionPidgeyHouse": null,
+    "VermilionOldRodHouse": null,
+    "VermilionTradeHouse": null
   }
 }

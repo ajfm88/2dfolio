@@ -2373,6 +2373,41 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
 
      The roles stay #186's.
 
+189. **The wavy screen's line-level SCX is parked to J2** (user, 2026-12-07; note 203 §44–§45). Checkpoint-06b ran
+     the ROM's `AnimationWavyScreen` in pinned SameBoy.
+     - **Confirmed:** the frame model (§39.1): 143 frames, 255 exits (two per frame), the `rWY` schedule, and no
+       mid-line writes.
+     - **Not reproduced:** the per-line pattern.
+       - The VBlank handler's audio work runs past LY 0, so each wavy frame's top lines (0..`vblankReturnLY`, usually
+         3 lines and up to about 50) keep `hSCX`.
+       - The writes-per-line rhythm drifts with the STAT poll's phase.
+       Both are cycle timing, below #186's frame-exact bar, and (1) depends on the song.
+     - **The port keeps the §39.1 formula.** The probe and fixture are committed as the J2 starting point, and a test
+       pins both the agreement and the known departure. Same pattern as #171.
+
+190. **Move animations checkpoints 07 and 08 merge into one lean checkpoint** (user, 2026-12-07). All 202 IDs are
+     already ported and reviewed one by one, so note 203 §4's two audit passes and the debug viewer shrink to one
+     quick audit plus the user's closing battles. The user's priority is a playable end-to-end game within about a
+     year. Fidelity gaps below perception are parked to J2 (#189), not chased.
+
+191. **The attack move animations are complete** (user, 2026-12-07; note 203). Every ROM animation ID, 202 of 202,
+     plays under ON through the ported `MoveAnimation`. Each checkpoint was reviewed, and the user play-tested
+     01a–06 plus the closing battles (§52.5).
+     - **Checkpoint-07 (#190):** a sweep test of all IDs on both turns, a caller audit, and the OFF path, which
+       delays 30 frames and then plays the applying shake or blink.
+     - **Parked to J2:** the wavy screen's line-level SCX (#189).
+     - **Next:** Phase C, starting with C1 (Vermilion).
+
+192. **C1's bar is B2's; its roles are autonomous subagents** (user, 2026-12-07; note 231). *The user: "let's try
+     some autonomous agentic coding today … my goal is to be a little more hands off".* (1) **Bar:** B2's (#183).
+     (2) **Roles, a trial:** Claude (Opus) plans each checkpoint and writes the briefs; a **Claude Haiku subagent**
+     implements at an effort set by the checkpoint's complexity (user, same day): **max** for complex ones,
+     **extra high** for somewhat complex ones, **high** for simple ones; a **Claude Sonnet subagent**
+     (medium effort) reviews independently; Claude closes out and commits. The user does the player gates only.
+     This replaces Luna (implementer) and Grok (reviewer) for as long as the trial runs. Note 231 outlines seven
+     checkpoints: Route 5 and its gate; the Underground Path and Route 6; Vermilion with its centre and Mart; the
+     three small houses; the Fan Club; the Bicycle; the closing walkthrough.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

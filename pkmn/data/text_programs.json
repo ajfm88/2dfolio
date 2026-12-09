@@ -2796,6 +2796,39 @@
         "program": "_OaksLabScientistText"
       }
     ],
+    "OfficerJennyText1": [
+      {
+        "op": "far",
+        "program": "_OfficerJennyText1"
+      }
+    ],
+    "OfficerJennyText2": [
+      {
+        "op": "far",
+        "program": "_OfficerJennyText2"
+      }
+    ],
+    "OfficerJennyText3": [
+      {
+        "op": "far",
+        "program": "_OfficerJennyText3"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "OfficerJennyText4": [
+      {
+        "op": "far",
+        "program": "_OfficerJennyText4"
+      }
+    ],
+    "OfficerJennyText5": [
+      {
+        "op": "far",
+        "program": "_OfficerJennyText5"
+      }
+    ],
     "OlderFileWillBeErasedText": [
       {
         "op": "far",
@@ -4186,6 +4219,126 @@
         "program": "_Route4SignText"
       }
     ],
+    "Route5UndergroundPathSignText": [
+      {
+        "op": "far",
+        "program": "_Route5UndergroundPathSignText"
+      }
+    ],
+    "Route6CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route6CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerF1BattleText"
+      }
+    ],
+    "Route6CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route6CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route6CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerF2BattleText"
+      }
+    ],
+    "Route6CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route6CooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerM1AfterBattleText"
+      }
+    ],
+    "Route6CooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerM1BattleText"
+      }
+    ],
+    "Route6CooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerM1EndBattleText"
+      }
+    ],
+    "Route6CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route6CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerM2BattleText"
+      }
+    ],
+    "Route6CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route6UndergroundPathSignText": [
+      {
+        "op": "far",
+        "program": "_Route6UndergroundPathSignText"
+      }
+    ],
+    "Route6Youngster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6Youngster1AfterBattleText"
+      }
+    ],
+    "Route6Youngster1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route6Youngster1BattleText"
+      }
+    ],
+    "Route6Youngster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6Youngster1EndBattleText"
+      }
+    ],
+    "Route6Youngster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6Youngster2AfterBattleText"
+      }
+    ],
+    "Route6Youngster2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route6Youngster2BattleText"
+      }
+    ],
+    "Route6Youngster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route6Youngster2EndBattleText"
+      }
+    ],
     "SafariZoneAngryText": [
       {
         "op": "far",
@@ -4196,6 +4349,32 @@
       {
         "op": "far",
         "program": "_SafariZoneEatingText"
+      }
+    ],
+    "SaffronGateGuardGeeImThirstyText": [
+      {
+        "op": "far",
+        "program": "_SaffronGateGuardGeeImThirstyText"
+      }
+    ],
+    "SaffronGateGuardGiveDrinkText": [
+      {
+        "op": "far",
+        "program": "_SaffronGateGuardImParchedText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "far",
+        "program": "_SaffronGateGuardYouCanGoOnThroughText"
+      }
+    ],
+    "SaffronGateGuardThanksForTheDrinkText": [
+      {
+        "op": "far",
+        "program": "_SaffronGateGuardThanksForTheDrinkText"
       }
     ],
     "SaveOptionText": [
@@ -4376,6 +4555,12 @@
       {
         "op": "far",
         "program": "_TeachMachineMoveText"
+      }
+    ],
+    "TeachingHMsText": [
+      {
+        "op": "text",
+        "text": "Once a POKéMON\nlearns an HM, the\ntechnique can't\nbe replaced.\fBetter think care-\nfully before you\nteach HM moves.<DONE>"
       }
     ],
     "Thanks1Text": [
@@ -4592,6 +4777,12 @@
         "program": "_UnaffectedText"
       }
     ],
+    "UndergroundPathRoute6GirlText": [
+      {
+        "op": "far",
+        "program": "_UndergroundPathRoute6GirlText"
+      }
+    ],
     "UnleashedEnergyText": [
       {
         "op": "far",
@@ -4644,6 +4835,206 @@
       },
       {
         "op": "asm"
+      }
+    ],
+    "VermilionCityBeautyText": [
+      {
+        "op": "far",
+        "program": "_VermilionCityBeautyText"
+      }
+    ],
+    "VermilionCityGambler1Text.DidYouSeeText": [
+      {
+        "op": "far",
+        "program": "_VermilionCityGambler1DidYouSeeText"
+      }
+    ],
+    "VermilionCityGambler1Text.SSAnneDepartedText": [
+      {
+        "op": "far",
+        "program": "_VermilionCityGambler1SSAnneDepartedText"
+      }
+    ],
+    "VermilionCityGambler2Text": [
+      {
+        "op": "far",
+        "program": "_VermilionCityGambler2Text"
+      }
+    ],
+    "VermilionCityMachopText": [
+      {
+        "op": "far",
+        "program": "_VermilionCityMachopText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "VermilionCityMachopText.StompingTheLandFlatText": [
+      {
+        "op": "far",
+        "program": "_VermilionCityMachopStompingTheLandFlatText"
+      }
+    ],
+    "VermilionCityPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_VermilionPokecenterGuyText"
+      }
+    ],
+    "VermilionCityPrintGymSignText.text": [
+      {
+        "op": "far",
+        "program": "_VermilionCityGymSignText"
+      }
+    ],
+    "VermilionCityPrintHarborSignText.text": [
+      {
+        "op": "far",
+        "program": "_VermilionCityHarborSignText"
+      }
+    ],
+    "VermilionCityPrintNoticeSignText.text": [
+      {
+        "op": "far",
+        "program": "_VermilionCityNoticeSignText"
+      }
+    ],
+    "VermilionCityPrintPokemonFanClubSignText.text": [
+      {
+        "op": "far",
+        "program": "_VermilionCityPokemonFanClubSignText"
+      }
+    ],
+    "VermilionCityPrintSignText.text": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySignText"
+      }
+    ],
+    "VermilionCitySailor1Text.DoYouHaveATicketText": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySailor1DoYouHaveATicketText"
+      }
+    ],
+    "VermilionCitySailor1Text.FlashedTicketText": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySailor1FlashedTicketText"
+      }
+    ],
+    "VermilionCitySailor1Text.ShipSetSailText": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySailor1ShipSetSailText"
+      }
+    ],
+    "VermilionCitySailor1Text.WelcomeToSSAnneText": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySailor1WelcomeToSSAnneText"
+      }
+    ],
+    "VermilionCitySailor1Text.YouNeedATicketText": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySailor1YouNeedATicketText"
+      }
+    ],
+    "VermilionCitySailor2Text": [
+      {
+        "op": "far",
+        "program": "_VermilionCitySailor2Text"
+      }
+    ],
+    "VermilionMartCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_VermilionMartCooltrainerFText"
+      }
+    ],
+    "VermilionMartCooltrainerMText": [
+      {
+        "op": "far",
+        "program": "_VermilionMartCooltrainerMText"
+      }
+    ],
+    "VermilionOldRodHouseFishingGuruText.DoYouLikeToFishText": [
+      {
+        "op": "far",
+        "program": "_VermilionOldRodHouseFishingGuruDoYouLikeToFishText"
+      }
+    ],
+    "VermilionOldRodHouseFishingGuruText.HowAreTheFishBitingText": [
+      {
+        "op": "far",
+        "program": "_VermilionOldRodHouseFishingGuruHowAreTheFishBitingText"
+      }
+    ],
+    "VermilionOldRodHouseFishingGuruText.NoRoomText": [
+      {
+        "op": "far",
+        "program": "_VermilionOldRodHouseFishingGuruNoRoomText"
+      }
+    ],
+    "VermilionOldRodHouseFishingGuruText.TakeThisText": [
+      {
+        "op": "far",
+        "program": "_VermilionOldRodHouseFishingGuruTakeThisText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_VermilionOldRodHouseFishingGuruFishingIsAWayOfLifeText"
+      }
+    ],
+    "VermilionOldRodHouseFishingGuruText.ThatsSoDisappointingText": [
+      {
+        "op": "far",
+        "program": "_VermilionOldRodHouseFishingGuruThatsSoDisappointingText"
+      }
+    ],
+    "VermilionPidgeyHouseLetterText": [
+      {
+        "op": "far",
+        "program": "_VermilionPidgeyHouseLetterText"
+      }
+    ],
+    "VermilionPidgeyHousePidgeyText": [
+      {
+        "op": "far",
+        "program": "_VermilionPidgeyHousePidgeyText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "VermilionPidgeyHouseYoungsterText": [
+      {
+        "op": "far",
+        "program": "_VermilionPidgeyHouseYoungsterText"
+      }
+    ],
+    "VermilionPokecenterFishingGuruText": [
+      {
+        "op": "far",
+        "program": "_VermilionPokecenterFishingGuruText"
+      }
+    ],
+    "VermilionPokecenterSailorText": [
+      {
+        "op": "far",
+        "program": "_VermilionPokecenterSailorText"
+      }
+    ],
+    "VermilionTradeHouseGentlemanText": [
+      {
+        "op": "far",
+        "program": "TeachingHMsText"
       }
     ],
     "ViridianBlackboardBurnText": [
@@ -8517,6 +8908,36 @@
         "text": "That's a POKé\nBALL. There's a\nPOKéMON inside!<DONE>"
       }
     ],
+    "_OfficerJennyText1": [
+      {
+        "op": "text",
+        "text": "I just caught a\nSQUIRTLE that was\nalways getting\ninto mischief.\fI think it needs a\ngood trainer to\nset it straight.<DONE>"
+      }
+    ],
+    "_OfficerJennyText2": [
+      {
+        "op": "text",
+        "text": "You have the\nTHUNDERBADGE!?\fYou must be a\ngood trainer!\fI just caught a\nSQUIRTLE that was\nalways getting\ninto mischief.\fWould you take\ngood care of it?<DONE>"
+      }
+    ],
+    "_OfficerJennyText3": [
+      {
+        "op": "text",
+        "text": "OK! Please treat\nSQUIRTLE right!"
+      }
+    ],
+    "_OfficerJennyText4": [
+      {
+        "op": "text",
+        "text": "Oh... What am I\nto do now?<DONE>"
+      }
+    ],
+    "_OfficerJennyText5": [
+      {
+        "op": "text",
+        "text": "How is SQUIRTLE\ndoing?<DONE>"
+      }
+    ],
     "_OlderFileWillBeErasedText": [
       {
         "op": "text",
@@ -9965,6 +10386,126 @@
         "text": "ROUTE 4\nMT.MOON -\nCERULEAN CITY<DONE>"
       }
     ],
+    "_Route5UndergroundPathSignText": [
+      {
+        "op": "text",
+        "text": "UNDERGROUND PATH\nCERULEAN CITY -\nVERMILION CITY<DONE>"
+      }
+    ],
+    "_Route6CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Now I understand,\nPOKéMON isn't\nabout calculated\nnumbers.<DONE>"
+      }
+    ],
+    "_Route6CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "I'm training for\nmy love. Don't\nbother me!<DONE>"
+      }
+    ],
+    "_Route6CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "My\ntextbook never...<PROMPT>"
+      }
+    ],
+    "_Route6CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I want to get\nstronger! What's\nyour secret?<DONE>"
+      }
+    ],
+    "_Route6CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "Me? Well, OK.\nI'll play!<DONE>"
+      }
+    ],
+    "_Route6CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Just\ndidn't work!<PROMPT>"
+      }
+    ],
+    "_Route6CooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My love will leave\nme in disgust.<DONE>"
+      }
+    ],
+    "_Route6CooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "I'm doing this\nout of love.\nLeave me alone!<DONE>"
+      }
+    ],
+    "_Route6CooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "No,\nthis can't be...<PROMPT>"
+      }
+    ],
+    "_Route6CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I should carry\nmore POKéMON with\nme for safety.<DONE>"
+      }
+    ],
+    "_Route6CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "Huh? You want\nto talk to me?<DONE>"
+      }
+    ],
+    "_Route6CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\ndidn't start it!<PROMPT>"
+      }
+    ],
+    "_Route6UndergroundPathSignText": [
+      {
+        "op": "text",
+        "text": "UNDERGROUND PATH\nCERULEAN CITY -\nVERMILION CITY<DONE>"
+      }
+    ],
+    "_Route6Youngster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like bugs, so\nI'm going back to\nVIRIDIAN FOREST.<DONE>"
+      }
+    ],
+    "_Route6Youngster1BattleText": [
+      {
+        "op": "text",
+        "text": "There aren't many\nbugs out here.<DONE>"
+      }
+    ],
+    "_Route6Youngster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "No!\nYou're kidding!<PROMPT>"
+      }
+    ],
+    "_Route6Youngster2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Are my POKéMON\nweak? Or, am I\njust bad?<DONE>"
+      }
+    ],
+    "_Route6Youngster2BattleText": [
+      {
+        "op": "text",
+        "text": "I've never seen\nyou around!\nAre you good?<DONE>"
+      }
+    ],
+    "_Route6Youngster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nare too good!<PROMPT>"
+      }
+    ],
     "_RunAwayText": [
       {
         "op": "text",
@@ -10017,6 +10558,30 @@
       {
         "op": "text",
         "text": "\nis eating!<PROMPT>"
+      }
+    ],
+    "_SaffronGateGuardGeeImThirstyText": [
+      {
+        "op": "text",
+        "text": "I'm on guard duty.\nGee, I'm thirsty,\nthough!\fOh, wait there,\nthe road's closed.<DONE>"
+      }
+    ],
+    "_SaffronGateGuardImParchedText": [
+      {
+        "op": "text",
+        "text": "Whoa, boy!\nI'm parched!\n...\nHuh? I can have\nthis drink?\nGee, thanks!"
+      }
+    ],
+    "_SaffronGateGuardThanksForTheDrinkText": [
+      {
+        "op": "text",
+        "text": "Hi, thanks for\nthe cool drinks!<DONE>"
+      }
+    ],
+    "_SaffronGateGuardYouCanGoOnThroughText": [
+      {
+        "op": "text",
+        "text": "\f...\nGlug, glug...\n...\nGulp...\nIf you want to go\nto SAFFRON CITY...\n...\nYou can go on\nthrough. I'll\nshare this with\nthe other guards!<DONE>"
       }
     ],
     "_SaveOptionText": [
@@ -10531,6 +11096,12 @@
         "text": "<TARGET>'s\nunaffected!<PROMPT>"
       }
     ],
+    "_UndergroundPathRoute6GirlText": [
+      {
+        "op": "text",
+        "text": "People often lose\nthings in that\nUNDERGROUND PATH.<DONE>"
+      }
+    ],
     "_UnleashedEnergyText": [
       {
         "op": "text",
@@ -10565,6 +11136,200 @@
       {
         "op": "text",
         "text": "\nused "
+      }
+    ],
+    "_VermilionCityBeautyText": [
+      {
+        "op": "text",
+        "text": "We're careful\nabout pollution!\fWe've heard GRIMER\nmultiplies in\ntoxic sludge!<DONE>"
+      }
+    ],
+    "_VermilionCityGambler1DidYouSeeText": [
+      {
+        "op": "text",
+        "text": "Did you see S.S.\nANNE moored in\nthe harbor?<DONE>"
+      }
+    ],
+    "_VermilionCityGambler1SSAnneDepartedText": [
+      {
+        "op": "text",
+        "text": "So, S.S.ANNE has\ndeparted!\fShe'll be back in\nabout a year.<DONE>"
+      }
+    ],
+    "_VermilionCityGambler2Text": [
+      {
+        "op": "text",
+        "text": "I'm putting up a\nbuilding on this\nplot of land.\fMy POKéMON is\ntamping the land.<DONE>"
+      }
+    ],
+    "_VermilionCityGymSignText": [
+      {
+        "op": "text",
+        "text": "VERMILION CITY\nPOKéMON GYM\nLEADER: LT.SURGE\fThe Lightning \nAmerican!<DONE>"
+      }
+    ],
+    "_VermilionCityHarborSignText": [
+      {
+        "op": "text",
+        "text": "VERMILION HARBOR<DONE>"
+      }
+    ],
+    "_VermilionCityMachopStompingTheLandFlatText": [
+      {
+        "op": "text",
+        "text": "\fA MACHOP is\nstomping the land\nflat.<DONE>"
+      }
+    ],
+    "_VermilionCityMachopText": [
+      {
+        "op": "text",
+        "text": "MACHOP: Guoh!\nGogogoh!"
+      }
+    ],
+    "_VermilionCityNoticeSignText": [
+      {
+        "op": "text",
+        "text": "NOTICE!\fROUTE 12 may be\nblocked off by a\nsleeping POKéMON.\fDetour through\nROCK TUNNEL to\nLAVENDER TOWN.\fVERMILION POLICE<DONE>"
+      }
+    ],
+    "_VermilionCityPokemonFanClubSignText": [
+      {
+        "op": "text",
+        "text": "POKéMON FAN CLUB\nAll POKéMON fans\nwelcome!<DONE>"
+      }
+    ],
+    "_VermilionCitySailor1DoYouHaveATicketText": [
+      {
+        "op": "text",
+        "text": "Welcome to S.S.\nANNE!\fExcuse me, do you\nhave a ticket?<PROMPT>"
+      }
+    ],
+    "_VermilionCitySailor1FlashedTicketText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> flashed\nthe S.S.TICKET!\fGreat! Welcome to\nS.S.ANNE!<DONE>"
+      }
+    ],
+    "_VermilionCitySailor1ShipSetSailText": [
+      {
+        "op": "text",
+        "text": "The ship set sail.<DONE>"
+      }
+    ],
+    "_VermilionCitySailor1WelcomeToSSAnneText": [
+      {
+        "op": "text",
+        "text": "Welcome to S.S.\nANNE!<DONE>"
+      }
+    ],
+    "_VermilionCitySailor1YouNeedATicketText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> doesn't\nhave the needed\nS.S.TICKET.\fSorry!\fYou need a ticket\nto get aboard.<DONE>"
+      }
+    ],
+    "_VermilionCitySailor2Text": [
+      {
+        "op": "text",
+        "text": "S.S.ANNE is a\nfamous luxury\ncruise ship.\fWe visit VERMILION\nonce a year.<DONE>"
+      }
+    ],
+    "_VermilionCitySignText": [
+      {
+        "op": "text",
+        "text": "VERMILION CITY\nThe Port of\nExquisite Sunsets<DONE>"
+      }
+    ],
+    "_VermilionMartCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "I think POKéMON\ncan be good or\nevil. It depends\non the trainer.<DONE>"
+      }
+    ],
+    "_VermilionMartCooltrainerMText": [
+      {
+        "op": "text",
+        "text": "There are evil\npeople who will\nuse POKéMON for\ncriminal acts.\fTEAM ROCKET\ntraffics in rare\nPOKéMON.\fThey also abandon\nPOKéMON that they\nconsider not to\nbe popular or\nuseful.<DONE>"
+      }
+    ],
+    "_VermilionOldRodHouseFishingGuruDoYouLikeToFishText": [
+      {
+        "op": "text",
+        "text": "I'm the FISHING\nGURU!\fI simply Looove\nfishing!\fDo you like to\nfish?<DONE>"
+      }
+    ],
+    "_VermilionOldRodHouseFishingGuruFishingIsAWayOfLifeText": [
+      {
+        "op": "text",
+        "text": "\fFishing is a way\nof life!\fFrom the seas to\nrivers, go out\nand land the big\none, young one!<DONE>"
+      }
+    ],
+    "_VermilionOldRodHouseFishingGuruHowAreTheFishBitingText": [
+      {
+        "op": "text",
+        "text": "Hello there,\n<PLAYER>!\fHow are the fish\nbiting?<DONE>"
+      }
+    ],
+    "_VermilionOldRodHouseFishingGuruNoRoomText": [
+      {
+        "op": "text",
+        "text": "Oh no!\fYou have no room\nfor my gift!<DONE>"
+      }
+    ],
+    "_VermilionOldRodHouseFishingGuruTakeThisText": [
+      {
+        "op": "text",
+        "text": "Grand! I like\nyour style!\fTake this and\nfish, young one!\f<PLAYER> received\nan "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_VermilionOldRodHouseFishingGuruThatsSoDisappointingText": [
+      {
+        "op": "text",
+        "text": "Oh... That's so\ndisappointing...<DONE>"
+      }
+    ],
+    "_VermilionPidgeyHouseLetterText": [
+      {
+        "op": "text",
+        "text": "Dear PIPPI, I hope\nto see you soon.\fI heard SAFFRON\nhas problems with\nTEAM ROCKET.\fVERMILION appears\nto be safe.<DONE>"
+      }
+    ],
+    "_VermilionPidgeyHousePidgeyText": [
+      {
+        "op": "text",
+        "text": "PIDGEY: Kurukkoo!"
+      }
+    ],
+    "_VermilionPidgeyHouseYoungsterText": [
+      {
+        "op": "text",
+        "text": "I'm getting my\nPIDGEY to fly a\nletter to SAFFRON\nin the north!<DONE>"
+      }
+    ],
+    "_VermilionPokecenterFishingGuruText": [
+      {
+        "op": "text",
+        "text": "Even if they are\nthe same level,\nPOKéMON can have\nvery different\nabilities.\fA POKéMON raised\nby a trainer is\nstronger than one\nin the wild.<DONE>"
+      }
+    ],
+    "_VermilionPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "It is true that a\nhigher level\nPOKéMON will be\nmore powerful...\fBut, all POKéMON\nwill have weak\npoints against\nspecific types.\fSo, there is no\nuniversally\nstrong POKéMON.<DONE>"
+      }
+    ],
+    "_VermilionPokecenterSailorText": [
+      {
+        "op": "text",
+        "text": "My POKéMON was\npoisoned! It\nfainted while we\nwere walking!<DONE>"
       }
     ],
     "_ViridianBlackboardBurnText": [
@@ -12145,6 +12910,73 @@
         "program": "PewterMartSuperNerdText.Text"
       }
     ],
+    "Route5_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route5UndergroundPathSignText"
+      }
+    ],
+    "Route5Gate_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGeeImThirstyText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGiveDrinkText"
+      }
+    ],
+    "UndergroundPathRoute5_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "Route6_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route6UndergroundPathSignText"
+      }
+    ],
+    "Route6Gate_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGeeImThirstyText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGiveDrinkText"
+      }
+    ],
+    "UndergroundPathRoute6_TextPointers": [
+      {
+        "call": "text",
+        "program": "UndergroundPathRoute6GirlText"
+      }
+    ],
     "CeruleanCity_TextPointers": [
       {
         "call": "handler"
@@ -12413,6 +13245,121 @@
       {
         "call": "text",
         "program": "CeruleanGymMistyTM11NoRoomText"
+      }
+    ],
+    "VermilionCity_TextPointers": [
+      {
+        "call": "text",
+        "program": "VermilionCityBeautyText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "VermilionCityGambler2Text"
+      },
+      {
+        "call": "text",
+        "program": "VermilionCityMachopText"
+      },
+      {
+        "call": "text",
+        "program": "VermilionCitySailor2Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "VermilionCityPrintSignText.text"
+      },
+      {
+        "call": "printText",
+        "program": "VermilionCityPrintNoticeSignText.text"
+      },
+      {
+        "call": "text",
+        "program": "MartSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "printText",
+        "program": "VermilionCityPrintPokemonFanClubSignText.text"
+      },
+      {
+        "call": "printText",
+        "program": "VermilionCityPrintGymSignText.text"
+      },
+      {
+        "call": "printText",
+        "program": "VermilionCityPrintHarborSignText.text"
+      }
+    ],
+    "VermilionPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "VermilionPokecenterFishingGuruText"
+      },
+      {
+        "call": "text",
+        "program": "VermilionPokecenterSailorText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "VermilionMart_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "VermilionMartCooltrainerMText"
+      },
+      {
+        "call": "text",
+        "program": "VermilionMartCooltrainerFText"
+      }
+    ],
+    "VermilionPidgeyHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "VermilionPidgeyHouseYoungsterText"
+      },
+      {
+        "call": "text",
+        "program": "VermilionPidgeyHousePidgeyText"
+      },
+      {
+        "call": "text",
+        "program": "VermilionPidgeyHouseLetterText"
+      }
+    ],
+    "VermilionOldRodHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "VermilionTradeHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "VermilionTradeHouseGentlemanText"
       }
     ]
   },

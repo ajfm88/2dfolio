@@ -1,0 +1,123 @@
+{
+  "name": "VermilionPokecenter",
+  "width": 7,
+  "height": 4,
+  "tileset": "POKECENTER",
+  "connections": [],
+  "blocks": [
+    32,
+    16,
+    1,
+    2,
+    12,
+    13,
+    13,
+    39,
+    4,
+    5,
+    7,
+    7,
+    34,
+    35,
+    8,
+    15,
+    15,
+    15,
+    15,
+    15,
+    27,
+    14,
+    10,
+    11,
+    14,
+    15,
+    15,
+    14
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "nurse",
+      "sprite": "nurse",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "Welcome to our\nPOKéMON CENTER!\fWe heal your\nPOKéMON back to\nperfect health!<PROMPT>",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "fishing_guru",
+      "sprite": "fishing_guru",
+      "x": 10,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "Even if they are\nthe same level,\nPOKéMON can have\nvery different\nabilities.\fA POKéMON raised\nby a trainer is\nstronger than one\nin the wild."
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "sailor",
+      "sprite": "sailor",
+      "x": 5,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "My POKéMON was\npoisoned! It\nfainted while we\nwere walking!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "link_receptionist",
+      "sprite": "link_receptionist",
+      "x": 11,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Welcome to the\nCable Club!",
+      "direction": "down"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "chansey",
+      "sprite": "chansey",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "CHANSEY: Chaaan\nsey!",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 13,
+      "y": 3,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "facing": "left",
+      "program": "VermilionCityPokecenterBenchGuyText",
+      "text": "It is true that a\nhigher level\nPOKéMON will be\nmore powerful...\fBut, all POKéMON\nwill have weak\npoints against\nspecific types.\fSo, there is no\nuniversally\nstrong POKéMON."
+    }
+  ]
+}

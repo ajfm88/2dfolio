@@ -20,8 +20,8 @@ const WAVE_TABLE = [
   0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xfe, 0xfe, 0xfe, 0xfe, 0xfe, 0xff, 0xff, 0xff, 0x80,
 ];
 
-// Full 144-line samples are literal SCX rows from the §39.1 schedule, hSCX=$02.
-const VBLANK_9_P4 = [
+// Full 144-line samples are literal SCX rows from the §39.1 phase sequence, hSCX=$02.
+const VBLANK_8_P4 = [
   2, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1,
   1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2,
   2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1,
@@ -31,7 +31,7 @@ const VBLANK_9_P4 = [
   254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255,
   255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0,
 ];
-const VBLANK_8_P2 = [
+const VBLANK_7_P2 = [
   2, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0,
   1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1,
   2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2,
@@ -41,7 +41,7 @@ const VBLANK_8_P2 = [
   254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254,
   255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255,
 ];
-const VBLANK_40_P2 = [
+const VBLANK_39_P2 = [
   2, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0,
   1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1,
   2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2,
@@ -51,7 +51,7 @@ const VBLANK_40_P2 = [
   254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254,
   255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255,
 ];
-const VBLANK_39_P0 = [
+const VBLANK_38_P0 = [
   2, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0,
   0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1,
   1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2,
@@ -61,7 +61,7 @@ const VBLANK_39_P0 = [
   255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254,
   254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255,
 ];
-const VBLANK_37_P28 = [
+const VBLANK_36_P28 = [
   2, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255,
   255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0,
   0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1,
@@ -71,7 +71,7 @@ const VBLANK_37_P28 = [
   0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255,
   255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254,
 ];
-const VBLANK_38_AND_134_P30 = [
+const VBLANK_37_P30 = [
   2, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255,
   0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0,
   1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1,
@@ -81,7 +81,7 @@ const VBLANK_38_AND_134_P30 = [
   255, 255, 254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255,
   254, 254, 255, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254,
 ];
-const VBLANK_134_P30 = [
+const VBLANK_133_P30 = [
   2, 255, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255,
   0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0,
   1, 1, 2, 2, 1, 1, 0, 0, 255, 255, 254, 254, 255, 255, 0, 0, 1, 1,
@@ -94,8 +94,8 @@ const VBLANK_134_P30 = [
 
 // The repeated p=2 and p=30 phases are written out separately for each requested frame.
 const HAND_WRITTEN_SCX = new Map<number, number[]>([
-  [8, VBLANK_8_P2], [9, VBLANK_9_P4], [37, VBLANK_37_P28], [38, VBLANK_38_AND_134_P30],
-  [39, VBLANK_39_P0], [40, VBLANK_40_P2], [134, VBLANK_134_P30],
+  [7, VBLANK_7_P2], [8, VBLANK_8_P4], [36, VBLANK_36_P28], [37, VBLANK_37_P30],
+  [38, VBLANK_38_P0], [39, VBLANK_39_P2], [133, VBLANK_133_P30],
 ]);
 
 interface LedgerRow {
@@ -145,19 +145,20 @@ function runLedger(turn: number, hSCX: number): { state: BattleState; screen: Ba
 }
 
 function formulaLines(frame: number, hSCX: number): number[] {
-  const p = (2 * (frame - 7)) % 32;
+  const p = (2 * (frame - 6)) % 32;
   return [hSCX, ...Array.from({ length: 143 }, (_, index) => WAVE_TABLE[(p + 2 * (index + 1) - 1) % 32])];
 }
 
 type PinnedFrame = readonly [frame: number, wy: number, transfer: number, destination: number,
   third: number | null, nextPortion: number, hasScxLines: boolean];
-// Literal edge rows from §39.1. These are checked independently of the range-derived ledger below.
+// Literal edge rows from §48.2. These are checked independently of the range-derived ledger below.
 const PINNED_EDGE_ROWS: readonly PinnedFrame[] = [
   [1, 0, 1, W.vBGMap0, 2, 0, false], [2, 0, 1, W.vBGMap0, 0, 1, false],
   [3, 0, 1, W.vBGMap0, 1, 2, false], [4, 0, 1, W.vBGMap0, 2, 0, false],
   [5, 0, 1, W.vBGMap0, 0, 1, false], [6, 0, 1, W.vBGMap0, 1, 2, false],
-  [7, 0, 0, W.vBGMap0, null, 2, false], [8, 144, 0, W.vBGMap0, null, 2, true],
-  [133, 144, 0, W.vBGMap0, null, 2, true], [134, 144, 0, W.vBGMap0, null, 2, true],
+  [7, 144, 0, W.vBGMap0, null, 2, true], [8, 144, 0, W.vBGMap0, null, 2, true],
+  [132, 144, 0, W.vBGMap0, null, 2, true], [133, 144, 0, W.vBGMap0, null, 2, true],
+  [134, 0, 0, W.vBGMap0, null, 2, false],
   [135, 0, 0, W.vBGMap0, null, 2, false], [136, 0, 0, W.vBGMap0, null, 2, false],
   [137, 0, 0, W.vBGMap0, null, 2, false], [138, 0, 1, W.vBGMap0, 2, 0, false],
   [139, 0, 1, W.vBGMap0, 0, 1, false], [140, 0, 1, W.vBGMap0, 1, 2, false],
@@ -170,7 +171,7 @@ function expectAllRows(turn: number, hSCX: number): void {
   expect(run.rows).toHaveLength(143);
   for (const row of run.rows) {
     const { frame } = row;
-    const expectedWY = frame >= 8 && frame <= 134 ? 144 : 0;
+    const expectedWY = frame >= 7 && frame <= 133 ? 144 : 0;
     const expectedAuto = frame >= 138 ? 1 : frame <= 6 ? 1 : 0;
     const expectedDest = frame >= 141 ? W.vBGMap1 : W.vBGMap0;
     expect([row.frame, row.wy, row.scx, row.disable, row.hAuto, row.enabled, row.dest, row.screenDest, row.third])
@@ -181,13 +182,13 @@ function expectAllRows(turn: number, hSCX: number): void {
     const expectedPortion = frame <= 6 ? [0, 1, 2, 0, 1, 2][frame - 1]
       : frame < 138 ? 2 : [0, 1, 2, 0, 1, 2][frame - 138];
     expect(row.nextPortion).toBe(expectedPortion);
-    if (frame >= 8 && frame <= 134) {
+    if (frame >= 7 && frame <= 133) {
       const handwritten = HAND_WRITTEN_SCX.get(frame);
       const expectedLines = handwritten ? [hSCX, ...handwritten.slice(1)] : formulaLines(frame, hSCX);
       if (handwritten) expect(handwritten, `hand-written SCX frame ${frame}`).toHaveLength(144);
       expect(row.scxLines, `SCX lines at frame ${frame}`).toEqual(expectedLines);
       expect(row.scxLines?.[0]).toBe(hSCX);
-      // §39.1: p=2(frame-7) mod 32, line L reads offsets[(p+2L-1) mod 32].
+      // §48.2: p=2(frame-6) mod 32 (§39.1 per-line formula), line L reads offsets[(p+2L-1) mod 32].
       expect(row.scxLines).toEqual(formulaLines(frame, hSCX));
     } else expect(row.scxLines).toBeNull();
   }
@@ -293,18 +294,18 @@ describe('AnimationWavyScreen $D8 (checkpoint-06)', () => {
     const entry = screen.cells;
     const program = animationWavyScreen(state, screen, data.tables.wavyScreenLineOffsets);
     let frame = 0;
-    while (frame < 39) {
+    while (frame < 38) {
       const step = program.next();
       expect(step.done).toBe(false);
       screen.vblank(); frame++;
     }
     expect(screen.wy).toBe(144);
-    expect(screen.scxLines).toEqual(VBLANK_39_P0);
+    expect(screen.scxLines).toEqual(VBLANK_38_P0);
     const actual = renderBattleScreen(screen, tiles);
     const mapping = dmgShadeMapping(screen.bgp);
     const shades = [0, 1, 2, 3];
     for (let y = 0; y < 144; y++) for (let x = 0; x < 160; x++) {
-      const bgX = (x + VBLANK_39_P0[y]) & 0xff, column = bgX >> 3, row = y >> 3;
+      const bgX = (x + VBLANK_38_P0[y]) & 0xff, column = bgX >> 3, row = y >> 3;
       const cell = column < 20 ? entry[row * 20 + column] : ' ';
       const raw = typeof cell === 'number' && cell >= 0x80 ? shades[(cell - 0x80) & 3] : 0;
       const palette = screen.bgPalette(screen.bgAttributeAt(0, column, row));

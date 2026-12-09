@@ -28,13 +28,30 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
         sounds.set(`${name}:${index}`, mapChangeSound(map.mapData!.tileset, map.getTileAt(2 * warp.x, 2 * warp.y)));
       });
     }
-    expect(sounds.size).toBe(134);
-    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(28);
+    // C1 checkpoint-01 adds 12 warps (Route 5, its gate, the Underground Path): 134 + 12 = 146; Route 5's three tile-$0B warps add 3 doors.
+    // C1 checkpoint-02 adds 13 warps (Route 6 has 4, its gate 4, the Underground Path 3, the tunnel 2): 146 + 13 = 159.
+    // C1 checkpoint-03 adds 13 warps (Vermilion City's nine, its Pokecenter's two and its Mart's two): 159 + 13 = 172. C1 checkpoint-04: the three houses' six warps, 172 + 6 = 178.
+    expect(sounds.size).toBe(178);
+    // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
+    // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
+    // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40.
+    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(40);
+    for (const key of ['Route6:2', 'Route6:3']) expect(sounds.get(key), key).toBe('go_inside');
+    for (const key of ['Route6:0', 'Route6:1', 'Route6Gate:0', 'Route6Gate:1', 'Route6Gate:2', 'Route6Gate:3',
+      'UndergroundPathRoute6:0', 'UndergroundPathRoute6:1', 'UndergroundPathRoute6:2', 'UndergroundPathNorthSouth:0',
+      'UndergroundPathNorthSouth:1'])
+      expect(sounds.get(key), key).toBe('go_outside');
     expect(sounds.get('Route25:0')).toBe('go_inside');
     expect([sounds.get('BillsHouse:0'), sounds.get('BillsHouse:1')]).toEqual(['go_outside', 'go_outside']);
     expect(sounds.get('Route4:0')).toBe('go_inside');
     expect(sounds.get('Route4:1')).toBe('go_outside');
     expect(sounds.get('Route4:2')).toBe('go_outside');
+    // C1 checkpoint-01: a door is a warp on tile $0B. Route 5's warps 2-4 are on it (the gate's south entrance, the Underground
+    // Path and the daycare); warps 0 and 1 are on the gate's north entrance (tile $23), and the gates and Underground Path are not doors.
+    for (const key of ['Route5:2', 'Route5:3', 'Route5:4']) expect(sounds.get(key), key).toBe('go_inside');
+    for (const key of ['Route5:0', 'Route5:1', 'Route5Gate:0', 'Route5Gate:1', 'Route5Gate:2', 'Route5Gate:3',
+      'UndergroundPathRoute5:0', 'UndergroundPathRoute5:1', 'UndergroundPathRoute5:2'])
+      expect(sounds.get(key), key).toBe('go_outside');
     for (const [name, count] of [['MtMoon1F', 5], ['MtMoonB1F', 8], ['MtMoonB2F', 4]] as const)
       for (let i = 0; i < count; i++) expect(sounds.get(`${name}:${i}`)).toBe('go_outside');
     for (const key of ['PalletTown:0', 'PalletTown:1', 'ViridianCity:0', 'PewterCity:0'])

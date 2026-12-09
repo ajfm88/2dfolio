@@ -4,6 +4,7 @@
 
 - **Storage** (`src/events.ts`): `Set<string>`, persisted in save data
 - **Key flags**: `OAK_APPEARED_IN_PALLET`, `FOLLOWED_OAK_INTO_LAB`, `GOT_STARTER`, `OAK_ASKED_TO_CHOOSE_MON`, `BATTLED_RIVAL_IN_OAKS_LAB`, `GOT_POTION_SAMPLE`, `HIDDEN_ITEM_*` (per hidden item)
+- **Status byte** (`events.ts`, `wStatusFlags1`, C1 checkpoint-01): one saved byte of bits behind `isStatusFlag1Set` / `setStatusFlag1` / `restoreStatusFlags1`. Bit 6 is `BIT_GAVE_SAFFRON_GUARDS_DRINK`; checkpoint-04 adds bit 3 (`BIT_GOT_OLD_ROD`) to the same byte. `SaveDataV2.statusFlags1` is optional: absent loads as 0, no version bump.
 - **Story triggers**: Pallet Town north exit -> Oak grass script; OaksLab entry -> lab intro; Route 1 -> free Potion NPC; Viridian City (19,9) / (32,8) -> the old men and the Gym door
 
 ## Map Script State (V1e)
@@ -249,6 +250,7 @@ Exported builder functions (from `story/index.ts`):
 - **Oak visibility**: Always hidden in PalletTown via `applyStoryNpcState()`
 - **Script NPCs**: Dynamic NPCs in `scriptNpcs[]`, separate from map NPCs, cleared on map change
 - **New game start**: RedsHouse2F at tile (6,4), no Pokemon, no items
+- **Saffron gate guard (C1 checkpoint-01)**: `saffron_gate.ts` owns Route5Gate's DEFAULT trigger on (3,3)/(4,3) (`RemoveGuardDrink`: first GUARD_DRINKS entry in the bag, one unit), the UP push-back (`pushPlayer` through the simulated joypad, then PLAYER_MOVING's `joyIgnore none`), and text 1's three outcomes. Checkpoint-02's Route6Gate (`ROUTE6_GATE`) reuses `saffronGateTrigger` / `saffronGatePush` with its own squares (3,2)/(4,2), a RIGHT turn, a DOWN push, and the drink bit set before GiveDrink's text (trigger path only; `bitBeforeDrinkText`). Its text 1 is the same talk, which always pushes UP and arms Route5Gate's PLAYER_MOVING state (`ROUTE5_GATE`, the shared quirk): that state ends only on a Route5Gate pass, because `overworld_controller`'s gate loop checks `gate.map` first, matching the ROM. The Underground Path little girl registers RICKY (`tradeDialogue(9)`) in `small_text_handlers.ts`.
 - **Machine gifts**: `machine_gifts.ts` registers Route2Gate text 1 and ViridianCity text 6. The Aide checks the saved distinct-owned count against 10 after YES, gives HM05 only when the bag has room, and sets `GOT_HM05` before Flash explanation. The fisherman gives TM42 and sets `GOT_TM42` only on success. Both retry after a full bag; repeat talks use the saved event. Their received-text programs own the item sounds.
 
 ## Key Files
@@ -259,6 +261,9 @@ Exported builder functions (from `story/index.ts`):
 | `lab_text_handlers.ts` | 32 | Live rival, ball and Oak branches |
 | `pallet_town.ts` | 128 | Oak's grass encounter and phase-selected handler |
 | `viridian_mart.ts` | 45 | Parcel delivery event |
+| `saffron_gate.ts` | — | Route 5 Gate guard: drink removal, trigger squares, push-back, talk outcomes (C1 checkpoint-01); Route 6 reuses it |
+| `vermilion_city.ts` | 86 | Vermilion City's text handlers (C1 checkpoint-03): Gambler1, the west sailor's ticket check and greeting, Machop's cry and two texts, and Officer Jenny's Squirtle at level 10 after BADGE_3 |
+| `vermilion_small_houses.ts` | 60 | The Vermilion Pidgey house's Pidgey (text, then its cry) and the Old Rod house's fishing guru (BIT_GOT_OLD_ROD set before TakeThis, with the bag-full branch); the youngster, the letter and the gentleman are plain text (C1 checkpoint-04) |
 | `machine_gifts.ts` | — | Oak's Aide HM05 and Viridian City fisherman TM42 gifts (A2 checkpoint-05) |
 | `viridian_city.ts` | 230 | Viridian City's map script: the three old men, the catch demos, the Gym door (V1e) |
 | `pewter_city.ts` | — | Pewter's default/east check, both guides and six transient native escort states (V2b CP3) |

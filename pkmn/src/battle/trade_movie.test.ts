@@ -159,6 +159,17 @@ describe('internal clock trade movie, standalone 16-function program', () => {
     expect(r.state.mem.slice(0xd16b, 0xd1a2)).toEqual(initialParty);
   });
 
+  it('keeps trade animations enabled when the saved battle-animation option is OFF', () => {
+    const r = rig(assets, { ...input, options: 0xb6 });
+    expect(r.movie.options).toBe(0x30); // TradeAnimCommon masks wOptions to SOUND_MASK.
+    finish(r.movie);
+    expect(r.events.filter(e => e.startsWith('anim:'))).toEqual([
+      'anim:173:48', 'anim:170:48', 'anim:171:48', 'anim:172:48', 'anim:173:48',
+    ]);
+    expect(r.events.filter(e => e.startsWith('options:'))).toEqual(['options:48', 'options:182']);
+    expect(r.state.wOptions).toBe(0xb6);
+  });
+
   it('copies each reveal front in seven eight-tile batches with auto BG transfer paused', () => {
     const r = rig(), copies: { species: number; start: number; count: number; beforeFrame: number;
       auto: boolean; cpu: unknown }[] = [];

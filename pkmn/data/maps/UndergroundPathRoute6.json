@@ -1,0 +1,59 @@
+{
+  "name": "UndergroundPathRoute6",
+  "width": 4,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    6,
+    3,
+    3,
+    7,
+    17,
+    21,
+    20,
+    16,
+    8,
+    0,
+    5,
+    9,
+    14,
+    15,
+    12,
+    13
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "Route6",
+      "destWarpId": 3
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "Route6",
+      "destWarpId": 3
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "destMap": "UndergroundPathNorthSouth",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "girl",
+      "sprite": "girl",
+      "x": 2,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "People often lose\nthings in that\nUNDERGROUND PATH."
+    }
+  ]
+}

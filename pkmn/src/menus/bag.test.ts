@@ -74,6 +74,17 @@ describe('StartMenu_Item', () => {
     expect(menu.bag.items[0].count).toBe(2);
     expect(start).not.toHaveBeenCalled();
   });
+  // C1 checkpoint-04: ItemUseOldRod (fishing) is E2. Until then USE on the rod falls through to the gap branch: no text, no
+  // consumption, and the bag stays open on its list.
+  it('USE on the Old Rod prints nothing, consumes nothing and leaves the bag open', () => {
+    const menu = rig([{ id: 'OLD_ROD', count: 1 }]);
+    menu.session.open(menu.bag);
+    menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
+    menu.frames(200);
+    expect(menu.bag.items).toEqual([{ id: 'OLD_ROD', count: 1 }]);
+    expect(menu.textBox.active).toBe(false);
+    expect(menu.frame()).toBe('open');
+  });
   it('waits 30 frames after Escape Rope starts, consumes one, and signals START close', () => {
     const menu = rig([{ id: 'ESCAPE_ROPE', count: 2 }]);
     const start = vi.fn();

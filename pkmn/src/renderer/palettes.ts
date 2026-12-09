@@ -116,10 +116,30 @@ const MAP_PALETTE: Record<string, string> = {
   CeruleanCity: 'CERULEAN',
   CeruleanPokecenter: 'CERULEAN',
   CeruleanMart: 'CERULEAN',
+  VermilionCity: 'VERMILION',
+  VermilionPokecenter: 'VERMILION',
+  VermilionMart: 'VERMILION',
+  VermilionPidgeyHouse: 'VERMILION',
+  VermilionOldRodHouse: 'VERMILION',
+  VermilionTradeHouse: 'VERMILION',
   CeruleanTrashedHouse: 'CERULEAN',
   CeruleanBadgeHouse: 'CERULEAN',
   CeruleanMelaniesHouse: 'CERULEAN',
   BikeShop: 'CERULEAN',
+
+  // C1 checkpoint-01: Route 5 is a route (PAL_ROUTE). Its gate and the Underground Path are indoor maps, so they take
+  // wLastMap's palette, which is ROUTE_5's (engine/gfx/palettes.asm SetPal_Overworld).
+  Route5: 'ROUTE',
+  Route5Gate: 'ROUTE',
+  UndergroundPathRoute5: 'ROUTE',
+
+  // C1 checkpoint-02: Route 6 is a route (PAL_ROUTE). Its gate and the Underground Path entrance are indoor and take
+  // wLastMap's palette (ROUTE_6 here). The tunnel is indoor too, and wLastMap is ROUTE_5 or ROUTE_6 when it is entered,
+  // so both give PAL_ROUTE (engine/gfx/palettes.asm SetPal_Overworld, normalDungeonOrBuilding).
+  Route6: 'ROUTE',
+  Route6Gate: 'ROUTE',
+  UndergroundPathRoute6: 'ROUTE',
+  UndergroundPathNorthSouth: 'ROUTE',
 
   // Route 2 + Viridian Forest. Gates, houses and the Forest take wLastMap's palette
   // (Route 2 → ROUTE); the CAVERN tileset forces PAL_CAVE

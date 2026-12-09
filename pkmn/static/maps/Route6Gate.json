@@ -1,0 +1,62 @@
+{
+  "name": "Route6Gate",
+  "width": 4,
+  "height": 3,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    22,
+    107,
+    106,
+    23,
+    2,
+    9,
+    8,
+    1,
+    24,
+    108,
+    105,
+    25
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 3,
+      "y": 5,
+      "destMap": "Route6",
+      "destWarpId": 2
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "destMap": "Route6",
+      "destWarpId": 2
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "destMap": "Route6",
+      "destWarpId": 1
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "Route6",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "guard",
+      "sprite": "guard",
+      "x": 6,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "left"
+    }
+  ]
+}

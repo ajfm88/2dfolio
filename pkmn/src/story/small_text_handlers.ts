@@ -21,6 +21,7 @@ registerTextHandler('ViridianPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('PewterPokecenter', 6, monText('NurseChanseyText', 0x28));
 registerTextHandler('MtMoonPokecenter', 7, monText('NurseChanseyText', 0x28));
 registerTextHandler('CeruleanPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('VermilionPokecenter', 5, monText('NurseChanseyText', 0x28));
 /** The two Cerulean handlers read hRandomAdd; neither calls Random. */
 export function ceruleanCooltrainerF1Text(): ScriptCommand[] {
   const value = currentOverworldRandom().hRandomAdd;
@@ -93,6 +94,8 @@ export function girlText(ctx: TextHandlerContext): ScriptCommand[] {
 }
 
 registerTextHandler('Route2TradeHouse', 2, ctx => tradeDialogue(1, ctx.party));
+// C1 checkpoint-01: the little girl's RICKY trade (trades.asm, index 9). Its source handler ends with a bare text_end.
+registerTextHandler('UndergroundPathRoute5', 1, ctx => tradeDialogue(9, ctx.party));
 registerTextHandler('RedsHouse1F', 1, momText);
 registerTextHandler('RedsHouse1F', 2, tvText);
 registerTextHandler('BluesHouse', 1, daisyText);
