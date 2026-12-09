@@ -62,6 +62,10 @@ interface SaveFields {
   mapScripts?: Record<string, number>;
   /** wPikachuMapScriptFlags; absent in pre-07b saves means clear. */
   pikachuMapScriptFlags?: number;
+  /** wStatusFlags1 (events.ts), since C1 checkpoint-01; absent in older saves means clear. No version bump: an optional field. */
+  statusFlags1?: number;
+  /** wFirstLockTrashCanIndex (events.ts), since C1 checkpoint-03; absent in older saves means 0. No version bump: an optional field. */
+  firstLockTrashCanIndex?: number;
   /** HideObject keys (Map:npcId), A1b to V5c checkpoint-03a. Read for migration only; never written. */
   hiddenObjects?: string[];
   /** wToggleableObjectFlags, 32 bytes, since V5c checkpoint-03b. A save without it is migrated from
@@ -148,6 +152,8 @@ export function saveGame(
   playerId: number = 0,
   completedInGameTradeFlags: number = 0,
   pikachuMapScriptFlags: number = 0,
+  statusFlags1: number = 0,
+  firstLockTrashCanIndex: number = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -176,6 +182,8 @@ export function saveGame(
     rivalStarter,
     mapScripts,
     pikachuMapScriptFlags,
+    statusFlags1,
+    firstLockTrashCanIndex,
     toggleableObjectFlags,
     options,
     pikachuEmotionModifier,

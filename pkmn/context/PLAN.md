@@ -124,7 +124,7 @@ split freely.
 
 ## Phase A — Core systems (6 slices)
 
-**A5 is complete:** A5e closed 2026-11-06 (note 85); A5f closed 2026-11-07 (note 87 §27). Attack move animations remain a separate later slice (#94); they run right after B2 closes (#184). The rows below are milestones.
+**A5 is complete:** A5e closed 2026-11-06 (note 85); A5f closed 2026-11-07 (note 87 §27). Attack move animations were a separate slice (#94). They ran after B2 and closed 2026-12-07 (note 203, #191). The rows below are milestones.
 
 Re-scoped 2026-09-22 against what upstream **already has**: whiteout
 (`handleBlackoutWarp`), badge stat boosts, hidden-item pickup, the trainer

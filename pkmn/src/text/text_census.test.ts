@@ -7,6 +7,8 @@ vi.hoisted(() => { Object.assign(globalThis, { window: { addEventListener() {} }
 import '../story/small_text_handlers';
 import '../story/lab_text_handlers';
 import '../story/cerulean_small_buildings';
+import '../story/vermilion_city';
+import '../story/vermilion_small_houses';
 import { getTextHandler } from '../story/text_handlers';
 import type { MapData } from '../core/types';
 import type { TextProgramsFile } from '../rom/extractors/text_programs';

@@ -1,0 +1,54 @@
+{
+  "name": "VermilionOldRodHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "HOUSE",
+  "connections": [],
+  "blocks": [
+    4,
+    14,
+    5,
+    9,
+    15,
+    1,
+    2,
+    15,
+    15,
+    12,
+    13,
+    15,
+    6,
+    11,
+    15,
+    7
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 8
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 8
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "fishing_guru",
+      "sprite": "fishing_guru",
+      "x": 2,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right"
+    }
+  ]
+}

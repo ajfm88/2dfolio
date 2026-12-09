@@ -56,9 +56,13 @@ const MAP_CONSTANTS: Record<string, string> = {
   VIRIDIAN_POKECENTER: 'ViridianPokecenter', VIRIDIAN_SCHOOL_HOUSE: 'ViridianSchoolHouse', VIRIDIAN_FOREST: 'ViridianForest',
   MUSEUM_1F: 'Museum1F', PEWTER_GYM: 'PewterGym', CERULEAN_GYM: 'CeruleanGym', PEWTER_POKECENTER: 'PewterPokecenter',
   ROUTE_4: 'Route4', ROUTE_25: 'Route25', BILLS_HOUSE: 'BillsHouse', MT_MOON_POKECENTER: 'MtMoonPokecenter',
+  // C1 checkpoint-02: the tunnel's two hidden items (hidden_events.asm:188-191), in pret's order.
+  UNDERGROUND_PATH_NORTH_SOUTH: 'UndergroundPathNorthSouth',
   CERULEAN_CITY: 'CeruleanCity', CERULEAN_POKECENTER: 'CeruleanPokecenter',
   MT_MOON_B2F: 'MtMoonB2F',
   BIKE_SHOP: 'BikeShop',
+  // C1 checkpoint-03: Vermilion City's hidden MAX_ETHER and the Pokecenter's two hidden events (hidden_events.asm).
+  VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};

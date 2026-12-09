@@ -1,0 +1,54 @@
+{
+  "name": "VermilionTradeHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "HOUSE",
+  "connections": [],
+  "blocks": [
+    4,
+    14,
+    5,
+    9,
+    15,
+    1,
+    2,
+    15,
+    15,
+    12,
+    13,
+    15,
+    6,
+    11,
+    15,
+    7
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 7
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 7
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 3,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "Once a POKéMON\nlearns an HM, the\ntechnique can't\nbe replaced.\fBetter think care-\nfully before you\nteach HM moves.",
+      "direction": "up"
+    }
+  ]
+}

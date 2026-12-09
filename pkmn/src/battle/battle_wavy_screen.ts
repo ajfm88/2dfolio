@@ -68,13 +68,10 @@ export function* animationWavyScreen(state: BattleState, screen: BattleScreen, o
   yield* delayFrames(3); // AnimationWavyScreen's explicit Delay3
 
   setTransfer(state, false);
-  // The first scan completes before the next VBlank can copy hWY=144 into rWY, so it stays hidden.
+  // The hidden scan runs during scanout 6; it advances the saved table pointer only.
   let p = 0;
-  let hidden = lineScroll(offsets, p, state.mem[WAVY_SCREEN.hSCX]);
-  p = hidden.nextStart;
-  screen.scxLines = null;
-  for (let scan = 0; scan < WAVY_SCREEN.hiddenScans; scan++) yield* delayFrames(1);
-
+  for (let scan = 0; scan < WAVY_SCREEN.hiddenScans; scan++)
+    p = lineScroll(offsets, p, state.mem[WAVY_SCREEN.hSCX]).nextStart;
   state.mem[WAVY_SCREEN.hWY] = 144;
   for (let scan = 0; scan < WAVY_SCREEN.visibleFrames; scan++) {
     const visible = lineScroll(offsets, p, state.mem[WAVY_SCREEN.hSCX]);
@@ -87,6 +84,7 @@ export function* animationWavyScreen(state: BattleState, screen: BattleScreen, o
   screen.scxLines = null;
   screen.saveScreenTilesToBuffer2(); // SaveScreenTilesToBuffer2
   for (let y = 0; y < SCREEN_HEIGHT; y++) for (let x = 0; x < SCREEN_WIDTH; x++) screen.put(x, y, ' ');
+  yield* delayFrames(1); // VBlank 134 is serviced during SaveScreenTilesToBuffer2 and waited on by no one.
   yield* delayFrames(3); // ClearScreen's Delay3, with transfer disabled
   setTransfer(state, true);
   yield* delayFrames(3); // blank wTileMap copied into BG0

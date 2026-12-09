@@ -144,13 +144,15 @@ describe('small handlers from the cartridge branches', () => {
       'ViridianPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'PewterPokecenter:4': 'Cable club: user decision',
       'MtMoonPokecenter:6': 'Cable club: user decision',
-      'CeruleanPokecenter:4': 'Cable club: user decision',
+      'CeruleanPokecenter:4': 'Cable club: user decision', 'VermilionPokecenter:4': 'Cable club: user decision',
       'Route4:3': 'A5b4 pickup',
       'Route4:2': 'A5b4 trainer',
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route24:${n + 2}`, 'A5b4 trainer'])),
       'Route24:8': 'A5b4 pickup',
       ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`Route25:${n + 1}`, 'A5b4 trainer'])),
       'Route25:10': 'A5b4 pickup',
+      // C1 checkpoint-02: Route 6's six trainers are TRAINER_MAPS trainers (TalkToTrainer headers), not handlers.
+      ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route6:${n + 1}`, 'C1 trainer header'])),
       ...Object.fromEntries(Array.from({ length: 7 }, (_, n) => [`MtMoon1F:${n + 1}`, 'A5b4 trainer'])),
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`MtMoon1F:${n + 8}`, 'A5b4 pickup'])),
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`MtMoonB2F:${n + 3}`, 'A5b4 trainer'])),
@@ -172,7 +174,16 @@ describe('small handlers from the cartridge branches', () => {
         expect(!!registered !== !!excluded[key], key).toBe(true);
       }
     }
-    expect(seen).toHaveLength(119); expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
+    // C1 checkpoint-01 adds Route5Gate:1 (the guard's drink handler) and UndergroundPathRoute5:1 (the little girl's RICKY trade).
+    // C1 checkpoint-02 adds Route6:1-6 (the six trainers, excluded above) and Route6Gate:1 (the guard's talk, registered).
+    // C1 checkpoint-03 adds VermilionCity:2, :3 and :7 (Gambler1, the sailor, Jenny), VermilionMart:1 (the clerk's mart script) and
+    // VermilionPokecenter:1, :4 and :5 (nurse, cable club, Chansey): 128 + 7 = 135. Machop (:5) is a plain text call here, so it is not counted.
+    // C1 checkpoint-04 adds VermilionOldRodHouse:1 (the guru's text_asm handler): 136. The Pidgey (text_far + PlayCry) is a
+    // plain text call here, like the Machop, so it is not counted either.
+    expect(seen).toHaveLength(136); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+      'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7', 'VermilionMart:1', 'VermilionOldRodHouse:1',
+      'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
+    expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });
   it.each(['branch', 'Mart give order', 'healing jingle'])('detects an in-memory %s mutation', mutation => {

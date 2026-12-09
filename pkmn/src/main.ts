@@ -144,7 +144,8 @@ import { setBattleAndStartSavedMenuItem } from './list_state';
 import type { StartReturn } from './menus/start_menu';
 import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, hasSavedGame, type SaveData } from "./save";
 import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
-  getPikachuMapScriptFlags, restorePikachuMapScriptFlags } from "./events";
+  getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
+  getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex } from "./events";
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
@@ -585,6 +586,8 @@ function writeSave(): void {
     getPlayerId(),
     getCompletedTradeFlags(),
     getPikachuMapScriptFlags(),
+    getStatusFlags1(),
+    getFirstLockTrashCanIndex(),
   );
 }
 
@@ -656,6 +659,8 @@ async function loadSavedGame(): Promise<void> {
   // Saves made before V1e have no map script states: derive Viridian's from its events
   restoreMapScripts(saved.mapScripts ?? { [VIRIDIAN_CITY]: initialViridianScript(hasFlag) });
   restorePikachuMapScriptFlags(saved.pikachuMapScriptFlags ?? 0);
+  restoreStatusFlags1(saved.statusFlags1 ?? 0); // C1 checkpoint-01; absent in older saves means clear
+  restoreFirstLockTrashCanIndex(saved.firstLockTrashCanIndex ?? 0); // C1 checkpoint-03; absent in older saves means 0
   // A save from before V5c checkpoint-03b has no flags: derive them from its keys and events (restored above).
   restoreToggleableObjectFlags(saved.toggleableObjectFlags ?? legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
   restorePikachuHappiness(saved.pikachuHappiness ?? 90, saved.pikachuMood ?? 128);
@@ -722,6 +727,8 @@ async function startNewGame(): Promise<void> {
   restoreCompletedTradeFlags();
   restoreMapScripts({});      // init_player_data.asm clears wGameProgressFlags
   restorePikachuMapScriptFlags(0);
+  restoreStatusFlags1(0);
+  restoreFirstLockTrashCanIndex(0);
   initializeToggleableObjectFlags(); // init_player_data.asm: InitializeToggleableObjectsFlags
   restorePokedex([], []);     // clear pokedex
   setRivalStarter(undefined);
@@ -1273,6 +1280,15 @@ const MAP_MUSIC: Record<string, string> = {
   Route22: 'routes1',
   Route3: 'routes3',
   Route4: 'routes3',
+  // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
+  Route5: 'routes3',
+  Route5Gate: 'cities1',
+  UndergroundPathRoute5: 'cities1',
+  // C1 checkpoint-02 (data/maps/songs.asm:20,76,77,122): Route 6 and its gate, the Underground Path and the tunnel
+  Route6: 'routes3',
+  Route6Gate: 'cities1',
+  UndergroundPathRoute6: 'cities1',
+  UndergroundPathNorthSouth: 'routes1',
   Route24: 'routes2',
   Route25: 'routes2',
   MtMoon1F: 'dungeon3',
@@ -1308,6 +1324,13 @@ const MAP_MUSIC: Record<string, string> = {
   MtMoonPokecenter: 'pokecenter',
   CeruleanPokecenter: 'pokecenter',
   CeruleanMart: 'pokecenter',
+  VermilionCity: 'vermilion',
+  VermilionPokecenter: 'pokecenter',
+  VermilionMart: 'pokecenter',
+  // C1 checkpoint-04: the Pidgey house and the trade house use MUSIC_VERMILION; the Old Rod house MUSIC_CITIES2 (songs.asm).
+  VermilionPidgeyHouse: 'vermilion',
+  VermilionOldRodHouse: 'cities2',
+  VermilionTradeHouse: 'vermilion',
   CeruleanTrashedHouse: 'cities2',
   CeruleanBadgeHouse: 'cities1',
   CeruleanMelaniesHouse: 'cities2',
@@ -1575,6 +1598,7 @@ async function handleWarpLoad(
   currentMapName = destMapName;
   npcs = result.npcs;
   Object.assign(ow, enterMapCounters(ow));
+  ow.curMapLoaded1 = true; // EnterMap
   ow.curMapLoaded2 = true; // EnterMap
   setJoyIgnore('none'); // EnterMap ends with wJoyIgnore = 0
   enablePikachuFollowing(); // SchedulePikachuSpawnForAfterText: enable unless BIT_BATTLE_OVER_OR_BLACKOUT
@@ -1736,6 +1760,7 @@ function runOverworldFrame(isPass: boolean): boolean {
 /** EnterMap's UpdateSprites after a battle (.battleOccurred → EnterMap): sprites aren't
  *  re-initialized, so this refreshes their images before the first pass (A1c). */
 function enterMapAfterBattle(): void {
+  ow.curMapLoaded1 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
   ow.curMapLoaded2 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
   updateSprites(npcs, gameMap, player, pikachuFollower);
 }

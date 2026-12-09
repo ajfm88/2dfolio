@@ -43,6 +43,22 @@ export function resetRoute25PikachuMapFlags(): void { pikachuMapScriptFlags &= ~
 export function getPikachuMapScriptFlags(): number { return pikachuMapScriptFlags; }
 export function restorePikachuMapScriptFlags(value: number): void { pikachuMapScriptFlags = value & 0xff; }
 
+/** wStatusFlags1 (ram/wram.asm; bits in constants/ram_constants.asm). One saved byte, since C1 checkpoint-01:
+ *  BIT_GAVE_SAFFRON_GUARDS_DRINK (bit 6) and BIT_GOT_OLD_ROD (bit 3) share it. A save without it loads as 0. */
+let statusFlags1 = 0;
+export function isStatusFlag1Set(bit: number): boolean { return (statusFlags1 & (1 << bit)) !== 0; }
+export function setStatusFlag1(bit: number): void { statusFlags1 |= 1 << bit; }
+export function getStatusFlags1(): number { return statusFlags1; }
+export function restoreStatusFlags1(value: number): void { statusFlags1 = value & 0xff; }
+
+/** wFirstLockTrashCanIndex (ram/wram.asm, inside wMainDataStart..wMainDataEnd): the even index 0-14 that
+ *  Vermilion City rolls on entry (scripts/VermilionCity.asm .setFirstLockTrashCanIndex). One saved byte since C1
+ *  checkpoint-03; an older save has none and loads as 0 (save.ts). */
+let firstLockTrashCanIndex = 0;
+export function getFirstLockTrashCanIndex(): number { return firstLockTrashCanIndex; }
+export function setFirstLockTrashCanIndex(value: number): void { firstLockTrashCanIndex = value & 0xff; }
+export function restoreFirstLockTrashCanIndex(value: number): void { firstLockTrashCanIndex = value & 0xff; }
+
 export function getMapScript(mapName: string): number {
   return mapScripts.get(mapName) ?? 0;
 }

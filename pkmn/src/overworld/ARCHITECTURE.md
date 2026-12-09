@@ -560,3 +560,4 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `map_transitions.ts` | 175 | Async warp/connection map loading |
 | `overworld_controller.ts` | 539 | Per-frame overworld update logic, interaction handling |
 | `item_pickup.ts` | — | Item-ball, hidden-item and Route 1 sample command builders (A1b) |
+| `vermilion_city.ts` | 94 | Vermilion City's map script (C1 checkpoint-03): the trash-can roll on BIT_CUR_MAP_LOADED_1, the S.S. Anne callback on BIT_CUR_MAP_LOADED_2, the Fan Club leave flag, and the ticket-square state table (ALLOWED_TO_PASS, the sailor's push-up) |

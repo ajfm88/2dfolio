@@ -34,6 +34,8 @@ import { beginWalkingPoison } from './walking_poison';
 import type { WalkingPoisonPending } from './walking_poison';
 import '../story/small_text_handlers';
 import '../story/cerulean_small_buildings';
+import '../story/vermilion_city';
+import '../story/vermilion_small_houses';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/pewter_gym';
@@ -56,6 +58,8 @@ import { MUSEUM_1F, museum1FScript } from '../story/museum_1f';
 import { PEWTER_GYM, pewterGymBrockPostBattle } from '../story/pewter_gym';
 import { CERULEAN_GYM, ceruleanGymMistyPostBattle } from '../story/cerulean_gym';
 import { ROUTE_24, ROUTE24_AFTER_ROCKET, ROUTE24_PLAYER_MOVING, route24RocketText, route24RocketWon } from '../story/route24';
+import { SAFFRON_GATES, SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING, saffronGatePlayerMovingEnd, saffronGateTrigger }
+  from '../story/saffron_gate';
 import {
   VIRIDIAN_CITY, viridianCityStep, buildSleepingOldManScript, buildGymLockedScript,
   buildOldMan2Script,
@@ -63,6 +67,8 @@ import {
 import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startTrainerWalkUp } from './map_trainers';
 import { mtMoonB2FScript } from './mt_moon_b2f';
 import { ceruleanCityScript } from './cerulean_city';
+import { vermilionCityScript } from './vermilion_city';
+import { VERMILION_CITY } from '../story/vermilion_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
 import { setSpriteIndex } from './sprite_index';
@@ -75,6 +81,9 @@ import {
 /** Mutable state tracked across overworld frames. `seenByTrainer` / `engagedNpc` are
  *  BIT_SEEN_BY_TRAINER and wSpriteIndex (map_trainers.ts). */
 export interface OverworldState extends StepCounters, TrainerSightState {
+  /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_1: EnterMap and battles set it; a connection does not (home/overworld.asm).
+   *  Vermilion City's trash roll consumes it. */
+  curMapLoaded1: boolean;
   /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_2: EnterMap/battle set, Route 25 consumes. */
   curMapLoaded2: boolean;
   doorExitStep: boolean;
@@ -123,6 +132,7 @@ const DIR_TO_CONN = {
 /** Create a fresh OverworldState. */
 export function createOverworldState(): OverworldState {
   return {
+    curMapLoaded1: true,
     curMapLoaded2: true,
     doorExitStep: false,
     justWarped: false,
@@ -393,6 +403,18 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     return { type: 'script', commands: ceruleanGymMistyPostBattle() };
   }
 
+  // Route5GateDefaultScript / Route6GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
+  // PLAYER_MOVING can be armed by the other gate's guard (a talk in Route 6's gate arms Route 5's), so its end runs here.
+  for (const gate of SAFFRON_GATES) {
+    if (currentMapName !== gate.map) continue;
+    const state = getMapScript(gate.map);
+    if (state === SAFFRON_GATE_PLAYER_MOVING) return { type: 'script', commands: saffronGatePlayerMovingEnd(gate) };
+    if (state === SAFFRON_GATE_DEFAULT) {
+      const commands = saffronGateTrigger(gate, textContext(deps), player.mapStepX, player.mapStepY);
+      if (commands) return { type: 'script', commands };
+    }
+  }
+
   if (currentMapName === ROUTE_24) {
     const state = getMapScript(ROUTE_24);
     if (state === ROUTE24_AFTER_ROCKET) {
@@ -416,6 +438,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // check above is the zero-counter test, so no busy guard is needed here.
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
+  if (currentMapName === VERMILION_CITY) return vermilionCityScript(player, ow, textContext(deps));
   if (currentMapName === 'BillsHouse') {
     const commands = billsHouseMapScript({ facing: player.direction,
       starterSpawned: pikachuFollower.visible,

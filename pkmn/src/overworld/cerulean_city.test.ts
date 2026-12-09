@@ -25,7 +25,7 @@ describe('B2 checkpoint-01 Cerulean', () => {
     const city = map('CeruleanCity'), center = map('CeruleanPokecenter'), mart = map('CeruleanMart');
     expect([city.width, city.height, city.tileset, city.borderBlock]).toEqual([20, 18, 'OVERWORLD', 10]);
     expect(city.connections).toEqual([{ direction: 'north', mapName: 'Route24', offset: 5 },
-      { direction: 'west', mapName: 'Route4', offset: 4 }]);
+      { direction: 'south', mapName: 'Route5', offset: 5 }, { direction: 'west', mapName: 'Route4', offset: 4 }]); // C1 checkpoint-01: Route 5 lies south.
     expect(map('Route4').connections).toEqual([{ direction: 'south', mapName: 'Route3', offset: -25 },
       { direction: 'east', mapName: 'CeruleanCity', offset: -4 }]);
     expect([center.width, center.height, center.tileset, center.borderBlock]).toEqual([7, 4, 'POKECENTER', 0]);

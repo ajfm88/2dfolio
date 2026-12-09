@@ -1,0 +1,83 @@
+{
+  "name": "VermilionMart",
+  "width": 4,
+  "height": 4,
+  "tileset": "MART",
+  "connections": [],
+  "blocks": [
+    18,
+    19,
+    19,
+    9,
+    37,
+    15,
+    20,
+    20,
+    24,
+    25,
+    21,
+    21,
+    23,
+    26,
+    11,
+    15
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 2
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 2
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 0,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "Hi there!\nMay I help you?",
+      "direction": "right",
+      "shopItems": [
+        "POKE_BALL",
+        "SUPER_POTION",
+        "ICE_HEAL",
+        "AWAKENING",
+        "PARALYZE_HEAL",
+        "REPEL"
+      ]
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cooltrainer_m",
+      "sprite": "cooltrainer_m",
+      "x": 5,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "There are evil\npeople who will\nuse POKéMON for\ncriminal acts.\fTEAM ROCKET\ntraffics in rare\nPOKéMON.\fThey also abandon\nPOKéMON that they\nconsider not to\nbe popular or\nuseful."
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "cooltrainer_f",
+      "sprite": "cooltrainer_f",
+      "x": 3,
+      "y": 3,
+      "movement": "walk",
+      "dialogue": "I think POKéMON\ncan be good or\nevil. It depends\non the trainer.",
+      "walkDir": "left_right"
+    }
+  ]
+}

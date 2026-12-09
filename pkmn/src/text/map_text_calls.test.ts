@@ -6,10 +6,13 @@ import type { TextProgramsFile } from '../rom/extractors/text_programs';
 const data = JSON.parse(readFileSync(resolve(__dirname, '../../data/text_programs.json'), 'utf8')) as TextProgramsFile;
 
 describe('current map text-pointer bridge (A5b4)', () => {
-  it('resolves all 46 current maps, plus both source-selected alternate tables', () => {
+  it('resolves all 59 current maps, plus both source-selected alternate tables', () => {
     const maps = readdirSync(resolve(__dirname, '../../data/maps')).map(name => name.replace(/\.json$/, ''));
-    expect(maps).toHaveLength(46);
-    for (const map of maps) expect(data.textPointers[mapTextTable(map)], map).toBeDefined();
+    expect(maps).toHaveLength(59); // C1 checkpoint-04: 56 + the three small houses. C1 checkpoint-03: 53 + Vermilion City, its Pokecenter and Mart. C1 checkpoint-02: 49 + the Route 6 set
+    // UndergroundPathNorthSouth_TextPointers is `def_text_pointers` with only `text_end` (no texts), so no table is extracted for it.
+    const noTextTable = ['UndergroundPathNorthSouth'];
+    for (const map of maps.filter(name => !noTextTable.includes(name))) expect(data.textPointers[mapTextTable(map)], map).toBeDefined();
+    expect(data.textPointers[mapTextTable('UndergroundPathNorthSouth')]).toBeUndefined();
     for (const map of ['OaksLab', 'ViridianMart']) expect(data.textPointers[mapTextTable(map, true)]).toBeDefined();
   });
   it('pins direct/wrapped Viridian signs, and leaves handlers/script entries unmigrated', () => {

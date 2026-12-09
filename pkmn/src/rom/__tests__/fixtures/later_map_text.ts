@@ -5,6 +5,51 @@
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
 export const LATER_MAP_PROGRAMS: readonly string[] = [
+  // C1 checkpoint-01: Route 5's and the Underground Path's signs, and the Saffron gate guard's three talks with their children.
+  'Route5UndergroundPathSignText', '_Route5UndergroundPathSignText',
+  'SaffronGateGuardGeeImThirstyText', '_SaffronGateGuardGeeImThirstyText', '_SaffronGateGuardImParchedText',
+  'SaffronGateGuardGiveDrinkText', 'SaffronGateGuardThanksForTheDrinkText', '_SaffronGateGuardThanksForTheDrinkText',
+  '_SaffronGateGuardYouCanGoOnThroughText',
+  // C1 checkpoint-02: Route 6's sign, its six trainers' three texts each (Route6Gate's talks are the Saffron guard's, above),
+  // and the Underground Path girl. Each root and its far child.
+  'Route6UndergroundPathSignText', '_Route6UndergroundPathSignText',
+  ...['CooltrainerM1', 'CooltrainerF1', 'Youngster1', 'CooltrainerM2', 'CooltrainerF2', 'Youngster2'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(text => [`Route6${who}${text}`, `_Route6${who}${text}`])),
+  'UndergroundPathRoute6GirlText', '_UndergroundPathRoute6GirlText',
+  // C1 checkpoint-03: Vermilion City's Beauty, Gamblers, Sailors and Machop texts (text_far roots and their children), the
+  // five farcall signs' printers' `.text` roots, Officer Jenny's five texts, the Pokecenter's fishing guru, sailor and bench guy,
+  // and the Mart's two plain NPCs. Each root and its far child.
+  'VermilionCityBeautyText', '_VermilionCityBeautyText', 'VermilionCityGambler1Text.DidYouSeeText',
+  '_VermilionCityGambler1DidYouSeeText', 'VermilionCityGambler1Text.SSAnneDepartedText',
+  '_VermilionCityGambler1SSAnneDepartedText', 'VermilionCitySailor1Text.WelcomeToSSAnneText',
+  '_VermilionCitySailor1WelcomeToSSAnneText', 'VermilionCitySailor1Text.DoYouHaveATicketText',
+  '_VermilionCitySailor1DoYouHaveATicketText', 'VermilionCitySailor1Text.FlashedTicketText',
+  '_VermilionCitySailor1FlashedTicketText', 'VermilionCitySailor1Text.YouNeedATicketText',
+  '_VermilionCitySailor1YouNeedATicketText', 'VermilionCitySailor1Text.ShipSetSailText',
+  '_VermilionCitySailor1ShipSetSailText', 'VermilionCityGambler2Text', '_VermilionCityGambler2Text',
+  'VermilionCityMachopText', '_VermilionCityMachopText', 'VermilionCityMachopText.StompingTheLandFlatText',
+  '_VermilionCityMachopStompingTheLandFlatText', 'VermilionCitySailor2Text', '_VermilionCitySailor2Text',
+  'VermilionCityPrintSignText.text', '_VermilionCitySignText', 'VermilionCityPrintNoticeSignText.text',
+  '_VermilionCityNoticeSignText', 'VermilionCityPrintPokemonFanClubSignText.text',
+  '_VermilionCityPokemonFanClubSignText', 'VermilionCityPrintGymSignText.text', '_VermilionCityGymSignText',
+  'VermilionCityPrintHarborSignText.text', '_VermilionCityHarborSignText', 'OfficerJennyText1',
+  '_OfficerJennyText1', 'OfficerJennyText2', '_OfficerJennyText2', 'OfficerJennyText3', '_OfficerJennyText3',
+  'OfficerJennyText4', '_OfficerJennyText4', 'OfficerJennyText5', '_OfficerJennyText5',
+  'VermilionPokecenterFishingGuruText', '_VermilionPokecenterFishingGuruText', 'VermilionPokecenterSailorText',
+  '_VermilionPokecenterSailorText', 'VermilionCityPokecenterBenchGuyText', '_VermilionPokecenterGuyText',
+  'VermilionMartCooltrainerMText', '_VermilionMartCooltrainerMText', 'VermilionMartCooltrainerFText',
+  '_VermilionMartCooltrainerFText',
+  // C1 checkpoint-04: the three small Vermilion houses. The Pidgey house's three texts and the Old Rod guru's six
+  // (its TakeThis far child and the FishingIsAWay child sit in one stub), and the gentleman's shared TeachingHMsText.
+  'VermilionPidgeyHouseYoungsterText', '_VermilionPidgeyHouseYoungsterText', 'VermilionPidgeyHousePidgeyText',
+  '_VermilionPidgeyHousePidgeyText', 'VermilionPidgeyHouseLetterText', '_VermilionPidgeyHouseLetterText',
+  'VermilionOldRodHouseFishingGuruText.DoYouLikeToFishText', '_VermilionOldRodHouseFishingGuruDoYouLikeToFishText',
+  'VermilionOldRodHouseFishingGuruText.TakeThisText', '_VermilionOldRodHouseFishingGuruTakeThisText',
+  '_VermilionOldRodHouseFishingGuruFishingIsAWayOfLifeText',
+  'VermilionOldRodHouseFishingGuruText.ThatsSoDisappointingText', '_VermilionOldRodHouseFishingGuruThatsSoDisappointingText',
+  'VermilionOldRodHouseFishingGuruText.HowAreTheFishBitingText', '_VermilionOldRodHouseFishingGuruHowAreTheFishBitingText',
+  'VermilionOldRodHouseFishingGuruText.NoRoomText', '_VermilionOldRodHouseFishingGuruNoRoomText',
+  'VermilionTradeHouseGentlemanText', 'TeachingHMsText',
   // B2 checkpoint-06: Route 25's nine trainer headers, sign, and Bill's house programs.
   ...['Youngster1', 'Youngster2', 'CooltrainerM', 'CooltrainerF1', 'Youngster3',
     'CooltrainerF2', 'Hiker1', 'Hiker2', 'Hiker3'].flatMap(who =>
@@ -211,7 +256,11 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'Museum1F_TextPointers', 'Museum2F_TextPointers', 'PewterGym_TextPointers', 'CeruleanGym_TextPointers',
   'CeruleanCity_TextPointers', 'CeruleanPokecenter_TextPointers', 'CeruleanMart_TextPointers',
   'CeruleanTrashedHouse_TextPointers', 'CeruleanBadgeHouse_TextPointers',
-  'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers'];
+  'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers',
+  'Route5_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
+  'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers',
+  'VermilionCity_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
+  'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

@@ -18,7 +18,7 @@ const decode = (bytes: number[]) => bytes.slice(0, bytes.indexOf(0x50)).map(b =>
 describe('B1 checkpoint-07a1 committed assets', () => {
   const programs = (JSON.parse(readFileSync('data/text_programs.json', 'utf8')) as TextProgramsFile).programs;
   it('adds only the two vitamin roots and their children, with RAM bindings and prompt endings', () => {
-    expect(Object.keys(programs)).toHaveLength(1655); // B2 checkpoint-06 adds Route 25 and Bill programs.
+    expect(Object.keys(programs)).toHaveLength(1777); // C1 checkpoint-04 adds 19: the three small houses' roots and children, and TeachingHMsText. C1 checkpoint-03 adds 54 Vermilion City, Pokecenter and Mart programs. C1 checkpoint-01 adds nine Route 5 and Saffron gate programs; C1 checkpoint-02 adds 40 Route 6 and Underground Path programs (sign, six trainers, girl); B2 checkpoint-06 adds Route 25 and Bill programs.
     expect(programs.VitaminStatRoseText).toEqual([{ op: 'far', program: '_VitaminStatRoseText' }]);
     expect(programs.VitaminNoEffectText).toEqual([{ op: 'far', program: '_VitaminNoEffectText' }]);
     expect(programs._VitaminStatRoseText).toEqual([

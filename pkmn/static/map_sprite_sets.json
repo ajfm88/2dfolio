@@ -41,6 +41,13 @@
     "CeruleanGym": 65,
     "Route3": 14,
     "Route4": 15,
+    "Route5": 16,
+    "Route5Gate": 70,
+    "UndergroundPathRoute5": 71,
+    "Route6": 17,
+    "Route6Gate": 73,
+    "UndergroundPathRoute6": 74,
+    "UndergroundPathNorthSouth": 119,
     "Route24": 35,
     "Route25": 36,
     "MtMoon1F": 59,
@@ -48,7 +55,13 @@
     "MtMoonB2F": 61,
     "MtMoonPokecenter": 68,
     "DiglettsCave": 197,
-    "DiglettsCaveRoute11": 85
+    "DiglettsCaveRoute11": 85,
+    "VermilionCity": 5,
+    "VermilionPokecenter": 89,
+    "VermilionMart": 91,
+    "VermilionPidgeyHouse": 93,
+    "VermilionOldRodHouse": 163,
+    "VermilionTradeHouse": 196
   },
   "mapObjects": {
     "PalletTown": [
@@ -270,6 +283,28 @@
       6,
       71
     ],
+    "Route5": [],
+    "Route5Gate": [
+      49
+    ],
+    "UndergroundPathRoute5": [
+      8
+    ],
+    "Route6": [
+      7,
+      6,
+      4,
+      7,
+      6,
+      4
+    ],
+    "Route6Gate": [
+      49
+    ],
+    "UndergroundPathRoute6": [
+      13
+    ],
+    "UndergroundPathNorthSouth": [],
     "Route24": [
       7,
       7,
@@ -333,6 +368,38 @@
     "DiglettsCave": [],
     "DiglettsCaveRoute11": [
       11
+    ],
+    "VermilionCity": [
+      6,
+      11,
+      19,
+      11,
+      5,
+      19,
+      62
+    ],
+    "VermilionPokecenter": [
+      41,
+      39,
+      19,
+      42,
+      68
+    ],
+    "VermilionMart": [
+      38,
+      7,
+      6
+    ],
+    "VermilionPidgeyHouse": [
+      4,
+      9,
+      74
+    ],
+    "VermilionOldRodHouse": [
+      39
+    ],
+    "VermilionTradeHouse": [
+      16
     ]
   },
   "pictureIdsBySprite": {
