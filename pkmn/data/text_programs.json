@@ -1095,6 +1095,42 @@
         "program": "_ExpPointsText"
       }
     ],
+    "FanClubChairPrintText1": [
+      {
+        "op": "text",
+        "text": "Hi there, <PLAYER>!\nHave you seen my\nPOKéMON photos?\fI have them framed\nup on that wall.\fAh, I know!\fWould you like me\nto take a photo\nof your POKéMON?<DONE>"
+      }
+    ],
+    "FanClubChairPrintText2": [
+      {
+        "op": "text",
+        "text": "No? That's really\ndisappointing.<DONE>"
+      }
+    ],
+    "FanClubChairPrintText3": [
+      {
+        "op": "text",
+        "text": "OK, I'm done.<DONE>"
+      }
+    ],
+    "FanClubChairPrintText4": [
+      {
+        "op": "text",
+        "text": "Maybe we won't\nPRINT this now.<DONE>"
+      }
+    ],
+    "FanClubPicture1Text": [
+      {
+        "op": "far",
+        "program": "_FanClubPicture1Text"
+      }
+    ],
+    "FanClubPicture2Text": [
+      {
+        "op": "far",
+        "program": "_FanClubPicture2Text"
+      }
+    ],
     "FastAsleepText": [
       {
         "op": "far",
@@ -1295,6 +1331,32 @@
       {
         "op": "sound",
         "sound": "get_item1"
+      }
+    ],
+    "GotOffBicycleText": [
+      {
+        "op": "far",
+        "program": "_GotOffBicycleText1"
+      },
+      {
+        "op": "low"
+      },
+      {
+        "op": "far",
+        "program": "_GotOffBicycleText2"
+      }
+    ],
+    "GotOnBicycleText": [
+      {
+        "op": "far",
+        "program": "_GotOnBicycleText1"
+      },
+      {
+        "op": "low"
+      },
+      {
+        "op": "far",
+        "program": "_GotOnBicycleText2"
       }
     ],
     "GreatlyFellText": [
@@ -2337,6 +2399,12 @@
       {
         "op": "far",
         "program": "_NewBicycleText"
+      }
+    ],
+    "NoCyclingAllowedHereText": [
+      {
+        "op": "far",
+        "program": "_NoCyclingAllowedHereText"
       }
     ],
     "NoEffectText": [
@@ -3403,6 +3471,128 @@
         "program": "_PokemonFaintedText"
       }
     ],
+    "PokemonFanClubChairmanText.BagFullText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubBagFullText"
+      }
+    ],
+    "PokemonFanClubChairmanText.BikeVoucherText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubReceivedBikeVoucherText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "far",
+        "program": "_PokemonFanClubExplainBikeVoucherText"
+      }
+    ],
+    "PokemonFanClubChairmanText.FinalText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubChairFinalText"
+      }
+    ],
+    "PokemonFanClubChairmanText.IntroText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubChairmanIntroText"
+      }
+    ],
+    "PokemonFanClubChairmanText.NoStoryText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubNoStoryText"
+      }
+    ],
+    "PokemonFanClubChairmanText.PrintText1": [
+      {
+        "op": "far",
+        "program": "FanClubChairPrintText1"
+      }
+    ],
+    "PokemonFanClubChairmanText.PrintText2": [
+      {
+        "op": "far",
+        "program": "FanClubChairPrintText2"
+      }
+    ],
+    "PokemonFanClubChairmanText.PrintText3": [
+      {
+        "op": "far",
+        "program": "FanClubChairPrintText3"
+      }
+    ],
+    "PokemonFanClubChairmanText.PrintText4": [
+      {
+        "op": "far",
+        "program": "FanClubChairPrintText4"
+      }
+    ],
+    "PokemonFanClubChairmanText.StoryText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubChairmanStoryText"
+      }
+    ],
+    "PokemonFanClubClefairyFanText.bettertext": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubClefairyFanBetterText"
+      }
+    ],
+    "PokemonFanClubClefairyFanText.normaltext": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubClefairyFanNormalText"
+      }
+    ],
+    "PokemonFanClubClefairyFanText.yellowtext": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubClefairyFanText"
+      }
+    ],
+    "PokemonFanClubClefairyText.Text": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubClefairyText"
+      }
+    ],
+    "PokemonFanClubReceptionistText": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubReceptionistText"
+      }
+    ],
+    "PokemonFanClubSeelFanText.bettertext": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubSeelFanBetterText"
+      }
+    ],
+    "PokemonFanClubSeelFanText.normaltext": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubSeelFanNormalText"
+      }
+    ],
+    "PokemonFanClubSeelFanText.yellowtext": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubSeelFanText"
+      }
+    ],
+    "PokemonFanClubSeelText.Text": [
+      {
+        "op": "far",
+        "program": "_PokemonFanClubSeelText"
+      }
+    ],
     "PokemonFightingFitText": [
       {
         "op": "far",
@@ -3587,6 +3777,168 @@
       {
         "op": "far",
         "program": "_Route1Youngster2Text"
+      }
+    ],
+    "Route21Fisher1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher1AfterBattleText"
+      }
+    ],
+    "Route21Fisher1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher1BattleText"
+      }
+    ],
+    "Route21Fisher1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher1EndBattleText"
+      }
+    ],
+    "Route21Fisher2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher2AfterBattleText"
+      }
+    ],
+    "Route21Fisher2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher2BattleText"
+      }
+    ],
+    "Route21Fisher2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher2EndBattleText"
+      }
+    ],
+    "Route21Fisher3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher3AfterBattleText"
+      }
+    ],
+    "Route21Fisher3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher3BattleText"
+      }
+    ],
+    "Route21Fisher3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher3EndBattleText"
+      }
+    ],
+    "Route21Fisher4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher4AfterBattleText"
+      }
+    ],
+    "Route21Fisher4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher4BattleText"
+      }
+    ],
+    "Route21Fisher4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Fisher4EndBattleText"
+      }
+    ],
+    "Route21Swimmer1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer1AfterBattleText"
+      }
+    ],
+    "Route21Swimmer1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer1BattleText"
+      }
+    ],
+    "Route21Swimmer1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer1EndBattleText"
+      }
+    ],
+    "Route21Swimmer2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer2AfterBattleText"
+      }
+    ],
+    "Route21Swimmer2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer2BattleText"
+      }
+    ],
+    "Route21Swimmer2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer2EndBattleText"
+      }
+    ],
+    "Route21Swimmer3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer3AfterBattleText"
+      }
+    ],
+    "Route21Swimmer3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer3BattleText"
+      }
+    ],
+    "Route21Swimmer3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer3EndBattleText"
+      }
+    ],
+    "Route21Swimmer4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer4AfterBattleText"
+      }
+    ],
+    "Route21Swimmer4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer4BattleText"
+      }
+    ],
+    "Route21Swimmer4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer4EndBattleText"
+      }
+    ],
+    "Route21Swimmer5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer5AfterBattleText"
+      }
+    ],
+    "Route21Swimmer5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer5BattleText"
+      }
+    ],
+    "Route21Swimmer5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route21Swimmer5EndBattleText"
       }
     ],
     "Route22PrintPokemonLeagueSignText.text": [
@@ -6883,6 +7235,18 @@
         "text": " EXP. Points!<PROMPT>"
       }
     ],
+    "_FanClubPicture1Text": [
+      {
+        "op": "text",
+        "text": "My cute RAPIDASH.<DONE>"
+      }
+    ],
+    "_FanClubPicture2Text": [
+      {
+        "op": "text",
+        "text": "My beloved FEAROW.<DONE>"
+      }
+    ],
     "_FastAsleepText": [
       {
         "op": "text",
@@ -7141,6 +7505,42 @@
       {
         "op": "text",
         "text": "!"
+      }
+    ],
+    "_GotOffBicycleText1": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got off"
+      }
+    ],
+    "_GotOffBicycleText2": [
+      {
+        "op": "text",
+        "text": "the "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": ".<PROMPT>"
+      }
+    ],
+    "_GotOnBicycleText1": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got on the"
+      }
+    ],
+    "_GotOnBicycleText2": [
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!<PROMPT>"
       }
     ],
     "_GreatlyFellText": [
@@ -8358,6 +8758,12 @@
         "text": "A shiny new\nBICYCLE!<DONE>"
       }
     ],
+    "_NoCyclingAllowedHereText": [
+      {
+        "op": "text",
+        "text": "No cycling\nallowed here.<PROMPT>"
+      }
+    ],
     "_NoEffectText": [
       {
         "op": "text",
@@ -9556,6 +9962,110 @@
         "text": "\nfainted!<DONE>"
       }
     ],
+    "_PokemonFanClubBagFullText": [
+      {
+        "op": "text",
+        "text": "Make room for\nthis!<DONE>"
+      }
+    ],
+    "_PokemonFanClubChairFinalText": [
+      {
+        "op": "text",
+        "text": "Hello, <PLAYER>!\fDid you come see\nme about my\nPOKéMON again?\fNo? Too bad!<DONE>"
+      }
+    ],
+    "_PokemonFanClubChairmanIntroText": [
+      {
+        "op": "text",
+        "text": "I chair the\nPOKéMON Fan Club!\fI have more than\n100 POKéMON. I\nlove them all!\fI'm very fussy\nwhen it comes to\nPOKéMON!\fSo...\fDid you come to\nhear me brag\nabout my POKéMON?<DONE>"
+      }
+    ],
+    "_PokemonFanClubChairmanStoryText": [
+      {
+        "op": "text",
+        "text": "Good!\nThen listen up!\fMy favorite\nRAPIDASH...\fIt...cute...\nlovely...smart...\nplus...amazing...\nyou think so?...\noh yes...it...\nstunning...\nkindly...\nlove it!\fHug it...when...\nsleeping...warm\nand cuddly...\nspectacular...\nravishing...\n...Oops! Look at\nthe time! I kept\nyou too long!\fThanks for hearing\nme out! I want\nyou to have this!<PROMPT>"
+      }
+    ],
+    "_PokemonFanClubClefairyFanBetterText": [
+      {
+        "op": "text",
+        "text": "Humph! My CLEFAIRY\nis twice as cute\nas that one!<DONE>"
+      }
+    ],
+    "_PokemonFanClubClefairyFanNormalText": [
+      {
+        "op": "text",
+        "text": "Won't you admire\nmy CLEFAIRY's\nadorable tail?<DONE>"
+      }
+    ],
+    "_PokemonFanClubClefairyFanText": [
+      {
+        "op": "text",
+        "text": "Our CHAIRMAN's new\nhobby is taking\nPOKéMON photos.\fHe gave me a nice\nPRINT of my cute\nCLEFAIRY.<DONE>"
+      }
+    ],
+    "_PokemonFanClubClefairyText": [
+      {
+        "op": "text",
+        "text": "CLEFAIRY: Pippii!<DONE>"
+      }
+    ],
+    "_PokemonFanClubExplainBikeVoucherText": [
+      {
+        "op": "text",
+        "text": "\fExchange that for\na BICYCLE!\fDon't worry, my\nFEAROW will FLY\nme anywhere!\fSo, I don't need a\nBICYCLE!\fI hope you like\ncycling!<DONE>"
+      }
+    ],
+    "_PokemonFanClubNoStoryText": [
+      {
+        "op": "text",
+        "text": "Oh. Come back\nwhen you want to\nhear my story!<DONE>"
+      }
+    ],
+    "_PokemonFanClubReceivedBikeVoucherText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\na "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_PokemonFanClubReceptionistText": [
+      {
+        "op": "text",
+        "text": "Our CHAIRMAN is\nvery vocal about\nPOKéMON.<DONE>"
+      }
+    ],
+    "_PokemonFanClubSeelFanBetterText": [
+      {
+        "op": "text",
+        "text": "Oh dear!\fMy SEEL is far\nmore attractive!<DONE>"
+      }
+    ],
+    "_PokemonFanClubSeelFanNormalText": [
+      {
+        "op": "text",
+        "text": "I just love my\nSEEL!\fIt squeals when I\nhug it!<DONE>"
+      }
+    ],
+    "_PokemonFanClubSeelFanText": [
+      {
+        "op": "text",
+        "text": "I'm going to hook\nup the cable to\nget a photo PRINT\nof my SEEL!<DONE>"
+      }
+    ],
+    "_PokemonFanClubSeelText": [
+      {
+        "op": "text",
+        "text": "SEEL: Kyuoo!<DONE>"
+      }
+    ],
     "_PokemonFightingFitText": [
       {
         "op": "text",
@@ -9758,6 +10268,168 @@
       {
         "op": "text",
         "text": "See those ledges\nalong the road?\fIt's a bit scary,\nbut you can jump\nfrom them.\fYou can get back\nto PALLET TOWN\nquicker that way.<DONE>"
+      }
+    ],
+    "_Route21Fisher1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I can't catch\nanything good!<DONE>"
+      }
+    ],
+    "_Route21Fisher1BattleText": [
+      {
+        "op": "text",
+        "text": "You want to know\nif the fish are\nbiting?<DONE>"
+      }
+    ],
+    "_Route21Fisher1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Dang!<PROMPT>"
+      }
+    ],
+    "_Route21Fisher2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I seem to only\ncatch MAGIKARP!<DONE>"
+      }
+    ],
+    "_Route21Fisher2BattleText": [
+      {
+        "op": "text",
+        "text": "I got a big haul!\nWanna go for it?<DONE>"
+      }
+    ],
+    "_Route21Fisher2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Darn\nMAGIKARP!<PROMPT>"
+      }
+    ],
+    "_Route21Fisher3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I was just angry\nthat I couldn't\ncatch anything.<DONE>"
+      }
+    ],
+    "_Route21Fisher3BattleText": [
+      {
+        "op": "text",
+        "text": "Hey, don't scare\naway the fish!<DONE>"
+      }
+    ],
+    "_Route21Fisher3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Sorry!\nI didn't mean it!<PROMPT>"
+      }
+    ],
+    "_Route21Fisher4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Oh wait! I got a\nbite! Yeah!<DONE>"
+      }
+    ],
+    "_Route21Fisher4BattleText": [
+      {
+        "op": "text",
+        "text": "Keep me company\n'til I get a hit!<DONE>"
+      }
+    ],
+    "_Route21Fisher4EndBattleText": [
+      {
+        "op": "text",
+        "text": "That\nburned some time.<PROMPT>"
+      }
+    ],
+    "_Route21Swimmer1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like the\nmountains too!<DONE>"
+      }
+    ],
+    "_Route21Swimmer1BattleText": [
+      {
+        "op": "text",
+        "text": "The sea cleanses\nmy body and soul!<DONE>"
+      }
+    ],
+    "_Route21Swimmer1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ayah!<PROMPT>"
+      }
+    ],
+    "_Route21Swimmer2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I look like what?\nA studded inner\ntube? Get lost!<DONE>"
+      }
+    ],
+    "_Route21Swimmer2BattleText": [
+      {
+        "op": "text",
+        "text": "What's wrong with\nme swimming?<DONE>"
+      }
+    ],
+    "_Route21Swimmer2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Cheap\nshot!<PROMPT>"
+      }
+    ],
+    "_Route21Swimmer3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Where'd you catch\nyour POKéMON?<DONE>"
+      }
+    ],
+    "_Route21Swimmer3BattleText": [
+      {
+        "op": "text",
+        "text": "I caught all my\nPOKéMON at sea!<DONE>"
+      }
+    ],
+    "_Route21Swimmer3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Diver!!\nDown!!<PROMPT>"
+      }
+    ],
+    "_Route21Swimmer4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm beat!\nBut, I still have\nthe bike race and\nmarathon left!<DONE>"
+      }
+    ],
+    "_Route21Swimmer4BattleText": [
+      {
+        "op": "text",
+        "text": "Right now, I'm in\na triathlon meet!<DONE>"
+      }
+    ],
+    "_Route21Swimmer4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Pant...\npant...pant...<PROMPT>"
+      }
+    ],
+    "_Route21Swimmer5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm sunburnt to a\ncrisp!<DONE>"
+      }
+    ],
+    "_Route21Swimmer5BattleText": [
+      {
+        "op": "text",
+        "text": "Ahh! Feel the sun\nand the wind!<DONE>"
+      }
+    ],
+    "_Route21Swimmer5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Yow!\nI lost!<PROMPT>"
       }
     ],
     "_Route22PokemonLeagueSignText": [
@@ -12977,6 +13649,35 @@
         "program": "UndergroundPathRoute6GirlText"
       }
     ],
+    "Route21_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
     "CeruleanCity_TextPointers": [
       {
         "call": "handler"
@@ -13360,6 +14061,27 @@
       {
         "call": "text",
         "program": "VermilionTradeHouseGentlemanText"
+      }
+    ],
+    "PokemonFanClub_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonFanClubReceptionistText"
       }
     ]
   },

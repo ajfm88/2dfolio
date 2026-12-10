@@ -144,12 +144,14 @@ export function buildTownMapSignScript(): ScriptCommand[] {
   ];
 }
 
-/**
- * AerodactylFossil / KabutopsFossil: DisplayMonFrontSpriteInBox, EnableAutoTextBoxDrawing (Museum 1F's script turns
- * the automatic box off), then tx_pre: a plain predef text in that box, with the outer wait.
- */
-function buildFossilScript(picture: MonPopupPicture, program: string): ScriptCommand[] {
+/** DisplayMonFrontSpriteInBox, then a predef text in that box with its outer wait. */
+function buildMonPopupScript(picture: MonPopupPicture, program: string): ScriptCommand[] {
   return [{ type: 'monSpritePopup', picture }, ...displayTextID([{ type: 'printText', program, box: 'keep' }], { autoBox: true })];
+}
+
+/** AerodactylFossil / KabutopsFossil also re-enable automatic box drawing. */
+function buildFossilScript(picture: MonPopupPicture, program: string): ScriptCommand[] {
+  return buildMonPopupScript(picture, program);
 }
 
 /** Build script commands for scripted hidden events. Returns null if no script. */
@@ -179,6 +181,8 @@ export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext)
   if (scriptId === 'TOWN_MAP_TEXT') return buildTownMapSignScript();
   if (scriptId === 'AERODACTYL_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilaerodactyl.png', dimensions: 0x77 }, 'AerodactylFossilText');
   if (scriptId === 'KABUTOPS_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilkabutops.png', dimensions: 0x66 }, 'KabutopsFossilText');
+  if (scriptId === 'FAN_CLUB_PICTURE_1') return buildMonPopupScript({ url: '/gfx/sprites/front/78.png', dimensions: 0x77 }, 'FanClubPicture1Text');
+  if (scriptId === 'FAN_CLUB_PICTURE_2') return buildMonPopupScript({ url: '/gfx/sprites/front/22.png', dimensions: 0x77 }, 'FanClubPicture2Text');
   return null;
 }
 

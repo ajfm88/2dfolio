@@ -16,6 +16,9 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   ...['CooltrainerM1', 'CooltrainerF1', 'Youngster1', 'CooltrainerM2', 'CooltrainerF2', 'Youngster2'].flatMap(who =>
     ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(text => [`Route6${who}${text}`, `_Route6${who}${text}`])),
   'UndergroundPathRoute6GirlText', '_UndergroundPathRoute6GirlText',
+  // Note 249 (Pallet's south edge): Route 21's nine trainers, three texts each (each root and its far child).
+  ...['Fisher1', 'Fisher2', 'Swimmer1', 'Swimmer2', 'Swimmer3', 'Swimmer4', 'Swimmer5', 'Fisher3', 'Fisher4'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(text => [`Route21${who}${text}`, `_Route21${who}${text}`])),
   // C1 checkpoint-03: Vermilion City's Beauty, Gamblers, Sailors and Machop texts (text_far roots and their children), the
   // five farcall signs' printers' `.text` roots, Officer Jenny's five texts, the Pokecenter's fishing guru, sailor and bench guy,
   // and the Mart's two plain NPCs. Each root and its far child.
@@ -50,6 +53,29 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'VermilionOldRodHouseFishingGuruText.HowAreTheFishBitingText', '_VermilionOldRodHouseFishingGuruHowAreTheFishBitingText',
   'VermilionOldRodHouseFishingGuruText.NoRoomText', '_VermilionOldRodHouseFishingGuruNoRoomText',
   'VermilionTradeHouseGentlemanText', 'TeachingHMsText',
+  // C1 checkpoint-05: Pokemon Fan Club handler roots, their bank-$2B bodies and hidden-event photo text.
+  ...[
+    'PokemonFanClubClefairyFanText.normaltext', '_PokemonFanClubClefairyFanNormalText',
+    'PokemonFanClubClefairyFanText.bettertext', '_PokemonFanClubClefairyFanBetterText',
+    'PokemonFanClubClefairyFanText.yellowtext', '_PokemonFanClubClefairyFanText',
+    'PokemonFanClubSeelFanText.normaltext', '_PokemonFanClubSeelFanNormalText',
+    'PokemonFanClubSeelFanText.bettertext', '_PokemonFanClubSeelFanBetterText',
+    'PokemonFanClubSeelFanText.yellowtext', '_PokemonFanClubSeelFanText',
+    'PokemonFanClubClefairyText.Text', '_PokemonFanClubClefairyText',
+    'PokemonFanClubSeelText.Text', '_PokemonFanClubSeelText',
+    'PokemonFanClubChairmanText.IntroText', '_PokemonFanClubChairmanIntroText',
+    'PokemonFanClubChairmanText.StoryText', '_PokemonFanClubChairmanStoryText',
+    'PokemonFanClubChairmanText.BikeVoucherText', '_PokemonFanClubReceivedBikeVoucherText',
+    '_PokemonFanClubExplainBikeVoucherText', 'PokemonFanClubChairmanText.NoStoryText',
+    '_PokemonFanClubNoStoryText', 'PokemonFanClubChairmanText.FinalText', '_PokemonFanClubChairFinalText',
+    'PokemonFanClubChairmanText.BagFullText', '_PokemonFanClubBagFullText',
+    'PokemonFanClubChairmanText.PrintText1', 'FanClubChairPrintText1',
+    'PokemonFanClubChairmanText.PrintText2', 'FanClubChairPrintText2',
+    'PokemonFanClubChairmanText.PrintText3', 'FanClubChairPrintText3',
+    'PokemonFanClubChairmanText.PrintText4', 'FanClubChairPrintText4',
+    'PokemonFanClubReceptionistText', '_PokemonFanClubReceptionistText',
+    'FanClubPicture1Text', '_FanClubPicture1Text', 'FanClubPicture2Text', '_FanClubPicture2Text',
+  ],
   // B2 checkpoint-06: Route 25's nine trainer headers, sign, and Bill's house programs.
   ...['Youngster1', 'Youngster2', 'CooltrainerM', 'CooltrainerF1', 'Youngster3',
     'CooltrainerF2', 'Hiker1', 'Hiker2', 'Hiker3'].flatMap(who =>
@@ -258,9 +284,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeruleanTrashedHouse_TextPointers', 'CeruleanBadgeHouse_TextPointers',
   'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers',
   'Route5_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
-  'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers',
+  'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers', 'Route21_TextPointers',
   'VermilionCity_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
-  'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers'];
+  'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers',
+  'PokemonFanClub_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

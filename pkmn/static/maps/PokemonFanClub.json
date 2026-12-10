@@ -1,0 +1,121 @@
+{
+  "name": "PokemonFanClub",
+  "width": 4,
+  "height": 4,
+  "tileset": "INTERIOR",
+  "connections": [],
+  "blocks": [
+    23,
+    18,
+    19,
+    22,
+    25,
+    16,
+    17,
+    15,
+    24,
+    20,
+    21,
+    26,
+    3,
+    12,
+    3,
+    3
+  ],
+  "borderBlock": 13,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 1
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "VermilionCity",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clefairy_fan",
+      "sprite": "fisher",
+      "x": 6,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "Won't you admire\nmy CLEFAIRY's\nadorable tail?",
+      "direction": "left"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "seel_fan",
+      "sprite": "girl",
+      "x": 1,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "I just love my\nSEEL!\fIt squeals when I\nhug it!",
+      "direction": "right"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "clefairy",
+      "sprite": "clefairy",
+      "x": 6,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "CLEFAIRY: Pippii!",
+      "direction": "left"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "seel",
+      "sprite": "seel",
+      "x": 1,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "SEEL: Kyuoo!",
+      "direction": "right"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "chairman",
+      "sprite": "gentleman",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "receptionist",
+      "sprite": "link_receptionist",
+      "x": 5,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "Our CHAIRMAN is\nvery vocal about\nPOKéMON.",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 1,
+      "y": 0,
+      "scriptId": "FAN_CLUB_PICTURE_1"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "scriptId": "FAN_CLUB_PICTURE_2"
+    }
+  ]
+}

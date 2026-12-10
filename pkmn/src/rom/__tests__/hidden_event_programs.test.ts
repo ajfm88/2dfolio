@@ -73,6 +73,13 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(event!.scriptId).toBe(label === 'AerodactylFossil' ? 'AERODACTYL_FOSSIL' : 'KABUTOPS_FOSSIL');
           continue;
         }
+        if (label === 'FanClubPicture1' || label === 'FanClubPicture2') {
+          // The two picture events display a mon sprite before their predef text.
+          expect(predef).toBe(`${label}Text`);
+          expect(event!.scriptId).toBe(label === 'FanClubPicture1' ? 'FAN_CLUB_PICTURE_1' : 'FAN_CLUB_PICTURE_2');
+          expect(event!.program).toBeUndefined();
+          continue;
+        }
         if (label === 'DisplayOakLabRightPoster') {
           expect(predef).toBeNull();
           expect(event!.scriptId).toBe('OAKS_LAB_RIGHT_POSTER');
@@ -100,7 +107,9 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
     // BookshelfTileIDs' plain predefs, and the PrintText targets of its two text_asm routines.
     for (const label of ['PokemonStuffText', 'ElevatorText', 'PokemonBooksText', 'DiglettSculptureText',
       'IndigoPlateauStatuesText1', 'IndigoPlateauStatuesText2', 'IndigoPlateauStatuesText3',
-      'SaveOptionText', 'StrengthsAndWeaknessesText']) expect(programs[label], label).toBeDefined();
+      'SaveOptionText', 'StrengthsAndWeaknessesText', 'FanClubPicture1Text', 'FanClubPicture2Text']) {
+      expect(programs[label], label).toBeDefined();
+    }
     if (!existsSync(REFS)) return;
     const shelves = [...refs('data/tilesets/bookshelf_tile_ids.asm').matchAll(/bookshelf_tile\s+\w+,\s*\$\w+,\s*(\w+)/g)]
       .map(m => m[1]);

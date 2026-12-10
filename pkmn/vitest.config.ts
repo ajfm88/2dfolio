@@ -11,7 +11,7 @@ export default defineConfig({
       return code.slice(0, code.lastIndexOf('\ninit().catch')) + `
 export const mainTest = {
   gameTick, runTick, checkUiEntry, drawUiLayer, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
-  writeSave, startNewGame, loadSavedGame, handleWarpLoad, handleBlackoutWarp, connectToMap,
+  writeSave, startNewGame, loadSavedGame, handleWarpLoad, handleBlackoutWarp, connectToMap, beginBicycleUse, completeBicycleUseText,
   beginEscapeRope, get escapeRope() { return escapeRope; },
   set lastBlackoutWarp(value: { destMap: string; destWarpId: number }) { lastBlackoutWarp = value; },
   init, gameLoop, renderLiveBattle, startBattle, startTrainerBattle, engageTrainer, handleOverworldAction,
@@ -57,6 +57,7 @@ export const mainTest = {
     introFrames = 0; introMapReady = false;
     battleEntry = null; pendingTrainer = null; engagedTrainer = null; battleReturn = null; walkingPoison = null;
     blackout = null; blackoutAfterTrainerEngage = false;
+    setWalkBikeSurfState(0); player.syncBikeSprite();
     reconcilePoisonFaint = false;
     playerParty.length = 0; playerBag = new Bag();
     npcs = []; currentMapName = 'RedsHouse2F';

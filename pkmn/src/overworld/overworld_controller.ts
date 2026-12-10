@@ -43,6 +43,8 @@ import '../story/cerulean_gym';
 import '../story/route24';
 import '../story/bills_house';
 import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
+import '../story/pokemon_fan_club';
+import { POKEMON_FAN_CLUB, pokemonFanClubMapScript } from '../story/pokemon_fan_club';
 import '../story/lab_text_handlers';
 import '../story/pokecenter';
 import '../story/pewter_pokecenter';
@@ -439,6 +441,13 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
   if (currentMapName === VERMILION_CITY) return vermilionCityScript(player, ow, textContext(deps));
+  if (currentMapName === POKEMON_FAN_CLUB) {
+    const commands = pokemonFanClubMapScript({
+      starterSpawned: pikachuFollower.visible,
+      starterHasStatus: !!playerParty.find(isFieldStatusStarter)?.status,
+    });
+    return commands ? { type: 'script', commands } : null;
+  }
   if (currentMapName === 'BillsHouse') {
     const commands = billsHouseMapScript({ facing: player.direction,
       starterSpawned: pikachuFollower.visible,

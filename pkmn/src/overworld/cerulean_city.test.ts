@@ -10,15 +10,19 @@ import { getMapScript, hasFlag } from '../events';
 import { getTextHandler } from '../story/text_handlers';
 import { TRAINER_MAPS } from './map_trainers';
 import { runMapScript } from './overworld_controller';
+import { getWalkBikeSurfState, setWalkBikeSurfState } from './bicycle';
 import { escapeRopeDestination } from './escape_rope';
 import { TOGGLE, getToggleableObjectFlags, isObjectHidden, isToggledOff, legacyToggleableObjectFlags } from './toggleable_objects';
 
 const map = (name: string): MapData => JSON.parse(readFileSync(`data/maps/${name}.json`, 'utf8')) as MapData;
-const live = host as typeof host & { handleBlackoutWarp(): void; beginEscapeRope(): void };
+const live = host as typeof host & {
+  handleBlackoutWarp(): void; beginEscapeRope(): void; readonly escapeRope: { readonly loading: boolean } | null;
+  connectToMap(name: string, dir: 'north' | 'south' | 'east' | 'west', offset: number): Promise<void>;
+};
 
 beforeAll(() => loadMainBattleRig());
 beforeEach(() => resetMainBattleRig());
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { setWalkBikeSurfState(0); vi.restoreAllMocks(); });
 
 describe('B2 checkpoint-01 Cerulean', () => {
   it('extracts three headers and the Route 4 and Route 24 connections', () => {
@@ -148,6 +152,22 @@ describe('B2 checkpoint-01 Cerulean', () => {
     }
   });
 
+  it('stops the bike music before the rival theme', async () => {
+    await world('CeruleanCity', 20, 6);
+    setWalkBikeSurfState(1);
+    const action = runMapScript(host.overworldDeps(), host.ow, true);
+    expect(action?.type).toBe('script');
+    if (action?.type !== 'script') return;
+    const callback = action.commands.find(command => command.type === 'callback');
+    expect(callback?.type).toBe('callback');
+    if (callback?.type !== 'callback') return;
+    const stop = vi.spyOn(audio, 'stopAllMusic').mockImplementation(() => {});
+    const music = vi.spyOn(audio, 'playMusic').mockResolvedValue();
+    callback.fn();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(music).toHaveBeenCalledWith('meetrival');
+  });
+
   it('walks Route 4 east into Cerulean and west back with Pikachu following', async () => {
     await world('Route4', 89, 10);
     const passable = Array.from({ length: 18 }, (_, y) => y).filter(y => host.gameMap.isWalkable(180, y * 2));
@@ -166,6 +186,20 @@ describe('B2 checkpoint-01 Cerulean', () => {
     expect(host.pikachuFollower.visible).toBe(true);
   });
 
+  it('keeps the bike across a supported connection, then silently dismounts on a Pokecenter warp', async () => {
+    await world('Route5', 89, 10);
+    setWalkBikeSurfState(1);
+    const music = vi.spyOn(audio, 'playDefaultMusicFadeOutCurrent').mockImplementation(() => {});
+    await live.connectToMap('CeruleanCity', 'south', 5);
+    expect(host.gameMap.mapData?.name).toBe('CeruleanCity');
+    expect(getWalkBikeSurfState()).toBe(1);
+    expect(music).toHaveBeenCalledWith('bikeriding', false);
+    await host.handleWarpLoad('CeruleanPokecenter', 0, { x: 3, y: 2 });
+    expect(host.gameMap.mapData?.name).toBe('CeruleanPokecenter');
+    expect(getWalkBikeSurfState()).toBe(0);
+    expect(host.pikachuFollower.visible).toBe(true);
+  });
+
   it('heals at Cerulean and uses its FlyWarpData for blackout and Escape Rope', async () => {
     await world('CeruleanPokecenter', 3, 2, []);
     host.player.direction = 'up';
@@ -175,11 +209,23 @@ describe('B2 checkpoint-01 Cerulean', () => {
     expect(escapeRopeDestination({ destMap: 'CeruleanCity', destWarpId: 2 }))
       .toEqual({ destMap: 'CeruleanCity', stepPos: { x: 19, y: 18 } });
     vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
+    setWalkBikeSurfState(1);
     live.handleBlackoutWarp(); await host.finishFade();
+    expect(getWalkBikeSurfState()).toBe(0);
     expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['CeruleanCity', 19, 18]);
     await world('DiglettsCave', 5, 6, []);
+    setWalkBikeSurfState(1); host.player.syncBikeSprite();
     live.beginEscapeRope();
+    // LeaveMapAnim spins on the bike; StopBikeSurf clears the state only after it (home/overworld.asm:772-791).
+    expect(getWalkBikeSurfState()).toBe(1);
+    expect(host.player.showsBikeSheet).toBe(true);
+    for (let i = 0; i < 750 && host.state === 'escape_rope' && !live.escapeRope?.loading; i++) {
+      tick(); await Promise.resolve();
+      expect(host.player.showsBikeSheet).toBe(true);
+    }
     for (let i = 0; i < 750 && host.state !== 'overworld'; i++) { tick(); await Promise.resolve(); }
+    expect(getWalkBikeSurfState()).toBe(0);
+    expect(host.player.showsBikeSheet).toBe(false);
     expect([host.state, host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
       .toEqual(['overworld', 'CeruleanCity', 19, 18]);
   });

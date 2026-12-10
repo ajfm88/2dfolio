@@ -15,6 +15,8 @@ vi.mock('../audio', () => ({ playSFX: vi.fn(), isSfxPlaying: () => false, isSoun
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => false }));
 vi.mock('../renderer', () => ({ fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getActivePalette: () => 'PALLET',
   loadFont: async () => ({ width: 128 }), loadTileset: async () => ({ width: 128 }), loadTilesetTransparent: async () => ({ width: 128 }),
+  getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
+  setAnimatedTilePixels: vi.fn(),
   obpMapping: (reg: number) => [0, 1, 2, 3].map(c => (reg >> (2 * c)) & 3), loadSprite: async () => ({ height: 96 }),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }) }));
 
@@ -63,6 +65,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   BIKE_SHOP: 'BikeShop',
   // C1 checkpoint-03: Vermilion City's hidden MAX_ETHER and the Pokecenter's two hidden events (hidden_events.asm).
   VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter',
+  // C1 checkpoint-05: the two wall-picture popups (hidden_events.asm).
+  POKEMON_FAN_CLUB: 'PokemonFanClub',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};

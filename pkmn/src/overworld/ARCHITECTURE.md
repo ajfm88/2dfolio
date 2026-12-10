@@ -8,9 +8,25 @@
 
 `walking_poison.ts` is `ApplyOutOfBattlePoisonDamage`'s HP rule (`engine/events/poison.asm`). `walkingPoisonSteps` damages one living PSN member per resume and yields before the next member, so a later slot is unchanged during the earlier faint text. `applyWalkingPoison` still drains that iterator. On a normal step, `step_end.ts` runs `count → pikachu → poison → encounter → warp → connection`. Walking happiness stays in the Pikachu stage, before poison. Simulated steps, including scripted movement and each ledge-hop half, stay `warp → connection`.
 
-`main.ts` state `walking_poison` is the frame program. Each faint opens `PokemonFaintedText` (`nameBuffer` = nickname, `wJoyIgnore` cleared) and waits for the full close. `isFieldStatusStarter` then plays clip 4 and `PSNFNT` (tiers -5/-5/-10, mood `min(mood, $62)`). Any remaining PSN inverts BG and window-priority grass for five frames (`rBGP` `$e4` → `$1b`) and then plays `poisoned`. Sprites stay on their OBJ palettes. All-party blackout shows `PlayerBlackedOutText` and then the shared money/heal reset plus `handleBlackoutWarp`, without `endTrainerBattle`. Otherwise the pass continues at encounter in that same tick. A Pikachu map script cannot reach this stage: `movementActive` blocks the pass. The link guard cannot occur. Safari, the bike flag and daycare EXP are absent. Detail is in `notes/143-a3-plan.md`.
+`main.ts` state `walking_poison` is the frame program. Each faint opens `PokemonFaintedText` (`nameBuffer` = nickname, `wJoyIgnore` cleared) and waits for the full close. `isFieldStatusStarter` then plays clip 4 and `PSNFNT` (tiers -5/-5/-10, mood `min(mood, $62)`). Any remaining PSN inverts BG and window-priority grass for five frames (`rBGP` `$e4` → `$1b`) and then plays `poisoned`. Sprites stay on their OBJ palettes. All-party blackout shows `PlayerBlackedOutText` and then the shared money/heal reset plus `handleBlackoutWarp`, without `endTrainerBattle`. Otherwise the pass continues at encounter in that same tick. A Pikachu map script cannot reach this stage: `movementActive` blocks the pass. The link guard cannot occur. Safari, forced Cycling Road rules and daycare EXP are absent. Detail is in `notes/143-a3-plan.md`.
 
 V5g3 checkpoint-01 (note 106; user-verified): the warp's door sound is `PlayMapChangeSound` by the tile under the player (`map_change_sound.ts`), not the destination; `$0B` plays GO_INSIDE except in FACILITY/CEMETERY, otherwise GO_OUTSIDE.
+
+## Bicycle (C1 checkpoint-06)
+
+`bicycle.ts` owns the Bicycle bit of `wWalkBikeSurfState` (0 walking, 1 biking), its
+five bike tilesets, the Route 23 / Indigo Plateau map exceptions and the five
+no-bike-music maps. `save.ts` persists the state as an optional field, so old saves
+load walking. Map loads silently clear biking on unsupported tilesets; supported
+connections keep it. `BagSession` bypasses USE/TOSS for BICYCLE and delegates the
+mount/dismount and GotOn temporary walking state to `main.ts`. `Player` selects the
+extracted `red_bike.png`; the pace adds a second 2 px advance on ordinary passes,
+but skips ledges and NPC movement scripts. Each completed 16 px step still runs the
+existing count, happiness, encounter, warp and connection checks once.
+
+Pikachu remains eligible in storage while hidden by the bike state. Getting off
+resets the spawn state to default and places the follower on the player's tile;
+unsupported-map dismounts use the destination map's ordinary warp spawn.
 
 ## Random
 
@@ -102,7 +118,9 @@ comes from the sheet table's length byte with its nibbles swapped, not from a PN
 Alias ids stay separate pictures. One copy of N tiles costs floor(N / 8) + 1
 frames. On a normal walking close only slots 0–8 copy, so the close is
 5 + 2 × W frames. The runtime helpers are tested against independently parsed
-ASM and all 19 map fixtures. Biking/surfing assert until those mechanics exist.
+ASM and all current map fixtures. Bike state uses the same two 12-tile player copies
+as walking, so it keeps the 5 + 2 × W frame cost; Surf still asserts until that
+mechanic exists.
 Text/START closing freezes the world, hides the window after its first frame,
 retains UI coverage, and ends with one real UpdateSprites. START uses the
 `menu_closing` state and does not synchronize Joypad during the copies.
@@ -561,3 +579,17 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `overworld_controller.ts` | 539 | Per-frame overworld update logic, interaction handling |
 | `item_pickup.ts` | — | Item-ball, hidden-item and Route 1 sample command builders (A1b) |
 | `vermilion_city.ts` | 94 | Vermilion City's map script (C1 checkpoint-03): the trash-can roll on BIT_CUR_MAP_LOADED_1, the S.S. Anne callback on BIT_CUR_MAP_LOADED_2, the Fan Club leave flag, and the ticket-square state table (ALLOWED_TO_PASS, the sailor's push-up) |
+
+## Tile animation (checkpoint-01, note 245 §1)
+
+`tile_animation.ts` ports `UpdateMovingBgTiles`: the tileset header flag, HRAM counter1, page-lifetime WRAM counter2,
+and live 2bpp bytes for tiles `$03` / `$14`. `GameMap.load` reads extracted byte-11 animation flags and flower
+frames, gets the two base tiles from the raw grayscale tileset, and applies the header/reset behavior. Map entry
+loads the animation header and resets counter1; `reloadTilePatterns()` mirrors `ReloadMapData` and
+`ReloadTilesetTilePatterns` by restoring only the ROM tile pixels, leaving both counters and the flag alone.
+Main services it beside VBlank Random only on a serviced VBlank; battle entry keeps it through the
+captured transition, then battle init clears it. START remains animated. Every party list (`PartyMenu`'s
+DisplayPartyMenu/GoBackToPartyMenu pair: START, field item uses, TM, the script party choice), status, trainer card,
+and Pokédex data pages save/clear/restore the flag; the START party submenu and the item-use text after a choice run
+live, as the ASM's pops order it (menus/ARCHITECTURE.md). Evolution restores on every path. PC, bag and text remain live. The in-game trade `RedrawMapView` rows suspend
+and restore the flag in `TradeFieldDisplay`.

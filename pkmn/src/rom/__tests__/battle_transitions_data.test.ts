@@ -37,7 +37,7 @@ it('commits one new data file with literal dungeon lists and the 38 extracted ma
   expect(file.dungeonMaps).toEqual([51, 82, 192, 232]);
   expect(file.dungeonRanges).toEqual([[59, 61], [95, 118], [141, 151], [207, 228]]);
   expect(file.mapIds).toEqual(EXTRACTABLE_MAPS);
-  expect(Object.keys(file.mapIds)).toHaveLength(59); // C1 checkpoint-04: 56 + the three small houses. C1 checkpoint-03: 53 + Vermilion City, its Pokecenter and Mart. C1 checkpoint-02: 49 + the Route 6 set (Route6, Route6Gate, the Underground Path and the tunnel)
+  expect(Object.keys(file.mapIds)).toHaveLength(61); // C1 checkpoint-05: 59 + PokemonFanClub. Note 249: + Route21.
   for (const name of Object.keys(file.mapIds)) {
     const map = JSON.parse(readFileSync(resolve(DATA, `maps/${name}.json`), 'utf8'));
     expect(map).not.toHaveProperty('mapId'); expect(map).not.toHaveProperty('id');

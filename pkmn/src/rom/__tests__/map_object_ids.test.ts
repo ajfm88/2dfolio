@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 59 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(59); // C1 checkpoint-04: 56 + the three small houses. C1 checkpoint-03: 53 + Vermilion City, its Pokecenter and Mart. C1 checkpoint-02: 49 + the Route 6 set
+it('every NPC of all 61 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(61); // C1 checkpoint-05: 59 + PokemonFanClub. Note 249: + Route21.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 59 maps is its pret object_event, once, in ROM order', () =
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(224);// C1 checkpoint-04: the three houses' five NPCs (youngster, Pidgey, letter, guru, gentleman). C1 checkpoint-01: Route5Gate's guard and UndergroundPathRoute5's little_girl (194 → 196). C1 checkpoint-02: Route 6's six trainers, Route6Gate's guard and UndergroundPathRoute6's girl (196 → 204). C1 checkpoint-03: Vermilion City's seven, the Pokecenter's five and the Mart's three (204 → 219).
+  expect(npcs).toBe(239); // C1 checkpoint-04 adds five to 219 → 224; checkpoint-05 adds the Fan Club's six (224 → 230). Note 249 adds Route 21's nine objects (230 → 239).
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {

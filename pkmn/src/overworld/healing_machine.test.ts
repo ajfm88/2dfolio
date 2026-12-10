@@ -10,6 +10,8 @@ const ctx = vi.hoisted(() => ({ save: vi.fn(), restore: vi.fn(), translate: vi.f
 vi.mock('../renderer', async original => ({ ...await original<typeof import('../renderer')>(),
   getActivePalette: () => 'VIRIDIAN', getScale: () => 1, getCtx: () => ctx,
   loadTileset: async () => ({ width: 128 }), loadTilesetTransparent: async () => ({ width: 128 }),
+  getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
+  setAnimatedTilePixels: vi.fn(),
   loadSpriteMapped: vi.fn(async (_url, mapping, palette) => ({ mapping, palette })),
 }));
 beforeEach(() => { vi.clearAllMocks(); ctx.globalAlpha = 1; });

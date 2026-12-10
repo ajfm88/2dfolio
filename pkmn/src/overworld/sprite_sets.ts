@@ -1,8 +1,9 @@
 import type { MapSpriteSetsFile } from '../rom/extractors/map_sprite_sets';
+import { getWalkBikeSurfState } from './bicycle';
 
 /** CopyVideoData (home/copy2.asm): the final <8 branch delays even at zero tiles. */
 export function copyFrames(tiles: number): number { return Math.floor(tiles / 8) + 1; }
-/** CloseTextDisplay: window 1 + W walking halves × 2 + walking player 4. */
+/** CloseTextDisplay: window 1 + W walking halves × 2 + walking or biking player graphics 4. */
 export function closeFrames(w: number): number { return 1 + 2 * w + 4; }
 export function walkingCopies(slots: readonly number[]): number {
   return slots.slice(0, 9).filter(id => id !== 0).length;
@@ -36,8 +37,9 @@ export function selectOutdoor(file: MapSpriteSetsFile, mapId: number, x: number,
   return (split.axis === 'x' ? x : y) < split.divider ? split.belowSetId : split.atOrAboveSetId;
 }
 function mapSlots(file: MapSpriteSetsFile, mapName: string, step: { x: number; y: number }, walkState: number): { indoor: boolean; slots: number[] } {
-  // Biking/surfing and BIT_FLY_WARP need their own reloads with those mechanics.
-  if (walkState !== 0) throw new Error('text close requires the walking player (bike/surf audit pending)');
+  // Biking reloads the same 12-tile player slot twice, so its close cost matches walking.
+  // Surf state 2 still needs its own graphics path.
+  if (walkState !== 0 && walkState !== 1) throw new Error('text close requires walking or biking player graphics');
   const id = file.mapIds[mapName];
   if (id === undefined) throw new Error(`missing sprite set map ${mapName}`);
   if (id < file.firstIndoorMapId) return { indoor: false, slots: file.spriteSets[selectOutdoor(file, id, step.x, step.y)] };
@@ -69,7 +71,9 @@ export async function loadMapSpriteSets(): Promise<void> {
   data = await response.json() as MapSpriteSetsFile;
 }
 export type CloseReload = 'fontLoaded' | 'full';
-export function currentMapCloseFrames(mapName: string, step: { x: number; y: number }, reload: CloseReload = 'fontLoaded'): number {
+export function currentMapCloseFrames(mapName: string, step: { x: number; y: number }, reload: CloseReload = 'fontLoaded',
+  walkState = getWalkBikeSurfState()): number {
   if (!data) throw new Error('map sprite sets not loaded');
-  return reload === 'full' ? fullReloadCloseFrames(data, mapName, step) : mapCloseFrames(data, mapName, step);
+  return reload === 'full' ? fullReloadCloseFrames(data, mapName, step, walkState)
+    : mapCloseFrames(data, mapName, step, walkState);
 }

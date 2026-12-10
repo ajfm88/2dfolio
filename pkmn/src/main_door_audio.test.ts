@@ -12,6 +12,8 @@ vi.mock('./renderer', () => ({
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
   loadFont: async () => ({ width: 128 }), loadTileset: vi.fn(async (url: string) => ({ width: 128, url })),
   loadTilesetTransparent: async () => ({ width: 128 }),
+  getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
+  setAnimatedTilePixels: vi.fn(),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }),
   obpMapping: (reg: number) => [0, 1, 2, 3].map(c => (reg >> (2 * c)) & 3),
   loadSprite: async () => ({ width: 16, height: 96 }), loadBattleSprite: async () => ({ width: 56 }),

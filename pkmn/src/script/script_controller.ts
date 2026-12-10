@@ -45,6 +45,7 @@ import { hideObject, showObject, toggleableObjectList } from '../overworld/toggl
 import { setJoyIgnore } from '../input/joy_ignore';
 import { SimulatedJoypad } from '../overworld/simulated_joypad';
 import { GB_FADE_FRAMES } from '../overworld/gb_fade';
+import { isBikeRiding } from '../overworld/bicycle';
 import { playCry, playSFX, isSoundFinished } from '../audio';
 import type { Direction } from '../core';
 import { getPlayerId, getPlayerName } from '../core/player_state';
@@ -521,7 +522,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     }
     player.simulatedPass(entry, collide,
       () => updateSprites([...npcs, ...scriptNpcs], deps.gameMap, player, pikachuFollower),
-      deps.gameMap, npcs, () => spriteTable(player, [...npcs, ...scriptNpcs], pikachuFollower));
+      deps.gameMap, npcs, () => spriteTable(player, [...npcs, ...scriptNpcs], pikachuFollower), true);
     if (player.startedFollowStep && pikachuFollower?.visible) recordStepForPikachu(player, pikachuFollower);
     return player.justFinishedStep ? { type: 'overworldStep' } : null;
   }
@@ -946,6 +947,11 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       }
       break;
     }
+
+    case 'loadGBPal':
+      // The map's CGB palette is already loaded; GB BGP/OBP registers aren't modeled separately.
+      advanceScript(activeScript);
+      break;
 
     case 'movePlayer':
       player.startScriptedMove(cmd.path);
@@ -1372,7 +1378,7 @@ const mapStep = (o: { mapStepX: number; mapStepY: number }): { x: number; y: num
 /**
  * TryApplyPikachuMovementData (engine/events/try_pikachu_movement.asm): the starter is out
  * (wPikachuSpawnStateFlags' starter bit — the existing starter model) and the player walks
- * (no bike or surf yet), and Pikachu is on the caller's side of the player by map
+ * (Surf remains out of scope; biking is rejected below), and Pikachu is on the caller's side of the player by map
  * position (GetPikachuFacingDirection, Y first; no distance limit, its facing unread).
  * Starts the call and returns true; false takes no frames.
  */
@@ -1384,7 +1390,7 @@ const mapStep = (o: { mapStepX: number; mapStepY: number }): { x: number; y: num
 function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMovement' }>['caller'],
   deps: ScriptDeps): { refresh: boolean } | null {
   const { player, pikachuFollower, playerParty, gameMap } = deps;
-  if (!pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return null;
+  if (isBikeRiding() || !pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return null;
   let program: PikachuMovementProgramId;
   let side: 'up' | 'down' | 'left' | 'right';
   if (caller === 'viridianStepAside') {

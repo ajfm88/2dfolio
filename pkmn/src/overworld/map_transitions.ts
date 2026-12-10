@@ -17,6 +17,7 @@ import { setActivePalette, getActivePalette, getMapPalette } from '../renderer';
 import { reloadBorderTiles } from '../text';
 import { clearScriptNpcs } from '../script';
 import { applyDefeatedTrainers, applyStoryNpcState } from './story_state';
+import { dismountBikeOnMap } from './bicycle';
 
 /** Result of loading a warp destination. null means the map failed to load. */
 export interface WarpLoadResult {
@@ -55,6 +56,7 @@ export async function performWarpLoad(
     return null;
   }
 
+  dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '');
   await player.loadSprite();
   await pikachuFollower.loadSprite();
   const npcs = await loadNpcs(gameMap.mapData?.npcs ?? []);
@@ -129,6 +131,7 @@ export async function performMapConnection(
   const oldY = player.y;
 
   await gameMap.load(destMapName);
+  dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '');
   await player.loadSprite();
   await pikachuFollower.loadSprite();
   const npcs = await loadNpcs(gameMap.mapData?.npcs ?? []);

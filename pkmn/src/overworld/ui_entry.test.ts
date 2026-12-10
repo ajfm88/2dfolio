@@ -139,6 +139,7 @@ describe('talking to Pikachu with the real portrait box (A6c re-review R-3)', ()
   const entryDeps = (s: ReturnType<typeof beside>) => ({
     follower: s.pikachu,
     player: s.player,
+    playerFacing: s.player.direction,
     inGrass: () => false,
     captureBorder: () => { captureUi(renderPikachuEmotionBox); },
     coveredUpdate: () => fontLoadedUpdateSprites(s.player, s.gameMap, uiTiles.tileAt, s.pikachu),
@@ -226,7 +227,7 @@ describe("the emotion's movement prelude (A6e)", () => {
     let frames = 0;
     while (pikachuEmotionPhase() !== 'portrait') {
       tickPikachuEmotionEntry({
-        follower: s.pikachu, player: s.player, inGrass: () => false,
+        follower: s.pikachu, player: s.player, playerFacing: s.player.direction, inGrass: () => false,
         captureBorder: () => { captureUi(renderPikachuEmotionBox); },
         coveredUpdate: () => fontLoadedUpdateSprites(s.player, s.gameMap, uiTiles.tileAt, s.pikachu),
       });

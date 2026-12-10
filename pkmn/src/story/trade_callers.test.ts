@@ -8,6 +8,7 @@ import { inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from '
 import { tradeDialogue } from './trade_dialogue';
 import { getTextHandler } from './text_handlers';
 import './small_text_handlers';
+import './pokemon_fan_club';
 import type { ScriptCommand } from '../script/types';
 
 const root = resolve(__dirname, '../../data');
@@ -74,4 +75,24 @@ it('requires every extracted future trade map to register its exact source text 
     ]);
     restoreCompletedTradeFlags();
   }
+});
+
+it('keeps the Fan Club pointers as five handlers plus a plain receptionist, with no trade movie', () => {
+  const pointers = (JSON.parse(readFileSync(resolve(root, 'text_programs.json'), 'utf8')) as {
+    textPointers: Record<string, { call: string; program?: string }[]>;
+  }).textPointers.PokemonFanClub_TextPointers;
+  expect(pointers).toEqual([
+    { call: 'handler' }, { call: 'handler' }, { call: 'handler' }, { call: 'handler' }, { call: 'handler' },
+    { call: 'text', program: 'PokemonFanClubReceptionistText' },
+  ]);
+  const auditedMaps = new Set<string>(callers.map(([map]) => map));
+  expect(auditedMaps.has('PokemonFanClub')).toBe(false);
+  for (const id of [1, 2, 3, 4, 5]) expect(getTextHandler('PokemonFanClub', id)).toBeDefined();
+  expect(getTextHandler('PokemonFanClub', 6)).toBeUndefined();
+  const chairman = getTextHandler('PokemonFanClub', 5)!(context([]));
+  const all = (tree: ScriptCommand[]): ScriptCommand[] => tree.flatMap(command => [command,
+    ...(command.type === 'yesNoChoice' ? [...all(command.yes), ...all(command.no)] : []),
+    ...(command.type === 'giveItem' ? [...all(command.successCommands ?? []), ...all(command.failCommands ?? [])] : []),
+  ]);
+  expect(all(chairman).some(command => command.type === 'tradeHandoff')).toBe(false);
 });

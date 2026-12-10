@@ -52,6 +52,7 @@ describe('the extracted programs (pikachu_movement.asm, today\'s callers)', () =
       billsHouseEnterSeparatorDown: [0x00, 0x1e, 0x1e, 0x1e, 0x3f],
       billsHouseEnterSeparatorNotDown: [0x00, 0x1e, 0x1f, 0x1e, 0x1e, 0x20, 0x36, 0x3f],
       billsHouseExitSeparator: [0x00, 0x37, 0x3f],
+      pokemonFanClubPikachuRunsToClefairy: [0x00, 0x26, 0x20, 0x20, 0x20, 0x1e, 0x3f],
     });
     expect(data.sine).toEqual([
       0, 25, 50, 74, 98, 121, 142, 162, 181, 198, 213, 226, 237, 245, 251, 255,

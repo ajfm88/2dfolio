@@ -150,6 +150,63 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_Route6Youngster2AfterBattleText", 0x28, 0x7481, false],
   ["UndergroundPathRoute6GirlText", 0x17, 0x5604, true],
   ["_UndergroundPathRoute6GirlText", 0x28, 0x53d0, false],
+  // Note 249 (Pallet's south edge): Route 21's nine trainer headers (scripts/Route21.asm). Each header's before-battle,
+  // won and after-battle texts is a text_far root in bank $15 whose body is in bank $29 (text/Route21.asm). The lost
+  // pointer is the won root, so the won root is the only EndBattleText label readTrainerHeader needs.
+  ["Route21Fisher1BattleText", 0x15, 0x5fcd, true],
+  ["Route21Fisher1EndBattleText", 0x15, 0x5fd2, true],
+  ["Route21Fisher1AfterBattleText", 0x15, 0x5fd7, true],
+  ["_Route21Fisher1BattleText", 0x29, 0x65f2, false],
+  ["_Route21Fisher1EndBattleText", 0x29, 0x661c, false],
+  ["_Route21Fisher1AfterBattleText", 0x29, 0x6623, false],
+  ["Route21Fisher2BattleText", 0x15, 0x5fdc, true],
+  ["Route21Fisher2EndBattleText", 0x15, 0x5fe1, true],
+  ["Route21Fisher2AfterBattleText", 0x15, 0x5fe6, true],
+  ["_Route21Fisher2BattleText", 0x29, 0x6640, false],
+  ["_Route21Fisher2EndBattleText", 0x29, 0x6664, false],
+  ["_Route21Fisher2AfterBattleText", 0x29, 0x6674, false],
+  ["Route21Swimmer1BattleText", 0x15, 0x5feb, true],
+  ["Route21Swimmer1EndBattleText", 0x15, 0x5ff0, true],
+  ["Route21Swimmer1AfterBattleText", 0x15, 0x5ff5, true],
+  ["_Route21Swimmer1BattleText", 0x29, 0x6694, false],
+  ["_Route21Swimmer1EndBattleText", 0x29, 0x66b8, false],
+  ["_Route21Swimmer1AfterBattleText", 0x29, 0x66bf, false],
+  ["Route21Swimmer2BattleText", 0x15, 0x5ffa, true],
+  ["Route21Swimmer2EndBattleText", 0x15, 0x5fff, true],
+  ["Route21Swimmer2AfterBattleText", 0x15, 0x6004, true],
+  ["_Route21Swimmer2BattleText", 0x29, 0x66da, false],
+  ["_Route21Swimmer2EndBattleText", 0x29, 0x66f9, false],
+  ["_Route21Swimmer2AfterBattleText", 0x29, 0x6706, false],
+  ["Route21Swimmer3BattleText", 0x15, 0x6009, true],
+  ["Route21Swimmer3EndBattleText", 0x15, 0x600e, true],
+  ["Route21Swimmer3AfterBattleText", 0x15, 0x6013, true],
+  ["_Route21Swimmer3BattleText", 0x29, 0x6739, false],
+  ["_Route21Swimmer3EndBattleText", 0x29, 0x6757, false],
+  ["_Route21Swimmer3AfterBattleText", 0x29, 0x6767, false],
+  ["Route21Swimmer4BattleText", 0x15, 0x6018, true],
+  ["Route21Swimmer4EndBattleText", 0x15, 0x601d, true],
+  ["Route21Swimmer4AfterBattleText", 0x15, 0x6022, true],
+  ["_Route21Swimmer4BattleText", 0x29, 0x6784, false],
+  ["_Route21Swimmer4EndBattleText", 0x29, 0x67a8, false],
+  ["_Route21Swimmer4AfterBattleText", 0x29, 0x67c0, false],
+  ["Route21Swimmer5BattleText", 0x15, 0x6027, true],
+  ["Route21Swimmer5EndBattleText", 0x15, 0x602c, true],
+  ["Route21Swimmer5AfterBattleText", 0x15, 0x6031, true],
+  ["_Route21Swimmer5BattleText", 0x29, 0x67fd, false],
+  ["_Route21Swimmer5EndBattleText", 0x29, 0x681e, false],
+  ["_Route21Swimmer5AfterBattleText", 0x29, 0x682c, false],
+  ["Route21Fisher3BattleText", 0x15, 0x6036, true],
+  ["Route21Fisher3EndBattleText", 0x15, 0x603b, true],
+  ["Route21Fisher3AfterBattleText", 0x15, 0x6040, true],
+  ["_Route21Fisher3BattleText", 0x29, 0x6845, false],
+  ["_Route21Fisher3EndBattleText", 0x29, 0x6865, false],
+  ["_Route21Fisher3AfterBattleText", 0x29, 0x687e, false],
+  ["Route21Fisher4BattleText", 0x15, 0x6045, true],
+  ["Route21Fisher4EndBattleText", 0x15, 0x604a, true],
+  ["Route21Fisher4AfterBattleText", 0x15, 0x604f, true],
+  ["_Route21Fisher4BattleText", 0x29, 0x68af, false],
+  ["_Route21Fisher4EndBattleText", 0x29, 0x68d1, false],
+  ["_Route21Fisher4AfterBattleText", 0x29, 0x68e9, false],
   // Route 24: Rocket reward, six trainer headers and Damian (scripts/Route24.asm).
   ["Route24CooltrainerM1Text.YouBeatOurContestText", 0x14, 0x54cb, true],
   ["Route24CooltrainerM1Text.ReceivedNuggetText", 0x14, 0x54d5, true],
@@ -558,6 +615,8 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["FoundItemText", 0x01, 0x4D9A, true], // engine/events/pick_up_item.asm
   ["FullHealText", 0x04, 0x5A6F, true], // engine/menus/party_menu.asm
   ["GameSavedText", 0x1C, 0x7ADB, true], // engine/menus/save.asm
+  ["GotOffBicycleText", 0x03, 0x6540, true], // engine/items/item_effects.asm
+  ["GotOnBicycleText", 0x03, 0x6536, true], // engine/items/item_effects.asm
   ["GotMapText", 0x06, 0x5CB2, true], // scripts/BluesHouse.asm
   ["HiddenItemBagFullText", 0x1D, 0x6089, true], // engine/events/hidden_items.asm
   ["HisNameIsText", 0x01, 0x6765, true], // engine/movie/oak_speech/oak_speech2.asm
@@ -582,6 +641,7 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["MonWasReleasedText", 0x08, 0x5862, true], // engine/pokemon/bills_pc.asm
   ["MonWasStoredText", 0x08, 0x5835, true], // engine/pokemon/bills_pc.asm
   ["NeedYourPokemonText", 0x01, 0x6EDB, true], // engine/events/pokecenter.asm
+  ["NoCyclingAllowedHereText", 0x03, 0x6518, true], // engine/items/item_effects.asm
   ["NoMonText", 0x08, 0x5849, true], // engine/pokemon/bills_pc.asm
   ["NoPokemonText", 0x3A, 0x4E1F, true], // engine/printer/printer.asm (A5b7e CP1)
   ["NoMoreRoomForItemText", 0x01, 0x4DA0, true], // engine/events/pick_up_item.asm
@@ -843,6 +903,10 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_FoundItemText", 0x26, 0x4119, false], // data/text/text_1.asm
   ["_FullHealText", 0x28, 0x4224, false], // data/text/text_3.asm
   ["_GameSavedText", 0x29, 0x765D, false], // data/text/text_4.asm
+  ["_GotOffBicycleText1", 0x2D, 0x6E92, false], // data/text/text_9.asm
+  ["_GotOffBicycleText2", 0x2D, 0x6E9E, false], // data/text/text_9.asm
+  ["_GotOnBicycleText1", 0x2D, 0x6E7D, false], // data/text/text_9.asm
+  ["_GotOnBicycleText2", 0x2D, 0x6E8C, false], // data/text/text_9.asm
   ["_GotMapText", 0x2A, 0x45CF, false], // text/BluesHouse.asm
   ["_HiddenItemBagFullText", 0x27, 0x73B9, false], // data/text/text_2.asm
   ["_HisNameIsText", 0x28, 0x49DF, false], // data/text/text_3.asm
@@ -867,6 +931,7 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_MonWasStoredText", 0x28, 0x44E3, false], // data/text/text_3.asm
   ["_NeedYourPokemonText", 0x2C, 0x77D3, false], // data/text/text_7.asm
   ["_NewBadgeRequiredText", 0x2D, 0x412E, false], // data/text/text_8.asm
+  ["_NoCyclingAllowedHereText", 0x2D, 0x6DF6, false], // data/text/text_9.asm
   ["_NoMonText", 0x28, 0x4561, false], // data/text/text_3.asm
   ["_NoPokemonText", 0x28, 0x4C77, false], // data/text/text_3.asm (A5b7e CP1)
   ["_NoMoreRoomForItemText", 0x26, 0x412A, false], // data/text/text_1.asm
@@ -1833,6 +1898,50 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_VermilionOldRodHouseFishingGuruNoRoomText", 0x2b, 0x5fc3, false],
   ["VermilionTradeHouseGentlemanText", 0x06, 0x5d16, true],
   ["TeachingHMsText", 0x2b, 0x5e18, false],
+  // C1 checkpoint-05: Fan Club PrintText stubs and their bank-$2B bodies.
+  ["PokemonFanClubClefairyFanText.normaltext", 0x16, 0x5ac8, true],
+  ["_PokemonFanClubClefairyFanNormalText", 0x2b, 0x51b8, false],
+  ["PokemonFanClubClefairyFanText.bettertext", 0x16, 0x5acd, true],
+  ["_PokemonFanClubClefairyFanBetterText", 0x2b, 0x51e5, false],
+  ["PokemonFanClubClefairyFanText.yellowtext", 0x16, 0x5ad2, true],
+  ["_PokemonFanClubClefairyFanText", 0x2b, 0x5217, false],
+  ["PokemonFanClubSeelFanText.normaltext", 0x16, 0x5b00, true],
+  ["_PokemonFanClubSeelFanNormalText", 0x2b, 0x5274, false],
+  ["PokemonFanClubSeelFanText.bettertext", 0x16, 0x5b05, true],
+  ["_PokemonFanClubSeelFanBetterText", 0x2b, 0x52a4, false],
+  ["PokemonFanClubSeelFanText.yellowtext", 0x16, 0x5b0a, true],
+  ["_PokemonFanClubSeelFanText", 0x2b, 0x52ce, false],
+  ["PokemonFanClubClefairyText.Text", 0x16, 0x5b21, true],
+  ["_PokemonFanClubClefairyText", 0x2b, 0x530e, false],
+  ["PokemonFanClubSeelText.Text", 0x16, 0x5b38, true],
+  ["_PokemonFanClubSeelText", 0x2b, 0x5321, false],
+  ["PokemonFanClubChairmanText.IntroText", 0x16, 0x5bfc, true],
+  ["_PokemonFanClubChairmanIntroText", 0x2b, 0x532f, false],
+  ["PokemonFanClubChairmanText.StoryText", 0x16, 0x5c01, true],
+  ["_PokemonFanClubChairmanStoryText", 0x2b, 0x53ce, false],
+  ["PokemonFanClubChairmanText.BikeVoucherText", 0x16, 0x5c06, true],
+  ["_PokemonFanClubReceivedBikeVoucherText", 0x2b, 0x551c, false],
+  ["_PokemonFanClubExplainBikeVoucherText", 0x2b, 0x5532, false],
+  ["PokemonFanClubChairmanText.NoStoryText", 0x16, 0x5c10, true],
+  ["_PokemonFanClubNoStoryText", 0x2b, 0x55b1, false],
+  ["PokemonFanClubChairmanText.FinalText", 0x16, 0x5c15, true],
+  ["_PokemonFanClubChairFinalText", 0x2b, 0x55e0, false],
+  ["PokemonFanClubChairmanText.BagFullText", 0x16, 0x5c1a, true],
+  ["_PokemonFanClubBagFullText", 0x2b, 0x5621, false],
+  ["PokemonFanClubChairmanText.PrintText1", 0x16, 0x5c1f, true],
+  ["FanClubChairPrintText1", 0x2b, 0x5636, false],
+  ["PokemonFanClubChairmanText.PrintText2", 0x16, 0x5c24, true],
+  ["FanClubChairPrintText2", 0x2b, 0x56c2, false],
+  ["PokemonFanClubChairmanText.PrintText3", 0x16, 0x5c29, true],
+  ["FanClubChairPrintText3", 0x2b, 0x56e3, false],
+  ["PokemonFanClubChairmanText.PrintText4", 0x16, 0x5c2e, true],
+  ["FanClubChairPrintText4", 0x2b, 0x56f1, false],
+  ["PokemonFanClubReceptionistText", 0x16, 0x5c33, true],
+  ["_PokemonFanClubReceptionistText", 0x2b, 0x5710, false],
+  ["FanClubPicture1Text", 0x17, 0x5c23, true],
+  ["_FanClubPicture1Text", 0x27, 0x6eb2, false],
+  ["FanClubPicture2Text", 0x17, 0x5c39, true],
+  ["_FanClubPicture2Text", 0x27, 0x6ec5, false],
 ];
 
 // Every TextPointers table of the in-scope maps: [label, bank, address, entries], the count
@@ -1881,6 +1990,7 @@ export const TEXT_POINTER_TABLES: readonly (readonly [string, number, number, nu
   ["Route6_TextPointers", 0x16, 0x4F60, 7],
   ["Route6Gate_TextPointers", 0x07, 0x59C2, 3],
   ["UndergroundPathRoute6_TextPointers", 0x17, 0x5602, 1],
+  ["Route21_TextPointers", 0x15, 0x5EF4, 9],
   ["CeruleanCity_TextPointers", 0x06, 0x56CD, 17],
   ["CeruleanPokecenter_TextPointers", 0x17, 0x4507, 5],
   ["CeruleanMart_TextPointers", 0x17, 0x4766, 3],
@@ -1900,4 +2010,5 @@ export const TEXT_POINTER_TABLES: readonly (readonly [string, number, number, nu
   ["VermilionPidgeyHouse_TextPointers", 0x07, 0x5408, 3],
   ["VermilionOldRodHouse_TextPointers", 0x15, 0x6063, 1],
   ["VermilionTradeHouse_TextPointers", 0x06, 0x5D14, 1],
+  ["PokemonFanClub_TextPointers", 0x16, 0x5A93, 6],
 ];

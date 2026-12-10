@@ -54,7 +54,11 @@ The remaining opening timing work is parked until after the main game
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-05 — B2 complete (14/36 milestones)
+## State as of 2026-12-08 — C1 complete (15/36 milestones)
+
+- **C1 (Vermilion) is done** (note 231, #194): Routes 5–6 with their Saffron gates, the Underground Path, Vermilion
+  City with its Pokécenter, Mart, three houses and the Fan Club (Bike Voucher), the RICKY trade, Officer Jenny's
+  Squirtle, the Old Rod, and the Bicycle; 60 runtime-wired maps. Closing walkthrough passed 2026-12-08.
 
 - **B2 (Cerulean) is done** (note 182, #187): 46 runtime-wired maps; Misty's Cascade Badge, Nugget Bridge, Bill's event
   and the S.S. Ticket; closing walkthrough passed 2026-12-05.

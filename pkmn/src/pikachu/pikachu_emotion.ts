@@ -37,6 +37,7 @@ interface PikachuEmotionAnim {
   exitFrames: number;
   close: CloseSequence | null;
   phase: PikachuEmotionPhase;
+  bubbleKind: 'zzz' | 'heart' | null;
   /** The movement calls still to make. */
   calls: PikachuMovementProgramId[];
   /** Frames since the border was drawn. */
@@ -82,7 +83,8 @@ export function billEmotionCry(emotion: number): number | null {
 /** CHECKPEWTERCENTER and CHECKBILLSHOUSE, after SHOWMAPVIEW where present. */
 export function applyPikachuEmotionFollowCheck(emotion: number, mapName?: string): void {
   if ((emotion === 26 && mapName === 'PewterPokecenter') ||
-      (emotion === 31 && mapName === 'BillsHouse')) enablePikachuFollowing();
+      (emotion === 31 && mapName === 'BillsHouse') ||
+      (emotion === 30 && mapName === 'PokemonFanClub')) enablePikachuFollowing();
 }
 
 /** Pikapic's cry command fires once after the border and before the first animation tick. */
@@ -90,6 +92,7 @@ export function takeBillEmotionCry(): number | null {
   const anim = emotionAnim;
   if (!anim || anim.phase !== 'portrait' || anim.cryStarted) return null;
   anim.cryStarted = true;
+  if (anim.mapName === 'PokemonFanClub' && (anim.emotion === 29 || anim.emotion === 30)) return 5;
   return billEmotionCry(anim.emotion);
 }
 
@@ -103,9 +106,11 @@ const ANIM_TICK_RATE = 3; // game frames per animation tick
 
 let emotionAnim: PikachuEmotionAnim | null = null;
 const sleepBubble = new EmotionBubble<PikachuFollower>();
+const heartBubble = new EmotionBubble<PikachuFollower>();
 
 /** EmotionBubble owns the sprite while updates are disabled, including its trailing update. */
-export function pikachuEmotionBubble(): PikachuFollower | null { return sleepBubble.showing; }
+export function pikachuEmotionBubble(): PikachuFollower | null { return sleepBubble.showing ?? heartBubble.showing; }
+export function pikachuEmotionBubbleKind(): 'zzz' | 'heart' | null { return emotionAnim?.bubbleKind ?? null; }
 
 // --- Public API ---
 
@@ -133,6 +138,7 @@ export interface PikachuEmotionEntryDeps {
   follower: PikachuFollower;
   /** The player's world pixels (screen $40, $3c for the interpreter). */
   player: { x: number; y: number };
+  playerFacing: Direction;
   /** Pikachu's GRASSPRIORITY as a call starts. */
   inGrass: () => boolean;
   /** TextBoxBorder at (6,5): register the box's tiles (main.ts captureUi). */
@@ -153,13 +159,27 @@ export function tickPikachuEmotionEntry(deps: PikachuEmotionEntryDeps): void {
     case 'entry':
       if (anim.emotion === 26) {
         sleepBubble.start(deps.follower);
+        anim.bubbleKind = 'zzz';
+        anim.phase = 'bubble';
+        return;
+      }
+      if (anim.emotion === 30) {
+        const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+        const away = opposite[deps.playerFacing];
+        deps.follower.setLiveFacing(away);
+        deps.follower.showStandingImage(away);
+        heartBubble.start(deps.follower);
+        anim.bubbleKind = 'heart';
         anim.phase = 'bubble';
         return;
       }
       nextEmotionCall(anim, deps);
       return;
     case 'bubble':
-      if (sleepBubble.tick()) nextEmotionCall(anim, deps);
+      if ((anim.bubbleKind === 'heart' ? heartBubble : sleepBubble).tick()) {
+        anim.bubbleKind = null;
+        nextEmotionCall(anim, deps);
+      }
       // wUpdateSpritesEnabled=$ff suppresses EmotionBubble's trailing UpdateSprites too.
       return;
     case 'prelude':
@@ -190,6 +210,7 @@ function nextEmotionCall(anim: PikachuEmotionAnim, deps: PikachuEmotionEntryDeps
 export function clearPikachuEmotion(): void {
   if (emotionAnim) setSpriteIndex(0); // IsPlayerTalkingToPikachu, after DisplayTextID returns
   sleepBubble.clear();
+  heartBubble.clear();
   emotionAnim = null;
 }
 
@@ -218,7 +239,7 @@ export function tickPikachuEmotionExit(deps: PikachuEmotionExitDeps): boolean {
   if (anim.phase === 'mapview') {
     if (++anim.exitFrames < 3) return false;
     applyPikachuEmotionFollowCheck(anim.emotion, anim.mapName);
-    if (anim.emotion === 26) {
+    if (anim.emotion === 26 || anim.emotion === 30) {
       const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
       deps.follower.setLiveFacing(opposite[deps.playerFacing]);
     }
@@ -250,6 +271,7 @@ export function startPikachuEmotion(party: BattlePokemon[], mapName?: string, sa
     exitFrames: 0,
     close: null,
     phase: 'entry',
+    bubbleKind: null,
     calls: [...(EMOTION_MOVEMENTS[emotion] ?? [])],
     borderFrames: 0,
     script,

@@ -74,6 +74,44 @@ describe('StartMenu_Item', () => {
     expect(menu.bag.items[0].count).toBe(2);
     expect(start).not.toHaveBeenCalled();
   });
+  it('uses BICYCLE directly without USE/TOSS, then signals successful START close after Got On text', () => {
+    const menu = rig([{ id: 'BICYCLE', count: 1 }]);
+    const events: string[] = [];
+    menu.session.open(menu.bag, [], {
+      mapName: 'Route5', tileset: 'OVERWORLD', onEscapeRopeStart: () => {},
+      onBicycleUse: action => events.push(`use:${action}`),
+      onBicycleTextComplete: action => events.push(`text:${action}`),
+    });
+    menu.frames(15);
+    menu.press('a');
+    expect(menu.frame()).toBe('open');
+    expect(menu.session.useTossChoice).toBeNull();
+    expect(menu.tiles.at(15, 11)).not.toBe('U');
+    expect(events).toEqual(['use:get-on']);
+    expect(menu.textBox.active).toBe(true);
+    vi.mocked(isHeld).mockReturnValue(false);
+    menu.frames(100);
+    expect(menu.textBox.isWaitingForInput).toBe(true);
+    vi.mocked(isHeld).mockReturnValue(true);
+    for (let frame = 0; events.length < 2 && frame < 100; frame++) menu.frame();
+    expect(menu.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ').toLowerCase()).toContain('got on');
+    expect(events).toEqual(['use:get-on', 'text:get-on']);
+    expect(menu.frame()).toBe('bicycle');
+    expect(menu.bag.items).toEqual([{ id: 'BICYCLE', count: 1 }]);
+  });
+
+  it('prints No Cycling Allowed Here and keeps the item list open', () => {
+    const menu = rig([{ id: 'BICYCLE', count: 1 }]);
+    menu.session.open(menu.bag, [], { mapName: 'BikeShop', tileset: 'HOUSE', onEscapeRopeStart: () => {} });
+    menu.frames(15);
+    menu.press('a');
+    expect(menu.frame()).toBe('open');
+    expect(menu.session.useTossChoice).toBeNull();
+    menu.frames(220);
+    expect(menu.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ').toLowerCase()).toContain('no cycling allowed here');
+    expect(menu.frame()).toBe('open');
+    expect(menu.bag.items).toEqual([{ id: 'BICYCLE', count: 1 }]);
+  });
   // C1 checkpoint-04: ItemUseOldRod (fishing) is E2. Until then USE on the rod falls through to the gap branch: no text, no
   // consumption, and the bag stays open on its list.
   it('USE on the Old Rod prints nothing, consumes nothing and leaves the bag open', () => {

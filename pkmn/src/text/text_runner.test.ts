@@ -122,9 +122,15 @@ describe('committed program contracts (A5b4)', () => {
     expect(kinds).toEqual(['asm', 'bcd', 'cry', 'decimal', 'far', 'low', 'pause', 'promptButton', 'ram', 'sound', 'text', 'waitButton']);
   });
 
-  it('ItemUseText00 is the only program containing low, and its ops are the two FAR wrappers around it', () => {
+  it('pins every program containing low, including bicycle state transitions', () => {
     const withLow = Object.entries(file.programs).filter(([, ops]) => ops.some(op => op.op === 'low')).map(([label]) => label);
-    expect(withLow).toEqual(['ItemUseText00']);
+    expect(withLow).toEqual(['GotOffBicycleText', 'GotOnBicycleText', 'ItemUseText00']);
+    expect(file.programs.GotOnBicycleText).toEqual([
+      { op: 'far', program: '_GotOnBicycleText1' }, { op: 'low' }, { op: 'far', program: '_GotOnBicycleText2' },
+    ]);
+    expect(file.programs.GotOffBicycleText).toEqual([
+      { op: 'far', program: '_GotOffBicycleText1' }, { op: 'low' }, { op: 'far', program: '_GotOffBicycleText2' },
+    ]);
     expect(file.programs.ItemUseText00).toEqual([
       { op: 'far', program: '_ItemUseText001' },
       { op: 'low' },

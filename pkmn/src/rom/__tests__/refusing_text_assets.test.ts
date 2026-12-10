@@ -12,7 +12,7 @@ const offset = (bank: number, address: number) => bank * 0x4000 + (address & 0x3
 
 describe('B1 checkpoint-07b1 committed RefusingText', () => {
   it('adds exactly the far root and the nameBuffer child with a prompt', () => {
-    expect(Object.keys(committed.programs)).toHaveLength(1777); // C1 checkpoint-04 adds 19: the three small houses' roots and children, and TeachingHMsText. C1 checkpoint-03 adds 54 Vermilion City, Pokecenter and Mart programs. C1 checkpoint-01 adds nine Route 5 and Saffron gate programs; C1 checkpoint-02 adds 40 Route 6 and Underground Path programs (sign, six trainers, girl); B2 checkpoint-06 adds Route 25 and Bill programs.
+    expect(Object.keys(committed.programs)).toHaveLength(1882); // Note 249 adds 54 Route 21 trainer programs (27 roots and their children). Earlier map/text checkpoints add 1820 programs; checkpoint-06 adds the eight bicycle roots and children.
     expect(committed.programs.RefusingText).toEqual([{ op: 'far', program: '_RefusingText' }]);
     expect(committed.programs._RefusingText).toEqual([
       { op: 'ram', binding: 'nameBuffer' }, { op: 'text', text: '\nis refusing!<PROMPT>' },

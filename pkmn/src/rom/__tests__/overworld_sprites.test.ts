@@ -4,8 +4,8 @@ import { basename, resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import { BinaryReader } from '../binary_reader';
 import { installNodeImageData } from '../node_image_data';
-import { extractOverworldSprites } from '../extractors/graphics';
-import { SPRITE_SHEET_PTRS } from '../rom_offsets';
+import { extractAllAdditionalGraphics, extractOverworldSprites } from '../extractors/graphics';
+import { RED_BIKE_SPRITE, SPRITE_SHEET_PTRS } from '../rom_offsets';
 import { decode2bpp } from '../tile_decoder';
 import type { MapSpriteSetsFile } from '../extractors/map_sprite_sets';
 
@@ -47,5 +47,11 @@ describe.skipIf(!romPath)('BUG-1: SpriteSheetPointerTable byte sizes', () => {
     const address = rom.readByte(entry + 3) * 0x4000 + (rom.readWord(entry) & 0x3fff);
     const wrong = decode2bpp(rom.readBytes(address, 64 * 16), 2);
     expect(() => expect([wrong.width, wrong.height]).toEqual([16, 16])).toThrow();
+  });
+  it('extracts RedBikeSprite from 05:43f1 as the two 12-tile halves copied by the loader', () => {
+    const actual = extractAllAdditionalGraphics(new BinaryReader(bytes.slice().buffer)).images['/gfx/sprites/red_bike.png'];
+    const expected = decode2bpp(bytes.slice(RED_BIKE_SPRITE, RED_BIKE_SPRITE + 24 * 16), 2);
+    expect([actual.width, actual.height]).toEqual([16, 96]);
+    expect(Buffer.from(actual.data)).toEqual(Buffer.from(expected.data));
   });
 });

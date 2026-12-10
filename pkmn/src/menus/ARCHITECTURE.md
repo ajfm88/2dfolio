@@ -591,6 +591,31 @@ leaves on exactly Up+Select+B (`$46`) or anything with A or START (`$09`), else 
 plays clip 11 (36 frozen ticks), whites out (`e+4`), clears OAM and sets `hWY = 0` (`e+7`), blanks the screen into
 `$9800` and then `$9C00`, waits, and runs `LoadGBPal` (`FadePal4`) at `e+19`: 55 ticks. The jump tests Up+Select+B
 masked on the loop's byte: `'clear_save'` (the dialogue, since checkpoint-07b) or `'main_menu'`.
+
+## Screens that gate overworld tile animation (checkpoint-01, note 245 §1)
+
+`main.ts` saves and clears the tileset animation flag when START opens the Trainer Card and restores it on exit.
+**Party lists are gated by `PartyMenu` itself, for every caller** (repair, note 245 §4):
+`DisplayPartyMenu` and `GoBackToPartyMenu` (`home/pokemon.asm:187-205`) push and zero `hTileAnimations` for every
+caller, and `HandlePartyMenuInput` pops it when it returns a choice or B (`:275`) and at `.pikachuNotFollowing`
+(`:301`, before `SleepingPikachuText1`). `PartyMenu.show()` (so `open`, `openFieldChoice`, `openBattleChoice`,
+`showForItem`, `showForStone`, `showForMachine`) and `goBackToChoice` suspend; `updateList` / `updateItemUse` restore
+on A or B and `rejectSleepingStarter` restores before its prompt. The START submenu therefore runs live
+(`start_sub_menus.asm`: CUT/STATS/SWITCH after `DisplayPartyMenu` returned); SWITCH (`.choseSwitch`), a B or CANCEL
+out of the submenu (`.loop`, the port's list return) and a one-Pokemon SWITCH (`jp StartMenu_Pokemon`) suspend again;
+a completed swap keeps the list suspended (`jp HandlePartyMenuInput` loops with the same push). STATS runs live,
+`StatusScreenSession` nests its own save/clear/restore, and `updateStats` suspends again for the reopened list
+(`.choseStats`: `ReloadMapData`, then `StartMenu_Pokemon`'s `DisplayPartyMenu`; no VBlank runs between). `main.ts`
+holds no party closure; the field item uses (`FieldMedicine`, `FieldMachine`: medicine, vitamins, Rare Candy,
+stones, PP, TMs) and `script_controller.ts` `fieldPartyChoice` (Fan Club, in-game trades) all go through the same
+`show()`. A push a menu never popped is dropped, not applied. Battle callers run with the flag at 0, so the pair is
+harmless there. Daycare and the Name Rater's party lists are not ported.
+`StatusScreenSession` owns a nested save/clear/restore for its full page sequence, including status pages
+opened outside the party screen. `PokedexMenu` gates only DATA pages; its list and area views keep the map animation
+live. Main reloads map tile patterns on returns corresponding to `ReloadMapData` in the cartridge.
+Evolution screens suspend the flag. `TryEvolvingMon` falls through into `EvolutionAfterBattle`, which pushes the flag
+on entry and pops it at `.done` (`evos_moves.asm:2-14, :252`) before the link-state check, so `main.ts` restores it
+on every path: battle, the field stone or Rare Candy, and the in-game trade (`updateEvolution`'s unconditional restore).
 The 3,071st loop frame starts the idle reset: `fadeOutAndStopMusic($0C)`, a spin until the fade ends (104 frames),
 then `'reset'`, which main answers with `cartridgeInit(previous)` (Random's bytes and the transfer clear, then
 the boot path above, including StopAllSounds at tick 10, then `start()`). The main menu's B calls `display()`: the build without `PrepareTitleScreen`, on a fresh model, with

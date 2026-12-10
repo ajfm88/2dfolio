@@ -22,8 +22,8 @@ beforeAll(async()=>{
 });
 
 it('cold session startup fetches main and session tables once even without main preloading them',()=>{
- // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart are battle map ids too (171 → 174). C1 checkpoint-04: the three small houses (174 → 177).
- expect(coldFetches.size).toBe(177); // Move animations checkpoint-02 adds 43 SFX bodies and MoveSoundTable. C1 checkpoint-01: battleMapNames fetches maps/Route5, Route5Gate, UndergroundPathRoute5 (164 → 167). C1 checkpoint-02: maps/Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth (167 → 171).
+ // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart are battle map ids too (171 → 174). C1 checkpoint-04: the three small houses (174 → 177); checkpoint-05 adds PokemonFanClub (→ 178).
+ expect(coldFetches.size).toBe(179); // Note 249: battleMapNames is every battle_transitions mapId, so Route21 adds maps/Route21.json (178 → 179). Move animations checkpoint-02 adds 43 SFX bodies and MoveSoundTable. C1 checkpoint-01: battleMapNames fetches maps/Route5, Route5Gate, UndergroundPathRoute5 (164 → 167). C1 checkpoint-02: maps/Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth (167 → 171).
  expect(coldFetches.has('battle_animations.json')&&coldFetches.has('audio/sfx/ball_poof.json')).toBe(true);
  for(const [name,count] of coldFetches)expect(count,name).toBe(1);
 });
@@ -75,7 +75,7 @@ it('the species and session sources import no node module',()=>{
  }
 });
 it('every committed map uses its tileset header animation, including Forest1, Dojo2 and Gym2',()=>{
- const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(59); // C1 checkpoint-04: 56 + the three small houses. C1 checkpoint-03: 53 + Vermilion City, its Pokecenter and Mart. C1 checkpoint-02: 49 + the Route 6 set
+ const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(61); // C1 checkpoint-05: 59 + PokemonFanClub. Note 249: + Route21.
  for(const file of files){
   const map=JSON.parse(readFileSync('data/maps/'+file,'utf8')) as {name:string;tileset:string};
   const expected=['OVERWORLD','DOJO','GYM'].includes(map.tileset)?2:['FOREST','CAVERN','SHIP','SHIP_PORT','FACILITY','PLATEAU'].includes(map.tileset)?1:0;

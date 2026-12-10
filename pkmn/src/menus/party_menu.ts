@@ -24,6 +24,7 @@ import { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 import { isStarterPikachu } from '../pikachu/pikachu_follower';
 import { isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
 import { takeHeldFrame } from '../core/vblank_hold';
+import { suspendTileAnimations } from '../overworld/tile_animation';
 export { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 
 type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats';
@@ -96,6 +97,21 @@ export class PartyMenu {
   private itemTextBox: TextBox | null = null;
   private machineAble: ((mon: BattlePokemon) => boolean) | null = null;
   private stoneAble: ((mon: BattlePokemon) => boolean) | null = null;
+  /**
+   * DisplayPartyMenu and GoBackToPartyMenu (home/pokemon.asm:187-205) push hTileAnimations and zero it for
+   * EVERY caller; HandlePartyMenuInput pops it when it returns a choice or B (:275) or at
+   * .pikachuNotFollowing (:301), before the caller's next step. This is that pair, one seam for START,
+   * the field item uses, the TM and the script's party choice. Battle callers run with the flag at 0.
+   */
+  private tileAnimationRestore: (() => void) | null = null;
+  private suspendTileAnimationsForList(): void {
+    // A push this menu never popped is dropped, not applied: it would overwrite the flag a map load set since.
+    this.tileAnimationRestore = suspendTileAnimations();
+  }
+  private restoreTileAnimationsFromList(): void {
+    this.tileAnimationRestore?.();
+    this.tileAnimationRestore = null;
+  }
   /** The stats session owns actual reads and its one BG-transfer tick. */
   get statusScreenActive(): boolean { return this.stats !== null; }
   get ownsInput(): boolean { return this.statusScreenActive || this.opening !== null || this.sleepingText !== null; }
@@ -147,6 +163,7 @@ export class PartyMenu {
     this.hpOverride = [];
     this.cursorGlyph = '▶';
     this.cursorVisible = true;
+    this.suspendTileAnimationsForList(); // DisplayPartyMenu
     this.cursor = party.length === 0 ? 0 : Math.min(getPartyAndBillsSavedMenuItem(), party.length - 1);
     loadPartyIcons();
     loadPartyTiles();
@@ -184,6 +201,7 @@ export class PartyMenu {
     this.cursorGlyph = '▶'; this.chosenIndex = -1; this.choiceForced = false;
     this.choiceRedrawAge = 0; this.choiceDelay = 3; this.promptVisible = false;
     textBgTransfer.enabled = false;
+    this.suspendTileAnimationsForList(); // GoBackToPartyMenu
   }
 
   /** The battle host must run SET_PAL_PARTY_MENU before the next opening or redraw frame. */
@@ -336,6 +354,7 @@ export class PartyMenu {
     this.rememberCursor();
     if (this.mode !== 'battle_choice') this.cursorGlyph = '▷';
     if (!b && this.rejectSleepingStarter()) return null;
+    this.restoreTileAnimationsFromList(); // HandlePartyMenuInput returns the choice or B
     this.cursorGlyph = '▷';
     this.chosenIndex = b ? -1 : this.cursor;
     return 'close';
@@ -349,6 +368,7 @@ export class PartyMenu {
     } else if (pressed('a')) {
       playSFX('press_ab');
       if (this.rejectSleepingStarter()) return null;
+      this.restoreTileAnimationsFromList(); // HandlePartyMenuInput returns the choice
       if (this.mode === 'useItem') {
         this.rememberCursor();
         this.chosenIndex = this.cursor;
@@ -356,9 +376,10 @@ export class PartyMenu {
       }
       this.rememberCursor();
       this.subCursor = 0;
-      this.state = 'submenu';
+      this.state = 'submenu'; // StartMenu_Pokemon's CUT/STATS/SWITCH menu runs with the animation live
     } else if (pressed('b')) {
       playSFX('press_ab');
+      this.restoreTileAnimationsFromList();
       this.rememberCursor();
       if (this.mode === 'useItem') this.chosenIndex = -1;
       return 'close';
@@ -384,16 +405,20 @@ export class PartyMenu {
         if (this.party.length > 1) {
           this.switchFrom = this.cursor;
           this.state = 'switch_target';
+          this.suspendTileAnimationsForList(); // .choseSwitch: GoBackToPartyMenu
         } else {
           this.state = 'list';
+          this.suspendTileAnimationsForList(); // jp StartMenu_Pokemon: DisplayPartyMenu again
         }
       } else {
         // CANCEL
         this.state = 'list';
+        this.suspendTileAnimationsForList(); // the port's list return; the list's HandlePartyMenuInput is live
       }
     } else if (isPressed('b')) {
       playSFX('press_ab');
       this.state = 'list';
+      this.suspendTileAnimationsForList(); // .loop: GoBackToPartyMenu
     }
     return null;
   }
@@ -427,7 +452,8 @@ export class PartyMenu {
   private updateStats(): 'close' | null {
     if (this.stats!.frame(readJoypad) === 'done') {
       this.stats = null; this.state = 'list';
-      if (this.mode === 'overworld') this.beginOpening();
+      // .choseStats: ReloadMapData, then StartMenu_Pokemon's DisplayPartyMenu zeroes the flag again
+      if (this.mode === 'overworld') { this.beginOpening(); this.suspendTileAnimationsForList(); }
     }
     return null;
   }
@@ -436,6 +462,7 @@ export class PartyMenu {
   private rejectSleepingStarter(): boolean {
     const mon = this.party[this.cursor];
     if (!mon || !isStarterPikachu(mon) || !isPikachuFollowingDisabled()) return false;
+    this.restoreTileAnimationsFromList(); // .pikachuNotFollowing pops the flag before SleepingPikachuText1
     this.rememberCursor();
     this.chosenIndex = -1;
     this.promptVisible = false;

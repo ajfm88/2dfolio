@@ -12,6 +12,7 @@ import type { Program } from '../battle/battle_menu_context';
 import { fillRect, drawFadeOverlay, getCtx, getScale, loadBattleSprite, getMonsterPalette } from '../renderer';
 import { textBgTransfer } from '../text/bg_transfer';
 import { holdVBlank, takeHeldFrame } from '../core/vblank_hold';
+import { suspendTileAnimations } from '../overworld/tile_animation';
 import { ScreenTiles } from './screen_tiles';
 import { drawScreenTile } from './menu_render';
 import { hpBarColor, hpBarFills, staticHpBarPixels, type HpBarColor } from './hp_bar';
@@ -51,12 +52,14 @@ export class StatusScreenSession {
   private age = 0;
   private picture: HTMLCanvasElement | null = null;
   private voiceWait: Program | undefined;
+  private readonly restoreTileAnimations: () => void;
   get waitingForPage1Input(): boolean { return this.phase === 'page1'; }
   readonly barColor: HpBarColor;
   /** CPU boundary before SET_PAL_STATUS_SCREEN; the battle host runs its palette generator here. */
   get paletteCommandDue(): boolean { return this.phase === 'setup' && this.age === 14; }
 
   constructor(private readonly mon: BattlePokemon, private readonly options: StatusScreenOptions) {
+    this.restoreTileAnimations = suspendTileAnimations();
     setNoAudioFadeOut(true); // set BIT_NO_AUDIO_FADE_OUT with its own volume
     setMasterVolume(3, 3);
     this.barColor = hpBarColor(staticHpBarPixels(mon.currentHp, mon.maxHp));
@@ -95,6 +98,7 @@ export class StatusScreenSession {
     } else if (this.phase === 'clear') {
       if (this.age < 3) return 'busy';
       this.phase = 'done';
+      this.restoreTileAnimations();
       return 'done';
     }
     if (this.phase === 'cry') {

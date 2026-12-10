@@ -13,6 +13,7 @@ import { resolve } from 'path';
 import type { PikachuMovementData } from '../rom/extractors/pikachu_movement';
 import { disablePikachuFollowing, enablePikachuFollowing } from './pikachu_following';
 import { PikachuIdle } from './pikachu_idle';
+import { setWalkBikeSurfState } from '../overworld/bicycle';
 
 vi.mock('../renderer', () => ({
   loadSprite: vi.fn(async () => ({ height: 96 })), drawSprite: vi.fn(), drawShadowUnderSprites: vi.fn(),
@@ -36,6 +37,7 @@ beforeEach(() => {
 });
 
 afterEach(() => { enablePikachuFollowing(); vi.restoreAllMocks(); });
+afterEach(() => setWalkBikeSurfState(0));
 
 describe('following disabled (PikachuResumeFollowAfterPause / PikachuFaceAwayFromPlayer)', () => {
   it('refreshes the buffer and standing image on every asleep update without idling or antics', async () => {
@@ -83,6 +85,19 @@ async function follower(): Promise<PikachuFollower> {
 const lastDraw = () => { const calls = vi.mocked(drawSprite).mock.calls; return calls[calls.length - 1]; };
 
 describe('spawn and the first update', () => {
+  it('hides an eligible follower while biking and restores it after dismount', async () => {
+    const p = await follower(); p.spawn(160, 160, 'down');
+    setWalkBikeSurfState(1);
+    expect(p.visible).toBe(false);
+    p.updateSprite(at(10, 10));
+    p.render(0, 0);
+    expect(drawSprite).not.toHaveBeenCalled();
+    setWalkBikeSurfState(0);
+    expect(p.visible).toBe(true);
+    p.updateSprite(at(10, 10)); p.render(0, 0);
+    expect(drawSprite).toHaveBeenCalledOnce();
+  });
+
   it('hidden until the first UpdateSprites (PikachuMovementState_RefreshAndFollow), then drawn standing', async () => {
     const p = await follower();
     p.spawn(160, 160, 'down'); // behind = one step above

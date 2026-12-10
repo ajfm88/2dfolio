@@ -86,3 +86,11 @@ and the `loadSpriteMapped` variants for its stored OBP0 register.
 |------|-----|---------|
 | `renderer.ts` | 383 | Canvas 2D API, tile/sprite drawing, scaling |
 | `palettes.ts` | 157 | CGB color palettes (28 total: 14 location, 10 monster, 3 HP bar, 1 title) |
+
+## Overworld animated BG tiles (checkpoint-01, note 245 §1)
+
+`renderer.ts` keeps the current 2bpp bytes for BG tiles `$03` and `$14` and writes only their 8×8 regions into
+each loaded tileset canvas. Opaque and BG-priority transparent variants retain their palette and transparency
+rules when an animation frame changes; later palette variants receive the current bytes when loaded. The map and
+its connected strips use the same active tileset canvas. Battle-transition capture copies the current map pixels
+once, so its capture stays frozen while the source tiles continue until battle init clears the animation flag.

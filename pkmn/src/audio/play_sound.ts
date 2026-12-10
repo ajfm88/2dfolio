@@ -86,7 +86,7 @@ export class PlaySound {
     return true;
   }
 
-  /** DF: walking branch; bike/surf selection remains with its future callers. */
+  /** DF: the caller supplies PlayDefaultMusic's resolved map track, including the bike override. */
   playDefaultMusicFadeOutCurrent(sound: SoundIdentity, afterBattle = false): void {
     if (afterBattle) this.lastMusicSoundId = 0;
     this.defaultMusicCommon(sound, afterBattle ? 8 : 10);

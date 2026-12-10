@@ -43,9 +43,13 @@ describe('static/ export: asset keys', () => {
   // Move animations checkpoint-01b: move_sounds.json plus 43 Audio 2 move SFX. 295 → 339.
   // C1 checkpoint-01: maps/Route5, Route5Gate, UndergroundPathRoute5. 339 → 342.
   // C1 checkpoint-02: maps/Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth. 342 → 346. C1 checkpoint-03: maps/VermilionCity, VermilionPokecenter and VermilionMart. C1 checkpoint-04: maps/VermilionPidgeyHouse, VermilionOldRodHouse and VermilionTradeHouse, 349 → 352. 346 → 349.
-  it('includes item attributes and move sounds in the JSON mirror (352 JSON total)', () => {
+  // C1 checkpoint-05 adds maps/PokemonFanClub, 352 → 353.
+  // Tile animation checkpoint-01 adds tileset_animations.json and flower_tiles.json, 353 → 355.
+  // Note 249 adds maps/Route21.json, 355 → 356.
+  it('includes item attributes, move sounds and tile-animation data in the JSON mirror (356 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(352);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(356);
+    expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route5.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route5Gate.json');
     expect(extracted.jsonData).toHaveProperty('maps/UndergroundPathRoute5.json');
@@ -85,9 +89,11 @@ describe('static/ export: asset keys', () => {
     for (const name of ['PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('maps/Route3.json');
+    expect(extracted.jsonData).toHaveProperty('tileset_animations.json');
+    expect(extracted.jsonData).toHaveProperty('flower_tiles.json');
   });
 
-  it('extracts 545 images and the 8 title/movie tilemaps, all under gfx/', () => {
+  it('extracts 550 images and the 8 title/movie tilemaps, all under gfx/', () => {
     // Exact counts are a regression guard — update them deliberately when an
     // extractor starts producing more (or fewer) graphics.
     // (518 → 519 in V1a: oldmanb.png; → 520 in A6d: overworld/shadow.png.)
@@ -95,11 +101,14 @@ describe('static/ export: asset keys', () => {
     // V2c CP2 adds pikachu/unknown_e7b83.png, unknown_e7d13.png, emotes/zzz.png → 524.
     // A5c3f checkpoint-02 adds battle/ghost.png → 525.
     // V3 checkpoint-02c adds the two fossil pictures → 527.
+  // C1 checkpoint-05 adds emotes/heart.png → 546; checkpoint-06 adds red_bike.png → 547.
+    // Tile animation checkpoint-01 adds three flower tilesheets → 550.
     const imageKeys = Object.keys(extracted.imageData);
     const binaryKeys = Object.keys(extracted.binaryData).sort();
     // Opening checkpoint-02 adds splash/copyright.png, gamefreak_presents.png, gamefreak_logo.png,
     // falling_star.png, title/nine.png and battle/move_anim_1.png → 533.
-    expect(imageKeys.length).toBe(545);
+    expect(imageKeys.length).toBe(550);
+    for (const index of [1, 2, 3]) expect(imageKeys).toContain(`/gfx/tilesets/flower/flower${index}.png`);
     for (const name of ['yellow_intro_1', 'yellow_intro_2', 'clouds']) expect(imageKeys).toContain(`/gfx/intro/${name}.png`);
     for (const key of ['splash/copyright', 'splash/gamefreak_presents', 'splash/gamefreak_logo', 'splash/falling_star',
       'title/nine', 'battle/move_anim_1']) expect(imageKeys).toContain(`/gfx/${key}.png`);
@@ -107,6 +116,9 @@ describe('static/ export: asset keys', () => {
     expect(imageKeys).toContain('/gfx/sprites/front/fossilaerodactyl.png');
     expect(imageKeys).toContain('/gfx/battle/ghost.png');
     expect(imageKeys).toContain('/gfx/font/P.png');
+    expect(imageKeys).toContain('/gfx/emotes/heart.png');
+    expect(imageKeys).toContain('/gfx/sprites/red_bike.png');
+    expect(extracted.imageData['/gfx/sprites/red_bike.png']).toMatchObject({ width: 16, height: 96 });
     expect(binaryKeys).toEqual([
       'gfx/intro/cloud_pair.tilemap',
       'gfx/intro/clouds.tilemap',

@@ -4,6 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 vi.mock('../renderer', async original => ({ ...await original<typeof import('../renderer')>(),
   getActivePalette: () => 'PALLET', loadTileset: async () => ({ width: 128 }), loadTilesetTransparent: async () => ({ width: 128 }),
+  getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
+  setAnimatedTilePixels: vi.fn(),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }) }));
 import { GameMap } from './map';
 import { mapChangeSound } from './map_change_sound';
@@ -30,8 +32,8 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     }
     // C1 checkpoint-01 adds 12 warps (Route 5, its gate, the Underground Path): 134 + 12 = 146; Route 5's three tile-$0B warps add 3 doors.
     // C1 checkpoint-02 adds 13 warps (Route 6 has 4, its gate 4, the Underground Path 3, the tunnel 2): 146 + 13 = 159.
-    // C1 checkpoint-03 adds 13 warps (Vermilion City's nine, its Pokecenter's two and its Mart's two): 159 + 13 = 172. C1 checkpoint-04: the three houses' six warps, 172 + 6 = 178.
-    expect(sounds.size).toBe(178);
+    // C1 checkpoint-03 adds 13 warps; checkpoint-04 adds six house warps; checkpoint-05 adds the two Fan Club exits: 178 + 2 = 180.
+    expect(sounds.size).toBe(180);
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40.

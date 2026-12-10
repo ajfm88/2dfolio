@@ -13,7 +13,9 @@ import {getPikachuEmotionModifier,setPikachuEmotionModifier,restorePikachuHappin
   getPikachuHappiness,getPikachuMood} from './pikachu/pikachu_happiness';
 import { getRepelSteps, setRepelSteps } from './overworld/repel';
 import { getCompletedTradeFlags, inGameTrade, inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
-const main=host as typeof host&{writeSave():void;startNewGame():Promise<void>;loadSavedGame():Promise<void>};
+import { getWalkBikeSurfState, setWalkBikeSurfState } from './overworld/bicycle';
+const main=host as typeof host&{writeSave():void;startNewGame():Promise<void>;loadSavedGame():Promise<void>;
+  beginBicycleUse(action:'get-on'|'get-off'):void;completeBicycleUseText(action:'get-on'|'get-off'):void};
 const fast={textSpeed:'FAST',animation:'OFF',battleStyle:'SET'} as const;
 const defaults={textSpeed:'MID',animation:'ON',battleStyle:'SHIFT'} as const;
 let store:Map<string,string>;
@@ -22,7 +24,7 @@ beforeEach(()=>{
   resetMainBattleRig();setPikachuEmotionModifier(0);store=new Map();
   vi.stubGlobal('localStorage',{getItem:(key:string)=>store.get(key)??null,setItem:(key:string,value:string)=>store.set(key,value)});
 });
-afterEach(()=>{host.reset();vi.restoreAllMocks();});
+afterEach(()=>{host.reset();setWalkBikeSurfState(0);vi.restoreAllMocks();});
 function titleMenu(){
   // START held leaves the title through clip 11 and the white-out (opening checkpoint-06): 56 ticks to MainMenu.
   host.state='title_screen';tick();
@@ -65,6 +67,40 @@ it('real main saves, reloads settings before CONTINUE and supplies identical nex
     expect([...scratch.mem.slice(D.wBoxMons,D.wBoxMons+33)]).toEqual(record.mon);
   });
   expect(state.wOptions).toBe(saved.options);expect(state.mem[D.wPikachuEmotionModifier]).toBe(saved.pikachuEmotionModifier);
+});
+it('saves the bike state and Continues with riding music',async()=>{
+  await world('Route5',5,5,[mon()]);
+  setWalkBikeSurfState(1); host.player.syncBikeSprite(); main.writeSave();
+  expect((loadGame() as SaveDataV2).walkBikeSurfState).toBe(1);
+  resetMainBattleRig(); titleMenu();
+  const music=vi.spyOn(audio,'playDefaultMusicFadeOutCurrent').mockImplementation(()=>{});
+  tick(['a']); expect(host.state).toBe('transition'); await host.finishFade();
+  for(let n=0;n<40&&host.state!=='overworld';n++)await new Promise<void>(resolve=>setImmediate(resolve));
+  expect(getWalkBikeSurfState()).toBe(1);
+  expect(music).toHaveBeenCalledWith('bikeriding',false);
+});
+it('plays bike and map music around GotOn/GotOff text and keeps state 0 during GotOn',async()=>{
+  await world('Route5',5,5,[mon()]);
+  const requested:Array<[string,number]>=[];
+  vi.spyOn(audio,'playDefaultMusic').mockImplementation(track=>{requested.push([track,getWalkBikeSurfState()]);return true;});
+  main.beginBicycleUse('get-on');
+  expect(requested).toEqual([['bikeriding',1]]);
+  expect(getWalkBikeSurfState()).toBe(0); // GotOnBicycleText's reload uses the walking sprite.
+  expect(host.player.showsBikeSheet).toBe(false);
+  main.completeBicycleUseText('get-on');
+  expect(getWalkBikeSurfState()).toBe(1);
+  expect(host.player.showsBikeSheet).toBe(false); // the bike sheet waits for CloseStartMenu's reload
+  expect(host.pikachuFollower.visible).toBe(false);
+  host.player.syncBikeSprite(); // CloseStartMenu
+  expect(host.player.showsBikeSheet).toBe(true);
+  main.beginBicycleUse('get-off');
+  expect(requested).toEqual([['bikeriding',1],['routes3',0]]);
+  expect(getWalkBikeSurfState()).toBe(0);
+  expect(host.player.showsBikeSheet).toBe(true); // the bike stays drawn through GotOffBicycleText
+  expect(host.pikachuFollower.visible).toBe(true);
+  main.completeBicycleUseText('get-off');
+  expect(getWalkBikeSurfState()).toBe(0);
+  expect(host.player.showsBikeSheet).toBe(false); // its CloseTextDisplay reloads Red
 });
 it('NEW GAME from the same restored main menu retains settings/modifier while happiness and mood reset',async()=>{
   await saveThenReload();expect(host.state).toBe('main_menu');await main.startNewGame();

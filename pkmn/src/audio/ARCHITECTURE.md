@@ -163,6 +163,12 @@ Without the adapter the existing engine behavior is unchanged. The production im
   and battle returns (after-battle reason), DF only at connections, and the blackout's two requests. CP4 makes the warp's
   request wait for `isSoundFinished()` so its door sound finishes before the fade (#68; note 63 §10.16).
   Since V5b the battle return requests it at D+10, inside its `LoadMapData`.
+  C1 checkpoint-06 routes default map requests through `getDefaultMapMusic`:
+  state 1 selects `bikeriding`, except `CheckForNoBikingMusicMap`'s Route 23,
+  Victory Road 1F/2F/3F and Indigo Plateau. Get-on uses DM after setting state 1;
+  get-off selects the walking map track after clearing it. Connections, Continue,
+  text/music restoration and battle returns use the same selector. The Cerulean
+  rival script stops music before `meetrival` while the bike bit is set.
 - **Healing CP2 fade:** control 4 lowers NR50 every 5 updates (5…35); update **40** stops all
   channels and restores $77 through the cartridge's `Audio2_StopAllAudio` behavior. No-music,
   zero-control and second-stop requests stop immediately. Idle ticks preserve StatusScreen's

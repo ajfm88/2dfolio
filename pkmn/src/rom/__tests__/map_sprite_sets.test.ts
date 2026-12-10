@@ -24,9 +24,10 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
+  'PokemonFanClub',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -98,6 +99,8 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   CeruleanBadgeHouse: ['middle_aged_man'],
   // C1 checkpoint-04: the Pidgey house's youngster, bird and letter (paper, a still picture), the guru and the gentleman.
   VermilionPidgeyHouse: ['youngster', 'bird', 'paper'], VermilionOldRodHouse: ['fishing_guru'], VermilionTradeHouse: ['gentleman'],
+  // C1 checkpoint-05: the fans, their two Pokemon, the chairman and the link receptionist.
+  PokemonFanClub: ['fisher', 'girl', 'clefairy', 'seel', 'gentleman', 'link_receptionist'],
   Route5Gate: ['guard'],
   UndergroundPathRoute5: ['little_girl'],
   // C1 checkpoint-02: the Route 6 gate's guard, the Underground Path's girl (object_event SPRITE_GIRL), and the tunnel's none.
@@ -150,6 +153,9 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // C1 checkpoint-02: Route 6 is a split map (SPLITSET_ROUTE_6, divider y=2: SAFFRON above it, VERMILION from y=2). Both
   // halves hold nine walking copies, as Route 5's SAFFRON south half does (pinned below). The tunnel holds Pikachu only.
   Route6: 9, Route6Gate: 2, UndergroundPathRoute6: 2, UndergroundPathNorthSouth: 1,
+  // Note 249: Route 21 is an outdoor map on SPRITESET_PALLET_VIRIDIAN (data/maps/sprite_sets.asm: ROUTE_21), the set Pallet
+  // uses, so its walking half holds Pallet's nine copies.
+  Route21: 9,
   CeruleanCity: 9, CeruleanPokecenter: 6, CeruleanMart: 4,
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
@@ -157,6 +163,8 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   VermilionCity: 9, VermilionPokecenter: 6, VermilionMart: 4,
   // C1 checkpoint-04: Pikachu plus each distinct walking picture: the youngster and the bird (the letter is still), the guru, the gentleman.
   VermilionPidgeyHouse: 3, VermilionOldRodHouse: 2, VermilionTradeHouse: 2,
+  // C1 checkpoint-05: Pikachu plus the six distinct walking Fan Club pictures.
+  PokemonFanClub: 7,
 };
 
 function fileOff(bank: number, addr: number): number {
@@ -455,6 +463,15 @@ describe('A5b2 committed map sprite sets', () => {
     expect(INDOOR_OBJECTS.BluesHouse.length).toBe(3);
   });
 
+  it('charges the bike close for the same two 12-tile player copies as walking, and still rejects Surf', () => {
+    for (const name of CURRENT_MAPS) {
+      const step = { x: 10, y: 10 };
+      expect(mapCloseFrames(file, name, step, 1), name).toBe(mapCloseFrames(file, name, step, 0));
+    }
+    expect(() => mapCloseFrames(file, 'Route5', { x: 10, y: 10 }, 2))
+      .toThrow('text close requires walking or biking player graphics');
+  });
+
   it('binds every sprite name used by current map JSON and showNpc', () => {
     const bound = new Set(Object.keys(file.pictureIdsBySprite));
     for (const mapFile of readdirSync(MAPS_DIR)) {
@@ -620,7 +637,8 @@ describeRom('A5b2 map sprite sets from the ROM', () => {
         const setId = name === 'Route2' ? selectOutdoor(extracted, mapId, 0, 36) : selectOutdoor(extracted, mapId, 0, 0);
         w = walkingCopies(extracted.spriteSets[setId]);
         // These routes happen to have nine objects as well as nine walking copies; allocation still comes from the outdoor set.
-        if (name === 'Route3' || name === 'Route24') expect(ids.length).toBe(9);
+        // Note 249: Route21 is the same coincidence (nine objects on the Pallet/Viridian set, nine walking copies).
+        if (name === 'Route3' || name === 'Route24' || name === 'Route21') expect(ids.length).toBe(9);
         else expect(ids.length, name).not.toBe(w);
       } else {
         w = walkingCopies(allocateSlots(pictures.SPRITE_PIKACHU, sourceKind, ids));

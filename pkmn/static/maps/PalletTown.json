@@ -8,6 +8,11 @@
       "direction": "north",
       "mapName": "Route1",
       "offset": 0
+    },
+    {
+      "direction": "south",
+      "mapName": "Route21",
+      "offset": 0
     }
   ],
   "blocks": [
