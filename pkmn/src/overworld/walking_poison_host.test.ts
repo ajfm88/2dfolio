@@ -493,8 +493,8 @@ describe('battle-loss blackout uses the same reset and still ends the trainer', 
     const maps = new Set(readdirSync('data/maps').filter(name => name.endsWith('.json')));
     const wild = readdirSync('data/wild').filter(name => maps.has(name)).sort();
     expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'Route1.json',
-      'Route2.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json', 'Route6.json',
-      'ViridianForest.json']); // C1 checkpoint-02 adds Route6 (its wild data was already committed)
+      'Route2.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
+      'Route6.json', 'ViridianForest.json']); // C1 checkpoint-02 adds Route6 (its wild data was already committed). Note 249 adds Route21 (likewise).
   });
   it('a wild loss in Forest runs the sight script and completes its bubble before blackout', async () => {
     const pokemon = mon(19, 0);

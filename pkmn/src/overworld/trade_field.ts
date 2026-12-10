@@ -8,6 +8,7 @@ import { getBorderCanvas, getFontCanvas, type TextBox, type TextBoxScreen } from
 import { textBoxBorder } from '../menus/tile_surface';
 import type { GameMap } from './map';
 import type { Player } from './player';
+import { suspendTileAnimations } from './tile_animation';
 
 export interface TradeFieldSnapshot {
   readonly cells: readonly BattleCell[];
@@ -117,6 +118,7 @@ export class TradeFieldDisplay implements TradeReturnScreenPort {
   reloadTilesetTilePatterns(): void {
     const sheet = this.map.tileset;
     if (!sheet) throw new Error('trade field map tileset missing');
+    this.map.reloadTilePatterns(); // InGameTrade_RestoreScreen calls ReloadTilesetTilePatterns.
     // LoadTilesetTilePatternData copies 0x60 tiles; the font and border stay resident.
     for (let tile = 0; tile < 0x60; tile++) this.patterns[tile] = { sheet, tile };
   }
@@ -129,17 +131,22 @@ export class TradeFieldDisplay implements TradeReturnScreenPort {
   loadWildData(): void { reloadCurrentWildData(this.map.mapData!.name); }
 
   *redrawMapView(): Generator<void> {
+    const restoreTileAnimations = suspendTileAnimations();
     const enabled = textBgTransfer.enabled;
     textBgTransfer.enabled = false;
-    this.cpu = mapView(this.map, this.player);
-    // RedrawMapView writes BG0 while the saved dialogue remains visible on BG1's window.
-    this.windowShown = this.shown.slice(12 * 20);
-    this.runDefaultPaletteCommand();
-    for (let first = 0; first < 360; first += 40) {
-      this.shown.splice(first, 40, ...this.cpu.slice(first, first + 40));
-      yield;
+    try {
+      this.cpu = mapView(this.map, this.player);
+      // RedrawMapView writes BG0 while the saved dialogue remains visible on BG1's window.
+      this.windowShown = this.shown.slice(12 * 20);
+      this.runDefaultPaletteCommand();
+      for (let first = 0; first < 360; first += 40) {
+        this.shown.splice(first, 40, ...this.cpu.slice(first, first + 40));
+        yield;
+      }
+    } finally {
+      textBgTransfer.enabled = enabled;
+      restoreTileAnimations();
     }
-    textBgTransfer.enabled = enabled;
   }
 
   render(): void {

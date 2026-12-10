@@ -2408,6 +2408,36 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      checkpoints: Route 5 and its gate; the Underground Path and Route 6; Vermilion with its centre and Mart; the
      three small houses; the Fan Club; the Bicycle; the closing walkthrough.
 
+193. **C1 checkpoint-05: Luna implements, Grok reviews; the photo PRINT's printer session is J2** (user and Claude,
+     2026-12-08; note 231 §19). (1) **Roles (user):** for the Fan Club, Luna (max effort) implements and Grok (medium
+     effort) reviews, in place of #192's Haiku and Sonnet subagents. Claude still briefs, closes out and commits.
+     The user still does the player gate. (2) **Printer (Claude):** `PrintFanClubPortrait` needs the Game Boy
+     Printer's serial state machine. Without a printer, the cartridge's B-cancel always ends at PrintText4 ("Maybe
+     we won't PRINT this now."), because `hCanceledPrinting` is the same byte as `hOaksAideResult`. Choosing a mon
+     therefore runs `.print`'s restore and PrintText4. The printer screen and `MUSIC_GB_PRINTER` join the Pokédex
+     PRNT under J2. The user approved this the same day: "we can have that printer screen and its music for
+     the end of game audit."
+
+194. **C1 (Vermilion) is complete** (user, 2026-12-08; note 231). All six checkpoints passed review and the
+     user's player gate, then the closing walkthrough (Cerulean → Route 5 → Underground Path → Route 6 → Vermilion,
+     every building, the Bike Voucher and the Bicycle) passed. Checkpoints 01–04 used #192's Haiku/Sonnet
+     subagents; 05–06 used Luna (max) and Grok (medium) per #193. Checkpoint-06 failed its first review on two
+     early sprite reloads; Claude repaired them and the re-review passed. Parked to J2: the Fan Club printer screen
+     (#193) and the bike get-on Pikachu timing (note 231 §28). **Next:** the overworld water and flower tile
+     animation, then C2.
+
+195. **The overworld tile animation: Luna implements, Grok reviews; one checkpoint** (user and Claude,
+     2026-12-08; note 245). (1) **Roles (user):** Luna (max effort) implements, Grok (high effort) reviews; Claude
+     briefs, closes out and commits; the user does the player gate. (2) **Scope (Claude):** `UpdateMovingBgTiles`
+     as one checkpoint, with extraction (the three flower tiles, the per-tileset animation byte) and engine
+     together, as C1's map checkpoints did. Note 245 §1.4 lists Claude's defaults; the main one is that the battle
+     transition's frozen capture of the water is parked to J2.
+
+196. **Pallet Town's south edge gets Route 21's strip ahead of H1** (user, 2026-12-08; note 249). Route 21 is
+     extracted as data with Pallet's south connection restored, so the strip draws the cartridge's sea. It stays
+     unenterable (Surf) and unwired (no warp, scripts or trainers) until H1. Roles: Claude plans; a Haiku
+     subagent (max) implements; Grok reviews independently; the user does the player gate.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

@@ -1235,6 +1235,7 @@
     "CeruleanGym": null,
     "Route3": null,
     "Route4": 28,
+    "Route21": null,
     "Route5": null,
     "Route5Gate": null,
     "UndergroundPathRoute5": null,
@@ -1255,6 +1256,7 @@
     "VermilionMart": null,
     "VermilionPidgeyHouse": null,
     "VermilionOldRodHouse": null,
-    "VermilionTradeHouse": null
+    "VermilionTradeHouse": null,
+    "PokemonFanClub": null
   }
 }

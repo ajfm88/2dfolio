@@ -11,6 +11,7 @@ import { getPikachuHappiness } from './pikachu_happiness';
 import { WalkAnim, walkFrame, pikachuAnimPeriod } from '../overworld/walk_pace';
 import { inSpriteWindow, pikachuCovered } from '../overworld/sprite_visibility';
 import { uiTiles } from '../renderer/ui_tiles';
+import { isBikeRiding } from '../overworld/bicycle';
 import { screenPixels, PIKACHU_SLOT, PLAYER_SCREEN_X, PLAYER_SCREEN_Y } from '../overworld/sprite_collision';
 import type { CollisionSprite } from '../overworld/sprite_collision';
 import { PikachuIdle, seedFollowCommand, followEndFacing, followCommandFor, commandFacing } from './pikachu_idle';
@@ -142,7 +143,7 @@ export class PikachuFollower {
   }
 
   /** Whether Pikachu is out following (ShouldPikachuSpawn). Hiding it ends any antic. */
-  get visible(): boolean { return this.shown; }
+  get visible(): boolean { return this.shown && !isBikeRiding(); }
   set visible(v: boolean) {
     if (!v) {
       this.idle.reset();

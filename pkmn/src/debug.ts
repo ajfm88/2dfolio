@@ -55,6 +55,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Cerulean City',  map: 'CeruleanCity',  warpId: 0, stepPos: { x: 19, y: 18 } },
   { label: 'Vermilion City', map: 'VermilionCity', warpId: 0, stepPos: { x: 11, y: 4 } },
   { label: 'Vermilion ticket square', map: 'VermilionCity', warpId: 0, stepPos: { x: 18, y: 29 } },
+  { label: 'Pokémon Fan Club', map: 'PokemonFanClub', warpId: 0, stepPos: { x: 2, y: 6 } },
   // Routes
   { label: 'Route 1',        map: 'Route1',        warpId: 0, stepPos: { x: 5, y: 17 } },
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },

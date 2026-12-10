@@ -7,7 +7,9 @@ vi.mock('../audio', () => ({ playMusic: vi.fn(), playSFX: vi.fn(), isSoundFinish
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => true }));
 vi.mock('../renderer', () => ({ fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(),
   loadFont: async () => ({ width: 128 }), loadTileset: async () => ({ width: 128 }),
-  loadTilesetTransparent: async () => ({ width: 128 }), loadSprite: async () => ({ width: 16, height: 96 }) }));
+  loadTilesetTransparent: async () => ({ width: 128 }),
+  getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
+  setAnimatedTilePixels: vi.fn(), loadSprite: async () => ({ width: 16, height: 96 }) }));
 import { pewterMuseumText, pewterYoungsterText, pewterCityScript, pewterCityScriptState, PewterScript } from './pewter_city';
 import { getTextHandler } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';

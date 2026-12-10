@@ -67,6 +67,8 @@ export type ScriptCommand = (
   | { type: 'displayCloseInPlace'; outerWait?: boolean }
   // GBPalWhiteOut (on) until the palette is loaded again (off)
   | { type: 'whiteOut'; on: boolean }
+  /** LoadGBPal on the retained map palette; explicit for source-order audits. */
+  | { type: 'loadGBPal' }
   // farcall DisplayTownMap: main.ts runs the Town Map screen, then returns into the script
   | { type: 'townMap' }
   | { type: 'displayHide' } // LoadCurrentMapView, retaining the DisplayTextID session.

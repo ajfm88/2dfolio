@@ -105,6 +105,30 @@ describe('the player (home/overworld.asm)', () => {
     expect(px).toBe(16);
   });
 
+  it('takes 4 passes (8 frames) a bike step, with the first 4 px in the start pass', () => {
+    const p = new PlayerWalk();
+    p.pass('down', true, walk, noop, true);
+    expect(p.dy).toBe(4);
+    let passes = 1;
+    while (!p.finishedStep) {
+      p.pass('down', true, walk, noop, true);
+      passes++;
+    }
+    expect([passes, p.progress, p.finishedStep]).toEqual([4, 16, true]);
+  });
+
+  it('does not speed a bike step while an NPC movement script is active', () => {
+    const p = new PlayerWalk();
+    p.pass('down', true, walk, noop, true, true);
+    expect(p.dy).toBe(2);
+    let passes = 1;
+    while (!p.finishedStep) {
+      p.pass('down', true, walk, noop, true, true);
+      passes++;
+    }
+    expect([passes, p.progress]).toEqual([8, 16]);
+  });
+
   it('walks continuously with no gap between steps', () => {
     const p = new PlayerWalk();
     const started: number[] = [];
@@ -208,14 +232,14 @@ describe('the player (home/overworld.asm)', () => {
   it('hops a ledge: a collision pass, 16 passes over 32 px with the jump table, then lands', () => {
     const p = new PlayerWalk();
     const ledge = (): StepCheck => 'hop';
-    p.pass('down', true, ledge, noop);
+    p.pass('down', true, ledge, noop, true);
     expect(p.armedHop).toBe(true);
     expect(p.moving).toBe(false);
     const offsets: number[] = [];
     let px = 0;
     let passes = 0;
     do {
-      p.pass(null, false, ledge, noop); // the hop ignores what is held
+      p.pass(null, false, ledge, noop, true); // the hop ignores what is held and DoBikeSpeedup skips it
       offsets.push(p.hopOffset === 0 && !p.moving ? 0 : p.hopOffset);
       px += p.dy;
       passes++;

@@ -26,9 +26,15 @@ import { holdVBlank, takeHeldFrame } from '../core/vblank_hold';
 import { playSFX } from '../audio';
 import { setRepelSteps } from '../overworld/repel';
 import { canUseEscapeRope, type EscapeRopeLocation } from '../overworld/escape_rope';
+import { bicycleUseOutcome, getWalkBikeSurfState } from '../overworld/bicycle';
 
-export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope';
-export interface BagFieldContext extends EscapeRopeLocation { onEscapeRopeStart: () => void }
+export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle';
+export interface BagFieldContext extends EscapeRopeLocation {
+  onEscapeRopeStart: () => void;
+  inBattle?: boolean;
+  onBicycleUse?: (action: 'get-on' | 'get-off') => void;
+  onBicycleTextComplete?: (action: 'get-on' | 'get-off') => void;
+}
 
 /** How HandleMenuInput left the USE/TOSS menu. B is tested before A. */
 export type UseTossChoice = 'b' | 'use' | 'toss';
@@ -40,7 +46,7 @@ export class BagSession {
   private useCursor: { x: number; y: number } | null = null;
   private printing = false;
   private linger = false;
-  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | null = null;
+  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | null = null;
   private quantity: QuantityMenu | null = null;
   private yesNo: YesNoMenu | null = null;
   private selected: { index: number; name: string; count: number } | null = null;
@@ -56,6 +62,8 @@ export class BagSession {
   private paletteWait = 0;
   private fieldContext: BagFieldContext | null = null;
   private escapeRopeWait = 0;
+  private bicycleAction: 'get-on' | 'get-off' | null = null;
+  private bicycleClosePending = false;
 
   get medicineOpen(): boolean { return this.medicine !== null; }
   get stoneEvolutionVisible(): boolean { return this.medicine?.stoneEvolutionVisible ?? false; }
@@ -72,6 +80,8 @@ export class BagSession {
     this.paletteWait = 0;
     this.fieldContext = fieldContext;
     this.escapeRopeWait = 0;
+    this.bicycleAction = null;
+    this.bicycleClosePending = false;
     this.bag = bag;
     this.party = party;
     this.medicine = null;
@@ -103,6 +113,10 @@ export class BagSession {
       return 'open';
     }
     this.present();
+    if (this.bicycleClosePending) {
+      this.bicycleClosePending = false;
+      return 'bicycle';
+    }
     if (this.escapeRopeWait > 0) {
       if (--this.escapeRopeWait === 0 && this.bag && this.selected) {
         this.bag.removeAt(this.selected.index, 1);
@@ -140,6 +154,7 @@ export class BagSession {
     this.list = null;
     if (choice.type === 'cancelled') return this.exitMenu();
     this.remember(choice);
+    if (this.selected && this.bag?.items[this.selected.index]?.id === 'BICYCLE') return this.beginBicycleUse();
     this.openUseToss();
     return 'open';
   }
@@ -302,6 +317,30 @@ export class BagSession {
     return 'open';
   }
 
+  /** ItemUseBicycle is the one field item that bypasses StartMenu_Item's USE/TOSS box. */
+  private beginBicycleUse(): BagResult {
+    const selected = this.selected;
+    const context = this.fieldContext;
+    if (!selected || !context) { this.itemMenuLoop(); return 'open'; }
+    const outcome = bicycleUseOutcome({
+      state: getWalkBikeSurfState(), inBattle: context.inBattle ?? false,
+      mapName: context.mapName, tileset: context.tileset,
+    });
+    if (outcome === 'not-time') {
+      this.print('ItemUseNotTimeText', 'loop');
+      return 'open';
+    }
+    if (outcome === 'not-allowed') {
+      this.print('NoCyclingAllowedHereText', 'loop');
+      return 'open';
+    }
+    this.bicycleAction = outcome;
+    context.onBicycleUse?.(outcome);
+    this.print(outcome === 'get-on' ? 'GotOnBicycleText' : 'GotOffBicycleText', 'bicycle',
+      { stringBuffer: selected.name });
+    return 'open';
+  }
+
   private remember(choice: Extract<ListChoice, { type: 'chosen' }>): void {
     this.selected = { index: choice.index, name: choice.name, count: choice.maxQuantity ?? 1 };
   }
@@ -361,10 +400,16 @@ export class BagSession {
       this.yesNo.show({ actualRead: true });
       return;
     }
+    if (next === 'bicycle') {
+      if (this.bicycleAction) this.fieldContext?.onBicycleTextComplete?.(this.bicycleAction);
+      this.bicycleAction = null;
+      this.bicycleClosePending = true;
+      return;
+    }
     this.itemMenuLoop();
   }
 
-  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound', bindings?: TextBindings): void {
+  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle', bindings?: TextBindings): void {
     this.tiles.release(0, 12, 6, 20);
     this.textBox.printStandalone({ program }, { bindings });
     this.printing = true;

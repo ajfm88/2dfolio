@@ -8,6 +8,7 @@ import * as audio from './audio';
 import * as input from './input';
 import * as sprites from './overworld/sprites';
 import { getActivePalette, getPaletteColors } from './renderer';
+import { setWalkBikeSurfState, getWalkBikeSurfState } from './overworld/bicycle';
 import type { GameButton } from './core';
 
 const ret = host as typeof host & { readonly battleReturnBgp: number | null | undefined; renderBattleReturn(): void };
@@ -58,6 +59,19 @@ it('LoadMapData requests the map song at D+10, after UpdateMusic6Times; nothing 
   expect(at).toEqual([d + 10]);
   expect(df).toHaveBeenCalledExactlyOnceWith('routes1', true);
   expect(six.mock.invocationCallOrder[0]).toBeLessThan(df.mock.invocationCallOrder[0]);
+});
+
+it('LoadMapData restores bike music after a wild battle without clearing the riding state', async () => {
+  await world('Route1', 5, 5, [mon(25, 45)]);
+  setWalkBikeSurfState(1);
+  const music = vi.spyOn(audio, 'playDefaultMusicFadeOutCurrent').mockImplementation(() => {});
+  host.startBattle(mon(16, 2));
+  until(() => host.state === 'battle');
+  until(() => host.state !== 'battle', pulse);
+  expect(host.state).toBe('battle_return');
+  trace(10);
+  expect(getWalkBikeSurfState()).toBe(1);
+  expect(music).toHaveBeenCalledWith('bikeriding', true);
 });
 
 it("EnterMap's UpdateSprites runs once, at D+34, and the first overworld pass reads the joypad at D+36", async () => {

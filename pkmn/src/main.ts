@@ -45,13 +45,22 @@ import {
   endSpriteLog,
   drawExclamationBubble,
   drawZzzBubble,
+  drawHeartBubble,
   getLoadedRawImageData,
   overworldObjectPalettes,
   applyBgShades,
   drawTileRemapped,
   getActivePalette,
   getPaletteColors,
+  setAnimatedTilePixels,
 } from "./renderer";
+import {
+  getTileAnimationState,
+  resetTileAnimationForCartridge,
+  serviceTileAnimationVBlank,
+  setTileAnimationFlag,
+  suspendTileAnimations,
+} from './overworld/tile_animation';
 import { initAudio, resumeAudio, playMusic, stopMusic, tickAudio, playSFX, suspendAudio, resumeAudioOutput,
   playMusicNew, playDefaultMusic, playDefaultMusicFadeOutCurrent, restoreNurseMusic, updateMusic6Times,
   fadeOutAndStopMusic, isAudioFadingOut, stopAllSounds, isSoundFinished, preloadMusic, playBattleMusic,
@@ -71,6 +80,7 @@ import { loadMapSpriteSets, currentMapCloseFrames } from './overworld/sprite_set
 import { CloseSequence } from './text/close_sequence';
 import { textBgTransfer } from './text/bg_transfer';
 import { mapAutoTextBox } from './text/auto_text_box';
+import { getWalkBikeSurfState, isBikeRiding, isNoBikingMusicMap, setWalkBikeSurfState, dismountBikeOnMap } from './overworld/bicycle';
 import { uiTiles } from "./renderer/ui_tiles";
 import {
   applyDefeatedTrainers, applyStoryNpcState, recordDefeated,
@@ -91,7 +101,7 @@ import {
   startPikachuEmotion, updatePikachuEmotionAnim, renderPikachuEmotionBox,
   isPikachuEmotionActive, isPikachuEmotionExpired, clearPikachuEmotion,
   pikachuEmotionPhase, tickPikachuEmotionEntry,
-  pikachuEmotionNumber, pikachuEmotionBubble, beginPikachuEmotionExit, tickPikachuEmotionExit,
+  pikachuEmotionNumber, pikachuEmotionBubble, pikachuEmotionBubbleKind, beginPikachuEmotionExit, tickPikachuEmotionExit,
   takeBillEmotionCry,
 } from "./pikachu";
 import {
@@ -173,7 +183,7 @@ const gameMap = new GameMap();
 const player = new Player();
 const textBox = new TextBox({
   closeFrames: reload => currentMapCloseFrames(getMapName(), { x: player.mapStepX, y: player.mapStepY }, reload),
-  updateSprites: () => updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower),
+  updateSprites: () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); },
 });
 const mapDialogue = new MapDialogue(textBox);
 const pikachuFollower = new PikachuFollower();
@@ -306,6 +316,7 @@ let evolutionAnimCycle = 0;    // which cycle (0-7)
 let evolutionAnimSwaps = 0;    // back-and-forth swaps remaining this cycle
 let evolutionAnimDelay = 0;    // delay frames remaining before next swap
 let evolutionShowNew = false;  // currently showing new species?
+let evolutionTileAnimationRestore: (() => void) | null = null;
 // After evolution finishes, return to overworld (or process next evolution)
 let evolutionReturnState: GameState = 'overworld';
 
@@ -315,6 +326,7 @@ const startMenu = new StartMenuSession(() => {
   fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower);
 });
 const partyMenu = new PartyMenu(undefined, { cry: playCry, clip: startPikachuClip });
+let trainerCardTileAnimationRestore: (() => void) | null = null;
 const bagMenu = new BagSession(textBox, textBgTransfer);
 const trainerCard = new TrainerCard();
 const townMap = new TownMap();
@@ -367,6 +379,7 @@ interface BattleEntry {
   initialising: boolean;
 }
 let battleEntry: BattleEntry | null = null;
+let battleSavedTileAnimationFlag: number | null = null;
 
 function snapshotBattleWorld(encounter: LiveBattleEncounter) {
   return liveBattleWorld({options:optionMenu.options,badges:[...getPlayerBadges()],mapName:getMapName(),
@@ -394,6 +407,7 @@ function beginBattleEntry(
   curOpponent: number, gymLeaderNo: number, initialise: () => void | Promise<void>,
   encounter?: LiveBattleEncounter,
 ): void {
+  battleSavedTileAnimationFlag = getTileAnimationState().hTileAnimations;
   cancelPendingMapMusic();
   const music = playBattleMusic({ curOpponent, gymLeaderNo });
   music.next();
@@ -434,6 +448,18 @@ function tickBattleEntry(): void {
     if (pending) void pending.then(() => { battleEntry = null; });
     else battleEntry = null;
   }
+}
+
+function startBattleEngine(): void {
+  setTileAnimationFlag(0); // core.asm:54, after the captured transition.
+  currentSession!.start();
+  state = 'battle';
+}
+
+function restoreBattleTileAnimations(): void {
+  if (battleSavedTileAnimationFlag === null) return;
+  setTileAnimationFlag(battleSavedTileAnimationFlag);
+  battleSavedTileAnimationFlag = null;
 }
 
 function renderBattleEntry(): void {
@@ -547,6 +573,8 @@ async function init(): Promise<void> {
  * picture on screen when Init begins.
  */
 function cartridgeInit(previous: (() => void) | null): void {
+  resetTileAnimationForCartridge();
+  setAnimatedTilePixels(new Uint8Array(16), new Uint8Array(16));
   sessionRandom.hRandomAdd = 0; sessionRandom.hRandomSub = 0;
   restorePlayerId();
   restoreCompletedTradeFlags();
@@ -588,6 +616,7 @@ function writeSave(): void {
     getPikachuMapScriptFlags(),
     getStatusFlags1(),
     getFirstLockTrashCanIndex(),
+    getWalkBikeSurfState(),
   );
 }
 
@@ -611,6 +640,8 @@ async function loadSavedGame(): Promise<void> {
   setActivePalette(getMapPalette(saved.mapName));
   await reloadBorderTiles();
   await gameMap.load(saved.mapName);
+  setWalkBikeSurfState(saved.walkBikeSurfState === 1 ? 1 : 0);
+  dismountBikeOnMap(saved.mapName, gameMap.mapData?.tileset ?? '');
   Object.assign(ow, createOverworldState());
   player.cancelMovement(); // no stale hop, press or joy lock from the previous game
   await player.loadSprite();
@@ -695,6 +726,7 @@ async function loadSavedGame(): Promise<void> {
 
 /** Start a new game — place player in Red's bedroom. */
 async function startNewGame(): Promise<void> {
+  setWalkBikeSurfState(0);
   lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
   setRepelSteps(0);
   setNoMapMusic(false);
@@ -745,8 +777,7 @@ function startBattle(wildPokemon: BattlePokemon): void {
   if (playerParty.length === 0) return;
   const encounter: LiveBattleEncounter = {kind:'wild',species:wildPokemon.species.id,level:wildPokemon.level};
   beginBattleEntry(false, wildPokemon.level, POKEDEX_ORDER.indexOf(wildPokemon.species.id)+1, 0, () => {
-    currentSession!.start();
-    state = 'battle';
+    startBattleEngine();
   }, encounter);
 }
 
@@ -795,8 +826,7 @@ function startTrainerBattle(
   const encounter: LiveBattleEncounter = {kind:'trainer',trainerClass:trainerClassName,partyIndex,
     endBattleText:opts.endBattleLabels,gymLeaderNo:opts.gymLeaderNo ?? 0};
   beginBattleEntry(true, partyMembers, trainerClass.id+200, opts.gymLeaderNo ?? 0, () => {
-    currentSession!.start();
-    state = 'battle';
+    startBattleEngine();
   }, encounter);
 }
 
@@ -820,6 +850,7 @@ let battleReturn: { program: Generator<void, void, void>; bgp: number | null } |
 
 function* battleReturnProgram(resume: 'overworld' | 'script'): Generator<void, void, void> {
   for (let i = 0; i < BATTLE_RETURN_WHITE_FRAMES; i++) yield;
+  gameMap.loadMapTilePatterns(); // EnterMap loads the header and tile patterns after battle.
   loadMapMusic(currentMapName, true);
   for (const [bgp] of BATTLE_RETURN_FADE) {
     battleReturn!.bgp = bgp;
@@ -868,7 +899,7 @@ function renderBattleReturn(): void {
  */
 const POISON_INVERT_FRAMES = 5;
 const POISON_BGP_INVERTED = 0x1b;
-let walkingPoison: { program: Generator<void, void, void>; bgp: number } | null = null;
+let walkingPoison: { program: Generator<void, void, void>; bgp: number; lateVBlank: boolean } | null = null;
 /** DisplayTextIDInit's UpdateSprites for the faint text that just opened. */
 let reconcilePoisonFaint = false;
 
@@ -899,13 +930,14 @@ function* walkingPoisonProgram(first: WalkingPoisonEvent, steps: Generator<Walki
   if (event.poisonEffect) {
     yield; // the frame the call starts on stays normal; UpdateCGBPal_BGP waits for VBlank
     walkingPoison!.bgp = POISON_BGP_INVERTED;
+    walkingPoison!.lateVBlank = true;
     for (let frame = 0; frame < POISON_INVERT_FRAMES; frame++) yield;
     walkingPoison!.bgp = 0xe4;
     playSFX('poisoned');
   }
   if (event.blackout) {
     // DisplayPlayerBlackedOutText returns into HoldTextDisplayOpen, not AfterDisplayingTextID.
-    // Safari balls and BIT_ALWAYS_ON_BIKE are absent (no Safari, no bike).
+    // Safari balls and BIT_ALWAYS_ON_BIKE (Cycling Road) are absent.
     yield* showWalkingPoisonText('PlayerBlackedOutText', undefined, false);
     walkingPoison = null;
     handleBlackoutWarp();
@@ -918,7 +950,7 @@ function* walkingPoisonProgram(first: WalkingPoisonEvent, steps: Generator<Walki
 }
 
 function startWalkingPoison(first: WalkingPoisonEvent, steps: Generator<WalkingPoisonEvent, void, void>): void {
-  walkingPoison = { program: walkingPoisonProgram(first, steps), bgp: 0xe4 };
+  walkingPoison = { program: walkingPoisonProgram(first, steps), bgp: 0xe4, lateVBlank: false };
   state = 'walking_poison';
   walkingPoison.program.next();
 }
@@ -935,6 +967,8 @@ function* repelExpiredProgram(): Generator<void> {
  *  Shared by the battle loss and walking-poison whiteout. endTrainerBattle stays battle-only. */
 function resetOnBlackout(): void {
   player.resetPikachuCollisionCounter();
+  setWalkBikeSurfState(0);
+  player.syncBikeSprite();
   playerMoney = Math.floor(playerMoney / 2);
   for (const mon of playerParty) {
     mon.currentHp = mon.maxHp;
@@ -981,7 +1015,7 @@ const tradeEvolution: TradeForcedEvolutionPort = {
     }
     if (lastFrame && tradeReturnField) tradeReturnField.setEvolutionClear(lastFrame);
   },
-  playDefaultMusic: () => { const track = getMapMusic(currentMapName); if (track) playDefaultMusic(track); },
+  playDefaultMusic: () => { const track = getDefaultMapMusic(currentMapName); if (track) playDefaultMusic(track); },
 };
 
 // ItemUseEvoStone borrows the same presentation. It remains in the bag session, so the
@@ -999,10 +1033,11 @@ const fieldEvolution: FieldEvolutionPort = {
     } finally {
       forceEvolution = false;
       fieldEvolutionPresentation = false;
+      gameMap.reloadTilePatterns(); // item_effects.asm: Evolution_ReloadTilesetTilePatterns
     }
   },
   render: () => renderEvolution(),
-  playDefaultMusic: () => { const track = getMapMusic(currentMapName); if (track) playDefaultMusic(track); },
+  playDefaultMusic: () => { const track = getDefaultMapMusic(currentMapName); if (track) playDefaultMusic(track); },
 };
 bagMenu.setEvolutionPort(fieldEvolution);
 
@@ -1084,6 +1119,7 @@ function startNextEvolution(): void {
 }
 
 function startEvolutionPresentation(candidate: EvolutionCandidate): void {
+  evolutionTileAnimationRestore = suspendTileAnimations();
   evolutionCurrent = candidate;
   evolutionPhase = 'text_evolving';
   evolutionOldSprite = null;
@@ -1208,16 +1244,22 @@ function updateEvolution(): void {
     case 'cancelled':
       if (isPressed('a')) {
         evolutionCurrent = null;
-        if (tradeLinkState === 0 && !fieldEvolutionPresentation) startNextEvolution();
       }
       break;
 
     case 'text_evolved':
       if (isPressed('a')) {
         evolutionCurrent = null;
-        if (tradeLinkState === 0 && !fieldEvolutionPresentation) startNextEvolution();
       }
       break;
+  }
+
+  if (!evolutionCurrent) {
+    // TryEvolvingMon falls through into EvolutionAfterBattle, which pushes hTileAnimations on entry and
+    // pops it at .done before the link-state check (evos_moves.asm:14, :252), so every path restores it.
+    evolutionTileAnimationRestore?.();
+    evolutionTileAnimationRestore = null;
+    if (tradeLinkState === 0 && !fieldEvolutionPresentation) startNextEvolution();
   }
 }
 
@@ -1280,6 +1322,8 @@ const MAP_MUSIC: Record<string, string> = {
   Route22: 'routes1',
   Route3: 'routes3',
   Route4: 'routes3',
+  // Note 249 (data/maps/songs.asm:35): Route 21, the strip Pallet's south edge shows, is MUSIC_ROUTES3.
+  Route21: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
   Route5: 'routes3',
   Route5Gate: 'cities1',
@@ -1327,6 +1371,7 @@ const MAP_MUSIC: Record<string, string> = {
   VermilionCity: 'vermilion',
   VermilionPokecenter: 'pokecenter',
   VermilionMart: 'pokecenter',
+  PokemonFanClub: 'vermilion',
   // C1 checkpoint-04: the Pidgey house and the trade house use MUSIC_VERMILION; the Old Rod house MUSIC_CITIES2 (songs.asm).
   VermilionPidgeyHouse: 'vermilion',
   VermilionOldRodHouse: 'cities2',
@@ -1347,10 +1392,20 @@ function getMapMusic(mapName: string): string | null {
   return MAP_MUSIC[mapName] ?? null;
 }
 
+/** PlayDefaultMusic's bike override, except on CheckForNoBikingMusicMap destinations. */
+function getDefaultMapMusic(mapName: string): string | null {
+  return isBikeRiding() && !isNoBikingMusicMap(mapName) ? 'bikeriding' : getMapMusic(mapName);
+}
+
+function playDefaultMapMusic(mapName: string): void {
+  const track = getDefaultMapMusic(mapName);
+  if (track) playDefaultMusic(track);
+}
+
 /** PlayDefaultMusicFadeOutCurrent for the map: the cartridge's own same-song / bank rules decide
  *  whether anything happens (wLastMusicSoundID lives in the audio request state). */
 function playMapMusic(mapName: string, afterBattle = false): void {
-  const track = getMapMusic(mapName);
+  const track = getDefaultMapMusic(mapName);
   if (track) playDefaultMusicFadeOutCurrent(track, afterBattle);
 }
 
@@ -1387,15 +1442,44 @@ function warpToMap(destMapName: string, destWarpId: number, forceStepDown = fals
 function beginEscapeRope(): void {
   closeForEscapeRope = false;
   cancelPendingMapMusic();
+  // The bike stays on through LeaveMapAnim: StopBikeSurf runs after the spin (loadEscapeRopeDestination).
   updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
   escapeRope = new EscapeRopeAnimation(player.direction);
   escapeRopeLoading = false;
   state = 'escape_rope';
 }
 
+/** ItemUseBicycle's reload, default-music selection and temporary GotOn text state. */
+function beginBicycleUse(action: 'get-on' | 'get-off'): void {
+  updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
+  if (action === 'get-on') {
+    setWalkBikeSurfState(1);
+    playDefaultMapMusic(currentMapName);
+    // GotOnBicycleText closes while walking so the first sprite reload is Red, as in the ASM.
+    setWalkBikeSurfState(0);
+    player.syncBikeSprite();
+    return;
+  }
+  // The bike sheet stays up through GotOffBicycleText; its CloseTextDisplay reloads Red (text_script.asm:130).
+  setWalkBikeSurfState(0);
+  pikachuFollower.visible = shouldPikachuFollow(playerParty);
+  if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, 0);
+  playDefaultMapMusic(currentMapName);
+}
+
+/** After PrintText. Get-off: the text close's LoadPlayerSpriteGraphics draws Red. Get-on: that close also drew Red
+ *  (state 0); state 1 returns afterwards, and the bike sheet first appears at CloseStartMenu's reload. */
+function completeBicycleUseText(action: 'get-on' | 'get-off'): void {
+  setWalkBikeSurfState(action === 'get-on' ? 1 : 0);
+  if (action === 'get-off') player.syncBikeSprite();
+}
+
 /** LoadSpecialWarpData: BIT_ESCAPE_WARP chooses the last blackout town's FlyWarpData row. */
 async function loadEscapeRopeDestination(): Promise<void> {
   escapeRopeLoading = true;
+  // HandleFlyWarpOrDungeonWarp: LeaveMapAnim, then StopBikeSurf stores 0 (home/overworld.asm:772-791). No sprite
+  // reload here; the destination's LoadPlayerSpriteGraphics (performWarpLoad) draws the walking sheet.
+  setWalkBikeSurfState(0);
   try {
     const destination = escapeRopeDestination(lastBlackoutWarp);
     if (!destination) throw new Error('Escape Rope destination warp is missing');
@@ -1791,8 +1875,15 @@ function gameTick(): void {
   // A palette command's held frame has no VBlank (core/vblank_hold.ts): no Random. Audio still updates below.
   // ReadJoypad is skipped too, but every screen that holds a frame owns its own read, so main's sync isn't reached.
   const battleFrame = state === 'battle' ? currentSession?.pendingFrame : null;
-  if (mainOwnsRandom(battleFrame, isVBlankHeld(), titleDark))
+  const ownsVBlank = mainOwnsRandom(battleFrame, isVBlankHeld(), titleDark);
+  if (ownsVBlank)
     sessionRandom.vblank(vblankRandomCarry);
+  const skipLateTileVBlank = Boolean(walkingPoison?.lateVBlank);
+  if (serviceTileAnimationVBlank(ownsVBlank, skipLateTileVBlank ? 0x8f : 0x90)) {
+    const { pixels } = getTileAnimationState();
+    setAnimatedTilePixels(pixels.flower, pixels.water);
+  }
+  if (ownsVBlank && skipLateTileVBlank) walkingPoison!.lateVBlank = false;
   if (timerCounting) {
     playTimeMs += now - lastPlayTimeUpdate;
   }
@@ -1885,6 +1976,7 @@ function gameTick(): void {
       state = "option_menu";
     } else if (action === 'back') {
       // HandleMenuInput's B: `jp nz, DisplayTitleScreen`, with the title song still playing.
+      setTileAnimationFlag(0);
       titleScreen.display();
       state = "title_screen";
     }
@@ -1892,6 +1984,7 @@ function gameTick(): void {
     textBgTransfer.tick();
     if (--introFrames === 0) {
       initPlayerId();
+      setTileAnimationFlag(0);
       oakSpeech.start(mainMenu.saveTiles()); state = 'oak_speech';
     }
   } else if (state === 'intro_exit') {
@@ -1957,7 +2050,7 @@ function gameTick(): void {
       state = "dex";
     } else if (action === "party") {
       if (playerParty.length === 0) { startMenu.redisplay(); return; }
-      partyMenu.open(playerParty);
+      partyMenu.open(playerParty); // DisplayPartyMenu: PartyMenu owns the hTileAnimations save/zero/restore
       state = "party_menu";
     } else if (action === "save") {
       const badgeCount = BADGE_FLAGS.filter(f => hasFlag(f)).length;
@@ -1969,10 +2062,13 @@ function gameTick(): void {
         tileset: gameMap.mapData?.tileset ?? '',
         // ItemUseEscapeRope: BIT_NO_BATTLES is reset (item_effects.asm:1655), with the warp flags set
         onEscapeRopeStart: () => { pikachuFollower.visible = false; escapeRopeItemUse(); },
+        onBicycleUse: action => beginBicycleUse(action),
+        onBicycleTextComplete: completeBicycleUseText,
       });
       state = "item_menu";
     } else if (action === "trainer") {
       const badges = BADGE_FLAGS.map(f => hasFlag(f));
+      trainerCardTileAnimationRestore = suspendTileAnimations();
       trainerCard.show(getPlayerName(), playerMoney, playTimeMs, badges);
       state = "trainer_card";
     } else if (action === "option") {
@@ -1983,7 +2079,7 @@ function gameTick(): void {
       closingSave = false;
       // StartMenuSession already ran CloseStartMenu's read and five-frame copy.
       menuClose = new CloseSequence(currentMapCloseFrames(getMapName(), { x: player.mapStepX, y: player.mapStepY }),
-        () => updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower));
+        () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
       state = 'menu_closing';
     }
   } else if (state === 'menu_closing') {
@@ -1995,8 +2091,13 @@ function gameTick(): void {
       else state = 'overworld';
     }
   } else if (state === "party_menu") {
+    const wasStatusScreen = partyMenu.statusScreenActive;
     if (partyMenu.update() === "close") {
       returnToStart('party');
+    } else if (wasStatusScreen && !partyMenu.statusScreenActive) {
+      // StartMenu_Pokemon .choseStats calls ReloadMapData, then StartMenu_Pokemon's DisplayPartyMenu, which
+      // zeroes hTileAnimations again (PartyMenu.updateStats did, on the same frame; no VBlank runs between).
+      gameMap.reloadTilePatterns();
     }
   } else if (state === "item_menu") {
     const third = textBgTransfer.enabled ? textBgTransfer.nextPortion : null;
@@ -2016,6 +2117,10 @@ function gameTick(): void {
       startMenu.tiles.restoreVisibleTiles(bagShown);
       startMenu.closeAfterItemUse();
       closeForEscapeRope = true;
+      state = 'start_menu';
+    } else if (itemResult === 'bicycle') {
+      startMenu.tiles.restoreVisibleTiles(bagShown);
+      startMenu.closeAfterItemUse();
       state = 'start_menu';
     }
   } else if (state === 'escape_rope') {
@@ -2039,13 +2144,15 @@ function gameTick(): void {
       enablePikachuFollowing();
       setJoyIgnore('none');
       state = 'overworld';
-      const track = getMapMusic(currentMapName);
-      if (track) playDefaultMusic(track);
+      playDefaultMapMusic(currentMapName);
       checkMapEntryScripts();
     }
   } else if (state === "trainer_card") {
     if (trainerCard.update()) {
       trainerCard.close();
+      gameMap.reloadTilePatterns();
+      trainerCardTileAnimationRestore?.();
+      trainerCardTileAnimationRestore = null;
       returnToStart('trainer');
     }
   } else if (state === "option_menu") {
@@ -2057,11 +2164,12 @@ function gameTick(): void {
     if (saveMenu.frame(readJoypad) === 'close') {
       closingSave = true;
       menuClose = new CloseSequence(currentMapCloseFrames(getMapName(), { x: player.mapStepX, y: player.mapStepY }),
-        () => updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower));
+        () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
       state = 'menu_closing';
     }
   } else if (state === "dex") {
     if (pokedexMenu.update() === "closed") {
+      gameMap.reloadTilePatterns();
       returnToStart('dex');
     }
   } else if (state === 'field_pokedex') {
@@ -2081,6 +2189,7 @@ function gameTick(): void {
       setNoAudioFadeOut(false);
       setMasterVolume(7, 7);
       fadeAlpha = 0;
+      gameMap.reloadTilePatterns();
       page.frames = 10; // ReloadMapData, then DelayFrames 10 before FlagAction(SEEN).
       state = 'field_pokedex_return';
     }
@@ -2131,6 +2240,7 @@ function gameTick(): void {
         tickPikachuEmotionEntry({
           follower: pikachuFollower,
           player,
+          playerFacing: player.direction,
           inGrass: () => gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY),
           captureBorder: () => { captureUi(drawUiLayer); },
           coveredUpdate: () => fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower),
@@ -2138,7 +2248,7 @@ function gameTick(): void {
         const cry = takeBillEmotionCry();
         if (cry !== null) void loadPikachuClip(cry).then(() => startPikachuClip(cry));
       } else if (isPressed('a') || isPressed('b') || isPikachuEmotionExpired()) {
-        if (pikachuEmotionNumber() === 26 || pikachuEmotionNumber() === 23 || pikachuEmotionNumber() === 31) {
+        if (pikachuEmotionNumber() === 26 || pikachuEmotionNumber() === 23 || pikachuEmotionNumber() === 30 || pikachuEmotionNumber() === 31) {
           beginPikachuEmotionExit(pikachuExitDeps());
           return;
         }
@@ -2152,7 +2262,7 @@ function gameTick(): void {
         pikachuFollower.cancelMovement();
       } else {
         updatePikachuEmotionAnim();
-        if ((pikachuEmotionNumber() === 26 || pikachuEmotionNumber() === 23 || pikachuEmotionNumber() === 31) && isPikachuEmotionExpired()) beginPikachuEmotionExit(pikachuExitDeps());
+        if ((pikachuEmotionNumber() === 26 || pikachuEmotionNumber() === 23 || pikachuEmotionNumber() === 30 || pikachuEmotionNumber() === 31) && isPikachuEmotionExpired()) beginPikachuEmotionExit(pikachuExitDeps());
       }
     }
   } else if (state === "textbox") {
@@ -2186,6 +2296,7 @@ function gameTick(): void {
       currentSession.tick();
       if (currentSession.done) {
         const result = currentSession.finish();
+        restoreBattleTileAnimations();
         const plan = applyBattleOutcome(result.outcome, {party:playerParty,boxes:pcBoxes,bag:playerBag,
           setMoney:value => {playerMoney=value;}, restorePokedex, restorePikachuHappiness, setPikachuEmotionModifier, setLastBattleWon},
           {...battleInput!,blackoutCarry:result.blackoutCarry});
@@ -2275,11 +2386,11 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
     pcItems,
     pcStorage: { party: playerParty, boxes: pcBoxes, getCurrentBox: () => currentPcBox,
       setCurrentBox: index => { currentPcBox = index; }, withdraw: withdrawMon, boxStats: boxStatsMon, hasFlag,
-      saveGame: writeSave, isPikachuFollowingDisabled },
+      saveGame: writeSave, isPikachuFollowingDisabled, reloadMapTilePatterns: () => gameMap.reloadTilePatterns() },
     getMoney: () => playerMoney,
     setMoney: amount => { playerMoney = amount; },
     restoreMapMusic: entry => {
-      const track = getMapMusic(currentMapName);
+      const track = getDefaultMapMusic(currentMapName);
       if (!track) return;
       if (entry === 'nurse') restoreNurseMusic(track);
       else if (entry === 'pn') void playMusicNew(track);
@@ -2720,7 +2831,11 @@ function renderPikachuEmotionScene(): void {
   const camX = player.getCameraX(), camY = player.getCameraY();
   renderOverworldScene(camX, camY);
   const bubble = pikachuEmotionBubble();
-  if (bubble) drawZzzBubble(bubble.x - camX, bubble.y - camY - 4);
+  if (bubble) {
+    const x = bubble.x - camX, y = bubble.y - camY - 4;
+    if (pikachuEmotionBubbleKind() === 'heart') drawHeartBubble(x, y);
+    else drawZzzBubble(x, y);
+  }
 }
 
 /** Handle an action returned by the overworld controller. */
@@ -2773,7 +2888,7 @@ function handleOverworldAction(action: OverworldAction): void {
       startWalkingPoison(action.first, action.steps);
       break;
     case 'repelExpired':
-      walkingPoison = { program: repelExpiredProgram(), bgp: 0xe4 };
+      walkingPoison = { program: repelExpiredProgram(), bgp: 0xe4, lateVBlank: false };
       state = 'walking_poison';
       walkingPoison.program.next();
       break;
@@ -2788,7 +2903,7 @@ function pikachuExitDeps() {
     showMapView: () => { captureUi(drawUiLayer); },
     fontLoadedUpdate: () => fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower),
     closeFrames: () => currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY }),
-    updateSprites: () => updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower),
+    updateSprites: () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); },
   };
 }
 

@@ -3,12 +3,14 @@
 // The overworld loop runs one pass every two frames (home/overworld.asm OverworldLoop
 // calls DelayFrame twice), and everything that moves in the overworld advances once
 // per pass:
-//   - the player 2 px (_AdvancePlayerSprite doubles the step vector): 8 passes a step;
+//   - the walking player 2 px (_AdvancePlayerSprite doubles the step vector): 8 passes a step;
 //   - an NPC 1 px per UpdateSprites (movement.asm TryWalking: a 16-count walk
 //     counter), after a start pass that moves nothing: 17 passes a step;
 //   - Yellow's fast NPC codes $04–$07 (FastNPCMovement → status 4, UpdateSpriteScreenPosition): 2 px, counter 8;
 //   - an NPC walking in step with the player (DoScriptedNPCMovement): 2 px, 8 a step;
 //   - Pikachu 2 px, or 4 px catching up (pikachu_follow.asm).
+// While biking, DoBikeSpeedup adds a second 2 px player advance on ordinary passes: 4 passes a step.
+// Ledge hops and active NPC movement scripts keep the walking pace.
 // Text, script waits, fades, audio and battles keep counting frames.
 //
 // This module is pure (no DOM): the classes that draw (Player, Npc, PikachuFollower)
@@ -265,6 +267,8 @@ export class PlayerWalk {
     simulated: boolean,
     check: (dir: Direction) => StepCheck,
     updateSprites: () => void,
+    bikeRiding = false,
+    npcMovementScript = false,
   ): void {
     this.startedStep = false;
     this.startedFollowStep = false;
@@ -282,7 +286,8 @@ export class PlayerWalk {
 
     this.preparePass();
     this.prepared = false;
-    this.run(input, simulated, check, updateSprites);
+    const stepPx = bikeRiding && !this.ledge && !npcMovementScript ? 4 : 2;
+    this.run(input, simulated, check, updateSprites, stepPx);
     this.settle();
   }
 
@@ -336,6 +341,7 @@ export class PlayerWalk {
     simulated: boolean,
     check: (dir: Direction) => StepCheck,
     updateSprites: () => void,
+    stepPx: number,
   ): void {
     // _HandleMidJump .finishedJump: one extra UpdateSprites, then Delay3; the simulation ends
     if (this.landingPending) {
@@ -371,7 +377,7 @@ export class PlayerWalk {
         this.spriteUpdate();
         updateSprites();
         this.pikachuCollisionCounter = 0;
-        this.advance();
+        this.advance(stepPx);
         return;
       }
     } else if (this.simActive && this.simIndex === 0) {
@@ -401,7 +407,7 @@ export class PlayerWalk {
       this.startedHop = true;
       this.distance = STEP_PX * 2;
       this.progress = 0;
-      this.advance();
+      this.advance(stepPx);
       return;
     }
 
@@ -458,7 +464,7 @@ export class PlayerWalk {
     this.distance = STEP_PX;
     this.progress = 0;
     this.pikachuCollisionCounter = 0;
-    this.advance();
+    this.advance(stepPx);
   }
 
   private setVector(dir: Direction | null): void {
@@ -538,11 +544,11 @@ export class PlayerWalk {
     }
   }
 
-  private advance(): void {
-    const d = delta(this.stepDir, 2);
+  private advance(stepPx: number): void {
+    const d = delta(this.stepDir, stepPx);
     this.dx = d.dx;
     this.dy = d.dy;
-    this.progress += 2;
+    this.progress += stepPx;
     if (this.simMove) this.simStepNow = true;
     // HandleLedges simulates two ordinary steps. Each half checks transitions,
     // even though the jump animation continues through the midpoint.

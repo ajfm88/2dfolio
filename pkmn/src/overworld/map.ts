@@ -1,6 +1,7 @@
 import type { MapData, MapConnection, Blockset, CollisionData, HiddenEvent } from '../core';
 import { TILE_SIZE, BLOCK_SIZE, BLOCK_PX, GB_WIDTH, GB_HEIGHT } from '../core';
-import { drawTile, loadTileset, loadTilesetTransparent } from '../renderer';
+import { drawTile, getLoadedRawImageData, loadTileset, loadTilesetTransparent, setAnimatedTilePixels } from '../renderer';
+import { loadTileAnimationHeader, resetAnimatedTilePatterns, setFlowerTilePatterns, tileBytesFromGrayscale } from './tile_animation';
 import { preloadHealingMachineGraphics } from './healing_machine';
 const TILESET_FILES: Record<string, string> = {
   OVERWORLD: 'overworld', REDS_HOUSE_1: 'reds_house', REDS_HOUSE_2: 'reds_house',
@@ -125,6 +126,15 @@ async function fetchJson<T>(url: string): Promise<T> {
 const blocksetCache = new Map<string, Blockset>();
 const mapDataCache = new Map<string, MapData>();
 let collisionData: CollisionData | null = null;
+let tileAnimationAssets: Promise<{ flags: Record<string, number>; flowers: number[][] }> | null = null;
+
+function loadTileAnimationAssets(): Promise<{ flags: Record<string, number>; flowers: number[][] }> {
+  tileAnimationAssets ??= Promise.all([
+    fetchJson<Record<string, number>>('tileset_animations.json'),
+    fetchJson<number[][]>('flower_tiles.json'),
+  ]).then(([flags, flowers]) => ({ flags, flowers }));
+  return tileAnimationAssets;
+}
 
 // Loaded connection data for rendering adjacent maps at edges
 interface LoadedConnection {
@@ -154,6 +164,8 @@ export class GameMap {
   blockset: Blockset | null = null;
   collisionTiles: Set<number> = new Set();
   private connectedMaps: LoadedConnection[] = [];
+  private tilePatternUrl = '';
+  private tileAnimationFlags = 0;
 
   async load(mapName: string): Promise<void> {
     // Load collision data (once)
@@ -167,11 +179,18 @@ export class GameMap {
     }
     this.mapData = mapDataCache.get(mapName)!;
 
+    const animationAssets = await loadTileAnimationAssets();
+    setFlowerTilePatterns(animationAssets.flowers);
+
     // Load tileset image (renderer caches by url+palette)
     const tilesetId = this.mapData.tileset;
     const tilesetFile = TILESET_FILES[tilesetId] ?? tilesetId.toLowerCase();
-    this.tileset = await loadTileset(`/gfx/tilesets/${tilesetFile}.png`);
-    this.tilesetTransparent = await loadTilesetTransparent(`/gfx/tilesets/${tilesetFile}.png`);
+    this.tilePatternUrl = `/gfx/tilesets/${tilesetFile}.png`;
+    this.tileAnimationFlags = animationAssets.flags[tilesetId] ?? 0;
+    loadTileAnimationHeader(this.tileAnimationFlags);
+    this.tileset = await loadTileset(this.tilePatternUrl);
+    this.tilesetTransparent = await loadTilesetTransparent(this.tilePatternUrl);
+    this.resetTilePatternPixels();
     if (tilesetId === 'POKECENTER') await preloadHealingMachineGraphics();
 
     // Load blockset
@@ -187,6 +206,27 @@ export class GameMap {
 
     // Load connected maps for edge rendering
     await this.loadConnectedMaps();
+  }
+
+  /** LoadTilesetHeader plus LoadTilesetTilePatternData on map entry. */
+  loadMapTilePatterns(): void {
+    if (!this.mapData || !this.tilePatternUrl) return;
+    loadTileAnimationHeader(this.tileAnimationFlags);
+    this.resetTilePatternPixels();
+  }
+
+  /** ReloadMapData / ReloadTilesetTilePatterns only reload the ROM tile pixels. */
+  reloadTilePatterns(): void {
+    if (!this.mapData || !this.tilePatternUrl) return;
+    this.resetTilePatternPixels();
+  }
+
+  private resetTilePatternPixels(): void {
+    const raw = getLoadedRawImageData(this.tilePatternUrl);
+    const flower = tileBytesFromGrayscale(raw, 0x03);
+    const water = tileBytesFromGrayscale(raw, 0x14);
+    resetAnimatedTilePatterns(flower, water);
+    setAnimatedTilePixels(flower, water);
   }
 
   /** Load map data for all connections so we can render them at edges. */

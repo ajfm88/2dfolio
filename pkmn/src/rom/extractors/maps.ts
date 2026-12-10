@@ -64,6 +64,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x42: 'BikeShop',
   0x58: 'BillsHouse',
   0x59: 'VermilionPokecenter',
+  0x5A: 'PokemonFanClub',
   0x5B: 'VermilionMart',
   // C1 checkpoint-04: the three small Vermilion houses (constants/map_constants.asm).
   0x5D: 'VermilionPidgeyHouse',
@@ -361,7 +362,6 @@ interface MapMeta {
 
 const MAP_METADATA: Record<string, MapMeta> = {
   PalletTown: {
-    connectionFilter: ['north'],
     signTextOffsets: [
       symToOffset(0x2d, 0x4420), // OAK POKEMON RESEARCH LAB
       symToOffset(0x2d, 0x4437), // PALLET TOWN sign
@@ -570,6 +570,17 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { x: 4, y: 34, item: 'X_SPECIAL', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_NORTH_SOUTH_X_SPECIAL' },
     ],
   },
+  // Note 249 (Pallet's south edge): Route 21, the strip below Pallet. Its nine objects in object_event order
+  // (data/maps/objects/Route21.asm): four fishers and five swimmers, the second swimmer an OPP_CUE_BALL trainer. Each
+  // prints its texts from its trainer header (readTrainerHeader). connectionFilter keeps only north: Cinnabar Island
+  // (map $08) is not extracted, so the filter says so; the extractor would skip that connection anyway.
+  Route21: {
+    connectionFilter: ['north'],
+    signTextOffsets: [],
+    npcs: [
+      { id: 'fisher1' }, { id: 'fisher2' }, { id: 'swimmer1' }, { id: 'swimmer2' }, { id: 'swimmer3' },
+      { id: 'swimmer4' }, { id: 'swimmer5' }, { id: 'fisher3' }, { id: 'fisher4' },
+    ] },
   // C1 checkpoint-03: Vermilion City's seven objects. The five farcall signs print the bank-3C `.text` roots, whose
   // text_far children (bank 2D) are the signs' text; the Mart and Pokecenter signs are the shared MartSignText and
   // PokeCenterSignText. The Machop's text_far is followed by its cry (a handler); the Gambler1, Sailor1 and Jenny
@@ -623,6 +634,17 @@ const MAP_METADATA: Record<string, MapMeta> = {
   VermilionTradeHouse: {
     signTextOffsets: [],
     npcs: [{ id: 'gentleman' }],
+  },
+  PokemonFanClub: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 1, y: 0, scriptId: 'FAN_CLUB_PICTURE_1' },
+      { x: 6, y: 0, scriptId: 'FAN_CLUB_PICTURE_2' },
+    ],
+    npcs: [
+      { id: 'clefairy_fan' }, { id: 'seel_fan' }, { id: 'clefairy' },
+      { id: 'seel' }, { id: 'chairman' }, { id: 'receptionist' },
+    ],
   },
   Route24: {
     signTextOffsets: [],
@@ -990,6 +1012,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CeruleanGym: 0x41,
   Route3: 0x0E,
   Route4: 0x0F,
+  Route21: 0x20,
   Route5: 0x10,
   Route5Gate: 0x46,
   UndergroundPathRoute5: 0x47,
@@ -1011,6 +1034,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   VermilionPidgeyHouse: 0x5D,
   VermilionOldRodHouse: 0xA3,
   VermilionTradeHouse: 0xC4,
+  PokemonFanClub: 0x5A,
 };
 
 // ── ROM parsing ────────────────────────────────────────────────
@@ -1579,6 +1603,7 @@ function resolveLastMap(mapName: string): string {
     VermilionPidgeyHouse: 'VermilionCity',
     VermilionOldRodHouse: 'VermilionCity',
     VermilionTradeHouse: 'VermilionCity',
+    PokemonFanClub: 'VermilionCity',
   };
   return parentMap[mapName] || 'PalletTown';
 }

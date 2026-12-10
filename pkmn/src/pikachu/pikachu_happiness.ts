@@ -4,6 +4,7 @@
 import type { BattlePokemon } from '../battle';
 import { moodTowardNeutral, walkingHappinessRoll } from '../overworld/step_end';
 import { isPikachuFollowingDisabled } from './pikachu_following';
+import { isPikachuMapScriptActive } from '../events';
 
 // --- State ---
 let pikachuHappiness = 90;   // assembly init_player_data default
@@ -242,6 +243,19 @@ const ANIM_SCRIPTS: Record<number, PikachuAnimScript> = {
     frames: [d(4), o(100)],
     duration: 30,
   },
+  // Joy2/Love2 are MapSpecificPikachuExpression's two Fan Club expressions.
+  29: {
+    baseFace: `${P}/unknown_e4c3e.png`,
+    overlays: [{ path: `${P}/unknown_e4ce0.png`, x: 0, y: 0 }, { path: `${P}/unknown_e4e70.png`, x: 0, y: 0 }],
+    frames: [d(8), o(3, 0), o(5, 1), o(3, 0), d(5)],
+    duration: 56,
+  },
+  30: {
+    baseFace: `${P}/unknown_e6587.png`,
+    overlays: [{ path: `${P}/unknown_e6646.png`, x: 0, y: 0 }],
+    frames: [d(8), o(12), d(8), o(12)],
+    duration: 50,
+  },
   // Script 28 — Sick (oscillation)
   28: {
     baseFace: `${P}/unknown_f0cf4.png`,
@@ -269,6 +283,10 @@ const ANIM_SCRIPTS: Record<number, PikachuAnimScript> = {
 export interface BillEmotionState { script: number; metBill2: boolean }
 
 export function selectPikachuEmotion(party: BattlePokemon[], mapName?: string, bill?: BillEmotionState): number {
+  if (mapName === 'PokemonFanClub') {
+    if (!isPikachuMapScriptActive()) return 29;
+    if (isPikachuFollowingDisabled()) return 30;
+  }
   if (mapName === 'PewterPokecenter' && isPikachuFollowingDisabled()) return 26;
   if (mapName === 'BillsHouse' && isPikachuFollowingDisabled() && bill) {
     const state = bill.script;

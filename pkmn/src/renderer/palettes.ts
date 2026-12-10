@@ -122,6 +122,7 @@ const MAP_PALETTE: Record<string, string> = {
   VermilionPidgeyHouse: 'VERMILION',
   VermilionOldRodHouse: 'VERMILION',
   VermilionTradeHouse: 'VERMILION',
+  PokemonFanClub: 'VERMILION',
   CeruleanTrashedHouse: 'CERULEAN',
   CeruleanBadgeHouse: 'CERULEAN',
   CeruleanMelaniesHouse: 'CERULEAN',

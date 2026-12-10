@@ -17,6 +17,7 @@ import {
 import type { CollisionSprite } from './sprite_collision';
 import { setSpriteIndex } from './sprite_index';
 import { landTilePairCollision } from './tile_pair_collision';
+import { isBikeRiding } from './bicycle';
 
 // Sprite frame layout in red.png (16x96):
 // y=0:  Standing Down    y=48: Walking Down
@@ -62,12 +63,15 @@ function bookshelfInteraction(predef: string | null): Interaction | null {
 
 /**
  * The player. Movement runs once per overworld pass (two frames) through PlayerWalk,
- * the ASM's loop (walk_pace.ts): 2 px a pass, 8 passes a step.
+ * the ASM's loop (walk_pace.ts): walking is 2 px a pass and 8 passes a step; biking is
+ * 4 px and 4 passes except during ledge hops or an active NPC movement script.
  */
 export class Player {
   x = 0;
   y = 0;
   spriteSheet: HTMLCanvasElement | null = null;
+  private walkingSheet: HTMLCanvasElement | null = null;
+  private bikeSheet: HTMLCanvasElement | null = null;
   private shadowSheet: HTMLCanvasElement | null = null;
   private shadowCanvas: HTMLCanvasElement | null = null;
 
@@ -77,7 +81,7 @@ export class Player {
   /** True for the pass that completed a ledge hop. */
   wasHopping = false;
 
-  /** True for the pass a step began (its first 2 px are already taken). */
+  /** True for the pass a step began; its first movement portion is already taken. */
   justStartedStep = false;
 
   /** True for the pass a ledge hop's movement began. */
@@ -110,9 +114,22 @@ export class Player {
   set direction(dir: Direction) { this.walk.facing = dir; }
 
   async loadSprite(): Promise<void> {
-    this.spriteSheet = await loadSprite('/gfx/sprites/red.png');
+    [this.walkingSheet, this.bikeSheet] = await Promise.all([
+      loadSprite('/gfx/sprites/red.png'), loadSprite('/gfx/sprites/red_bike.png'),
+    ]);
+    this.syncBikeSprite();
     this.shadowSheet = await loadSprite('/gfx/overworld/shadow.png');
   }
+
+  /** LoadPlayerSpriteGraphics selects RedBikeSprite or RedSprite from wWalkBikeSurfState. */
+  syncBikeSprite(): void {
+    this.bikeSheetShown = isBikeRiding();
+    this.spriteSheet = this.bikeSheetShown ? this.bikeSheet : this.walkingSheet;
+  }
+
+  /** Which sheet the last LoadPlayerSpriteGraphics chose (tests pin when the reload happens). */
+  private bikeSheetShown = false;
+  get showsBikeSheet(): boolean { return this.bikeSheetShown; }
 
   setTilePosition(tileX: number, tileY: number): void {
     this.x = tileX * TILE_SIZE;
@@ -281,9 +298,9 @@ export class Player {
 
   /** GetSimulatedInput: the remaining index gates the entire land-collision check. */
   simulatedPass(entry: Direction | null, collide: boolean, updateSprites: () => void,
-    gameMap: GameMap, npcs: Npc[], sprites?: () => readonly CollisionSprite[]): void {
-    if (collide) this.update(gameMap, npcs, entry, updateSprites, sprites);
-    else this.runPass(entry, true, () => 'walk', updateSprites);
+    gameMap: GameMap, npcs: Npc[], sprites?: () => readonly CollisionSprite[], npcMovementScript = false): void {
+    if (collide) this.update(gameMap, npcs, entry, updateSprites, sprites, npcMovementScript);
+    else this.runPass(entry, true, () => 'walk', updateSprites, npcMovementScript);
   }
 
   /** One pass of a scripted walk. `scriptedMoveDone` is set once the last step has ended. */
@@ -314,6 +331,7 @@ export class Player {
     simulated?: Direction | null,
     updateSprites: () => void = noSprites,
     sprites?: () => readonly CollisionSprite[],
+    npcMovementScript = false,
   ): void {
     let input: Direction | null;
     if (this.isLanding) {
@@ -330,7 +348,7 @@ export class Player {
       this.collisionSprite(),
       ...npcs.map((npc, i) => npc.collisionSprite(this.x, this.y, i + 1)),
     ]);
-    this.runPass(input, simulated !== undefined, dir => this.checkStep(gameMap, table, dir), updateSprites);
+    this.runPass(input, simulated !== undefined, dir => this.checkStep(gameMap, table, dir), updateSprites, npcMovementScript);
 
     // CollisionCheckOnLand: SFX_COLLISION unless it's already the sound playing
     if (this.justCollided && !isSfxPlaying('collision')) playSFX('collision');
@@ -376,10 +394,11 @@ export class Player {
     return 'blocked';
   }
 
-  private runPass(input: Direction | null, simulated: boolean, check: (dir: Direction) => StepCheck, updateSprites: () => void): void {
+  private runPass(input: Direction | null, simulated: boolean, check: (dir: Direction) => StepCheck,
+    updateSprites: () => void, npcMovementScript = false): void {
     const startX = this.x;
     const startY = this.y;
-    this.walk.pass(input, simulated, check, updateSprites);
+    this.walk.pass(input, simulated, check, updateSprites, isBikeRiding(), npcMovementScript);
     const w = this.walk;
     this.justStartedStep = w.startedStep;
     this.justFinishedStep = w.finishedStep;

@@ -15,6 +15,7 @@ import type { GameButton } from '../core';
 import { restorePokedex } from '../pokedex_state';
 import { PokedexMenu } from './pokedex';
 import { loadBattleData } from '../battle/data';
+import { getTileAnimationState, loadTileAnimationHeader, resetTileAnimationForCartridge, TILE_ANIM_WATER } from '../overworld/tile_animation';
 
 const keys:GameButton[]=['a','b','up','down','left','right','start','select'];
 let lastFrame:unknown[][]=[];
@@ -136,5 +137,13 @@ describe.skipIf(process.env.PKMN_SCREEN_BASELINE==='1')('single-species stand-in
   p.showData(7,{owned:true,pressSound:own});restorePokedex([1],[]);await p.show('ViridianCity');await frame(p);text('CONTENTS',8,8);
   await press(p,'a');await press(p,'a');text('WT   ???lb',72,64);
   expect(await press(p,'b')).toBe('open');text('▶',120,64);expect(own).toHaveBeenCalledTimes(1);
+ });
+ it('restores the map animation after both list DATA and caller-owned data pages',async()=>{
+  resetTileAnimationForCartridge();loadTileAnimationHeader(TILE_ANIM_WATER);restorePokedex([1],[1]);
+  const p=dataMenu();await p.show('ViridianCity');await frame(p);await press(p,'a');await press(p,'a');
+  expect(getTileAnimationState().hTileAnimations).toBe(0);
+  expect(await press(p,'b')).toBe('open');expect(getTileAnimationState().hTileAnimations).toBe(TILE_ANIM_WATER);
+  p.showData(7,{owned:true});expect(getTileAnimationState().hTileAnimations).toBe(0);
+  expect(await press(p,'b')).toBe('closed');expect(getTileAnimationState().hTileAnimations).toBe(TILE_ANIM_WATER);
  });
 });

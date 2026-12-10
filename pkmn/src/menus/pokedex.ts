@@ -12,6 +12,7 @@ import { playSFX } from '../audio';
 import { POKEDEX_ORDER } from '../battle/battle_state';
 import type { Program } from '../battle/battle_menu_context';
 import { MenuInput } from './menu_input';
+import { suspendTileAnimations } from '../overworld/tile_animation';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -102,6 +103,16 @@ export class PokedexMenu {
 
   // ShowPokedexData's stand-in: one species, opened from outside the Pokédex
   private single: { owned: boolean; pressSound?: () => void; cry?: PokedexVoice['cry'] } | null = null;
+  private restoreTileAnimations: (() => void) | null = null;
+
+  private syncTileAnimationGate(): void {
+    const dataScreen = this.state === 'data' || this.state === 'data_page2';
+    if (dataScreen && !this.restoreTileAnimations) this.restoreTileAnimations = suspendTileAnimations();
+    else if (!dataScreen && this.restoreTileAnimations) {
+      this.restoreTileAnimations();
+      this.restoreTileAnimations = null;
+    }
+  }
 
   async show(currentMapName?: string): Promise<void> {
     this.single = null;
@@ -117,6 +128,7 @@ export class PokedexMenu {
 
     await this.load();
     this.resolveLocation(currentMapName);
+    this.syncTileAnimationGate();
   }
 
   /** The tables and tiles. A battle loads them before a catch can reach showData. */
@@ -170,6 +182,7 @@ export class PokedexMenu {
     this.dataIntro = Boolean(options.cry);
     this.dataEntryDelay = 0;
     this.dataCry = undefined;
+    this.syncTileAnimationGate();
   }
 
   startDataCry(): void {
@@ -182,13 +195,15 @@ export class PokedexMenu {
 
   update(): PokedexResult {
     this.blinkTimer = (this.blinkTimer + 1) % BLINK_PERIOD;
-
-    if (this.state === 'list') return this.updateList();
-    if (this.state === 'side_menu') return this.updateSideMenu();
-    if (this.state === 'data') return this.updateData();
-    if (this.state === 'data_page2') return this.updateDataPage2();
-    if (this.state === 'area') return this.updateArea();
-    return 'open';
+    let result: PokedexResult;
+    if (this.state === 'list') result = this.updateList();
+    else if (this.state === 'side_menu') result = this.updateSideMenu();
+    else if (this.state === 'data') result = this.updateData();
+    else if (this.state === 'data_page2') result = this.updateDataPage2();
+    else if (this.state === 'area') result = this.updateArea();
+    else result = 'open';
+    this.syncTileAnimationGate();
+    return result;
   }
 
   render(): void {
@@ -455,7 +470,7 @@ export class PokedexMenu {
   }
 
   private leaveData(): PokedexResult {
-    if (this.single) { this.single = null; return 'closed'; }
+    if (this.single) { this.single = null; this.state = 'list'; return 'closed'; }
     this.state = 'side_menu';
     this.sideMenu.restart();
     return 'open';

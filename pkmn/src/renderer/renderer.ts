@@ -205,6 +205,62 @@ function cloneImageData(src: ImageData): ImageData {
 
 // Colorized asset cache: key = url + palette name
 const colorizedCache = new Map<string, HTMLCanvasElement>();
+interface TilesetCanvasInfo { palette: string; transparent0: boolean; }
+const tilesetCanvasInfo = new WeakMap<HTMLCanvasElement, TilesetCanvasInfo>();
+const tilesetCanvases = new Set<HTMLCanvasElement>();
+let animatedTiles: { flower: Uint8Array; water: Uint8Array } | null = null;
+
+function isTilesetImage(url: string): boolean {
+  const key = normalizeUrl(url);
+  return key.startsWith('/gfx/tilesets/') && !key.startsWith('/gfx/tilesets/flower/');
+}
+
+function animatedTileImage(bytes: Uint8Array, palette: string, transparent0: boolean): ImageData {
+  const colors = getPaletteColors(palette) as unknown as Rgb[];
+  const data = new Uint8ClampedArray(TILE_SIZE * TILE_SIZE * 4);
+  for (let y = 0; y < TILE_SIZE; y++) {
+    const low = bytes[y * 2], high = bytes[y * 2 + 1];
+    for (let x = 0; x < TILE_SIZE; x++) {
+      const bit = 7 - x;
+      const shade = ((high >> bit) & 1) * 2 + ((low >> bit) & 1);
+      const offset = (y * TILE_SIZE + x) * 4;
+      if (transparent0 && shade === 0) {
+        data[offset + 3] = 0;
+      } else {
+        const [r, g, b] = colors[shade];
+        data[offset] = r; data[offset + 1] = g; data[offset + 2] = b; data[offset + 3] = 255;
+      }
+    }
+  }
+  return new ImageData(data, TILE_SIZE, TILE_SIZE);
+}
+
+function applyAnimatedTiles(canvas: HTMLCanvasElement, info: TilesetCanvasInfo): void {
+  if (!animatedTiles) return;
+  const context = canvas.getContext('2d')!;
+  for (const [tileId, bytes] of [[3, animatedTiles.flower], [0x14, animatedTiles.water]] as const) {
+    const tilesPerRow = Math.floor(canvas.width / TILE_SIZE);
+    const x = tileId % tilesPerRow * TILE_SIZE, y = Math.floor(tileId / tilesPerRow) * TILE_SIZE;
+    context.putImageData(animatedTileImage(bytes, info.palette, info.transparent0), x, y);
+  }
+}
+
+/** Update only BG tiles $03/$14 in every loaded tileset/palette variant. */
+export function setAnimatedTilePixels(flower: Uint8Array, water: Uint8Array): void {
+  animatedTiles = { flower: flower.slice(), water: water.slice() };
+  for (const canvas of tilesetCanvases) {
+    const info = tilesetCanvasInfo.get(canvas);
+    if (info) applyAnimatedTiles(canvas, info);
+  }
+}
+
+function registerTilesetCanvas(canvas: HTMLCanvasElement, url: string, palette: string, transparent0: boolean): void {
+  if (!isTilesetImage(url)) return;
+  const info = { palette, transparent0 };
+  tilesetCanvasInfo.set(canvas, info);
+  tilesetCanvases.add(canvas);
+  applyAnimatedTiles(canvas, info);
+}
 
 function cacheKey(url: string, palette: string): string {
   return `${url}::${palette}`;
@@ -230,6 +286,8 @@ export async function loadTileset(
   const tctx = tmp.getContext("2d")!;
   tctx.putImageData(colorized, 0, 0);
 
+  registerTilesetCanvas(tmp, url, pal, false);
+
   colorizedCache.set(key, tmp);
   return tmp;
 }
@@ -254,6 +312,8 @@ export async function loadTilesetTransparent(
   tmp.height = rawData.height;
   const tctx = tmp.getContext("2d")!;
   tctx.putImageData(colorized, 0, 0);
+
+  registerTilesetCanvas(tmp, url, pal, true);
 
   colorizedCache.set(key, tmp);
   return tmp;
@@ -399,14 +459,16 @@ export function fillRect(
 let emoteSprite: HTMLCanvasElement | null = null;
 let zzzSprite: HTMLCanvasElement | null = null;
 let questionSprite: HTMLCanvasElement | null = null;
+let heartSprite: HTMLCanvasElement | null = null;
 let emoteLoading = false;
 
 /** Preload the shock and ZZZ emotes used by trainer and Pikachu interactions. */
 export async function loadEmoteSprite(): Promise<void> {
   if (emoteSprite || emoteLoading) return;
   emoteLoading = true;
-  [emoteSprite, zzzSprite, questionSprite] = await Promise.all([
+  [emoteSprite, zzzSprite, questionSprite, heartSprite] = await Promise.all([
     loadSprite("/gfx/emotes/shock.png"), loadSprite("/gfx/emotes/zzz.png"), loadSprite("/gfx/emotes/question.png"),
+    loadSprite("/gfx/emotes/heart.png"),
   ]);
 }
 
@@ -422,6 +484,10 @@ export function drawZzzBubble(screenX: number, screenY: number): void {
 
 export function drawQuestionBubble(screenX: number, screenY: number): void {
   if (questionSprite) drawEmote(questionSprite, screenX, screenY);
+}
+
+export function drawHeartBubble(screenX: number, screenY: number): void {
+  if (heartSprite) drawEmote(heartSprite, screenX, screenY);
 }
 
 function drawEmote(sprite: HTMLCanvasElement, screenX: number, screenY: number): void {

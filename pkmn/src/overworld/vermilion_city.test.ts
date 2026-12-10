@@ -76,14 +76,14 @@ describe('C1 checkpoint-03 Vermilion City: extracted data', () => {
     expect(map('Route6').connections).toEqual([{ direction: 'south', mapName: 'VermilionCity', offset: -5 }]);
   });
 
-  it('keeps nine doors in ROM order: the Pokecenter, the Mart and the three small houses are extracted, four name unextracted maps', () => {
+  it('keeps nine doors in ROM order: the Pokecenter, the Mart, the Fan Club and the three small houses are extracted', () => {
     const warps = map('VermilionCity').warps;
     expect(warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
-      [11, 3, 'VermilionPokecenter', 0], [9, 13, 'UnknownMap_90', 0], [23, 13, 'VermilionMart', 0],
+      [11, 3, 'VermilionPokecenter', 0], [9, 13, 'PokemonFanClub', 0], [23, 13, 'VermilionMart', 0],
       [12, 19, 'UnknownMap_92', 0], [23, 19, 'VermilionPidgeyHouse', 0], [18, 31, 'UnknownMap_94', 0],
       [19, 31, 'UnknownMap_94', 0], [15, 13, 'VermilionTradeHouse', 0], [7, 3, 'VermilionOldRodHouse', 0],
     ]);
-    expect(warps.filter(w => w.destMap.startsWith('UnknownMap_'))).toHaveLength(4);
+    expect(warps.filter(w => w.destMap.startsWith('UnknownMap_'))).toHaveLength(3);
   });
 
   it('has seven signs at the ROM coordinates, text IDs 8 to 14, with the texts pret prints', () => {

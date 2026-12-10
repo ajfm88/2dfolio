@@ -37,6 +37,20 @@ const TILESET_NAMES: string[] = [
   'BeachHouse',    // 24
 ];
 
+/** Map-data tileset IDs, in the same order as Tilesets in the ROM. */
+const TILESET_ANIMATION_KEYS: string[] = [
+  'OVERWORLD', 'REDS_HOUSE_1', 'MART', 'FOREST', 'REDS_HOUSE_2', 'DOJO', 'POKECENTER', 'GYM', 'HOUSE',
+  'FOREST_GATE', 'MUSEUM', 'UNDERGROUND', 'GATE', 'SHIP', 'SHIP_PORT', 'CEMETERY', 'INTERIOR', 'CAVERN',
+  'LOBBY', 'MANSION', 'LAB', 'CLUB', 'FACILITY', 'PLATEAU', 'BEACH_HOUSE',
+];
+
+/** Read byte 11 (the animation flags) from each Tilesets header. */
+export function extractTilesetAnimations(rom: BinaryReader): Record<string, number> {
+  return Object.fromEntries(TILESET_ANIMATION_KEYS.map((name, index) => [
+    name, rom.readByte(TILESETS + index * TILESET_HEADER_SIZE + 11),
+  ]));
+}
+
 /** Map from tileset name to JSON filename (snake_case).
  *  Some tilesets share blockset data — aliases are handled below. */
 const TILESET_TO_JSON_NAME: Record<string, string> = {

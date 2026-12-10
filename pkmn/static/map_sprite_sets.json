@@ -41,6 +41,7 @@
     "CeruleanGym": 65,
     "Route3": 14,
     "Route4": 15,
+    "Route21": 32,
     "Route5": 16,
     "Route5Gate": 70,
     "UndergroundPathRoute5": 71,
@@ -61,7 +62,8 @@
     "VermilionMart": 91,
     "VermilionPidgeyHouse": 93,
     "VermilionOldRodHouse": 163,
-    "VermilionTradeHouse": 196
+    "VermilionTradeHouse": 196,
+    "PokemonFanClub": 90
   },
   "mapObjects": {
     "PalletTown": [
@@ -283,6 +285,17 @@
       6,
       71
     ],
+    "Route21": [
+      47,
+      47,
+      34,
+      34,
+      34,
+      34,
+      34,
+      47,
+      47
+    ],
     "Route5": [],
     "Route5Gate": [
       49
@@ -400,6 +413,14 @@
     ],
     "VermilionTradeHouse": [
       16
+    ],
+    "PokemonFanClub": [
+      47,
+      13,
+      67,
+      60,
+      16,
+      42
     ]
   },
   "pictureIdsBySprite": {

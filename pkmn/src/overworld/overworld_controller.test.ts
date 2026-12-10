@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { pinOverworldRandom } from '../test/overworld_random_pin';
 import { Player } from './player';
+import { setWalkBikeSurfState } from './bicycle';
 import { Npc } from './npc';
 import type { NpcUpdateContext } from './npc';
 import { GameMap } from './map';
@@ -799,6 +800,18 @@ describe('A6e: Pikachu\'s scripted movement through the script controller', () =
     far.pikachuFollower.spawnAtState(far.player.x + 32, far.player.y, 'down', 1); // 2 to the right
     initScript([{ type: 'tryPikachuMovement', caller: 'viridianStepAside' }]);
     expect(runToEnd({ ...far, textBox: new TextBox() })).toBe(37);
+  });
+
+  it('the guard: riding the bike (wWalkBikeSurfState != 0) fails it even with Pikachu on the right side', () => {
+    const deps = out('left'); // the walking case takes 37 frames (above)
+    const p = deps.pikachuFollower;
+    const before = [p.x, p.y, p.followCommand, p.followBufferLength];
+    setWalkBikeSurfState(1);
+    try {
+      initScript([{ type: 'tryPikachuMovement', caller: 'viridianStepAside' }]);
+      expect(runToEnd({ ...deps, textBox: new TextBox() })).toBe(1);
+      expect([p.x, p.y, p.followCommand, p.followBufferLength]).toEqual(before);
+    } finally { setWalkBikeSurfState(0); }
   });
 
   it('Oak\'s Lab picks its program by the player\'s Y when it runs', () => {

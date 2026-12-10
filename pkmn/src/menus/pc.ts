@@ -31,6 +31,7 @@ export interface PcStorage {
   hasFlag(flag: string): boolean;
   saveGame(): void;
   isPikachuFollowingDisabled(): boolean;
+  reloadMapTilePatterns?(): void;
 }
 
 export class PcSession extends PcDisplay implements MenuSession {
@@ -198,6 +199,7 @@ export class PcSession extends PcDisplay implements MenuSession {
   }
 
   private reloadMainMenu(): void {
+    this.storage?.reloadMapTilePatterns?.(); // engine/menus/pc.asm: ReloadMainMenu -> ReloadMapData
     this.onSprites();
     this.displayMainMenu();
   }

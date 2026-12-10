@@ -22,6 +22,8 @@ vi.mock('./renderer', () => ({
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
   loadFont: async () => ({ width: 128 }), loadTileset: vi.fn(async (url: string) => ({ width: 128, url })),
   loadTilesetTransparent: async () => ({ width: 128 }),
+  getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
+  setAnimatedTilePixels: vi.fn(),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }),
   obpMapping: (reg: number) => [0, 1, 2, 3].map(c => (reg >> (2 * c)) & 3),
   loadSprite: async () => ({ width: 16, height: 96 }), loadBattleSprite: async () => ({ width: 56 }),
@@ -82,6 +84,7 @@ import { loadTileset } from './renderer';
 import { setPartyAndBillsSavedMenuItem } from './list_state';
 import { pikachuAnimScriptFor } from './pikachu/pikachu_happiness';
 import { drawZzzBubble } from './renderer';
+import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -1216,5 +1219,145 @@ describe('V5g3 checkpoint-01: main\'s warp plays PlayMapChangeSound by the tile 
     vi.mocked(playSFX).mockClear();
     host.handleOverworldAction({ type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId });
     expect(vi.mocked(playSFX).mock.calls[0]).toEqual([sound]);
+  });
+});
+
+// checkpoint-01 repair (note 245 section 4): hTileAnimations around DisplayPartyMenu, the START submenu and evolution.
+describe('hTileAnimations through main: party menus and evolution', () => {
+  const LIVE = TILE_ANIM_WATER_FLOWER;
+  const flag = (): number => getTileAnimationState().hTileAnimations;
+  /** Step n frames with the keys held; report whether UpdateMovingBgTiles moved a counter on any of them. */
+  function moves(r: ReturnType<typeof driver>, n = 30): boolean {
+    let moved = false;
+    for (let i = 0; i < n; i++) {
+      const before = getTileAnimationState(); r.step();
+      const after = getTileAnimationState();
+      moved ||= before.counter1 !== after.counter1 || before.counter2 !== after.counter2;
+    }
+    return moved;
+  }
+  function openStartParty(): ReturnType<typeof driver> {
+    host.playerParty.push(createPokemon('PIKACHU', 5)!, createPokemon('RATTATA', 5)!);
+    setTileAnimationFlag(LIVE); setBattleAndStartSavedMenuItem(1);
+    const r = driver(); host.openStartMenu(); r.wait(23);
+    expect(flag()).toBe(LIVE);
+    r.step('a'); expect(flag()).toBe(0); // DisplayPartyMenu
+    r.wait(25); expect(host.state).toBe('party_menu');
+    return r;
+  }
+
+  it('START party: frozen on the list, live in the submenu, frozen on SWITCH and GoBack, live again after close', () => {
+    const r = openStartParty();
+    expect(moves(r)).toBe(false);
+    r.step('a'); r.step(); // HandlePartyMenuInput returns the choice
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+    r.step('a'); r.step(); // SWITCH
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('switch_target');
+    expect(flag()).toBe(0); expect(moves(r)).toBe(false);
+    r.step('b'); r.step(); // cancel the swap
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    expect(flag()).toBe(0); expect(moves(r)).toBe(false);
+    r.step('a'); r.step(); expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+    r.step('b'); r.step(); // .loop: GoBackToPartyMenu
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    expect(flag()).toBe(0); expect(moves(r)).toBe(false);
+    r.step('b');
+    for (let frame = 0; frame < 80 && host.state === 'party_menu'; frame++) r.step();
+    expect(host.state).toBe('start_menu');
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+  });
+
+  it('START party: STATS runs from the live submenu, StatusScreen freezes it, the reopened list is frozen, close restores', () => {
+    const r = openStartParty();
+    r.step('down'); r.step(); r.step('a'); r.step(); // Rattata: submenu
+    expect(flag()).toBe(LIVE);
+    r.step('down'); r.step(); expect(flag()).toBe(LIVE); // the cursor on STATS: still the live submenu
+    r.step('a'); expect(host.partyMenu.statusScreenActive).toBe(true);
+    expect(flag()).toBe(0); expect(moves(r, 20)).toBe(false);
+    for (let frame = 0; frame < 400 && host.partyMenu.statusScreenActive; frame++) {
+      r.step(...(frame > 40 && frame % 4 === 0 ? ['b'] as const : []));
+      expect(flag()).toBe(0); // StatusScreen's own gate, then ReloadMapData + DisplayPartyMenu
+    }
+    expect(host.partyMenu.statusScreenActive).toBe(false);
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    expect(flag()).toBe(0); expect(moves(r)).toBe(false);
+    r.step('b');
+    for (let frame = 0; frame < 80 && host.state === 'party_menu'; frame++) r.step();
+    expect(host.state).toBe('start_menu');
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true); // the value the START menu started with, not 0
+  });
+
+  it('START party: choosing the sleeping starter pops the flag before SleepingPikachuText1 prints', () => {
+    host.playerParty.push(createPokemon('PIKACHU', 5)!, createPokemon('RATTATA', 5)!);
+    disablePikachuFollowing(); setTileAnimationFlag(LIVE); setBattleAndStartSavedMenuItem(1);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a'); r.wait(25);
+    expect(host.state).toBe('party_menu'); expect(flag()).toBe(0);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone'); r.step('a');
+    expect(print).toHaveBeenCalledWith({ program: 'SleepingPikachuText1' }, { noDelay: false });
+    expect(flag()).toBe(LIVE); expect(moves(r, 10)).toBe(true);
+  });
+
+  function openPotion(): ReturnType<typeof driver> {
+    host.playerParty.push(createPokemon('RATTATA', 5)!); host.bag.items = [{ id: 'POTION', count: 2 }];
+    setTileAnimationFlag(LIVE); setBattleAndStartSavedMenuItem(2);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+    r.wait(16); expect(flag()).toBe(LIVE); // START and the bag keep animating
+    r.step('a'); r.wait(3); r.step('a');   // USE
+    expect(host.bagMenu.medicineOpen).toBe(true); expect(flag()).toBe(0); // DisplayPartyMenu
+    r.wait(24); return r;
+  }
+
+  it('field medicine: the item party list is frozen and B restores the flag on the way back to the bag', () => {
+    const r = openPotion();
+    expect(moves(r)).toBe(false);
+    r.step('b');
+    expect(flag()).toBe(LIVE);
+    for (let frame = 0; frame < 150 && host.bagMenu.medicineOpen; frame++) r.step();
+    expect(host.bagMenu.medicineOpen).toBe(false);
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+  });
+
+  it('field medicine: choosing a Pokemon restores the flag before the item takes effect', () => {
+    const r = openPotion(); host.playerParty[host.playerParty.length - 1].currentHp = 1;
+    r.step('a');
+    expect(flag()).toBe(LIVE); expect(moves(r, 10)).toBe(true);
+    for (let frame = 0; frame < 600 && host.bagMenu.medicineOpen; frame++) r.step(...(frame % 6 === 0 ? ['a'] as const : []));
+    expect(host.bagMenu.medicineOpen).toBe(false);
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+  });
+
+  /** ItemUseEvoStone / ItemUseMedicine (Rare Candy) -> TryEvolvingMon -> EvolutionAfterBattle push/pop the flag. */
+  async function useFieldItem(item: string, mon: BattlePokemon, name: 'stone' | 'candy'): Promise<ReturnType<typeof driver>> {
+    host.playerParty.push(mon); host.bag.items = [{ id: item, count: 2 }];
+    setTileAnimationFlag(LIVE); setBattleAndStartSavedMenuItem(2);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+    r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24);
+    expect(flag()).toBe(0);
+    r.step('a'); expect(flag()).toBe(LIVE);
+    let sawPresentation = false, froze = false;
+    for (let frame = 0; frame < 1500 && host.bagMenu.medicineOpen; frame++) {
+      r.step(...(frame % 4 === 0 ? ['a', 'b'] as const : []));
+      if (host.bagMenu.stoneEvolutionVisible) { sawPresentation = true; froze ||= flag() === 0; }
+      await Promise.resolve();
+    }
+    expect(sawPresentation, name).toBe(true);
+    expect(froze, `${name}: the evolution movie zeroes the flag`).toBe(true);
+    expect(host.bagMenu.medicineOpen).toBe(false);
+    return r;
+  }
+
+  it('Moon Stone: the field evolution restores hTileAnimations and the water keeps stepping', async () => {
+    const nidorino = createPokemon('NIDORINO', 5)!;
+    const r = await useFieldItem('MOON_STONE', nidorino, 'stone');
+    expect(nidorino.species.name).toBe('Nidoking');
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+  });
+
+  it('Rare Candy: the cancelled field evolution restores hTileAnimations and the water keeps stepping', async () => {
+    const weedle = createPokemon('WEEDLE', 6)!;
+    const r = await useFieldItem('RARE_CANDY', weedle, 'candy');
+    expect(weedle.level).toBe(7);
+    expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
   });
 });

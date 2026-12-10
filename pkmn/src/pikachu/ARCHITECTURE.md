@@ -68,6 +68,15 @@ Since V1d it is the catch demo shared with the Viridian old man (`BATTLE_TYPE_PI
 
 ## Follower Movement
 
+### Bicycle visibility (C1 checkpoint-06)
+
+`PikachuFollower.visible` combines stored party eligibility with `isBikeRiding()`.
+The bike hides the rendered/collision sprite without discarding eligibility, so a
+temporary GotOn text state can restore the walking graphics and the next bike state
+hides Pikachu again. Getting off calls `spawnAtState(..., 0)`; an unsupported-map
+dismount follows the map's usual warp spawn. `tryPikachuMovement` rejects biking,
+covering the shared TryApply and Mt. Moon B2F callers.
+
 ### PC eligibility and status 0 (A5b7e)
 
 The PC's sprite callback calls `reconcileStorageParty` before its font-loaded

@@ -9,14 +9,14 @@ import { extractTypeChart } from './extractors/types';
 import { extractPokemon } from './extractors/pokemon';
 import { extractTrainers } from './extractors/trainers';
 import { extractAllWild } from './extractors/wild';
-import { extractAllBlocksets } from './extractors/blocksets';
+import { extractAllBlocksets, extractTilesetAnimations } from './extractors/blocksets';
 import { extractCollisionTiles } from './extractors/collision';
 import { extractPikachuMovement } from './extractors/pikachu_movement';
 import { extractPokedex } from './extractors/pokedex';
 import { extractAllMaps } from './extractors/maps';
 import { extractMusic, extractSfx, extractSfxChannelsAt, extractWaveSamples, extractNoiseInstruments } from './extractors/audio';
 import { extractPikachuClip, pikachuClipFile, PIKACHU_CLIP_NUMBERS } from './extractors/pikachu_pcm';
-import { extractFontGraphics, extractTilesetGraphics, extractAllAdditionalGraphics } from './extractors/graphics';
+import { extractFontGraphics, extractTilesetGraphics, extractFlowerTilePatterns, extractAllAdditionalGraphics } from './extractors/graphics';
 import { extractAllPokemonSprites } from './extractors/sprites';
 import { readMoveNames, readMoveDisplayNames, readItemNames, readItemDisplayNames, readTrainerClassNames, readPokemonInternalNames, readMonsterNames } from './extractors/text';
 import { extractGameText } from './extractors/game_text';
@@ -167,6 +167,8 @@ export async function extractRom(
   data.jsonData['stat_mod_text.json'] = extractStatModText(rom);
   data.jsonData['vitamin_stats.json'] = extractVitaminStats(rom);
   data.jsonData['yellow_intro.json'] = extractYellowIntro(rom);
+  data.jsonData['tileset_animations.json'] = extractTilesetAnimations(rom);
+  data.jsonData['flower_tiles.json'] = extractFlowerTilePatterns(rom);
 
   // ── JSON data extractors ──
 

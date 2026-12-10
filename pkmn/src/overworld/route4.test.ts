@@ -203,7 +203,8 @@ describe('B1 checkpoint-01 Route 4 and Mt. Moon Pokécenter', () => {
     'enters %s from its Route 4 door', async (name, x) => {
       await world('Route4', x, 6);
       host.player.direction = 'up';
-      for (let i = 0; i < 80; i++) { tick(['up']); await Promise.resolve(); }
+      for (let i = 0; i < 80 && host.gameMap.mapData?.name === 'Route4'; i++) { tick(['up']); await Promise.resolve(); }
+      for (let i = 0; i < 80 && host.state !== 'overworld'; i++) { tick(); await Promise.resolve(); }
       expect(host.gameMap.mapData?.name).toBe(name);
       expect(host.state).toBe('overworld');
     });

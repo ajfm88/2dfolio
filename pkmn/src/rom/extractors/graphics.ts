@@ -7,6 +7,7 @@ import {
   TRADE_GAME_BOY_GFX, TRADE_LINK_CABLE_GFX, TRADE_CABLE_BALL_GFX, TRADE_BUBBLE_GFX,
   TRADE_GAME_BOY_TILEMAP, TRADE_LINK_CABLE_TILEMAP,
   FONT_GRAPHICS, TILESETS, TILESET_HEADER_SIZE, NUM_TILESETS,
+  FLOWER_TILE_1, FLOWER_TILE_2, FLOWER_TILE_3,
   TEXT_BOX_GRAPHICS,
   HP_BAR_AND_STATUS, BATTLE_HUD_TILES_1, BATTLE_HUD_TILES_2, BATTLE_HUD_TILES_3,
   ED_TILE, P_TILE, POKEBALL_TILES, MOVE_ANIM_TILES_0, MOVE_ANIM_TILES_1,
@@ -15,6 +16,7 @@ import {
   GAMEFREAK_LOGO_GFX,
   TITLE_POKEMON_LOGO_TILEMAP, TITLE_PIKA_BUBBLE_TILEMAP, TITLE_PIKACHU_TILEMAP,
   SHOCK_EMOTE,
+  HEART_EMOTE,
   QUESTION_EMOTE,
   ZZZ_EMOTE,
   RED_PIC_FRONT, RED_PIC_BACK, PROF_OAK_PIC_BACK, OLD_MAN_PIC_BACK, GHOST_PIC, FOSSIL_KABUTOPS_PIC, FOSSIL_AERODACTYL_PIC, SHRINK_PIC_1, SHRINK_PIC_2,
@@ -27,6 +29,7 @@ import {
   SPRITE_SHEET_PTRS,
   TRAINER_PIC_OFFSETS,
   PIKACHU_EMOTION_SPRITES,
+  RED_BIKE_SPRITE,
 } from '../rom_offsets';
 import { decode1bpp, decode2bpp } from '../tile_decoder';
 import { decompressSprite } from '../sprite_decompress';
@@ -130,7 +133,18 @@ export function extractTilesetGraphics(rom: BinaryReader): Record<string, ImageD
     result[url] = imageData;
   }
 
+  const flowerOffsets = [FLOWER_TILE_1, FLOWER_TILE_2, FLOWER_TILE_3];
+  flowerOffsets.forEach((offset, index) => {
+    result[`/gfx/tilesets/flower/flower${index + 1}.png`] = decode2bpp(rom.readBytes(offset, 16), 1);
+  });
+
   return result;
+}
+
+/** The VBlank flower frames, in the order selected by UpdateMovingBgTiles. */
+export function extractFlowerTilePatterns(rom: BinaryReader): number[][] {
+  return [FLOWER_TILE_1, FLOWER_TILE_2, FLOWER_TILE_3]
+    .map(offset => Array.from(rom.readBytes(offset, 16)));
 }
 
 /**
@@ -478,6 +492,7 @@ export function extractEmotes(rom: BinaryReader): Record<string, ImageData> {
   const emotes: { name: string; offset: number }[] = [
     { name: 'shock', offset: SHOCK_EMOTE },
     { name: 'question', offset: QUESTION_EMOTE },
+    { name: 'heart', offset: HEART_EMOTE },
     { name: 'zzz',   offset: ZZZ_EMOTE },
   ];
   for (const e of emotes) {
@@ -745,6 +760,9 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
 } {
   const images: Record<string, ImageData> = {};
   const binaries: Record<string, Uint8Array> = {};
+
+  // RedBikeSprite is copied as two 12-tile halves by LoadPlayerSpriteGraphicsCommon.
+  images['/gfx/sprites/red_bike.png'] = decode2bpp(rom.readBytes(RED_BIKE_SPRITE, 24 * 16), 2);
 
   // Internal trade movie: tile order is preserved for the source tilemaps.
   images['/gfx/trade/game_boy.png'] = decode2bpp(rom.readBytes(TRADE_GAME_BOY_GFX, 34 * 16), 1);

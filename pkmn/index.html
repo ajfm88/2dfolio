@@ -204,22 +204,7 @@
 
   <body>
     <canvas id="screen"></canvas>
-    <div id="touch-controls">
-      <div class="touch-dpad">
-        <button class="touch-btn dpad-up" data-btn="up">▲</button>
-        <button class="touch-btn dpad-down" data-btn="down">▼</button>
-        <button class="touch-btn dpad-left" data-btn="left">◀</button>
-        <button class="touch-btn dpad-right" data-btn="right">▶</button>
-      </div>
-      <div class="touch-actions">
-        <button class="touch-btn btn-a" data-btn="a">A</button>
-        <button class="touch-btn btn-b" data-btn="b">B</button>
-      </div>
-      <div class="touch-meta">
-        <button class="touch-btn btn-select" data-btn="select">SELECT</button>
-        <button class="touch-btn btn-start" data-btn="start">START</button>
-      </div>
-    </div>
+    <!-- Touch controls are built at runtime by initTouchControls() (src/input/touch.ts). -->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

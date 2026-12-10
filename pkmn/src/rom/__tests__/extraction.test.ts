@@ -1047,17 +1047,17 @@ describe('Map extraction', () => {
     'Route2', 'Route2Gate', 'Route2TradeHouse', 'DiglettsCaveRoute2',
     'ViridianForest', 'ViridianForestSouthGate', 'ViridianForestNorthGate',
     'PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse',
-    'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'Route5', 'Route5Gate', 'UndergroundPathRoute5',
+    'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5',
     'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth',
     'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
     'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
     // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart.
     'VermilionCity', 'VermilionPokecenter', 'VermilionMart',
     // C1 checkpoint-04: the three small houses.
-    'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
+    'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse', 'PokemonFanClub',
   ];
 
-  it('should extract all 59 maps', () => {
+  it('should extract all 61 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

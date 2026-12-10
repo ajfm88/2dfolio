@@ -153,6 +153,8 @@ describe('small handlers from the cartridge branches', () => {
       'Route25:10': 'A5b4 pickup',
       // C1 checkpoint-02: Route 6's six trainers are TRAINER_MAPS trainers (TalkToTrainer headers), not handlers.
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route6:${n + 1}`, 'C1 trainer header'])),
+      // Note 249: Route 21's nine trainers are TRAINER_MAPS trainers too (TalkToTrainer headers), not handlers.
+      ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`Route21:${n + 1}`, 'note 249 trainer header'])),
       ...Object.fromEntries(Array.from({ length: 7 }, (_, n) => [`MtMoon1F:${n + 1}`, 'A5b4 trainer'])),
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`MtMoon1F:${n + 8}`, 'A5b4 pickup'])),
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`MtMoonB2F:${n + 3}`, 'A5b4 trainer'])),
@@ -180,9 +182,13 @@ describe('small handlers from the cartridge branches', () => {
     // VermilionPokecenter:1, :4 and :5 (nurse, cable club, Chansey): 128 + 7 = 135. Machop (:5) is a plain text call here, so it is not counted.
     // C1 checkpoint-04 adds VermilionOldRodHouse:1 (the guru's text_asm handler): 136. The Pidgey (text_far + PlayCry) is a
     // plain text call here, like the Machop, so it is not counted either.
-    expect(seen).toHaveLength(136); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // C1 checkpoint-05 adds PokemonFanClub:1-5 (the fans, Pokemon and chairman handlers); its receptionist is plain text.
+    // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
+    expect(seen).toHaveLength(150); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7', 'VermilionMart:1', 'VermilionOldRodHouse:1',
       'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
+    expect(seen.filter(key => key.startsWith('PokemonFanClub')).sort()).toEqual([
+      'PokemonFanClub:1', 'PokemonFanClub:2', 'PokemonFanClub:3', 'PokemonFanClub:4', 'PokemonFanClub:5']);
     expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });

@@ -8,6 +8,9 @@
 export const ROM_SHA1 = 'cc7d03262ebfaf2f06772c1a480c7d9d5f4a38e1';
 export const ROM_SIZE = 1048576; // 1MB
 
+/** RedBikeSprite (gfx/sprites/red_bike.2bpp), 24 tiles loaded as two 12-tile halves. */
+export const RED_BIKE_SPRITE = symToOffset(0x05, 0x43f1);
+
 /** Convert bank:address from .sym file to ROM file offset */
 export function symToOffset(bank: number, addr: number): number {
   return bank * 0x4000 + (addr & 0x3FFF);
@@ -132,6 +135,11 @@ export const TILESETS           = symToOffset(0x03, 0x4558);  // 25 tileset head
 export const TILESET_HEADER_SIZE = 12;
 export const NUM_TILESETS       = 25;
 
+// UpdateMovingBgTiles (home/vcopy.asm): the three 2bpp tiles copied to BG tile $03.
+export const FLOWER_TILE_1 = symToOffset(0x00, 0x1cd5);
+export const FLOWER_TILE_2 = symToOffset(0x00, 0x1ce5);
+export const FLOWER_TILE_3 = symToOffset(0x00, 0x1cf5);
+
 // ── Graphics ──────────────────────────────────────────────────
 export const FONT_GRAPHICS      = symToOffset(0x04, 0x4600);  // 1bpp font tiles
 export const SPRITE_SHEET_PTRS  = symToOffset(0x05, 0x42a9);  // overworld sprite pointers
@@ -212,6 +220,7 @@ export const TITLE_PIKACHU_TILEMAP      = symToOffset(0x3d, 0x468f);  // 108 byt
 // Emote sprites
 export const SHOCK_EMOTE    = symToOffset(0x10, 0x51e5);  // 2bpp, 4 tiles
 export const QUESTION_EMOTE = symToOffset(0x10, 0x5225);  // 2bpp, 4 tiles, QuestionEmote
+export const HEART_EMOTE    = symToOffset(0x10, 0x52e5);  // 2bpp, 4 tiles, HeartEmote
 export const ZZZ_EMOTE      = symToOffset(0x10, 0x5365);  // ZzzEmote — 2bpp, 4 tiles (V2c CP2)
 
 // Player sprites (compressed .pic format)
@@ -388,6 +397,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Route6: { offset: symToOffset(0x16, 0x4f60), bank: 0x16, count: 7 },
   Route6Gate: { offset: symToOffset(0x07, 0x59c2), bank: 0x07, count: 3 },
   UndergroundPathRoute6: { offset: symToOffset(0x17, 0x5602), bank: 0x17, count: 1 },
+  // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
+  Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
   Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
   BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },
@@ -432,6 +443,7 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   VermilionPidgeyHouse: { offset: symToOffset(0x07, 0x5408), bank: 0x07, count: 3 },
   VermilionOldRodHouse: { offset: symToOffset(0x15, 0x6063), bank: 0x15, count: 1 },
   VermilionTradeHouse:  { offset: symToOffset(0x06, 0x5d14), bank: 0x06, count: 1 },
+  PokemonFanClub:       { offset: symToOffset(0x16, 0x5a93), bank: 0x16, count: 6 },
   CeruleanTrashedHouse: { offset: symToOffset(0x07, 0x4ed3), bank: 0x07, count: 3 },
   CeruleanBadgeHouse: { offset: symToOffset(0x1d, 0x4659), bank: 0x1d, count: 1 },
   CeruleanMelaniesHouse: { offset: symToOffset(0x07, 0x4f44), bank: 0x07, count: 4 },
@@ -490,6 +502,7 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   billsHouseEnterSeparatorDown: { offset: symToOffset(0x07, 0x614d), length: 5 },
   billsHouseEnterSeparatorNotDown: { offset: symToOffset(0x07, 0x6152), length: 8 },
   billsHouseExitSeparator: { offset: symToOffset(0x07, 0x61dc), length: 3 },
+  pokemonFanClubPikachuRunsToClefairy: { offset: symToOffset(0x16, 0x5a8c), length: 7 },
 } as const;
 
 // Internal trade movie graphics and tilemaps (pret symbols).

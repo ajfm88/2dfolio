@@ -11,6 +11,7 @@ import { TextBox } from './text/textbox';
 import { getOwnedList, getSeenList } from './pokedex_state';
 import { loadGame } from './save';
 import type { GameButton } from './core';
+import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
 
 beforeAll(async () => { await loadMainBattleRig(); await loadInGameTrades(); });
 beforeEach(() => {
@@ -122,4 +123,56 @@ it.each([false, true])('runs the real movie, field return and retained result te
     expect(status()).toEqual(['AfterTrade1Text']);
     expect(new Set(returns.mock.instances).size).toBe(1);
   }
+});
+
+// checkpoint-01 repair (note 245 section 4): the trade's DisplayPartyMenu (in_game_trades.asm:95) and, through
+// TryEvolvingMon -> EvolutionAfterBattle, its forced evolution both save, zero and restore hTileAnimations.
+const LIVE = TILE_ANIM_WATER_FLOWER;
+const flag = (): number => getTileAnimationState().hTileAnimations;
+function countersMove(frames = 40): boolean {
+  const before = getTileAnimationState();
+  let moved = false;
+  for (let i = 0; i < frames; i++) {
+    tick(); const now = getTileAnimationState();
+    moved ||= now.counter1 !== before.counter1 || now.counter2 !== before.counter2;
+  }
+  return moved;
+}
+
+it.each(['a', 'b'] as const)('the trade party chooser freezes hTileAnimations and %s restores it', async key => {
+  await world('Route2TradeHouse', 2, 2, [mon(35, 19), mon(19)]);
+  setTileAnimationFlag(LIVE);
+  interact();
+  until(() => flag() === 0, press);
+  expect(host.state).toBe('script');
+  const frozen = getTileAnimationState();
+  for (let i = 0; i < 40; i++) tick();
+  expect(flag()).toBe(0);
+  expect(getTileAnimationState()).toMatchObject({ counter1: frozen.counter1, counter2: frozen.counter2 });
+  until(() => flag() === LIVE, () => frameNow() % 4 === 0 ? [key] : []);
+  expect(countersMove()).toBe(true);
+});
+
+it('the forced trade evolution restores hTileAnimations to its pre-evolution value and the water keeps stepping', async () => {
+  const given = mon(104, 19);
+  given.nickname = 'BUD'; given.otName = 'BLUE'; given.otId = 0x1234;
+  await world('Route2TradeHouse', 2, 2, [given, mon(19)]);
+  setTileAnimationFlag(LIVE);
+  const returns = vi.spyOn(TradeReturnProgram.prototype, 'advance');
+  host.startScript(tradeDialogue(9, host.playerParty));
+  until(() => flag() === 0, press); // the chooser
+  until(() => flag() === LIVE, press); // HandlePartyMenuInput returns the choice
+  until(() => host.tradeLoading, press);
+  await vi.waitFor(() => expect(host.tradeLoading).toBe(false));
+  until(() => returns.mock.instances.length > 0, press);
+  const ret = returns.mock.instances[0] as TradeReturnProgram;
+  until(() => ret.phase === 'forced-evolution', press);
+  await new Promise(resolve => setTimeout(resolve, 0)); // allow the existing evolution sprite loader to finish
+  // The first frame of the presentation is the cartridge's own zero write (evolution.asm), saved by EvolutionAfterBattle.
+  until(() => flag() === 0, () => frameNow() % 2 ? ['b', 'a'] : []);
+  until(() => ret.phase !== 'forced-evolution', () => frameNow() % 2 ? ['b', 'a'] : []);
+  expect(host.playerParty[1].species.id).toBe(68);
+  until(() => host.state === 'overworld', press);
+  expect(flag()).toBe(LIVE); // .done pops it on every path, before the link-state check
+  expect(countersMove()).toBe(true);
 });
