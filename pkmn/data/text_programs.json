@@ -4691,6 +4691,497 @@
         "program": "_Route6Youngster2EndBattleText"
       }
     ],
+    "SSAnne1FRoomsCooltrainerFAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsCooltrainerFAfterBattleText"
+      }
+    ],
+    "SSAnne1FRoomsCooltrainerFBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsCooltrainerFBattleText"
+      }
+    ],
+    "SSAnne1FRoomsCooltrainerFEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsCooltrainerFEndBattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman1AfterBattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman1BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman1BattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman1EndBattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman2AfterBattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman2BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman2BattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman2EndBattleText"
+      }
+    ],
+    "SSAnne1FRoomsGentleman3Text": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGentleman3Text"
+      }
+    ],
+    "SSAnne1FRoomsGirl1Text": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGirl1Text"
+      }
+    ],
+    "SSAnne1FRoomsGirl2Text": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsGirl2Text"
+      }
+    ],
+    "SSAnne1FRoomsLittleGirlText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsLittleGirlText"
+      }
+    ],
+    "SSAnne1FRoomsMiddleAgedManText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsMiddleAgedManText"
+      }
+    ],
+    "SSAnne1FRoomsWigglytuffText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsWigglytuffText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SSAnne1FRoomsYoungsterAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsYoungsterAfterBattleText"
+      }
+    ],
+    "SSAnne1FRoomsYoungsterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsYoungsterBattleText"
+      }
+    ],
+    "SSAnne1FRoomsYoungsterEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FRoomsYoungsterEndBattleText"
+      }
+    ],
+    "SSAnne1FSailorText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FSailorText"
+      }
+    ],
+    "SSAnne1FWaiterText": [
+      {
+        "op": "far",
+        "program": "_SSAnne1FWaiterText"
+      }
+    ],
+    "SSAnne2FRivalCutMasterText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRivalCutMasterText"
+      }
+    ],
+    "SSAnne2FRoomsCooltrainerFAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsCooltrainerFAfterBattleText"
+      }
+    ],
+    "SSAnne2FRoomsCooltrainerFBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsCooltrainerFBattleText"
+      }
+    ],
+    "SSAnne2FRoomsCooltrainerFEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsCooltrainerFEndBattleText"
+      }
+    ],
+    "SSAnne2FRoomsFisherAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsFisherAfterBattleText"
+      }
+    ],
+    "SSAnne2FRoomsFisherBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsFisherBattleText"
+      }
+    ],
+    "SSAnne2FRoomsFisherEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsFisherEndBattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman1AfterBattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman1BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman1BattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman1EndBattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman2AfterBattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman2BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman2BattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman2EndBattleText"
+      }
+    ],
+    "SSAnne2FRoomsGentleman4Text.Text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman4Text"
+      }
+    ],
+    "SSAnne2FRoomsGrampsText.Text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGrampsText"
+      }
+    ],
+    "SSAnne2FRoomsPrintBeautyText.text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsBeautyText"
+      }
+    ],
+    "SSAnne2FRoomsPrintBrunetteGirlText.text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsBrunetteGirlText"
+      }
+    ],
+    "SSAnne2FRoomsPrintGentleman5Text.text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsGentleman5Text"
+      }
+    ],
+    "SSAnne2FRoomsPrintLittleBoyText.text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRoomsLittleBoyText"
+      }
+    ],
+    "SSAnne2FWaiterText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FWaiterText"
+      }
+    ],
+    "SSAnne3FSailorText": [
+      {
+        "op": "far",
+        "program": "_SSAnne3FSailorText"
+      }
+    ],
+    "SSAnneB1FRoomsFisherAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsFisherAfterBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsFisherBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsFisherBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsFisherEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsFisherEndBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsMachokeText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsMachokeText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SSAnneB1FRoomsSailor1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor1AfterBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor1BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor1BattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor1EndBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor2AfterBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor2BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor2BattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor2EndBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor3AfterBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor3BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor3BattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor3EndBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor4AfterBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor4BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor4BattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor4EndBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor5AfterBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor5BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor5BattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSailor5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSailor5EndBattleText"
+      }
+    ],
+    "SSAnneB1FRoomsSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_SSAnneB1FRoomsSuperNerdText"
+      }
+    ],
+    "SSAnneBowCooltrainerMText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowCooltrainerMText"
+      }
+    ],
+    "SSAnneBowSailor1Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor1Text"
+      }
+    ],
+    "SSAnneBowSailor2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor2AfterBattleText"
+      }
+    ],
+    "SSAnneBowSailor2BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor2BattleText"
+      }
+    ],
+    "SSAnneBowSailor2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor2EndBattleText"
+      }
+    ],
+    "SSAnneBowSailor3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor3AfterBattleText"
+      }
+    ],
+    "SSAnneBowSailor3BattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor3BattleText"
+      }
+    ],
+    "SSAnneBowSailor3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSailor3EndBattleText"
+      }
+    ],
+    "SSAnneBowSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_SSAnneBowSuperNerdText"
+      }
+    ],
+    "SSAnneKitchenCook1Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook1Text"
+      }
+    ],
+    "SSAnneKitchenCook2Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook2Text"
+      }
+    ],
+    "SSAnneKitchenCook3Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook3Text"
+      }
+    ],
+    "SSAnneKitchenCook4Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook4Text"
+      }
+    ],
+    "SSAnneKitchenCook5Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook5Text"
+      }
+    ],
+    "SSAnneKitchenCook6Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook6Text"
+      }
+    ],
+    "SSAnneKitchenCook7EelsAuBarbecueText": [
+      {
+        "op": "text",
+        "text": "Eels au Barbecue!\fLes guests will\nmutiny, I fear.<DONE>"
+      }
+    ],
+    "SSAnneKitchenCook7PrimeBeefSteakText": [
+      {
+        "op": "text",
+        "text": "Prime Beef Steak!\fBut, have I enough\nfillets du beef?<DONE>"
+      }
+    ],
+    "SSAnneKitchenCook7SalmonDuSaladText": [
+      {
+        "op": "text",
+        "text": "Salade de Salmon!\fLes guests may\ngripe it's fish\nagain, however!<DONE>"
+      }
+    ],
+    "SSAnneKitchenCook7Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "SSAnneKitchenCook7Text.MainCourseIsText": [
+      {
+        "op": "far",
+        "program": "_SSAnneKitchenCook7MainCourseIsText"
+      }
+    ],
     "SafariZoneAngryText": [
       {
         "op": "far",
@@ -5298,6 +5789,18 @@
       {
         "op": "far",
         "program": "_VermilionCitySailor2Text"
+      }
+    ],
+    "VermilionDockUnusedText": [
+      {
+        "op": "far",
+        "program": "_VermilionDockUnusedText"
+      }
+    ],
+    "VermilionGymTrashText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymTrashText"
       }
     ],
     "VermilionMartCooltrainerFText": [
@@ -11184,6 +11687,474 @@
         "text": "Hurry, get away!<PROMPT>"
       }
     ],
+    "_SSAnne1FRoomsCooltrainerFAfterBattleText": [
+      {
+        "op": "text",
+        "text": "You hurt my poor\nworldly POKéMON!\fI demand that you\nheal them at a\nPOKéMON CENTER!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsCooltrainerFBattleText": [
+      {
+        "op": "text",
+        "text": "I collected these\nPOKéMON from all\naround the world!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsCooltrainerFEndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh no!\nI went around the\nworld for these!<PROMPT>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You should be\nnice to friends!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman1BattleText": [
+      {
+        "op": "text",
+        "text": "I travel alone\non my journeys!\fMy POKéMON are my\nonly friends!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman1EndBattleText": [
+      {
+        "op": "text",
+        "text": "My, my\nfriends...<PROMPT>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wish to be left\nalone! Get out!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman2BattleText": [
+      {
+        "op": "text",
+        "text": "You pup! How dare\nyou barge in!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Humph!\nYou rude child!<PROMPT>"
+      }
+    ],
+    "_SSAnne1FRoomsGentleman3Text": [
+      {
+        "op": "text",
+        "text": "Ssh! I'm a GLOBAL\nPOLICE agent!\fI'm on the trail\nof TEAM ROCKET!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsGirl1Text": [
+      {
+        "op": "text",
+        "text": "Waiter, I would\nlike a cherry pie\nplease!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsGirl2Text": [
+      {
+        "op": "text",
+        "text": "We are cruising\naround the world.<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsLittleGirlText": [
+      {
+        "op": "text",
+        "text": "I always travel\nwith WIGGLYTUFF!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsMiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "A cruise is so\nelegant yet cozy!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsWigglytuffText": [
+      {
+        "op": "text",
+        "text": "WIGGLYTUFF: Puup\npupuu!"
+      }
+    ],
+    "_SSAnne1FRoomsYoungsterAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Let me be your\nfriend, OK?\fThen we can trade\nPOKéMON!<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsYoungsterBattleText": [
+      {
+        "op": "text",
+        "text": "I love POKéMON!\nDo you?<DONE>"
+      }
+    ],
+    "_SSAnne1FRoomsYoungsterEndBattleText": [
+      {
+        "op": "text",
+        "text": "Wow! \nYou're great!<PROMPT>"
+      }
+    ],
+    "_SSAnne1FSailorText": [
+      {
+        "op": "text",
+        "text": "The passengers\nare restless!\fYou might be\nchallenged by the\nmore bored ones!<DONE>"
+      }
+    ],
+    "_SSAnne1FWaiterText": [
+      {
+        "op": "text",
+        "text": "Bonjour!\nI am le waiter on\nthis ship!\fI will be happy\nto serve you any-\nthing you please!\fAh! Le strong\nsilent type!<DONE>"
+      }
+    ],
+    "_SSAnne2FRivalCutMasterText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: I heard\nthere was a CUT\nmaster on board.\fBut, he was just a\nseasick, old man!\fBut, CUT itself is\nreally useful!\fYou should go see\nhim! Smell ya!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsBeautyText": [
+      {
+        "op": "text",
+        "text": "I hear many people\nget seasick!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsBrunetteGirlText": [
+      {
+        "op": "text",
+        "text": "The CAPTAIN looked\nreally sick and\npale!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsCooltrainerFAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Oh, I adore your\nstrong POKéMON!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsCooltrainerFBattleText": [
+      {
+        "op": "text",
+        "text": "I never saw you\nat the party.<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsCooltrainerFEndBattleText": [
+      {
+        "op": "text",
+        "text": "Take\nit easy!<PROMPT>"
+      }
+    ],
+    "_SSAnne2FRoomsFisherAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Party?\fThe cruise ship's\nparty should be\nover by now.<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsFisherBattleText": [
+      {
+        "op": "text",
+        "text": "Check out what I\nfished up!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsFisherEndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nall out!<PROMPT>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "15 years ago, I\nwould have won!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman1BattleText": [
+      {
+        "op": "text",
+        "text": "Competing against\nthe young keeps\nme youthful.<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Good\nfight! Ah, I feel\nyoung again!<PROMPT>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I prefer strong\nand rare POKéMON.<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman2BattleText": [
+      {
+        "op": "text",
+        "text": "Which do you like,\na strong or a\nrare POKéMON?<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I must\nsalute you!<PROMPT>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman3Text": [
+      {
+        "op": "text",
+        "text": "In all my travels,\nI've never seen\nany POKéMON sleep\nlike this one!\fIt was something\nlike this!<PROMPT>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman4Text": [
+      {
+        "op": "text",
+        "text": "Ah yes, I have\nseen some POKéMON\nferry people\nacross the water!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsGentleman5Text": [
+      {
+        "op": "text",
+        "text": "Have you gone to\nthe SAFARI ZONE\nin FUCHSIA CITY?\fIt had many rare\nkinds of POKéMON!!<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsGrampsText": [
+      {
+        "op": "text",
+        "text": "POKéMON can CUT\ndown small bushes.<DONE>"
+      }
+    ],
+    "_SSAnne2FRoomsLittleBoyText": [
+      {
+        "op": "text",
+        "text": "Me and my Daddy\nthink the SAFARI\nZONE is awesome!<DONE>"
+      }
+    ],
+    "_SSAnne2FWaiterText": [
+      {
+        "op": "text",
+        "text": "This ship, she is\na luxury liner\nfor trainers!\fAt every port, we\nhold parties with\ninvited trainers!<DONE>"
+      }
+    ],
+    "_SSAnne3FSailorText": [
+      {
+        "op": "text",
+        "text": "Our CAPTAIN is a\nsword master!\fHe even teaches\nCUT to POKéMON!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsFisherAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I was going to\nmake you my\nassistant too!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsFisherBattleText": [
+      {
+        "op": "text",
+        "text": "Hello stranger!\nStop and chat!\fAll my POKéMON\nare from the sea!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsFisherEndBattleText": [
+      {
+        "op": "text",
+        "text": "Darn!\nI let that one\nget away!<PROMPT>"
+      }
+    ],
+    "_SSAnneB1FRoomsMachokeText": [
+      {
+        "op": "text",
+        "text": "MACHOKE: Gwoh!\nGoggoh!"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Haha! Want to be\na sailor, mate?<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor1BattleText": [
+      {
+        "op": "text",
+        "text": "You know what they\nsay about sailors\nand fighting!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Right!\nGood fight, mate!<PROMPT>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Did you see the\nFISHING GURU in\nVERMILION CITY?<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor2BattleText": [
+      {
+        "op": "text",
+        "text": "My sailor's pride\nis at stake!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Your\nspirit sank me!<PROMPT>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "We caught all our\nPOKéMON while\nout at sea!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor3BattleText": [
+      {
+        "op": "text",
+        "text": "Us sailors have\nPOKéMON too!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor3EndBattleText": [
+      {
+        "op": "text",
+        "text": "OK, \nyou're not bad.<PROMPT>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Sea POKéMON live\nin deep water.\nYou'll need a ROD!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor4BattleText": [
+      {
+        "op": "text",
+        "text": "I like feisty\nkids like you!"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Argh!\nLost it!<PROMPT>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Jellyfish some-\ntimes drift into\nthe ship.<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor5BattleText": [
+      {
+        "op": "text",
+        "text": "Matey, you're\nwalking the plank\nif you lose!<DONE>"
+      }
+    ],
+    "_SSAnneB1FRoomsSailor5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Argh!\nBeaten by a kid!<PROMPT>"
+      }
+    ],
+    "_SSAnneB1FRoomsSuperNerdText": [
+      {
+        "op": "text",
+        "text": "My buddy, MACHOKE,\nis super strong!\fHe has enough\nSTRENGTH to move\nbig rocks!<DONE>"
+      }
+    ],
+    "_SSAnneBowCooltrainerMText": [
+      {
+        "op": "text",
+        "text": "Urf. I feel ill.\fI stepped out to\nget some air.<DONE>"
+      }
+    ],
+    "_SSAnneBowSailor1Text": [
+      {
+        "op": "text",
+        "text": "Scrubbing decks\nis hard work!<DONE>"
+      }
+    ],
+    "_SSAnneBowSailor2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "How many kinds of\nPOKéMON do you\nthink there are?<DONE>"
+      }
+    ],
+    "_SSAnneBowSailor2BattleText": [
+      {
+        "op": "text",
+        "text": "Hey matey!\fLet's do a little\njig!<DONE>"
+      }
+    ],
+    "_SSAnneBowSailor2EndBattleText": [
+      {
+        "op": "text",
+        "text": "You're\nimpressive!<PROMPT>"
+      }
+    ],
+    "_SSAnneBowSailor3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My Pa said there\nare 100 kinds of\nPOKéMON. I think\nthere are more.<DONE>"
+      }
+    ],
+    "_SSAnneBowSailor3BattleText": [
+      {
+        "op": "text",
+        "text": "Ahoy there!\nAre you seasick?<DONE>"
+      }
+    ],
+    "_SSAnneBowSailor3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I was\njust careless!<PROMPT>"
+      }
+    ],
+    "_SSAnneBowSuperNerdText": [
+      {
+        "op": "text",
+        "text": "The party's over.\nThe ship will be\ndeparting soon.<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook1Text": [
+      {
+        "op": "text",
+        "text": "You, mon petit!\nWe're busy here!\nOut of the way!<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook2Text": [
+      {
+        "op": "text",
+        "text": "I saw an odd ball\nin the trash.<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook3Text": [
+      {
+        "op": "text",
+        "text": "I'm so busy I'm\ngetting dizzy!<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook4Text": [
+      {
+        "op": "text",
+        "text": "Hum-de-hum-de-\nho...\fI peel spuds\nevery day!\nHum-hum...<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook5Text": [
+      {
+        "op": "text",
+        "text": "Did you hear about\nSNORLAX?\fAll it does is\neat and sleep!<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook6Text": [
+      {
+        "op": "text",
+        "text": "Snivel...Sniff...\fI only get to\npeel onions...\nSnivel...<DONE>"
+      }
+    ],
+    "_SSAnneKitchenCook7MainCourseIsText": [
+      {
+        "op": "text",
+        "text": "Er-hem! Indeed I\nam le CHEF!\fLe main course is<PROMPT>"
+      }
+    ],
     "_SSTicketNoRoomText": [
       {
         "op": "text",
@@ -11910,6 +12881,18 @@
       {
         "op": "text",
         "text": "VERMILION CITY\nThe Port of\nExquisite Sunsets<DONE>"
+      }
+    ],
+    "_VermilionDockUnusedText": [
+      {
+        "op": "text",
+        "text": "<DONE>"
+      }
+    ],
+    "_VermilionGymTrashText": [
+      {
+        "op": "text",
+        "text": "Nope, there's\nonly trash here.<DONE>"
       }
     ],
     "_VermilionMartCooltrainerFText": [
@@ -14001,6 +14984,216 @@
       {
         "call": "printText",
         "program": "VermilionCityPrintHarborSignText.text"
+      }
+    ],
+    "VermilionDock_TextPointers": [
+      {
+        "call": "text",
+        "program": "VermilionDockUnusedText"
+      }
+    ],
+    "SSAnne1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "SSAnne1FWaiterText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FSailorText"
+      }
+    ],
+    "SSAnne2F_TextPointers": [
+      {
+        "call": "text",
+        "program": "SSAnne2FWaiterText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne2FRivalCutMasterText"
+      }
+    ],
+    "SSAnne2FRooms_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "SSAnne2FRoomsGentleman4Text.Text"
+      },
+      {
+        "call": "printText",
+        "program": "SSAnne2FRoomsGrampsText.Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "SSAnne2FRoomsPrintGentleman5Text.text"
+      },
+      {
+        "call": "printText",
+        "program": "SSAnne2FRoomsPrintLittleBoyText.text"
+      },
+      {
+        "call": "printText",
+        "program": "SSAnne2FRoomsPrintBrunetteGirlText.text"
+      },
+      {
+        "call": "printText",
+        "program": "SSAnne2FRoomsPrintBeautyText.text"
+      }
+    ],
+    "SSAnne3F_TextPointers": [
+      {
+        "call": "text",
+        "program": "SSAnne3FSailorText"
+      }
+    ],
+    "SSAnneBow_TextPointers": [
+      {
+        "call": "text",
+        "program": "SSAnneBowSuperNerdText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneBowSailor1Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneBowCooltrainerMText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SSAnne1FRooms_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FRoomsGirl1Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FRoomsMiddleAgedManText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FRoomsLittleGirlText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FRoomsWigglytuffText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FRoomsGirl2Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SSAnne1FRoomsGentleman3Text"
+      }
+    ],
+    "SSAnneB1F_TextPointers": [],
+    "SSAnneB1FRooms_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneB1FRoomsSuperNerdText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneB1FRoomsMachokeText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SSAnneKitchen_TextPointers": [
+      {
+        "call": "text",
+        "program": "SSAnneKitchenCook1Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneKitchenCook2Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneKitchenCook3Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneKitchenCook4Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneKitchenCook5Text"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneKitchenCook6Text"
+      },
+      {
+        "call": "handler"
       }
     ],
     "VermilionPokecenter_TextPointers": [

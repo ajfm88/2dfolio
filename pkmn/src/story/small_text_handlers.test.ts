@@ -35,6 +35,7 @@ import { currentOverworldRandom } from '../overworld/overworld_random';
 import { getOwnedList, getSeenList } from '../pokedex_state';
 import { loadBattleMoveData } from '../battle/battle_move_data';
 import { tradeDialogue } from './trade_dialogue';
+import { applyMapAutoTextBox } from '../text/auto_text_box';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: () => false,
   isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn() }));
@@ -98,6 +99,18 @@ describe('small handlers from the cartridge branches', () => {
       { type: 'printText', program: 'GotMapText', bindings: { stringBuffer: 'TOWN MAP' } },
       { type: 'setFlag', flag: 'GOT_TOWN_MAP' }], failCommands: [{ type: 'printText', program: 'BluesHouseDaisyBagFullText' }] });
   });
+  it('the 2F cabins restore the map view before opening Snorlax and suppress the initial text border', () => {
+    const commands = getTextHandler('SSAnne2FRooms', 5)!(ctx());
+    expect(commands).toEqual([
+      { type: 'displayOpen', autoBox: true },
+      { type: 'printText', program: '_SSAnne2FRoomsGentleman3Text' },
+      { type: 'displayHide' },
+      { type: 'displayPokedex', species: 0x84 },
+      { type: 'displayClose', outerWait: true },
+    ]);
+    expect(applyMapAutoTextBox(commands, 'SSAnne2FRooms')[0]).toEqual({ type: 'displayOpen', autoBox: false });
+    expect(getTextProgramData().programs._SSAnne2FRoomsGentleman3Text).toBeDefined();
+  });
   it('Mart has two direct displays, LEFT/UP/UP, Delay3, and gives only after the second close', () => {
     const commands = buildViridianMartParcelScript();
     expect(commands.map(c => c.type)).toEqual(['displayOpen', 'printText', 'displayClose', 'movePlayer', 'wait',
@@ -160,6 +173,16 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`MtMoonB2F:${n + 3}`, 'A5b4 trainer'])),
       'MtMoonB2F:9': 'A5b4 pickup',
       'MtMoonB2F:10': 'A5b4 pickup',
+      // C2 checkpoint-02 trainer headers and four pickup handlers use their shared engine paths.
+      ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`SSAnne1FRooms:${n + 1}`, 'C2 trainer header'])),
+      'SSAnne1FRooms:10': 'A5b4 pickup',
+      // C2 checkpoint-03: four upper cabin trainers, Snorlax's script, item balls, and two Bow trainers.
+      'SSAnne2F:2': 'custom rival battle script, outside this checkpoint',
+      ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`SSAnne2FRooms:${n + 1}`, 'C2 trainer header'])),
+      'SSAnne2FRooms:6': 'A5b4 pickup', 'SSAnne2FRooms:9': 'A5b4 pickup',
+      'SSAnneBow:4': 'C2 trainer header', 'SSAnneBow:5': 'C2 trainer header',
+      ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`SSAnneB1FRooms:${n + 1}`, 'C2 trainer header'])),
+      ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`SSAnneB1FRooms:${n + 9}`, 'A5b4 pickup'])),
       ...Object.fromEntries(Array.from({ length: 8 }, (_, n) => [`Route3:${n + 2}`, 'A5b4 trainer'])),
       'PewterGym:2': 'A5b4 trainer',
       'CeruleanGym:2': 'A5b4 trainer', 'CeruleanGym:3': 'A5b4 trainer',
@@ -184,9 +207,18 @@ describe('small handlers from the cartridge branches', () => {
     // plain text call here, like the Machop, so it is not counted either.
     // C1 checkpoint-05 adds PokemonFanClub:1-5 (the fans, Pokemon and chairman handlers); its receptionist is plain text.
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
-    expect(seen).toHaveLength(150); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
+    expect(seen).toHaveLength(175); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7', 'VermilionMart:1', 'VermilionOldRodHouse:1',
       'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
+    expect(seen.filter(key => key.startsWith('SSAnne')).sort()).toEqual([
+      'SSAnne2F:2',
+      'SSAnne1FRooms:1', 'SSAnne1FRooms:2', 'SSAnne1FRooms:3', 'SSAnne1FRooms:4', 'SSAnne1FRooms:10',
+      'SSAnne2FRooms:1', 'SSAnne2FRooms:2', 'SSAnne2FRooms:3', 'SSAnne2FRooms:4', 'SSAnne2FRooms:5',
+      'SSAnne2FRooms:6', 'SSAnne2FRooms:9', 'SSAnneBow:4', 'SSAnneBow:5',
+      'SSAnneB1FRooms:1', 'SSAnneB1FRooms:2', 'SSAnneB1FRooms:3', 'SSAnneB1FRooms:4', 'SSAnneB1FRooms:5',
+      'SSAnneB1FRooms:6', 'SSAnneB1FRooms:9', 'SSAnneB1FRooms:10', 'SSAnneB1FRooms:11', 'SSAnneKitchen:7',
+    ].sort());
     expect(seen.filter(key => key.startsWith('PokemonFanClub')).sort()).toEqual([
       'PokemonFanClub:1', 'PokemonFanClub:2', 'PokemonFanClub:3', 'PokemonFanClub:4', 'PokemonFanClub:5']);
     expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);

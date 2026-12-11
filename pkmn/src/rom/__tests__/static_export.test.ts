@@ -46,10 +46,14 @@ describe('static/ export: asset keys', () => {
   // C1 checkpoint-05 adds maps/PokemonFanClub, 352 → 353.
   // Tile animation checkpoint-01 adds tileset_animations.json and flower_tiles.json, 353 → 355.
   // Note 249 adds maps/Route21.json, 355 → 356.
-  it('includes item attributes, move sounds and tile-animation data in the JSON mirror (356 JSON total)', () => {
+  // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoint-03 adds four upper-deck maps, 362 → 366.
+  it('includes item attributes, move sounds and tile-animation data in the JSON mirror (366 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(356);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(366);
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
+    for (const name of ['VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
+      'SSAnneKitchen', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms'])
+      expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('maps/Route5.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route5Gate.json');
     expect(extracted.jsonData).toHaveProperty('maps/UndergroundPathRoute5.json');

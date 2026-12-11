@@ -65,6 +65,10 @@ const MAP_CONSTANTS: Record<string, string> = {
   BIKE_SHOP: 'BikeShop',
   // C1 checkpoint-03: Vermilion City's hidden MAX_ETHER and the Pokecenter's two hidden events (hidden_events.asm).
   VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter',
+  // C2 checkpoint-01: both hidden Kitchen trash cans and the Great Ball event (also indexed by hidden_item_coords.asm).
+  SS_ANNE_KITCHEN: 'SSAnneKitchen',
+  // C2 checkpoint-02: the lower-cabin Hyper Potion uses HiddenItems, which has no facing check.
+  SS_ANNE_B1F_ROOMS: 'SSAnneB1FRooms',
   // C1 checkpoint-05: the two wall-picture popups (hidden_events.asm).
   POKEMON_FAN_CLUB: 'PokemonFanClub',
 };
@@ -100,7 +104,8 @@ describe('hidden-event data', () => {
   it("every ROM hidden event on today's maps is in the data at pret's coordinates, in pret's order", () => {
     for (const map of MAPS) {
       const constant = Object.keys(MAP_CONSTANTS).find(key => MAP_CONSTANTS[key] === map);
-      const ours = (mapJson(map).hiddenEvents ?? []).map(e => `${e.x},${e.y}`);
+      const rows = mapJson(map).hiddenEvents ?? [];
+      const ours = rows.map(e => `${e.x},${e.y}`);
       if (map === 'RedsHouse1F') continue; // the TV: a bg_event the port keeps as two hidden-event rows (below)
       expect([map, ours]).toEqual([map, constant ? pret[constant].map(e => `${e.x},${e.y}`) : []]);
     }

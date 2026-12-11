@@ -202,6 +202,36 @@ describe('Bill field DisplayPokedex', () => {
     host.gameTick();
     expect(host.state).toBe('overworld');
   });
+
+  it('shows Snorlax before setting SEEN, and records it only after the Pokédex page closes', async () => {
+    restorePokedex([], []);
+    vi.spyOn(host.pokedexMenu, 'load').mockResolvedValue();
+    const show = vi.spyOn(host.pokedexMenu, 'showData').mockImplementation(() => {});
+    vi.spyOn(host.pokedexMenu, 'startDataCry').mockImplementation(() => {});
+    const update = vi.spyOn(host.pokedexMenu, 'update').mockReturnValue('open');
+    host.startScript([{ type: 'displayPokedex', species: 0x84 }]);
+    host.gameTick(); await Promise.resolve();
+    for (let i = 0; i < 4; i++) host.gameTick();
+    expect(show).toHaveBeenCalledWith(143, expect.objectContaining({ owned: false }));
+    expect(isSeen(143)).toBe(false);
+    update.mockReturnValue('closed');
+    host.gameTick();
+    expect(host.state).toBe('field_pokedex_return');
+    for (let i = 0; i < 9; i++) host.gameTick();
+    expect(isSeen(143)).toBe(false);
+    host.gameTick();
+    expect(isSeen(143)).toBe(true);
+  });
+});
+
+describe('C2 no-auto trainer dialogue', () => {
+  it('opens 2F cabin TalkToTrainer text without the initial border', async () => {
+    await host.handleWarpLoad('SSAnne2FRooms', 0); await host.finishFade(); host.state = 'overworld';
+    const npc = host.overworldDeps().npcs.find(candidate => candidate.data.id === 'gentleman1')!;
+    const show = vi.spyOn(host.textBox, 'show');
+    host.handleOverworldAction({ type: 'trainerText', npc });
+    expect(show).toHaveBeenCalledWith(npc.data.dialogue, expect.objectContaining({ autoBox: false }));
+  });
 });
 
 describe('checkpoint-02 main storage callback', () => {

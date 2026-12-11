@@ -1,0 +1,68 @@
+{
+  "name": "SSAnne3F",
+  "width": 10,
+  "height": 3,
+  "tileset": "SHIP",
+  "connections": [],
+  "blocks": [
+    18,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    17,
+    29,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    28,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "borderBlock": 12,
+  "warps": [
+    {
+      "x": 0,
+      "y": 3,
+      "destMap": "SSAnneBow",
+      "destWarpId": 0
+    },
+    {
+      "x": 19,
+      "y": 3,
+      "destMap": "SSAnne2F",
+      "destWarpId": 7
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "sailor",
+      "sprite": "sailor",
+      "x": 9,
+      "y": 3,
+      "movement": "walk",
+      "dialogue": "Our CAPTAIN is a\nsword master!\fHe even teaches\nCUT to POKéMON!",
+      "walkDir": "left_right"
+    }
+  ]
+}

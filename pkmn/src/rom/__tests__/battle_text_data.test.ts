@@ -40,7 +40,7 @@ function preservesA5b(file: TextProgramsFile): void {
 }
 
 it('keeps all 633 committed A5b programs and every map text pointer byte-identical', () => preservesA5b(committed));
-it('adds exactly 366 programs, leaving link-only and evolution texts out', () => {
+it('adds exactly 366 non-map programs, leaving link-only and evolution texts out', () => {
   // A5c3d checkpoint-03 adds TrainerEndBattleText and _TrainerNameText to the prior 360; A5c3e checkpoint-02 adds
   // DoYouWantToNicknameText and DontHavePokemonText with their two FAR children.
   // V3 checkpoint-01's 25 map programs are later map text (fixtures/later_map_text.ts), not battle programs.

@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 61 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(61); // C1 checkpoint-05: 59 + PokemonFanClub. Note 249: + Route21.
+it('every NPC of all 71 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(71); // C2 checkpoint-03 adds four upper-deck maps.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 61 maps is its pret object_event, once, in ROM order', () =
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(239); // C1 checkpoint-04 adds five to 219 → 224; checkpoint-05 adds the Fan Club's six (224 → 230). Note 249 adds Route 21's nine objects (230 → 239).
+  expect(npcs).toBe(291); // C2 checkpoint-03 adds 21 objects across the four upper-deck maps.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -84,7 +84,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ]);
 });
 
-it('each of today\'s 48 toggle rows finds its NPC by objectId', () => {
+  it('each of today\'s 55 toggle rows finds its NPC by objectId', () => {
   const ids: Record<string, number> = Object.fromEntries(maps.map(m => [m.name, -1]));
   const mapIdOf = (name: string): number => {
     const first = toggles.mapFirst[name];
@@ -115,6 +115,8 @@ it('each of today\'s 48 toggle rows finds its NPC by objectId', () => {
     'Route22:1=rival1', 'Route22:2=rival2', 'Route24:1=cooltrainer_m1', 'Route24:8=tm_thunder_wave',
     'Route25:10=tm_seismic_toss',
     'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind',
+    'SSAnne1FRooms:10=tm_body_slam', 'SSAnne2F:2=rival', 'SSAnne2FRooms:6=max_ether', 'SSAnne2FRooms:9=rare_candy',
+    'SSAnneB1FRooms:9=ether', 'SSAnneB1FRooms:10=tm_rest', 'SSAnneB1FRooms:11=max_potion',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',
     'ViridianForest:7=potion1', 'ViridianForest:8=potion2', 'ViridianForest:9=poke_ball',
   ].sort());

@@ -2438,6 +2438,14 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      unenterable (Surf) and unwired (no warp, scripts or trainers) until H1. Roles: Claude plans; a Haiku
      subagent (max) implements; Grok reviews independently; the user does the player gate.
 
+197. **C2 (the S.S. Anne): Luna implements, Grok reviews; six checkpoints** (user and Claude, 2026-12-09; note 251).
+     (1) **Roles (user):** Luna (max effort) implements, Grok (medium effort) reviews; Claude plans, briefs, closes
+     out and commits; the user relays and does the player gates. (2) **Bar:** B2's and C1's (#183, #192). (3)
+     **Path (Claude):** 01 the Dock, 1F and the Kitchen; 02 1F's cabins and B1F; 03 2F, its cabins, 3F and the Bow;
+     04 the rival and the Captain (HM01); 05 the departure (the smoke, the horn, the split scroll) plus the
+     backlogged `curMapLoaded2` connection fix; 06 the user's closing walkthrough. 03 and 05 may split in their
+     briefs.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

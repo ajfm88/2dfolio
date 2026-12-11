@@ -76,14 +76,14 @@ describe('C1 checkpoint-03 Vermilion City: extracted data', () => {
     expect(map('Route6').connections).toEqual([{ direction: 'south', mapName: 'VermilionCity', offset: -5 }]);
   });
 
-  it('keeps nine doors in ROM order: the Pokecenter, the Mart, the Fan Club and the three small houses are extracted', () => {
+  it('keeps nine doors in ROM order, including the extracted S.S. Anne Dock', () => {
     const warps = map('VermilionCity').warps;
     expect(warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
       [11, 3, 'VermilionPokecenter', 0], [9, 13, 'PokemonFanClub', 0], [23, 13, 'VermilionMart', 0],
-      [12, 19, 'UnknownMap_92', 0], [23, 19, 'VermilionPidgeyHouse', 0], [18, 31, 'UnknownMap_94', 0],
-      [19, 31, 'UnknownMap_94', 0], [15, 13, 'VermilionTradeHouse', 0], [7, 3, 'VermilionOldRodHouse', 0],
+      [12, 19, 'UnknownMap_92', 0], [23, 19, 'VermilionPidgeyHouse', 0], [18, 31, 'VermilionDock', 0],
+      [19, 31, 'VermilionDock', 0], [15, 13, 'VermilionTradeHouse', 0], [7, 3, 'VermilionOldRodHouse', 0],
     ]);
-    expect(warps.filter(w => w.destMap.startsWith('UnknownMap_'))).toHaveLength(3);
+    expect(warps.filter(w => w.destMap.startsWith('UnknownMap_'))).toHaveLength(1);
   });
 
   it('has seven signs at the ROM coordinates, text IDs 8 to 14, with the texts pret prints', () => {
@@ -485,16 +485,16 @@ describe('C1 checkpoint-03 Vermilion City: the hidden item, the saves and the do
     expect(host.bag.getCount('MAX_ETHER')).toBe(1);
   });
 
-  it('the seven unextracted doors leave the player on Vermilion City', async () => {
+  it('the unextracted Gym door leaves the player on Vermilion City', async () => {
     await world('VermilionCity', 9, 14, []);
-    for (const destMap of ['UnknownMap_90', 'UnknownMap_92', 'UnknownMap_93', 'UnknownMap_94', 'UnknownMap_196', 'UnknownMap_163']) {
+    for (const destMap of ['UnknownMap_92']) {
       await host.handleWarpLoad(destMap, 0);
       expect(host.gameMap.mapData?.name, destMap).toBe('VermilionCity');
       expect(host.state).toBe('overworld');
     }
   });
 
-  it('with an S.S. TICKET the sailor lets the player pass, and the dock door at (18,31) fails safely', async () => {
+  it('with an S.S. TICKET the sailor lets the player pass and the dock door at (18,31) enters the Dock', async () => {
     host.bag.add('S_S_TICKET');
     await world('VermilionCity', 18, 29, []);
     host.player.direction = 'down';
@@ -503,7 +503,11 @@ describe('C1 checkpoint-03 Vermilion City: the hidden item, the saves and the do
     expect(getMapScript(VERMILION_CITY)).toBe(VERMILION_PLAYER_ALLOWED_TO_PASS);
     await drive(60, ['down'], () => false);
     await drive(120, [], () => host.state === 'overworld');
-    expect([host.gameMap.mapData?.name, host.state]).toEqual(['VermilionCity', 'overworld']);
+    expect([host.gameMap.mapData?.name, host.state]).toEqual(['VermilionDock', 'overworld']);
+    // The Dock's ship warp is a collision warp; CheckWarpsCollision does not call ExtraWarpCheck.
+    await drive(300, ['down'], () => host.gameMap.mapData?.name === 'SSAnne1F');
+    await drive(120, [], () => host.state === 'overworld');
+    expect([host.gameMap.mapData?.name, host.state]).toEqual(['SSAnne1F', 'overworld']);
   });
 });
 

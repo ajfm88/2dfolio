@@ -116,8 +116,9 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
     const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(48);
+      'PewterCity', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
+      'ViridianCity', 'ViridianForest']);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(55);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
     expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
       ({ object: n + 8, index: 0x67 + n })));
@@ -169,6 +170,8 @@ describe('older saves (migration)', () => {
     // Cerulean was not extracted in a pre-B2 save. Its new objects take ROM New Game defaults.
     if (map === 'CeruleanCity') return id === 'rival' || id === 'guard1';
     if (map === 'CeruleanMelaniesHouse') return false;
+    // Checkpoint-03's 2F rival did not exist in older saves and starts hidden in ROM.
+    if (map === 'SSAnne2F' && id === 'rival') return true;
     // Checkpoint-04's four objects did not exist in a pre-03b save. The cartridge starts them OFF,
     // and no story rule showed them, so migration's initial() leaves them hidden.
     if (map === 'MtMoonB2F' && (id === 'jessie' || id === 'james')) return true;
@@ -236,6 +239,8 @@ describe('older saves (migration)', () => {
     arrived.push('CeruleanCity:rival', 'CeruleanCity:rocket', 'CeruleanCity:guard1',
       'CeruleanCity:super_nerd3', 'CeruleanCity:guard2');
     arrived.push('CeruleanMelaniesHouse:bulbasaur');
+    arrived.push('SSAnne1FRooms:tm_body_slam', 'SSAnneB1FRooms:ether', 'SSAnneB1FRooms:tm_rest', 'SSAnneB1FRooms:max_potion');
+    arrived.push('SSAnne2F:rival', 'SSAnne2FRooms:max_ether', 'SSAnne2FRooms:rare_candy');
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     for (const key of [...arrived, 'Route4:tm_whirlwind']) delete legacy[key]; // Old hiddenObjects saves predate Route 4.

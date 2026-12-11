@@ -244,6 +244,12 @@ Exported builder functions (from `story/index.ts`):
 
 ## Special NPC Patterns
 
+The S.S. Anne 2F cabins' Gentleman3 handler prints `_SSAnne2FRoomsGentleman3Text`, restores the field view,
+then opens Snorlax's Pokédex entry (`SNORLAX`, internal species `$84`). The port represents screen-buffer restore
+with `displayHide` before `displayPokedex`; the field Pokédex path sets the Seen flag only after the page closes
+and ten map frames elapse (`main.ts`, `field_pokedex_return`).
+
+
 - **Mom healing**: RedsHouse1F text ID 1 selects wake or rest/heal/jingle/looking-great at talk time
 - **Pokecenter nurse**: generated `pokecenterNurse` script dispatches to `pokecenter.ts`; one display, first-use prompt, HEAL/CANCEL, A6e movement/machine/bow, farewell and outer close. Assembly: `engine/events/pokecenter.asm`.
 - **RedsHouse1F TV**: hidden-event coordinates route text ID 2; the handler selects front/back from live facing
@@ -253,6 +259,7 @@ Exported builder functions (from `story/index.ts`):
 - **Saffron gate guard (C1 checkpoint-01)**: `saffron_gate.ts` owns Route5Gate's DEFAULT trigger on (3,3)/(4,3) (`RemoveGuardDrink`: first GUARD_DRINKS entry in the bag, one unit), the UP push-back (`pushPlayer` through the simulated joypad, then PLAYER_MOVING's `joyIgnore none`), and text 1's three outcomes. Checkpoint-02's Route6Gate (`ROUTE6_GATE`) reuses `saffronGateTrigger` / `saffronGatePush` with its own squares (3,2)/(4,2), a RIGHT turn, a DOWN push, and the drink bit set before GiveDrink's text (trigger path only; `bitBeforeDrinkText`). Its text 1 is the same talk, which always pushes UP and arms Route5Gate's PLAYER_MOVING state (`ROUTE5_GATE`, the shared quirk): that state ends only on a Route5Gate pass, because `overworld_controller`'s gate loop checks `gate.map` first, matching the ROM. The Underground Path little girl registers RICKY (`tradeDialogue(9)`) in `small_text_handlers.ts`.
 - **Machine gifts**: `machine_gifts.ts` registers Route2Gate text 1 and ViridianCity text 6. The Aide checks the saved distinct-owned count against 10 after YES, gives HM05 only when the bag has room, and sets `GOT_HM05` before Flash explanation. The fisherman gives TM42 and sets `GOT_TM42` only on success. Both retry after a full bag; repeat talks use the saved event. Their received-text programs own the item sounds.
 - **Pokemon Fan Club**: `pokemon_fan_club.ts` owns the saved 0/1 map script, first-entry Pikachu run, 10% later-entry roll, cross-wired fan boasts, both cries, the Bike Voucher branches and the printer-free photo party choice. `hidden_events.ts` runs the two wall-picture sprite popups. The Vermilion City return clears Pikachu's map-script active bit; map-specific Joy2/Love2 expressions live in `pikachu/`.
+- **S.S. Anne Kitchen**: `ss_anne_kitchen.ts` registers Cook7 text 7. It reads the current `hRandomAdd` bits for the source's three main-course branches without drawing Random; `hidden_events.ts` shares `PRINT_TRASH_TEXT` between the kitchen and Vermilion Gym.
 
 ## Key Files
 
@@ -264,6 +271,7 @@ Exported builder functions (from `story/index.ts`):
 | `viridian_mart.ts` | 45 | Parcel delivery event |
 | `saffron_gate.ts` | — | Route 5 Gate guard: drink removal, trigger squares, push-back, talk outcomes (C1 checkpoint-01); Route 6 reuses it |
 | `vermilion_city.ts` | 86 | Vermilion City's text handlers (C1 checkpoint-03): Gambler1, the west sailor's ticket check and greeting, Machop's cry and two texts, and Officer Jenny's Squirtle at level 10 after BADGE_3 |
+| `ss_anne_kitchen.ts` | — | S.S. Anne Kitchen Cook7 text 7: two text programs selected from the current `hRandomAdd`, with no new random draw (C2 checkpoint-01) |
 | `vermilion_small_houses.ts` | 60 | The Vermilion Pidgey house's Pidgey (text, then its cry) and the Old Rod house's fishing guru (BIT_GOT_OLD_ROD set before TakeThis, with the bag-full branch); the youngster, the letter and the gentleman are plain text (C1 checkpoint-04) |
 | `machine_gifts.ts` | — | Oak's Aide HM05 and Viridian City fisherman TM42 gifts (A2 checkpoint-05) |
 | `pokemon_fan_club.ts` | — | Fan Club Pikachu run, fan and chairman handlers; the printer session remains J2 |
@@ -272,7 +280,7 @@ Exported builder functions (from `story/index.ts`):
 | `pewter_gym.ts` | — | Pewter Gym's guide (V3 checkpoint-03a, text 3): the badge line, or YES/NO with the Pikachu branch on YES only; NO is the free-service line. Brock (checkpoint-03b, text 1): pre-battle speech, male-trainer meet music, state 3, then BROCK party 0 as gym leader 1; both end labels use the Boulder Badge text. Checkpoint-05: a win runs `PewterGymBrockPostBattle` (TM34, BEAT_BROCK, BADGE_1, hide the gym guy and Route 22's first rival, clear both Route 22 events, `setTrainerBeaten` on the Jr. Trainer). A full bag skips GOT_TM34; talking later gives the TM or his advice |
 | `museum_1f.ts` | — | Museum 1F's ticket map script and both scientists (V3 checkpoint-02a/02b): the ¥50 ticket; text 3 gives OLD AMBER, hides the display, or says the bag is full |
 | `small_text_handlers.ts` | — | Museum 2F's hiker (V3 checkpoint-02b, text 5): no living starter is text 1; happiness under 101 is text 2; 101 or more is text 3 |
-| `hidden_events.ts` | — | Scripted hidden events, including Museum 1F's fossil pop-ups (V3 checkpoint-02c) and Pewter Gym's statues (03a): `GymStatueText1`/`2` by badge, with `gymCityName` and `gymLeaderName` |
+| `hidden_events.ts` | — | Scripted hidden events, including Museum 1F's fossil pop-ups (V3 checkpoint-02c), Pewter Gym's statues (03a), and shared S.S. Anne Kitchen / Vermilion Gym trash text |
 | `../script/mon_sprite_popup.ts` | — | Fossil picture box, seven-frame transfer, screen thirds, new A/B wait and three-frame restore (V3 checkpoint-02c) |
 | `../script/` | 880 | Script types, engine (createScript, advanceScript), controller (updateScript, render helpers); `moneyBox`, `ifEnoughMoney`, `subtractMoney` (V3 checkpoint-02a) |
 | `../overworld/story_state.ts` | 126 | NPC visibility, shop availability and defeated tracking |

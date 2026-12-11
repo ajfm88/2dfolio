@@ -335,6 +335,23 @@ describe('map no-auto-text-box default through the controller (V2a CP3)', () => 
     if (action?.type !== 'script') throw new Error('Expected the Super Nerd handler');
     expect(action.commands[0]).toEqual({ type: 'displayOpen', autoBox: true });
   });
+  it.each([
+    [7, 'SSAnne2FRoomsGentleman4Text.Text'],
+    [10, 'SSAnne2FRoomsPrintGentleman5Text.text'],
+  ] as const)('SS Anne cabin object %i opens borderless with its %s printText program', (id, program) => {
+    expect(talk('SSAnne2FRooms', id)).toMatchObject({ type: 'textbox', call: 'printText', autoBox: false, program });
+  });
+  it('the SS Anne cabin item ball resolves its initial box without a border', () => {
+    const deps = scene('SSAnne2FRooms');
+    const npc = deps.npcs.find(candidate => candidate.data.textId === 6)!;
+    deps.player.x = npc.x; deps.player.y = npc.y + 16; deps.player.direction = 'up';
+    const action = interaction(deps);
+    if (action?.type !== 'script') throw new Error('Expected the cabin item-ball script');
+    initScript(action.commands);
+    const open = vi.spyOn(deps.textBox, 'open');
+    updateScript(deps, false);
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ autoBox: false }));
+  });
 });
 
 describe('ASM interaction priority', () => {
@@ -357,8 +374,8 @@ describe('ASM interaction priority', () => {
     shelf.mockReturnValue(null); expect(deps.player.checkInteraction(deps.gameMap, deps.npcs, hasFlag)).toEqual({ text: 'Sign' });
     expect(face).not.toHaveBeenCalled();
   });
-  it('today’s 61 maps have no overlapping hidden events, signs and NPCs', () => {
-    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(61); // C1 checkpoint-05: 59 + PokemonFanClub. Note 249: + Route21.
+  it('today’s 71 maps have no overlapping hidden events, signs and NPCs', () => {
+    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(71); // C2 checkpoint-03 adds four upper-deck maps.
     for (const file of files) {
       const map = JSON.parse(readFileSync(resolve(DATA, 'maps', file), 'utf8')) as MapData;
       const groups = [map.hiddenEvents ?? [], map.signs, map.npcs];

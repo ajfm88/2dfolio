@@ -437,6 +437,16 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeruleanMart:        { offset: symToOffset(0x17, 0x4766), bank: 0x17, count: 3 },
   // C1 checkpoint-03: Vermilion City (14 pointers), its Pokecenter (5) and Mart (3).
   VermilionCity:       { offset: symToOffset(0x06, 0x592b), bank: 0x06, count: 14 },
+  VermilionDock:       { offset: symToOffset(0x07, 0x55c7), bank: 0x07, count: 1 },
+  SSAnne1F:            { offset: symToOffset(0x18, 0x52b4), bank: 0x18, count: 2 },
+  SSAnne2F:            { offset: symToOffset(0x18, 0x5509), bank: 0x18, count: 3 },
+  SSAnne2FRooms:       { offset: symToOffset(0x18, 0x5b8d), bank: 0x18, count: 13 },
+  SSAnne3F:            { offset: symToOffset(0x11, 0x49ce), bank: 0x11, count: 1 },
+  SSAnneBow:           { offset: symToOffset(0x18, 0x56f5), bank: 0x18, count: 5 },
+  SSAnne1FRooms:       { offset: symToOffset(0x18, 0x59b8), bank: 0x18, count: 11 },
+  SSAnneB1F:           { offset: symToOffset(0x18, 0x565f), bank: 0x18, count: 0 },
+  SSAnneB1FRooms:      { offset: symToOffset(0x18, 0x5d85), bank: 0x18, count: 11 },
+  SSAnneKitchen:       { offset: symToOffset(0x18, 0x57e5), bank: 0x18, count: 7 },
   VermilionPokecenter: { offset: symToOffset(0x17, 0x4877), bank: 0x17, count: 5 },
   VermilionMart:       { offset: symToOffset(0x17, 0x48da), bank: 0x17, count: 3 },
   // C1 checkpoint-04: the three small Vermilion houses (Pidgey 3, guru 1, gentleman 1).

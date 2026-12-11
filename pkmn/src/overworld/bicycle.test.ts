@@ -44,4 +44,12 @@ describe('Bicycle state and map rules (item_effects.asm, overworld.asm, audio.as
     expect(dismountBikeOnMap('CeruleanCity', 'OVERWORLD')).toBe(false);
     expect(getWalkBikeSurfState()).toBe(1);
   });
+
+  it('allows riding at Vermilion Dock and forces a dismount inside the ship', () => {
+    expect(isBikeRidingAllowed('VermilionDock', 'SHIP_PORT')).toBe(true);
+    expect(isBikeRidingAllowed('SSAnne1F', 'SHIP')).toBe(false);
+    setWalkBikeSurfState(1);
+    expect(dismountBikeOnMap('SSAnne1F', 'SHIP')).toBe(true);
+    expect(getWalkBikeSurfState()).toBe(0);
+  });
 });
