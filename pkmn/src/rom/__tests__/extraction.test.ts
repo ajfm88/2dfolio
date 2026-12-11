@@ -21,6 +21,7 @@ import { extractMap, extractAllMaps } from '../extractors/maps';
 import { readMoveNames, readItemNames, readTrainerClassNames, readPokemonInternalNames } from '../extractors/text';
 import { OLD_MAN_PIC_BACK } from '../rom_offsets';
 import { extractGameText } from '../extractors/game_text';
+import { extractTextPrograms } from '../extractors/text_programs';
 import {
   extractLedgeHoppingShadow, extractPikachuEmotionSprites, extractEmotes, extractCopyrightLogo, extractNineTile,
   extractGamefreakPresents, extractGamefreakIntroLogo, extractFallingStar, extractMoveAnim1, extractGamefreakLogo,
@@ -109,6 +110,28 @@ describe('B1 Route 4 cartridge pointers', () => {
       .toEqual([0x52c9, 0x52ca, 0x52cf, 0x52d4, 0x52e0, 0x52e5, 0x52e6]);
     expect([0x52c9, 0x52d4, 0x52e5, 0x52e6].map(addr => rom.readByte(rom.resolvePointer(0x12, addr))))
       .toEqual([0xff, 0x08, 0xf6, 0x08]);
+  });
+});
+
+describe('C2 checkpoint-01 S.S. Anne cartridge pointers', () => {
+  it('reads the Dock, 1F and Kitchen pointer tables in map text ID order', () => {
+    const dockTable = rom.resolvePointer(0x07, 0x55c7);
+    const firstFloorTable = rom.resolvePointer(0x18, 0x52b4);
+    const kitchenTable = rom.resolvePointer(0x18, 0x57e5);
+    expect([rom.readWord(dockTable)]).toEqual([0x55c9]);
+    expect(Array.from({ length: 2 }, (_, i) => rom.readWord(firstFloorTable + i * 2)))
+      .toEqual([0x52b8, 0x52bd]);
+    expect(Array.from({ length: 7 }, (_, i) => rom.readWord(kitchenTable + i * 2)))
+      .toEqual([0x57f3, 0x57f8, 0x57fd, 0x5802, 0x5807, 0x580c, 0x5811]);
+  });
+
+  it('checks Cook7 text_asm and the shared trash text far pointer', () => {
+    expect(rom.readByte(rom.resolvePointer(0x18, 0x5811))).toBe(0x08);
+    const trash = rom.resolvePointer(0x17, 0x5e5b);
+    expect([rom.readByte(trash), rom.readWord(trash + 1), rom.readByte(trash + 3)])
+      .toEqual([0x17, 0x727f, 0x27]);
+    const calls = extractTextPrograms(rom).textPointers;
+    expect(calls.SSAnneKitchen_TextPointers?.[6]).toEqual({ call: 'handler' });
   });
 });
 
@@ -1052,12 +1075,17 @@ describe('Map extraction', () => {
     'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
     'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
     // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart.
-    'VermilionCity', 'VermilionPokecenter', 'VermilionMart',
+    'VermilionCity',
+    // C2 checkpoint-01/02: the Dock, S.S. Anne decks, cabins and B1F.
+    // Checkpoint-03 adds 2F, its cabins, 3F and the Bow.
+    'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
+    'SSAnneKitchen', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
+    'VermilionPokecenter', 'VermilionMart',
     // C1 checkpoint-04: the three small houses.
     'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse', 'PokemonFanClub',
   ];
 
-  it('should extract all 61 maps', () => {
+  it('should extract all 71 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

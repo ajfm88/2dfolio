@@ -53,6 +53,33 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'VermilionOldRodHouseFishingGuruText.HowAreTheFishBitingText', '_VermilionOldRodHouseFishingGuruHowAreTheFishBitingText',
   'VermilionOldRodHouseFishingGuruText.NoRoomText', '_VermilionOldRodHouseFishingGuruNoRoomText',
   'VermilionTradeHouseGentlemanText', 'TeachingHMsText',
+  // C2 checkpoint-02: the cabin trainers and ordinary NPCs, including both text_far / cry handlers.
+  ...['Gentleman1', 'Gentleman2', 'Youngster', 'CooltrainerF'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`SSAnne1FRooms${who}${kind}`, `_SSAnne1FRooms${who}${kind}`])),
+  ...['Girl1', 'MiddleAgedMan', 'LittleGirl', 'Girl2', 'Gentleman3', 'Wigglytuff']
+    .flatMap(who => [`SSAnne1FRooms${who}Text`, `_SSAnne1FRooms${who}Text`]),
+  ...['Sailor1', 'Sailor2', 'Sailor3', 'Sailor4', 'Sailor5', 'Fisher'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`SSAnneB1FRooms${who}${kind}`, `_SSAnneB1FRooms${who}${kind}`])),
+  ...['SuperNerd', 'Machoke'].flatMap(who => [`SSAnneB1FRooms${who}Text`, `_SSAnneB1FRooms${who}Text`]),
+  // C2 checkpoint-03: upper-deck talks, four cabin trainers and their shared printer roots.
+  'SSAnne2FRivalCutMasterText', '_SSAnne2FRivalCutMasterText',
+  ...['Gentleman1', 'Gentleman2', 'Fisher', 'CooltrainerF'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`SSAnne2FRooms${who}${kind}`, `_SSAnne2FRooms${who}${kind}`])),
+  'SSAnne2FRoomsGentleman4Text.Text', '_SSAnne2FRoomsGentleman4Text',
+  'SSAnne2FRoomsGrampsText.Text', '_SSAnne2FRoomsGrampsText',
+  'SSAnne2FRoomsPrintBeautyText.text', '_SSAnne2FRoomsBeautyText',
+  'SSAnne2FRoomsPrintBrunetteGirlText.text', '_SSAnne2FRoomsBrunetteGirlText',
+  'SSAnne2FRoomsPrintGentleman5Text.text', '_SSAnne2FRoomsGentleman5Text',
+  'SSAnne2FRoomsPrintLittleBoyText.text', '_SSAnne2FRoomsLittleBoyText',
+  '_SSAnne2FRoomsGentleman3Text',
+  'SSAnne2FWaiterText', '_SSAnne2FWaiterText', 'SSAnne3FSailorText', '_SSAnne3FSailorText',
+  ...['SSAnneBowCooltrainerMText', 'SSAnneBowSailor1Text', 'SSAnneBowSuperNerdText'].flatMap(label => [label, `_${label}`]),
+  ...['Sailor2', 'Sailor3'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`SSAnneBow${who}${kind}`, `_SSAnneBow${who}${kind}`])),
   // C1 checkpoint-05: Pokemon Fan Club handler roots, their bank-$2B bodies and hidden-event photo text.
   ...[
     'PokemonFanClubClefairyFanText.normaltext', '_PokemonFanClubClefairyFanNormalText',
@@ -274,6 +301,15 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   ...['TakeThisToAPokemonLab', 'ReceivedOldAmber', 'GetTheOldAmberCheck', 'YouDontHaveSpace'].flatMap(name =>
     [`Museum1FPrintScientist2Text.${name}Text`, `_Museum1FScientist2${name}Text`]),
   ...[1, 2, 3].flatMap(n => [`Museum2FHikerText${n}`, `_Museum2FHikerText${n}`]),
+  // C2 checkpoint-01: Dock and ship NPC text roots, Cook7's three conditional meals, and the shared gym trash text.
+  'VermilionDockUnusedText', '_VermilionDockUnusedText',
+  'SSAnne1FWaiterText', '_SSAnne1FWaiterText', 'SSAnne1FSailorText', '_SSAnne1FSailorText',
+  'SSAnneKitchenCook1Text', '_SSAnneKitchenCook1Text', 'SSAnneKitchenCook2Text', '_SSAnneKitchenCook2Text',
+  'SSAnneKitchenCook3Text', '_SSAnneKitchenCook3Text', 'SSAnneKitchenCook4Text', '_SSAnneKitchenCook4Text',
+  'SSAnneKitchenCook5Text', '_SSAnneKitchenCook5Text', 'SSAnneKitchenCook6Text', '_SSAnneKitchenCook6Text',
+  'SSAnneKitchenCook7Text', 'SSAnneKitchenCook7Text.MainCourseIsText', '_SSAnneKitchenCook7MainCourseIsText',
+  'SSAnneKitchenCook7SalmonDuSaladText', 'SSAnneKitchenCook7EelsAuBarbecueText', 'SSAnneKitchenCook7PrimeBeefSteakText',
+  'VermilionGymTrashText', '_VermilionGymTrashText',
 ];
 
 /** The same slice's TextPointers tables. */
@@ -286,6 +322,9 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'Route5_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
   'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers', 'Route21_TextPointers',
   'VermilionCity_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
+  'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',
+  'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
+  'SSAnne3F_TextPointers', 'SSAnneBow_TextPointers',
   'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers',
   'PokemonFanClub_TextPointers'];
 

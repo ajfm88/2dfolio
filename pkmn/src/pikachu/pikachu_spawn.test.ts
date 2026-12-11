@@ -8,12 +8,14 @@ import { warpSpawnState, spawnPlacement, isOutsideTileset, CONNECTION_SPAWN_STAT
 
 // Map → tileset, as in the extracted map JSON
 const TILESET: Record<string, string> = {
-  PalletTown: 'OVERWORLD', ViridianCity: 'OVERWORLD', Route2: 'OVERWORLD',
+  PalletTown: 'OVERWORLD', ViridianCity: 'OVERWORLD', VermilionCity: 'OVERWORLD', Route2: 'OVERWORLD',
   Route4: 'OVERWORLD', Route7: 'OVERWORLD', Route22: 'OVERWORLD',
   OaksLab: 'LAB', ViridianPokecenter: 'POKECENTER', RedsHouse1F: 'REDS_HOUSE_1', RedsHouse2F: 'REDS_HOUSE_2',
   Route2Gate: 'GATE', Route22Gate: 'GATE', Route7Gate: 'GATE', Route2TradeHouse: 'HOUSE',
   DiglettsCaveRoute2: 'CAVERN', MtMoonB1F: 'CAVERN',
   ViridianForest: 'FOREST', ViridianForestSouthGate: 'FOREST_GATE', ViridianForestNorthGate: 'FOREST_GATE',
+  VermilionDock: 'SHIP_PORT',
+  SSAnne1F: 'SHIP', SSAnneKitchen: 'SHIP',
   SafariZoneEast: 'FOREST', SafariZoneEastRestHouse: 'GATE',
 };
 
@@ -71,6 +73,12 @@ describe('warpSpawnState', () => {
     expect(state('Route4', 'MtMoonB1F', 'up')).toBe(3);
     expect(state('Route7', 'Route7Gate', 'right')).toBe(4);                // below the player
     expect(state('SafariZoneEast', 'SafariZoneEastRestHouse', 'up')).toBe(1); // WarpPad list
+  });
+
+  it('uses the delayed outside spawn when the player arrives at Vermilion Dock', () => {
+    expect(state('VermilionCity', 'VermilionDock', 'down')).toBe(3);
+    expect(state('VermilionCity', 'VermilionDock', 'up')).toBe(1);
+    expect(state('VermilionDock', 'SSAnne1F', 'down')).toBe(0);
   });
 });
 

@@ -46,6 +46,7 @@ export const mainTest = {
   get state() { return state; }, set state(value: GameState) { state = value; }, get fade() { return fadeAlpha; },
   get mapName() { return currentMapName; }, mainMenu,
   get bag() { return playerBag; },
+  get defeatedTrainers() { return defeatedTrainers; },
   set mapNpcs(value: Npc[]) { npcs = value; },
   reset() {
     if (currentSession && !currentSession.done) currentSession.abort();

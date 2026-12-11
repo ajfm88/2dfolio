@@ -58,6 +58,16 @@
     "DiglettsCave": 197,
     "DiglettsCaveRoute11": 85,
     "VermilionCity": 5,
+    "VermilionDock": 94,
+    "SSAnne1F": 95,
+    "SSAnne2F": 96,
+    "SSAnne3F": 97,
+    "SSAnneB1F": 98,
+    "SSAnneBow": 99,
+    "SSAnneKitchen": 100,
+    "SSAnne1FRooms": 102,
+    "SSAnne2FRooms": 103,
+    "SSAnneB1FRooms": 104,
     "VermilionPokecenter": 89,
     "VermilionMart": 91,
     "VermilionPidgeyHouse": 93,
@@ -390,6 +400,76 @@
       5,
       19,
       62
+    ],
+    "VermilionDock": [],
+    "SSAnne1F": [
+      26,
+      19
+    ],
+    "SSAnne2F": [
+      26,
+      2
+    ],
+    "SSAnne3F": [
+      19
+    ],
+    "SSAnneB1F": [],
+    "SSAnneBow": [
+      12,
+      19,
+      7,
+      19,
+      19
+    ],
+    "SSAnneKitchen": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "SSAnne1FRooms": [
+      16,
+      16,
+      4,
+      6,
+      13,
+      10,
+      8,
+      66,
+      13,
+      71,
+      16
+    ],
+    "SSAnne2FRooms": [
+      16,
+      47,
+      16,
+      6,
+      16,
+      71,
+      16,
+      37,
+      71,
+      16,
+      53,
+      29,
+      15
+    ],
+    "SSAnneB1FRooms": [
+      19,
+      19,
+      19,
+      19,
+      19,
+      47,
+      12,
+      5,
+      71,
+      71,
+      71
     ],
     "VermilionPokecenter": [
       41,

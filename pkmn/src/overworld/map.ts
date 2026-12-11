@@ -1,4 +1,4 @@
-import type { MapData, MapConnection, Blockset, CollisionData, HiddenEvent } from '../core';
+import type { Direction, MapData, MapConnection, Blockset, CollisionData, HiddenEvent } from '../core';
 import { TILE_SIZE, BLOCK_SIZE, BLOCK_PX, GB_WIDTH, GB_HEIGHT } from '../core';
 import { drawTile, getLoadedRawImageData, loadTileset, loadTilesetTransparent, setAnimatedTilePixels } from '../renderer';
 import { loadTileAnimationHeader, resetAnimatedTilePatterns, setFlowerTilePatterns, tileBytesFromGrayscale } from './tile_animation';
@@ -74,6 +74,16 @@ const INSTANT_WARP_TILES: Record<string, number[]> = {
   PLATEAU:      [0x1B, 0x3B],
   INTERIOR:     [0x04, 0x15, 0x55],
   CAVERN:       [0x18, 0x1A, 0x22],
+};
+
+// ExtraWarpCheck in home/overworld.asm selects function 2 for SHIP / SHIP_PORT, except SSAnne3F
+// (function 1) and SSAnneBow (a Bow-only $15 tile check). All other ship maps use the carpet lists.
+const EXTRA_WARP_TILESETS: ReadonlySet<string> = new Set(['SHIP', 'SHIP_PORT']);
+const WARP_CARPET_TILES: Record<Direction, readonly number[]> = {
+  down: [0x01, 0x12, 0x17, 0x3d, 0x04, 0x18, 0x33],
+  up: [0x01, 0x5c],
+  left: [0x1a, 0x4b],
+  right: [0x0f, 0x4e],
 };
 
 // Ledge tiles: [direction, tile_standing_on, ledge_tile_in_front]
@@ -520,6 +530,36 @@ export class GameMap {
     if (!tiles) return false;
     const tile = this.getTileAt(tileX, tileY + 1);
     return tiles.includes(tile);
+  }
+
+  /** Whether the current map takes the ExtraWarpCheck branch before collision/directional input. */
+  usesExtraWarpCheck(): boolean {
+    return !!this.mapData && (this.mapData.name === 'SSAnne3F' || EXTRA_WARP_TILESETS.has(this.mapData.tileset));
+  }
+
+  /** ExtraWarpCheck tile/facing predicate; player coordinates are the sprite's top-left tile. */
+  isExtraWarpTileInFrontOfPlayer(tileX: number, tileY: number, direction: Direction): boolean {
+    if (!this.usesExtraWarpCheck()) return false;
+    // SSAnne3F is the assembly's only SHIP function-1 exception. It warps at the edge
+    // only when facing out of the map (IsPlayerFacingEdgeOfMap).
+    if (this.mapData?.name === 'SSAnne3F') {
+      // wXCoord/wYCoord advances once per 16 px step. Player.tileX/tileY use
+      // 8 px tiles, so the outermost reachable coordinate is twice the ASM
+      // edge coordinate (2 * map size - 1), i.e. 4 * size - 2.
+      switch (direction) {
+        case 'down': return tileY === this.height * 4 - 2;
+        case 'up': return tileY === 0;
+        case 'left': return tileX === 0;
+        case 'right': return tileX === this.width * 4 - 2;
+      }
+    }
+    const tiles = WARP_CARPET_TILES[direction];
+    const [frontX, frontY] = direction === 'down' ? [tileX, tileY + 3]
+      : direction === 'up' ? [tileX, tileY - 1]
+      : direction === 'left' ? [tileX - 2, tileY + 1]
+      : [tileX + 2, tileY + 1];
+    const frontTile = this.getTileAt(frontX, frontY);
+    return this.mapData?.name === 'SSAnneBow' ? frontTile === 0x15 : tiles.includes(frontTile);
   }
 
   /** Map dimensions in tiles. */

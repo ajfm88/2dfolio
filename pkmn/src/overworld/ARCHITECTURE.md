@@ -12,6 +12,29 @@
 
 V5g3 checkpoint-01 (note 106; user-verified): the warp's door sound is `PlayMapChangeSound` by the tile under the player (`map_change_sound.ts`), not the destination; `$0B` plays GO_INSIDE except in FACILITY/CEMETERY, otherwise GO_OUTSIDE.
 
+## S.S. Anne maps (C2 checkpoints 01–03)
+
+`overworld_controller.ts` keeps the Dock's `GOT_HM01` map-script guard in `ss_anne.ts`; the walk-out and ship-departure
+states remain for CP05. Both warp paths use `ExtraWarpCheck` before collision or directional input. SHIP and SHIP_PORT
+use function 2, `IsWarpTileInFrontOfPlayer`: the tile one step ahead against the per-facing carpet lists of
+`WarpTileListPointers` (`warp_carpet_tile_ids.asm`; down `$01,$12,$17,$3D,$04,$18,$33`, up `$01,$5C`, left `$1A,$4B`,
+right `$0F,$4E`), not the standing-tile lists of `WarpTileIDPointers`. `SSAnne3F` is the cartridge's one SHIP
+function-1 exception: it warps only while facing outward from the matching map edge (`IsPlayerFacingEdgeOfMap`).
+`SSAnneBow` checks only tile `$15` in front, regardless of facing. `CheckWarpsNoCollision` warps at once on a door or
+standing warp tile; otherwise it requires the map's `ExtraWarpCheck` predicate and a held D-pad. This lets holding an
+exit direction onto a gangplank warp leave at the end of that step. `CheckWarpsCollision` warps on a bump only when
+the same map predicate passes (`home/overworld.asm:211-221`), so a side-wall bump on a warp does nothing
+(`GameMap.usesExtraWarpCheck`, `isExtraWarpTileInFrontOfPlayer`; note 251 §6). Between two of these maps the player arrives with the cartridge's own
+`BIT_STANDING_ON_WARP` (`OverworldState.warpStandingBit`, applied in `main.ts` `handleWarpLoad`). `CheckWarpsNoCollision`
+sets it, then `IsPlayerStandingOnDoorTileOrWarpTile` clears it for a non-door warp tile (`$37,$39,$4A`) but not a door
+(`$1E`) or an extra-check tile; `CheckWarpsCollision` keeps it; only the next step's check clears it after that
+(`home/overworld.asm:266-267`). So the stairs (2F ↔ 3F, 1F ↔ B1F, 1F ↔ 2F) land with it clear and a bump does
+nothing, while a cabin door carries it onto the cabin mat. A door landing's step-out clears it (note 251 §18). Other tilesets retain the existing warp approximation, including its instant-tile landing rule.
+
+Checkpoint-03 extracts SSAnne2F, SSAnne2FRooms, SSAnne3F and SSAnneBow; the 1F stairs now resolve to 2F. The new maps
+use SSAnne1F as their last-map parent. SSAnne2FRooms and SSAnneBow join `TRAINER_MAPS`; SSAnne2F stays at script 0
+until checkpoint-04. The rival object is present in the map data but hidden by its initial OFF toggle.
+
 ## Bicycle (C1 checkpoint-06)
 
 `bicycle.ts` owns the Bicycle bit of `wWalkBikeSurfState` (0 walking, 1 biking), its
@@ -485,7 +508,8 @@ every standing pass, before the joypad read:
   bytes. It reads the sprite table's `available` (the image latch), the facing, and
   `sightRange << 4`. The $fc quirk (facing down, it can't see 4 steps) and the pop-in quirk
   (at the window's 4-step edge a walking player is spotted one step closer) fall out of it.
-  Header order is slot order, and the first trainer that engages wins. On a hit, the script
+Header order is slot order, and the first trainer that engages wins. SSAnne2FRooms and SSAnneBow use this same
+header path, including the Bow's `def_trainers 4` headers for object slots 4 and 5. On a hit, the script
   goes to 1 and `ow.seenByTrainer` / `ow.engagedNpc` are set; it returns `trainerEngage`.
 - **The spotting pass** (`main.ts`):
   1. the meet music starts;

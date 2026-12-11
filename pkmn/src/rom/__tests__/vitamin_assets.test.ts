@@ -18,7 +18,7 @@ const decode = (bytes: number[]) => bytes.slice(0, bytes.indexOf(0x50)).map(b =>
 describe('B1 checkpoint-07a1 committed assets', () => {
   const programs = (JSON.parse(readFileSync('data/text_programs.json', 'utf8')) as TextProgramsFile).programs;
   it('adds only the two vitamin roots and their children, with RAM bindings and prompt endings', () => {
-    expect(Object.keys(programs)).toHaveLength(1882); // Note 249 adds 54 Route 21 trainer programs (27 roots and their children). Earlier map/text checkpoints add 1820 programs; checkpoint-06 adds the eight bicycle roots and children.
+    expect(Object.keys(programs)).toHaveLength(2045); // C2 checkpoint-03 adds 61 upper-deck text programs to checkpoint-02's 1984.
     expect(programs.VitaminStatRoseText).toEqual([{ op: 'far', program: '_VitaminStatRoseText' }]);
     expect(programs.VitaminNoEffectText).toEqual([{ op: 'far', program: '_VitaminNoEffectText' }]);
     expect(programs._VitaminStatRoseText).toEqual([

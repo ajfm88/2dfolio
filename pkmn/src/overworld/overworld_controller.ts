@@ -15,7 +15,7 @@ import type { PikachuFollower } from '../pikachu/pikachu_follower';
 import type { BattlePokemon } from '../battle';
 import type { Bag } from '../items';
 import type { ScriptCommand } from '../script';
-import { isPassPressed } from '../input';
+import { isPassPressed, joyHeld } from '../input';
 import { updateSprites, recordStepForPikachu, spriteTable } from './sprites';
 import { hasFlag, setFlag, getMapScript, setMapScript, isPikachuMapScriptActive,
   setPikachuMapScriptActive } from '../events';
@@ -35,6 +35,7 @@ import type { WalkingPoisonPending } from './walking_poison';
 import '../story/small_text_handlers';
 import '../story/cerulean_small_buildings';
 import '../story/vermilion_city';
+import '../story/ss_anne_kitchen';
 import '../story/vermilion_small_houses';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
@@ -70,6 +71,7 @@ import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startT
 import { mtMoonB2FScript } from './mt_moon_b2f';
 import { ceruleanCityScript } from './cerulean_city';
 import { vermilionCityScript } from './vermilion_city';
+import { canRunVermilionDockMapScript } from './ss_anne';
 import { VERMILION_CITY } from '../story/vermilion_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
@@ -92,6 +94,11 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   justWarped: boolean;
   pikachuDeferredSpawn: boolean;
   standingOnWarp: boolean;
+  /** BIT_STANDING_ON_WARP as the warp just taken leaves it, on maps that run ExtraWarpCheck
+   *  (null elsewhere, and once handleWarpLoad consumes it). The collision path keeps it
+   *  (CheckWarpsCollision → WarpFound2); the no-collision path keeps it for a door or an
+   *  extra-check tile and clears it for a non-door warp tile (IsPlayerStandingOnDoorTileOrWarpTile). */
+  warpStandingBit: boolean | null;
   interactedNpc: Npc | null;
 }
 
@@ -140,6 +147,7 @@ export function createOverworldState(): OverworldState {
     justWarped: false,
     pikachuDeferredSpawn: false,
     standingOnWarp: false,
+    warpStandingBit: null,
     stepCounter: 0,
     encounterCooldown: 0,
     interactedNpc: null,
@@ -234,11 +242,16 @@ export function updateOverworld(
   }
 
   // Collision-based warp: player is on a non-instant warp tile and pressed into
-  // a wall/edge. Matches assembly CheckWarpsCollision.
+  // a wall/edge. Matches assembly CheckWarpsCollision. On SHIP / SHIP_PORT the
+  // collision passes only if ExtraWarpCheck's function 2 does (home/overworld.asm:211-221);
+  // other tilesets keep upstream's coordinate-only approximation.
   if (ow.standingOnWarp && player.justCollided) {
     const warp = gameMap.getWarpAt(player.tileX, player.tileY);
-    if (warp) {
+    const extraCheck = !gameMap.usesExtraWarpCheck()
+      || gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
+    if (warp && extraCheck) {
       ow.standingOnWarp = false;
+      ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
       return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
     }
   }
@@ -384,6 +397,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
   if (ow.doorExitStep) return null;
+  if (currentMapName === 'VermilionDock' && !canRunVermilionDockMapScript(hasFlag('GOT_HM01'))) return null;
   if (currentMapName === 'PewterPokecenter') setPikachuMapScriptActive(true);
   if (currentMapName === PEWTER_CITY) setPikachuMapScriptActive(false);
 
@@ -615,6 +629,13 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
     if (warp) {
       if (gameMap.isInstantWarpTile(player.tileX, player.tileY)) {
         ow.standingOnWarp = false;
+        ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? gameMap.isDoorTile(player.tileX, player.tileY) : null;
+        return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
+      }
+      if (gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction)
+        && (joyHeld() & 0xF0) !== 0) {
+        ow.standingOnWarp = false;
+        ow.warpStandingBit = true;
         return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
       }
       ow.standingOnWarp = true;

@@ -64,12 +64,13 @@ describe('C1 checkpoint-04 Vermilion small houses: extracted data', () => {
     expect(house.npcs[0].dialogue).toContain('HM');
   });
 
-  it('the city doors 5, 8 and 9 now name the three houses; the two dock warps and the two unextracted doors stay unnamed', () => {
+  it('the city doors name the three houses and Dock; only the Gym door stays unextracted', () => {
     const warps = map('VermilionCity').warps.map(w => ({ x: w.x, y: w.y, dest: w.destMap }));
     const houses = ['VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse'];
     expect(warps.filter(w => houses.includes(w.dest)).map(w => [w.x, w.y, w.dest]))
       .toEqual([[23, 19, 'VermilionPidgeyHouse'], [15, 13, 'VermilionTradeHouse'], [7, 3, 'VermilionOldRodHouse']]);
-    expect(warps.filter(w => w.dest.startsWith('UnknownMap_')).map(w => [w.x, w.y])).toEqual([[12, 19], [18, 31], [19, 31]]);
+    expect(warps.filter(w => w.dest === 'VermilionDock').map(w => [w.x, w.y])).toEqual([[18, 31], [19, 31]]);
+    expect(warps.filter(w => w.dest.startsWith('UnknownMap_')).map(w => [w.x, w.y])).toEqual([[12, 19]]);
   });
 
   it('the TextPointers resolve to the ASM kinds: text, text with a cry, the guru as a handler, and the shared HM text', () => {

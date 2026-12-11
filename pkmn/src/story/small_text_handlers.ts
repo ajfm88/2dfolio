@@ -22,6 +22,13 @@ registerTextHandler('PewterPokecenter', 6, monText('NurseChanseyText', 0x28));
 registerTextHandler('MtMoonPokecenter', 7, monText('NurseChanseyText', 0x28));
 registerTextHandler('CeruleanPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('VermilionPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('SSAnne1FRooms', 8, monText('_SSAnne1FRoomsWigglytuffText', 0x65, 'keep'));
+registerTextHandler('SSAnne2FRooms', 5, () => displayTextID([
+  print('_SSAnne2FRoomsGentleman3Text'),
+  { type: 'displayHide' },
+  { type: 'displayPokedex', species: 0x84 }, // SNORLAX; DisplayPokedex sets its seen flag after returning.
+]));
+registerTextHandler('SSAnneB1FRooms', 8, monText('_SSAnneB1FRoomsMachokeText', 0x29, 'keep'));
 /** The two Cerulean handlers read hRandomAdd; neither calls Random. */
 export function ceruleanCooltrainerF1Text(): ScriptCommand[] {
   const value = currentOverworldRandom().hRandomAdd;

@@ -25,7 +25,9 @@ const CURRENT_MAPS = [
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
   'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
-  'VermilionCity', 'VermilionPokecenter', 'VermilionMart',
+  'VermilionCity', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
+  'SSAnneKitchen', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
+  'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
   'PokemonFanClub',
 ] as const;
@@ -123,6 +125,19 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   ViridianMart: ['clerk', 'youngster', 'cooltrainer_m'],
   VermilionPokecenter: ['nurse', 'fishing_guru', 'sailor', 'link_receptionist', 'chansey'],
   VermilionMart: ['clerk', 'cooltrainer_m', 'cooltrainer_f'],
+  VermilionDock: [],
+  SSAnne1F: ['waiter', 'sailor'],
+  SSAnne2F: ['waiter', 'blue'],
+  SSAnne3F: ['sailor'],
+  SSAnneB1F: [],
+  SSAnneBow: ['super_nerd', 'sailor', 'cooltrainer_m', 'sailor', 'sailor'],
+  SSAnneKitchen: ['cook', 'cook', 'cook', 'cook', 'cook', 'cook', 'cook'],
+  SSAnne1FRooms: ['gentleman', 'gentleman', 'youngster', 'cooltrainer_f', 'girl', 'middle_aged_man', 'little_girl',
+    'jigglypuff', 'girl', 'poke_ball', 'gentleman'],
+  SSAnne2FRooms: ['gentleman', 'fisher', 'gentleman', 'cooltrainer_f', 'gentleman', 'poke_ball', 'gentleman',
+    'gramps', 'poke_ball', 'gentleman', 'little_boy', 'brunette_girl', 'beauty'],
+  SSAnneB1FRooms: ['sailor', 'sailor', 'sailor', 'sailor', 'sailor', 'fisher', 'super_nerd', 'monster',
+    'poke_ball', 'poke_ball', 'poke_ball'],
   ViridianSchoolHouse: ['brunette_girl', 'cooltrainer_f', 'little_girl'],
   ViridianNicknameHouse: ['balding_guy', 'little_girl', 'bird', 'clipboard'],
   DiglettsCave: [], DiglettsCaveRoute11: ['gambler'],
@@ -161,6 +176,9 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeruleanMelaniesHouse: 5, BikeShop: 4,
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
   VermilionCity: 9, VermilionPokecenter: 6, VermilionMart: 4,
+  // C2 upper decks: Pikachu plus each distinct walking picture. Cabins share pictures across repeated objects.
+  VermilionDock: 1, SSAnne1F: 3, SSAnne2F: 3, SSAnne3F: 2, SSAnneB1F: 1, SSAnneBow: 4,
+  SSAnneKitchen: 2, SSAnne1FRooms: 8, SSAnne2FRooms: 8, SSAnneB1FRooms: 5,
   // C1 checkpoint-04: Pikachu plus each distinct walking picture: the youngster and the bird (the letter is still), the guru, the gentleman.
   VermilionPidgeyHouse: 3, VermilionOldRodHouse: 2, VermilionTradeHouse: 2,
   // C1 checkpoint-05: Pikachu plus the six distinct walking Fan Club pictures.
@@ -175,6 +193,15 @@ function fileOff(bank: number, addr: number): number {
 function asmMapConst(name: string): string {
   if (name === 'MtMoonB1F') return 'MT_MOON_B1F';
   if (name === 'MtMoonB2F') return 'MT_MOON_B2F';
+  if (name === 'SSAnne1F') return 'SS_ANNE_1F';
+  if (name === 'SSAnne2F') return 'SS_ANNE_2F';
+  if (name === 'SSAnne2FRooms') return 'SS_ANNE_2F_ROOMS';
+  if (name === 'SSAnne3F') return 'SS_ANNE_3F';
+  if (name === 'SSAnneB1F') return 'SS_ANNE_B1F';
+  if (name === 'SSAnneBow') return 'SS_ANNE_BOW';
+  if (name === 'SSAnne1FRooms') return 'SS_ANNE_1F_ROOMS';
+  if (name === 'SSAnneB1FRooms') return 'SS_ANNE_B1F_ROOMS';
+  if (name === 'SSAnneKitchen') return 'SS_ANNE_KITCHEN';
   return name
     .replace(/([a-z])([A-Z])/g, '$1_$2')
     .replace(/([A-Za-z])(\d)/g, '$1_$2')

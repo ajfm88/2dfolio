@@ -1,0 +1,169 @@
+{
+  "name": "SSAnneKitchen",
+  "width": 7,
+  "height": 8,
+  "tileset": "SHIP",
+  "connections": [],
+  "blocks": [
+    10,
+    10,
+    10,
+    9,
+    10,
+    10,
+    10,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    6,
+    11,
+    6,
+    11,
+    6,
+    53,
+    11,
+    42,
+    11,
+    42,
+    11,
+    42,
+    53,
+    11,
+    42,
+    11,
+    42,
+    11,
+    42,
+    53,
+    11,
+    44,
+    11,
+    44,
+    11,
+    44,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    43,
+    45,
+    43,
+    45,
+    43,
+    45,
+    43
+  ],
+  "borderBlock": 12,
+  "warps": [
+    {
+      "x": 6,
+      "y": 0,
+      "destMap": "SSAnne1F",
+      "destWarpId": 10
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "cook1",
+      "sprite": "cook",
+      "x": 1,
+      "y": 8,
+      "movement": "walk",
+      "dialogue": "You, mon petit!\nWe're busy here!\nOut of the way!",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cook2",
+      "sprite": "cook",
+      "x": 5,
+      "y": 8,
+      "movement": "walk",
+      "dialogue": "I saw an odd ball\nin the trash.",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "cook3",
+      "sprite": "cook",
+      "x": 9,
+      "y": 7,
+      "movement": "walk",
+      "dialogue": "I'm so busy I'm\ngetting dizzy!",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "cook4",
+      "sprite": "cook",
+      "x": 13,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "Hum-de-hum-de-\nho...\fI peel spuds\nevery day!\nHum-hum..."
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "cook5",
+      "sprite": "cook",
+      "x": 13,
+      "y": 8,
+      "movement": "stay",
+      "dialogue": "Did you hear about\nSNORLAX?\fAll it does is\neat and sleep!"
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "cook6",
+      "sprite": "cook",
+      "x": 13,
+      "y": 10,
+      "movement": "stay",
+      "dialogue": "Snivel...Sniff...\fI only get to\npeel onions...\nSnivel..."
+    },
+    {
+      "textId": 7,
+      "objectId": 7,
+      "id": "cook7",
+      "sprite": "cook",
+      "x": 11,
+      "y": 13,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 13,
+      "y": 5,
+      "scriptId": "PRINT_TRASH_TEXT"
+    },
+    {
+      "x": 13,
+      "y": 7,
+      "scriptId": "PRINT_TRASH_TEXT"
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "item": "GREAT_BALL",
+      "flag": "HIDDEN_ITEM_SS_ANNE_KITCHEN_GREAT_BALL"
+    }
+  ]
+}

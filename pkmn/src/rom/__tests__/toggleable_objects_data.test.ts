@@ -50,7 +50,8 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   expect(Object.keys(file.mapFirst).sort()).toEqual(Object.keys(EXTRACTABLE_MAPS).sort());
   const owned = Object.fromEntries(Object.entries(file.mapFirst).filter(([, first]) => first !== null));
   expect(owned).toEqual({ PalletTown: 0, ViridianCity: 1, PewterCity: 4, CeruleanCity: 6, Route2: 26, Route22: 35, Route24: 37, Route25: 39, BluesHouse: 40, BillsHouse: 97,
-    OaksLab: 43, Museum1F: 51, CeruleanMelaniesHouse: 52, ViridianForest: 100, Route4: 28, MtMoon1F: 103, MtMoonB2F: 109 });
+    OaksLab: 43, Museum1F: 51, CeruleanMelaniesHouse: 52, ViridianForest: 100, Route4: 28, MtMoon1F: 103, MtMoonB2F: 109,
+    SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119 });
   const rows = (name: string) => {
     const first = file.mapFirst[name]!, id = EXTRACTABLE_MAPS[name];
     const out: [number, boolean][] = [];
@@ -70,6 +71,10 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   expect(rows('CeruleanCity')).toEqual([[1, false], [2, true], [6, false], [10, true], [11, true]]);
   expect(rows('MtMoon1F')).toEqual([[8, true], [9, true], [10, true], [11, true], [12, true], [13, true]]);
   expect(rows('MtMoonB2F')).toEqual([[2, false], [6, false], [7, true], [8, true], [9, true], [10, true]]);
+  expect(rows('SSAnne1FRooms')).toEqual([[10, true]]);
+  expect(rows('SSAnne2F')).toEqual([[2, false]]);
+  expect(rows('SSAnne2FRooms')).toEqual([[6, true], [9, true]]);
+  expect(rows('SSAnneB1FRooms')).toEqual([[9, true], [10, true], [11, true]]);
   // The three raw `db BLUES_HOUSE` rows at the end are the unused routine's copies (TOGGLE_*_COPY, $EC–$EE).
   expect(file.states.slice(236)).toEqual([{ map: 39, object: 1, on: true }, { map: 39, object: 2, on: false }, { map: 39, object: 3, on: true }]);
 });

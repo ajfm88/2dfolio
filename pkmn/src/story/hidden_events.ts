@@ -179,6 +179,7 @@ export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext)
   if (scriptId === 'VIRIDIAN_SCHOOL_NOTEBOOK') return buildSchoolNotebookScript();
   if (scriptId === 'VIRIDIAN_SCHOOL_BLACKBOARD') return buildSchoolBlackboardScript();
   if (scriptId === 'TOWN_MAP_TEXT') return buildTownMapSignScript();
+  if (scriptId === 'PRINT_TRASH_TEXT') return displayTextID([print('VermilionGymTrashText')]);
   if (scriptId === 'AERODACTYL_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilaerodactyl.png', dimensions: 0x77 }, 'AerodactylFossilText');
   if (scriptId === 'KABUTOPS_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilkabutops.png', dimensions: 0x66 }, 'KabutopsFossilText');
   if (scriptId === 'FAN_CLUB_PICTURE_1') return buildMonPopupScript({ url: '/gfx/sprites/front/78.png', dimensions: 0x77 }, 'FanClubPicture1Text');

@@ -799,7 +799,7 @@ function engageTrainer(npc: Npc, seenByTrainer: boolean): void {
     return;
   }
   pendingTrainer = { npc, meetMusic: seenByTrainer ? null : meetMusicFor(trainerClass) };
-  mapDialogue.show(dialogue, { trainer: true, onTextComplete: () => {
+  mapDialogue.show(dialogue, { trainer: true, autoBox: mapAutoTextBox(currentMapName), onTextComplete: () => {
     if (pendingTrainer?.meetMusic) {
       cancelPendingMapMusic(); stopMusic();
       playMusic(pendingTrainer.meetMusic);
@@ -1369,6 +1369,16 @@ const MAP_MUSIC: Record<string, string> = {
   CeruleanPokecenter: 'pokecenter',
   CeruleanMart: 'pokecenter',
   VermilionCity: 'vermilion',
+  VermilionDock: 'ssanne',
+  SSAnne1F: 'ssanne',
+  SSAnne1FRooms: 'ssanne',
+  SSAnne2F: 'ssanne',
+  SSAnne2FRooms: 'ssanne',
+  SSAnne3F: 'ssanne',
+  SSAnneBow: 'ssanne',
+  SSAnneB1F: 'ssanne',
+  SSAnneB1FRooms: 'ssanne',
+  SSAnneKitchen: 'ssanne',
   VermilionPokecenter: 'pokecenter',
   VermilionMart: 'pokecenter',
   PokemonFanClub: 'vermilion',
@@ -1668,6 +1678,8 @@ async function handleWarpLoad(
   stepPos?: { x: number; y: number },
   forceStepDown = false,
 ): Promise<void> {
+  const carriedStandingBit = ow.warpStandingBit;
+  ow.warpStandingBit = null;
   const result = await performWarpLoad(
     destMapName, destWarpId,
     gameMap, player, pikachuFollower, playerParty, defeatedTrainers,
@@ -1689,7 +1701,12 @@ async function handleWarpLoad(
   pendingWarpMusic = destMapName; // after the door sound (DECISIONS #68)
   ow.justWarped = true;
   ow.doorExitStep = result.doorExitStep || forceStepDown;
-  ow.standingOnWarp = result.standingOnWarp && !forceStepDown;
+  // Between two ExtraWarpCheck maps the bit is the cartridge's own (see OverworldState.warpStandingBit);
+  // a door step-out clears it at the step's end. Other maps keep the landing-tile approximation (J2).
+  const landingBit = carriedStandingBit !== null && gameMap.usesExtraWarpCheck()
+    ? carriedStandingBit && !result.doorExitStep
+    : result.standingOnWarp;
+  ow.standingOnWarp = landingBit && !forceStepDown;
   ow.pikachuDeferredSpawn = false; // performWarpLoad placed Pikachu already (spawn states)
   // For forced step-down (blackout): hide Pikachu, defer spawn until step completes
   if (forceStepDown && shouldPikachuFollow(playerParty)) {

@@ -17,6 +17,16 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x02: 'PewterCity',
   0x03: 'CeruleanCity',
   0x05: 'VermilionCity',
+  0x5E: 'VermilionDock',
+  0x5F: 'SSAnne1F',
+  0x60: 'SSAnne2F',
+  0x61: 'SSAnne3F',
+  0x62: 'SSAnneB1F',
+  0x63: 'SSAnneBow',
+  0x64: 'SSAnneKitchen',
+  0x66: 'SSAnne1FRooms',
+  0x67: 'SSAnne2FRooms',
+  0x68: 'SSAnneB1FRooms',
   0x0C: 'Route1',
   0x0E: 'Route3',
   0x0F: 'Route4',
@@ -603,6 +613,73 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'officer_jenny', scripted: true },
     ],
   },
+  // C2 checkpoint-01 (data/maps/objects/*.asm): these are the two ship maps and the dock.
+  // The cook and dock handlers are supplied by the port; the rest print their ROM text.
+  VermilionDock: {
+    signTextOffsets: [],
+    npcs: [],
+  },
+  SSAnne1F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'waiter' }, { id: 'sailor' }],
+  },
+  SSAnne2F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'waiter' }, { id: 'rival', scripted: true }],
+  },
+  SSAnne2FRooms: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'gentleman1' }, { id: 'fisher' }, { id: 'gentleman2' }, { id: 'cooltrainer_f' },
+      { id: 'gentleman3', scripted: true }, { id: 'max_ether', object: true }, { id: 'gentleman4' },
+      { id: 'gramps' }, { id: 'rare_candy', object: true }, { id: 'gentleman5' }, { id: 'little_boy' },
+      { id: 'brunette_girl' }, { id: 'beauty' },
+    ],
+  },
+  SSAnne3F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'sailor' }],
+  },
+  SSAnneBow: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'super_nerd' }, { id: 'sailor1' }, { id: 'cooltrainer_m' }, { id: 'sailor2' }, { id: 'sailor3' },
+    ],
+  },
+  SSAnne1FRooms: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'gentleman1' }, { id: 'gentleman2' }, { id: 'youngster' }, { id: 'cooltrainer_f' },
+      { id: 'girl1' }, { id: 'middle_aged_man' }, { id: 'little_girl' }, { id: 'wigglytuff', scripted: true },
+      { id: 'girl2' }, { id: 'tm_body_slam' }, { id: 'gentleman3' },
+    ],
+  },
+  SSAnneB1F: {
+    signTextOffsets: [],
+    npcs: [],
+  },
+  SSAnneB1FRooms: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 3, y: 1, item: 'HYPER_POTION', flag: 'HIDDEN_ITEM_SS_ANNE_B1F_ROOMS_HYPER_POTION' }],
+    npcs: [
+      { id: 'sailor1' }, { id: 'sailor2' }, { id: 'sailor3' }, { id: 'sailor4' }, { id: 'sailor5' },
+      { id: 'fisher' }, { id: 'super_nerd' }, { id: 'machoke', scripted: true },
+      { id: 'ether' }, { id: 'tm_rest' }, { id: 'max_potion' },
+    ],
+  },
+  SSAnneKitchen: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      // SPRITE_FACING_DOWN is only the routine's argument; PrintTrashText never reads it, so no facing gate.
+      { x: 13, y: 5, scriptId: 'PRINT_TRASH_TEXT' },
+      { x: 13, y: 7, scriptId: 'PRINT_TRASH_TEXT' },
+      { x: 13, y: 9, item: 'GREAT_BALL', flag: 'HIDDEN_ITEM_SS_ANNE_KITCHEN_GREAT_BALL' },
+    ],
+    npcs: [
+      { id: 'cook1' }, { id: 'cook2' }, { id: 'cook3' }, { id: 'cook4' },
+      { id: 'cook5' }, { id: 'cook6' }, { id: 'cook7', scripted: true },
+    ],
+  },
   VermilionPokecenter: {
     signTextOffsets: [],
     hiddenEvents: [
@@ -1029,6 +1106,16 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   DiglettsCave: 0xC5,
   DiglettsCaveRoute11: 0x55,
   VermilionCity: 0x05,
+  VermilionDock: 0x5E,
+  SSAnne1F: 0x5F,
+  SSAnne2F: 0x60,
+  SSAnne3F: 0x61,
+  SSAnneB1F: 0x62,
+  SSAnneBow: 0x63,
+  SSAnneKitchen: 0x64,
+  SSAnne1FRooms: 0x66,
+  SSAnne2FRooms: 0x67,
+  SSAnneB1FRooms: 0x68,
   VermilionPokecenter: 0x59,
   VermilionMart: 0x5B,
   VermilionPidgeyHouse: 0x5D,
@@ -1449,7 +1536,9 @@ export function extractMap(
 
     // Standard map trainer: class and party come from the object, texts from its header
     const trainerClassId = romNpc.trainerClassId ?? 0;
-    const trainer = trainerClassId >= OPP_ID_OFFSET
+    // The S.S. Anne 2F rival stores an opponent/party tuple on the object, but runs the
+    // map's custom battle script rather than a generic trainer header.
+    const trainer = trainerClassId >= OPP_ID_OFFSET && !npcMeta.scripted
       ? readTrainerHeader(rom, mapName, romNpc.textId)
       : null;
 
@@ -1556,7 +1645,7 @@ export function extractMap(
 }
 
 /** Resolve LAST_MAP (0xFF) destination to the parent outdoor map name */
-function resolveLastMap(mapName: string): string {
+export function resolveLastMap(mapName: string): string {
   const parentMap: Record<string, string> = {
     RedsHouse1F: 'PalletTown',
     RedsHouse2F: 'RedsHouse1F',
@@ -1603,6 +1692,16 @@ function resolveLastMap(mapName: string): string {
     VermilionPidgeyHouse: 'VermilionCity',
     VermilionOldRodHouse: 'VermilionCity',
     VermilionTradeHouse: 'VermilionCity',
+    VermilionDock: 'VermilionCity',
+    SSAnne1F: 'VermilionDock',
+    SSAnne2F: 'SSAnne1F',
+    SSAnne2FRooms: 'SSAnne1F',
+    SSAnne3F: 'SSAnne1F',
+    SSAnneBow: 'SSAnne1F',
+    SSAnneKitchen: 'SSAnne1F',
+    SSAnne1FRooms: 'SSAnne1F',
+    SSAnneB1F: 'SSAnne1F',
+    SSAnneB1FRooms: 'SSAnneB1F',
     PokemonFanClub: 'VermilionCity',
   };
   return parentMap[mapName] || 'PalletTown';

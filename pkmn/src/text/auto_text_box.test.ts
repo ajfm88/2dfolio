@@ -26,18 +26,24 @@ const ASM = resolve(root, '../refs/pokeyellow');
 const source = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
 describe('map no-auto-text-box set (V2a CP3)', () => {
-  it('is exactly the three maps whose scripts store BIT_NO_AUTO_TEXT_BOX every pass', () => {
+  it('matches the map scripts that suppress DisplayTextIDInit’s initial border', () => {
     const maps = ['OaksLab', 'PewterMart', 'ViridianMart', 'PewterCity', 'ViridianPokecenter', 'PewterPokecenter',
-      'Museum1F', 'Museum2F', 'PewterGym'];
-    expect(maps.filter(m => !mapAutoTextBox(m))).toEqual(['OaksLab', 'PewterMart', 'Museum1F']); // V3 checkpoint-01
+      'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanBadgeHouse', 'SSAnne2FRooms'];
+    expect(maps.filter(m => !mapAutoTextBox(m))).toEqual([
+      'OaksLab', 'PewterMart', 'Museum1F', 'CeruleanBadgeHouse', 'SSAnne2FRooms',
+    ]); // V3 checkpoint-01; C2 checkpoint-03 adds the 2F cabins.
     for (const m of ['OaksLab', 'PewterMart', 'Museum1F'])
       expect(readFileSync(resolve(ASM, `scripts/${m}.asm`), 'utf8')).toMatch(/ld a, 1 << BIT_NO_AUTO_TEXT_BOX\s+ld \[wAutoTextBoxDrawingControl\], a/);
+    expect(readFileSync(resolve(ASM, 'scripts/CeruleanBadgeHouse.asm'), 'utf8'))
+      .toMatch(/ld a, 1 << BIT_NO_AUTO_TEXT_BOX\s+ld \[wAutoTextBoxDrawingControl\], a/);
+    expect(readFileSync(resolve(ASM, 'scripts/SSAnne2FRooms.asm'), 'utf8')).toContain('call DisableAutoTextBoxDrawing');
     expect(readFileSync(resolve(ASM, 'scripts/ViridianMart.asm'), 'utf8')).not.toContain('BIT_NO_AUTO_TEXT_BOX');
   });
   it('gives only the first displayOpen of a handler or script the map default', () => {
     const body = [...displayTextID([]), ...displayTextID([])];
     const opens = (cmds: typeof body) => cmds.flatMap(c => (c.type === 'displayOpen' ? [c.autoBox] : []));
     expect(opens(applyMapAutoTextBox(body, 'PewterMart'))).toEqual([false, true]);
+    expect(opens(applyMapAutoTextBox(body, 'SSAnne2FRooms'))).toEqual([false, true]);
     expect(applyMapAutoTextBox(body, 'ViridianMart')).toBe(body);
   });
   it('reaches the Mart clerk script', () => {
