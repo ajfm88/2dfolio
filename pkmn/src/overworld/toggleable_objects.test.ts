@@ -40,6 +40,7 @@ describe('TOGGLE constants', () => {
       CERULEAN_RIVAL: ['CeruleanCity', 1], CERULEAN_ROCKET: ['CeruleanCity', 2],
       CERULEAN_GUARD_1: ['CeruleanCity', 6], CERULEAN_CAVE_GUY: ['CeruleanCity', 10],
       CERULEAN_GUARD_2: ['CeruleanCity', 11],
+      SS_ANNE_2F_RIVAL: ['SSAnne2F', 2],
       ROUTE_22_RIVAL_1: ['Route22', 1], ROUTE_22_RIVAL_2: ['Route22', 2], DAISY_SITTING: ['BluesHouse', 1],
       NUGGET_BRIDGE_GUY: ['Route24', 1], ROUTE_24_ITEM: ['Route24', 8],
       ROUTE_25_ITEM: ['Route25', 10],

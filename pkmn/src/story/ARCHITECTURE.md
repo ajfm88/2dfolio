@@ -3,7 +3,7 @@
 ## Event Flags
 
 - **Storage** (`src/events.ts`): `Set<string>`, persisted in save data
-- **Key flags**: `OAK_APPEARED_IN_PALLET`, `FOLLOWED_OAK_INTO_LAB`, `GOT_STARTER`, `OAK_ASKED_TO_CHOOSE_MON`, `BATTLED_RIVAL_IN_OAKS_LAB`, `GOT_POTION_SAMPLE`, `HIDDEN_ITEM_*` (per hidden item)
+- **Key flags**: `OAK_APPEARED_IN_PALLET`, `FOLLOWED_OAK_INTO_LAB`, `GOT_STARTER`, `OAK_ASKED_TO_CHOOSE_MON`, `BATTLED_RIVAL_IN_OAKS_LAB`, `GOT_POTION_SAMPLE`, `SS_ANNE_LEFT`, `STARTED_WALKING_OUT_OF_DOCK`, `WALKED_OUT_OF_DOCK`, `WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT`, `HIDDEN_ITEM_*` (per hidden item)
 - **Status byte** (`events.ts`, `wStatusFlags1`, C1 checkpoint-01): one saved byte of bits behind `isStatusFlag1Set` / `setStatusFlag1` / `restoreStatusFlags1`. Bit 6 is `BIT_GAVE_SAFFRON_GUARDS_DRINK`; checkpoint-04 adds bit 3 (`BIT_GOT_OLD_ROD`) to the same byte. `SaveDataV2.statusFlags1` is optional: absent loads as 0, no version bump.
 - **Story triggers**: Pallet Town north exit -> Oak grass script; OaksLab entry -> lab intro; Route 1 -> free Potion NPC; Viridian City (19,9) / (32,8) -> the old men and the Gym door
 
@@ -26,12 +26,18 @@ Commands available in `ScriptCommand` (from `src/script/types.ts`):
 `pikachuStandDown`, `updateSprites`, `pikachuFacing`, `ifStarterPikachu`, `fadeOut`,
 `fadeIn`, `giveItem`, `removeItem`, `setTrainerBeaten`. `pushPlayer` simulates one joypad step, with collision/ledges. `setTrainerBeaten` sets a trainer's live `defeated` bit and the saved key, and does not turn them (V3 checkpoint-05). `moneyBox` draws `DisplayMoneyBox` through `moneyBoxLayout` (the Mart's box and `PrintBCDNumber` flags). `ifEnoughMoney` takes yes when money is at least the amount (`HasEnoughMoney`: equal is enough). `subtractMoney` subtracts that amount and throws if it was not checked first (`SubBCDPredef`).
 
+Talk interaction queues the shared `BIT_FACE_PLAYER` request on the NPC. `BIT_NO_NPC_FACE_PLAYER` in `events.ts` gates the
+NPC update that services it: while set, the request stays pending and the NPC keeps its current direction. `EnterMap`
+clears the gate; the Captain room's map script sets it again until `GOT_HM01`. The Captain's rub handler clears it only
+after the `pkmnhealed` channel wait and ship-music restart, so the pending turn is serviced by the next NPC sprite
+update. This is a shared map/status behavior, not a Captain-specific NPC rule.
+
 Retained blocking routines used by pickups (A1b, migrated in A5b4; legacy retirement A5b7g1):
 
 | Command | Behavior |
 |---|---|
 | `printText` | Runs a named program and returns on `TextBox.isComplete`, retaining the display |
-| `sound` | Plays once, waits for `isSoundFinished()`; `waitForCurrent` waits before playing too |
+| `sound` | Plays once and waits for `isSoundFinished()` by default; `waitForCurrent` waits before playing too, and `waitForFinish:false` returns after the request |
 | `textButtonWait` | Silent A/B wait, no arrow; requires an active DisplayTextID session, otherwise throws without reading input |
 | `displayClose` | Optional outer silent wait, Hold while A is down, then the map's `5 + 2W` close and trailing UpdateSprites |
 | `hideObject` | Writes the toggle's flag by global index, then hides the current map's NPC in that object place and refreshes collision |
@@ -39,6 +45,10 @@ Retained blocking routines used by pickups (A1b, migrated in A5b4; legacy retire
 
 Button waits and Hold read Joypad; sound waits and close copies do not. They freeze
 the world. Returning from these routines runs the next command in the same frame.
+The Dock departure uses `wait {native:true}` for source `DelayFrames` counts and
+`sound {waitForCurrent:true,waitForFinish:false}` for `PlaySoundWaitForCurrent`:
+the previous SFX can finish before the horn request, while the new horn does not
+hold the script open.
 Retained text continues through `giveItem`/`setFlag` immediately, preserving the
 73/181-update jingle traces. A script ending with a retained display dismisses it
 as a guard. Script `text`/`closeText`, the non-display button-wait fallback and
@@ -260,6 +270,7 @@ and ten map frames elapse (`main.ts`, `field_pokedex_return`).
 - **Machine gifts**: `machine_gifts.ts` registers Route2Gate text 1 and ViridianCity text 6. The Aide checks the saved distinct-owned count against 10 after YES, gives HM05 only when the bag has room, and sets `GOT_HM05` before Flash explanation. The fisherman gives TM42 and sets `GOT_TM42` only on success. Both retry after a full bag; repeat talks use the saved event. Their received-text programs own the item sounds.
 - **Pokemon Fan Club**: `pokemon_fan_club.ts` owns the saved 0/1 map script, first-entry Pikachu run, 10% later-entry roll, cross-wired fan boasts, both cries, the Bike Voucher branches and the printer-free photo party choice. `hidden_events.ts` runs the two wall-picture sprite popups. The Vermilion City return clears Pikachu's map-script active bit; map-specific Joy2/Love2 expressions live in `pikachu/`.
 - **S.S. Anne Kitchen**: `ss_anne_kitchen.ts` registers Cook7 text 7. It reads the current `hRandomAdd` bits for the source's three main-course branches without drawing Random; `hidden_events.ts` shares `PRINT_TRASH_TEXT` between the kitchen and Vermilion Gym.
+- **S.S. Anne Dock**: `ss_anne.ts` ports `VermilionDock_Script`'s HM01/destination-warp guard, ship departure, simulated UP walk-out and later `WALKED_OUT_OF_DOCK` event. Vermilion City's `curMapLoaded2` callback takes over the walk after the gangplank warp; 05a leaves its drawing work for 05b.
 
 ## Key Files
 

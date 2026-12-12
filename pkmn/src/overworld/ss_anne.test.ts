@@ -7,10 +7,11 @@ import type { TextHandlerContext } from '../story/text_handlers';
 import { getHiddenEventScript } from '../story/hidden_events';
 import { ssAnneKitchenCook7Text } from '../story/ss_anne_kitchen';
 import { getTextProgramData } from '../text/program_data';
-import { getMapScript, hasFlag, setFlag, setMapScript } from '../events';
+import { EVENT, getMapScript, hasFlag, isNoNpcFacePlayer, setFlag, setMapScript } from '../events';
 import { frameNow, mon, host, loadMainBattleRig, resetMainBattleRig, tick, until, world } from '../test/main_battle_rig';
 import { getActiveScript } from '../script/script_controller';
 import { setKey, updateInput } from '../input';
+import { joyIgnore, setJoyIgnore } from '../input/joy_ignore';
 import * as audio from '../audio';
 import { getTrainerClass } from '../battle';
 import { A, PARTYMON_STRUCT_LENGTH, POKEDEX_ORDER } from '../battle/battle_state';
@@ -21,15 +22,21 @@ import { mapTileAnimations } from '../battle/battle_session';
 import { canUseEscapeRope, escapeRopeDestination } from './escape_rope';
 import { mapChangeSound } from './map_change_sound';
 import { trainerEngages } from './trainer_sight';
-import { isObjectHidden } from './toggleable_objects';
+import { isObjectHidden, showObject } from './toggleable_objects';
 import { recordDefeated } from './story_state';
-import { canRunVermilionDockMapScript } from './ss_anne';
+import { canRunVermilionDockMapScript, ssAnne2FScript,
+  SS_ANNE_2F, SS_ANNE_2F_RIVAL_AFTER_BATTLE, SS_ANNE_2F_RIVAL_EXIT, SS_ANNE_2F_NOOP } from './ss_anne';
 import * as dockScript from './ss_anne';
 import { GameMap } from './map';
 import { handleStepComplete, runMapScript, updateOverworld } from './overworld_controller';
 import { getTextHandler } from '../story/text_handlers';
 import { getPikachuSpawnState } from '../pikachu/pikachu_spawn';
+import { areSpritesUpdateEnabled, setSpritesUpdateEnabled, updateSprites } from './sprites';
 import { isBikeRidingAllowed } from './bicycle';
+import { getAllItemIds } from '../items';
+import { MAP_TEXT_PTRS, symToOffset } from '../rom/rom_offsets';
+import { getDockDepartureVisual } from './dock_departure_overlay';
+import { getTileAnimationState } from './tile_animation';
 
 const map = (name: string): MapData => JSON.parse(readFileSync(`data/maps/${name}.json`, 'utf8')) as MapData;
 const live = host as typeof host & { handleBlackoutWarp(): void; defeatedTrainers: Set<string> };
@@ -43,6 +50,13 @@ const DIRECTIONS = [
 ];
 const framePulse = () => frameNow() % 4 === 0 ? ['a' as const] : [];
 const frameTap = () => frameNow() % 4 < 2 ? ['a' as const] : [];
+async function driveUntil(predicate: () => boolean, limit: number): Promise<void> {
+  for (let frame = 0; frame < limit && !predicate(); frame++) {
+    tick(framePulse());
+    await Promise.resolve();
+  }
+  expect(predicate()).toBe(true);
+}
 
 function pathToWarp(destination: string, destinationWarpId?: number, sourceWarp?: { x: number; y: number }): Direction[] | null {
   const data = host.gameMap.mapData;
@@ -85,10 +99,17 @@ function pathToWarp(destination: string, destinationWarpId?: number, sourceWarp?
   return path.reverse();
 }
 
-async function walkToWarp(destination: string, destinationWarpId?: number, sourceWarp?: { x: number; y: number }): Promise<Direction> {
+async function walkToWarp(
+  destination: string, destinationWarpId?: number, sourceWarp?: { x: number; y: number }, blockedRetries = 0,
+): Promise<Direction> {
   const source = host.gameMap.mapData!.name;
   const path = pathToWarp(destination, destinationWarpId, sourceWarp);
-  if (!path) throw new Error(`no walkable path from ${source} (${host.player.mapStepX},${host.player.mapStepY}) to ${destination}:${destinationWarpId} via ${sourceWarp?.x},${sourceWarp?.y}`);
+  const retry = async (): Promise<Direction> => {
+    if (blockedRetries >= 8) throw new Error(`blocked by moving NPCs after 8 route retries from ${source} to ${destination}:${destinationWarpId}`);
+    for (let frame = 0; frame < 80; frame++) { tick(); await Promise.resolve(); }
+    return walkToWarp(destination, destinationWarpId, sourceWarp, blockedRetries + 1);
+  };
+  if (!path) return retry();
   if (path.length === 0 && !host.ow.standingOnWarp) {
     const x = host.player.mapStepX, y = host.player.mapStepY;
     const direction: Direction = y === 0 ? 'down' : y >= host.gameMap.mapData!.height * 2 - 1 ? 'up'
@@ -98,7 +119,7 @@ async function walkToWarp(destination: string, destinationWarpId?: number, sourc
       tick([direction]); await Promise.resolve();
     }
     if (host.gameMap.mapData?.name === source && host.player.mapStepX === x && host.player.mapStepY === y)
-      throw new Error(`blocked backing away from ${source} warp at (${x},${y})`);
+      return retry();
     for (let frame = 0; frame < 120 && host.state !== 'overworld'; frame++) { tick(); await Promise.resolve(); }
     return walkToWarp(destination, destinationWarpId, sourceWarp);
   }
@@ -110,7 +131,7 @@ async function walkToWarp(destination: string, destinationWarpId?: number, sourc
       tick([direction]); await Promise.resolve();
     }
     if (host.gameMap.mapData?.name === source && host.player.mapStepX === x && host.player.mapStepY === y)
-      throw new Error(`blocked walking ${direction} from ${source} (${x},${y}) toward ${destination}:${destinationWarpId} via ${sourceWarp?.x},${sourceWarp?.y}`);
+      return retry();
     for (let frame = 0; frame < 120 && host.state !== 'overworld'; frame++) { tick(); await Promise.resolve(); }
     if (host.gameMap.mapData?.name !== source) return direction;
   }
@@ -162,7 +183,7 @@ describe('C2 S.S. Anne extracted maps', () => {
       { x: 29, y: 11, destMap: 'SSAnne2FRooms', destWarpId: 10 },
       { x: 2, y: 4, destMap: 'SSAnne1F', destWarpId: 8 },
       { x: 2, y: 12, destMap: 'SSAnne3F', destWarpId: 1 },
-      { x: 36, y: 4, destMap: 'UnknownMap_101', destWarpId: 0 },
+      { x: 36, y: 4, destMap: 'SSAnneCaptainsRoom', destWarpId: 0 },
     ]);
     expect(map('SSAnne2FRooms').warps.map(w => [w.x, w.y, w.destWarpId])).toEqual([
       [2, 5, 0], [3, 5, 0], [12, 5, 1], [13, 5, 1], [22, 5, 2], [23, 5, 2],
@@ -210,42 +231,74 @@ describe('C2 S.S. Anne extracted maps', () => {
       { x: 13, y: 7, scriptId: 'PRINT_TRASH_TEXT' },
       { x: 13, y: 9, item: 'GREAT_BALL', flag: 'HIDDEN_ITEM_SS_ANNE_KITCHEN_GREAT_BALL' },
     ]);
+    expect(map('SSAnneCaptainsRoom')).toMatchObject({
+      width: 3, height: 4, tileset: 'SHIP', borderBlock: 12,
+      warps: [{ x: 0, y: 7, destMap: 'SSAnne2F', destWarpId: 8 }],
+      signs: [{ textId: 2, x: 4, y: 1 }, { textId: 3, x: 1, y: 2 }],
+      npcs: [{ id: 'captain', sprite: 'captain', x: 4, y: 2, movement: 'stay', direction: 'up', textId: 1 }],
+    });
   });
 
-  it('walks the 1F stairs both ways and keeps only the Captain room door safely unextracted', async () => {
+  it('walks the Captain room door both ways through its real S.S. Anne warps', async () => {
     await world('SSAnne1F', 6, 4, []);
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(map('SSAnne1F').warps.find(entry => entry.destWarpId === 6)).toEqual(
       { x: 2, y: 6, destMap: 'SSAnne2F', destWarpId: 6 });
-    const unknown = map('SSAnne2F').warps.filter(entry => entry.destMap.startsWith('UnknownMap_'));
-    expect(unknown).toEqual([{ x: 36, y: 4, destMap: 'UnknownMap_101', destWarpId: 0 }]);
-    for (const warp of unknown) {
-      await host.handleWarpLoad(warp.destMap, warp.destWarpId);
-      expect(host.gameMap.mapData?.name, `${warp.destMap}:${warp.destWarpId}`).toBe('SSAnne1F');
-      expect(host.state).toBe('overworld');
-    }
-
+    const upperWarps = map('SSAnne2F').warps;
+    expect(upperWarps[upperWarps.length - 1]).toEqual({ x: 36, y: 4, destMap: 'SSAnneCaptainsRoom', destWarpId: 0 });
+    expect(map('SSAnneCaptainsRoom').warps).toEqual([
+      { x: 0, y: 7, destMap: 'SSAnne2F', destWarpId: 8 },
+    ]);
+    await world('SSAnne2F', 36, 6, []);
+    await walkToWarp('SSAnneCaptainsRoom', 0, { x: 36, y: 4 });
+    expect(host.gameMap.mapData?.name).toBe('SSAnneCaptainsRoom');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([0, 7]);
+    expect(getPikachuSpawnState()).toBe(0);
+    expect([host.ow.standingOnWarp, host.ow.doorExitStep]).toEqual([false, false]);
+    for (let frame = 0; frame < 80; frame++) { tick(['left']); await Promise.resolve(); }
+    expect(host.gameMap.mapData?.name).toBe('SSAnneCaptainsRoom'); // tile $37 has no carried bit, so a collision does not bump back.
+    await walkToWarp('SSAnne2F', 8, { x: 0, y: 7 });
+    expect(host.gameMap.mapData?.name).toBe('SSAnne2F');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([36, 4]);
+    expect(getPikachuSpawnState()).toBe(0);
+    expect([host.ow.standingOnWarp, host.ow.doorExitStep]).toEqual([false, false]);
+    for (let frame = 0; frame < 80; frame++) { tick(['up']); await Promise.resolve(); }
+    expect(host.gameMap.mapData?.name).toBe('SSAnne2F'); // tile $39 has no carried bit either.
   });
 
-  it('keeps the 2F rival toggled off, the trigger coordinates idle and the Captain door safe', async () => {
+  it('keeps the rival hidden away from the trigger and selects each source walk-in path', async () => {
     await world('SSAnne2F', 36, 7, []);
     const rival = host.overworldDeps().npcs.find(npc => npc.data.id === 'rival');
     expect(rival?.hidden).toBe(true);
     expect(isObjectHidden('SSAnne2F', 2)).toBe(true);
     expect(getMapScript('SSAnne2F')).toBe(0);
 
-    for (const [x, y] of [[36, 8], [37, 8]] as const) {
+    for (const [x, y, steps] of [[36, 8, 3], [37, 8, 4]] as const) {
+      setMapScript(SS_ANNE_2F, 0);
       await world('SSAnne2F', x, y, []);
-      for (let frame = 0; frame < 12; frame++) { tick(['a']); await Promise.resolve(); }
-      expect(host.state, `trigger ${x},${y}`).toBe('overworld');
-      expect(getActiveScript(), `trigger ${x},${y}`).toBeNull();
-      expect(getMapScript('SSAnne2F'), `trigger ${x},${y}`).toBe(0);
+      const action = runMapScript(host.overworldDeps(), host.ow, true);
+      expect(action?.type, `trigger ${x},${y}`).toBe('script');
+      if (action?.type === 'script') {
+        expect(action.commands).toContainEqual({ type: 'showObject', toggle: 0x73 });
+        host.startScript(action.commands);
+        const rival = host.overworldDeps().npcs.find(npc => npc.data.id === 'rival')!;
+        await driveUntil(() => rival.movement.scripted, 500);
+        expect(joyIgnore()).toBe('dpad');
+        expect(getMapScript('SSAnne2F')).toBe(1);
+        await driveUntil(() => !rival.movement.scripted, 4000);
+        expect([rival.mapStepX, rival.mapStepY]).toEqual([36, steps === 4 ? 8 : 7]);
+      }
+      expect(getMapScript('SSAnne2F'), `trigger ${x},${y} stores state 1`).toBe(1);
     }
 
+  });
+
+  it('reaches the Captain doorway from (36,5) without crossing the rival trigger', async () => {
+    setMapScript(SS_ANNE_2F, 0);
+    setJoyIgnore('none');
     await world('SSAnne2F', 36, 5, []);
-    for (let frame = 0; frame < 80; frame++) { tick(['up']); await Promise.resolve(); }
-    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([36, 4]);
-    expect(host.gameMap.mapData?.name).toBe('SSAnne2F');
+    await walkToWarp('SSAnneCaptainsRoom', 0, { x: 36, y: 4 });
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+      .toEqual(['SSAnneCaptainsRoom', 0, 7]); // the doorway is reachable without crossing the trigger at y=8
     expect(host.state).toBe('overworld');
     expect(getMapScript('SSAnne2F')).toBe(0);
   });
@@ -261,6 +314,10 @@ describe('C2 S.S. Anne extracted maps', () => {
     expect(data.textPointers.SSAnne2F_TextPointers).toEqual([
       { call: 'text', program: 'SSAnne2FWaiterText' }, { call: 'handler' },
       { call: 'text', program: 'SSAnne2FRivalCutMasterText' },
+    ]);
+    expect(data.textPointers.SSAnneCaptainsRoom_TextPointers).toEqual([
+      { call: 'handler' }, { call: 'text', program: 'SSAnneCaptainsRoomTrashText' },
+      { call: 'text', program: 'SSAnneCaptainsRoomSeasickBookText' },
     ]);
     expect(data.textPointers.SSAnne2FRooms_TextPointers).toEqual([
       ...Array.from({ length: 6 }, () => ({ call: 'handler' as const })),
@@ -280,6 +337,10 @@ describe('C2 S.S. Anne extracted maps', () => {
       { call: 'text', program: 'SSAnneBowCooltrainerMText' }, { call: 'handler' }, { call: 'handler' },
     ]);
     expect(data.programs.SSAnne2FRivalCutMasterText).toBeDefined();
+    expect(data.programs['SSAnne2FRivalText.Text']).toEqual([{ op: 'far', program: '_SSAnne2FRivalText' }]);
+    expect(data.programs.SSAnneCaptainsRoomRubCaptainsBackText).toEqual([
+      { op: 'far', program: '_SSAnneCaptainsRoomRubCaptainsBackText' }, { op: 'asm' },
+    ]);
     expect(data.programs['SSAnne2FRoomsGentleman4Text.Text']).toBeDefined();
     expect(data.programs['SSAnne2FRoomsGrampsText.Text']).toBeDefined();
     expect(data.programs['SSAnne2FRoomsPrintBeautyText.text']).toBeDefined();
@@ -301,6 +362,236 @@ describe('C2 S.S. Anne extracted maps', () => {
       { op: 'far', program: '_SSAnneB1FRoomsMachokeText' }, { op: 'asm' },
     ]);
     expect(data.programs.VermilionGymTrashText).toEqual([{ op: 'far', program: '_VermilionGymTrashText' }]);
+  });
+
+  it.skipIf(!process.env.ROM_PATH)('checks the Rival and Captain text_asm table pointers and nested rub opcode', () => {
+    const bytes = readFileSync(process.env.ROM_PATH!);
+    const off = (bank: number, address: number) => bank * 0x4000 + (address & 0x3fff);
+    const tableWord = (mapName: string, index: number) => {
+      const table = MAP_TEXT_PTRS[mapName]!;
+      return bytes.readUInt16LE(table.offset + index * 2);
+    };
+    expect(MAP_TEXT_PTRS.SSAnne2F).toEqual({ offset: symToOffset(0x18, 0x5509), bank: 0x18, count: 3 });
+    expect(tableWord('SSAnne2F', 1)).toBe(0x5514);
+    expect(bytes[off(0x18, 0x5514)]).toBe(0x08); // SSAnne2FRivalText: text_asm
+    expect(tableWord('SSAnne2F', 2)).toBe(0x553d);
+    for (const address of [0x552e, 0x5533, 0x5538, 0x553d]) {
+      expect(bytes[off(0x18, address)], `SSAnne2F text_far at $${address.toString(16)}`).toBe(0x17);
+    }
+    expect(MAP_TEXT_PTRS.SSAnneCaptainsRoom).toEqual({ offset: symToOffset(0x18, 0x58d5), bank: 0x18, count: 3 });
+    expect(tableWord('SSAnneCaptainsRoom', 0)).toBe(0x58db);
+    expect(bytes[off(0x18, 0x58db)]).toBe(0x08); // CaptainText: text_asm
+    expect(tableWord('SSAnneCaptainsRoom', 1)).toBe(0x5965);
+    expect(tableWord('SSAnneCaptainsRoom', 2)).toBe(0x596a);
+    for (const address of [0x591a, 0x5950, 0x5955, 0x595b, 0x5960, 0x5965, 0x596a]) {
+      expect(bytes[off(0x18, address)], `Captain-room text_far at $${address.toString(16)}`).toBe(0x17);
+    }
+    expect(bytes[off(0x18, 0x591a)]).toBe(0x17); // RubCaptainsBackText starts with text_far.
+    expect(bytes[off(0x18, 0x591e)]).toBe(0x08); // Its nested text_asm after text_far.
+  });
+});
+
+describe('C2 checkpoint-04 rival scene and Captain', () => {
+  it('ports SetFacingDirection without changing the x=36 player facing', async () => {
+    for (const [x, playerFacing, expectedPlayerFacing, rivalFacing] of [
+      [36, 'down', 'down', 'down'], [37, 'up', 'left', 'right'],
+    ] as const) {
+      await world('SSAnne2F', x, 8, []);
+      host.player.direction = playerFacing;
+      setMapScript(SS_ANNE_2F, 1);
+      const facing = ssAnne2FScript(host.player, host.overworldDeps().npcs)!;
+      expect(facing.type).toBe('script');
+      if (facing.type !== 'script') continue;
+      for (const command of facing.commands) if (command.type === 'callback') command.fn();
+      expect(host.player.direction).toBe(expectedPlayerFacing);
+      expect(facing.commands).toContainEqual({ type: 'faceNpc', npcId: 'rival', direction: rivalFacing, write: 'live' });
+    }
+  });
+
+  it('uses the source two start facings, RIVAL2 first party (trainer no. 1), and the saved result texts', async () => {
+    for (const [x, playerFacing, rivalFacing] of [[36, 'down', 'down'], [37, 'left', 'right']] as const) {
+      host.playerParty.push(mon(25, 20));
+      await world('SSAnne2F', x, 8, []);
+      expect(host.pikachuFollower.visible).toBe(true);
+      host.player.direction = playerFacing;
+      const entry = runMapScript(host.overworldDeps(), host.ow, true);
+      expect(entry?.type).toBe('script');
+      if (entry?.type !== 'script') continue;
+      host.startScript(entry.commands);
+      const rival = host.overworldDeps().npcs.find(npc => npc.data.id === 'rival')!;
+      await driveUntil(() => rival.movement.scripted, 500);
+      expect(joyIgnore()).toBe('dpad');
+      until(() => host.state === 'battle', framePulse, 7000);
+      const waiter = host.overworldDeps().npcs.find(npc => npc.data.id === 'waiter')!;
+      expect([rival.mapStepX, rival.mapStepY, rival.direction]).toEqual([36, x === 37 ? 8 : 7, rivalFacing]);
+      expect(waiter.data.walkDir).toBe('up_down');
+      expect(Math.abs(waiter.mapStepX - rival.mapStepX)).toBeGreaterThan(20);
+      expect(host.pikachuFollower.visible).toBe(true);
+      expect(getMapScript(SS_ANNE_2F)).toBe(SS_ANNE_2F_RIVAL_AFTER_BATTLE);
+      expect(host.session?.state.wCurOpponent).toBe(getTrainerClass('RIVAL2')!.id + 200);
+      // scripts/SSAnne2F.asm loads wTrainerNo $1: RIVAL2's first party, not Pokémon Tower's.
+      expect(host.session?.state.mem[W_TRAINER_NO]).toBe(1);
+      expect(getTrainerClass('RIVAL2')!.parties[0]).toMatchObject([
+        { species: 'SPEAROW', level: 19 }, { species: 'RATTATA', level: 16 },
+        { species: 'SANDSHREW', level: 18 }, { species: 'EEVEE', level: 20 },
+      ]);
+      expect(getActiveScript()?.commands).toContainEqual(expect.objectContaining({
+        type: 'startBattle', trainerClass: 'RIVAL2', partyIndex: 0,
+        endBattleLabels: { win: 'SSAnne2FRivalDefeatedText', lose: 'SSAnne2FRivalVictoryText' },
+      }));
+      host.state = 'overworld';
+      resetMainBattleRig();
+    }
+  });
+
+  it('resets a lost RIVAL2 encounter without hiding the rival or printing the rival victory text', async () => {
+    await world('SSAnne2F', 36, 8, []);
+    const rival = host.overworldDeps().npcs.find(npc => npc.data.id === 'rival')!;
+    showObject(0x73);
+    rival.hidden = false;
+    setMapScript(SS_ANNE_2F, SS_ANNE_2F_RIVAL_AFTER_BATTLE);
+    setJoyIgnore('dpad');
+    const blackoutAction = runMapScript(host.overworldDeps(), host.ow, true, true);
+    expect(blackoutAction).toBeNull();
+    expect(programs(blackoutAction?.type === 'script' ? blackoutAction.commands : []))
+      .not.toContain('SSAnne2FRivalVictoryText');
+    expect([getMapScript(SS_ANNE_2F), rival.hidden, isObjectHidden(SS_ANNE_2F, 2), joyIgnore()])
+      .toEqual([0, false, false, 'none']);
+    expect(programs(getActiveScript()?.commands ?? [])).not.toContain('SSAnne2FRivalVictoryText');
+    await world('SSAnne2F', 36, 4, []);
+    expect(ssAnne2FScript(host.player, host.overworldDeps().npcs)).toBeNull();
+    const repeatTalk = getTextHandler('SSAnne2F', 2)!(context());
+    expect(repeatTalk.some(command => command.type === 'startBattle')).toBe(false);
+    expect(programs(repeatTalk)).toContain('SSAnne2FRivalText.Text');
+    await world('SSAnne2F', 37, 8, []);
+    expect(runMapScript(host.overworldDeps(), host.ow, true)?.type).toBe('script');
+  });
+
+  it.each([
+    [37, ['down', 'down', 'down', 'down']],
+    [36, ['right', 'down', 'down', 'down', 'down', 'down']],
+  ] as const)('uses the x=%i win exit, alternate music and terminal no-op state', async (x, path) => {
+    host.playerParty.push(mon(25, 20));
+    await world('SSAnne2F', x, 8, []);
+    const rival = host.overworldDeps().npcs.find(npc => npc.data.id === 'rival')!;
+    expect(host.pikachuFollower.visible).toBe(true);
+    const pikachuTile = [host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY];
+    showObject(0x73);
+    rival.setSpritePosition1({ x: 36, y: x === 37 ? 8 : 7 });
+    rival.setMovementBytesToFF();
+    rival.hidden = false;
+    setMapScript(SS_ANNE_2F, SS_ANNE_2F_RIVAL_AFTER_BATTLE);
+    const stop = vi.spyOn(audio, 'stopAllMusic').mockImplementation(() => {});
+    const music = vi.spyOn(audio, 'playMusic').mockResolvedValue();
+    const won = runMapScript(host.overworldDeps(), host.ow, true);
+    expect(won?.type).toBe('script');
+    if (won?.type !== 'script') return;
+    expect(path).toHaveLength(x === 37 ? 4 : 6);
+    expect(programs(won.commands)).toContain('SSAnne2FRivalCutMasterText');
+    host.startScript(won.commands);
+    await driveUntil(() => rival.movement.scripted, 7000);
+    expect(joyIgnore()).toBe('dpad');
+    expect([stop.mock.calls.length, music.mock.calls.length, getMapScript(SS_ANNE_2F)])
+      .toEqual([1, 1, SS_ANNE_2F_RIVAL_EXIT]);
+    await driveUntil(() => host.state === 'overworld' && getMapScript(SS_ANNE_2F) === SS_ANNE_2F_NOOP, 7000);
+    expect(stop).toHaveBeenCalled();
+    expect(music).toHaveBeenCalledWith('meetrival', 'rivalAlternate');
+    expect([rival.mapStepX, rival.mapStepY]).toEqual(x === 37 ? [36, 12] : [37, 12]);
+    expect([host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY]).toEqual(pikachuTile);
+    expect(rival.hidden).toBe(true);
+    expect(isObjectHidden(SS_ANNE_2F, 2)).toBe(true);
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    await saveAndContinue();
+    expect(getMapScript(SS_ANNE_2F)).toBe(SS_ANNE_2F_NOOP);
+    expect(isObjectHidden(SS_ANNE_2F, 2)).toBe(true);
+    resetMainBattleRig();
+  });
+
+  it('sets the shared no-face bit only in the Captain room before HM01', async () => {
+    await world('SSAnneCaptainsRoom', 4, 3, []);
+    expect(isNoNpcFacePlayer()).toBe(false); // EnterMap clears the bit.
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(isNoNpcFacePlayer()).toBe(true);
+    setFlag('GOT_HM01');
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(isNoNpcFacePlayer()).toBe(false);
+  });
+
+  it('dispatches the Captain room trash and seasick-book text handlers', () => {
+    expect(programs(getTextHandler('SSAnneCaptainsRoom', 2)!(context()))).toContain('SSAnneCaptainsRoomTrashText');
+    expect(programs(getTextHandler('SSAnneCaptainsRoom', 3)!(context()))).toContain('SSAnneCaptainsRoomSeasickBookText');
+  });
+
+  it('binds HM01 into the received text and keeps rub, jingle, and the full-bag retry separate', async () => {
+    await world('SSAnneCaptainsRoom', 4, 3, []);
+    runMapScript(host.overworldDeps(), host.ow, true);
+    host.player.direction = 'up';
+    host.bag.items.push(...getAllItemIds().filter(id => id !== 'HM01').slice(0, 20).map(id => ({ id, count: 1 })));
+    let jingleActive = false;
+    const musicOrder: string[] = [];
+    vi.spyOn(audio, 'playMusicNew').mockImplementation(async name => {
+      musicOrder.push(name);
+      jingleActive = name === 'pkmnhealed';
+    });
+    vi.spyOn(audio, 'isMusicChannelActive').mockImplementation(channel => channel === 1 && jingleActive);
+
+    const received = getTextHandler('SSAnneCaptainsRoom', 1)!(context());
+    const captain = host.overworldDeps().npcs.find(npc => npc.data.id === 'captain')!;
+    captain.requestFacePlayer(); captain.serviceFacePlayer(host.player.direction); // player.ts talk path
+    host.startScript(received);
+    const gift = received.find(command => command.type === 'giveItem');
+    expect(gift).toMatchObject({ itemId: 'HM01', count: 1 });
+    if (gift?.type !== 'giveItem') throw new Error('Captain HM01 gift missing');
+    expect(gift.successCommands).toContainEqual(expect.objectContaining({
+      type: 'printText', program: 'SSAnneCaptainsRoomCaptainReceivedHM01Text', bindings: { stringBuffer: 'HM01' },
+    }));
+    expect(gift.successCommands).toContainEqual({ type: 'setFlag', flag: 'GOT_HM01' });
+    expect(gift.failCommands).toContainEqual({ type: 'printText', program: 'SSAnneCaptainsRoomCaptainHM01NoRoomText' });
+
+    await driveUntil(() => host.state === 'script', 200);
+    await driveUntil(() => musicOrder.includes('pkmnhealed'), 1500);
+    expect(isNoNpcFacePlayer()).toBe(true);
+    expect(hasFlag(EVENT.RUBBED_CAPTAINS_BACK)).toBe(false);
+    expect(hasFlag('GOT_HM01')).toBe(false);
+    expect(captain.direction).toBe('up'); // the queued turn remains blocked during the rub jingle.
+    jingleActive = false;
+    // "I feel much better" goes through PrintText, whose UpdateSprites serves the queued turn.
+    await driveUntil(() => captain.direction === 'down', 3000);
+    expect(host.state).toBe('script');
+    expect(isNoNpcFacePlayer()).toBe(false);
+    await driveUntil(() => host.state === 'overworld' && getActiveScript() === null, 6000);
+    expect(captain.direction).toBe('up'); // CloseTextDisplay restores the facing DisplayTextIDInit saved.
+    expect(hasFlag(EVENT.RUBBED_CAPTAINS_BACK)).toBe(true);
+    expect(hasFlag('GOT_HM01')).toBe(false);
+    expect(host.bag.getCount('HM01')).toBe(0);
+    expect(musicOrder.slice(0, 2)).toEqual(['pkmnhealed', 'ssanne']);
+
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(isNoNpcFacePlayer()).toBe(true); // the Captain map script sets the gate again while HM01 is missing.
+    host.bag.items.pop();
+    host.player.direction = 'up';
+    musicOrder.length = 0;
+    jingleActive = false;
+    captain.requestFacePlayer(); captain.serviceFacePlayer(host.player.direction); // player.ts talk path
+    host.startScript(getTextHandler('SSAnneCaptainsRoom', 1)!(context()));
+    await driveUntil(() => host.state === 'script', 200);
+    await driveUntil(() => musicOrder.includes('pkmnhealed'), 1500);
+    jingleActive = false;
+    await driveUntil(() => captain.direction === 'down', 3000);
+    expect(hasFlag('GOT_HM01')).toBe(false); // turned for "I feel much better", before the gift text
+    await driveUntil(() => host.state === 'overworld' && getActiveScript() === null && hasFlag('GOT_HM01'), 6000);
+    expect(captain.direction).toBe('up');
+    expect(host.bag.getCount('HM01')).toBe(1);
+    expect(hasFlag(EVENT.RUBBED_CAPTAINS_BACK)).toBe(true);
+    expect(isNoNpcFacePlayer()).toBe(false);
+    expect(programs(getTextHandler('SSAnneCaptainsRoom', 1)!(context()))).toContain('SSAnneCaptainsRoomCaptainNotSickAnymoreText');
+    captain.direction = 'up';
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(isNoNpcFacePlayer()).toBe(false);
+    captain.requestFacePlayer(); captain.serviceFacePlayer(host.player.direction); // player.ts talk path
+    host.startScript(getTextHandler('SSAnneCaptainsRoom', 1)!(context()));
+    await driveUntil(() => host.state === 'overworld' && getActiveScript() === null, 3000);
+    expect(captain.direction).toBe('down'); // with GOT_HM01 the ordinary pending turn is no longer gated.
   });
 });
 
@@ -382,8 +673,9 @@ describe('C2 Cook7, trash and Dock scripts', () => {
       isObjectHidden('SSAnne2FRooms', 6), isObjectHidden('SSAnne2FRooms', 9)]).toEqual([true, true, true, true, true, true]);
   });
 
-  it('the Dock map script checks GOT_HM01 before it runs', async () => {
+  it('the Dock map script gates departure on HM01 and destination warp 1', async () => {
     await world('VermilionDock', 8, 4, []);
+    const playMusic = vi.spyOn(audio, 'playMusic').mockResolvedValue();
     expect(hasFlag('GOT_HM01')).toBe(false);
     const guard = vi.spyOn(dockScript, 'canRunVermilionDockMapScript');
     expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
@@ -391,8 +683,137 @@ describe('C2 Cook7, trash and Dock scripts', () => {
     expect(canRunVermilionDockMapScript(false)).toBe(false);
     setFlag('GOT_HM01');
     expect(canRunVermilionDockMapScript(hasFlag('GOT_HM01'))).toBe(true);
-    // The departure is checkpoint-05's: with the flag set the Dock script is still idle.
+    host.ow.destinationWarpId = 0;
     expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    host.ow.destinationWarpId = 1;
+    const departure = runMapScript(host.overworldDeps(), host.ow, true);
+    expect(departure?.type).toBe('script');
+    const commands = departure?.type === 'script' ? departure.commands : [];
+    expect(commands.filter(command => command.type === 'wait').map(command => command.type === 'wait' ? command.frames : 0))
+      .toEqual([4, 120, 3, 3, 1024, 2, 120, 3]);
+    expect(commands.filter(command => command.type === 'pushPlayer')).toEqual(Array(3).fill({ type: 'pushPlayer', direction: 'up' }));
+    expect(commands.filter(command => command.type === 'sound')).toEqual([
+      { type: 'sound', name: 'ss_anne_horn', waitForCurrent: true, waitForFinish: false },
+      { type: 'sound', name: 'ss_anne_horn', waitForFinish: false },
+    ]);
+    expect(hasFlag('SS_ANNE_LEFT')).toBe(true);
+    expect(joyIgnore()).toBe('all');
+    expect(playMusic).toHaveBeenCalledTimes(1);
+    expect(playMusic).toHaveBeenCalledWith('surfing');
+    expect(hasFlag('STARTED_WALKING_OUT_OF_DOCK')).toBe(false);
+    expect(hasFlag('WALKED_OUT_OF_DOCK')).toBe(false);
+  });
+
+  it('writes IMAGEINDEX 0 after the smoke copy and before the first 120-frame delay', async () => {
+    await world('VermilionDock', 8, 4, []);
+    setFlag('GOT_HM01');
+    host.ow.destinationWarpId = 1;
+    const departure = runMapScript(host.overworldDeps(), host.ow, true);
+    expect(departure?.type).toBe('script');
+    if (departure?.type !== 'script') return;
+    const start = frameNow();
+    host.startScript(departure.commands);
+    await driveUntil(() => host.player.imageIndexOverride === 0, 12);
+    expect(frameNow() - start).toBe(4);
+    expect(getDockDepartureVisual()?.model.imageIndex).toBe(0);
+  });
+
+  it('continues servicing the Dock water tile animation during the frozen scroll', async () => {
+    await world('VermilionDock', 8, 4, []);
+    setFlag('GOT_HM01');
+    host.ow.destinationWarpId = 1;
+    const departure = runMapScript(host.overworldDeps(), host.ow, true);
+    expect(departure?.type).toBe('script');
+    if (departure?.type !== 'script') return;
+    host.startScript(departure.commands);
+    await driveUntil(() => !areSpritesUpdateEnabled(), 450);
+    const waterBefore = Array.from(getTileAnimationState().pixels.water);
+    await driveUntil(() => Array.from(getTileAnimationState().pixels.water).some((byte, i) => byte !== waterBefore[i]), 24);
+    expect(getDockDepartureVisual()?.model.scrollFrames).toBeGreaterThan(0);
+  });
+
+  it('when the ship is already gone, warp 1 starts the scripted walk-out without replaying departure', async () => {
+    await world('VermilionDock', 14, 2, []);
+    setFlag('GOT_HM01');
+    setFlag('SS_ANNE_LEFT');
+    host.ow.destinationWarpId = 1;
+    const playMusic = vi.spyOn(audio, 'playMusic').mockResolvedValue();
+    const walkOut = runMapScript(host.overworldDeps(), host.ow, true);
+    expect(walkOut?.type).toBe('script');
+    const commands = walkOut?.type === 'script' ? walkOut.commands : [];
+    expect(commands).toEqual([
+      { type: 'wait', frames: 3, native: true },
+      { type: 'joyIgnore', mask: 'all' },
+      { type: 'pushPlayer', direction: 'up' },
+      { type: 'pushPlayer', direction: 'up' },
+      { type: 'pushPlayer', direction: 'up' },
+    ]);
+    expect([hasFlag('STARTED_WALKING_OUT_OF_DOCK'), hasFlag('WALKED_OUT_OF_DOCK'), host.gameMap.numberOfWarps])
+      .toEqual([true, false, 2]);
+    expect(playMusic).not.toHaveBeenCalled();
+  });
+
+  it('leaves on two Dock UP presses, overwrites the pending third in Vermilion, then marks a later Dock visit', async () => {
+    await world('VermilionDock', 14, 2, [mon(25, 45)]);
+    host.player.direction = 'up';
+    setFlag('GOT_HM01');
+    host.ow.destinationWarpId = 1;
+    const departure = runMapScript(host.overworldDeps(), host.ow, true)!;
+    expect(departure.type).toBe('script');
+    if (departure.type !== 'script') return;
+    const departureFrame = frameNow();
+    host.startScript(departure.commands);
+
+    await driveUntil(() => !areSpritesUpdateEnabled(), 450);
+    expect(frameNow() - departureFrame).toBe(130); // four VBlanks, Delay120, CopyScreen(3), water transfer(3)
+    expect([getDockDepartureVisual()?.model.stage, getDockDepartureVisual()?.model.obp1,
+      getDockDepartureVisual()?.model.driftCalls]).toEqual(['scrolling', 0, 1]);
+    expect(getDockDepartureVisual()?.model.frozenPlayer.map(sprite => sprite.frameY)).toEqual([0]);
+    const followerUpdate = vi.spyOn(host.pikachuFollower, 'updateSprite');
+    updateSprites(host.overworldDeps().npcs, host.gameMap, host.player, host.pikachuFollower);
+    expect(followerUpdate).not.toHaveBeenCalled(); // UpdateSprites returns before Pikachu's slot 15.
+    await driveUntil(() => hasFlag('STARTED_WALKING_OUT_OF_DOCK'), 1400);
+    expect(frameNow() - departureFrame).toBe(1276); // Source marks Started before its final Delay3.
+    expect([getDockDepartureVisual()?.model.windowY, getDockDepartureVisual()?.model.windowHoldFrames,
+      getDockDepartureVisual()?.model.obp1, host.player.imageIndexOverride]).toEqual([0x90, 120, 0, null]);
+    expect([host.gameMap.mapData?.name, host.gameMap.numberOfWarps, areSpritesUpdateEnabled()])
+      .toEqual(['VermilionDock', 1, true]);
+
+    await driveUntil(() => host.gameMap.mapData?.name === 'VermilionCity'
+      && host.state === 'overworld' && !getActiveScript() && host.player.mapStepY === 29, 300);
+    expect([host.player.mapStepX, host.player.mapStepY, host.ow.destinationWarpId]).toEqual([18, 29, 5]);
+    expect(host.ow.curMapLoaded2).toBe(false); // EnterMap bit was consumed by the left-ship callback.
+    expect(hasFlag('WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT')).toBe(true);
+    expect(hasFlag('WALKED_OUT_OF_DOCK')).toBe(false); // The third pending UP was replaced by the city's two.
+
+    await host.handleWarpLoad('VermilionDock', 0);
+    await host.finishFade();
+    host.state = 'overworld';
+    expect([host.gameMap.numberOfWarps, host.ow.destinationWarpId]).toEqual([2, 0]);
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(hasFlag('WALKED_OUT_OF_DOCK')).toBe(true);
+    expect(joyIgnore()).toBe('none');
+  });
+
+  it('persists wDestinationWarpID through Continue and resets the sprite-update gate on map entry', async () => {
+    const previousStorage = globalThis.localStorage;
+    let saved: string | null = null;
+    vi.stubGlobal('localStorage', {
+      getItem: () => saved,
+      setItem: (_key: string, value: string) => { saved = value; },
+      removeItem: () => { saved = null; }, clear: () => { saved = null; }, key: () => null, length: 0,
+    } as Storage);
+    try {
+      await world('VermilionDock', 8, 4, []);
+      expect(areSpritesUpdateEnabled()).toBe(true);
+      host.ow.destinationWarpId = 1;
+      host.writeSave();
+      host.ow.destinationWarpId = 0;
+      setSpritesUpdateEnabled(false);
+      await host.loadSavedGame();
+      expect(host.ow.destinationWarpId).toBe(1);
+      expect(areSpritesUpdateEnabled()).toBe(true);
+    } finally { vi.stubGlobal('localStorage', previousStorage); }
   });
 });
 
@@ -816,16 +1237,16 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
     }
   });
 
-  it('checks door sound from the player tile for all 61 Dock and ship warps', async () => {
+  it('checks door sound from the player tile for all 62 Dock and ship warps', async () => {
     const sounds: string[] = [];
     for (const name of ['VermilionDock', 'SSAnne1F', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
-      'SSAnneKitchen', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow']) {
+      'SSAnneKitchen', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow', 'SSAnneCaptainsRoom']) {
       await world(name, 3, 3, []);
       const data = host.gameMap.mapData!;
       for (const warp of data.warps) sounds.push(mapChangeSound(data.tileset, host.gameMap.getTileAt(warp.x * 2, warp.y * 2)));
     }
-    expect(sounds).toHaveLength(61);
-    expect(sounds).toEqual(Array(61).fill('go_outside'));
+    expect(sounds).toHaveLength(62);
+    expect(sounds).toEqual(Array(62).fill('go_outside'));
     expect(mapChangeSound('SHIP', 0x1e)).toBe('go_outside');
   });
 
@@ -866,6 +1287,7 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
 
   it.each([
     ['VermilionDock', 'SHIP_PORT', 'ssanne'], ['SSAnne1F', 'SHIP', 'ssanne'], ['SSAnne2F', 'SHIP', 'ssanne'],
+    ['SSAnneCaptainsRoom', 'SHIP', 'ssanne'],
     ['SSAnne2FRooms', 'SHIP', 'ssanne'], ['SSAnne3F', 'SHIP', 'ssanne'], ['SSAnneBow', 'SHIP', 'ssanne'],
     ['SSAnne1FRooms', 'SHIP', 'ssanne'], ['SSAnneB1F', 'SHIP', 'ssanne'],
     ['SSAnneB1FRooms', 'SHIP', 'ssanne'], ['SSAnneKitchen', 'SHIP', 'ssanne'],
@@ -880,7 +1302,7 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
   });
 
   it('keeps Ship/Dock outside Escape Rope and uses the existing Vermilion whiteout destination', async () => {
-    const shipMaps = ['VermilionDock', 'SSAnne1F', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms',
+    const shipMaps = ['VermilionDock', 'SSAnne1F', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnneCaptainsRoom', 'SSAnne2FRooms',
       'SSAnne3F', 'SSAnneBow', 'SSAnneB1F', 'SSAnneB1FRooms', 'SSAnneKitchen'];
     for (const name of shipMaps) {
       expect(canUseEscapeRope({ mapName: name, tileset: map(name).tileset }), name).toBe(false);
@@ -891,7 +1313,7 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
       .toEqual({ destMap: 'VermilionCity', stepPos: { x: 11, y: 4 } });
   });
 
-  it.each(['SSAnne1F', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
+  it.each(['SSAnne1F', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnneCaptainsRoom', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
     'SSAnneB1F', 'SSAnneB1FRooms'] as const)(
     'blacks out from %s to the last Vermilion Pokecenter destination', async name => {
     await world('VermilionPokecenter', 3, 2, []);
@@ -917,6 +1339,7 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
     expect(debug).toContain("map: 'SSAnneB1F', warpId: 5");
     expect(debug).toContain("map: 'SSAnneB1FRooms', warpId: 0");
     expect(debug).toContain("map: 'SSAnneKitchen', warpId: 0");
+    expect(debug).toContain("map: 'SSAnneCaptainsRoom', warpId: 0");
   });
 
   it('walks the 1F stairs both ways through the real warp path', async () => {

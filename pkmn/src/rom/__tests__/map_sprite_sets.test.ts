@@ -26,7 +26,7 @@ const CURRENT_MAPS = [
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
   'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
-  'SSAnneKitchen', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
+  'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
   'PokemonFanClub',
@@ -132,6 +132,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   SSAnneB1F: [],
   SSAnneBow: ['super_nerd', 'sailor', 'cooltrainer_m', 'sailor', 'sailor'],
   SSAnneKitchen: ['cook', 'cook', 'cook', 'cook', 'cook', 'cook', 'cook'],
+  SSAnneCaptainsRoom: ['captain'],
   SSAnne1FRooms: ['gentleman', 'gentleman', 'youngster', 'cooltrainer_f', 'girl', 'middle_aged_man', 'little_girl',
     'jigglypuff', 'girl', 'poke_ball', 'gentleman'],
   SSAnne2FRooms: ['gentleman', 'fisher', 'gentleman', 'cooltrainer_f', 'gentleman', 'poke_ball', 'gentleman',
@@ -178,7 +179,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   VermilionCity: 9, VermilionPokecenter: 6, VermilionMart: 4,
   // C2 upper decks: Pikachu plus each distinct walking picture. Cabins share pictures across repeated objects.
   VermilionDock: 1, SSAnne1F: 3, SSAnne2F: 3, SSAnne3F: 2, SSAnneB1F: 1, SSAnneBow: 4,
-  SSAnneKitchen: 2, SSAnne1FRooms: 8, SSAnne2FRooms: 8, SSAnneB1FRooms: 5,
+  SSAnneKitchen: 2, SSAnneCaptainsRoom: 2, SSAnne1FRooms: 8, SSAnne2FRooms: 8, SSAnneB1FRooms: 5,
   // C1 checkpoint-04: Pikachu plus each distinct walking picture: the youngster and the bird (the letter is still), the guru, the gentleman.
   VermilionPidgeyHouse: 3, VermilionOldRodHouse: 2, VermilionTradeHouse: 2,
   // C1 checkpoint-05: Pikachu plus the six distinct walking Fan Club pictures.
@@ -202,6 +203,7 @@ function asmMapConst(name: string): string {
   if (name === 'SSAnne1FRooms') return 'SS_ANNE_1F_ROOMS';
   if (name === 'SSAnneB1FRooms') return 'SS_ANNE_B1F_ROOMS';
   if (name === 'SSAnneKitchen') return 'SS_ANNE_KITCHEN';
+  if (name === 'SSAnneCaptainsRoom') return 'SS_ANNE_CAPTAINS_ROOM';
   return name
     .replace(/([a-z])([A-Z])/g, '$1_$2')
     .replace(/([A-Za-z])(\d)/g, '$1_$2')

@@ -64,7 +64,15 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
       .flatMap(kind => [`SSAnneB1FRooms${who}${kind}`, `_SSAnneB1FRooms${who}${kind}`])),
   ...['SuperNerd', 'Machoke'].flatMap(who => [`SSAnneB1FRooms${who}Text`, `_SSAnneB1FRooms${who}Text`]),
   // C2 checkpoint-03: upper-deck talks, four cabin trainers and their shared printer roots.
-  'SSAnne2FRivalCutMasterText', '_SSAnne2FRivalCutMasterText',
+  'SSAnne2FRivalCutMasterText', '_SSAnne2FRivalCutMasterText', 'SSAnne2FRivalText.Text', '_SSAnne2FRivalText',
+  'SSAnne2FRivalDefeatedText', '_SSAnne2FRivalDefeatedText', 'SSAnne2FRivalVictoryText', '_SSAnne2FRivalVictoryText',
+  'SSAnneCaptainsRoomRubCaptainsBackText', '_SSAnneCaptainsRoomRubCaptainsBackText',
+  'SSAnneCaptainsRoomCaptainIFeelMuchBetterText', '_SSAnneCaptainsRoomCaptainIFeelMuchBetterText',
+  'SSAnneCaptainsRoomCaptainReceivedHM01Text', '_SSAnneCaptainsRoomCaptainReceivedHM01Text',
+  'SSAnneCaptainsRoomCaptainNotSickAnymoreText', '_SSAnneCaptainsRoomCaptainNotSickAnymoreText',
+  'SSAnneCaptainsRoomCaptainHM01NoRoomText', '_SSAnneCaptainsRoomCaptainHM01NoRoomText',
+  'SSAnneCaptainsRoomTrashText', '_SSAnneCaptainsRoomTrashText',
+  'SSAnneCaptainsRoomSeasickBookText', '_SSAnneCaptainsRoomSeasickBookText',
   ...['Gentleman1', 'Gentleman2', 'Fisher', 'CooltrainerF'].flatMap(who =>
     ['BattleText', 'EndBattleText', 'AfterBattleText']
       .flatMap(kind => [`SSAnne2FRooms${who}${kind}`, `_SSAnne2FRooms${who}${kind}`])),
@@ -324,7 +332,7 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'VermilionCity_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
   'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',
   'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
-  'SSAnne3F_TextPointers', 'SSAnneBow_TextPointers',
+  'SSAnne3F_TextPointers', 'SSAnneBow_TextPointers', 'SSAnneCaptainsRoom_TextPointers',
   'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers',
   'PokemonFanClub_TextPointers'];
 

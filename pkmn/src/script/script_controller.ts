@@ -111,7 +111,7 @@ export type ScriptAction =
 
 let activeScript: ScriptRunner | null = null;
 let tradeScreen: TradeFieldSnapshot | undefined;
-let scriptSound: { name: string; played: boolean; waitForCurrent: boolean } | null = null;
+let scriptSound: { name: string; played: boolean; waitForCurrent: boolean; waitForFinish: boolean } | null = null;
 let scriptCry: ReturnType<typeof playCry> | null = null;
 let scriptDisplayWaiting = false;
 let scriptDisplayStarted = false;
@@ -119,6 +119,8 @@ let scriptClosingText = false;
 let scriptMoveTarget: 'npc' | 'player' | 'parallel' | null = null;
 let scriptMoveNpcId: string | null = null;
 let scriptWaitFrames = 0;
+let scriptWaitElapsed = 0;
+let scriptWaitOnFrame: ((elapsed: number) => void) | null = null;
 let scriptFade: { direction: 'out' | 'in'; frames: number; elapsed: number } | null = null;
 // GBFadeOutToBlack / GBFadeInFromBlack (overworld/gb_fade.ts): the live state object, so the renderer can key its capture to it.
 export interface ScriptGbFade { readonly direction: 'out' | 'in'; elapsed: number }
@@ -275,6 +277,8 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptMoveTarget = null;
   scriptMoveNpcId = null;
   scriptWaitFrames = 0;
+  scriptWaitElapsed = 0;
+  scriptWaitOnFrame = null;
   scriptAsyncPending = false;
   scriptFade = null;
   scriptGbFade = null;
@@ -424,7 +428,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
         playSFX(scriptSound.name);
         scriptSound.played = true;
       }
-      if (!isSoundFinished()) return null;
+      if (scriptSound.waitForFinish && !isSoundFinished()) return null;
       scriptSound = null;
     } else {
       textBox.update();
@@ -465,9 +469,12 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
   // Handle waiting states
   if (scriptWaitFrames > 0) {
+    scriptWaitOnFrame?.(++scriptWaitElapsed);
     scriptWaitFrames--;
     if (scriptWaitFrames <= 0) {
       advanceScript(activeScript);
+      scriptWaitOnFrame = null;
+      scriptWaitElapsed = 0;
       // Migrated DelayFrames returns into the next command in its final CPU tick.
       // Pre-display/legacy movement waits retain their existing dispatch timing.
       if (scriptDisplayStarted || scriptNativeTiming) return runScript(deps, isPass, displayAdvanced);
@@ -547,7 +554,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     scriptPush.started = true;
     player.update(deps.gameMap, npcs, input, sprites);
     record();
-    return null;
+    return player.justFinishedStep ? { type: 'overworldStep' } : null;
   }
 
 
@@ -818,6 +825,13 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
     case 'printText':
       textBox.print({ program: cmd.program }, { box: cmd.box, bindings: cmd.bindings, noDelay: cmd.noDelay });
+      // PrintText's UpdateSprites (home/window.asm) services a face request the opening
+      // deferred; CloseTextDisplay then restores the facing DisplayTextIDInit saved.
+      for (const npc of npcs) {
+        if (!npc.facePlayerRequested) continue;
+        const saved = npc.direction;
+        if (npc.serviceFacePlayer(player.direction) && textBox.active) textBox.alsoAtClose(() => { npc.direction = saved; });
+      }
       if (textBox.isComplete) { advanceScript(activeScript); return runScript(deps, isPass, displayAdvanced); }
       scriptDisplayWaiting = true;
       return null;
@@ -848,7 +862,8 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       return runScript(deps, isPass, displayAdvanced);
 
     case 'sound':
-      scriptSound = { name: cmd.name, played: false, waitForCurrent: cmd.waitForCurrent ?? false };
+      scriptSound = { name: cmd.name, played: false, waitForCurrent: cmd.waitForCurrent ?? false,
+        waitForFinish: cmd.waitForFinish ?? true };
       return runScript(deps, isPass, displayAdvanced);
 
     case 'playCry':
@@ -990,7 +1005,10 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       break;
 
     case 'wait':
+      if (cmd.native) scriptNativeTiming = true;
       scriptWaitFrames = cmd.frames;
+      scriptWaitElapsed = 0;
+      scriptWaitOnFrame = cmd.onFrame ?? null;
       break;
 
     case 'setFlag':

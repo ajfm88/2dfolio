@@ -336,11 +336,12 @@ describe('C1 checkpoint-03 Vermilion City: the trash-can roll', () => {
     await world('VermilionCity', 18, 29, [mon(25, 45)]);
     pass();
     setFirstLockTrashCanIndex(0x7f);
+    host.ow.destinationWarpId = 0x45;
     host.startBattle(mon(16, 2));
     until(() => host.state === 'battle');
     until(() => host.state !== 'battle', pulse);
     until(() => host.state === 'overworld', pulse, 1200);
-    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2]).toEqual([true, true]);
+    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2, host.ow.destinationWarpId]).toEqual([true, true, 0xff]);
     pass();
     expect(getFirstLockTrashCanIndex()).not.toBe(0x7f);
     expect(getFirstLockTrashCanIndex() % 2).toBe(0);
@@ -349,11 +350,20 @@ describe('C1 checkpoint-03 Vermilion City: the trash-can roll', () => {
   it('a connection crossing does not set BIT_CUR_MAP_LOADED_1: walking in from Route 6 does not roll', async () => {
     await world('Route6', 9, 33, []);
     host.ow.curMapLoaded1 = false;
+    host.ow.curMapLoaded2 = false;
+    host.ow.destinationWarpId = 0x66;
+    setFlag('SS_ANNE_LEFT');
     setFirstLockTrashCanIndex(0x7f);
     host.player.direction = 'down';
     await drive(300, ['down'], () => host.gameMap.mapData?.name === 'VermilionCity');
+    // connectToMap finishes after performMapConnection's awaits: let it settle before the passes
+    // (C2 checkpoint-05a review finding 1: without this the connection's own writes land after the asserts).
+    for (let i = 0; i < 20; i++) await new Promise(resolve => setTimeout(resolve, 0));
     await drive(30, [], () => false);
+    expect(getMapScript(VERMILION_CITY)).toBe(VERMILION_DEFAULT); // no EXIT_SHIP walk-out from a connection
     expect(getFirstLockTrashCanIndex()).toBe(0x7f);
+    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2, host.ow.destinationWarpId,
+      hasFlag('WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT')]).toEqual([false, false, 0x66, false]);
   });
 
   it('is saved across Continue, and Continue sets BIT_CUR_MAP_LOADED_1 so the next pass rolls again', async () => {
@@ -451,6 +461,7 @@ describe('C1 checkpoint-03 Vermilion City: the Pokecenter, the Mart and the blac
     live.handleBlackoutWarp();
     await host.finishFade();
     expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['VermilionCity', 11, 4]);
+    expect(host.ow.destinationWarpId).toBe(0xff);
   });
 
   it('Escape Rope from a cave goes to Vermilion (11,4) after the Pokecenter heal; the city itself is not a rope location', async () => {
@@ -462,6 +473,7 @@ describe('C1 checkpoint-03 Vermilion City: the Pokecenter, the Mart and the blac
     live.beginEscapeRope();
     await drive(750, [], () => host.state === 'overworld');
     expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['VermilionCity', 11, 4]);
+    expect(host.ow.destinationWarpId).toBe(0xff);
   });
 
   it('the Mart clerk opens the six-item list', async () => {

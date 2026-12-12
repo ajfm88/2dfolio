@@ -7,7 +7,7 @@ beforeEach(() => { vi.clearAllMocks(); uiTiles.clear(); });
 async function ball() {
   const npc = new Npc({ id: 'ball', sprite: 'poke_ball', x: 5, y: 5, movement: 'stay', dialogue: '' });
   await npc.load();
-  npc.update({ isWalkable: () => true, playerWalking: false, playerMapStep: { x: 5, y: 5 },
+  npc.update({ isWalkable: () => true, playerWalking: false, playerMapStep: { x: 5, y: 5 }, playerDirection: 'down',
     playerX: 80, playerY: 80, slot: 1, sprites: () => [], random: () => 128 });
   return npc;
 }

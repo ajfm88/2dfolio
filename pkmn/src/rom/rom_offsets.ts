@@ -10,6 +10,8 @@ export const ROM_SIZE = 1048576; // 1MB
 
 /** RedBikeSprite (gfx/sprites/red_bike.2bpp), 24 tiles loaded as two 12-tile halves. */
 export const RED_BIKE_SPRITE = symToOffset(0x05, 0x43f1);
+/** SSAnneSmokePuffTile (engine/overworld/dust_smoke.asm; one 2bpp tile). */
+export const SS_ANNE_SMOKE_PUFF_TILE = symToOffset(0x1e, 0x618a);
 
 /** Convert bank:address from .sym file to ROM file offset */
 export function symToOffset(bank: number, addr: number): number {
@@ -447,6 +449,7 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   SSAnneB1F:           { offset: symToOffset(0x18, 0x565f), bank: 0x18, count: 0 },
   SSAnneB1FRooms:      { offset: symToOffset(0x18, 0x5d85), bank: 0x18, count: 11 },
   SSAnneKitchen:       { offset: symToOffset(0x18, 0x57e5), bank: 0x18, count: 7 },
+  SSAnneCaptainsRoom:  { offset: symToOffset(0x18, 0x58d5), bank: 0x18, count: 3 },
   VermilionPokecenter: { offset: symToOffset(0x17, 0x4877), bank: 0x17, count: 5 },
   VermilionMart:       { offset: symToOffset(0x17, 0x48da), bank: 0x17, count: 3 },
   // C1 checkpoint-04: the three small Vermilion houses (Pidgey 3, guru 1, gentleman 1).

@@ -24,6 +24,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x62: 'SSAnneB1F',
   0x63: 'SSAnneBow',
   0x64: 'SSAnneKitchen',
+  0x65: 'SSAnneCaptainsRoom',
   0x66: 'SSAnne1FRooms',
   0x67: 'SSAnne2FRooms',
   0x68: 'SSAnneB1FRooms',
@@ -627,6 +628,11 @@ const MAP_METADATA: Record<string, MapMeta> = {
     signTextOffsets: [],
     npcs: [{ id: 'waiter' }, { id: 'rival', scripted: true }],
   },
+  // C2 checkpoint-04: the Captain-room signs' text_far bodies (Trash and Seasick Book).
+  SSAnneCaptainsRoom: {
+    signTextOffsets: [symToOffset(0x26, 0x557e), symToOffset(0x26, 0x559b)],
+    npcs: [{ id: 'captain' }],
+  },
   SSAnne2FRooms: {
     signTextOffsets: [],
     npcs: [
@@ -1113,6 +1119,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   SSAnneB1F: 0x62,
   SSAnneBow: 0x63,
   SSAnneKitchen: 0x64,
+  SSAnneCaptainsRoom: 0x65,
   SSAnne1FRooms: 0x66,
   SSAnne2FRooms: 0x67,
   SSAnneB1FRooms: 0x68,

@@ -43,18 +43,17 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** the attack move animations (note 203, DECISIONS #184/#186): the full pret `move_anim` interpreter, frame-exact, 9–10 checkpoints. **B2 (Cerulean) is complete** (2026-12-05, DECISIONS #187): Cerulean City and its six buildings, the rival and the Rocket thief, Misty, Nugget Bridge, Route 25 and Bill's event with the S.S. Ticket; the closing walkthrough passed. **B1 (Mt. Moon) is complete** (2026-12-02, DECISIONS #182): every checkpoint (01–08, note 151) and the user's closing walkthrough passed. B1 covered all three floors, the trainers and Rockets, Jessie & James, the fossil choice, the ROM's item prices and key flags, and the field uses of the B1 items (fossils, vitamins, Ethers/Elixers, the five evolution stones and Rare Candy). The live queue is in `STATUS.md`. A4 (in-game trades) closed 2026-11-29: the live
-Route 2 trade passed the user's browser check on 2026-11-28, and checkpoint-06 audited
-every row, dialogue set and ROM caller (notes 144–150, DECISIONS #179).
-A2 and A3 are complete and player-verified. The battle-mechanics audit closed
-through checkpoint-11; Phase R and Phase V are complete.
-The remaining opening timing work is parked until after the main game
-(DECISIONS #171/#174).
+**Current priority:** **C3 (Cut + Lt. Surge)**: its at-a-glance outline is note 267; the full plan is next. C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
 **Deferred:** sprite randomizer (X1), Netlify (X2). **Dead last:** deploy.
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-08 — C1 complete (15/36 milestones)
+## State as of 2026-12-10 — C2 complete (16/36 milestones), C3 next
+
+- **C3 (Cut + Lt. Surge) is next.** Only its at-a-glance outline exists (note 267); the full plan comes first.
+
+- **C2 (the S.S. Anne) is done** (note 251, #197, #199): the Dock, every deck and cabin, the rival on 2F, the
+  Captain and HM01, and the ship's departure; 71 runtime-wired maps. Closing walkthrough passed 2026-12-10.
 
 - **C1 (Vermilion) is done** (note 231, #194): Routes 5–6 with their Saffron gates, the Underground Path, Vermilion
   City with its Pokécenter, Mart, three houses and the Fan Club (Bike Voucher), the RICKY trade, Officer Jenny's
@@ -101,8 +100,8 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   their maps (C1, F1, H2), enforced by a tripwire test. **A4 is complete.**
 - **B2 (complete, note 182):** checkpoints 01–07c bring the runtime to 46 maps, Bill's whole event and his PC's Eevee list (Cerulean City, its Pokécenter,
   Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Routes 24–25 and Bill's house), 295 committed JSON files.
-- **Tests:** last full green ROM **8,675/8,675**, no-ROM **8,212 pass / 463 skip**, 375 files
-  (2026-12-04, `--maxWorkers=2`, B2 checkpoint-07c). Typecheck and build pass.
+- **Tests:** last full green ROM **9,286/9,286**, no-ROM **8,690 pass / 596 skip**, 406 files
+  (2026-12-09, `--maxWorkers=2`, C2 checkpoint-03). Typecheck and build pass.
 - **Opening:** 07b/08b reviews and notes 134–137 are closed. The development preview exercises the reusable
   foreground program with an original geometric cutscene. The game still reaches the title after the shooting star.
   The original 2c3 timing, live unit 3 integration, combined unit 4 audit, and O-59 remain open.
@@ -153,7 +152,7 @@ Diglett's Cave → Route 3, the point the lost copy had reached.
 
 ## Success criteria
 
-1. `npm run typecheck` + full `npm test` green. ✅ (7,959 ROM; 7,573 no-ROM pass / 386 skip, 2026-11-24)
+1. `npm run typecheck` + full `npm test` green. ✅ (live counts in `STATUS.md`)
 2. Fresh browser: play without a ROM upload. ✅ (R1b, user-verified)
 3. Save/load works on the same origin (`127.0.0.1`). ✅ (save → reload → CONTINUE
    re-tested in R1c from a fresh clone)

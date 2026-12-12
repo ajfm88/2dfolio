@@ -177,7 +177,6 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`SSAnne1FRooms:${n + 1}`, 'C2 trainer header'])),
       'SSAnne1FRooms:10': 'A5b4 pickup',
       // C2 checkpoint-03: four upper cabin trainers, Snorlax's script, item balls, and two Bow trainers.
-      'SSAnne2F:2': 'custom rival battle script, outside this checkpoint',
       ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`SSAnne2FRooms:${n + 1}`, 'C2 trainer header'])),
       'SSAnne2FRooms:6': 'A5b4 pickup', 'SSAnne2FRooms:9': 'A5b4 pickup',
       'SSAnneBow:4': 'C2 trainer header', 'SSAnneBow:5': 'C2 trainer header',
@@ -208,11 +207,11 @@ describe('small handlers from the cartridge branches', () => {
     // C1 checkpoint-05 adds PokemonFanClub:1-5 (the fans, Pokemon and chairman handlers); its receptionist is plain text.
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
-    expect(seen).toHaveLength(175); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    expect(seen).toHaveLength(176); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7', 'VermilionMart:1', 'VermilionOldRodHouse:1',
       'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
     expect(seen.filter(key => key.startsWith('SSAnne')).sort()).toEqual([
-      'SSAnne2F:2',
+      'SSAnne2F:2', 'SSAnneCaptainsRoom:1',
       'SSAnne1FRooms:1', 'SSAnne1FRooms:2', 'SSAnne1FRooms:3', 'SSAnne1FRooms:4', 'SSAnne1FRooms:10',
       'SSAnne2FRooms:1', 'SSAnne2FRooms:2', 'SSAnne2FRooms:3', 'SSAnne2FRooms:4', 'SSAnne2FRooms:5',
       'SSAnne2FRooms:6', 'SSAnne2FRooms:9', 'SSAnneBow:4', 'SSAnneBow:5',

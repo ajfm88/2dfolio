@@ -68,6 +68,8 @@ interface SaveFields {
   firstLockTrashCanIndex?: number;
   /** Bicycle state (engine/items/item_effects.asm); absent in older saves means walking. No version bump. */
   walkBikeSurfState?: 0 | 1;
+  /** wDestinationWarpID; absent in older saves means the initialized value 0. */
+  destinationWarpId?: number;
   /** HideObject keys (Map:npcId), A1b to V5c checkpoint-03a. Read for migration only; never written. */
   hiddenObjects?: string[];
   /** wToggleableObjectFlags, 32 bytes, since V5c checkpoint-03b. A save without it is migrated from
@@ -157,6 +159,7 @@ export function saveGame(
   statusFlags1: number = 0,
   firstLockTrashCanIndex: number = 0,
   walkBikeSurfState: 0 | 1 = 0,
+  destinationWarpId = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -188,6 +191,7 @@ export function saveGame(
     statusFlags1,
     firstLockTrashCanIndex,
     walkBikeSurfState,
+    destinationWarpId,
     toggleableObjectFlags,
     options,
     pikachuEmotionModifier,

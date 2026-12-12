@@ -7,6 +7,7 @@ import type { NpcStepPlan, NpcWalkMode, NpcMovement1, NpcMovement2, NpcScriptOpt
 import { inSpriteWindow, spriteCovered, SpriteVisibility } from './sprite_visibility';
 import { collisionMask, screenPixels, stepStaysOnScreen, DIRECTION_BIT } from './sprite_collision';
 import type { CollisionSprite } from './sprite_collision';
+import { isNoNpcFacePlayer } from '../events';
 import { uiTiles } from '../renderer/ui_tiles';
 
 // Same sprite frame layout as player (16x96 sprite sheets)
@@ -44,6 +45,7 @@ export interface NpcUpdateContext {
   playerWalking: boolean;
   /** wXCoord / wYCoord, which change at the end of a step. */
   playerMapStep: { x: number; y: number };
+  playerDirection: Direction;
   /** The player's world pixels: every sprite's screen pixels are relative to them. */
   playerX: number;
   playerY: number;
@@ -74,6 +76,8 @@ export class Npc {
   private targetY = 0;
   /** Explicit MAPX/MAPY: in-step movement only changes the drawn pixels. */
   private mapPosition: { x: number; y: number } | null = null;
+  /** BIT_FACE_PLAYER remains set when BIT_NO_NPC_FACE_PLAYER makes MakeNPCFacePlayer defer. */
+  private facePlayerPending = false;
 
   hidden = false;             // if true, skip rendering and updates
   useWalkFrame = false;       // if true, show walk frame (used for nurse bow)
@@ -131,6 +135,27 @@ export class Npc {
   faceDirection(dir: Direction): void {
     this.direction = dir;
     this.imageFrame = 0; // MakeNPCFacePlayer → NotYetMoving
+  }
+
+  /** IsSpriteInFrontOfPlayer sets BIT_FACE_PLAYER; UpdateNPCSprite services it in sprite order. */
+  requestFacePlayer(): void { this.facePlayerPending = true; }
+
+  /** A face request is waiting (BIT_FACE_PLAYER still set). */
+  get facePlayerRequested(): boolean { return this.facePlayerPending; }
+
+  /**
+   * MakeNPCFacePlayer (engine/overworld/movement.asm): with BIT_NO_NPC_FACE_PLAYER set it only
+   * reaches NotYetMoving and leaves BIT_FACE_PLAYER set; otherwise it turns and clears the bit.
+   * Returns whether the sprite turned.
+   */
+  serviceFacePlayer(playerDirection: Direction): boolean {
+    if (!this.facePlayerPending) return false;
+    this.imageFrame = 0;
+    if (isNoNpcFacePlayer()) return false;
+    const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+    this.direction = opposite[playerDirection];
+    this.facePlayerPending = false;
+    return true;
   }
 
   /** SetSpriteFacingDirection: live facing without repainting IMAGEINDEX. */
@@ -200,6 +225,8 @@ export class Npc {
     const inStepAnimation = this.walk.inStepAnimation;
     this.visibility.update(available, ctx.playerWalking && !inStepAnimation);
     if (!available) return; // invisible sprites don't advance movement or delay
+
+    if (this.facePlayerPending) { this.serviceFacePlayer(ctx.playerDirection); return; }
 
     // InitializeSpriteScreenPosition precedes a ready try, never a resting or moving update.
     if (!inStepAnimation && this.walk.status === 'ready' && !ctx.playerWalking) {

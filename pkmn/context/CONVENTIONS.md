@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 8,792/8,792** as of 2026-12-05 (move animations checkpoint-03). No-ROM **8,256 pass / 536 skip**, 378 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 9,286/9,286** as of 2026-12-10 (C2 checkpoint-05b). No-ROM **8,690 pass / 596 skip**, 406 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -1693,6 +1693,10 @@ assertions, including §11.97's new padding witness. Note72 §10.33.4.
   with `tr -cd '\r' < f | wc -c` or Node.
 - Node ESM `import()` needs `file://` URLs for absolute Windows paths
   (`pathToFileURL`).
+- **Browser automation is always muted (user, 2026-12-10).** Launch Chromium with `--mute-audio`
+  (`chromium.launch({ args: ['--mute-audio'] })`), or mute the tab before driving it. The game
+  plays music and SFX, and an agent's run must not be audible on the user's machine. Every
+  implementer and reviewer prompt repeats this.
 - Browser automation: hold synthetic keys ~100 ms — the engine polls key state
   once per tick (once per standing pass in the overworld since A6a), so shorter taps
   are lost.

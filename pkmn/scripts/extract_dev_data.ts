@@ -6,7 +6,7 @@ import { extractTrades } from '../src/rom/extractors/trades';
 // This reuses the same extractors as the browser ROM extraction system,
 // producing identical JSON output for use by the dev server and test suite.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { createHash } from 'crypto';
 import { BinaryReader } from '../src/rom/binary_reader';
@@ -216,6 +216,13 @@ for (const sfxName of sfxSet) {
 writeJson('audio/sfx/pokeflute_in_battle.json', extractSfxChannelsAt(rom, 0x08, [
   { id: 5, addr: 0x59eb }, { id: 6, addr: 0x59ee }, { id: 7, addr: 0x444b },
 ])); count++;
+
+// Keep data/ in sync when an extracted SFX is removed from SFX_NAMES.
+const sfxDir = resolve(DATA_DIR, 'audio/sfx');
+const generatedSfxFiles = new Set([...SFX_NAMES, 'pokeflute_in_battle'].map(name => `${name}.json`));
+for (const filename of readdirSync(sfxDir)) {
+  if (filename.endsWith('.json') && !generatedSfxFiles.has(filename)) rmSync(resolve(sfxDir, filename));
+}
 
 console.log(`Done! Extracted ${count} files to data/`);
 

@@ -36,6 +36,7 @@ import '../story/small_text_handlers';
 import '../story/cerulean_small_buildings';
 import '../story/vermilion_city';
 import '../story/ss_anne_kitchen';
+import '../story/ss_anne';
 import '../story/vermilion_small_houses';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
@@ -71,7 +72,7 @@ import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startT
 import { mtMoonB2FScript } from './mt_moon_b2f';
 import { ceruleanCityScript } from './cerulean_city';
 import { vermilionCityScript } from './vermilion_city';
-import { canRunVermilionDockMapScript } from './ss_anne';
+import { canRunVermilionDockMapScript, vermilionDockMapScript, ssAnne2FScript, ssAnneCaptainRoomMapScript } from './ss_anne';
 import { VERMILION_CITY } from '../story/vermilion_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
@@ -88,8 +89,10 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_1: EnterMap and battles set it; a connection does not (home/overworld.asm).
    *  Vermilion City's trash roll consumes it. */
   curMapLoaded1: boolean;
-  /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_2: EnterMap/battle set, Route 25 consumes. */
+  /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_2: EnterMap/battle set; Route 25 and Vermilion City consume it. */
   curMapLoaded2: boolean;
+  /** wDestinationWarpID (wram.asm, inside wMainDataStart..wMainDataEnd); connections retain it. */
+  destinationWarpId: number;
   doorExitStep: boolean;
   justWarped: boolean;
   pikachuDeferredSpawn: boolean;
@@ -143,6 +146,7 @@ export function createOverworldState(): OverworldState {
   return {
     curMapLoaded1: true,
     curMapLoaded2: true,
+    destinationWarpId: 0,
     doorExitStep: false,
     justWarped: false,
     pikachuDeferredSpawn: false,
@@ -397,7 +401,11 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
   if (ow.doorExitStep) return null;
-  if (currentMapName === 'VermilionDock' && !canRunVermilionDockMapScript(hasFlag('GOT_HM01'))) return null;
+  if (currentMapName === 'VermilionDock') {
+    if (!hasFlag('STARTED_WALKING_OUT_OF_DOCK')
+      && !canRunVermilionDockMapScript(hasFlag('GOT_HM01'))) return null;
+    return vermilionDockMapScript(player, deps.gameMap, ow.destinationWarpId, pikachuFollower);
+  }
   if (currentMapName === 'PewterPokecenter') setPikachuMapScriptActive(true);
   if (currentMapName === PEWTER_CITY) setPikachuMapScriptActive(false);
 
@@ -454,6 +462,11 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // check above is the zero-counter test, so no busy guard is needed here.
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
+  if (currentMapName === 'SSAnne2F') return ssAnne2FScript(player, npcs, battleLost);
+  if (currentMapName === 'SSAnneCaptainsRoom') {
+    ssAnneCaptainRoomMapScript(hasFlag('GOT_HM01'));
+    return null;
+  }
   if (currentMapName === VERMILION_CITY) return vermilionCityScript(player, ow, textContext(deps));
   if (currentMapName === POKEMON_FAN_CLUB) {
     const commands = pokemonFanClubMapScript({
@@ -633,7 +646,7 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
         return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
       }
       if (gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction)
-        && (joyHeld() & 0xF0) !== 0) {
+        && (player.stepWasSimulated || (joyHeld() & 0xF0) !== 0)) {
         ow.standingOnWarp = false;
         ow.warpStandingBit = true;
         return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };

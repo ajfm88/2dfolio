@@ -206,6 +206,11 @@ export class TextBox {
     this.border = saved.border;
   }
   restoreFacingAtClose(fn: () => void): void { this.closeStart = fn; }
+  /** Runs `fn` after any restore already queued for this close. */
+  alsoAtClose(fn: () => void): void {
+    const before = this.closeStart;
+    this.closeStart = before ? () => { before(); fn(); } : fn;
+  }
   dismiss(): void { this._active = false; this.run = null; this._phase = 'closed'; this.closeSequence = null; }
 
   private reset(mode: TextBoxMode): void {

@@ -77,7 +77,7 @@ describe('C2 checkpoint-02/03 committed S.S. Anne assets', () => {
     expect(maps.SSAnne1F.warps[9]).toEqual({ x: 37, y: 15, destMap: 'SSAnneB1F', destWarpId: 5 });
     expect(maps.SSAnne2F.warps.map(w => [w.destMap, w.destWarpId])).toEqual([
       ['SSAnne2FRooms', 0], ['SSAnne2FRooms', 2], ['SSAnne2FRooms', 4], ['SSAnne2FRooms', 6],
-      ['SSAnne2FRooms', 8], ['SSAnne2FRooms', 10], ['SSAnne1F', 8], ['SSAnne3F', 1], ['UnknownMap_101', 0],
+      ['SSAnne2FRooms', 8], ['SSAnne2FRooms', 10], ['SSAnne1F', 8], ['SSAnne3F', 1], ['SSAnneCaptainsRoom', 0],
     ]);
     expect(maps.SSAnne2FRooms.warps.map(w => [w.x, w.y, w.destWarpId])).toEqual([
       [2, 5, 0], [3, 5, 0], [12, 5, 1], [13, 5, 1], [22, 5, 2], [23, 5, 2],

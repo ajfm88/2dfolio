@@ -25,7 +25,7 @@ The research below is **already paid for**. Reuse it; don't re-explore it.
 | Game engine | TypeScript (strict) + HTML5 Canvas 2D | Complete Gen-1 reimplementation, not emulation |
 | Build/dev | Vite 7 | Dev server, static asset serving, bundling |
 | Extraction | Node + `tsx`, `pngjs` | ROM → `data/` JSON + `static/` PNG/tilemaps/JSON (`npm run setup pokeyellow.gbc`) |
-| Tests | Last full green: Vitest, **8,302/8,302** with ROM; no-ROM 7,882 pass / 420 skip across 338 files (2026-11-29, B1 checkpoint-04) | Battle logic + cartridge behavior + extractor ground truth + static export |
+| Tests | Vitest; last full green **9,286/9,286** with ROM; no-ROM 8,690 pass / 596 skip across 406 files (2026-12-10, C2 checkpoint-05b; live count in `STATUS.md`) | Battle logic + cartridge behavior + extractor ground truth + static export |
 | Data source | User's own cartridge dump | `pokeyellow.gbc`, gitignored, dev-time only |
 | Reference | 5 pinned clones in `refs/` | Disassembly + 4 independent Gen 1 implementations — see *Reference repos* below |
 

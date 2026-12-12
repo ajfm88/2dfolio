@@ -4820,6 +4820,24 @@
         "program": "_SSAnne2FRivalCutMasterText"
       }
     ],
+    "SSAnne2FRivalDefeatedText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRivalDefeatedText"
+      }
+    ],
+    "SSAnne2FRivalText.Text": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRivalText"
+      }
+    ],
+    "SSAnne2FRivalVictoryText": [
+      {
+        "op": "far",
+        "program": "_SSAnne2FRivalVictoryText"
+      }
+    ],
     "SSAnne2FRoomsCooltrainerFAfterBattleText": [
       {
         "op": "far",
@@ -5115,6 +5133,55 @@
       {
         "op": "far",
         "program": "_SSAnneBowSuperNerdText"
+      }
+    ],
+    "SSAnneCaptainsRoomCaptainHM01NoRoomText": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomCaptainHM01NoRoomText"
+      }
+    ],
+    "SSAnneCaptainsRoomCaptainIFeelMuchBetterText": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomCaptainIFeelMuchBetterText"
+      }
+    ],
+    "SSAnneCaptainsRoomCaptainNotSickAnymoreText": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomCaptainNotSickAnymoreText"
+      }
+    ],
+    "SSAnneCaptainsRoomCaptainReceivedHM01Text": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomCaptainReceivedHM01Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      }
+    ],
+    "SSAnneCaptainsRoomRubCaptainsBackText": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomRubCaptainsBackText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SSAnneCaptainsRoomSeasickBookText": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomSeasickBookText"
+      }
+    ],
+    "SSAnneCaptainsRoomTrashText": [
+      {
+        "op": "far",
+        "program": "_SSAnneCaptainsRoomTrashText"
       }
     ],
     "SSAnneKitchenCook1Text": [
@@ -11813,6 +11880,24 @@
         "text": "<RIVAL>: I heard\nthere was a CUT\nmaster on board.\fBut, he was just a\nseasick, old man!\fBut, CUT itself is\nreally useful!\fYou should go see\nhim! Smell ya!<DONE>"
       }
     ],
+    "_SSAnne2FRivalDefeatedText": [
+      {
+        "op": "text",
+        "text": "Humph!\fAt least you're\nraising your\nPOKéMON!<PROMPT>"
+      }
+    ],
+    "_SSAnne2FRivalText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Bonjour!\n<PLAYER>!\fImagine seeing\nyou here!\f<PLAYER>, were you\nreally invited?\fSo how's your\nPOKéDEX coming?\fI already caught\n40 kinds, pal!\fDifferent kinds\nare everywhere!\fCrawl around in\ngrassy areas!<DONE>"
+      }
+    ],
+    "_SSAnne2FRivalVictoryText": [
+      {
+        "op": "text",
+        "text": "<PLAYER>! What are\nyou, seasick?\fYou should shape\nup, pal!<PROMPT>"
+      }
+    ],
     "_SSAnne2FRoomsBeautyText": [
       {
         "op": "text",
@@ -12111,6 +12196,56 @@
       {
         "op": "text",
         "text": "The party's over.\nThe ship will be\ndeparting soon.<DONE>"
+      }
+    ],
+    "_SSAnneCaptainsRoomCaptainHM01NoRoomText": [
+      {
+        "op": "text",
+        "text": "Oh no! You have\nno room for this!<DONE>"
+      }
+    ],
+    "_SSAnneCaptainsRoomCaptainIFeelMuchBetterText": [
+      {
+        "op": "text",
+        "text": "CAPTAIN: Whew!\nThank you! I\nfeel much better!\fYou want to see\nmy CUT technique?\fI could show you\nif I wasn't ill...\fI know! You can\nhave this!\fTeach it to your\nPOKéMON and you\ncan see it CUT\nanytime!<PROMPT>"
+      }
+    ],
+    "_SSAnneCaptainsRoomCaptainNotSickAnymoreText": [
+      {
+        "op": "text",
+        "text": "CAPTAIN: Whew!\fNow that I'm not\nsick anymore, I\nguess it's time.<DONE>"
+      }
+    ],
+    "_SSAnneCaptainsRoomCaptainReceivedHM01Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_SSAnneCaptainsRoomRubCaptainsBackText": [
+      {
+        "op": "text",
+        "text": "CAPTAIN: Ooargh...\nI feel hideous...\nUrrp! Seasick...\f<PLAYER> rubbed\nthe CAPTAIN's\nback!\fRub-rub...\nRub-rub..."
+      }
+    ],
+    "_SSAnneCaptainsRoomSeasickBookText": [
+      {
+        "op": "text",
+        "text": "How to Conquer\nSeasickness...\nThe CAPTAIN's\nreading this!<DONE>"
+      }
+    ],
+    "_SSAnneCaptainsRoomTrashText": [
+      {
+        "op": "text",
+        "text": "Yuck! Shouldn't\nhave looked!<DONE>"
       }
     ],
     "_SSAnneKitchenCook1Text": [
@@ -15194,6 +15329,19 @@
       },
       {
         "call": "handler"
+      }
+    ],
+    "SSAnneCaptainsRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneCaptainsRoomTrashText"
+      },
+      {
+        "call": "text",
+        "program": "SSAnneCaptainsRoomSeasickBookText"
       }
     ],
     "VermilionPokecenter_TextPointers": [

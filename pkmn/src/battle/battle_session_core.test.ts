@@ -23,7 +23,7 @@ beforeAll(async()=>{
 
 it('cold session startup fetches main and session tables once even without main preloading them',()=>{
  // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart are battle map ids too (171 → 174). C1 checkpoint-04: the three small houses (174 → 177); checkpoint-05 adds PokemonFanClub (→ 178).
- expect(coldFetches.size).toBe(189); // C2 checkpoint-03 adds four upper-deck maps (185 → 189). Note 249 adds Route21 (178 → 179); C2 checkpoint-01 adds three ship maps (179 → 182), and checkpoint-02 adds three cabin maps (182 → 185). Move animations checkpoint-02 adds 43 SFX bodies and MoveSoundTable. C1 checkpoint-01: maps/Route5, Route5Gate, UndergroundPathRoute5 (164 → 167); C1 checkpoint-02: Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth (167 → 171).
+ expect(coldFetches.size).toBe(190); // C2 checkpoint-04 adds the Captain's room (189 → 190). Checkpoint-03 adds four upper-deck maps (185 → 189). Note 249 adds Route21 (178 → 179); C2 checkpoint-01 adds three ship maps (179 → 182), and checkpoint-02 adds three cabin maps (182 → 185). Move animations checkpoint-02 adds 43 SFX bodies and MoveSoundTable. C1 checkpoint-01: maps/Route5, Route5Gate, UndergroundPathRoute5 (164 → 167); C1 checkpoint-02: Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth (167 → 171).
  expect(coldFetches.has('battle_animations.json')&&coldFetches.has('audio/sfx/ball_poof.json')).toBe(true);
  for(const [name,count] of coldFetches)expect(count,name).toBe(1);
 });
@@ -75,7 +75,7 @@ it('the species and session sources import no node module',()=>{
  }
 });
 it('every committed map uses its tileset header animation, including Forest1, Dojo2 and Gym2',()=>{
- const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(71); // C2 checkpoint-03 adds four upper-deck maps.
+ const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(72); // C2 checkpoint-04 adds the Captain's room to checkpoint-03's 71 maps.
  for(const file of files){
   const map=JSON.parse(readFileSync('data/maps/'+file,'utf8')) as {name:string;tileset:string};
   const expected=['OVERWORLD','DOJO','GYM'].includes(map.tileset)?2:['FOREST','CAVERN','SHIP','SHIP_PORT','FACILITY','PLATEAU'].includes(map.tileset)?1:0;
