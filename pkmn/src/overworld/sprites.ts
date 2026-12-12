@@ -7,6 +7,11 @@ import type { Player } from './player';
 import type { PikachuFollower, PikachuUiTiles } from '../pikachu/pikachu_follower';
 import type { CollisionSprite } from './sprite_collision';
 
+// wUpdateSpritesEnabled: $ff holds UpdateSprites during the Dock departure scroll.
+let spritesUpdateEnabled = true;
+export function setSpritesUpdateEnabled(enabled: boolean): void { spritesUpdateEnabled = enabled; }
+export function areSpritesUpdateEnabled(): boolean { return spritesUpdateEnabled; }
+
 /**
  * The sprite table DetectCollisionBetweenSprites reads, built from the live objects: the
  * player in slot 0, the NPCs from slot 1 in map order, Pikachu in slot 15. Pixels are
@@ -36,6 +41,7 @@ export function updateSprites(
   pikachuFollower?: PikachuFollower,
   ui?: PikachuUiTiles,
 ): void {
+  if (!spritesUpdateEnabled) return;
   const table = (): CollisionSprite[] => spriteTable(player, npcs, pikachuFollower);
   player.detectSpriteCollisions(table());
   const playerMapStep = { x: player.mapStepX, y: player.mapStepY };
@@ -44,6 +50,7 @@ export function updateSprites(
       isWalkable: (tx, ty) => gameMap.isWalkable(tx, ty),
       playerWalking: player.isMoving,
       playerMapStep,
+      playerDirection: player.direction,
       playerX: player.x,
       playerY: player.y,
       slot: i + 1,

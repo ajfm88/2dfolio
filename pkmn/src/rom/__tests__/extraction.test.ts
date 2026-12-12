@@ -890,6 +890,35 @@ describe('Audio: the opening\'s three sounds (opening checkpoint-01)', () => {
   });
 });
 
+describe('Audio: the S.S. Anne horn (C2 checkpoint-05a)', () => {
+  it('uses SFX id $A9 with the bank-specific headers at pret\'s pointers', () => {
+    expect(SFX_IDS.ss_anne_horn).toBe(0xa9);
+    expect(SFX_HEADERS.ss_anne_horn).toEqual({ bank: 0x02, addr: 0x41fb });
+    expect((SFX_HEADERS.ss_anne_horn.addr - 0x4000) / 3).toBe(0xa9);
+    const audio1 = 0x02 * 0x4000 + (0x41fb - 0x4000);
+    const audio3 = 0x1f * 0x4000 + (0x41fb - 0x4000);
+    expect([rom.readByte(audio1), rom.readWord(audio1 + 1), rom.readByte(audio1 + 3), rom.readWord(audio1 + 4)])
+      .toEqual([0x44, 0x460b, 5, 0x462a]); // channels 5 and 6
+    expect([rom.readByte(audio3), rom.readWord(audio3 + 1), rom.readByte(audio3 + 3), rom.readWord(audio3 + 4)])
+      .toEqual([0x44, 0x45e5, 5, 0x4604]); // channels 5 and 6
+    expect(SFX_FILES[0x02][0xa9]).toBe('ss_anne_horn');
+    expect(SFX_FILES[0x1f][0xa9]).toBe('ss_anne_horn');
+  });
+
+  it('extracts the shared command body used by the bank-$1f Surfing header', () => {
+    const audio1 = extractSfx(rom, 'ss_anne_horn')!;
+    expect(audio1).toEqual(loadJson('audio/sfx/ss_anne_horn.json'));
+    const audio3 = extractSfxAt(rom, 0x1f, 0x41fb);
+    expect(audio3).toEqual(audio1);
+    for (const [name, extracted] of [['ss_anne_horn_1', audio1], ['ss_anne_horn_3', audio3]] as const) {
+      const source = readFileSync(resolve(__dirname, `../../../../refs/pokeyellow/audio/sfx/${name}.asm`), 'utf8');
+      expect(extracted.channels.map(channel => channel.id)).toEqual([5, 6]);
+      expect(extracted.channels.map(channel => channel.commands)).toEqual(parseAsmChannels(source));
+    }
+    expect(extractSfxAt(rom, 0x1f, 0x41fb)).toEqual(audio3);
+  });
+});
+
 describe('Audio: the SFX each bank plays for the field\'s ids (V5g1 checkpoint-02)', () => {
   it('SFX_FILES names, for every SFX_IDS and TEXT_SOUND_IDS id in each audio bank, exactly the committed file with that body', () => {
     const dir = resolve(__dirname, '../../../data/audio/sfx');
@@ -1077,15 +1106,15 @@ describe('Map extraction', () => {
     // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart.
     'VermilionCity',
     // C2 checkpoint-01/02: the Dock, S.S. Anne decks, cabins and B1F.
-    // Checkpoint-03 adds 2F, its cabins, 3F and the Bow.
+    // Checkpoint-03 adds 2F, its cabins, 3F and the Bow; checkpoint-04 adds the Captain's room.
     'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
-    'SSAnneKitchen', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
+    'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
     'VermilionPokecenter', 'VermilionMart',
     // C1 checkpoint-04: the three small houses.
     'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse', 'PokemonFanClub',
   ];
 
-  it('should extract all 71 maps', () => {
+  it('should extract all 72 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

@@ -374,8 +374,8 @@ describe('ASM interaction priority', () => {
     shelf.mockReturnValue(null); expect(deps.player.checkInteraction(deps.gameMap, deps.npcs, hasFlag)).toEqual({ text: 'Sign' });
     expect(face).not.toHaveBeenCalled();
   });
-  it('today’s 71 maps have no overlapping hidden events, signs and NPCs', () => {
-    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(71); // C2 checkpoint-03 adds four upper-deck maps.
+  it('today’s 72 maps have no overlapping hidden events, signs and NPCs', () => {
+    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(72); // C2 checkpoint-04 adds the Captain's room.
     for (const file of files) {
       const map = JSON.parse(readFileSync(resolve(DATA, 'maps', file), 'utf8')) as MapData;
       const groups = [map.hiddenEvents ?? [], map.signs, map.npcs];

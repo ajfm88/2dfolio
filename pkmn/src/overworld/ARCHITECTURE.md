@@ -12,10 +12,29 @@
 
 V5g3 checkpoint-01 (note 106; user-verified): the warp's door sound is `PlayMapChangeSound` by the tile under the player (`map_change_sound.ts`), not the destination; `$0B` plays GO_INSIDE except in FACILITY/CEMETERY, otherwise GO_OUTSIDE.
 
-## S.S. Anne maps (C2 checkpoints 01–03)
+## S.S. Anne maps (C2 checkpoints 01–05a)
 
-`overworld_controller.ts` keeps the Dock's `GOT_HM01` map-script guard in `ss_anne.ts`; the walk-out and ship-departure
-states remain for CP05. Both warp paths use `ExtraWarpCheck` before collision or directional input. SHIP and SHIP_PORT
+`overworld_controller.ts` dispatches the Dock script. A pre-existing `STARTED_WALKING_OUT_OF_DOCK` takes the source's
+walk-out completion branch first; otherwise the `GOT_HM01` guard and `wDestinationWarpID == 1` are required. On warp 1,
+if `SS_ANNE_LEFT` is clear the script runs the departure; if it is set the script skips departure and starts the
+three-UP walk-out. A different arrival warp does nothing. The departure ports the ship's
+music change, command waits, horn calls and 1,024-frame scroll interval, then
+decrements `GameMap`'s active warp count so the departed ship entrance is unavailable. Sprite updates are gated from
+the scroll interval through ship erasure, including the Pikachu follower; map entry and Continue restore updates.
+Checkpoint-05a changes timing and game state only. Drawing smoke, water, ship movement/erasure and the standing image
+is the 05b seam.
+
+The Dock queues three simulated UP presses after departure. The first two move from (14,2) onto the (14,0) gangplank
+warp; `SHIP_PORT`'s `ExtraWarpCheck` accepts the simulated UP step and its front carpet tile. That warp enters
+Vermilion at (18,31), where the `curMapLoaded2` callback replaces the pending Dock walk with Vermilion's two UP
+presses to (18,29). The third Dock press is therefore discarded. The later Dock visit sets `WALKED_OUT_OF_DOCK` only
+after the started walk has finished; departure itself never sets that event.
+
+`wDestinationWarpID` is stored with the main-data save fields. A warp writes its destination warp index, a connection
+retains the previous value, and special loads such as battle return and blackout use `$ff`; Continue restores the
+saved index, while older saves default it to 0. `curMapLoaded2` is set on `EnterMap` paths, including normal warps and
+battle return, but not by connection crossings. Its two readers are Route 25's `route25ToggleBillsScript` and
+Vermilion City's `VermilionCityLeftSSAnneCallbackScript`; each consumes the bit. Both warp paths use `ExtraWarpCheck` before collision or directional input. SHIP and SHIP_PORT
 use function 2, `IsWarpTileInFrontOfPlayer`: the tile one step ahead against the per-facing carpet lists of
 `WarpTileListPointers` (`warp_carpet_tile_ids.asm`; down `$01,$12,$17,$3D,$04,$18,$33`, up `$01,$5C`, left `$1A,$4B`,
 right `$0F,$4E`), not the standing-tile lists of `WarpTileIDPointers`. `SSAnne3F` is the cartridge's one SHIP
@@ -32,8 +51,26 @@ sets it, then `IsPlayerStandingOnDoorTileOrWarpTile` clears it for a non-door wa
 nothing, while a cabin door carries it onto the cabin mat. A door landing's step-out clears it (note 251 §18). Other tilesets retain the existing warp approximation, including its instant-tile landing rule.
 
 Checkpoint-03 extracts SSAnne2F, SSAnne2FRooms, SSAnne3F and SSAnneBow; the 1F stairs now resolve to 2F. The new maps
-use SSAnne1F as their last-map parent. SSAnne2FRooms and SSAnneBow join `TRAINER_MAPS`; SSAnne2F stays at script 0
-until checkpoint-04. The rival object is present in the map data but hidden by its initial OFF toggle.
+use SSAnne1F as their last-map parent. SSAnne2FRooms and SSAnneBow join `TRAINER_MAPS`; the rival object is present
+but initially hidden by its OFF toggle.
+
+Checkpoint-04 adds `SSAnneCaptainsRoom` (`$65`, SHIP, 3×4 blocks) and the saved 2F rival scene. `ssAnne2FScript`
+ports states 0 DEFAULT, 1 START_BATTLE, 2 AFTER_BATTLE, 3 EXIT and 4 NOOP from `scripts/SSAnne2F.asm:13-22`:
+state 0 checks (36,8)/(37,8), shows the rival, ignores the D-pad, moves him down three/four steps, then stores state 1;
+state 1 waits for movement, faces and introduces the rival, then starts RIVAL2 party 1 and stores state 2. State 2
+resets to 0 on loss without hiding him; RIVAL2's saved victory text is not printed by `HandlePlayerBlackOut`, which
+prints that trainer text only for RIVAL1. On a win, the rival's Cut Master text precedes the x=37 four-DOWN path or
+the x=36 RIGHT plus five-DOWN path. The alternate track begins after the movement (`SSAnne2F.asm:107-145`), then
+state 3 restores default music, hides the rival and stores terminal state 4 (`:147-159`). The trigger's approach at
+(36,5) reaches the Captain warp at (36,4) without crossing y=8.
+
+The Captain room door joins `SSAnne2F` (36,4) and `SSAnneCaptainsRoom` (0,7) through the existing SHIP warp path.
+The source/landing feet tiles are `$39`/`$37`, so both instant warps clear the carried bit and neither arrival bumps
+back. `BIT_NO_NPC_FACE_PLAYER` is shared in `events.ts`: EnterMap clears it, then the Captain map script sets it on
+each pass until HM01. A talk request stays pending in `Npc` while the bit is set; the rub handler clears it after the
+`pkmnhealed` wait and ship-music restart, so the next sprite update services the turn. A full bag still records the
+rub event and allows another rub, but leaves `GOT_HM01` clear. The room uses Vermilion palette and `ssanne` music;
+its `$37` and `$39` door tiles play GO_OUTSIDE under `PlayMapChangeSound`.
 
 ## Bicycle (C1 checkpoint-06)
 
@@ -280,7 +317,9 @@ engine separately refreshes its animation while the player moves. `captureUi`
 renders UI once to a transparent Canvas, recording boxes in `ui_tiles.ts` before
 NPC rendering: any of a sprite's four footprint tiles under UI hides it whole.
 
-Talk-facing is retained. Fixed-facing STAY sprites use NpcWalk's ready/resting
+Talk-facing is retained. `requestFacePlayer()` records the shared `BIT_FACE_PLAYER` request; `UpdateNPCSprite` keeps
+it pending while `BIT_NO_NPC_FACE_PLAYER` is set, then turns the NPC away from the player's direction on its next
+update. Fixed-facing STAY sprites use NpcWalk's ready/resting
 cycle, with a random 0–127 delay (0 = 256); the next fixed turn waits for a standing
 player. A6c (below) generalized that cycle to every ordinary sprite.
 
@@ -617,3 +656,20 @@ DisplayPartyMenu/GoBackToPartyMenu pair: START, field item uses, TM, the script 
 and Pokédex data pages save/clear/restore the flag; the START party submenu and the item-use text after a choice run
 live, as the ASM's pops order it (menus/ARCHITECTURE.md). Evolution restores on every path. PC, bag and text remain live. The in-game trade `RedrawMapView` rows suspend
 and restore the flag in `TradeFieldDisplay`.
+
+## Vermilion Dock departure (checkpoint-05b)
+
+`dock_departure_overlay.ts` models BG0/BG1, the 20×18 `wTileMap`, scanline SCX, WY, OBP1 and the raw OAM bytes.
+`ss_anne.ts` advances it from callbacks on the existing native waits, preserving checkpoint-05a's frame sequence.
+The three-frame screen copy and three-frame water transfer each move six rows per frame; the 1,024-frame scroll
+does sixteen eight-frame drifts for each of eight east-column redraws. `dock_departure_render.ts` composes that
+state, then returns to normal map drawing with the ship's four lower blocks replaced by the SHIP_PORT water block.
+
+VermilionDock has no map NPCs. PrepareOAMData emits player entries 0–3, then Pikachu's entries 4–7; the script's
+WriteOAMBlock at index 1 replaces Pikachu with the smoke. The drift updates X bytes from OAM entry 4 at four-byte
+strides. After OAM entry 39 it spills into `wTileMap` and, on the last puffs, two bytes in the following WRAM
+union. The lower-map redraws read columns 18–19, so the corrupted column-0 bytes are not used; the union spill
+does not appear on screen. The renderer preserves the live animated SHIP_PORT tile canvas during the scroll.
+OBP1 is set to `$00` before the first horn and is not restored by `LoadPlayerSpriteGraphics`, the walk-out, or
+`SetPal_Overworld` on the next map load; it stays zero until another routine explicitly writes `rOBP1`. The smoke
+asset is loaded through `dmgShadeMapping(0)`, while the player continues to use the ordinary OBP0 path.

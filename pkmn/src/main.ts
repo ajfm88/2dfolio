@@ -53,7 +53,11 @@ import {
   getActivePalette,
   getPaletteColors,
   setAnimatedTilePixels,
+  loadSpriteMapped,
 } from "./renderer";
+import { dmgShadeMapping } from './renderer/palette_shades';
+import { clearDockDepartureVisual, getDockDepartureVisual } from './overworld/dock_departure_overlay';
+import { renderDockDepartureMap, renderDockDepartureOverlay } from './overworld/dock_departure_render';
 import {
   getTileAnimationState,
   resetTileAnimationForCartridge,
@@ -92,7 +96,7 @@ import { finishTrainerEngage, seenStartPressed, continueAfterWalkingPoison, cont
 import { setRepelSteps } from './overworld/repel';
 import type { WalkingPoisonEvent } from "./overworld/walking_poison";
 import { EmotionBubble } from "./overworld/emotion_bubble";
-import { updateSprites } from "./overworld/sprites";
+import { updateSprites, setSpritesUpdateEnabled } from "./overworld/sprites";
 import { setJoyIgnore } from "./input/joy_ignore";
 import type { OverworldAction, OverworldDeps } from "./overworld";
 import { PikachuFollower, shouldPikachuFollow, resetPikachuHappiness, restorePikachuHappiness, getPikachuHappiness, getPikachuMood, loadPikachuMovementData, modifyPikachuHappiness } from "./pikachu";
@@ -155,7 +159,7 @@ import type { StartReturn } from './menus/start_menu';
 import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, hasSavedGame, type SaveData } from "./save";
 import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
   getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
-  getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex } from "./events";
+  getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, setNoNpcFacePlayer } from "./events";
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
@@ -470,6 +474,7 @@ function renderBattleEntry(): void {
 
 // Current map name (for save/defeated tracking)
 let currentMapName = "PalletTown";
+let dockDepartureSmoke: HTMLCanvasElement | null = null;
 
 /** Get the effective map name for story/defeated lookups. */
 function getMapName(): string {
@@ -516,11 +521,16 @@ async function init(): Promise<void> {
   initTouchControls();
 
   // Load core assets and title screen in parallel
+  const smokeLoad = typeof Image === 'undefined'
+    ? Promise.resolve() // Node-only hosts never render the Dock's pixel overlay.
+    : loadSpriteMapped('/gfx/overworld/smoke.png', dmgShadeMapping(0), 'VERMILION')
+      .then(image => { dockDepartureSmoke = image; });
   await Promise.all([
     initTextSystem(),
     loadBattleData(),
     loadTrainerData(),
     loadEmoteSprite(),
+    smokeLoad,
     pikachuFollower.loadSprite(),
     loadPikachuMovementData(),
     titleScreen.load(),
@@ -617,6 +627,7 @@ function writeSave(): void {
     getStatusFlags1(),
     getFirstLockTrashCanIndex(),
     getWalkBikeSurfState(),
+    ow.destinationWarpId,
   );
 }
 
@@ -630,6 +641,7 @@ function restoreSavedSettings(saved:SaveData|null):void {
 async function loadSavedGame(): Promise<void> {
   const saved = loadGame();
   if (!saved) return;
+  clearDockDepartureVisual();
   setRepelSteps(0);
   optionMenu.restore();
   restoreSavedSettings(saved);
@@ -637,12 +649,14 @@ async function loadSavedGame(): Promise<void> {
   setBattleAndStartSavedMenuItem(0); // WRAM, never restored from SRAM
 
   currentMapName = saved.mapName;
+  setSpritesUpdateEnabled(true); // Continue enters through LoadMapData/EnterMap.
   setActivePalette(getMapPalette(saved.mapName));
   await reloadBorderTiles();
   await gameMap.load(saved.mapName);
   setWalkBikeSurfState(saved.walkBikeSurfState === 1 ? 1 : 0);
   dismountBikeOnMap(saved.mapName, gameMap.mapData?.tileset ?? '');
   Object.assign(ow, createOverworldState());
+  ow.destinationWarpId = saved.destinationWarpId ?? 0; // optional field for saves written before 05a
   player.cancelMovement(); // no stale hop, press or joy lock from the previous game
   await player.loadSprite();
   await pikachuFollower.loadSprite();
@@ -726,13 +740,16 @@ async function loadSavedGame(): Promise<void> {
 
 /** Start a new game — place player in Red's bedroom. */
 async function startNewGame(): Promise<void> {
+  clearDockDepartureVisual();
   setWalkBikeSurfState(0);
+  setSpritesUpdateEnabled(true);
   lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
   setRepelSteps(0);
   setNoMapMusic(false);
   enablePikachuFollowing();
   setBattleAndStartSavedMenuItem(0);
   Object.assign(ow, createOverworldState());
+  ow.destinationWarpId = 0xff; // initial placement is a special warp, not a map connection
   player.cancelMovement(); // no stale hop, press or joy lock from the previous game
   currentMapName = "RedsHouse2F";
   setActivePalette(getMapPalette("RedsHouse2F"));
@@ -1374,6 +1391,7 @@ const MAP_MUSIC: Record<string, string> = {
   SSAnne1FRooms: 'ssanne',
   SSAnne2F: 'ssanne',
   SSAnne2FRooms: 'ssanne',
+  SSAnneCaptainsRoom: 'ssanne',
   SSAnne3F: 'ssanne',
   SSAnneBow: 'ssanne',
   SSAnneB1F: 'ssanne',
@@ -1493,6 +1511,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
   try {
     const destination = escapeRopeDestination(lastBlackoutWarp);
     if (!destination) throw new Error('Escape Rope destination warp is missing');
+    setSpritesUpdateEnabled(true);
     const result = await performWarpLoad(
       destination.destMap, lastBlackoutWarp.destWarpId,
       gameMap, player, pikachuFollower, playerParty, defeatedTrainers,
@@ -1500,6 +1519,8 @@ async function loadEscapeRopeDestination(): Promise<void> {
     );
     if (!result) throw new Error('Escape Rope destination map could not be loaded');
     currentMapName = destination.destMap;
+    setSpritesUpdateEnabled(true);
+    ow.destinationWarpId = 0xff; // LoadSpecialWarpData
     npcs = result.npcs;
     Object.assign(ow, enterMapCounters(ow));
     ow.justWarped = false;
@@ -1550,6 +1571,7 @@ async function blackoutEnterMap(): Promise<void> {
   const destination = escapeRopeDestination(lastBlackoutWarp);
   if (!destination) throw new Error(`No blackout FlyWarpData for ${lastBlackoutWarp.destMap}`);
   const { destMap, stepPos } = destination;
+  setSpritesUpdateEnabled(true);
   const result = await performWarpLoad(
     destMap, 0,
     gameMap, player, pikachuFollower, playerParty, defeatedTrainers, stepPos,
@@ -1561,6 +1583,8 @@ async function blackoutEnterMap(): Promise<void> {
     return;
   }
   currentMapName = destMap;
+  setSpritesUpdateEnabled(true);
+  ow.destinationWarpId = 0xff; // LoadSpecialWarpData
   npcs = result.npcs;
   Object.assign(ow, enterMapCounters(ow));
 
@@ -1680,6 +1704,7 @@ async function handleWarpLoad(
 ): Promise<void> {
   const carriedStandingBit = ow.warpStandingBit;
   ow.warpStandingBit = null;
+  setSpritesUpdateEnabled(true);
   const result = await performWarpLoad(
     destMapName, destWarpId,
     gameMap, player, pikachuFollower, playerParty, defeatedTrainers,
@@ -1692,6 +1717,9 @@ async function handleWarpLoad(
     return;
   }
   currentMapName = destMapName;
+  setSpritesUpdateEnabled(true);
+  ow.destinationWarpId = destWarpId;
+  setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER before map scripts run.
   npcs = result.npcs;
   Object.assign(ow, enterMapCounters(ow));
   ow.curMapLoaded1 = true; // EnterMap
@@ -1728,13 +1756,14 @@ async function connectToMap(
   offset: number
 ): Promise<void> {
   state = "transition";
+  setSpritesUpdateEnabled(true);
   npcs = await performMapConnection(
     destMapName, connectionDir, offset,
     gameMap, player, pikachuFollower, playerParty, defeatedTrainers
   );
   currentMapName = destMapName;
+  setSpritesUpdateEnabled(true); // LoadMapData updates sprites, but does not run EnterMap.
   playMapMusic(destMapName);
-  ow.curMapLoaded2 = true; // connection LoadMapData
   state = "overworld";
 }
 
@@ -1863,6 +1892,8 @@ function runOverworldFrame(isPass: boolean): boolean {
 function enterMapAfterBattle(): void {
   ow.curMapLoaded1 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
   ow.curMapLoaded2 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
+  ow.destinationWarpId = 0xff; // battle return runs EnterMap without a destination warp
+  setSpritesUpdateEnabled(true);
   updateSprites(npcs, gameMap, player, pikachuFollower);
 }
 
@@ -2800,6 +2831,21 @@ function gameLoop(now = 0): void {
  * at the call (zero under the shadow). Draws latched state only — it advances nothing.
  */
 function renderOverworldScene(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
+  // The departure's BG0 lives only until the Dock is left: a later visit loads a fresh map view.
+  if (currentMapName !== 'VermilionDock' && getDockDepartureVisual()) clearDockDepartureVisual();
+  if (currentMapName === 'VermilionDock') {
+    const dockDeparture = getDockDepartureVisual();
+    const stage = dockDeparture?.model.stage;
+    if (dockDeparture && (stage === 'scrolling' || stage === 'erase') && dockDepartureSmoke && gameMap.tileset) {
+      renderDockDepartureOverlay(dockDeparture.model, gameMap.tileset, dockDepartureSmoke);
+      return;
+    }
+    if (stage === 'departed' || (!dockDeparture && hasFlag('SS_ANNE_LEFT'))) {
+      renderDockDepartureMap(gameMap, camX, camY, stage === 'departed' ? dockDeparture?.model : undefined);
+      renderFieldActors(camX, camY, invertBg, playerOffsetY);
+      return;
+    }
+  }
   gameMap.render(camX, camY);
   renderFieldActors(camX, camY, invertBg, playerOffsetY);
 }
@@ -2949,6 +2995,10 @@ function startScript(commands: ScriptCommand[]): void {
         resetPassClock: () => passClock.reset(),
       }, false);
     } while (getActiveScript() && getActiveScript()!.index !== index);
+  } else if (commands[0]?.type === 'wait' && commands[0].native) {
+    // DelayFrames starts in the map-script dispatch tick, then services exactly N VBlanks.
+    runScript({ textBox, player, gameMap, npcs, playerParty, playerBag, pikachuFollower,
+      resetPassClock: () => passClock.reset() }, false);
   }
 }
 

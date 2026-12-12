@@ -122,6 +122,7 @@ const MAP_PALETTE: Record<string, string> = {
   SSAnne1FRooms: 'VERMILION',
   SSAnne2F: 'VERMILION',
   SSAnne2FRooms: 'VERMILION',
+  SSAnneCaptainsRoom: 'VERMILION',
   SSAnne3F: 'VERMILION',
   SSAnneBow: 'VERMILION',
   SSAnneB1F: 'VERMILION',

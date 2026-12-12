@@ -176,8 +176,8 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | C1 ✅ | **Travel + city** (**done 2026-12-08**, note 231, #194) — Routes 5/6, Underground Path, Saffron gates (locked), Vermilion City + buildings, Fan Club | walk Cerulean → underground → Vermilion; all buildings; get Bike Voucher |
-| C2 🔨 | **S.S. Anne** (planned 2026-12-09: note 251, #197; six checkpoints; checkpoints 01–03 done 2026-12-09) — all floors + NPCs, Rival battle on 2F, Captain → HM01 Cut; ship departs | board with ticket; beat Rival; receive HM01 |
-| C3 ⬜ | **Cut + Lt. Surge** — field Cut mechanic (badge-gated), tree cutting in overworld; Vermilion Gym trash can puzzle, Thunder Badge + TM24 | teach Cut; cut tree; solve trash cans; beat Surge → badge + TM |
+| C2 ✅ | **S.S. Anne** (**done 2026-12-10**, note 251, #197, #199; closing walkthrough passed) — all floors + NPCs, Rival battle on 2F, Captain → HM01 Cut; ship departs | board with ticket; beat Rival; receive HM01 |
+| C3 ⬜ | **Cut + Lt. Surge** (outline only: note 267, 2026-12-10; the full plan is next) — field Cut mechanic (badge-gated), tree cutting in overworld; Vermilion Gym trash can puzzle, Thunder Badge + TM24 | teach Cut; cut tree; solve trash cans; beat Surge → badge + TM |
 
 ## Phase D — Lavender + Celadon (5 slices)
 

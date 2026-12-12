@@ -65,6 +65,7 @@
     "SSAnneB1F": 98,
     "SSAnneBow": 99,
     "SSAnneKitchen": 100,
+    "SSAnneCaptainsRoom": 101,
     "SSAnne1FRooms": 102,
     "SSAnne2FRooms": 103,
     "SSAnneB1FRooms": 104,
@@ -429,6 +430,9 @@
       20,
       20,
       20
+    ],
+    "SSAnneCaptainsRoom": [
+      46
     ],
     "SSAnne1FRooms": [
       16,

@@ -34,10 +34,6 @@ const FRAMES: Record<Direction, FrameSet> = {
 
 const MOVE_DISTANCE = 16;  // pixels per step (2 tiles)
 
-const OPPOSITE: Record<Direction, Direction> = {
-  up: 'down', down: 'up', left: 'right', right: 'left',
-};
-
 const noSprites = (): void => {};
 
 /**
@@ -199,6 +195,8 @@ export class Player {
 
   /** UpdatePlayerSprite's .disableSprite (IMAGEINDEX $ff): a box covers (8,9) (script/mon_sprite_popup.ts). */
   imageDisabled = false;
+  /** Exact IMAGEINDEX 0 (standing down) held by visual-only cutscenes such as the Dock departure. */
+  imageIndexOverride: 0 | null = null;
 
   /** Check if player wants to interact (A button) and return the interacted NPC, sign text, or hidden item. */
   checkInteraction(gameMap: GameMap, npcs: Npc[], hiddenItemFound: (flag: string) => boolean = () => false): Interaction | null {
@@ -266,7 +264,10 @@ export class Player {
     if (found) {
       setSpriteIndex(found.data.textId ?? npcs.indexOf(found) + 1);
       if (!found.data.object) {
-        found.faceDirection(OPPOSITE[this.direction]);
+        // IsSpriteInFrontOfPlayer sets BIT_FACE_PLAYER; DisplayTextIDInit's UpdateSprites
+        // services it before the box opens (deferred while BIT_NO_NPC_FACE_PLAYER is set).
+        found.requestFacePlayer();
+        found.serviceFacePlayer(this.direction);
       }
       return { npc: found };
     }
@@ -445,8 +446,9 @@ export class Player {
     const screenY = this.y - cameraY - 4 + this.walk.hopOffset;
     const frame = FRAMES[this.direction];
     const { walking, mirrored } = walkFrame(this.direction, this.walk.anim.frame);
-    const frameY = walking ? frame.walk : frame.stand;
-    const flipX = (this.direction === 'right') !== mirrored;
+    const frameY = this.imageIndexOverride === 0 ? 0
+      : this.imageIndexOverride === null && walking ? frame.walk : frame.stand;
+    const flipX = this.imageIndexOverride === 0 ? false : (this.direction === 'right') !== mirrored;
 
     drawSprite(this.spriteSheet, 0, frameY, screenX, screenY, flipX);
   }

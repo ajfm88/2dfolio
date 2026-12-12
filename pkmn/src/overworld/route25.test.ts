@@ -14,7 +14,8 @@ import { trainerEngages } from './trainer_sight';
 
 const map = (name: string): MapData => JSON.parse(readFileSync(`data/maps/${name}.json`, 'utf8')) as MapData;
 const pulse = () => frameNow() % 8 < 4 ? ['a' as const] : [];
-const flags = ['HIDDEN_ITEM_ROUTE_25_ETHER', 'HIDDEN_ITEM_ROUTE_25_ELIXER', 'BATTLED_RIVAL_IN_OAKS_LAB'];
+const flags = ['HIDDEN_ITEM_ROUTE_25_ETHER', 'HIDDEN_ITEM_ROUTE_25_ELIXER', 'BATTLED_RIVAL_IN_OAKS_LAB',
+  'MET_BILL_2', 'GOT_SS_TICKET', 'LEFT_BILLS_HOUSE_AFTER_HELPING'];
 beforeAll(() => loadMainBattleRig());
 beforeEach(() => { resetMainBattleRig(); setFlag('BATTLED_RIVAL_IN_OAKS_LAB'); setMapScript('Route25', 0); });
 afterEach(() => { host.reset(); for (const flag of flags) clearFlag(flag); vi.restoreAllMocks(); });
@@ -134,16 +135,22 @@ describe('Route 25', () => {
 
   it('crosses Route 24 east and Route 25 west with Pikachu still following', async () => {
     await world('Route24', 18, 4);
+    setFlag('MET_BILL_2'); setFlag('GOT_SS_TICKET');
+    host.ow.curMapLoaded2 = false; // a connection does not run EnterMap's map-script bits
+    host.ow.destinationWarpId = 0x75;
     expect(host.gameMap.isWalkable(38, 8)).toBe(true);
     host.player.direction = 'right';
     for (let i = 0; i < 100 && host.gameMap.mapData?.name === 'Route24'; i++) { tick(['right']); await Promise.resolve(); }
     for (let i = 0; i < 80 && host.state === 'transition'; i++) await Promise.resolve();
     expect(host.gameMap.mapData?.name).toBe('Route25');
     expect(host.pikachuFollower.visible).toBe(true);
+    expect([host.ow.curMapLoaded2, hasFlag('LEFT_BILLS_HOUSE_AFTER_HELPING'), host.ow.destinationWarpId])
+      .toEqual([false, false, 0x75]);
     host.player.direction = 'left';
     for (let i = 0; i < 100 && host.gameMap.mapData?.name === 'Route25'; i++) { tick(['left']); await Promise.resolve(); }
     for (let i = 0; i < 80 && host.state === 'transition'; i++) await Promise.resolve();
     expect(host.gameMap.mapData?.name).toBe('Route24');
     expect(host.pikachuFollower.visible).toBe(true);
+    expect([host.ow.curMapLoaded2, host.ow.destinationWarpId]).toEqual([false, 0x75]);
   });
 });

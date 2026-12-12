@@ -19,6 +19,12 @@ Opening checkpoint-03 (note 112 §8) extracts clips 1, 4, 11 and 37 as `audio/pi
 
 Opening checkpoint-01 (note 110 §13) extracts Audio 3-only `intro_crash`, `intro_whoosh` and `shooting_star` (IDs $BC, $BD, $C2; channels 8, 8, 5; return updates 20, 34, 77). The title preloads and plays the first two (checkpoint-05); Boot now preloads and plays shooting_star through SFX_IDS and SFX_FILES[$1F] (checkpoint-09).
 
+C2 checkpoint-05a adds the S.S. Anne horn, SFX `$A9`. Audio 1's header is at bank `$02:$41FB`; Surfing selects the
+Audio 3 header at `$1F:$41FB`, whose channel pointers differ but decode to the same commands. `SFX_FILES` maps both
+banks to one `ss_anne_horn` asset, so setup writes one JSON and the runtime preload has one name. The departure's
+first `PlaySoundWaitForCurrent` waits for a pre-existing effect before requesting the horn; it does not wait for the
+new horn to finish. The second horn is requested without either wait.
+
 V5g2 (note 105, #134; user-verified) gives field `PlaySound` the cartridge's
 priority walk through `sfx_priority.ts`, shared with `BattleAudio.accepts`: visit the header last to first,
 clear each accepted channel immediately, and return at the first refusal, preserving the partial clear.

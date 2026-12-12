@@ -32,7 +32,7 @@ function dungeonLists(): { dungeonMaps: number[]; dungeonRanges: number[][] } {
     dungeonRanges: rows(asm.split('DungeonMaps2:')[1]) };
 }
 
-it('commits one new data file with literal dungeon lists and the 71 extracted map IDs', () => {
+it('commits one new data file with literal dungeon lists and the 72 extracted map IDs', () => {
   expect(Object.keys(file).sort()).toEqual(['dungeonMaps', 'dungeonRanges', 'mapIds', 'mapObjectCounts']);
   expect(file.dungeonMaps).toEqual([51, 82, 192, 232]);
   expect(file.dungeonRanges).toEqual([[59, 61], [95, 118], [141, 151], [207, 228]]);
@@ -40,7 +40,7 @@ it('commits one new data file with literal dungeon lists and the 71 extracted ma
   for (const mapId of [file.mapIds.SSAnneB1F, file.mapIds.SSAnne1FRooms, file.mapIds.SSAnneB1FRooms])
     expect(file.dungeonRanges.some(([first, last]) => mapId >= first && mapId <= last)).toBe(true);
   expect(file.mapIds).toEqual(EXTRACTABLE_MAPS);
-  expect(Object.keys(file.mapIds)).toHaveLength(71); // C2 checkpoint-03 adds four upper-deck maps to checkpoint-02's 67.
+  expect(Object.keys(file.mapIds)).toHaveLength(72); // Checkpoint-04 adds the Captain room to checkpoint-03's 71.
   for (const name of Object.keys(file.mapIds)) {
     const map = JSON.parse(readFileSync(resolve(DATA, `maps/${name}.json`), 'utf8'));
     expect(map).not.toHaveProperty('mapId'); expect(map).not.toHaveProperty('id');

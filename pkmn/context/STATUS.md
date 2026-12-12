@@ -12,7 +12,11 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-**Last updated:** 2026-12-09 (local) · **Phase:** **C1 (Vermilion) is complete** (DECISIONS #194; 15 of 36 milestones): the user's closing walkthrough passed 2026-12-08. The overworld tile animation (note 245) and Pallet's Route 21 strip (note 249) are done and player-verified. **C2 (the S.S. Anne) is in progress** (note 251, DECISIONS #197). **Checkpoints 01–03 are complete and player-verified** (§3–§21; 70 runtime-wired maps, 71 extracted): the Dock, 1F, the Kitchen, every cabin, B1F, 2F (no rival yet), 3F and the Bow. **Checkpoint-02 (1F's cabins, B1F and B1F's cabins) is committed; its player gate runs with checkpoint-03's.** **Checkpoint-03 (2F, its cabins, 3F, the Bow) passed review after two repairs (§18–§20); next: the user's combined player gate for 02 and 03.**
+> **⚠ Next session, first thing: plan C3 (Cut + Lt. Surge) in depth** from its at-a-glance outline,
+> `notes/267-c3-outline.md`. Ask the user for C3's roles (C2's were Luna max / Grok medium, #197), write the plan
+> note with its checkpoint path, record a DECISIONS entry, and brief checkpoint-01. C2 closed 2026-12-10 (#199).
+
+**Last updated:** 2026-12-10 (local) · **Phase:** **C2 (the S.S. Anne) is complete** (DECISIONS #199; 16 of 36 milestones): the user's closing walkthrough, with the 04/05a/05b gate folded in, passed 2026-12-10 (note 251 §34). 71 runtime-wired maps, 72 extracted. **Next: C3 (Cut + Lt. Surge)**, outlined only (note 267); the in-depth plan is the next session's work.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -46,16 +50,15 @@ co-author line. **Never push** — there is no remote and there must never be on
 The opening's timing work (12b2c2 remainder, units 3–4) is parked to J2 (#171); the simple opening comes after the
 main game (#172, #174).
 
-**A4 is complete (2026-11-29, DECISIONS #179).** The Route 2 kid runs the trade movie and return (player-verified 2026-11-28). Checkpoint-06 audited all ten rows, the three dialogue sets and the seven ROM callers with tests only (note 150). The six later trade NPCs are registered by C1, F1 and H2 when they extract their maps; `story/trade_callers.test.ts` fails until they do. The baseline is ROM 8,195/8,195; no-ROM 7,788 pass / 407 skip, 334 files; typecheck and build passed. **Next: plan B1 (Mt. Moon).**
 
-## 📍 Where things stand — updated 2026-12-09 (C2 checkpoint-03 complete; the Maps row below stops at B2, see *In progress* for C1–C2)
+## 📍 Where things stand — updated 2026-12-09 (C2 checkpoint-03 complete; refreshed 2026-12-10)
 
 ### Setup — done
 
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (339 JSON) + `game/static/` (545 PNG, 8 tilemaps, 339 JSON), 1,231 generated files total (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (366 JSON) + `game/static/` (550 PNG, 8 tilemaps, 366 JSON), 1,290 generated files total as of C2 checkpoint-03; the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
@@ -72,7 +75,7 @@ main game (#172, #174).
 | Runtime data path | ✅ **No ROM** (R1b): the browser loads only `static/` via plain `fetch()` / `<img>`. Upstream's upload gate is deleted; the bundle has no gate code |
 | Vite | `publicDir: 'static'`, `base: '/'`, `appType: 'mpa'` (missing file = real 404). Tab title **🎮 Pokémon Yellow 🟡** with a Poké Ball favicon (the user, 2026-12-09) |
 | Background tabs | ✅ keeps running unfocused — logic + music (worker ticker, DECISIONS #27). User-verified |
-| Maps | **12 playable**: PalletTown, RedsHouse1F/2F, BluesHouse, OaksLab, Route1, Route22, ViridianCity, ViridianPokecenter, ViridianMart, ViridianSchoolHouse, ViridianNicknameHouse. **+7 playable through the debug warps since V1b:** Route2, Route2Gate, Route2TradeHouse, DiglettsCaveRoute2, ViridianForest, ViridianForestSouthGate/NorthGate, with music, palette and Pikachu. **Since V1e the walking path is open:** Viridian → Route 2 → the Forest, once the old man's demo is done. **+5 since V2a:** PewterCity, PewterPokecenter, PewterMart, PewterNidoranHouse, PewterSpeechHouse, reached from Route 2's north edge. **+3 since V3 checkpoint-01:** Museum1F, Museum2F, PewterGym (27 maps). Museum and Gym doors now reachable; the Museum ticket (checkpoint-02a) is closed; the Old Amber and the 2F hiker (checkpoint-02b) are closed; fossil pop-ups (checkpoint-02c) are closed; Brock's talk and battle (checkpoint-03b) are closed. Checkpoint-05 awards the Boulder Badge and TM34 (closed). **+1 since V3 checkpoint-04:** Route3 (28 maps), reached by the debug warp at (4,9). Pewter's east connection to Route3 is open once Brock is beaten; before that the guide still blocks the walk. Route4 stays unextracted and unnamed, so Route3's north edge is the native tree border. **V4 checkpoint-02 wires DiglettsCave and DiglettsCaveRoute11 (30 runtime-wired maps).** Dungeon2 music, CAVE palette, ladders, the gambler program, CAVERN land pairs and the failed Route11 exits are in. User-verified 2026-11-10 (note89 ?21). Route11 outdoors is not extracted. **+2 since B1 checkpoint-01 (32 maps):** Route4 (Route 3 ↔ Route 4 connected; the east edge to the unextracted Cerulean is a border) and MtMoonPokecenter; player-verified 2026-11-29. **+2 since checkpoint-03 (34 maps): MtMoon1F and MtMoonB1F** (Route 4's doors lead in; B1F's exit returns to Route 4 east; player-verified 2026-11-29); **+1 since checkpoint-04 (35 maps): MtMoonB2F** (three Rockets, HP Up, TM01, hidden Moon Stone and Ether; the full walk through Mt. Moon works; the Super Nerd and fossils are inert, so the fossil gap blocks the cartridge's path to the exit until checkpoint-05; player-verified 2026-11-29 with No-Clip past the fossils); the Magikarp salesman sells his Magikarp since checkpoint-02b (player-verified 2026-11-29). **+3 since B2 checkpoint-01 (38 maps): CeruleanCity, CeruleanPokecenter, CeruleanMart** (Route 4 ↔ Cerulean connected; the rival and Rocket thief inert until checkpoint-03; other doors fail safely; player-verified 2026-12-02). **+2 since checkpoint-02a (40 maps): CeruleanTrashedHouse and CeruleanBadgeHouse** (the hole into the Rocket's yard, the badge list, the north door to the hidden Rare Candy; player-verified 2026-12-02). **+2 since checkpoint-02b (42 maps): BikeShop and CeruleanMelaniesHouse** (player-verified 2026-12-02). **+1 since checkpoint-04 (43 maps): CeruleanGym** (Misty; player-verified 2026-12-03). **+1 since checkpoint-05 (44 maps): Route24** (Nugget Bridge, Damian; Cerulean ↔ Route 24 connected; player-verified 2026-12-03). **+2 since checkpoint-06 (46 maps): Route25 and BillsHouse** (Route 24 ↔ Route 25 connected; nine trainers, TM19, hidden Ether/Elixer; Bill-as-Pokémon talks and the PC shows its monitor text, the rest of Bill's event is checkpoint-07; player-verified 2026-12-04). |
+| Maps | **12 playable**: PalletTown, RedsHouse1F/2F, BluesHouse, OaksLab, Route1, Route22, ViridianCity, ViridianPokecenter, ViridianMart, ViridianSchoolHouse, ViridianNicknameHouse. **+7 playable through the debug warps since V1b:** Route2, Route2Gate, Route2TradeHouse, DiglettsCaveRoute2, ViridianForest, ViridianForestSouthGate/NorthGate, with music, palette and Pikachu. **Since V1e the walking path is open:** Viridian → Route 2 → the Forest, once the old man's demo is done. **+5 since V2a:** PewterCity, PewterPokecenter, PewterMart, PewterNidoranHouse, PewterSpeechHouse, reached from Route 2's north edge. **+3 since V3 checkpoint-01:** Museum1F, Museum2F, PewterGym (27 maps). Museum and Gym doors now reachable; the Museum ticket (checkpoint-02a) is closed; the Old Amber and the 2F hiker (checkpoint-02b) are closed; fossil pop-ups (checkpoint-02c) are closed; Brock's talk and battle (checkpoint-03b) are closed. Checkpoint-05 awards the Boulder Badge and TM34 (closed). **+1 since V3 checkpoint-04:** Route3 (28 maps), reached by the debug warp at (4,9). Pewter's east connection to Route3 is open once Brock is beaten; before that the guide still blocks the walk. Route4 stays unextracted and unnamed, so Route3's north edge is the native tree border. **V4 checkpoint-02 wires DiglettsCave and DiglettsCaveRoute11 (30 runtime-wired maps).** Dungeon2 music, CAVE palette, ladders, the gambler program, CAVERN land pairs and the failed Route11 exits are in. User-verified 2026-11-10 (note89 ?21). Route11 outdoors is not extracted. **+2 since B1 checkpoint-01 (32 maps):** Route4 (Route 3 ↔ Route 4 connected; the east edge to the unextracted Cerulean is a border) and MtMoonPokecenter; player-verified 2026-11-29. **+2 since checkpoint-03 (34 maps): MtMoon1F and MtMoonB1F** (Route 4's doors lead in; B1F's exit returns to Route 4 east; player-verified 2026-11-29); **+1 since checkpoint-04 (35 maps): MtMoonB2F** (three Rockets, HP Up, TM01, hidden Moon Stone and Ether; the full walk through Mt. Moon works; the Super Nerd and fossils are inert, so the fossil gap blocks the cartridge's path to the exit until checkpoint-05; player-verified 2026-11-29 with No-Clip past the fossils); the Magikarp salesman sells his Magikarp since checkpoint-02b (player-verified 2026-11-29). **+3 since B2 checkpoint-01 (38 maps): CeruleanCity, CeruleanPokecenter, CeruleanMart** (Route 4 ↔ Cerulean connected; the rival and Rocket thief inert until checkpoint-03; other doors fail safely; player-verified 2026-12-02). **+2 since checkpoint-02a (40 maps): CeruleanTrashedHouse and CeruleanBadgeHouse** (the hole into the Rocket's yard, the badge list, the north door to the hidden Rare Candy; player-verified 2026-12-02). **+2 since checkpoint-02b (42 maps): BikeShop and CeruleanMelaniesHouse** (player-verified 2026-12-02). **+1 since checkpoint-04 (43 maps): CeruleanGym** (Misty; player-verified 2026-12-03). **+1 since checkpoint-05 (44 maps): Route24** (Nugget Bridge, Damian; Cerulean ↔ Route 24 connected; player-verified 2026-12-03). **+2 since checkpoint-06 (46 maps): Route25 and BillsHouse** (Route 24 ↔ Route 25 connected; nine trainers, TM19, hidden Ether/Elixer; Bill-as-Pokémon talks and the PC shows its monitor text, the rest of Bill's event is checkpoint-07; player-verified 2026-12-04). **+14 in C1 (60 maps):** Routes 5–6 and their gates, the Underground Path, Vermilion City, its Pokécenter, Mart, three houses and the Fan Club (player-verified 2026-12-08). **+10 in C2 checkpoints 01–03 (70 maps):** VermilionDock, SSAnne1F, SSAnneKitchen, SSAnne1FRooms, SSAnneB1F, SSAnneB1FRooms, SSAnne2F (rival not yet), SSAnne2FRooms, SSAnne3F, SSAnneBow (player-verified 2026-12-09). SSAnneCaptainsRoom is checkpoint-04. Route 21 is extracted as data only (Pallet's south strip, #196), so 71 maps are extracted. |
 | Warps | ✅ since V1b: the player keeps their facing through warps, as in the ASM; Pikachu appears where Yellow's spawn states put it (`pikachu/pikachu_spawn.ts`) |
 | Demo gates | ✅ **Gone since V1e**: the invented Viridian text and Route 22's fake Blue. A test fails if "demo" appears anywhere in `data/game_text.json` or `data/maps/*.json` |
 | Viridian old men | ✅ **since V1e, as `scripts/ViridianCity.asm` runs them** (`story/viridian_city.ts`): the sleeping man's push-back; the forced demo after the Pokédex (fails, walk-away, Pikachu steps aside); the Mart spawning the walking old man and his repeatable demo (caught); the locked Gym door (hop down the ledge). The city's `wViridianCityCurScript` is saved (`mapScripts`), which keeps the Gym-door quirk (DECISIONS #34). User-verified |
@@ -137,7 +140,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is planned** (2026-12-09, note 251, DECISIONS #197): six checkpoints. 01 the Dock, 1F and the Kitchen; 02 1F's cabins and B1F; 03 2F, its cabins, 3F and the Bow; 04 the rival and the Captain; 05 the departure plus the `curMapLoaded2` fix; 06 the closing walkthrough. Roles: Luna (max) implements, Grok (medium) reviews, Claude briefs, closes out and commits, the user relays and does the player gates. **Checkpoint-01 is complete** (§3–§8; player-verified 2026-12-09). Luna implemented it (§4). Grok FAILed it on the gangplank warps (§5), Claude repaired it (§6), and Grok PASSed the re-review (§7). After the gate, Claude fixed the Kitchen trash cans, which only opened facing down because of the brief's misreading (§8). The user re-checked them in the browser, and they pass. **Checkpoint-02 is complete** (note 251 §9–§12; Grok PASS): SSAnne1FRooms, SSAnneB1F and SSAnneB1FRooms. **Checkpoint-03 is implemented and repaired** (note 251 §13–§16): Luna §14; Grok FAIL §15; Claude's repair §16; Grok FAIL §17 (§15's finding was itself wrong: a non-door warp tile clears the bit); Claude's second repair §18 ports the exact carried-bit rule between ship maps; Grok's second re-review PASSed (§19); Claude closed its two low findings (§20). **The user's combined player gate for 02 and 03 passed (2026-12-09, §21); both are committed. Next: brief checkpoint-04** (the rival and the Captain; note 251 §2 item 4): append it as §22, prompts `notes/261`/`262` from `257`/`258`, Luna (max) implements, Grok (medium) reviews. Read §18 first; don't touch the ship's warp rule.
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) has an at-a-glance outline only** (`notes/267-c3-outline.md`, 2026-12-10, at the user's request): the field-move menu and Cut, cut trees on wired maps, Vermilion Gym, the trash cans, Surge, then the walkthrough. The next agent plans it in depth.
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -162,7 +165,14 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~C2 checkpoint-02~~ | Done 2026-12-09 (note 251 §9–§12): 1F's cabins, B1F and B1F's cabins; Luna §10, Grok PASS §11. **Player gate pending**, run together with checkpoint-03's. ROM 9,216/9,216; no-ROM 8,629 pass / 587 skip, 405 files. |
 | — | ~~Brief C2 checkpoint-03~~ | Done 2026-12-09 (note 251 §13; prompts `notes/257`/`258`). |
 | — | ~~C2 checkpoint-03~~ | Done 2026-12-09 (note 251 §13–§21): 2F (no rival), its cabins, 3F and the Bow; Luna §14; Grok FAIL §15 and §17; Claude's repairs §16 (withdrawn) and §18 (the carried warp bit); Grok PASS §19; player gate for 02 and 03 passed §21. ROM 9,260/9,260; no-ROM 8,668 pass / 592 skip, 405 files. |
-| 0 | **Brief C2 checkpoint-04** | **Next.** The rival on 2F (the trigger, `ShowObject`, `MoveSprite`, the battle, the loss reset, the rival music, the exit) and SSAnneCaptainsRoom (HM01). Note 251 §2 item 4; append as §22; prompts `notes/261`/`262`. Luna max, Grok medium. |
+| — | ~~Brief C2 checkpoint-04~~ | Done 2026-12-10 (note 251 §22; prompts `notes/261`/`262`). |
+| — | ~~C2 checkpoint-04~~ | Committed 2026-12-10 (note 251 §23–§25). **Player gate deferred** by the user: run it together with checkpoint-05's (and 06's, if split) as one combined gate. |
+| — | ~~Brief C2 checkpoint-05a~~ | Done 2026-12-10 (note 251 §26; prompts `notes/263`/`264`). 05 split: 05a = the departure's logic, walk-out, Vermilion path, `curMapLoaded2` fix; 05b = its drawing. |
+| — | ~~C2 checkpoint-05a~~ | Committed 2026-12-10 (note 251 §27–§29; Grok PASS, three lows closed). |
+| — | ~~Brief C2 checkpoint-05b~~ | Done 2026-12-10 (note 251 §30; prompts `notes/265`/`266`). |
+| — | ~~C2 closing walkthrough + the 04/05a/05b player gate~~ | Passed 2026-12-10 (note 251 §34). **C2 complete** (#199). |
+| — | ~~Outline C3~~ | Done 2026-12-10: `notes/267-c3-outline.md` (at-a-glance only, at the user's request). |
+| 0 | **Plan C3 in depth + brief checkpoint-01** | **Next.** From note 267: read the ASM it lists, fix the checkpoint path, ask the user for roles, record a DECISIONS entry, brief checkpoint-01 with implementer and reviewer prompts (muted browsers). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -199,6 +209,9 @@ Before planning a slice, search `notes/57-findings-backlog.md` for its ID.
     "Skip intro? YES" the party is **empty** (the debug panel may still show a stale lead — type a species + `+ Add`); the panel
     lags about a second; the game only advances while a script runs in the page; don't press `-`/`=`; don't poll `getImageData`
     every frame. Details: `notes/60-v2-plan.md` §16.
+- **Mute every agent browser (user, 2026-12-10).** Any browser an agent drives (Playwright/Chromium smoke, harness,
+  gate, Claude-in-Chrome) must make no sound: launch Chromium with `--mute-audio` (as `notes/65-a5d-cp5/walk.cjs`
+  does), or mute the tab before driving it. Every implementer and reviewer prompt says so.
 - **Browser automation:** the game's A button is **X** and B is **Z** (DECISIONS #71, 2026-10-18; before that it was
   the other way round). Say so when handing over for a play-test.
 - Notes for finished slices (R1, V1's reusable patterns, A6, A1) are in `HISTORY.md` → _Archived STATUS sections (moved
@@ -245,82 +258,26 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-12-09 - Claude: C2 checkpoints 02 and 03 player-verified and committed; end of day
-- The user's combined browser gate passed for both (note 251 §21). The warp sound and Rage questions were cartridge behaviour, not defects. Checkpoint-03 committed.
-- The user's save was backed up from Chrome's localStorage log (read-only copy, parsed in the scratchpad) into `pkmn-save.txt`: SSAnne2F, 2.83 h, 46 trainers beaten.
-- Baseline: ROM 9,260/9,260; no-ROM 8,668 pass / 592 skip, 405 files. **Next session: brief C2 checkpoint-04** (note 251 §21's last paragraph).
+### 2026-12-10 - Claude: C2 closed; C3 outlined
+- The user played C2's closing walkthrough with the 04/05a/05b gate folded in: every check passed (note 251 §34). One unreproduced observation: on an earlier attempt the rival turned before his battle; the replay was correct (faces down from (36,8)). Logged, not a finding.
+- C2 closed: DECISIONS #199, PLAN, PROJECT, CLAUDE.md (16 of 36 milestones).
+- At the user's request, C3 got only an at-a-glance outline (`notes/267-c3-outline.md`); tomorrow's agent plans it in depth. Found while outlining: the port has no field-move menu yet (party sub-menu is upstream's fixed SWITCH/STATS/CANCEL), and VermilionGym is unextracted.
 
-### 2026-12-09 - Claude: C2 checkpoint-03 passed review
-- Grok's second re-review PASSed (§19). Claude confirmed the tree was restored and closed both low findings (§20): a 1F cabin exit lands on `$4A` with the bit kept and a down bump re-enters (catches the landing ignoring the carried bit); the backlog wording.
-- Next: the user's combined player gate for 02 and 03 (§9.6 + §13.6), then commit.
+### 2026-12-10 - Claude: C2 checkpoint-05b closed for the day; gates deferred to the walkthrough
+- The user deferred the 04/05a/05b player gate to C2's closing walkthrough at the start of the next session. A banner at the top of this file and queue row 0 ask for both (§33.1 + note 251 §2 item 6).
 
-### 2026-12-09 - Claude: C2 checkpoint-03 second repair
-- Grok's re-review FAILed §16 (§17): `IsPlayerStandingOnDoorTileOrWarpTile` clears the bit for a non-door warp tile, so 2F's `$39` stair lands on 3F with it clear and Luna's original behaviour was right. Claude had taken §15's mechanism without reading that routine.
-- Second repair (§18): `OverworldState.warpStandingBit` carries the cartridge's bit between ship maps (door or extra-check source keeps it, other warp tile clears it, collision keeps it); other maps unchanged. Tests for 3F, the 1F/B1F stairs and a cabin door both ways; three mutations caught.
-- Typecheck and build clean; no-ROM 8,667 pass / 592 skip; ROM 9,259/9,259, 405 files; `git diff --check` clean. The tree is uncommitted. Next: Grok with `notes/260`.
+### 2026-12-10 - Claude: C2 checkpoint-05b closed out and committed
+- Luna implemented 05b (§31); Grok FAILed it (§32): the band, window and smoke used Game Boy lines over the port's BG, which sits 4 px higher (notes/57 F-1). The ground jumped 4 px for the window's 122 frames.
+- Claude fixed it (§33): all three are moved by `pixelOffsetY`. Also fixed: the departed renderer shows the wrapped BG columns 0–3 until the Dock is left. The erase tail bytes and the one-frame-early window are accepted (#198).
+- Gates: no-ROM 8,690 / 596; ROM 9,286/9,286; build ok. The combined player gate is §33.1.
 
-### 2026-12-09 - Claude: C2 checkpoint-03 repaired
-- Luna implemented it (§14). Grok FAILed it (§15): arriving on 3F's (19,3) stair (instant tile `$37`) left `standingOnWarp` clear, so a bump right did not return to 2F.
-- Claude confirmed it in the ASM, with a corrected mechanism (the bit set by `CheckWarpsNoCollision` survives the warp), and repaired it (§16). On the ship maps, arriving on any warp sets `standingOnWarp`; other tilesets go to J2. Added the arrival test and closed Grok's two low test gaps; the old rule fails the new test.
-- Typecheck and build clean; no-ROM 8,665 pass / 592 skip; ROM 9,257/9,257, 405 files. The tree is uncommitted. Next: Grok's re-review with `notes/259`, then the combined player gate for 02 and 03.
+### 2026-12-10 - Claude: C2 checkpoint-05b briefed
+- Note 251 §30 covers the departure's drawing. BG map 1 is the screen copy with water rows by the auto transfer. Lines 80–127 scroll by d while columns 18–19 are redrawn at pointer + 18. The smoke uses sprites 4–7, and its 16 × n drift runs past OAM into `wTileMap` (Luna traces whether that can be seen). The window covers the screen through the erase; then IMAGEINDEX 0 (§29 finding 2).
+- Prompts `notes/265` (Luna, max) and `notes/266` (Grok at high effort, as the user asked who should build it), both muted.
 
-### 2026-12-09 - Claude: C2 checkpoint-03 briefed
-- Read 2F, its cabins (and `SSAnne2FRooms_2`), 3F and the Bow, `ExtraWarpCheck`'s 3F branch, the Bow's `$15` test, `DisplayTextIDInit`, `_DisplayPokedex` (it marks the species seen) and the six trainers. Wrote note 251 §13 as one checkpoint (the user gates 02 and 03 together) and prompts `notes/257`/`258`.
-- Next: hand `notes/257` to Luna.
-
-### 2026-12-09 - Claude: C2 checkpoint-02 committed (player gate pending)
-- Luna implemented it (§10); Grok PASSed it (§11) with two low notes, both accepted without changes (§12). 67 extracted maps (the brief said 66). ROM 9,216/9,216; no-ROM 8,629 pass / 587 skip, 405 files.
-- The user will check 02 and 03 in the browser together, so 02 is committed now with its gate pending.
-
-### 2026-12-09 - Claude: C2 checkpoint-02 briefed
-- Claude read the three maps' headers, objects, scripts and texts, 1F's cabin and B1F warps, the ten trainers' parties, sight ranges and flags, the toggles, the hidden Hyper Potion and the two cries. None of the ten trainers has special moves. Wrote note 251 §9 and prompts `notes/255`/`256` (Luna max, Grok medium).
-- Next: hand `notes/255` to Luna.
-
-### 2026-12-09 - Claude: C2 checkpoint-01 repaired, player-verified and committed
-
-- Luna implemented checkpoint-01 (note 251 §4). Grok FAILed it (§5): SHIP/SHIP_PORT function 2 used `WarpTileIDPointers` instead of `WarpTileListPointers`' facing carpet lists, and the collision path skipped `ExtraWarpCheck`. On the cartridge, the four gangplank exits warp at the end of a held exit step, and a side bump there does nothing.
-- Claude confirmed it in the ASM and repaired it (§6): the carpet table, the collision gate on SHIP/SHIP_PORT, and tests at the real exits, including a live Dock walk. It also closed Grok's low finding (the Dock is idle with `GOT_HM01` set) and corrected the overworld doc and backlog. Other tilesets' collision rule goes to J2. Two mutations were caught. ROM 9,179/9,179; no-ROM 8,599 pass / 580 skip, 404 files. The tree is uncommitted.
-- Grok's re-review PASSed (§7): five mutations caught; ROM 9,179/9,179; no-ROM 8,599 / 580. Claude fixed its low note (the backlog's function-1/2 map list).
-- The user's player gate passed. They reported no text at the Kitchen cans. The brief had read `SPRITE_FACING_DOWN` as a facing gate, but it is only the routine's argument. Claude removed the gate, regenerated the data and added tests from every side (§8). The user re-checked the cans in the browser: pass.
-- ROM 9,181/9,181; no-ROM 8,601 pass / 580 skip, 404 files. Committed. Next: brief checkpoint-02 (note 251 §9; `notes/255`/`256`).
-
-### 2026-12-09 - Claude: C2 planned; checkpoint-01 briefed
-- The user set the roles: Luna (max) implements, Grok (medium) reviews (#197).
-- Claude read every S.S. Anne and Vermilion Dock script, object, hidden-event and toggle file, and the engine's ship hooks (`ExtraWarpCheck`, the Bow's warp tile, the departure's smoke and split scroll). Wrote note 251: the outline (6 checkpoints) and checkpoint-01's brief (§3); prompts `notes/252`/`253`.
-- Corrected: the previous entry's `index.html` edit was committed in `1681f30`, not left uncommitted.
-- Next: hand `notes/252` to Luna.
-
-### 2026-12-09 - Claude: tile animation and Pallet's south edge closed
-- The user's player gates passed for the tile animation (note 245) and the Route 21 strip (note 249). Committed. CLAUDE.md's baseline and PNG count (550) refreshed.
-- The user edited `game/index.html` (title, favicon, meta, a hard-coded `#touch-controls` block); reviewed, left uncommitted for the user.
-- Next: plan C2; ask the user for the roles first.
-
-### 2026-12-08 - Claude: tile animation briefed
-- The user set the roles: Luna (max) implements, Grok (high) reviews (#195).
-- Claude read `UpdateMovingBgTiles`, `LoadTilesetHeader`, the tileset headers and every `hTileAnimations` writer, and wrote note 245 (one checkpoint, defaults in §1.4) and prompts `notes/246`/`247`.
-- Next: hand `notes/246` to Luna.
-- Luna (max) implemented checkpoint-01 (note 245 §2): PASS; ROM 9,095/9,095; no-ROM 8,525 pass / 570 skip. The tree is uncommitted. Next: Grok (high) reviews with `notes/247`, then the player gate (§1.6).
-- Grok FAIL (§3): the field evolution restore, item-use party menus, the START submenu, two test gaps. Claude fixed the evolution line; a Sonnet subagent (high, at the user's request) repaired the rest (§4): ROM 9,112/9,112; no-ROM 8,542 pass / 570 skip. Claude added finding 5's test and backlogged the CANCEL gap to J2 (§5). Next: Grok re-review with `notes/248`, then the player gate.
-- Grok re-review PASS (§6); Claude closed its low test gap (§7). ROM 9,113/9,113; no-ROM 8,543 pass / 570 skip. Next: the user's player gate (§1.6), then commit.
-- The user found the Fan Club chairman's "<PLAYER> received a ___!" printing a blank: `story/pokemon_fan_club.ts` printed `BikeVoucherText` without its `stringBuffer` binding (the voucher itself was given). Claude added the binding and a test assertion; an audit found no other field script missing one. Vermilion's music checked: `songs.asm` mapping, ID `$D0`/bank 2 and all 303 reachable commands match the ASM; no fix needed. The Fan Club fix commits separately after the tile gate.
-
-### 2026-12-07 - Claude: C1 planned; autonomous roles trial
-- The user set C1's bar (B2's) and new roles (#192): Claude plans, a Haiku subagent implements, a Sonnet subagent reviews, the user only does player gates.
-- Claude read the C1 ASM and wrote note 231: the outline (7 checkpoints) and checkpoint-01's brief (§3); prompts `notes/232`/`233`.
-- Haiku (max) implemented checkpoint-01 in ~57 min (§4, PASS, 7/8 mutations caught, the 8th equivalent); Sonnet (medium) reviewed in ~10 min (§5, PASS, 15/16 caught, same equivalent). Claude closed out (§6).
-- The user's player gate passed ("all works well"). Committed. Next: checkpoint-02.
-- Checkpoint-02: Haiku (xhigh) ~43 min, PASS (§8); Sonnet ~11 min, PASS (§9); Claude closed out (§10). The user's gate passed. Committed. Next: brief checkpoint-03 (Vermilion City, Pokécenter, Mart).
-- Checkpoint-03: Haiku (max) ~85 min, PASS (§12); Sonnet PASS (§13; MAX_ETHER is Surf-only; connection-crossing `curMapLoaded2` bug → C2 backlog); Claude closed out (§14). The user's gate passed. Committed. The user scheduled water/flower tile animation right after C1. Next: checkpoint-04 (the three small houses).
-- Checkpoint-04: Haiku (high) ~26 min, PASS (§16); Sonnet PASS (§17); Claude closed out (§18). The user's gate passed (2026-12-08). Committed. The user deleted the old root save backups and a fresh one was taken (`pkmn-save.txt`). Next session: brief checkpoint-05 (the Fan Club).
-
-### 2026-12-08 - Claude: C1 checkpoint-05 briefed
-- The user dropped the suspected lost Vermilion save (they had found the cause). For checkpoint-05 they set Luna (max) to implement and Grok (medium) to review (#193).
-- Claude read `scripts/PokemonFanClub.asm`, its text and objects, and the printer entry. Brief: note 231 §19; prompts `notes/240`/`241`. Choosing a mon for the photo PRINT skips the printer session and ends at PrintText4, the text every printer-less cartridge reaches. The printer screen and its music are J2 (§19.5).
-- Next: hand `notes/240` to Luna.
-- Luna (max) PASS (§20); Grok (medium) PASS, four low findings (§21). Claude moved the re-entry `Random` into the Fan Club script, added `loadGBPal` before PrintText4, and pinned bit 7 and the music (§22). Gates green: ROM 9,035/9,035; no-ROM 8,469 / 566 skip, 396 files. The user's player gate passed. Committed. Next: brief checkpoint-06 (the Bicycle).
-- Checkpoint-06 briefed (§23): `ItemUseBicycle`, the saved state, double pace, `red_bike.png`, map-load dismount, bike music, Pikachu hidden while riding, Cerulean's rival music, the blackout reset. Cycling Road, Surf and Fly are out. Prompts `notes/242`/`243`, Luna max / Grok medium. Next: hand `notes/242` to Luna.
-- Luna implemented it (§24). Grok FAIL (§25): get-off and Escape Rope swapped to the walking sheet too early. Claude repaired all four findings (§26); gates green. Next: Grok re-review (`notes/244`), then the player gate.
-- Grok re-review PASS (§27); its low Pikachu-timing finding is parked to J2 (§28). The user's gate passed ("it all checks out"). Committed. Next: the C1 closing walkthrough.
-- The user's C1 closing walkthrough passed ("everything passes"). **C1 closed** (#194). Session ended. Next session: brief the overworld tile animation (water, flowers); ask the user for the roles first.
-
-_Older session entries are in `HISTORY.md` → *Recent session archive*._
+### 2026-12-10 - Claude: C2 checkpoint-05a closed out and committed
+- Luna implemented 05a (§27); Grok PASSed it (§28). Claude closed the three lows (§29):
+  - The Route 6 test now lets the connection settle, and it catches a connection setting `curMapLoaded2`.
+  - The `IMAGEINDEX` write goes to 05b.
+  - The drained-press check is equivalent in the port.
+- Baseline: ROM 9,279/9,279; no-ROM 8,683 / 596 skip, 405 files. **Next: brief 05b.**

@@ -3,6 +3,12 @@
 
 const flags = new Set<string>();
 
+// wStatusFlags3 BIT_NO_NPC_FACE_PLAYER (ram_constants.asm:102), shared by every NPC's
+// MakeNPCFacePlayer path. EnterMap clears it; the Captain's room map script may set it again.
+let noNpcFacePlayer = false;
+export function isNoNpcFacePlayer(): boolean { return noNpcFacePlayer; }
+export function setNoNpcFacePlayer(disabled: boolean): void { noNpcFacePlayer = disabled; }
+
 export function setFlag(flag: string): void {
   flags.add(flag);
 }
@@ -24,6 +30,7 @@ export function getAllFlags(): string[] {
 export function restoreFlags(saved: string[]): void {
   flags.clear();
   for (const f of saved) flags.add(f);
+  noNpcFacePlayer = false;
 }
 
 // Map script states — the resting value of each map's w<Map>CurScript (wram.asm
@@ -83,6 +90,11 @@ export function restoreMapScripts(saved: Record<string, number>): void {
 
 // Event flag constants
 export const EVENT = {
+  RUBBED_CAPTAINS_BACK: 'RUBBED_CAPTAINS_BACK',
+  SS_ANNE_LEFT: 'SS_ANNE_LEFT',
+  STARTED_WALKING_OUT_OF_DOCK: 'STARTED_WALKING_OUT_OF_DOCK',
+  WALKED_OUT_OF_DOCK: 'WALKED_OUT_OF_DOCK',
+  WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT: 'WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT',
   // Pallet Town intro sequence
   OAK_APPEARED_IN_PALLET: 'OAK_APPEARED_IN_PALLET',
   FOLLOWED_OAK_INTO_LAB: 'FOLLOWED_OAK_INTO_LAB',

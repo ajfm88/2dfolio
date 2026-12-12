@@ -94,3 +94,11 @@ each loaded tileset canvas. Opaque and BG-priority transparent variants retain t
 rules when an animation frame changes; later palette variants receive the current bytes when loaded. The map and
 its connected strips use the same active tileset canvas. Battle-transition capture copies the current map pixels
 once, so its capture stays frozen while the source tiles continue until battle init clears the animation flag.
+
+## Dock departure scanout (checkpoint-05b)
+
+`overworld/dock_departure_render.ts` composes the Dock departure from its two 32×32 BG tile maps. BG0 is drawn
+with hSCX outside the scanline band and the live scroll value on lines 80–127; BG1 is the window map at WX=7/WY=0.
+The renderer draws the frozen OBJ layer after the window, so the smoke and player retain LCDC OBJ priority. It
+reads the current SHIP_PORT tileset canvas on every frame, keeping VBlank's animated water pixels live. The helper
+is only called while the Dock overlay is active; ordinary overworld rendering is unchanged.

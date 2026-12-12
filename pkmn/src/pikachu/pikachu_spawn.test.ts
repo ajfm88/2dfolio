@@ -15,7 +15,7 @@ const TILESET: Record<string, string> = {
   DiglettsCaveRoute2: 'CAVERN', MtMoonB1F: 'CAVERN',
   ViridianForest: 'FOREST', ViridianForestSouthGate: 'FOREST_GATE', ViridianForestNorthGate: 'FOREST_GATE',
   VermilionDock: 'SHIP_PORT',
-  SSAnne1F: 'SHIP', SSAnneKitchen: 'SHIP',
+  SSAnne1F: 'SHIP', SSAnneKitchen: 'SHIP', SSAnneCaptainsRoom: 'SHIP',
   SafariZoneEast: 'FOREST', SafariZoneEastRestHouse: 'GATE',
 };
 

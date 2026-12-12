@@ -58,6 +58,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Vermilion Dock', map: 'VermilionDock', warpId: 1, stepPos: { x: 14, y: 4 } },
   { label: 'S.S. Anne 1F', map: 'SSAnne1F', warpId: 1 },
   { label: 'S.S. Anne 2F', map: 'SSAnne2F', warpId: 6 },
+  { label: 'S.S. Anne Captain room', map: 'SSAnneCaptainsRoom', warpId: 0 },
   { label: 'S.S. Anne 2F cabins', map: 'SSAnne2FRooms', warpId: 0 },
   { label: 'S.S. Anne 3F', map: 'SSAnne3F', warpId: 0 },
   { label: 'S.S. Anne Bow', map: 'SSAnneBow', warpId: 0 },

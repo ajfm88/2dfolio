@@ -30,6 +30,7 @@ import {
   TRAINER_PIC_OFFSETS,
   PIKACHU_EMOTION_SPRITES,
   RED_BIKE_SPRITE,
+  SS_ANNE_SMOKE_PUFF_TILE,
 } from '../rom_offsets';
 import { decode1bpp, decode2bpp } from '../tile_decoder';
 import { decompressSprite } from '../sprite_decompress';
@@ -763,6 +764,9 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
 
   // RedBikeSprite is copied as two 12-tile halves by LoadPlayerSpriteGraphicsCommon.
   images['/gfx/sprites/red_bike.png'] = decode2bpp(rom.readBytes(RED_BIKE_SPRITE, 24 * 16), 2);
+
+  // LoadSmokeTileFourTimes copies this one tile into OBJ tiles $FC–$FF.
+  images['/gfx/overworld/smoke.png'] = decode2bpp(rom.readBytes(SS_ANNE_SMOKE_PUFF_TILE, 16), 1);
 
   // Internal trade movie: tile order is preserved for the source tilemaps.
   images['/gfx/trade/game_boy.png'] = decode2bpp(rom.readBytes(TRADE_GAME_BOY_GFX, 34 * 16), 1);

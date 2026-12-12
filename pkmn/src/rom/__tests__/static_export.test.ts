@@ -46,13 +46,13 @@ describe('static/ export: asset keys', () => {
   // C1 checkpoint-05 adds maps/PokemonFanClub, 352 → 353.
   // Tile animation checkpoint-01 adds tileset_animations.json and flower_tiles.json, 353 → 355.
   // Note 249 adds maps/Route21.json, 355 → 356.
-  // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoint-03 adds four upper-deck maps, 362 → 366.
-  it('includes item attributes, move sounds and tile-animation data in the JSON mirror (366 JSON total)', () => {
+  // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoints 03/04 add five maps, 362 → 367; checkpoint-05a adds the shared S.S. Anne horn, 367 → 368.
+  it('includes item attributes, move sounds and tile-animation data in the JSON mirror (368 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(366);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(368);
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     for (const name of ['VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
-      'SSAnneKitchen', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms'])
+      'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('maps/Route5.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route5Gate.json');
@@ -72,6 +72,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('yellow_intro.json');
     for (const number of [1, 4, 11, 17, 28, 35, 37, 40]) expect(extracted.jsonData).toHaveProperty(`audio/pikachu_cries/pikachu_cry_${number}.json`);
     for (const name of ['intro_crash', 'intro_whoosh', 'shooting_star']) expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
+    expect(extracted.jsonData).toHaveProperty('audio/sfx/ss_anne_horn.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/ledge.json');
     for (const name of ['turn_on_pc_3', 'enter_pc_3', 'save_3']) expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('toggleable_objects.json');
@@ -97,7 +98,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('flower_tiles.json');
   });
 
-  it('extracts 550 images and the 8 title/movie tilemaps, all under gfx/', () => {
+  it('extracts 551 images and the 8 title/movie tilemaps, all under gfx/', () => {
     // Exact counts are a regression guard — update them deliberately when an
     // extractor starts producing more (or fewer) graphics.
     // (518 → 519 in V1a: oldmanb.png; → 520 in A6d: overworld/shadow.png.)
@@ -107,11 +108,12 @@ describe('static/ export: asset keys', () => {
     // V3 checkpoint-02c adds the two fossil pictures → 527.
   // C1 checkpoint-05 adds emotes/heart.png → 546; checkpoint-06 adds red_bike.png → 547.
     // Tile animation checkpoint-01 adds three flower tilesheets → 550.
+    // Checkpoint-05b adds overworld/smoke.png → 551.
     const imageKeys = Object.keys(extracted.imageData);
     const binaryKeys = Object.keys(extracted.binaryData).sort();
     // Opening checkpoint-02 adds splash/copyright.png, gamefreak_presents.png, gamefreak_logo.png,
     // falling_star.png, title/nine.png and battle/move_anim_1.png → 533.
-    expect(imageKeys.length).toBe(550);
+    expect(imageKeys.length).toBe(551);
     for (const index of [1, 2, 3]) expect(imageKeys).toContain(`/gfx/tilesets/flower/flower${index}.png`);
     for (const name of ['yellow_intro_1', 'yellow_intro_2', 'clouds']) expect(imageKeys).toContain(`/gfx/intro/${name}.png`);
     for (const key of ['splash/copyright', 'splash/gamefreak_presents', 'splash/gamefreak_logo', 'splash/falling_star',
@@ -122,6 +124,7 @@ describe('static/ export: asset keys', () => {
     expect(imageKeys).toContain('/gfx/font/P.png');
     expect(imageKeys).toContain('/gfx/emotes/heart.png');
     expect(imageKeys).toContain('/gfx/sprites/red_bike.png');
+    expect(imageKeys).toContain('/gfx/overworld/smoke.png');
     expect(extracted.imageData['/gfx/sprites/red_bike.png']).toMatchObject({ width: 16, height: 96 });
     expect(binaryKeys).toEqual([
       'gfx/intro/cloud_pair.tilemap',

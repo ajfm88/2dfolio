@@ -173,6 +173,7 @@ export class GameMap {
   private tilesetTransparent: HTMLCanvasElement | null = null;
   blockset: Blockset | null = null;
   collisionTiles: Set<number> = new Set();
+  private activeWarpCount = 0;
   private connectedMaps: LoadedConnection[] = [];
   private tilePatternUrl = '';
   private tileAnimationFlags = 0;
@@ -188,6 +189,7 @@ export class GameMap {
       mapDataCache.set(mapName, await fetchJson<MapData>(`maps/${mapName}.json`));
     }
     this.mapData = mapDataCache.get(mapName)!;
+    this.activeWarpCount = this.mapData.warps?.length ?? 0;
 
     const animationAssets = await loadTileAnimationAssets();
     setFlowerTilePatterns(animationAssets.flowers);
@@ -428,13 +430,17 @@ export class GameMap {
     if (!this.mapData?.warps) return null;
     const bx = Math.floor(tileX / 2);
     const by = Math.floor(tileY / 2);
-    return this.mapData.warps.find(w => w.x === bx && w.y === by) ?? null;
+    return this.mapData.warps.slice(0, this.activeWarpCount).find(w => w.x === bx && w.y === by) ?? null;
   }
 
   /** Get the warp at the given index. */
   getWarpByIndex(index: number) {
-    return this.mapData?.warps?.[index] ?? null;
+    return index < this.activeWarpCount ? this.mapData?.warps?.[index] ?? null : null;
   }
+
+  /** wNumberOfWarps is decremented after the Dock ship is erased. */
+  decrementWarpCount(): void { if (this.activeWarpCount > 0) this.activeWarpCount--; }
+  get numberOfWarps(): number { return this.activeWarpCount; }
 
   /** Check if tile coords are within map bounds. */
   isInBounds(tileX: number, tileY: number): boolean {

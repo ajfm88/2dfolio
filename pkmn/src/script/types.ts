@@ -80,7 +80,7 @@ export type ScriptCommand = (
   | { type: 'healJingle' }
   | { type: 'stopAllMusic' }
   // TextCommand_SOUND (home/text.asm), optionally PlaySoundWaitForCurrent first.
-  | { type: 'sound'; name: string; waitForCurrent?: boolean }
+  | { type: 'sound'; name: string; waitForCurrent?: boolean; waitForFinish?: boolean }
   // WaitForTextScrollButtonPress (home/joypad2.asm): silent, no arrow.
   | { type: 'textButtonWait' }
   // HideObject (engine/overworld/toggleable_objects.asm): the toggle's flag by its TOGGLE_* index, then the
@@ -101,7 +101,7 @@ export type ScriptCommand = (
   | { type: 'movePlayer'; path: Direction[] }
   | { type: 'faceNpc'; npcId: string; direction: Direction; write?: 'live' | 'image'; restoreAtClose?: boolean }
   | { type: 'facePlayer'; direction: Direction }
-  | { type: 'wait'; frames: number }
+  | { type: 'wait'; frames: number; native?: boolean; onFrame?: (elapsed: number) => void }
   // MOVEMENTSTATUS_DELAY ($2, its delay byte kept) and SetSpriteFacingDirection: the sprite rests where it stands (B1 06b)
   | { type: 'restNpc'; npcId: string; facing: Direction }
   // GBFadeOutToBlack / GBFadeInFromBlack (home/fade.asm): gbFadeTriple's four palettes, eight frames each (overworld/gb_fade.ts)

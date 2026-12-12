@@ -1,0 +1,57 @@
+{
+  "name": "SSAnneCaptainsRoom",
+  "width": 3,
+  "height": 4,
+  "tileset": "SHIP",
+  "connections": [],
+  "blocks": [
+    48,
+    49,
+    47,
+    50,
+    51,
+    7,
+    11,
+    11,
+    7,
+    46,
+    11,
+    11
+  ],
+  "borderBlock": 12,
+  "warps": [
+    {
+      "x": 0,
+      "y": 7,
+      "destMap": "SSAnne2F",
+      "destWarpId": 8
+    }
+  ],
+  "signs": [
+    {
+      "textId": 2,
+      "x": 4,
+      "y": 1,
+      "text": "Yuck! Shouldn't\nhave looked!"
+    },
+    {
+      "textId": 3,
+      "x": 1,
+      "y": 2,
+      "text": "How to Conquer\nSeasickness...\nThe CAPTAIN's\nreading this!"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "captain",
+      "sprite": "captain",
+      "x": 4,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "CAPTAIN: Ooargh...\nI feel hideous...\nUrrp! Seasick...\f<PLAYER> rubbed\nthe CAPTAIN's\nback!\fRub-rub...\nRub-rub...",
+      "direction": "up"
+    }
+  ]
+}

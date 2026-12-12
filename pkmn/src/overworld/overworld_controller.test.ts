@@ -53,7 +53,7 @@ afterEach(() => { vi.restoreAllMocks(); enablePikachuFollowing(); });
 /** One UpdateSprites for a lone NPC, with the player standing at tile (px, py). */
 function npcCtx(px = 16, py = 16, over: Partial<NpcUpdateContext> = {}): NpcUpdateContext {
   return {
-    isWalkable: () => true, playerWalking: false, playerMapStep: { x: px / 2, y: py / 2 },
+    isWalkable: () => true, playerWalking: false, playerMapStep: { x: px / 2, y: py / 2 }, playerDirection: 'down',
     playerX: px * 8, playerY: py * 8, slot: 1, sprites: () => [], ...over,
   };
 }
@@ -533,7 +533,7 @@ describe('text and the nurse over a bouncing Pikachu (A6c review R-2)', () => {
 
   it('talking to an NPC: the interaction pass moves nothing, then the box resets Pikachu', () => {
     const deps = bouncingAbove();
-    deps.npcs.push(new Npc({ id: 'man', sprite: 'gentleman', x: 8, y: 9, movement: 'stay', direction: 'up', dialogue: 'hello' }));
+    deps.npcs.push(new Npc({ id: 'man', sprite: 'gentleman', x: 8, y: 9, movement: 'stay', direction: 'left', dialogue: 'hello' }));
     deps.player.direction = 'down';
     const entry = new UiEntry();
     afterTick(deps, entry, 'overworld');
@@ -541,6 +541,8 @@ describe('text and the nurse over a bouncing Pikachu (A6c review R-2)', () => {
     const action = updateOverworld(deps, createOverworldState());
     vi.mocked(isPassPressed).mockReturnValue(false);
     expect(action).toEqual({ type: 'textbox', text: 'hello' });
+    // DisplayTextIDInit's UpdateSprites turns the NPC before the box draws (C2 checkpoint-04 review).
+    expect(deps.npcs[deps.npcs.length - 1].direction).toBe('up');
     expect(deps.pikachuFollower.screenOffset).toEqual({ x: -2, y: -4 }); // no extra pass
     afterTick(deps, entry, 'textbox');
     expect(deps.pikachuFollower.antic).toBeNull();

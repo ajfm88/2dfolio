@@ -2446,6 +2446,25 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      backlogged `curMapLoaded2` connection fix; 06 the user's closing walkthrough. 03 and 05 may split in their
      briefs.
 
+198. **Frame-level fidelity is the standing bar; we port, we don't emulate** (user, 2026-12-10). *"this is still just a
+     javascript game running in a web browser, we arent trying to emulate the console here, just port it to
+     javascript."*
+     - Every slice matches what the original shows, frame by frame.
+     - A mid-frame effect goes at the scanline the ASM names (an LY wait, a band split). The cycles behind it are not
+       counted.
+     - Where an effect's position depends only on how long code takes, a frame-level estimate is enough.
+     - A review finding smaller than one frame is out of scope. Record it, if at all, as a J2 note.
+     - This restates #171's lesson (the opening's 12b2c2 went cycle-level and split for days) and #172's bar as the
+       default for the whole project, alongside the MVP priority of #189.
+     - Briefs state the bar in their opening paragraph when a slice has mid-frame effects.
+199. **C2 (the S.S. Anne) is complete** (user, 2026-12-10; note 251 §34). All five implementation checkpoints
+     (01–03, 04, 05a, 05b) passed review; the user played the 01–03 gates on 2026-12-09 and folded the 04/05a/05b
+     gate into the closing walkthrough, which passed in one sitting (Vermilion → the Dock → every deck and cabin →
+     the rival → the Captain and HM01 → the departure → Vermilion after). 71 runtime-wired maps, 72 extracted.
+     One unreproduced observation (the rival turned once before his battle) is logged in §34, not a finding.
+     **Next:** C3. At the user's request only its at-a-glance outline was written (`notes/267-c3-outline.md`);
+     the next agent plans it in depth and asks the user for its roles.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

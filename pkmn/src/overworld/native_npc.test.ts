@@ -4,15 +4,25 @@ import type { NpcUpdateContext } from './npc';
 import { NpcWalk } from './walk_pace';
 import { drawSprite } from '../renderer';
 import { uiTiles } from '../renderer/ui_tiles';
+import { setNoNpcFacePlayer } from '../events';
 vi.mock('../renderer', () => ({ loadSprite: async () => ({ width: 16, height: 96 }), drawSprite: vi.fn() }));
-beforeEach(() => { vi.clearAllMocks(); uiTiles.clear(); });
+beforeEach(() => { vi.clearAllMocks(); uiTiles.clear(); setNoNpcFacePlayer(false); });
 const ctx = (x = 10, y = 10, playerWalking = false): NpcUpdateContext => ({
-  isWalkable: () => true, playerWalking, playerMapStep: { x, y }, playerX: x * 16, playerY: y * 16,
+  isWalkable: () => true, playerWalking, playerMapStep: { x, y }, playerDirection: 'down', playerX: x * 16, playerY: y * 16,
   slot: 1, sprites: () => [], random: () => 128,
 });
 const guy = (x = 10, y = 10) => new Npc({ id: 'guide', sprite: 'youngster', x, y, movement: 'stay', direction: 'down', dialogue: '' });
 
 describe('native in-step NPC map and movement state', () => {
+  it('keeps BIT_FACE_PLAYER pending while the shared Captain-room gate is set', () => {
+    const npc = guy(); npc.requestFacePlayer();
+    setNoNpcFacePlayer(true);
+    npc.update({ ...ctx(), playerDirection: 'right' });
+    expect(npc.direction).toBe('down');
+    setNoNpcFacePlayer(false);
+    npc.update({ ...ctx(), playerDirection: 'right' });
+    expect(npc.direction).toBe('left');
+  });
   it.each(['ready', 'resting'] as const)('endInStep retains %s status, delay, bytes and the frozen map position', status => {
     const npc = guy(); Reflect.set(npc.movement, 'status', status); Reflect.set(npc.movement, 'delay', 23);
     npc.startInStepMove(['down', 'down']);

@@ -155,6 +155,7 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   enter_pc:         { bank: 0x02, addr: 0x41d1 }, // SFX_Enter_PC_1
   shrink:           { bank: 0x02, addr: 0x41d4 }, // SFX_Shrink_1 (note 64 CP1)
   switch:           { bank: 0x02, addr: 0x41d7 }, // SFX_Switch_1, Audio 1
+  ss_anne_horn:     { bank: 0x02, addr: 0x41fb }, // SFX_SS_Anne_Horn_1
   // SFX_Run, battle bank only (sfxheaders2.asm), ID $97; note 67 §11.7.
   run:              { bank: 0x08, addr: 0x41c5 },
   // A5c3d checkpoint-03: Audio 2 only; sfxheaders2.asm:308-312,350-353,374-376.
