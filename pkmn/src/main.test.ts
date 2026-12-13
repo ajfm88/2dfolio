@@ -15,10 +15,12 @@ vi.mock('./audio', () => ({ loadSfx: async (name:string) => sfxData(name), setMa
   playPikachuSoundClip: vi.fn(function* () { yield; }),
   playCry: function* () {}, requestCry: vi.fn() }));
 vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, consumeDebugWarp: () => null }));
+const cutClip = vi.hoisted(() => vi.fn());
+vi.mock('./overworld/cut_picture_render', () => ({ loadCutPictureAssets: vi.fn(async () => {}), renderCutSprites: vi.fn() }));
 vi.mock('./renderer', () => ({
-  getMonsterPalette: () => 'YELLOWMON', drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
+  getMonsterPalette: () => 'YELLOWMON', clear: vi.fn(), drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
   beginSpriteLog: vi.fn(), endSpriteLog: () => [], drawZzzBubble: vi.fn(),
-  getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {} }), getActivePalette: () => 'PALLET',
+  getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {}, beginPath() {}, rect: cutClip, clip() {} }), getActivePalette: () => 'PALLET',
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
   loadFont: async () => ({ width: 128 }), loadTileset: vi.fn(async (url: string) => ({ width: 128, url })),
   loadTilesetTransparent: async () => ({ width: 128 }),
@@ -44,10 +46,15 @@ import { PNG } from 'pngjs';
 const menuAudio = rig();
 import * as main from './main';
 import * as input from './input';
-import { restoreFlags } from './events';
+import { restoreFlags, setFlag } from './events';
 import { loadMapSpriteSets } from './overworld/sprite_sets';
 import { initTextSystem, loadGameText } from './text';
 import { loadTextPrograms } from './text/program_data';
+import { loadFieldMoveData } from './menus/field_move_data';
+import { loadCutData } from './overworld/cut';
+import { renderCutSprites } from './overworld/cut_picture_render';
+import { spriteCovered } from './overworld/sprite_visibility';
+import type { CutSequence } from './overworld/cut_sequence';
 import { textBgTransfer } from './text/bg_transfer';
 import { createPokemon, loadBattleData } from './battle';
 import { playSFX, isSoundFinished, playDefaultMusicFadeOutCurrent, playDefaultMusic, playMusicNew, restoreNurseMusic, updateMusic6Times,
@@ -89,7 +96,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const host = (main as unknown as { mainTest: {
-  gameTick(): void; checkUiEntry(): void; drawUiLayer(): void; openStartMenu(): void;
+  gameTick(): void; checkUiEntry(): void; drawUiLayer(): void; renderCutScene(): void; openStartMenu(): void;
   renderPikachuEmotionScene(): void;
   restOfPass(deps: OverworldDeps): void; overworldDeps(): OverworldDeps; handleOverworldAction(action: OverworldAction): void;
   reset(): void; startNewGame(): Promise<void>; loadSavedGame(): Promise<void>; writeSave(): void;
@@ -103,12 +110,13 @@ const host = (main as unknown as { mainTest: {
   startMenu: StartMenuSession; partyMenu: PartyMenu; bagMenu: BagSession;
   optionMenu: OptionMenu; pokedexMenu: PokedexMenu; trainerCard: TrainerCard; saveMenu: SaveSession;
   textBox: TextBox;
+  readonly cutSequence: CutSequence | null; startBattleReturn(resume: 'overworld' | 'script'): void;
   mapNpcs: [];
   playerParty: BattlePokemon[]; player: Player; gameMap: GameMap; pikachuFollower: PikachuFollower;
 } }).mainTest;
 const buttons: GameButton[] = ['a', 'b', 'start', 'select', 'up', 'down', 'left', 'right'];
 beforeAll(async () => {
-  await Promise.all([initTextSystem(), loadGameText(), loadTextPrograms(), loadMapSpriteSets(), loadBattleData(), loadStatusScreenAssets()]);
+  await Promise.all([initTextSystem(), loadGameText(), loadTextPrograms(), loadFieldMoveData(), loadCutData(), loadMapSpriteSets(), loadBattleData(), loadStatusScreenAssets()]);
   await loadBattleSessionData(async file => { const p=PNG.sync.read(readFileSync('static/'+file)); return {width:p.width,height:p.height,data:p.data}; });
   await loadBattleStandInData();
 });
@@ -240,8 +248,8 @@ describe('checkpoint-02 main storage callback', () => {
     const first = a.statExp = [1, 2, 3, 4, 5], second = b.statExp = [65535, 256, 63002, 0, 1];
     host.playerParty.push(a, b); setBattleAndStartSavedMenuItem(1);
     const r = driver(); host.openStartMenu(); r.wait(23); r.step('a'); r.wait(25);
-    r.step('a'); r.step(); r.step('a'); r.step();
-    r.step('down'); r.step(); r.step('a');
+    r.step('a'); r.wait(2); r.step('down'); r.wait(2); r.step('a'); // open Rattata's menu, choose SWITCH
+    r.step('down'); r.step(); r.step('a'); // choose the other party row
     expect(host.playerParty).toEqual([b, a]);
     expect(host.playerParty[0].statExp).toBe(second); expect(host.playerParty[1].statExp).toBe(first);
     expect(host.playerParty.map(mon => mon.statExp)).toEqual([[65535, 256, 63002, 0, 1], [1, 2, 3, 4, 5]]);
@@ -808,7 +816,7 @@ describe('V2c CP4 through main', () => {
 
   it('SWITCH to the sleeping starter prints and cancels before any swap, clearing the swap source', () => {
     const { mon, other } = party(); const r = openParty(1); const original = [...host.playerParty];
-    r.step('a'); r.step(); r.step('a'); // Rattata's SWITCH
+    r.step('a'); r.wait(2); r.step('down'); r.wait(2); r.step('a'); // Rattata's SWITCH
     r.step(); r.step('up'); r.step();
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone'); r.step('a');
     expect(print).toHaveBeenCalledWith({ program: 'SleepingPikachuText1' }, { noDelay: false });
@@ -1252,6 +1260,375 @@ describe('V5g3 checkpoint-01: main\'s warp plays PlayMapChangeSound by the tile 
   });
 });
 
+describe('C3 checkpoint-01 field menu through main', () => {
+  function openFieldMenu(move?: string) {
+    const mon = createPokemon('RATTATA', 5)!;
+    if (move) mon.moves = [{ id: move, pp: 10, maxPp: 10 }];
+    host.playerParty.push(mon); setBattleAndStartSavedMenuItem(1);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a'); r.wait(24);
+    expect(host.state).toBe('party_menu');
+    r.step('a');
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
+    return r;
+  }
+
+  function firstSubmenuAction(r: ReturnType<typeof driver>, key: GameButton): void {
+    r.wait(3); // The first Delay3 read observes the released party-list A.
+    r.wait(2); r.step(key);
+  }
+
+  function assertFieldReturnAtR18(r: ReturnType<typeof driver>): void {
+    const reads = r.read.mock.calls.length;
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('returning');
+    r.wait(17); expect(r.read).toHaveBeenCalledTimes(reads);
+    r.step(); expect(r.read).toHaveBeenCalledTimes(reads + 1);
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+  }
+
+  it('B returns through GoBackToPartyMenu and reads at R+18', () => {
+    const r = openFieldMenu();
+    firstSubmenuAction(r, 'b');
+    assertFieldReturnAtR18(r);
+  });
+
+  it('CANCEL exits to START, whose first read follows the 37-frame party return tail and Delay3', () => {
+    const r = openFieldMenu();
+    firstSubmenuAction(r, 'down');
+    r.wait(3); r.step('down'); // Release is read at the previous Delay3 boundary.
+    r.wait(3); r.step('a');
+    expect(host.state).toBe('start_menu');
+    const reads = r.read.mock.calls.length;
+    r.wait(39); expect(r.read).toHaveBeenCalledTimes(reads);
+    r.step(); expect(r.read).toHaveBeenCalledTimes(reads + 1);
+  });
+
+  it('one-mon SWITCH runs the complete C+24 DisplayPartyMenu opening', () => {
+    const r = openFieldMenu();
+    firstSubmenuAction(r, 'down'); r.wait(2); r.step('a');
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    const reads = r.read.mock.calls.length;
+    r.wait(23); expect(r.read).toHaveBeenCalledTimes(reads);
+    r.step(); expect(r.read).toHaveBeenCalledTimes(reads + 1);
+    expect(host.state).toBe('party_menu');
+  });
+
+  it('CUT without BADGE_2 prints the badge refusal even when a tree is faced', () => {
+    const r = openFieldMenu('CUT');
+    host.player.setTilePosition(6, 7); host.player.direction = 'up';
+    host.gameMap.mapData = { name: 'PalletTown', width: 20, height: 18, tileset: 'OVERWORLD',
+      blocks: [], borderBlock: 0, connections: [], warps: [], signs: [], npcs: [] };
+    const getTile = vi.spyOn(host.gameMap, 'getTileAt').mockReturnValue(0x3d);
+    const front = host.player.getFacingTile();
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(getTile).toHaveBeenCalledWith(front.tx, front.ty + 1);
+    expect(print).toHaveBeenCalledWith({ program: 'StartMenu_Pokemon.newBadgeRequiredText' });
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+    expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
+    assertFieldReturnAtR18(r);
+  });
+
+  it.each([
+    ['OVERWORLD', 0x3d, true], ['OVERWORLD', 0x52, true], ['OVERWORLD', 0x00, false],
+    ['GYM', 0x50, true], ['OVERWORLD', 0x50, false], ['DOJO', 0x50, false],
+  ] as const)('CUT on %s tile %i with BADGE_2 returns %s', (tileset, tile, cuttable) => {
+    setFlag('BADGE_2');
+    const r = openFieldMenu('CUT');
+    host.player.setTilePosition(8, 9); host.player.direction = 'left';
+    host.gameMap.mapData = { name: 'PalletTown', width: 20, height: 18, tileset,
+      blocks: [], borderBlock: 0, connections: [], warps: [], signs: [], npcs: [] };
+    const getTile = vi.spyOn(host.gameMap, 'getTileAt').mockReturnValue(tile);
+    const front = host.player.getFacingTile();
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(getTile).toHaveBeenCalledWith(front.tx, front.ty + 1);
+    if (cuttable) {
+      expect(print).not.toHaveBeenCalled();
+      expect(host.state).toBe('cut'); // Successful UsedCut exits the party menu into its field sequence.
+    } else {
+      expect(print).toHaveBeenCalledWith({ program: 'UsedCut.NothingToCutText' });
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+      expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
+      assertFieldReturnAtR18(r);
+    }
+  });
+
+  it.each([
+    ['tree', 'VermilionCity', 14, 18, 'right', 15, 18, 2, 8],
+    ['grass', 'Route1', 10, 7, 'up', 10, 6, 4, 32],
+  ] as const)('successful CUT on %s runs U through the first overworld return', async (
+    _kind, mapName, standX, standY, direction, cutX, cutY, copies, anim,
+  ) => {
+    await host.gameMap.load(mapName);
+    setFlag('BADGE_2');
+    const r = openFieldMenu('CUT');
+    host.playerParty[0].nickname = 'CUTTER';
+    host.player.setTilePosition(standX * 2, standY * 2); host.player.direction = direction;
+    const source = host.gameMap.mapData!.blocks.slice();
+    const faced = host.player.getFacingTile();
+    expect(faced.tx).toBe(cutX * 2);
+    expect(faced.ty).toBe(cutY * 2);
+    const cutSound = vi.mocked(playSFX);
+    firstSubmenuAction(r, 'a'); // U
+    expect(host.state).toBe('cut');
+    const sequence = host.cutSequence!;
+    expect(sequence.age).toBe(0);
+    const waitsRead = r.read.mock.calls.length, waitsSync = r.sync.mock.calls.length;
+    for (let age = 1; age <= 40; age++) { r.step(); expect(sequence.age).toBe(age); expect(sequence.white).toBe(true); }
+    expect(r.read).toHaveBeenCalledTimes(waitsRead);
+    expect(r.sync).toHaveBeenCalledTimes(waitsSync);
+    for (let age = 41; age <= 43; age++) { r.step(); expect(sequence.age).toBe(age); expect(sequence.phase).toBe('map'); }
+    r.step(); expect(sequence.age).toBe(44); expect(sequence.phase).toBe('text');
+    for (let i = 0; i < 100 && !sequence.text.isWaitingForInput; i++) r.step();
+    expect(sequence.text.isWaitingForInput).toBe(true);
+    expect(sequence.text.saveScreen().buffer.join('')).toContain('CUTTER');
+    for (let i = 0; i < 4 && sequence.postAge < 0; i++) r.step('b'); // P
+    expect(sequence.postAge).toBe(0);
+    expect(sequence.showBox).toBe(true);
+    const soundAtP = cutSound.mock.calls.filter(call => call[0] === 'cut').length;
+    const postReads = r.read.mock.calls.length, postSyncs = r.sync.mock.calls.length;
+    for (let p = 1; p <= copies + 14 + anim; p++) {
+      r.step();
+      expect(sequence.postAge).toBe(p);
+      if (p === copies - 1) expect(host.gameMap.getTileAt(faced.tx, faced.ty + 1)).toBe(cutX === 15 ? 0x3d : 0x52);
+      if (p === copies) expect(host.gameMap.getTileAt(faced.tx, faced.ty + 1)).not.toBe(cutX === 15 ? 0x3d : 0x52);
+      if (p === copies + 15) expect(sequence.showBox).toBe(false);
+      if (p < copies + 14 + anim) expect(cutSound.mock.calls.filter(call => call[0] === 'cut')).toHaveLength(soundAtP);
+    }
+    expect(cutSound.mock.calls.filter(call => call[0] === 'cut')).toHaveLength(soundAtP + 1);
+    for (let i = 0; i < 14 + 7; i++) r.step();
+    expect(r.read).toHaveBeenCalledTimes(postReads);
+    expect(r.sync).toHaveBeenCalledTimes(postSyncs);
+    expect(host.state).toBe('overworld');
+    r.step(); r.step(); expect(host.state).toBe('overworld'); // first OverworldLoop pass follows close.
+    expect(host.gameMap.mapData!.blocks).toEqual(source);
+  });
+
+  it.each(['down', 'up', 'left', 'right'] as const)('CUT samples the lower faced tile when facing %s', direction => {
+    setFlag('BADGE_2');
+    const r = openFieldMenu('CUT');
+    host.player.setTilePosition(8, 9); host.player.direction = direction;
+    host.gameMap.mapData = { name: 'PalletTown', width: 20, height: 18, tileset: 'OVERWORLD',
+      blocks: [], borderBlock: 0, connections: [], warps: [], signs: [], npcs: [] };
+    const getTile = vi.spyOn(host.gameMap, 'getTileAt').mockReturnValue(0x3d);
+    const facing = host.player.getFacingTile();
+    firstSubmenuAction(r, 'a');
+    expect(getTile).toHaveBeenCalledWith(facing.tx, facing.ty + 1);
+    expect(host.state).toBe('cut');
+  });
+
+  it('CUT from below Vermilion tree (15,18) enters the sequence and opens the square', async () => {
+    await host.gameMap.load('VermilionCity');
+    setFlag('BADGE_2');
+    const r = openFieldMenu('CUT');
+    host.player.setTilePosition(30, 38); host.player.direction = 'up';
+    const facing = host.player.getFacingTile();
+    expect(host.gameMap.getTileAt(facing.tx, facing.ty + 1)).toBe(0x3d);
+    firstSubmenuAction(r, 'a');
+    expect(host.state).toBe('cut');
+    const sequence = host.cutSequence!;
+    for (let frame = 0; frame < 200 && !sequence.text.isWaitingForInput; frame++) r.step();
+    expect(sequence.text.isWaitingForInput).toBe(true);
+    for (let frame = 0; frame < 4 && sequence.postAge < 0; frame++) r.step('b');
+    expect(sequence.postAge).toBe(0);
+    for (let frame = 0; frame < 3; frame++) r.step();
+    expect(host.gameMap.getTileAt(facing.tx, facing.ty + 1)).not.toBe(0x3d);
+    expect(host.gameMap.isWalkable(30, 36)).toBe(true);
+  });
+
+  it.each([
+    ['tree', 'VermilionCity', 28, 36, 'right', 2, 8],
+    ['grass', 'Route1', 20, 14, 'up', 4, 32],
+  ] as const)('%s picture hides actors, orders cut OAM, and restores bystanders at E+4',
+    async (_kind, mapName, px, py, direction, copies, moves) => {
+      await host.gameMap.load(mapName); setFlag('BADGE_2');
+      const r = openFieldMenu('CUT');
+      host.player.setTilePosition(px, py); host.player.direction = direction;
+      const camX = host.player.getCameraX(), camY = host.player.getCameraY();
+      const drawn: string[] = [];
+      const under = { x: camX + 64, y: camY + 100,
+        render(x: number, y: number) { if (!spriteCovered(this.x - x, this.y - y, uiTiles.tileAt)) drawn.push('under'); } };
+      const clearNpc = { x: camX + 16, y: camY + 16,
+        render(x: number, y: number) { if (!spriteCovered(this.x - x, this.y - y, uiTiles.tileAt)) drawn.push('clear'); } };
+      host.mapNpcs = [under, clearNpc] as never;
+      vi.spyOn(host.player, 'render').mockImplementation(() => { drawn.push('player'); });
+      vi.mocked(renderCutSprites).mockImplementation(tiles => { if (tiles.length) drawn.push('cut'); });
+      const picture = () => { drawn.length = 0; uiTiles.clear(); host.drawUiLayer(); host.renderCutScene(); return drawn.slice(); };
+      firstSubmenuAction(r, 'a'); expect(host.state).toBe('cut');
+      const sequence = host.cutSequence!;
+      for (let age = 1; age <= 43; age++) {
+        r.step();
+        if (age >= 41) expect(picture()).toEqual([]);
+      }
+      r.step(); expect(sequence.age).toBe(44);
+      expect(picture()).toEqual([]);
+      r.step(); expect(sequence.age).toBe(45);
+      expect(picture()).toContain('clear'); expect(picture()).toContain('player');
+      expect(picture()).not.toContain('under');
+      for (let frame = 0; frame < 100 && !sequence.text.isWaitingForInput; frame++) r.step();
+      for (let frame = 0; frame < 4 && sequence.postAge < 0; frame++) r.step('b');
+      expect(sequence.postAge).toBe(0);
+      const e = copies + 14 + moves;
+      for (let p = 1; p <= e + 4; p++) {
+        r.step();
+        if (p <= e + 3) {
+          const visible = picture();
+          expect(visible).not.toContain('under');
+          expect(visible).toContain('clear');
+        }
+        if (p === copies + 3) {
+          const order = picture();
+          expect(order.indexOf('cut')).toBeGreaterThanOrEqual(0);
+          expect(order.indexOf('player')).toBeGreaterThan(order.indexOf('cut'));
+          // The still picture sits exactly on the faced square as the port draws the map.
+          const first = vi.mocked(renderCutSprites).mock.lastCall![0][0];
+          const faced = host.player.getFacingTile();
+          expect([first.x, first.y]).toEqual([faced.tx * 8 - camX, faced.ty * 8 - camY]);
+        }
+        if (p >= e && p <= e + 3) {
+          expect(picture()).toContain('cut');
+          expect(picture()).not.toContain('under');
+        }
+        if (p === e + 4) {
+          expect(picture()).not.toContain('cut');
+          expect(picture()).toContain('under');
+          expect(picture()).toContain('clear');
+        }
+      }
+    });
+
+  it.each([
+    ['tree', 'VermilionCity', 28, 36, 'right', 2],
+    ['grass', 'Route1', 20, 14, 'up', 4],
+  ] as const)('%s old block and box leave by every possible transfer order',
+    async (_kind, mapName, px, py, direction, copies) => {
+      for (let start = 0; start < 3; start++) {
+        host.reset(); restoreFlags(['GOT_POKEDEX']); await host.gameMap.load(mapName); setFlag('BADGE_2');
+        const r = openFieldMenu('CUT');
+        host.player.setTilePosition(px, py); host.player.direction = direction;
+        firstSubmenuAction(r, 'a');
+        const sequence = host.cutSequence!;
+        for (let frame = 0; frame < 200 && !sequence.text.isWaitingForInput; frame++) r.step();
+        for (let frame = 0; frame < 4 && sequence.postAge < 0; frame++) r.step('b');
+        expect(sequence.postAge).toBe(0);
+        const atSwap = vi.spyOn(host.gameMap, 'renderBlockSnapshot').mockImplementation(() => {});
+        for (let p = 1; p <= copies + 14; p++) {
+          r.step();
+          if (p === copies) {
+            uiTiles.clear(); host.drawUiLayer(); host.renderCutScene();
+            expect(atSwap).toHaveBeenCalledTimes(3);
+            const faced = host.player.getFacingTile();
+            const bx = Math.floor(faced.tx / 4), by = Math.floor(faced.ty / 4);
+            for (const call of atSwap.mock.calls) expect(call.slice(2)).toEqual([bx, by, host.gameMap.mapData!.blocks[by * host.gameMap.width + bx]]);
+          }
+        }
+        atSwap.mockRestore();
+        expect(sequence.oldThirdMask).toBe(7);
+        textBgTransfer.resetPortion();
+        for (let n = 0; n < start; n++) textBgTransfer.tick();
+        const snapshot = vi.spyOn(host.gameMap, 'renderBlockSnapshot').mockImplementation(() => {});
+        const box = vi.spyOn(sequence.text, 'renderRetained').mockImplementation(() => {});
+        for (let move = 1; move <= 3; move++) {
+          r.step();
+          const transferred = [start, (start + 1) % 3, (start + 2) % 3].slice(0, move);
+          const mask = [0, 1, 2].filter(third => !transferred.includes(third))
+            .reduce((sum, third) => sum | (1 << third), 0);
+          expect(sequence.oldThirdMask).toBe(mask);
+          snapshot.mockClear(); box.mockClear(); cutClip.mockClear();
+          uiTiles.clear(); host.drawUiLayer(); host.renderCutScene();
+          expect(cutClip.mock.calls).toEqual([[0, 0, 160, 44], [0, 44, 160, 48], [0, 92, 160, 52]]
+            .filter((_rect, third) => mask & (1 << third)));
+          expect(snapshot).toHaveBeenCalledTimes(3 - move);
+          expect(box).toHaveBeenCalledTimes(mask & 4 ? 1 : 0);
+        }
+        snapshot.mockRestore(); box.mockRestore();
+      }
+    });
+
+  it('keeps a cut on a failed warp and clears it when a new map is installed', async () => {
+    await host.gameMap.load('VermilionCity');
+    host.gameMap.replaceBlock(7, 9, 0x4c);
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    await host.handleWarpLoad('NoSuchCutDestination', 0);
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    await host.gameMap.load('RedsHouse1F');
+    await host.gameMap.load('VermilionCity');
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x35);
+  });
+
+  it('regrows connected-edge grass when crossing into Route 1', async () => {
+    await host.gameMap.load('PalletTown');
+    host.gameMap.replaceBlock(5, -1, 0x0a);
+    expect(host.gameMap.getTileAt(20, -1)).not.toBe(0x52);
+    host.player.setTilePosition(20, 0);
+    await host.connectToMap('Route1', 'north', 0);
+    expect(host.gameMap.mapData?.name).toBe('Route1');
+    expect(host.gameMap.getTileAt(20, host.gameMap.heightTiles - 1)).toBe(0x52);
+  });
+  it('does not save a cut; Continue loads the original block', async () => {
+    await host.handleWarpLoad('VermilionCity', 0);
+    host.gameMap.replaceBlock(7, 9, 0x4c);
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    host.writeSave();
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    await host.loadSavedGame();
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x35);
+  });
+
+  it.each(['START', 'bag', 'save'] as const)('keeps a cut while opening %s', async screen => {
+    await host.gameMap.load('VermilionCity');
+    host.gameMap.replaceBlock(7, 9, 0x4c);
+    setBattleAndStartSavedMenuItem(screen === 'bag' ? 2 : screen === 'save' ? 4 : 0);
+    const r = driver(); host.openStartMenu(); r.wait(23);
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    if (screen !== 'START') {
+      r.step('a');
+      expect(host.state).toBe(screen === 'bag' ? 'item_menu' : 'save_menu');
+      r.wait(screen === 'bag' ? 16 : 5);
+      expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    }
+  });
+
+  it.each(['overworld', 'script'] as const)('battle return %s regrows the cut before the fade', async resume => {
+    await host.gameMap.load('VermilionCity');
+    host.gameMap.replaceBlock(7, 9, 0x4c);
+    host.startBattleReturn(resume);
+    const r = driver(); r.wait(10);
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x35);
+  });
+
+  it.each([
+    ['FLY', 'BADGE_3'], ['SURF', 'BADGE_5'], ['STRENGTH', 'BADGE_4'], ['FLASH', 'BADGE_1'],
+  ] as const)('%s passes its %s gate when that badge is present', (move, badge) => {
+    setFlag(badge);
+    const r = openFieldMenu(move);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).not.toHaveBeenCalled();
+    assertFieldReturnAtR18(r);
+  });
+
+  it.each(['DIG', 'TELEPORT', 'SOFTBOILED'] as const)('%s leaves through .loop until checkpoint-03', move => {
+    const r = openFieldMenu(move);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).not.toHaveBeenCalled();
+    assertFieldReturnAtR18(r);
+  });
+
+  it.each(['FLY', 'SURF', 'STRENGTH', 'FLASH'] as const)('%s without its badge uses the ordinary badge refusal', move => {
+    const r = openFieldMenu(move);
+    firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('StartMenu_Pokemon.newBadgeRequiredText');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+    expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
+    assertFieldReturnAtR18(r);
+  });
+});
+
 // checkpoint-01 repair (note 245 section 4): hTileAnimations around DisplayPartyMenu, the START submenu and evolution.
 describe('hTileAnimations through main: party menus and evolution', () => {
   const LIVE = TILE_ANIM_WATER_FLOWER;
@@ -1276,20 +1653,31 @@ describe('hTileAnimations through main: party menus and evolution', () => {
     return r;
   }
 
+  it('keeps a cut through the START party STATS screen', async () => {
+    await host.gameMap.load('VermilionCity');
+    host.gameMap.replaceBlock(7, 9, 0x4c);
+    const r = openStartParty();
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+    r.step('a'); r.wait(3); r.wait(2); r.step('a');
+    expect(host.partyMenu.statusScreenActive).toBe(true);
+    expect(host.gameMap.getBlock(7, 9)).toBe(0x4c);
+  });
+
   it('START party: frozen on the list, live in the submenu, frozen on SWITCH and GoBack, live again after close', () => {
     const r = openStartParty();
     expect(moves(r)).toBe(false);
     r.step('a'); r.step(); // HandlePartyMenuInput returns the choice
     expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
     expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
-    r.step('a'); r.step(); // SWITCH
+    r.wait(1); r.step('down'); r.wait(2); r.step('a'); // SWITCH
     expect(Reflect.get(host.partyMenu, 'state')).toBe('switch_target');
     expect(flag()).toBe(0); expect(moves(r)).toBe(false);
     r.step('b'); r.step(); // cancel the swap
     expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
     expect(flag()).toBe(0); expect(moves(r)).toBe(false);
     r.step('a'); r.step(); expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
-    r.step('b'); r.step(); // .loop: GoBackToPartyMenu
+    r.wait(1); r.step('b'); // .loop: GoBackToPartyMenu
+    for (let frame = 0; frame < 18; frame++) r.step(); // GoBackToPartyMenu redraw through R+18
     expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
     expect(flag()).toBe(0); expect(moves(r)).toBe(false);
     r.step('b');
@@ -1300,10 +1688,9 @@ describe('hTileAnimations through main: party menus and evolution', () => {
 
   it('START party: STATS runs from the live submenu, StatusScreen freezes it, the reopened list is frozen, close restores', () => {
     const r = openStartParty();
-    r.step('down'); r.step(); r.step('a'); r.step(); // Rattata: submenu
-    expect(flag()).toBe(LIVE);
-    r.step('down'); r.step(); expect(flag()).toBe(LIVE); // the cursor on STATS: still the live submenu
-    r.step('a'); expect(host.partyMenu.statusScreenActive).toBe(true);
+    r.step('a'); // Rattata: submenu (saved cursor row 1)
+    r.wait(3); r.wait(2); r.step('a'); // idle first read, then STATS is first when no field moves are known
+    expect(host.partyMenu.statusScreenActive).toBe(true);
     expect(flag()).toBe(0); expect(moves(r, 20)).toBe(false);
     for (let frame = 0; frame < 400 && host.partyMenu.statusScreenActive; frame++) {
       r.step(...(frame > 40 && frame % 4 === 0 ? ['b'] as const : []));

@@ -5,6 +5,7 @@ import { host, loadMainBattleRig, resetMainBattleRig, tick as mainTick, until, w
   openParty, frameNow } from './test/main_battle_rig';
 import { StatusScreenSession, loadStatusScreenAssets } from './menus/status_screen';
 import { loadPartyTiles } from './menus/party_tiles';
+import { loadFieldMoveData } from './menus/field_move_data';
 import { PartyMenu } from './menus/party_menu';
 import { A, encodeText } from './battle/battle_state';
 import { decodeBattleText } from './battle/battle_text_codec';
@@ -15,7 +16,7 @@ import type { GameButton } from './core';
 const views: StatusScreenSession[] = [];
 let sourceDisabled = false;
 const main = host as typeof host & { openStartMenu(): void; partyMenu: PartyMenu };
-beforeAll(async () => { await loadMainBattleRig(); await loadStatusScreenAssets(); await loadPartyTiles(); });
+beforeAll(async () => { await loadMainBattleRig(); await loadStatusScreenAssets(); await loadPartyTiles(); await loadFieldMoveData(); });
 beforeEach(() => {
   resetMainBattleRig(); views.length = 0; sourceDisabled = false;
   const frame = StatusScreenSession.prototype.frame;
@@ -120,7 +121,7 @@ it('real main START → POKéMON → STATS prints the MonsterNames default on bo
   await world('Route22', 5, 5, [mon(29, 20)]);
   main.openStartMenu(); wait(35); press('down'); press('a');
   expect(host.state).toBe('party_menu'); wait(35);
-  press('a'); press('down'); press('a'); wait(32);
+  press('a'); press('a'); wait(32);
   const view = views[views.length - 1]; expect(view).toBeDefined();
   expect(text(view)).toBe('NIDORAN♀');
   mainTick(['a']); wait(3); main.partyMenu.render();
@@ -132,7 +133,7 @@ it.each([[32, 'NIDORAN♂'], [122, 'MR.MIME'], [25, 'PIKACHU']] as const)(
     await world('Route22', 5, 5, [mon(dex, 20)]);
     main.openStartMenu(); wait(35); press('down'); press('a');
     expect(host.state).toBe('party_menu'); wait(35);
-    press('a'); press('down'); press('a'); wait(32);
+    press('a'); press('a'); wait(32);
     const view = views[views.length - 1]; expect(view).toBeDefined();
     mainTick(['a']); wait(3); main.partyMenu.render();
     expect(text(view, true)).toBe(name);

@@ -10,9 +10,9 @@ export default defineConfig({
       // only in Vitest; the production entry point exposes no testing controls.
       return code.slice(0, code.lastIndexOf('\ninit().catch')) + `
 export const mainTest = {
-  gameTick, runTick, checkUiEntry, drawUiLayer, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
+  gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
   writeSave, startNewGame, loadSavedGame, handleWarpLoad, handleBlackoutWarp, connectToMap, beginBicycleUse, completeBicycleUseText,
-  beginEscapeRope, get escapeRope() { return escapeRope; },
+  beginEscapeRope, get escapeRope() { return escapeRope; }, get cutSequence() { return cutSequence; }, startBattleReturn,
   set lastBlackoutWarp(value: { destMap: string; destWarpId: number }) { lastBlackoutWarp = value; },
   init, gameLoop, renderLiveBattle, startBattle, startTrainerBattle, engageTrainer, handleOverworldAction,
   renderTrade() { if (tradeLinkState && evolutionCurrent) renderEvolution(); else tradeRender(); },
@@ -51,7 +51,7 @@ export const mainTest = {
   reset() {
     if (currentSession && !currentSession.done) currentSession.abort();
     state = 'overworld'; currentSession = null; battleInput = null; menuClose = null; closingSave = false;
-    closeForEscapeRope = false; escapeRope = null; escapeRopeLoading = false;
+    closeForEscapeRope = false; escapeRope = null; escapeRopeLoading = false; cutSequence = null;
     tradeLoading = null; tradeFrames = null; tradeLinkState = 0; forceEvolution = false; evolutionCurrent = null;
     textBox.dismiss(); fadeAlpha = 0; fadeDir = null;
     fadeCallback = null; prevTickInPassState = false; pendingWarpMusic = null;
@@ -62,7 +62,7 @@ export const mainTest = {
     reconcilePoisonFaint = false;
     playerParty.length = 0; playerBag = new Bag();
     npcs = []; currentMapName = 'RedsHouse2F';
-    gameMap.mapData = null; player.cancelMovement();
+    gameMap.mapData = null; gameMap.clearReplacedBlocks(); player.cancelMovement();
     lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
     clearPikachuEmotion();
     Object.assign(ow, createOverworldState());

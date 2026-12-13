@@ -240,7 +240,10 @@ old-test compatibility alias, carried to11. The unused party codec and strict de
 byte's floor-centered columns and bottom-aligned rows; ghost forces66, trainers77. Backs keep source0..27 on both
 axes and duplicate2×2. `loadBattleRenderTiles(decode)` names all358 PNGs (352 pictures plus font/HUD/balls), reads
 trainer picture metadata from committed trainers.json, and uses one pure RGBA conversion. `battle_picture_decode.ts`
-is the isolated browser canvas adapter; the core never fetches or uses canvas. No browser scaling or extraction.
+is the isolated browser canvas adapter; the core never fetches or uses canvas. It admits eight pictures at a time
+in call order, covering image decode through pixel read. Failed loads retry after 250 ms and 1,000 ms with fresh
+Images and cache-busting query strings; final errors name the file. A missing canvas context fails immediately.
+The canvas is reset to 0×0 after the pixel read. No browser scaling or extraction.
 Each copied tile retains orientation separately from the existing slot descriptor. Front flip reverses pixels within
 each tile; the existing tilemap reverses columns. Synthetic flipped backs reverse source nibbles before scaling and
 swap output nibbles after it. Normal reachable battles leave the flip flag0. `BattleScreen` owns independent sprite

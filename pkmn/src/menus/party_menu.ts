@@ -23,11 +23,21 @@ import { StatusScreenSession, isFieldStatusStarter, type StatusScreenOptions } f
 import { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 import { isStarterPikachu } from '../pikachu/pikachu_follower';
 import { isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
-import { takeHeldFrame } from '../core/vblank_hold';
+import { holdVBlank, takeHeldFrame } from '../core/vblank_hold';
 import { suspendTileAnimations } from '../overworld/tile_animation';
+import { MenuInput } from './menu_input';
+import { getFieldMoveData } from './field_move_data';
+import { canCutTile, fieldMoveMenuLayout, fieldMovesFor, type FieldMoveEntry } from './field_move_menu';
+import { nextPartyMenuRedrawFrame } from './party_menu_redraw';
 export { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 
-type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats';
+type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats' | 'field_text' | 'returning';
+
+export interface PartyMenuFieldContext {
+  hasBadge: (flag: string) => boolean;
+  tileset: string;
+  tileInFront: number;
+}
 
 const ENTRY_HEIGHT = 16; // 2 tiles per Pokemon entry (matches assembly: 2 * SCREEN_WIDTH)
 // Layout matches assembly: hlcoord 3, 0 for names, OAM X=$10 (screen X=8) for icons
@@ -37,14 +47,6 @@ const LEVEL_X = 13 * TILE_SIZE; // column 13 = 104px (assembly: name + 10 column
 const HP_X = 4 * TILE_SIZE;     // column 4 = 32px (assembly: SCREEN_WIDTH + 1 from col 3)
 // Bottom text box occupies rows 12-17 (standard Game Boy text box area)
 const TEXTBOX_Y = 12 * TILE_SIZE; // 96px
-
-// Sub-menu items — assembly: SWITCH_STATS_CANCEL_MENU_TEMPLATE box at (11,11)-(19,17)
-const SUBMENU_ITEMS = ['SWITCH', 'STATS', 'CANCEL'] as const;
-// Box: column 11 to column 19 (9 tiles wide), row 11 to row 17 (7 tiles tall)
-const SUBMENU_X = 11 * TILE_SIZE;   // 88px
-const SUBMENU_Y = 11 * TILE_SIZE;   // 88px
-const SUBMENU_W = 9 * TILE_SIZE;    // 72px (columns 11-19)
-const SUBMENU_H = 7 * TILE_SIZE;    // 56px (rows 11-17)
 
 // ──── Tile-based HP bar (same approach as battle_ui.ts) ────
 /** A no-delay party prompt: the root far-calls its text, and `<DONE>` is not drawn. */
@@ -94,6 +96,13 @@ export class PartyMenu {
     this.openingTextBox = new TextBox(textHost);
   }
   private sleepingText: TextBox | null = null;
+  private fieldResultText: string | null = null;
+  private fieldReturnAge: number | null = null;
+  private fieldReturnRefusal = false;
+  private fieldMoveEntries: FieldMoveEntry[] = [];
+  private cutMonName: string | null = null;
+  takeCutMonName(): string | null { const name = this.cutMonName; this.cutMonName = null; return name; }
+  private fieldMenuInput: MenuInput | null = null;
   private itemTextBox: TextBox | null = null;
   private machineAble: ((mon: BattlePokemon) => boolean) | null = null;
   private stoneAble: ((mon: BattlePokemon) => boolean) | null = null;
@@ -114,7 +123,10 @@ export class PartyMenu {
   }
   /** The stats session owns actual reads and its one BG-transfer tick. */
   get statusScreenActive(): boolean { return this.stats !== null; }
-  get ownsInput(): boolean { return this.statusScreenActive || this.opening !== null || this.sleepingText !== null; }
+  get ownsInput(): boolean {
+    return this.statusScreenActive || this.opening !== null || this.sleepingText !== null
+      || (this.mode === 'overworld' && (this.state === 'submenu' || this.fieldResultText !== null || this.fieldReturnAge !== null));
+  }
   get paletteWhite(): boolean { return this.opening?.paletteWhite ?? this.stats?.paletteWhite ?? false; }
 
   // useItem is the bag's medicine menu: A picks, B cancels, no submenu. battle_choice is the battle's own.
@@ -151,6 +163,11 @@ export class PartyMenu {
     this.stats = null;
     this.opening = null;
     this.sleepingText = null;
+    this.fieldResultText = null;
+    this.fieldReturnAge = null;
+    this.fieldMoveEntries = [];
+    this.cutMonName = null;
+    this.fieldMenuInput = null;
     this.itemTextBox = null;
     this.machineAble = null;
     this.stoneAble = null;
@@ -240,12 +257,13 @@ export class PartyMenu {
       if (!ready) return null;
       this.opening = null; this.choiceDelay = 0;
     } else if (this.choiceRedrawAge !== null) {
-      const age = ++this.choiceRedrawAge;
-      if (age === 4) { this.choiceOverlay.release(0, 0, 18, 20); textBgTransfer.enabled = true; }
-      if (age === 9) this.openingTextBox.printStandalone({ program: this.listMessage }, { noDelay: true });
-      if (age === 12) textBgTransfer.enabled = true;
-      if (age === 15) { this.openingTextBox.dismiss(); this.promptVisible = true; }
-      if (age < 18) return null;
+      const frame = nextPartyMenuRedrawFrame(this.choiceRedrawAge);
+      this.choiceRedrawAge = frame.age;
+      if (frame.restoreTransfer) { this.choiceOverlay.release(0, 0, 18, 20); textBgTransfer.enabled = true; }
+      if (frame.printPrompt) this.openingTextBox.printStandalone({ program: this.listMessage }, { noDelay: true });
+      if (frame.enableTransfer) textBgTransfer.enabled = true;
+      if (frame.showPrompt) { this.openingTextBox.dismiss(); this.promptVisible = true; }
+      if (!frame.done) return null;
       this.choiceRedrawAge = null; this.choiceDelay = 0;
     }
     if (this.choiceDelay > 0 && --this.choiceDelay > 0) return null;
@@ -308,7 +326,7 @@ export class PartyMenu {
    * Returns 'close' when the menu should be dismissed. `pressed` is the read the caller made:
    * the item-use menu passes its own Joypad read (isPassPressed); the others keep isPressed.
    */
-  update(pressed: (button: GameButton) => boolean = isPressed): 'close' | null {
+  update(pressed: (button: GameButton) => boolean = isPressed, fieldContext?: PartyMenuFieldContext): 'close' | null {
     if (this.sleepingText) {
       // The bag owns its shared TextBox tick; START's party owns its standalone tick.
       if (!this.itemTextBox) this.sleepingText.update();
@@ -319,6 +337,14 @@ export class PartyMenu {
       this.state = 'list';
       return 'close'; // HandlePartyMenuInput returns carry, including SWITCH targets.
     }
+    if (this.fieldResultText !== null) {
+      this.openingTextBox.update();
+      if (!this.openingTextBox.isComplete) return null;
+      this.fieldResultText = null;
+      this.beginFieldReturn(true);
+      return null;
+    }
+    if (this.fieldReturnAge !== null) return this.updateFieldReturn();
     if (this.opening) {
       this.opening.present();
       const ready = this.opening.frame();
@@ -330,9 +356,11 @@ export class PartyMenu {
     }
     switch (this.state) {
       case 'list': return this.mode === 'useItem' ? this.updateItemUse(pressed) : this.updateList();
-      case 'submenu': return this.updateSubmenu();
+      case 'submenu': return this.updateSubmenu(fieldContext);
       case 'switch_target': return this.updateSwitchTarget();
       case 'stats': return this.updateStats();
+      case 'field_text': return null;
+      case 'returning': return this.updateFieldReturn();
     }
   }
 
@@ -376,7 +404,12 @@ export class PartyMenu {
       }
       this.rememberCursor();
       this.subCursor = 0;
-      this.state = 'submenu'; // StartMenu_Pokemon's CUT/STATS/SWITCH menu runs with the animation live
+      this.fieldMoveEntries = fieldMovesFor(this.party[this.cursor], getFieldMoveData());
+      const layout = fieldMoveMenuLayout(this.fieldMoveEntries);
+      this.fieldMenuInput = new MenuInput({ watched: ['a', 'b'], maxItem: layout.maxItem,
+        topX: layout.cursorX, topY: layout.topCursorY });
+      this.cursorGlyph = '\u25b7';
+      this.state = 'submenu'; // StartMenu_Pokemon's field menu runs with the animation live
     } else if (pressed('b')) {
       playSFX('press_ab');
       this.restoreTileAnimationsFromList();
@@ -387,40 +420,107 @@ export class PartyMenu {
     return null;
   }
 
-  private updateSubmenu(): 'close' | null {
-    const items = SUBMENU_ITEMS;
-    if (isPressed('up')) {
-      this.subCursor = (this.subCursor - 1 + items.length) % items.length;
-    } else if (isPressed('down')) {
-      this.subCursor = (this.subCursor + 1) % items.length;
-    } else if (isPressed('a')) {
-      playSFX('press_ab');
-      const action = items[this.subCursor];
-      if (action === 'STATS') {
-        const mon = this.party[this.cursor];
-        this.stats = new StatusScreenSession(mon, { voice: this.statusVoice, starter: isFieldStatusStarter(mon) });
-        this.state = 'stats';
-      } else if (action === 'SWITCH') {
-        // Overworld: swap party positions
-        if (this.party.length > 1) {
-          this.switchFrom = this.cursor;
-          this.state = 'switch_target';
-          this.suspendTileAnimationsForList(); // .choseSwitch: GoBackToPartyMenu
-        } else {
-          this.state = 'list';
-          this.suspendTileAnimationsForList(); // jp StartMenu_Pokemon: DisplayPartyMenu again
-        }
+  private updateSubmenu(fieldContext?: PartyMenuFieldContext): 'close' | null {
+    const input = this.fieldMenuInput;
+    if (!input) throw new Error('field-move menu input is missing');
+    const keys = input.update(readJoypad, () => playSFX('press_ab'));
+    this.subCursor = input.item;
+    if (!keys) return null;
+    if (keys.includes('b')) {
+      this.fieldMenuInput = null;
+      this.beginFieldReturn(); // .loop: GoBackToPartyMenu
+      return null;
+    }
+
+    const moveCount = this.fieldMoveEntries.length;
+    const selected = input.item;
+    this.fieldMenuInput = null;
+    if (selected < moveCount) {
+      this.useFieldMove(this.fieldMoveEntries[selected], fieldContext);
+    } else if (selected === moveCount) {
+      const mon = this.party[this.cursor];
+      this.stats = new StatusScreenSession(mon, { voice: this.statusVoice, starter: isFieldStatusStarter(mon) });
+      this.cursorGlyph = '\u25b6';
+      this.state = 'stats';
+    } else if (selected === moveCount + 1) {
+      if (this.party.length > 1) {
+        this.switchFrom = this.cursor;
+        this.cursorGlyph = '\u25b6';
+        this.state = 'switch_target';
+        this.suspendTileAnimationsForList(); // .choseSwitch: GoBackToPartyMenu
       } else {
-        // CANCEL
+        this.cursorGlyph = '\u25b6';
         this.state = 'list';
-        this.suspendTileAnimationsForList(); // the port's list return; the list's HandlePartyMenuInput is live
+        this.suspendTileAnimationsForList(); // jp StartMenu_Pokemon: DisplayPartyMenu again
+        this.beginOpening();
       }
-    } else if (isPressed('b')) {
-      playSFX('press_ab');
+    } else {
+      this.cursorGlyph = '\u25b6';
       this.state = 'list';
-      this.suspendTileAnimationsForList(); // .loop: GoBackToPartyMenu
+      return 'close'; // .exitMenu returns from the whole START party submenu
     }
     return null;
+  }
+
+  private useFieldMove(entry: FieldMoveEntry, context?: PartyMenuFieldContext): void {
+    const badge: Record<string, string> = {
+      CUT: 'BADGE_2', FLY: 'BADGE_3', SURF: 'BADGE_5', STRENGTH: 'BADGE_4', FLASH: 'BADGE_1',
+    };
+    const requiredBadge = badge[entry.moveName];
+    if (requiredBadge && !context?.hasBadge(requiredBadge)) {
+      this.showFieldResult('StartMenu_Pokemon.newBadgeRequiredText');
+      return;
+    }
+    if (entry.moveName === 'CUT') {
+      if (!context || !canCutTile(context.tileset, context.tileInFront)) {
+        this.showFieldResult('UsedCut.NothingToCutText');
+        return;
+      }
+      this.cutMonName = this.party[this.cursor].nickname;
+      this.state = 'list'; // UsedCut returns success to StartMenu_Pokemon, which closes text after the effect.
+      return;
+    }
+    // DIG, TELEPORT, FLASH and the remaining unbuilt field handlers return via .loop for now.
+    this.beginFieldReturn();
+  }
+
+  private showFieldResult(program: string): void {
+    this.fieldResultText = program;
+    this.state = 'field_text';
+    this.cursorGlyph = '\u25b7';
+    this.promptVisible = false;
+    this.openingTextBox.printStandalone({ program });
+  }
+
+  private beginFieldReturn(refusal = false): void {
+    this.fieldResultText = null;
+    this.fieldReturnAge = 0;
+    this.fieldReturnRefusal = refusal;
+    this.state = 'returning';
+    this.cursorGlyph = '\u25b7';
+    this.cursorVisible = true;
+    this.promptVisible = !refusal;
+    this.suspendTileAnimationsForList(); // GoBackToPartyMenu
+  }
+
+  private updateFieldReturn(): 'close' | null {
+    const age = this.fieldReturnAge;
+    if (age === null) return null;
+    const held = takeHeldFrame();
+    if (!held) textBgTransfer.tick();
+    const frame = nextPartyMenuRedrawFrame(age);
+    this.fieldReturnAge = frame.done ? null : frame.age;
+    if (frame.age === 7) this.cursorVisible = false;
+    if (frame.age === 10) { if (this.fieldReturnRefusal) this.openingTextBox.dismiss(); this.promptVisible = false; }
+    if (frame.age === 13) this.promptVisible = true;
+    if (frame.age === 16) { this.cursorGlyph = '\u25b6'; this.cursorVisible = true; }
+    if (frame.restoreTransfer) textBgTransfer.enabled = true;
+    if (frame.paletteCommand) holdVBlank();
+    if (frame.enableTransfer) textBgTransfer.enabled = true;
+    if (!frame.done) return null;
+    this.state = 'list';
+    readJoypad(); // HandlePartyMenuInput's first read is R+18.
+    return this.updateList(isPassPressed);
   }
 
   private updateSwitchTarget(): 'close' | null {
@@ -479,10 +579,11 @@ export class PartyMenu {
     }
     this.frameCounter++;
     this.renderList();
-    if (this.state === 'submenu') {
+    if (this.state === 'submenu' || (this.state === 'returning' && !this.fieldReturnRefusal && (this.fieldReturnAge ?? 0) <= 6)) {
       this.renderSubmenu();
     }
     if (this.sleepingText && !this.itemTextBox) this.sleepingText.render();
+    if (this.fieldResultText !== null || (this.fieldReturnAge !== null && this.fieldReturnRefusal && this.fieldReturnAge <= 9)) this.openingTextBox.render();
     if (this.mode === 'battle_choice' || this.mode === 'field_choice') {
       if (this.openingTextBox.active && !this.sleepingText) this.openingTextBox.render();
       for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) {
@@ -504,16 +605,21 @@ export class PartyMenu {
       const hpRatio = shownMaxHp > 0 ? mon.currentHp / shownMaxHp : 0;
 
       // Party icon — only the cursor-selected Pokemon animates
-      const frame = i === this.cursor ? this.frameCounter : 0;
+      const staticFieldSelection = this.mode === 'overworld'
+        && (this.state === 'submenu' || this.state === 'field_text'
+          || (this.state === 'returning' && (this.fieldReturnAge ?? 0) < 16));
+      const frame = i === this.cursor && !staticFieldSelection ? this.frameCounter : 0;
       const sleeping = isStarterPikachu(mon) && isPikachuFollowingDisabled();
       if (!sleeping) drawPartyIcon(mon.species.id, ICON_X, y, frame, hpRatio);
 
       // Cursor (or switch marker)
       if (this.state === 'switch_target' && i === this.switchFrom) {
-        drawText('\u25B7', 0, y); // unfilled arrow for switch source
+        drawText('\u25B7', 0, y + TILE_SIZE); // unfilled arrow for switch source
       }
       if (i === this.cursor && this.cursorVisible) {
-        drawText(this.mode === 'useItem' || this.mode === 'battle_choice' ? this.cursorGlyph : '\u25B6', 0, y);
+        const glyph = this.mode === 'overworld' || this.mode === 'useItem' || this.mode === 'battle_choice'
+          ? this.cursorGlyph : '\u25B6';
+        drawText(glyph, 0, y + TILE_SIZE);
       }
 
       // Name at column 3
@@ -566,20 +672,15 @@ export class PartyMenu {
   }
 
   private renderSubmenu(): void {
-    const items = SUBMENU_ITEMS;
-    // Fixed position: box at (11,11)-(19,17), text at (13,12)
-    drawBox(SUBMENU_X, SUBMENU_Y, SUBMENU_W, SUBMENU_H);
-
-    // Text starts at column 13, row 12 (assembly: text_box_text coords 13,12)
-    const textX = 13 * TILE_SIZE;
-    const textStartY = 12 * TILE_SIZE;
-    for (let i = 0; i < items.length; i++) {
-      const y = textStartY + i * ENTRY_HEIGHT;
-      drawText(items[i], textX, y);
-      if (i === this.subCursor) {
-        drawText('\u25B6', 12 * TILE_SIZE, y);
-      }
-    }
+    const layout = fieldMoveMenuLayout(this.fieldMoveEntries);
+    drawBox(layout.boxX * TILE_SIZE, layout.boxY * TILE_SIZE,
+      layout.boxWidth * TILE_SIZE, layout.boxHeight * TILE_SIZE);
+    for (let i = 0; i < this.fieldMoveEntries.length; i++)
+      drawText(this.fieldMoveEntries[i].name, layout.textX * TILE_SIZE, layout.moveRows[i] * TILE_SIZE);
+    const entries = ['STATS', 'SWITCH', 'CANCEL'] as const;
+    for (let i = 0; i < entries.length; i++)
+      drawText(entries[i], layout.textX * TILE_SIZE, layout.menuRows[i] * TILE_SIZE);
+    drawText('\u25B6', layout.cursorX * TILE_SIZE, (layout.topCursorY + 2 * this.subCursor) * TILE_SIZE);
   }
 
 }

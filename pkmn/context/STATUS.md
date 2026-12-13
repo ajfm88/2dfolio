@@ -12,11 +12,10 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next session, first thing: plan C3 (Cut + Lt. Surge) in depth** from its at-a-glance outline,
-> `notes/267-c3-outline.md`. Ask the user for C3's roles (C2's were Luna max / Grok medium, #197), write the plan
-> note with its checkpoint path, record a DECISIONS entry, and brief checkpoint-01. C2 closed 2026-12-10 (#199).
+> **⚠ Next: Claude briefs C3 checkpoint-03 (Dig, Teleport, Flash).** Facts are in note 268 §1.3–§1.5; next free note number: 281.
+> Also open, any time Luna and the reviewer are idle: the phone test (note 273 §3).
 
-**Last updated:** 2026-12-10 (local) · **Phase:** **C2 (the S.S. Anne) is complete** (DECISIONS #199; 16 of 36 milestones): the user's closing walkthrough, with the 04/05a/05b gate folded in, passed 2026-12-10 (note 251 §34). 71 runtime-wired maps, 72 extracted. **Next: C3 (Cut + Lt. Surge)**, outlined only (note 267); the in-depth plan is the next session's work.
+**Last updated:** 2026-12-11 (local) · **Phase:** **C2 (the S.S. Anne) is complete** (DECISIONS #199; 16 of 36 milestones): the user's closing walkthrough, with the 04/05a/05b gate folded in, passed 2026-12-10 (note 251 §34). 71 runtime-wired maps, 72 extracted. **C3 (Cut + Lt. Surge) is planned** (note 268, #200: five checkpoints and the walkthrough); checkpoints 01, 02a and 02b are done and player-verified.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -140,7 +139,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) has an at-a-glance outline only** (`notes/267-c3-outline.md`, 2026-12-10, at the user's request): the field-move menu and Cut, cut trees on wired maps, Vermilion Gym, the trash cans, Surge, then the walkthrough. The next agent plans it in depth.
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is in progress** (note 268, #200; Luna max implements, Grok medium reviews): 01 the field-move menu (done 2026-12-11), 02 Cut, 03 Dig/Teleport/Flash, 04 Vermilion Gym, 05 the trash cans and Surge, then the walkthrough. Player gates: 01+02 together, 03+04 together, 05 with the walkthrough.
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -172,7 +171,14 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~Brief C2 checkpoint-05b~~ | Done 2026-12-10 (note 251 §30; prompts `notes/265`/`266`). |
 | — | ~~C2 closing walkthrough + the 04/05a/05b player gate~~ | Passed 2026-12-10 (note 251 §34). **C2 complete** (#199). |
 | — | ~~Outline C3~~ | Done 2026-12-10: `notes/267-c3-outline.md` (at-a-glance only, at the user's request). |
-| 0 | **Plan C3 in depth + brief checkpoint-01** | **Next.** From note 267: read the ASM it lists, fix the checkpoint path, ask the user for roles, record a DECISIONS entry, brief checkpoint-01 with implementer and reviewer prompts (muted browsers). |
+| — | ~~Plan C3 + brief checkpoint-01~~ | Done 2026-12-11: note 268 (5 checkpoints + walkthrough), #200; prompts `notes/269`/`270`. |
+| — | ~~C3 checkpoint-01: the field-move menu~~ | Done 2026-12-11 (note 268 §3–§9): built, repaired, re-reviewed PASS. Player gate folded into 02's. |
+| — | ~~Startup picture loading on phones~~ | Done 2026-12-11 (note 273): at most 8 pictures at once, three tries, the file named in the error. Grok PASS. **Phone gate pending** (note 273 §3), over local Wi-Fi, never a deployment. ROM 9,341/9,341; no-ROM 8,742 / 599, 408 files. |
+| — | ~~Brief C3 checkpoint-02~~ | Done 2026-12-11: note 268 §10; prompts `notes/276`/`277`. |
+| — | ~~C3 checkpoint-02a: Cut's logic~~ | Done 2026-12-11 (note 268 §10–§15): extraction, the block swap, growing back, the text, the frame program, the sound. Two defects repaired. ROM 9,409/9,409; no-ROM 8,808 / 601, 411 files. |
+| — | ~~C3 checkpoint-02b: Cut's picture~~ | Done 2026-12-11 (note 268 §16–§19): the cut sprites, the thirds, hidden sprites. ROM 9,425/9,425; no-ROM 8,824 / 601, 413 files. |
+| — | ~~Player gate: C3 checkpoints 01 + 02~~ | Passed 2026-12-11 (note 268 §20). |
+| 0 | **Brief C3 checkpoint-03: Dig, Teleport, Flash** | **Next, Claude's.** Same setup and roles (#200). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -258,6 +264,68 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
+### 2026-12-11 - Claude: C3 checkpoints 01 + 02 pass the player gate
+- The user played the field-move menu and Cut and reported it implemented correctly. Docs only; no code changed and no tests run.
+- The phone test wasn't reported, so it stays open.
+
+### 2026-12-11 - Claude: C3 checkpoint-02b reviewed, fixed and closed
+- Grok ran out of usage, so a Sonnet subagent reviewed at the user's request: FAIL on two small defects, both from my brief. Characters and cut sprites changed one
+  frame early (VBlank's OAM DMA precedes `PrepareOAMData`), and the old tree's strips were clipped 4 px low. I fixed both and closed the test gaps it found;
+  the fixes were not re-reviewed (note 268 §18–§19).
+- My gates on the final tree: typecheck and build pass, ROM 9,425/9,425, no-ROM 8,824 / 601, 413 files.
+
+### 2026-12-11 - Claude: C3 checkpoint-02a closed, 02b briefed
+- Grok's review failed on one frame: the block was swapped at P+c+1, and the ASM swaps at P+c. The error was in my brief. I made the one-line
+  move and shifted the four assertions Grok named; Grok has not re-reviewed it, so 02b's review prompt covers it (note 268 §14–§15).
+- My gates on the final tree: typecheck and build pass, ROM 9,409/9,409, no-ROM 8,808 / 601, 411 files.
+- 02b's brief is §16, prompts `notes/279`/`280`. It corrects §10.8: the cut sprites are drawn behind the characters (OAM 36–39).
+
+### 2026-12-11 - Claude: C3 checkpoint-02a checked before review; one repair
+- Luna's 02a is in the working tree, uncommitted (note 268 §11; Luna's gates: ROM 9,392/9,392, no-ROM 8,791 pass / 601 skip). I ran no tests.
+- Reading the diff against the ASM found one defect: CUT facing up reads the faced square's upper tile, so six of the twelve trees
+  refuse from below. Repair brief §12, prompt `notes/278`; the review prompt `notes/277` now covers the repair too.
+
+### 2026-12-11 - Claude: C3 checkpoint-02 split into 02a and 02b
+- Luna stopped at the brief's split condition without changing any file. Adopted: 02a is the logic and timing, 02b the picture (note 268 §10.8).
+- Both blockers are answered there: no retained picture is needed (the scene is still, and `uiTiles.cover` keeps coverage), and clearing the
+  cut where `GameMap.load` assigns `mapData` is enough, because a missing map fails before that line.
+- Docs only: no code changed and no tests run. Prompts `notes/276`/`277` now cover 02a.
+
+### 2026-12-11 - Claude: C3 checkpoint-02 (Cut) briefed
+- Note 268 §10, prompts `notes/276`/`277`. Docs only: no code changed and no tests run.
+- Found while tracing the ASM:
+  - The text box and the tree stay on screen until the animation starts, then go one third per frame. The sound comes after it.
+  - On a Game Boy Color the tree halves flicker and the grass leaves don't: the grass code overwrites the palette bits.
+  - Grass across a map edge can be cut (Pallet's north exit faces Route 1's). The plan's "per-load copy" missed that; §10.4 replaces it.
+
+### 2026-12-11 - Claude: phone picture-loading slice closed and committed
+- Grok's review passed with no findings (note 273 §5). ROM 9,341/9,341; no-ROM 8,742 / 599, 408 files (Grok's run).
+- The cause on the user's real phone is still unconfirmed. `front/25.png` is also loaded elsewhere with no retry: look there first if the phone
+  still fails.
+
+### 2026-12-11 - Claude: C3 checkpoint-01 closed and committed; phone slice briefed
+- Grok's re-review passed with no findings (note 268 §8). START → POKéMON now lists field moves, STATS, SWITCH, CANCEL; the party cursor sits beside the HP bar in every list.
+- Gates (Grok's run): ROM 9,334/9,334; no-ROM 8,735 / 599; typecheck and build ok.
+- The phone slice is note 273. Only the battle-picture decoder can produce the user's error. The root cause is still unconfirmed.
+
+### 2026-12-11 - Claude: C3 checkpoint-01 failed review; repair briefed
+- Grok's finding is real: the list's prompt returns at R+9, too early. Its R+15 rule wasn't the cartridge's picture either, so note 268 §6.1 gives the full frame table.
+- **Found while checking:** the party cursor belongs on each entry's second line (`wTopMenuItemY` = 1). Ours is on the name's line in every party list, battle included. It predates C3; the repair fixes it.
+- Luna's repair is in (§7). It redrew the submenu for six frames after a refusal; Claude fixed that line and its test (§7.1) and re-ran typecheck and the full ROM suite.
+- The checkpoint stays uncommitted until the re-review passes.
+
+### 2026-12-11 - Claude: phone startup error looked at; fix queued
+- The user saw "The source image cannot be decoded" on a phone. Diagnosis and scope are in *Next up* row 1; the cause is likely, not confirmed. No code changed, no tests run.
+
+### 2026-12-11 - Claude: C3 planned; checkpoint-01 briefed
+- The user kept C2's roles (DECISIONS #200). Note 268 is the plan; §3 briefs checkpoint-01; prompts `notes/269` (Luna) and `270` (reviewer). Docs only: no code changed and no tests run.
+- Found while planning:
+  - The field submenu is STATS / SWITCH / CANCEL on the cartridge. Ours copied battle's SWITCH-first order. CANCEL leaves the party menu, and the cursor doesn't wrap.
+  - Cut trees grow back on every map load, battles included. `GameMap` must swap blocks on a per-load copy.
+  - All 12 trees on the extracted maps have a table swap (note 268 §1.2).
+  - Dig, Teleport and Flash are already obtainable, so they became checkpoint-03.
+- **Next:** the user relays `notes/269` to Luna.
+
 ### 2026-12-10 - Claude: C2 closed; C3 outlined
 - The user played C2's closing walkthrough with the 04/05a/05b gate folded in: every check passed (note 251 §34). One unreproduced observation: on an earlier attempt the rival turned before his battle; the replay was correct (faces down from (36,8)). Logged, not a finding.
 - C2 closed: DECISIONS #199, PLAN, PROJECT, CLAUDE.md (16 of 36 milestones).
@@ -270,14 +338,3 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Luna implemented 05b (§31); Grok FAILed it (§32): the band, window and smoke used Game Boy lines over the port's BG, which sits 4 px higher (notes/57 F-1). The ground jumped 4 px for the window's 122 frames.
 - Claude fixed it (§33): all three are moved by `pixelOffsetY`. Also fixed: the departed renderer shows the wrapped BG columns 0–3 until the Dock is left. The erase tail bytes and the one-frame-early window are accepted (#198).
 - Gates: no-ROM 8,690 / 596; ROM 9,286/9,286; build ok. The combined player gate is §33.1.
-
-### 2026-12-10 - Claude: C2 checkpoint-05b briefed
-- Note 251 §30 covers the departure's drawing. BG map 1 is the screen copy with water rows by the auto transfer. Lines 80–127 scroll by d while columns 18–19 are redrawn at pointer + 18. The smoke uses sprites 4–7, and its 16 × n drift runs past OAM into `wTileMap` (Luna traces whether that can be seen). The window covers the screen through the erase; then IMAGEINDEX 0 (§29 finding 2).
-- Prompts `notes/265` (Luna, max) and `notes/266` (Grok at high effort, as the user asked who should build it), both muted.
-
-### 2026-12-10 - Claude: C2 checkpoint-05a closed out and committed
-- Luna implemented 05a (§27); Grok PASSed it (§28). Claude closed the three lows (§29):
-  - The Route 6 test now lets the connection settle, and it catches a connection setting `curMapLoaded2`.
-  - The `IMAGEINDEX` write goes to 05b.
-  - The drained-press check is equivalent in the port.
-- Baseline: ROM 9,279/9,279; no-ROM 8,683 / 596 skip, 405 files. **Next: brief 05b.**

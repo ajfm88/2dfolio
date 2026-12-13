@@ -5711,6 +5711,18 @@
         "program": "_UseNextMonText"
       }
     ],
+    "UsedCut.NothingToCutText": [
+      {
+        "op": "far",
+        "program": "_NothingToCutText"
+      }
+    ],
+    "UsedCutText": [
+      {
+        "op": "far",
+        "program": "_UsedCutText"
+      }
+    ],
     "UsedMove1Text": [
       {
         "op": "far",
@@ -9428,6 +9440,12 @@
         "text": "There is nothing\nstored.<PROMPT>"
       }
     ],
+    "_NothingToCutText": [
+      {
+        "op": "text",
+        "text": "There isn't\nanything to CUT!<PROMPT>"
+      }
+    ],
     "_NothingToDepositText": [
       {
         "op": "text",
@@ -12896,6 +12914,16 @@
       {
         "op": "text",
         "text": "Use next POKéMON?<DONE>"
+      }
+    ],
+    "_UsedCutText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": " hacked\naway with CUT!<PROMPT>"
       }
     ],
     "_UsedInsteadText": [

@@ -770,6 +770,8 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["StartMenu_Pokemon.newBadgeRequiredText", 0x04, 0x5E93, true], // engine/menus/start_sub_menus.asm
   ["StartMenu_Pokemon.notHealthyEnoughText", 0x04, 0x5E7F, true], // engine/menus/start_sub_menus.asm
   ["StartMenu_Pokemon.warpToLastPokemonCenterText", 0x04, 0x5E26, true], // engine/menus/start_sub_menus.asm
+  ["UsedCutText", 0x03, 0x6E6F, true], // engine/overworld/cut.asm
+  ["UsedCut.NothingToCutText", 0x03, 0x6DFA, true], // engine/overworld/cut.asm
   ["SwitchOnText", 0x08, 0x5826, true], // engine/pokemon/bills_pc.asm
   ["TMNotebook", 0x14, 0x6904, true], // engine/events/hidden_events/school_notebooks.asm
   ["TMNotebookText", 0x27, 0x6AAE, false], // data/text/text_2.asm
@@ -931,6 +933,8 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_MonWasStoredText", 0x28, 0x44E3, false], // data/text/text_3.asm
   ["_NeedYourPokemonText", 0x2C, 0x77D3, false], // data/text/text_7.asm
   ["_NewBadgeRequiredText", 0x2D, 0x412E, false], // data/text/text_8.asm
+  ["_UsedCutText", 0x2D, 0x7183, false], // data/text/text_9.asm
+  ["_NothingToCutText", 0x2D, 0x7166, false], // data/text/text_9.asm
   ["_NoCyclingAllowedHereText", 0x2D, 0x6DF6, false], // data/text/text_9.asm
   ["_NoMonText", 0x28, 0x4561, false], // data/text/text_3.asm
   ["_NoPokemonText", 0x28, 0x4C77, false], // data/text/text_3.asm (A5b7e CP1)

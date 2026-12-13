@@ -2464,6 +2464,17 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      One unreproduced observation (the rival turned once before his battle) is logged in §34, not a finding.
      **Next:** C3. At the user's request only its at-a-glance outline was written (`notes/267-c3-outline.md`);
      the next agent plans it in depth and asks the user for its roles.
+200. **C3 (Cut + Lt. Surge) keeps C2's roles; five checkpoints and the walkthrough** (user and Claude, 2026-12-11;
+     note 268). (1) **Roles (user: "yes, same setup and roles"):** Luna (max effort) implements, Grok (medium effort)
+     reviews, with Nemotron standing in when Grok's usage is out; Claude plans, briefs, closes out and commits; the user
+     relays and does the player gates. (2) **Bar:** C2's (#197), frame-level (#198). (3) **Path (Claude):** 01 the
+     field-move menu; 02 Cut; 03 Dig, Teleport and Flash; 04 Vermilion Gym; 05 the trash cans and Lt. Surge; 06 the
+     user's closing walkthrough. 05 may split in its brief.
+     - **Dig, Teleport and Flash join C3 (Claude),** beyond PLAN's row. The player can already have all three (TM28, Abra,
+       HM05), the new menu lists them, and the Escape Rope (A3) already has the leave and enter animations. Flash's
+       cave darkness stays D1. Fly, Surf and Strength stay F2; Softboiled goes to D3.
+     - **The field submenu's J2 items move up to checkpoint-01:** CANCEL's exit and the frames of the return to the list.
+       The swap's own frames stay J2.
 
 ## Open — not decided, needs the user
 

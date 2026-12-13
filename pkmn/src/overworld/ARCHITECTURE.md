@@ -673,3 +673,33 @@ does not appear on screen. The renderer preserves the live animated SHIP_PORT ti
 OBP1 is set to `$00` before the first horn and is not restored by `LoadPlayerSpriteGraphics`, the walk-out, or
 `SetPal_Overworld` on the next map load; it stays zero until another routine explicitly writes `rOBP1`. The smoke
 asset is loaded through `dmgShadeMapping(0)`, while the player continues to use the ordinary OBP0 path.
+
+## Cut (C3 checkpoint-02)
+
+`cut.ts` reads the committed `CutTreeBlockSwaps` and `CutAnimationOffsets` JSON. `replaceFacedCutBlock`
+looks up the block containing the faced tile, including a connected map's edge. `GameMap` stores replacements
+by block coordinate in a per-load overlay; `getBlock` and `getTileAt` consult it before cached map data.
+Rendering, collision, grass, warps and the facing-tile lookup all use `getTileAt`. The cached `blocks`
+arrays remain untouched. `GameMap.load` clears the overlay when it installs map data, including warps,
+connections and Continue; a missing destination fails before that assignment and keeps the cut.
+`battleReturnProgram` clears it at EnterMap's map rebuild on both resume paths. Checkpoint-04's Gym door
+can call `replaceBlock` directly.
+
+`CutSequence` runs the accepted field effect from U through `CloseSequence`: U+1..40 white,
+U+41..43 map, U+44 `PrintText` for the nickname, then the prompt. After P it copies two frames for
+a tree or four for grass, swaps the block at P+c, the frame the last copy returns, runs the first 14-frame redraw, animates for
+8 or 32 frames, plays `cut` at E, runs the second 14-frame redraw, and closes. The two palette
+commands hold VBlank for two frames each; tile animation is suspended during each redraw.
+The program exposes `age`, `postAge`, `phase`, the old block and the three still-old BG portions.
+`textBgTransfer` ticks every enabled, non-held VBlank, including whiteout and text; TextBox owns its
+own text ticks. Its portion is never reset for Cut. The first animation frame transfers that portion,
+so the old block and box disappear by whichever thirds the counter selects.
+
+`cut_picture.ts` computes shadow OAM 36–39 from the committed offsets, facing and post-age.
+The tree uses four Overworld tiles and alternating OBP1 ($E4/$80); the grass uses four copies
+of leaf tile 6, X/Y flips, pair swaps and Y shifts, all with OBP0 $D0. The last move stays
+through E+3 and disappears at E+4, because VBlank's OAM DMA runs before `PrepareOAMData`. `cut_picture_render.ts` preloads the committed PNGs in
+OBJ mappings and draws slots 39 to 36 between the BG and the ordinary field actors. During
+U+41..44 there are no actors. From U+45, `uiTiles` keeps bystanders under the box hidden
+until E+4, even after the box's bottom third has transferred. The old block is redrawn only
+inside the still-old screen thirds, clipped at y=44 and y=92 (the field is drawn 4 px above the cartridge's).

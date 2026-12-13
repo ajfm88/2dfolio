@@ -4,6 +4,10 @@ import type { FieldEvolutionPort } from './menus/field_stone';
 import { mapChangeSound } from './overworld/map_change_sound';
 import { escapeRopeDestination, escapeRopeItemUse } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
+import { CutSequence } from './overworld/cut_sequence';
+import { loadCutData, getCutData, getCutTileInFront } from './overworld/cut';
+import { cutSpriteTiles } from './overworld/cut_picture';
+import { loadCutPictureAssets, renderCutSprites } from './overworld/cut_picture_render';
 import { TradeFieldDisplay, type TradeFieldSnapshot } from './overworld/trade_field';
 import { TradeReturnProgram, restoreTradeField, evolutionBWouldCancel, type TradeForcedEvolutionPort } from './battle/trade_return';
 import { loadLiveTradeMedia, startLiveTradeMovie } from './battle/trade_live';
@@ -129,6 +133,7 @@ import {
   renderBattleText,
 } from "./battle";
 import { loadStatusScreenAssets } from './menus/status_screen';
+import { loadFieldMoveData } from './menus/field_move_data';
 import { createSilhouette } from "./battle/battle_ui";
 import { meetMusicFor } from "./battle/trainer_flow";
 import type { BattlePokemon, TrainerPartyMember, EvolutionCandidate } from "./battle";
@@ -226,7 +231,8 @@ type GameState =
   | "evolution"
   | "battle_return"
   | "walking_poison"
-  | "escape_rope";
+  | "escape_rope"
+  | "cut";
 let state: GameState = "title_screen";
 let pikachuEmotionFromScript = false;
 let stateBeforeMenu: GameState = "overworld"; // where to return after start_menu/textbox
@@ -235,6 +241,7 @@ let menuClose: CloseSequence | null = null;
 let closingSave = false;
 let closeForEscapeRope = false;
 let escapeRope: EscapeRopeAnimation | null = null;
+let cutSequence: CutSequence | null = null;
 let escapeRopeLoading = false;
 
 window.addEventListener("keydown", (e) => {
@@ -538,6 +545,9 @@ async function init(): Promise<void> {
     fetch('item_names.json').then(r => r.ok ? r.json() : {}).then(names => initItemNames(names)),
     loadGameText(),
     loadTextPrograms(),
+    loadFieldMoveData(),
+    loadCutData(),
+    loadCutPictureAssets(),
     loadVitaminStats(),
     loadStatusScreenAssets(),
     loadMapSpriteSets(),
@@ -867,6 +877,7 @@ let battleReturn: { program: Generator<void, void, void>; bgp: number | null } |
 
 function* battleReturnProgram(resume: 'overworld' | 'script'): Generator<void, void, void> {
   for (let i = 0; i < BATTLE_RETURN_WHITE_FRAMES; i++) yield;
+  gameMap.clearReplacedBlocks(); // EnterMap rebuilds wOverworldMap after every battle.
   gameMap.loadMapTilePatterns(); // EnterMap loads the header and tile patterns after battle.
   loadMapMusic(currentMapName, true);
   for (const [bgp] of BATTLE_RETURN_FADE) {
@@ -1955,7 +1966,7 @@ function gameTick(): void {
   const sessionOwnInput = state === 'dex' || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
-  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'walking_poison' && !blackout && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
+  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
 
   if (state === "splash") {
     // Waiting for mouse click — no game logic
@@ -2140,13 +2151,30 @@ function gameTick(): void {
     }
   } else if (state === "party_menu") {
     const wasStatusScreen = partyMenu.statusScreenActive;
-    if (partyMenu.update() === "close") {
+    const facing = player.getFacingTile();
+    const tileInFront = getCutTileInFront(gameMap, facing);
+    const partyResult = partyMenu.update(isPressed, {
+      hasBadge: flag => hasFlag(flag),
+      tileset: gameMap.mapData?.tileset ?? '',
+      tileInFront,
+    });
+    const cutMonName = partyMenu.takeCutMonName();
+    if (cutMonName !== null) {
+      cutSequence = new CutSequence(gameMap, facing.tx, facing.ty, cutMonName, tileInFront === 0x52,
+        () => playSFX('cut'),
+        () => currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY }),
+        () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
+      state = 'cut';
+    } else if (partyResult === "close") {
       returnToStart('party');
     } else if (wasStatusScreen && !partyMenu.statusScreenActive) {
       // StartMenu_Pokemon .choseStats calls ReloadMapData, then StartMenu_Pokemon's DisplayPartyMenu, which
       // zeroes hTileAnimations again (PartyMenu.updateStats did, on the same frame; no VBlank runs between).
       gameMap.reloadTilePatterns();
     }
+  } else if (state === 'cut') {
+    cutSequence!.frame();
+    if (cutSequence!.complete) { cutSequence = null; state = 'overworld'; }
   } else if (state === "item_menu") {
     const third = textBgTransfer.enabled ? textBgTransfer.nextPortion : null;
     const bagShown = bagMenu.tiles.saveVisibleTiles();
@@ -2573,6 +2601,12 @@ function drawUiLayer(): void {
       if (menuClose?.firstFrame) { if (closingSave) saveMenu.paint(); else startMenu.paint(); }
       else uiTiles.cover(80, 0, 80, hasFlag('GOT_POKEDEX') ? 128 : 112);
       break;
+    case 'cut':
+      // VBlank's OAM DMA runs before PrepareOAMData (home/vblank.asm:31-38): E's UpdateSprites, held twice, shows at E+4.
+      if (cutSequence && cutSequence.age >= 44 &&
+          (cutSequence.postAge < 0 || cutSequence.postAge < cutSequence.endPostAge + 4))
+        uiTiles.cover(0, 96, 160, 48);
+      break;
     case 'overworld':
     case 'script':
     case 'emotion_bubble':
@@ -2734,6 +2768,8 @@ function gameLoop(now = 0): void {
     clear(); drawFadeOverlay(1, '#ffffff');
   } else if (state === "walking_poison") {
     renderWalkingPoison();
+  } else if (state === 'cut') {
+    renderCutScene();
   } else if (state === 'escape_rope') {
     clear();
     renderOverworldScene(player.getCameraX(), player.getCameraY(), false, escapeRope?.offsetY ?? 0);
@@ -2823,6 +2859,22 @@ function gameLoop(now = 0): void {
   }
 }
 
+function renderCutScene(): void {
+  clear();
+  if (cutSequence!.white) { drawFadeOverlay(1); return; }
+  const sequence = cutSequence!, camX = player.getCameraX(), camY = player.getCameraY();
+  const grass = sequence.copyFrames === 4;
+  const sprites = cutSpriteTiles(sequence.postAge, grass, player.direction,
+    player.x - camX, player.y - camY - 4, getCutData().offsets);
+  renderOverworldScene(camX, camY, false, 0, {
+    drawActors: sequence.age >= 45, // U+44's VBlank prepares them after its OAM DMA.
+    beforeBlock: sequence.postAge >= sequence.copyFrames
+      ? { ...sequence.beforeBlock, thirds: sequence.oldThirdMask } : undefined,
+    beforeActors: () => renderCutSprites(sprites, grass),
+  });
+  if (sequence.visibleBox) sequence.text.renderRetained();
+}
+
 /**
  * The map and its sprites, lowest OAM priority drawn first, each with its grass priority;
  * then the OAM shadows, under every sprite pixel. Ordinarily the NPCs, Pikachu, then the
@@ -2830,7 +2882,12 @@ function gameLoop(now = 0): void {
  * the player (slot 15) goes first and Pikachu last; its grass priority is the one latched
  * at the call (zero under the shadow). Draws latched state only — it advances nothing.
  */
-function renderOverworldScene(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
+interface ScenePicture {
+  drawActors?: boolean;
+  beforeActors?: () => void;
+  beforeBlock?: { bx: number; by: number; id: number; thirds: number };
+}
+function renderOverworldScene(camX: number, camY: number, invertBg = false, playerOffsetY = 0, picture?: ScenePicture): void {
   // The departure's BG0 lives only until the Dock is left: a later visit loads a fresh map view.
   if (currentMapName !== 'VermilionDock' && getDockDepartureVisual()) clearDockDepartureVisual();
   if (currentMapName === 'VermilionDock') {
@@ -2842,12 +2899,25 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
     }
     if (stage === 'departed' || (!dockDeparture && hasFlag('SS_ANNE_LEFT'))) {
       renderDockDepartureMap(gameMap, camX, camY, stage === 'departed' ? dockDeparture?.model : undefined);
-      renderFieldActors(camX, camY, invertBg, playerOffsetY);
+      picture?.beforeActors?.();
+      if (picture?.drawActors !== false) renderFieldActors(camX, camY, invertBg, playerOffsetY);
       return;
     }
   }
   gameMap.render(camX, camY);
-  renderFieldActors(camX, camY, invertBg, playerOffsetY);
+  if (picture?.beforeBlock && picture.beforeBlock.thirds) {
+    const ctx = getCtx(), scale = getScale();
+    for (let third = 0; third < 3; third++) if (picture.beforeBlock.thirds & (1 << third)) {
+      ctx.save();
+      // The port draws the field 4 px above the cartridge, so its BG thirds meet at y = 44 and 92.
+      const top = third === 0 ? 0 : third * 48 - 4, bottom = third === 2 ? 144 : third * 48 + 44;
+      ctx.beginPath(); ctx.rect(0, top * scale, 160 * scale, (bottom - top) * scale); ctx.clip();
+      gameMap.renderBlockSnapshot(camX, camY, picture.beforeBlock.bx, picture.beforeBlock.by, picture.beforeBlock.id);
+      ctx.restore();
+    }
+  }
+  picture?.beforeActors?.();
+  if (picture?.drawActors !== false) renderFieldActors(camX, camY, invertBg, playerOffsetY);
 }
 
 function renderFieldActors(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
@@ -3035,8 +3105,13 @@ function checkMapEntryScripts(): void {
   }
 }
 
-init().catch((err) => {
+export function showStartupError(err: unknown): void {
   console.error("Failed to initialize:", err);
   const msg = err instanceof Error ? err.message : String(err);
-  document.body.innerHTML = `<pre style="color:white;padding:20px">Error: ${msg}\n\nMake sure the dev server is running</pre>`;
-});
+  const errorText = document.createElement("pre");
+  errorText.style.cssText = "color:white;padding:20px";
+  errorText.textContent = `Error: ${msg}`;
+  document.body.replaceChildren(errorText);
+}
+
+init().catch(showStartupError);

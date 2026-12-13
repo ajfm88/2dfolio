@@ -47,9 +47,9 @@ describe('static/ export: asset keys', () => {
   // Tile animation checkpoint-01 adds tileset_animations.json and flower_tiles.json, 353 → 355.
   // Note 249 adds maps/Route21.json, 355 → 356.
   // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoints 03/04 add five maps, 362 → 367; checkpoint-05a adds the shared S.S. Anne horn, 367 → 368.
-  it('includes item attributes, move sounds and tile-animation data in the JSON mirror (368 JSON total)', () => {
+  it('includes field moves, item attributes, move sounds and tile-animation data in the JSON mirror (370 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(368);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(370);
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     for (const name of ['VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
       'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms'])

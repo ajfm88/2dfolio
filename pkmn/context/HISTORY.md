@@ -15,6 +15,19 @@ Newest first.
 
 ## Recent session archive
 
+### Archived STATUS session entries (moved 2026-12-11)
+
+### 2026-12-10 - Claude: C2 checkpoint-05b briefed
+- Note 251 §30 covers the departure's drawing. BG map 1 is the screen copy with water rows by the auto transfer. Lines 80–127 scroll by d while columns 18–19 are redrawn at pointer + 18. The smoke uses sprites 4–7, and its 16 × n drift runs past OAM into `wTileMap` (Luna traces whether that can be seen). The window covers the screen through the erase; then IMAGEINDEX 0 (§29 finding 2).
+- Prompts `notes/265` (Luna, max) and `notes/266` (Grok at high effort, as the user asked who should build it), both muted.
+
+### 2026-12-10 - Claude: C2 checkpoint-05a closed out and committed
+- Luna implemented 05a (§27); Grok PASSed it (§28). Claude closed the three lows (§29):
+  - The Route 6 test now lets the connection settle, and it catches a connection setting `curMapLoaded2`.
+  - The `IMAGEINDEX` write goes to 05b.
+  - The drained-press check is equivalent in the port.
+- Baseline: ROM 9,279/9,279; no-ROM 8,683 / 596 skip, 405 files. **Next: brief 05b.**
+
 ### Archived STATUS session entries (moved 2026-12-10)
 
 ### 2026-12-10 - Claude: C2 checkpoint-05 split; 05a briefed

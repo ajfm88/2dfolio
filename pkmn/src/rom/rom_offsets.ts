@@ -13,6 +13,13 @@ export const RED_BIKE_SPRITE = symToOffset(0x05, 0x43f1);
 /** SSAnneSmokePuffTile (engine/overworld/dust_smoke.asm; one 2bpp tile). */
 export const SS_ANNE_SMOKE_PUFF_TILE = symToOffset(0x1e, 0x618a);
 
+// FieldMoveNames / FieldMoveDisplayData (data/moves/field_move_names.asm,
+// engine/menus/text_box.asm; pokeyellow.sym origin/symbols).
+export const CUT_TREE_BLOCK_SWAPS = symToOffset(0x03, 0x6f80);
+export const CUT_ANIMATION_OFFSETS = symToOffset(0x03, 0x6f0f);
+export const FIELD_MOVE_NAMES = symToOffset(0x01, 0x7635);
+export const FIELD_MOVE_DISPLAY_DATA = symToOffset(0x01, 0x76cb);
+
 /** Convert bank:address from .sym file to ROM file offset */
 export function symToOffset(bank: number, addr: number): number {
   return bank * 0x4000 + (addr & 0x3FFF);

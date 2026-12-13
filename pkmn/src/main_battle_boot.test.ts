@@ -6,6 +6,21 @@ import * as trainer from './battle/battle_trainer_data';
 import * as audio from './audio';
 import {musicIdentity} from './audio/sound_ids';
 import {readFileSync} from 'node:fs';
+import {showStartupError} from './main';
+
+it('shows the startup error as text with the original message',()=>{
+  const original=globalThis.document;
+  const node={style:{cssText:''},textContent:''};
+  let shown:typeof node|undefined;
+  Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement:()=>node,body:{replaceChildren:(value:typeof node)=>{shown=value;}}}});
+  const logged=vi.spyOn(console,'error').mockImplementation(()=>{});
+  try{
+    showStartupError(new Error('gfx/sprites/front/25.png failed <img>'));
+    expect(shown?.textContent).toBe('Error: gfx/sprites/front/25.png failed <img>');
+    expect(shown?.style.cssText).toBe('color:white;padding:20px');
+    expect(logged).toHaveBeenCalledOnce();
+  }finally{Object.defineProperty(globalThis,'document',{configurable:true,value:original});logged.mockRestore();}
+});
 
 beforeAll(()=>loadMainBattleRig(false));
 beforeEach(()=>{resetMainBattleRig();documentCalls.click=undefined;});

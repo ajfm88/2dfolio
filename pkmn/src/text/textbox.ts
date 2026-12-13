@@ -351,7 +351,12 @@ export class TextBox {
     if (!this.complete) this.advance();
   }
   render(): void {
-    if (!this._active || !fontCanvas || !this.border) return;
+    if (!this._active) return;
+    this.renderRetained();
+  }
+  /** Draw the last PrintText picture after its prompt has released ownership. Cut's VRAM latch uses this. */
+  renderRetained(): void {
+    if (!fontCanvas || !this.border) return;
     // DisplayTextIDInit's font-loaded UpdateSprites sees the logical border at T,
     // even though the window does not become visible until render T+3 (scanout T+4).
     uiTiles.cover(BOX_X, BOX_Y, GB_WIDTH, BOX_HEIGHT * TILE_SIZE);

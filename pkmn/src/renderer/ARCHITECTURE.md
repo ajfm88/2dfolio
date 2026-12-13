@@ -75,6 +75,11 @@ and the `loadSpriteMapped` variants for its stored OBP0 register.
 - **Pokemon front sprites**: variable size (40x40 to 56x56), grayscale 2-bit
 - **Pokemon back sprites**: 32x32, rendered at 2x in battle UI
 - **Pikachu emotion faces**: 40x40, 2-bit grayscale in `gfx/pikachu/unknown_eXXXX.png`
+- **Cut OAM**: four 8×8 tiles from the committed Overworld and move-animation atlases,
+  mapped through OBP1 for the tree and OBP0 for leaves. Draw higher slots first, then
+  player/Pikachu/NPCs, because lower OAM slots win overlaps. Cut's optional scene inputs
+  add the old-block third clips and a BG-to-actor hook; ordinary scene callers use the
+  existing map/actor order.
 
 ## Shared screen model
 

@@ -1,0 +1,60 @@
+{
+  "moves": [
+    {
+      "move": 15,
+      "nameIndex": 1,
+      "leftmostX": 12
+    },
+    {
+      "move": 19,
+      "nameIndex": 2,
+      "leftmostX": 12
+    },
+    {
+      "move": 180,
+      "nameIndex": 3,
+      "leftmostX": 12
+    },
+    {
+      "move": 57,
+      "nameIndex": 4,
+      "leftmostX": 12
+    },
+    {
+      "move": 70,
+      "nameIndex": 5,
+      "leftmostX": 10
+    },
+    {
+      "move": 148,
+      "nameIndex": 6,
+      "leftmostX": 12
+    },
+    {
+      "move": 91,
+      "nameIndex": 7,
+      "leftmostX": 12
+    },
+    {
+      "move": 100,
+      "nameIndex": 8,
+      "leftmostX": 10
+    },
+    {
+      "move": 135,
+      "nameIndex": 9,
+      "leftmostX": 8
+    }
+  ],
+  "names": [
+    "CUT",
+    "FLY",
+    "",
+    "SURF",
+    "STRENGTH",
+    "FLASH",
+    "DIG",
+    "TELEPORT",
+    "SOFTBOILED"
+  ]
+}

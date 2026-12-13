@@ -177,6 +177,8 @@ export class GameMap {
   private connectedMaps: LoadedConnection[] = [];
   private tilePatternUrl = '';
   private tileAnimationFlags = 0;
+  /** wOverworldMap replacements for this load, including connected-edge coordinates. */
+  private replacedBlocks = new Map<string, number>();
 
   async load(mapName: string): Promise<void> {
     // Load collision data (once)
@@ -189,6 +191,7 @@ export class GameMap {
       mapDataCache.set(mapName, await fetchJson<MapData>(`maps/${mapName}.json`));
     }
     this.mapData = mapDataCache.get(mapName)!;
+    this.replacedBlocks.clear(); // LoadTileBlockMap installs a fresh wOverworldMap.
     this.activeWarpCount = this.mapData.warps?.length ?? 0;
 
     const animationAssets = await loadTileAnimationAssets();
@@ -280,11 +283,33 @@ export class GameMap {
 
   getBlock(bx: number, by: number): number {
     if (!this.mapData) return 0;
+    const replacement = this.replacedBlocks.get(`${bx},${by}`);
+    if (replacement !== undefined) return replacement;
     if (bx < 0 || bx >= this.width || by < 0 || by >= this.height) {
+      for (const conn of this.connectedMaps) {
+        const offset = conn.offset;
+        let x = bx, y = by;
+        if (conn.direction === 'north' && by < 0) { x -= offset; y += conn.mapData.height; }
+        else if (conn.direction === 'south' && by >= this.height) { x -= offset; y -= this.height; }
+        else if (conn.direction === 'west' && bx < 0) { x += conn.mapData.width; y -= offset; }
+        else if (conn.direction === 'east' && bx >= this.width) { x -= this.width; y -= offset; }
+        else continue;
+        if (x >= 0 && x < conn.mapData.width && y >= 0 && y < conn.mapData.height)
+          return conn.mapData.blocks[y * conn.mapData.width + x];
+      }
       return this.mapData.borderBlock ?? 0;
     }
     return this.mapData.blocks[by * this.width + bx];
   }
+
+  /** Replace one block in the loaded map view without changing cached map JSON. Gym door uses this in checkpoint-04. */
+  replaceBlock(bx: number, by: number, block: number): void {
+    if (!this.mapData) throw new Error('cannot replace a block before map load');
+    this.replacedBlocks.set(`${bx},${by}`, block);
+  }
+
+  /** EnterMap's LoadTileBlockMap after battle, without an asynchronous map reload. */
+  clearReplacedBlocks(): void { this.replacedBlocks.clear(); }
 
   /** Look up a tile from a specific map's block data + blockset. */
   private static tileFromMap(
@@ -346,6 +371,11 @@ export class GameMap {
     if (!this.blockset) return 0;
     const bx = Math.floor(tx / BLOCK_SIZE);
     const by = Math.floor(ty / BLOCK_SIZE);
+    const replacement = this.replacedBlocks.get(`${bx},${by}`);
+    if (replacement !== undefined) {
+      const tiles = this.blockset[replacement];
+      return tiles?.[(ty - by * BLOCK_SIZE) * BLOCK_SIZE + tx - bx * BLOCK_SIZE] ?? 0;
+    }
 
     // In-bounds: use current map directly
     if (bx >= 0 && bx < this.width && by >= 0 && by < this.height) {
@@ -398,6 +428,16 @@ export class GameMap {
         }
       }
     }
+  }
+
+  /** Draw one pre-replacement block into a clipped BG third while Cut's transfer catches up. */
+  renderBlockSnapshot(cameraX: number, cameraY: number, bx: number, by: number, id: number): void {
+    if (!this.tileset || !this.blockset) return;
+    const tiles = this.blockset[id];
+    if (!tiles) return;
+    for (let y = 0; y < BLOCK_SIZE; y++) for (let x = 0; x < BLOCK_SIZE; x++)
+      drawTile(this.tileset, tiles[y * BLOCK_SIZE + x],
+        (bx * BLOCK_SIZE + x) * TILE_SIZE - cameraX, (by * BLOCK_SIZE + y) * TILE_SIZE - cameraY);
   }
 
   /** Find a sign at the given tile position (coords in 16px step units). */

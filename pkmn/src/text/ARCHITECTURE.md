@@ -80,6 +80,9 @@ that one tick. `render()` only draws; it does not advance the phase or printer.
 
 `saveScreen` / `restoreScreen` copy the message-box buffer and its border only.
 A restore does not restart a program or replay a prompt.
+Cut calls `renderRetained()` after its PrintText prompt releases the box: it draws the last
+visible buffer without reopening the program or reading joypad. The caller clips its
+visibility to the bottom BG third until that third transfers.
 
 ## TextBox wrappers
 

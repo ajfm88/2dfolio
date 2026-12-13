@@ -31,6 +31,8 @@ import { extractVitaminStats } from './extractors/vitamin_stats';
 import { extractYellowIntro } from './extractors/yellow_intro';
 import { extractCries } from './extractors/cries';
 import { extractMachines } from './extractors/machines';
+import { extractFieldMoves } from './extractors/field_moves';
+import { extractCutTreeBlocks } from './extractors/cut_tree_blocks';
 import { extractItemAttributes } from './extractors/item_attributes';
 import { extractMachineCompatibility } from './extractors/machine_compatibility';
 import type { ExtractedData } from './data_provider';
@@ -148,6 +150,8 @@ export async function extractRom(
   data.jsonData['trades.json'] = extractTrades(rom);
   data.jsonData['item_names.json'] = readItemDisplayNames(rom);
   data.jsonData['machine_data.json'] = extractMachines(rom);
+  data.jsonData['field_moves.json'] = extractFieldMoves(rom);
+  data.jsonData['cut_tree_blocks.json'] = extractCutTreeBlocks(rom);
   data.jsonData['item_attributes.json'] = extractItemAttributes(rom);
   data.jsonData['machine_compatibility.json'] = extractMachineCompatibility(rom);
   data.jsonData['move_names.json'] = readMoveDisplayNames(rom);

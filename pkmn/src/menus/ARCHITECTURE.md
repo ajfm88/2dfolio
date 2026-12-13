@@ -621,3 +621,32 @@ then `'reset'`, which main answers with `cartridgeInit(previous)` (Random's byte
 the boot path above, including StopAllSounds at tick 10, then `start()`). The main menu's B calls `display()`: the build without `PrepareTitleScreen`, on a fresh model, with
 the song still playing. `update()` returns the exit in the step that jumps and drops the program. Still to come:
 the movie (10–14); the clips' frozen counts are fixed (O-59).
+
+## START party field-move submenu (checkpoint-01, note 268 §3)
+
+`PartyMenu.show()` opens the selected mon's field-move menu from the extracted `FieldMoveDisplayData` and
+`FieldMoveNames` (`text_box.asm:355-533`). `fieldMovesFor()` scans the mon's slots until the first empty slot and skips
+non-field moves while preserving slot order. Geometry uses the smallest of column 12 and the shown rows' `leftmostX`;
+the box has one blank row above the first move, followed by STATS, SWITCH and CANCEL. With no field moves, the actions
+start at column 13 and row 12.
+
+The submenu uses `MenuInput` with A and B watched, fresh presses, Delay3 and no wrapping. It is the input owner while
+open; result text and the R+18 redraw also keep `PartyMenu.ownsInput` true, so `main.ts` skips its ordinary
+`syncJoypadRead()` in those phases. `main.ts` supplies the current badge flags, map tileset and tile at the player's
+facing coordinates. `canCutTile()` accepts OVERWORLD `$3d` and `$52`, and GYM `$50`; DOJO is not accepted. CUT checks
+BADGE_2 before the facing tile. Its two refusals use the extracted cartridge text programs. FLY, SURF, STRENGTH and FLASH
+check their badges; the other field handlers return through `.loop` for checkpoint-03.
+
+Checkpoint-02a's successful CUT reports the selected mon's nickname to `main.ts` and leaves the party
+menu immediately; it does not run `.loop`. The facing tile follows `GetTileAndCoordsInFrontOfPlayer`:
+all four facings read the lower tile of the faced square. `CutSequence`
+owns the field effect. The two refusals still return through `.loop`.
+
+Field `.loop` returns share `nextPartyMenuRedrawFrame()` with the battle chooser's redraw ledger. In the field,
+`PartyMenu` owns the palette hold and its two held frames; the next list input read is R+18. CANCEL exits the whole
+START party menu, while SWITCH with one mon starts the complete C+24 party-menu opening. SWITCH with multiple mons
+and STATS retain their existing flows. Battle party-menu input and choice behavior stay on the battle host.
+After B or an unbuilt move, the field return retains the submenu through R+6; a refusal has already erased it. R+7..9 has no submenu or cursor and keeps the prior bottom text
+(the list prompt after B, or refusal text). R+10..12 has an empty box; R+13..15 shows the normal party prompt;
+R+16 places the filled cursor and resumes the selected icon. The shared list cursor is on each entry's HP line
+(rows 1, 3, 5, 7, 9, 11), including the hollow swap source and all item and battle callers.
