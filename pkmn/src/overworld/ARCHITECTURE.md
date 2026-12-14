@@ -479,19 +479,24 @@ two-transition `battle_transitions.ts` is gone.
 `map_transitions.ts` — async map loading for warps and connections:
 - `performWarpLoad(...)`: loads destination map, repositions player and Pikachu, returns `WarpLoadResult`
 - `performMapConnection(...)`: loads connected map (walked off edge), returns new NPC list
-- **The player keeps their facing through a warp** (V1b). The assembly never resets it:
-  `ResetPlayerSpriteData` runs only at Continue and new game. You enter a building still
-  facing up and leave a gate northward still facing north. A door step (landing on a
-  door tile) then walks the player down, as `PlayerStepOutFromDoor` does.
+- **Ordinary warps keep the player's facing** (V1b). They do not call `ResetPlayerSpriteData`:
+  you enter a building still facing up and leave a gate northward still facing north. A door
+  step (landing on a door tile) then walks the player down, as `PlayerStepOutFromDoor` does.
+  Continue/new game and `SpecialEnterMap` do reset the sprite data (`main_menu.asm:161-176`,
+  `reset_player_sprite.asm:1-15`); Dig, Teleport and Escape Rope therefore land facing DOWN.
 - **Pikachu** is placed by Yellow's spawn states (`src/pikachu/pikachu_spawn.ts`), chosen
   from the source and destination maps and the facing the warp fired with.
-- **Escape Rope (A3 checkpoint-05)** uses `escape_rope.ts` for the item location
-  gate and the last center's outdoor `FlyWarpData` position. `main.ts` loads that map
-  through `performWarpLoad` without blackout healing or money loss. The
-  `EscapeRopeAnimation` frame program runs the ordinary-tile exit and entry spins,
-  vertical movement, teleport sounds and white fades. On entry, Pikachu takes
-  Yellow's right-side spawn state. The bag owns the 30-frame consumption wait;
-  START closes before the animation begins. The last center is retained.
+- **Dig, Teleport and Escape Rope** share `escape_rope.ts`'s last-center
+  `FlyWarpData` position and `EscapeRopeAnimation`; Dig uses the Escape Rope location
+  gate but consumes nothing. Their close skips the four player-graphics copies because
+  `BIT_FLY_WARP` is set. `EscapeRopeAnimation` includes the two `OverworldLoop` frames
+  before `HandleFlyWarpOrDungeonWarp`, the 2-frame-per-step rise/fall, the standing-DOWN
+  movement bug, the 32 white arrival frames, and the DOWN entry spin. The special loader
+  reloads even when the destination is the current map, so cut blocks regrow. Arrival sets
+  both `curMapLoaded` callbacks and clears `BIT_NO_NPC_FACE_PLAYER`; Vermilion's first
+  trash-can roll therefore runs after all three moves and blackout. Bicycle riding continues
+  through departure and dismounts on arrival. Neither field move heals or changes money;
+  the bag still waits 30 frames and consumes one Escape Rope.
 - **A warp to a map that isn't extracted** fails gracefully: the player stays put (see
   the Diglett's Cave entrance before V4). Before the catch, `performWarpLoad` selects the destination palette and reloads the text border; on failure it restores the captured active palette and awaits `reloadBorderTiles` before returning null (V4 checkpoint-02). That is the port's missing-map support, used by DiglettsCaveRoute11's two Route11 exits. **A connection to one would hang**, because
   `performMapConnection` doesn't catch the load error — so the extractor never emits one.
@@ -539,7 +544,7 @@ are migrated. Main dispatches `displayOpen` in the interaction's own tick.
 
 ## Trainer sight (A1c, `notes/20-a1c-plan.md`, DECISIONS #43)
 
-A map with trainer headers (`map_trainers.ts` `TRAINER_MAPS`: Viridian Forest, Pewter Gym and Route 3) runs the ASM's
+A map with trainer headers (`map_trainers.ts` `TRAINER_MAPS`: Viridian Forest, Pewter Gym, Cerulean Gym, Vermilion Gym, Route 3, and the later listed routes and S.S. Anne maps) runs the ASM's
 script trio as its `w<Map>CurScript` (`getMapScript`/`setMapScript`), from `runMapScript` on
 every standing pass, before the joypad read:
 
@@ -568,6 +573,7 @@ header path, including the Bow's `def_trainers 4` headers for object slots 4 and
   `StartTrainerBattle` does. Talking to an unbeaten trainer also sets 2 (`trainerTalkedTo`).
 - **2 `EndTrainerBattle`:** the first pass after the battle clears the seen state and returns
   to 0, with no sight check that pass. A battle blackout runs the current map script (`AllPokemonFainted`); on a wild loss that may be the default sight check rather than `EndTrainerBattle`.
+- **Vermilion Gym door callbacks:** the map script consumes `curMapLoaded2` before this trainer trio. The entry block is open in map data; the first loaded pass overlays the closed block. At y ≤ 9, `VermilionGymDoorRedraw` holds tile animation and BG transfer, performs the palette wait, then copies nine two-row bands with no joypad read. At y ≥ 10 it updates the loaded block without a redraw. `EndTrainerBattle` rearms both loaded bits on trainer maps, so the Gym closes twice after a battle: once on the first EnterMap pass, again after the same pass runs EndTrainerBattle. The map JSON blocks remain unchanged.
 - **Every battle return that isn't a blackout** runs `EnterMap`'s `UpdateSprites`
   (`enterMapAfterBattle`). A trainer that came into view on the battle step can spot you on
   the first pass back.
@@ -631,6 +637,7 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `npc.ts` | — | NPC sprites, dialogue, trainer detection, the beaten-trainer hook; movement via `NpcWalk` |
 | `trainer_sight.ts` | — | `TrainerEngage`, `CheckForEngagingTrainers`' order, `TrainerWalkUpToPlayer` (A1c, pure) |
 | `map_trainers.ts` | — | The trainer script trio, `TRAINER_MAPS`, the seen state and the walk-up (A1c) |
+| `vermilion_gym_door.ts` | — | The open/closed door block and visible palette plus nine-band redraw (C3 checkpoint-04) |
 | `emotion_bubble.ts` | — | EmotionBubble's 61-frame hold (A1c) |
 | `story_state.ts` | 182 | NPC visibility/dialogue based on story flags |
 | `battle_transition_choice.ts` | 109 | The 3-bit transition choice, dungeon/map-ID data, levels, OAM survivors (A5d) |
@@ -642,6 +649,7 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `overworld_controller.ts` | 539 | Per-frame overworld update logic, interaction handling |
 | `item_pickup.ts` | — | Item-ball, hidden-item and Route 1 sample command builders (A1b) |
 | `vermilion_city.ts` | 94 | Vermilion City's map script (C1 checkpoint-03): the trash-can roll on BIT_CUR_MAP_LOADED_1, the S.S. Anne callback on BIT_CUR_MAP_LOADED_2, the Fan Club leave flag, and the ticket-square state table (ALLOWED_TO_PASS, the sailor's push-up) |
+| `vermilion_gym.test.ts` | — | Vermilion Gym's extracted map, trash events, door redraw and live trainer paths (C3 checkpoint-04) |
 
 ## Tile animation (checkpoint-01, note 245 §1)
 

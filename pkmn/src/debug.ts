@@ -113,6 +113,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Mt. Moon B2F', map: 'MtMoonB2F', warpId: 0 },
   { label: 'Pewter Gym',          map: 'PewterGym',            warpId: 0 },
   { label: 'Cerulean Gym',        map: 'CeruleanGym',          warpId: 0 },
+  { label: 'Vermilion Gym',       map: 'VermilionGym',         warpId: 0 },
   { label: 'Museum 1F',           map: 'Museum1F',             warpId: 0 },
   { label: 'Museum 2F',           map: 'Museum2F',             warpId: 0 },
   // Route 2 + Viridian Forest

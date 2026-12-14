@@ -77,6 +77,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x59: 'VermilionPokecenter',
   0x5A: 'PokemonFanClub',
   0x5B: 'VermilionMart',
+  0x5C: 'VermilionGym',
   // C1 checkpoint-04: the three small Vermilion houses (constants/map_constants.asm).
   0x5D: 'VermilionPidgeyHouse',
   0xA3: 'VermilionOldRodHouse',
@@ -300,6 +301,7 @@ export interface MapHiddenEvent {
   /** The routine's predef text program (text_programs.json); A5b7g2 runs it instead of `text`. */
   program?: string;
   facing?: string;
+  argument?: number;
   scriptId?: string;
   item?: string;
   flag?: string;
@@ -951,6 +953,25 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'gym_guide' },
     ],
   },
+  VermilionGym: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 3, y: 14, scriptId: 'VERMILION_GYM_STATUES', facing: 'up' },
+      { x: 6, y: 14, scriptId: 'VERMILION_GYM_STATUES', facing: 'up' },
+      // PrintTrashText's facing argument is unused, so the plain can has no facing gate.
+      { x: 6, y: 1, scriptId: 'PRINT_TRASH_TEXT' },
+      ...[1, 3, 5, 7, 9].flatMap((x, col) => [7, 9, 11].map((y, row) => ({
+        x, y, scriptId: 'VERMILION_GYM_TRASH', argument: col * 3 + row,
+      }))),
+    ],
+    npcs: [
+      { id: 'lt_surge', scripted: true },
+      { id: 'gentleman' },
+      { id: 'super_nerd' },
+      { id: 'sailor' },
+      { id: 'gym_guide', scripted: true },
+    ],
+  },
   Museum1F: {
     signTextOffsets: [],
     // data/events/hidden_events.asm. The argument SPRITE_FACING_UP isn't read: any facing finds them (V3 checkpoint-02c).
@@ -1112,6 +1133,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   DiglettsCave: 0xC5,
   DiglettsCaveRoute11: 0x55,
   VermilionCity: 0x05,
+  VermilionGym: 0x5C,
   VermilionDock: 0x5E,
   SSAnne1F: 0x5F,
   SSAnne2F: 0x60,
@@ -1681,6 +1703,7 @@ export function resolveLastMap(mapName: string): string {
     Museum1F: 'PewterCity',
     PewterGym: 'PewterCity',
     CeruleanGym: 'CeruleanCity',
+    VermilionGym: 'VermilionCity',
     // scripts/Route5Gate.asm has no wLastMap write, but its only doors lead to Route 5 (LAST_MAP warps)
     Route5Gate: 'Route5',
     UndergroundPathRoute5: 'Route5', // scripts/UndergroundPathRoute5.asm sets wLastMap = ROUTE_5 on every pass

@@ -146,7 +146,7 @@ Everything else runs inside `game/`:
   `ROM_PATH` the ROM-gated tests skip (count in the baseline below)
 - `npm run test:watch` — vitest in watch mode
 - `ROM_PATH=pokeyellow.gbc npm test` — full suite incl. extraction + static-export
-  tests. **Last full green baseline 2026-12-11 (C3 checkpoint-02b, note 268): 9,425/9,425.** No-ROM 8,824 pass / 601 skip, 413 files; both suites passed with `--maxWorkers=2`.
+  tests. **Last full green baseline 2026-12-12 (C3 checkpoint-04, note 268): 9,496/9,496.** No-ROM 8,893 pass / 603 skip, 414 files; both suites passed with `--maxWorkers=8` (about 45 s each).
 - `npx vite --host 127.0.0.1 --port 5173 --strictPort` — dev server serving `static/`
   (no ROM involved). Plain `npx vite` binds IPv6 `::1` on this machine, so
   `127.0.0.1` won't connect; saves live on `http://127.0.0.1:5173/` (origin-scoped). Missing files are real 404s
@@ -159,7 +159,7 @@ Lost with the old copy (rebuild only if needed): `scripts/_extract_maps_only.ts`
 ## Where things stand
 
 Milestones **R1, V1, A6, A1, A2, A3, A4, V2, A5, V3, V4, V5, B1, B2, C1 and C2 are done** (16 of 36); **Phase V is complete** (DECISIONS
-#139). The game runs with no ROM, from committed `data/` + `static/` (370 JSON, 551 PNGs,
+#139). The game runs with no ROM, from committed `data/` + `static/` (371 JSON, 551 PNGs,
 eight tilemaps): 46 runtime-wired maps from Pallet Town through Pewter, Routes 3–4 and 24–25, Bill's house, the Mt. Moon Pokécenter, all three Mt. Moon floors, Diglett's Cave and Cerulean City with its Pokécenter, Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Brock and
 Misty with the first two badges, Nugget Bridge and Damian's Charmander, a battle engine ported from the ASM, and the overworld at the Game Boy's 59.7275 Hz on the ASM's
 2-frame pass (DECISIONS #33, #36). Phase V has rebuilt the 30 maps the lost July–August copy had reached

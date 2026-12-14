@@ -179,6 +179,7 @@ export class GameMap {
   private tileAnimationFlags = 0;
   /** wOverworldMap replacements for this load, including connected-edge coordinates. */
   private replacedBlocks = new Map<string, number>();
+  private viewRedraw: { left: number; top: number; cells: number[] } | null = null;
 
   async load(mapName: string): Promise<void> {
     // Load collision data (once)
@@ -192,6 +193,7 @@ export class GameMap {
     }
     this.mapData = mapDataCache.get(mapName)!;
     this.replacedBlocks.clear(); // LoadTileBlockMap installs a fresh wOverworldMap.
+    this.endViewRedraw();
     this.activeWarpCount = this.mapData.warps?.length ?? 0;
 
     const animationAssets = await loadTileAnimationAssets();
@@ -309,7 +311,32 @@ export class GameMap {
   }
 
   /** EnterMap's LoadTileBlockMap after battle, without an asynchronous map reload. */
-  clearReplacedBlocks(): void { this.replacedBlocks.clear(); }
+  clearReplacedBlocks(): void { this.replacedBlocks.clear(); this.endViewRedraw(); }
+
+  /** Snapshot the visible BG tilemap before a cartridge-style row-by-row redraw. */
+  beginViewRedraw(cameraX: number, cameraY: number): void {
+    const left = Math.floor(cameraX / TILE_SIZE), top = Math.floor(cameraY / TILE_SIZE);
+    this.viewRedraw = { left, top, cells: Array.from({ length: 360 }, (_, i) =>
+      this.getTileAt(left + i % 20, top + Math.floor(i / 20))) };
+  }
+
+  /** Copy one two-row band from wOverworldMap into the displayed tilemap. */
+  copyViewRedrawRows(firstRow: number, rowCount = 2): void {
+    const view = this.viewRedraw;
+    if (!view) throw new Error('map view redraw is not active');
+    for (let row = firstRow; row < Math.min(18, firstRow + rowCount); row++) {
+      for (let col = 0; col < 20; col++) view.cells[row * 20 + col] = this.getTileAt(view.left + col, view.top + row);
+    }
+  }
+
+  endViewRedraw(): void { this.viewRedraw = null; }
+
+  private renderTileAt(tx: number, ty: number): number {
+    const view = this.viewRedraw;
+    const x = tx - (view?.left ?? 0), y = ty - (view?.top ?? 0);
+    if (view && x >= 0 && x < 20 && y >= 0 && y < 18) return view.cells[y * 20 + x];
+    return this.getTileAt(tx, ty);
+  }
 
   /** Look up a tile from a specific map's block data + blockset. */
   private static tileFromMap(
@@ -424,7 +451,7 @@ export class GameMap {
         const screenY = ty * TILE_SIZE - cameraY;
         if (screenX > -TILE_SIZE && screenX < GB_WIDTH &&
             screenY > -TILE_SIZE && screenY < GB_HEIGHT) {
-          drawTile(this.tileset, this.getTileAt(tx, ty), screenX, screenY);
+          drawTile(this.tileset, this.renderTileAt(tx, ty), screenX, screenY);
         }
       }
     }

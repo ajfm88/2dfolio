@@ -46,8 +46,9 @@ import { PNG } from 'pngjs';
 const menuAudio = rig();
 import * as main from './main';
 import * as input from './input';
-import { restoreFlags, setFlag } from './events';
-import { loadMapSpriteSets } from './overworld/sprite_sets';
+import { getFirstLockTrashCanIndex, isNoNpcFacePlayer, restoreFlags, setFirstLockTrashCanIndex, setFlag, setNoNpcFacePlayer } from './events';
+import { currentMapCloseFrames, loadMapSpriteSets } from './overworld/sprite_sets';
+import { noBattles, setNoBattles } from './overworld/no_battles';
 import { initTextSystem, loadGameText } from './text';
 import { loadTextPrograms } from './text/program_data';
 import { loadFieldMoveData } from './menus/field_move_data';
@@ -63,7 +64,7 @@ import { isNoMapMusic, setNoMapMusic } from './audio/audio_flags';
 import { Bag } from './items';
 import { uiTiles } from './renderer/ui_tiles';
 import { drawTile, fillRect, drawFadeOverlay, drawSprite } from './renderer';
-import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem } from './list_state';
+import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem, setBagSavedMenuItem, setCurrentMenuItem, setListScrollOffset, setSavedListScrollOffset } from './list_state';
 import * as saves from './save';
 import type { GameButton } from './core';
 import { getPlayerName } from './core/player_state';
@@ -96,11 +97,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const host = (main as unknown as { mainTest: {
-  gameTick(): void; checkUiEntry(): void; drawUiLayer(): void; renderCutScene(): void; openStartMenu(): void;
+  gameTick(): void; checkUiEntry(): void; drawUiLayer(): void; renderCutScene(): void; renderEscapeRopeScene(): void; openStartMenu(): void;
+  renderOverworldScene(camX: number, camY: number, invertBg?: boolean, playerOffsetY?: number, picture?: { drawActors?: boolean }): void;
   renderPikachuEmotionScene(): void;
   restOfPass(deps: OverworldDeps): void; overworldDeps(): OverworldDeps; handleOverworldAction(action: OverworldAction): void;
   reset(): void; startNewGame(): Promise<void>; loadSavedGame(): Promise<void>; writeSave(): void;
   handleWarpLoad(map: string, warp: number): Promise<void>; handleBlackoutWarp(): void;
+  beginEscapeRope(): void;
   lastBlackoutWarp: { destMap: string; destWarpId: number };
   connectToMap(map: string, direction: 'north' | 'south', offset: number): Promise<void>;
   finishFade(): Promise<void>; startScript(commands: ScriptCommand[]): void;
@@ -111,8 +114,12 @@ const host = (main as unknown as { mainTest: {
   optionMenu: OptionMenu; pokedexMenu: PokedexMenu; trainerCard: TrainerCard; saveMenu: SaveSession;
   textBox: TextBox;
   readonly cutSequence: CutSequence | null; startBattleReturn(resume: 'overworld' | 'script'): void;
+  readonly fieldMoveReturn: { age: number; closeFrames: number; closeElapsed: number; white: boolean; complete: boolean } | null;
+  readonly menuClose: { frames: number; elapsed: number } | null;
+  readonly escapeRope: { phase: string } | null;
   mapNpcs: [];
   playerParty: BattlePokemon[]; player: Player; gameMap: GameMap; pikachuFollower: PikachuFollower;
+  ow: { doorExitStep: boolean; justWarped: boolean; standingOnWarp: boolean; curMapLoaded1: boolean; curMapLoaded2: boolean };
 } }).mainTest;
 const buttons: GameButton[] = ['a', 'b', 'start', 'select', 'up', 'down', 'left', 'right'];
 beforeAll(async () => {
@@ -1261,6 +1268,12 @@ describe('V5g3 checkpoint-01: main\'s warp plays PlayMapChangeSound by the tile 
 });
 
 describe('C3 checkpoint-01 field menu through main', () => {
+  async function loadFieldMap(mapName: string): Promise<void> {
+    await host.handleWarpLoad(mapName, 0);
+    await host.finishFade();
+    host.state = 'overworld';
+  }
+
   function openFieldMenu(move?: string) {
     const mon = createPokemon('RATTATA', 5)!;
     if (move) mon.moves = [{ id: move, pp: 10, maxPp: 10 }];
@@ -1606,16 +1619,348 @@ describe('C3 checkpoint-01 field menu through main', () => {
     const r = openFieldMenu(move);
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
     firstSubmenuAction(r, 'a');
-    expect(print).not.toHaveBeenCalled();
-    assertFieldReturnAtR18(r);
+    if (move === 'FLASH') {
+      expect(print).toHaveBeenCalledWith({ program: 'StartMenu_Pokemon.flashLightsAreaText' });
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+      expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
+      expect(host.state).toBe('field_move_return');
+    } else {
+      expect(print).not.toHaveBeenCalled();
+      assertFieldReturnAtR18(r);
+    }
   });
 
-  it.each(['DIG', 'TELEPORT', 'SOFTBOILED'] as const)('%s leaves through .loop until checkpoint-03', move => {
-    const r = openFieldMenu(move);
+  it('SOFTBOILED leaves through .loop until checkpoint-03', () => {
+    const r = openFieldMenu('SOFTBOILED');
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
     firstSubmenuAction(r, 'a');
     expect(print).not.toHaveBeenCalled();
     assertFieldReturnAtR18(r);
+  });
+
+  it('DIG succeeds and enters the checkpoint-03 field return', async () => {
+    await host.handleWarpLoad('DiglettsCave', 0); await host.finishFade();
+    const r = openFieldMenu('DIG');
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).not.toHaveBeenCalled();
+    expect(host.state).toBe('field_move_return');
+  });
+
+  it('TELEPORT succeeds after its text and 60-frame wait', async () => {
+    await host.handleWarpLoad('PewterCity', 0); await host.finishFade();
+    const r = openFieldMenu('TELEPORT');
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).toHaveBeenCalledWith({ program: 'StartMenu_Pokemon.warpToLastPokemonCenterText' });
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+    expect(box.isComplete).toBe(true); r.wait(59); expect(host.state).toBe('party_menu');
+    r.step(); expect(host.state).toBe('field_move_return');
+  });
+
+  it('DIG is refused in a town with ItemUseNotTimeText and leaves an Escape Rope in the bag', async () => {
+    await loadFieldMap('ViridianCity');
+    host.bag.items = [{ id: 'ESCAPE_ROPE', count: 1 }];
+    const r = openFieldMenu('DIG');
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).toHaveBeenCalledWith({ program: 'ItemUseNotTimeText' });
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+    expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
+    for (let frame = 0; frame < 300 && !box.isComplete; frame++) {
+      if (box.isWaitingForInput) { r.wait(3); r.step('b'); }
+      else r.step();
+    }
+    expect(box.isComplete).toBe(true);
+    const readsAtR = r.read.mock.calls.length;
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('returning');
+    r.wait(17); expect(r.read).toHaveBeenCalledTimes(readsAtR);
+    r.step(); expect(r.read).toHaveBeenCalledTimes(readsAtR + 1);
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    expect(host.bag.items).toEqual([{ id: 'ESCAPE_ROPE', count: 1 }]);
+  });
+
+  it('TELEPORT refusal prints the selected mon nickname, not its species, then returns at R+18', async () => {
+    await loadFieldMap('ViridianForest');
+    const r = openFieldMenu('TELEPORT');
+    host.playerParty[0].nickname = 'SPARK';
+    firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('StartMenu_Pokemon.cannotUseTeleportNowText');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+    expect(box.isWaitingForInput).toBe(true);
+    const shown = (Reflect.get(box, 'visible') as string[]).join('');
+    expect(shown).toContain('SPARK');
+    expect(shown).not.toContain('RATTATA');
+    r.wait(3); r.step('b'); assertFieldReturnAtR18(r);
+  });
+
+  it('TELEPORT holds its DONE text for 60 frames without input, then uses n-4 and keeps joypad idle', async () => {
+    await loadFieldMap('PewterCity');
+    host.lastBlackoutWarp = { destMap: 'PewterCity', destWarpId: 0 };
+    host.bag.items = [{ id: 'ESCAPE_ROPE', count: 1 }];
+    setNoBattles(true); host.pikachuFollower.visible = true;
+    const r = openFieldMenu('TELEPORT');
+    const mon = host.playerParty[0];
+    const hp = mon.currentHp, pp = mon.moves[0].pp, money = host.money;
+    firstSubmenuAction(r, 'a');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+    expect(box.isComplete).toBe(true);
+    expect(box.isWaitingForInput).toBe(false);
+    expect(noBattles()).toBe(false); // start_sub_menus.asm sets the flags after PrintText, before DelayFrames(60).
+    expect(host.pikachuFollower.visible).toBe(false);
+    const reads = r.read.mock.calls.length, syncs = r.sync.mock.calls.length;
+    r.wait(59);
+    expect(host.state).toBe('party_menu');
+    expect(r.read).toHaveBeenCalledTimes(reads); expect(r.sync).toHaveBeenCalledTimes(syncs);
+    r.step();
+    expect(host.state).toBe('field_move_return');
+    const sequence = host.fieldMoveReturn!;
+    const n = currentMapCloseFrames('PewterCity', { x: host.player.mapStepX, y: host.player.mapStepY });
+    expect(sequence.closeFrames).toBe(n - 4);
+    for (let age = 1; age <= 37; age++) {
+      r.step(); expect(sequence.age).toBe(age); expect(sequence.white).toBe(true);
+    }
+    for (let frame = 1; frame <= n - 4; frame++) {
+      r.step();
+      expect(sequence.closeElapsed).toBe(frame);
+      expect(sequence.white).toBe(frame === 1);
+    }
+    expect(host.state).toBe('escape_rope');
+    expect(r.read).toHaveBeenCalledTimes(reads); expect(r.sync).toHaveBeenCalledTimes(syncs);
+    expect([mon.currentHp, mon.moves[0].pp, host.money]).toEqual([hp, pp, money]);
+    expect(host.bag.items).toEqual([{ id: 'ESCAPE_ROPE', count: 1 }]);
+  });
+
+  it('DIG clears NO_BATTLES at U and closes with the warp n-4 without consuming a rope', async () => {
+    await loadFieldMap('DiglettsCave');
+    host.lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
+    host.bag.items = [{ id: 'ESCAPE_ROPE', count: 1 }];
+    host.ow.doorExitStep = false; host.ow.justWarped = false; host.ow.standingOnWarp = false;
+    host.pikachuFollower.visible = true;
+    setNoBattles(true);
+    const r = openFieldMenu('DIG');
+    const mon = host.playerParty[host.playerParty.length - 1]!; mon.currentHp = 3; mon.status = 'PSN';
+    const hp = mon.currentHp, pp = mon.moves[0].pp, status = mon.status, money = host.money;
+    firstSubmenuAction(r, 'a'); // U
+    expect(host.state).toBe('field_move_return');
+    expect(noBattles()).toBe(false); expect(host.pikachuFollower.visible).toBe(false);
+    const reads = r.read.mock.calls.length, syncs = r.sync.mock.calls.length;
+    const sequence = host.fieldMoveReturn!;
+    const n = currentMapCloseFrames('DiglettsCave', { x: host.player.mapStepX, y: host.player.mapStepY });
+    expect(sequence.closeFrames).toBe(n - 4);
+    for (let age = 1; age <= 37; age++) {
+      r.step(); expect(sequence.age).toBe(age); expect(sequence.white).toBe(true);
+    }
+    for (let frame = 1; frame <= n - 4; frame++) {
+      r.step(); expect(sequence.closeElapsed).toBe(frame); expect(sequence.white).toBe(frame === 1);
+    }
+    expect(host.state).toBe('escape_rope');
+    expect(r.read).toHaveBeenCalledTimes(reads); expect(r.sync).toHaveBeenCalledTimes(syncs);
+    expect([mon.currentHp, mon.moves[0].pp, mon.status, host.money]).toEqual([hp, pp, status, money]);
+    expect(host.bag.items).toEqual([{ id: 'ESCAPE_ROPE', count: 1 }]);
+  });
+
+  it('Escape Rope keeps the player drawn from entry spin through the first overworld pass', async () => {
+    await loadFieldMap('DiglettsCave');
+    host.lastBlackoutWarp = { destMap: 'PewterCity', destWarpId: 6 };
+    host.player.direction = 'left';
+    const r = driver();
+    host.beginEscapeRope();
+    const renderPlayer = vi.spyOn(host.player, 'render');
+    let sawEntrySpin = false;
+    let landed = false;
+    let postLandingFrames = 0;
+    let renderedFrames = 0;
+    for (let frame = 0; frame < 1200 && postLandingFrames < 2; frame++) {
+      const animationBefore = host.escapeRope;
+      r.step(); await Promise.resolve();
+      if (animationBefore?.phase === 'entrySpin' || host.escapeRope?.phase === 'entrySpin') sawEntrySpin = true;
+      if (!sawEntrySpin) continue;
+      renderPlayer.mockClear();
+      host.renderOverworldScene(host.player.getCameraX(), host.player.getCameraY());
+      expect(renderPlayer).toHaveBeenCalled();
+      renderedFrames++;
+      if (animationBefore && !host.escapeRope) landed = true;
+      else if (landed) postLandingFrames++;
+    }
+    expect(sawEntrySpin).toBe(true);
+    expect(postLandingFrames).toBe(2); // the post-landing delay frame, then the first overworld pass
+    expect(renderedFrames).toBeGreaterThan(2);
+    renderPlayer.mockRestore();
+  });
+
+  it.each([['DIG', 'DiglettsCave'], ['TELEPORT', 'PewterCity']] as const)
+    ('%s hides departure sprites through V+38+m, then draws at V+39+m', async (move, mapName) => {
+      await loadFieldMap(mapName);
+      host.lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
+      const r = openFieldMenu(move);
+      firstSubmenuAction(r, 'a');
+      if (move === 'TELEPORT') {
+        const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+        for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+        expect(box.isComplete).toBe(true); r.wait(59); expect(host.state).toBe('party_menu');
+        r.step();
+      }
+      expect(host.state).toBe('field_move_return');
+      const sequence = host.fieldMoveReturn!;
+      for (let age = 1; age <= 37; age++) r.step();
+      for (let frame = 1; frame <= sequence.closeFrames; frame++) r.step();
+      expect(host.state).toBe('escape_rope');
+
+      vi.mocked(fadeOutAndStopMusic).mockClear();
+      const renderPlayer = vi.spyOn(host.player, 'render');
+      const render = () => host.renderEscapeRopeScene();
+      render(); // F = V+37+m, the close's final frame.
+      expect(renderPlayer).not.toHaveBeenCalled();
+      r.step(); render(); // F+1 = V+38+m.
+      expect(renderPlayer).not.toHaveBeenCalled();
+      r.step(); render(); // F+2 = V+39+m.
+      expect(renderPlayer).toHaveBeenCalled();
+      expect(fadeOutAndStopMusic).not.toHaveBeenCalled();
+      r.wait(2);
+      expect(fadeOutAndStopMusic).not.toHaveBeenCalled();
+      r.step();
+      expect(fadeOutAndStopMusic).toHaveBeenCalledExactlyOnceWith(4); // StopMusic remains close+5.
+      renderPlayer.mockRestore();
+    });
+
+  it('Escape Rope from ITEM waits 30 frames, removes one rope, and closes with n-4', async () => {
+    await loadFieldMap('DiglettsCave');
+    host.lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
+    host.bag.items = [{ id: 'ESCAPE_ROPE', count: 2 }];
+    setBagSavedMenuItem(0); setCurrentMenuItem(0); setListScrollOffset(0); setSavedListScrollOffset(0);
+    setBattleAndStartSavedMenuItem(2);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+    expect(host.state).toBe('item_menu'); r.wait(16); r.step('a'); r.wait(3); r.step('a');
+    expect(host.bagMenu.useTossChoice).toBe('use');
+    expect(host.bag.items[0].count).toBe(2);
+    for (let frame = 1; frame <= 29; frame++) { r.step(); expect(host.state).toBe('item_menu'); }
+    r.step(); expect(host.state).toBe('start_menu');
+    expect(host.bag.items[0].count).toBe(1);
+    for (let frame = 0; frame < 20 && host.state === 'start_menu'; frame++) r.step();
+    expect(host.state).toBe('menu_closing');
+    const close = host.menuClose!;
+    const n = currentMapCloseFrames('DiglettsCave', { x: host.player.mapStepX, y: host.player.mapStepY });
+    expect(close.frames).toBe(n - 4);
+    for (let frame = 1; frame < n - 4; frame++) { r.step(); expect(close.elapsed).toBe(frame); }
+    r.step(); expect(close.elapsed).toBe(n - 4); expect(host.state).toBe('escape_rope');
+    expect(host.bag.items[0].count).toBe(1);
+    const renderPlayer = vi.spyOn(host.player, 'render');
+    host.renderEscapeRopeScene();
+    expect(renderPlayer).toHaveBeenCalled(); // The bag's Escape Rope path does not hide actors at departure.
+  });
+
+  it.each(['DIG', 'TELEPORT'] as const)('%s reaches Vermilion through the real loader and rolls the first trash can', async move => {
+    await loadFieldMap(move === 'DIG' ? 'DiglettsCave' : 'PewterCity');
+    host.lastBlackoutWarp = { destMap: 'VermilionCity', destWarpId: 0 };
+    host.ow.doorExitStep = false; host.ow.justWarped = false; host.ow.standingOnWarp = false;
+    setNoNpcFacePlayer(true); setFirstLockTrashCanIndex(0x7f);
+    const r = openFieldMenu(move);
+    const mon = host.playerParty[host.playerParty.length - 1]!; mon.currentHp = 3; mon.status = 'PSN';
+    const saved = [mon.currentHp, mon.moves[0].pp, mon.status, host.money] as const;
+    firstSubmenuAction(r, 'a');
+    if (move === 'TELEPORT') {
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+      expect(box.isComplete).toBe(true);
+      expect(noBattles()).toBe(false); expect(host.pikachuFollower.visible).toBe(false);
+      r.wait(59); expect(host.state).toBe('party_menu'); r.step();
+    }
+    expect(host.state).toBe('field_move_return');
+    const reads = r.read.mock.calls.length, syncs = r.sync.mock.calls.length;
+    const sequence = host.fieldMoveReturn!;
+    const n = currentMapCloseFrames(host.mapName, { x: host.player.mapStepX, y: host.player.mapStepY });
+    expect(sequence.closeFrames).toBe(n - 4);
+    for (let age = 1; age <= 37; age++) r.step();
+    for (let frame = 1; frame <= n - 4; frame++) r.step();
+    expect(host.state).toBe('escape_rope');
+    for (let frame = 0; frame < 1000 && host.state !== 'overworld'; frame++) {
+      r.step(); await Promise.resolve();
+    }
+    expect([host.state, host.mapName, host.player.mapStepX, host.player.mapStepY, host.player.direction])
+      .toEqual(['overworld', 'VermilionCity', 11, 4, 'down']);
+    expect(host.ow.curMapLoaded1).toBe(true); expect(host.ow.curMapLoaded2).toBe(true);
+    expect(isNoNpcFacePlayer()).toBe(false);
+    expect(r.read).toHaveBeenCalledTimes(reads); expect(r.sync).toHaveBeenCalledTimes(syncs);
+    expect([mon.currentHp, mon.moves[0].pp, mon.status, host.money]).toEqual(saved);
+    expect(host.lastBlackoutWarp).toEqual({ destMap: 'VermilionCity', destWarpId: 0 });
+    for (let frame = 0; frame < 20 && host.ow.curMapLoaded1; frame++) r.step();
+    expect(host.ow.curMapLoaded1).toBe(false);
+    expect(getFirstLockTrashCanIndex()).not.toBe(0x7f);
+    expect(getFirstLockTrashCanIndex() % 2).toBe(0);
+  });
+
+  it.each(['escape_rope', 'blackout'] as const)('%s sets the Vermilion EnterMap bits and rolls the first trash can', async arrival => {
+    await loadFieldMap('PewterCity');
+    host.lastBlackoutWarp = { destMap: 'VermilionCity', destWarpId: 0 };
+    host.ow.doorExitStep = false; host.ow.justWarped = false; host.ow.standingOnWarp = false;
+    setNoNpcFacePlayer(true); setFirstLockTrashCanIndex(0x7f);
+    const r = driver();
+    if (arrival === 'escape_rope') {
+      host.beginEscapeRope();
+      for (let frame = 0; frame < 1000 && host.state !== 'overworld'; frame++) {
+        r.step(); await Promise.resolve();
+      }
+    } else {
+      host.handleBlackoutWarp(); await host.finishFade();
+    }
+    expect([host.state, host.mapName, isNoNpcFacePlayer()]).toEqual(['overworld', 'VermilionCity', false]);
+    for (let frame = 0; frame < 20 && host.ow.curMapLoaded1; frame++) r.step();
+    expect(host.ow.curMapLoaded1).toBe(false);
+    expect(getFirstLockTrashCanIndex()).not.toBe(0x7f);
+    expect(getFirstLockTrashCanIndex() % 2).toBe(0);
+  });
+
+  it.each(['PewterCity', 'PewterPokecenter'] as const)('FLASH waits for its prompt twice in %s and returns without changing the map or party', async mapName => {
+    await loadFieldMap(mapName); setFlag('BADGE_1');
+    host.ow.doorExitStep = false; host.ow.justWarped = false; host.ow.standingOnWarp = false;
+    host.player.setTilePosition(mapName === 'PewterCity' ? 16 : 3, mapName === 'PewterCity' ? 16 : 4);
+    host.player.direction = 'up';
+    const originalMap = host.gameMap.mapData!.name;
+    const originalBlocks = host.gameMap.mapData!.blocks.slice();
+    const position = [host.player.x, host.player.y, host.player.direction] as const;
+    const uses = 2;
+    for (let use = 0; use < uses; use++) {
+      const r = openFieldMenu('FLASH');
+      const selected = host.playerParty[0];
+      const hp = selected.currentHp, pp = selected.moves[0].pp;
+      firstSubmenuAction(r, 'a');
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+      expect(box.isWaitingForInput).toBe(true);
+      expect(box.saveScreen().buffer.length).toBeGreaterThan(0);
+      expect(host.state).toBe('party_menu');
+      r.wait(3); r.step('b');
+      expect(host.state).toBe('field_move_return');
+      const sequence = host.fieldMoveReturn!;
+      const n = currentMapCloseFrames(mapName, { x: host.player.mapStepX, y: host.player.mapStepY });
+      expect(sequence.closeFrames).toBe(n);
+      const reads = r.read.mock.calls.length, syncs = r.sync.mock.calls.length;
+      for (let age = 1; age <= 37; age++) { r.step(); expect(sequence.age).toBe(age); }
+      for (let frame = 1; frame <= n; frame++) r.step();
+      expect(host.state).toBe('overworld');
+      expect([host.gameMap.mapData!.name, host.player.x, host.player.y, host.player.direction])
+        .toEqual([originalMap, ...position]);
+      expect(host.gameMap.mapData!.blocks).toEqual(originalBlocks);
+      expect([selected.currentHp, selected.moves[0].pp]).toEqual([hp, pp]);
+      expect(r.read).toHaveBeenCalledTimes(reads); expect(r.sync).toHaveBeenCalledTimes(syncs);
+
+      const renderPlayer = vi.spyOn(host.player, 'render');
+      host.renderOverworldScene(host.player.getCameraX(), host.player.getCameraY());
+      expect(renderPlayer).not.toHaveBeenCalled(); // V+37+n: the close's last frame.
+      r.step();
+      host.renderOverworldScene(host.player.getCameraX(), host.player.getCameraY());
+      expect(renderPlayer).not.toHaveBeenCalled(); // V+38+n: first OverworldLoop DelayFrame.
+      r.step();
+      host.renderOverworldScene(host.player.getCameraX(), host.player.getCameraY());
+      expect(renderPlayer).toHaveBeenCalled(); // V+39+n: first pass and control.
+      renderPlayer.mockRestore();
+    }
   });
 
   it.each(['FLY', 'SURF', 'STRENGTH', 'FLASH'] as const)('%s without its badge uses the ordinary badge refusal', move => {

@@ -5876,6 +5876,62 @@
         "program": "_VermilionDockUnusedText"
       }
     ],
+    "VermilionGymGentlemanEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymGentlemanEndBattleText"
+      }
+    ],
+    "VermilionGymGymGuideText.BeatLTSurgeText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymGymGuideBeatLTSurgeText"
+      }
+    ],
+    "VermilionGymGymGuideText.ChampInMakingText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymGymGuideChampInMakingText"
+      }
+    ],
+    "VermilionGymLTSurgeReceivedTM24Text": [
+      {
+        "op": "far",
+        "program": "_VermilionGymLTSurgeReceivedTM24Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "far",
+        "program": "_TM24ExplanationText"
+      }
+    ],
+    "VermilionGymLTSurgeTM24NoRoomText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymLTSurgeTM24NoRoomText"
+      }
+    ],
+    "VermilionGymLTSurgeThunderBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymLTSurgeThunderBadgeInfoText"
+      }
+    ],
+    "VermilionGymSailorEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymSailorEndBattleText"
+      }
+    ],
+    "VermilionGymSuperNerdEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymSuperNerdEndBattleText"
+      }
+    ],
     "VermilionGymTrashText": [
       {
         "op": "far",
@@ -12514,6 +12570,12 @@
         "text": "Switch on!<PROMPT>"
       }
     ],
+    "_TM24ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM24 contains\nTHUNDERBOLT!\fTeach it to an\nelectric POKéMON!<DONE>"
+      }
+    ],
     "_TM34ExplanationText": [
       {
         "op": "text",
@@ -13050,6 +13112,62 @@
       {
         "op": "text",
         "text": "<DONE>"
+      }
+    ],
+    "_VermilionGymGentlemanEndBattleText": [
+      {
+        "op": "text",
+        "text": "Stop!\nYou're very good!<PROMPT>"
+      }
+    ],
+    "_VermilionGymGymGuideBeatLTSurgeText": [
+      {
+        "op": "text",
+        "text": "Whew! That match\nwas electric!<DONE>"
+      }
+    ],
+    "_VermilionGymGymGuideChampInMakingText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fLT.SURGE has a\nnickname. People\nrefer to him as\nthe Lightning\nAmerican!\fHe's an expert on\nelectric POKéMON!\fBirds and water\nPOKéMON are at\nrisk! Beware of\nparalysis too!\fLT.SURGE is very\ncautious!\fYou'll have to\nbreak a code to\nget to him!<DONE>"
+      }
+    ],
+    "_VermilionGymLTSurgeReceivedTM24Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received \n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_VermilionGymLTSurgeTM24NoRoomText": [
+      {
+        "op": "text",
+        "text": "Yo kid, make room\nin your pack!<DONE>"
+      }
+    ],
+    "_VermilionGymLTSurgeThunderBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "The THUNDERBADGE\ncranks up your\nPOKéMON's SPEED!\fIt also lets your\nPOKéMON FLY any-\ntime, kid!\fYou're special,\nkid! Take this!<DONE>"
+      }
+    ],
+    "_VermilionGymSailorEndBattleText": [
+      {
+        "op": "text",
+        "text": "Wow!\nSurprised me!<PROMPT>"
+      }
+    ],
+    "_VermilionGymSuperNerdEndBattleText": [
+      {
+        "op": "text",
+        "text": "Fried!<PROMPT>"
       }
     ],
     "_VermilionGymTrashText": [
@@ -15092,6 +15210,35 @@
       {
         "call": "text",
         "program": "CeruleanGymMistyTM11NoRoomText"
+      }
+    ],
+    "VermilionGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "VermilionGymLTSurgeThunderBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "VermilionGymLTSurgeReceivedTM24Text"
+      },
+      {
+        "call": "text",
+        "program": "VermilionGymLTSurgeTM24NoRoomText"
       }
     ],
     "VermilionCity_TextPointers": [

@@ -11,18 +11,26 @@ export class EscapeRopeAnimation {
   direction: Direction;
   offsetY = 0;
   white = 0;
-  private readonly savedDirection: Direction;
+  private readonly departure: Direction;
   private facing = 0;
+  private departureSpritesHidden = 0;
   private delay = 16;
   private hold = 0;
   private row = 0;
-  private frames = 3;
+  private frames = 5;
   private sound: EscapeRopeSound | null = null;
   private startMusic = false;
 
-  constructor(facing: Direction) {
-    this.savedDirection = facing;
+  constructor(facing: Direction, hideDepartureSprites = false) {
+    this.departure = facing;
     this.direction = facing;
+    if (hideDepartureSprites) this.departureSpritesHidden = 2;
+  }
+
+  get departureDirection(): Direction { return this.departure; }
+  get hideDepartureSprites(): boolean { return this.departureSpritesHidden > 0; }
+  get standingDownPicture(): boolean {
+    return this.phase === 'rise' || this.phase === 'fall' || (this.phase === 'extra' && this.offsetY === -80);
   }
 
   takeSound(): EscapeRopeSound | null {
@@ -44,13 +52,16 @@ export class EscapeRopeAnimation {
   loaded(): void {
     if (this.phase !== 'load') throw new Error('Escape Rope load out of order');
     this.phase = 'entryDelay';
-    this.frames = 3; // EnterMapAnim's Delay3 before GBFadeInFromWhite
+    this.frames = 32; // SpecialEnterMap 20 + LoadMapData 5 + player graphics 4 + EnterMapAnim Delay3.
     this.offsetY = -80; // $ec to $3c in five 16-pixel steps
     this.white = 1;
     this.row = 0;
+    this.direction = 'down'; // SpecialEnterMap calls ResetPlayerSpriteData before EnterMapAnim.
+    this.facing = 0; // InitFacingDirectionList starts the entry spin at DOWN.
   }
 
   tick(audioFading = false): void {
+    if (this.departureSpritesHidden > 0) this.departureSpritesHidden--;
     switch (this.phase) {
       case 'prelude':
         if (--this.frames === 0) { this.phase = 'music'; this.startMusic = true; }
@@ -69,11 +80,11 @@ export class EscapeRopeAnimation {
       case 'rise':
         if (this.hold > 0) { this.hold--; break; }
         if (this.row === 0) this.sound = 'teleport_exit1';
-        this.rotate();
+        this.direction = 'down'; // The assembly passes the delay byte as the facing-list pointer.
         this.offsetY -= 16;
         this.row++;
         if (this.row === 5) { this.phase = 'extra'; this.frames = 10; }
-        else this.hold = 2; // DelayFrames(3): two hold ticks, then the next step
+        else this.hold = 1; // GetPlayerTeleportAnimFrameDelay is 3 on DMG and 2 on SGB/CGB.
         break;
       case 'extra':
         if (--this.frames === 0) { this.phase = 'fadeOut'; this.frames = 0; this.tick(); }
@@ -85,7 +96,7 @@ export class EscapeRopeAnimation {
         break;
       case 'load': break;
       case 'entryDelay':
-        if (--this.frames === 0) { this.phase = 'fadeIn'; this.frames = 0; this.tick(); }
+        if (--this.frames === 0) { this.phase = 'fadeIn'; this.frames = 0; }
         break;
       case 'fadeIn':
         this.white = 1 - Math.ceil(++this.frames / 8) / 3;
@@ -97,7 +108,7 @@ export class EscapeRopeAnimation {
         break;
       case 'fall':
         if (this.hold > 0) { this.hold--; break; }
-        this.rotate();
+        this.direction = 'down'; // Same pointer bug as the rise.
         this.offsetY += 16;
         this.row++;
         if (this.row === 5) {
@@ -105,13 +116,13 @@ export class EscapeRopeAnimation {
           this.phase = 'entrySpin';
           this.delay = 0;
           this.tick(); // PlaySound is followed by PlayerSpinInPlace in the same frame
-        } else this.hold = 2;
+        } else this.hold = 1;
         break;
       case 'entrySpin':
         if (this.hold > 0) { this.hold--; break; }
         this.rotate();
         this.delay++;
-        if (this.delay === 8) { this.direction = this.savedDirection; this.phase = 'done'; }
+        if (this.delay === 8) { this.direction = 'down'; this.phase = 'done'; }
         else this.hold = this.delay - 1;
         break;
       case 'done': break;

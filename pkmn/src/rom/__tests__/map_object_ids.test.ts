@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 72 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(72); // C2 checkpoint-04 adds the Captain's room to checkpoint-03's 71 maps.
+it('every NPC of all 73 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(73); // C3 checkpoint-04 adds Vermilion Gym to the 72-map set.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 72 maps is its pret object_event, once, in ROM order', () =
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(292); // C2 checkpoint-04 adds the Captain to checkpoint-03's 291 objects.
+  expect(npcs).toBe(297); // C3 checkpoint-04 adds Vermilion Gym's five object events.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {

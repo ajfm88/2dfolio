@@ -475,6 +475,7 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Museum2F:            { offset: symToOffset(0x17, 0x41c4), bank: 0x17, count: 7 },
   PewterGym:           { offset: symToOffset(0x17, 0x4312), bank: 0x17, count: 6 },
   CeruleanGym:         { offset: symToOffset(0x17, 0x461a), bank: 0x17, count: 7 },
+  VermilionGym:        { offset: symToOffset(0x17, 0x49de), bank: 0x17, count: 8 },
 };
 
 // ── Palette Data ──────────────────────────────────────────────

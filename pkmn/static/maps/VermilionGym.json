@@ -1,0 +1,263 @@
+{
+  "name": "VermilionGym",
+  "width": 5,
+  "height": 9,
+  "tileset": "GYM",
+  "connections": [],
+  "blocks": [
+    44,
+    37,
+    37,
+    38,
+    44,
+    44,
+    5,
+    5,
+    5,
+    44,
+    42,
+    43,
+    5,
+    42,
+    43,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    5,
+    41,
+    5,
+    40,
+    5,
+    5,
+    17,
+    5,
+    16,
+    5,
+    5,
+    5,
+    4,
+    5,
+    5
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 4,
+      "y": 17,
+      "destMap": "VermilionCity",
+      "destWarpId": 3
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "destMap": "VermilionCity",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "lt_surge",
+      "sprite": "rocker",
+      "x": 5,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 9,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "When I was in the\nArmy, LT.SURGE\nwas my strict CO!",
+      "direction": "left",
+      "trainerClass": "GENTLEMAN",
+      "trainerParty": 2,
+      "sightRange": 3,
+      "endBattleText": "Stop!\nYou're very good!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "VermilionGymGentlemanEndBattleText",
+        "lose": "VermilionGymGentlemanEndBattleText"
+      },
+      "afterBattleText": "The door won't\nopen?\fLT.SURGE always\nwas cautious!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "super_nerd",
+      "sprite": "super_nerd",
+      "x": 3,
+      "y": 8,
+      "movement": "stay",
+      "dialogue": "I'm a lightweight,\nbut I'm good with\nelectricity!",
+      "direction": "left",
+      "trainerClass": "ROCKER",
+      "trainerParty": 0,
+      "sightRange": 2,
+      "endBattleText": "Fried!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "VermilionGymSuperNerdEndBattleText",
+        "lose": "VermilionGymSuperNerdEndBattleText"
+      },
+      "afterBattleText": "OK, I'll talk!\fLT.SURGE said he\nhid door switches\ninside something!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "sailor",
+      "sprite": "sailor",
+      "x": 0,
+      "y": 10,
+      "movement": "stay",
+      "dialogue": "This is no place\nfor kids!",
+      "direction": "right",
+      "trainerClass": "SAILOR",
+      "trainerParty": 7,
+      "sightRange": 3,
+      "endBattleText": "Wow!\nSurprised me!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "VermilionGymSailorEndBattleText",
+        "lose": "VermilionGymSailorEndBattleText"
+      },
+      "afterBattleText": "LT.SURGE set up\ndouble locks!\nHere's a hint!\fWhen you open the\n1st lock, the 2nd\nlock is right\nnext to it!"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "gym_guide",
+      "sprite": "gym_guide",
+      "x": 4,
+      "y": 14,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 3,
+      "y": 14,
+      "scriptId": "VERMILION_GYM_STATUES",
+      "facing": "up"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "scriptId": "VERMILION_GYM_STATUES",
+      "facing": "up"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "scriptId": "PRINT_TRASH_TEXT"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 0
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 1
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 2
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 3
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 4
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 5
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 6
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 7
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 8
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 9
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 10
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 11
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 12
+    },
+    {
+      "x": 9,
+      "y": 9,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 13
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "scriptId": "VERMILION_GYM_TRASH",
+      "argument": 14
+    }
+  ]
+}

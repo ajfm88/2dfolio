@@ -45,7 +45,7 @@ const noSprites = (): void => {};
 export type Interaction = { npc: Npc }
   | { text: string; preDialogue?: true; textId?: number }
   | { item: string; flag: string }
-  | { scriptId: string }
+  | { scriptId: string; argument?: number }
   | { program: string; preDialogue: true };
 
 /** PrintBookshelfText's predef, as the interaction the shared display builder runs. */
@@ -213,7 +213,7 @@ export class Player {
       // The routine's own `cp SPRITE_FACING_*; ret nz` (OpenPokemonCenterPC, GymStatues, DisplayOakLabEmailText,
       // PrintBenchGuyText's table). hItemAlreadyFound stays 0, so OverworldLoop restarts: no bookshelf, sign or sprite.
       if (hiddenEvent.facing && hiddenEvent.facing !== this.direction) return null;
-      if (hiddenEvent.scriptId) return { scriptId: hiddenEvent.scriptId };
+      if (hiddenEvent.scriptId) return { scriptId: hiddenEvent.scriptId, ...(hiddenEvent.argument === undefined ? {} : { argument: hiddenEvent.argument }) };
       if (hiddenEvent.item && hiddenEvent.flag) {
         if (!hiddenItemFound(hiddenEvent.flag)) return { item: hiddenEvent.item, flag: hiddenEvent.flag };
       } else if (hiddenEvent.program) {

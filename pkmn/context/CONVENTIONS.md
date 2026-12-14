@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 9,425/9,425** as of 2026-12-11 (C3 checkpoint-02b, note 268). No-ROM **8,824 pass / 601 skip**, 413 files. Both full suites used `--maxWorkers=2`; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 9,496/9,496** as of 2026-12-12 (C3 checkpoint-04, note 268). No-ROM **8,893 pass / 603 skip**, 414 files. Run both full suites with `--maxWorkers=8` (measured 2026-12-12 on this PC, no-ROM: 2 workers 109 s, 4 64 s, 8 42 s, 16 30 s), once each on the final code; use focused tests before that; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save

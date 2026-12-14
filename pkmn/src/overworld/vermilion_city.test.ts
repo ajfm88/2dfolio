@@ -80,10 +80,10 @@ describe('C1 checkpoint-03 Vermilion City: extracted data', () => {
     const warps = map('VermilionCity').warps;
     expect(warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
       [11, 3, 'VermilionPokecenter', 0], [9, 13, 'PokemonFanClub', 0], [23, 13, 'VermilionMart', 0],
-      [12, 19, 'UnknownMap_92', 0], [23, 19, 'VermilionPidgeyHouse', 0], [18, 31, 'VermilionDock', 0],
+      [12, 19, 'VermilionGym', 0], [23, 19, 'VermilionPidgeyHouse', 0], [18, 31, 'VermilionDock', 0],
       [19, 31, 'VermilionDock', 0], [15, 13, 'VermilionTradeHouse', 0], [7, 3, 'VermilionOldRodHouse', 0],
     ]);
-    expect(warps.filter(w => w.destMap.startsWith('UnknownMap_'))).toHaveLength(1);
+    expect(warps.filter(w => w.destMap.startsWith('UnknownMap_'))).toHaveLength(0);
   });
 
   it('has seven signs at the ROM coordinates, text IDs 8 to 14, with the texts pret prints', () => {
@@ -497,13 +497,12 @@ describe('C1 checkpoint-03 Vermilion City: the hidden item, the saves and the do
     expect(host.bag.getCount('MAX_ETHER')).toBe(1);
   });
 
-  it('the unextracted Gym door leaves the player on Vermilion City', async () => {
+  it('the Gym door enters Vermilion Gym', async () => {
     await world('VermilionCity', 9, 14, []);
-    for (const destMap of ['UnknownMap_92']) {
-      await host.handleWarpLoad(destMap, 0);
-      expect(host.gameMap.mapData?.name, destMap).toBe('VermilionCity');
-      expect(host.state).toBe('overworld');
-    }
+    await host.handleWarpLoad('VermilionGym', 0);
+    expect(host.gameMap.mapData?.name).toBe('VermilionGym');
+    expect([host.player.mapStepX, host.player.mapStepY, host.player.direction]).toEqual([4, 17, 'up']);
+    expect(host.state).toBe('overworld');
   });
 
   it('with an S.S. TICKET the sailor lets the player pass and the dock door at (18,31) enters the Dock', async () => {

@@ -58,6 +58,7 @@
     "DiglettsCave": 197,
     "DiglettsCaveRoute11": 85,
     "VermilionCity": 5,
+    "VermilionGym": 92,
     "VermilionDock": 94,
     "SSAnne1F": 95,
     "SSAnne2F": 96,
@@ -401,6 +402,13 @@
       5,
       19,
       62
+    ],
+    "VermilionGym": [
+      33,
+      16,
+      12,
+      19,
+      36
     ],
     "VermilionDock": [],
     "SSAnne1F": [

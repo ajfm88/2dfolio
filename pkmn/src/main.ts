@@ -2,8 +2,10 @@ import { getPikachuEmotionModifier, setPikachuEmotionModifier } from './pikachu/
 import { loadVitaminStats } from './menus/field_vitamin';
 import type { FieldEvolutionPort } from './menus/field_stone';
 import { mapChangeSound } from './overworld/map_change_sound';
-import { escapeRopeDestination, escapeRopeItemUse } from './overworld/escape_rope';
+import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
+import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
+import { FieldMoveReturn } from './overworld/field_move_return';
 import { CutSequence } from './overworld/cut_sequence';
 import { loadCutData, getCutData, getCutTileInFront } from './overworld/cut';
 import { cutSpriteTiles } from './overworld/cut_picture';
@@ -231,8 +233,10 @@ type GameState =
   | "evolution"
   | "battle_return"
   | "walking_poison"
+  | "field_move_return"
   | "escape_rope"
-  | "cut";
+  | "cut"
+  | "gym_door_redraw";
 let state: GameState = "title_screen";
 let pikachuEmotionFromScript = false;
 let stateBeforeMenu: GameState = "overworld"; // where to return after start_menu/textbox
@@ -241,8 +245,14 @@ let menuClose: CloseSequence | null = null;
 let closingSave = false;
 let closeForEscapeRope = false;
 let escapeRope: EscapeRopeAnimation | null = null;
+let escapeRopePreviousImageIndex: Player['imageIndexOverride'] | undefined;
+let fieldMoveReturn: FieldMoveReturn | null = null;
+let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | null = null;
+let landingSpritesSuppressed = false;
 let cutSequence: CutSequence | null = null;
 let escapeRopeLoading = false;
+let vermilionGymDoorRedraw: VermilionGymDoorRedraw | null = null;
+let vermilionGymDoorPassPending = false;
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "p") {
@@ -1424,6 +1434,7 @@ const MAP_MUSIC: Record<string, string> = {
   Museum1F: 'cities1',
   Museum2F: 'cities1',
   PewterGym: 'gym',
+  VermilionGym: 'gym',
 };
 
 /** Get the music track for a map, or null if unknown. */
@@ -1478,14 +1489,38 @@ function warpToMap(destMapName: string, destWarpId: number, forceStepDown = fals
 }
 
 /** HandleFlyWarpOrDungeonWarp after a successful Escape Rope closes START. */
-function beginEscapeRope(): void {
+function beginEscapeRope(hideDepartureSprites = false): void {
   closeForEscapeRope = false;
   cancelPendingMapMusic();
   // The bike stays on through LeaveMapAnim: StopBikeSurf runs after the spin (loadEscapeRopeDestination).
   updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
-  escapeRope = new EscapeRopeAnimation(player.direction);
+  if (escapeRopePreviousImageIndex === undefined) escapeRopePreviousImageIndex = player.imageIndexOverride;
+  escapeRope = new EscapeRopeAnimation(player.direction, hideDepartureSprites);
   escapeRopeLoading = false;
   state = 'escape_rope';
+}
+
+/** Teleport sets its fly/escape flags after PrintText and before DelayFrames(60). */
+function prepareFieldWarpMove(): void {
+  pikachuFollower.visible = false; // EnableHidePikachuWhileLeavingMap
+  fieldWarpMoveUse(); // Both handlers clear BIT_NO_BATTLES; neither changes HP, PP, status or money.
+}
+
+/** StartMenu_Pokemon's successful field move leaves through .goBackToMap, then CloseTextDisplay. */
+function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH', prepared = false): void {
+  const warp = move === 'DIG' || move === 'TELEPORT';
+  if (warp && !prepared) prepareFieldWarpMove();
+  const n = currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY });
+  const closeFrames = Math.max(1, n - (warp ? 4 : 0)); // BIT_FLY_WARP skips LoadPlayerSpriteGraphics.
+  fieldMoveReturnMove = move;
+  fieldMoveReturn = new FieldMoveReturn(closeFrames, gameMap,
+    () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
+  state = 'field_move_return';
+}
+
+function restoreEscapeRopePlayerImage(): void {
+  if (escapeRopePreviousImageIndex !== undefined) player.imageIndexOverride = escapeRopePreviousImageIndex;
+  escapeRopePreviousImageIndex = undefined;
 }
 
 /** ItemUseBicycle's reload, default-music selection and temporary GotOn text state. */
@@ -1537,12 +1572,18 @@ async function loadEscapeRopeDestination(): Promise<void> {
     ow.justWarped = false;
     ow.doorExitStep = false;
     ow.standingOnWarp = false;
+    ow.curMapLoaded1 = true; // EnterMap: Vermilion's first Lock Trash Can roll.
+    ow.curMapLoaded2 = true; // EnterMap's map callbacks.
+    setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER.
     ow.pikachuDeferredSpawn = false;
+    player.direction = 'down'; // SpecialEnterMap -> ResetPlayerSpriteData before EnterMapAnim.
     pikachuFollower.visible = false; // EnterMapAnim re-enables it after the spin
     escapeRope?.loaded();
     escapeRopeLoading = false;
   } catch (error) {
     console.error('Escape Rope warp failed', error);
+    if (escapeRope) player.direction = escapeRope.departureDirection;
+    restoreEscapeRopePlayerImage();
     escapeRope = null;
     escapeRopeLoading = false;
     fadeAlpha = 0;
@@ -1598,6 +1639,9 @@ async function blackoutEnterMap(): Promise<void> {
   ow.destinationWarpId = 0xff; // LoadSpecialWarpData
   npcs = result.npcs;
   Object.assign(ow, enterMapCounters(ow));
+  ow.curMapLoaded1 = true; // EnterMap: Vermilion's first Lock Trash Can roll.
+  ow.curMapLoaded2 = true; // EnterMap's map callbacks.
+  setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER.
 
   player.direction = 'down';
 
@@ -1889,13 +1933,26 @@ function runOverworldFrame(isPass: boolean): boolean {
     const mapAction = runMapScript(deps, ow);
     if (mapAction) {
       handleOverworldAction(mapAction);
-      if (!pendingEngage) player.cancelPrepared();
+      if (mapAction.type !== 'vermilionGymDoorRedraw' && !pendingEngage) player.cancelPrepared();
       return true;
     }
     readJoypad(player.simulating);
   }
   if (isPass) restOfPass(deps);
   return false;
+}
+
+/** Continue the same prepared pass after RedrawMapView's last DelayFrame. */
+function finishVermilionGymDoorPass(): void {
+  const deps = overworldDeps();
+  const mapAction = player.mapScriptBoundary ? runMapScript(deps, ow) : null;
+  if (mapAction) {
+    handleOverworldAction(mapAction);
+    if (mapAction.type !== 'vermilionGymDoorRedraw' && !pendingEngage) player.cancelPrepared();
+    return;
+  }
+  readJoypad(player.simulating);
+  restOfPass(deps);
 }
 
 /** EnterMap's UpdateSprites after a battle (.battleOccurred → EnterMap): sprites aren't
@@ -1962,11 +2019,12 @@ function gameTick(): void {
   if (inPassState && (!prevTickInPassState || movementBlocking)) passClock.reset();
   prevTickInPassState = inPassState;
   const isPass = inPassState && !movementBlocking && passClock.tick();
+  if (state === 'overworld' && isPass && landingSpritesSuppressed) landingSpritesSuppressed = false;
   // EmotionBubble's DelayFrames read nothing. item_menu owns its own joypad read.
   const sessionOwnInput = state === 'dex' || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
-  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
+  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
 
   if (state === "splash") {
     // Waiting for mouse click — no game logic
@@ -2137,7 +2195,8 @@ function gameTick(): void {
     } else if (action === "exit") {
       closingSave = false;
       // StartMenuSession already ran CloseStartMenu's read and five-frame copy.
-      menuClose = new CloseSequence(currentMapCloseFrames(getMapName(), { x: player.mapStepX, y: player.mapStepY }),
+      const closeCost = currentMapCloseFrames(getMapName(), { x: player.mapStepX, y: player.mapStepY });
+      menuClose = new CloseSequence(closeForEscapeRope ? closeCost - 4 : closeCost,
         () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
       state = 'menu_closing';
     }
@@ -2155,16 +2214,23 @@ function gameTick(): void {
     const tileInFront = getCutTileInFront(gameMap, facing);
     const partyResult = partyMenu.update(isPressed, {
       hasBadge: flag => hasFlag(flag),
+      mapName: gameMap.mapData?.name ?? currentMapName,
       tileset: gameMap.mapData?.tileset ?? '',
       tileInFront,
     });
     const cutMonName = partyMenu.takeCutMonName();
+    const fieldMovePreparation = partyMenu.takeFieldMovePreparation();
+    const fieldMove = partyMenu.takeFieldMoveSuccess();
+    if (fieldMovePreparation !== null) prepareFieldWarpMove();
     if (cutMonName !== null) {
       cutSequence = new CutSequence(gameMap, facing.tx, facing.ty, cutMonName, tileInFront === 0x52,
         () => playSFX('cut'),
         () => currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY }),
         () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
       state = 'cut';
+    } else if (fieldMove !== null) {
+      // FLASH clears wMapPalOffset only; no loaded map uses the dark palette.
+      beginFieldMoveReturn(fieldMove, fieldMove === 'TELEPORT');
     } else if (partyResult === "close") {
       returnToStart('party');
     } else if (wasStatusScreen && !partyMenu.statusScreenActive) {
@@ -2175,6 +2241,17 @@ function gameTick(): void {
   } else if (state === 'cut') {
     cutSequence!.frame();
     if (cutSequence!.complete) { cutSequence = null; state = 'overworld'; }
+  } else if (state === 'field_move_return') {
+    const sequence = fieldMoveReturn;
+    if (!sequence) throw new Error('field-move return sequence is missing');
+    sequence.frame();
+    if (sequence.complete) {
+      const move = fieldMoveReturnMove;
+      fieldMoveReturn = null;
+      fieldMoveReturnMove = null;
+      if (move === 'DIG' || move === 'TELEPORT') beginEscapeRope(true);
+      else { landingSpritesSuppressed = true; state = 'overworld'; }
+    }
   } else if (state === "item_menu") {
     const third = textBgTransfer.enabled ? textBgTransfer.nextPortion : null;
     const bagShown = bagMenu.tiles.saveVisibleTiles();
@@ -2199,12 +2276,24 @@ function gameTick(): void {
       startMenu.closeAfterItemUse();
       state = 'start_menu';
     }
+  } else if (state === 'gym_door_redraw') {
+    const redraw = vermilionGymDoorRedraw;
+    if (!redraw) throw new Error('Vermilion Gym door redraw state is missing');
+    if (redraw.tick()) {
+      vermilionGymDoorRedraw = null;
+      state = 'overworld';
+      if (vermilionGymDoorPassPending) {
+        vermilionGymDoorPassPending = false;
+        finishVermilionGymDoorPass();
+      }
+    }
   } else if (state === 'escape_rope') {
     const animation = escapeRope;
     if (!animation) throw new Error('Escape Rope animation state is missing');
     animation.tick(isAudioFadingOut());
     if (animation.takeStartMusic()) fadeOutAndStopMusic(4); // after UpdateSprites + Delay3
     player.direction = animation.direction;
+    player.imageIndexOverride = animation.standingDownPicture ? 0 : escapeRopePreviousImageIndex ?? null;
     fadeAlpha = animation.white;
     const sound = animation.takeSound();
     if (sound) void playSFX(sound);
@@ -2213,6 +2302,7 @@ function gameTick(): void {
     // visible spin; keep controls locked while TELEPORT_ENTER_1 rings out.
     if (animation.complete && isSoundFinished()) {
       escapeRope = null;
+      restoreEscapeRopePlayerImage();
       fadeAlpha = 0;
       pikachuFollower.visible = shouldPikachuFollow(playerParty);
       // EnterMapAnim chooses PIKACHU_SPAWN_RIGHT after the ordinary-tile spin.
@@ -2607,6 +2697,7 @@ function drawUiLayer(): void {
           (cutSequence.postAge < 0 || cutSequence.postAge < cutSequence.endPostAge + 4))
         uiTiles.cover(0, 96, 160, 48);
       break;
+    case 'field_move_return': break;
     case 'overworld':
     case 'script':
     case 'emotion_bubble':
@@ -2770,9 +2861,12 @@ function gameLoop(now = 0): void {
     renderWalkingPoison();
   } else if (state === 'cut') {
     renderCutScene();
+  } else if (state === 'field_move_return') {
+    renderFieldMoveReturn();
+  } else if (state === 'gym_door_redraw') {
+    renderOverworldScene(player.getCameraX(), player.getCameraY());
   } else if (state === 'escape_rope') {
-    clear();
-    renderOverworldScene(player.getCameraX(), player.getCameraY(), false, escapeRope?.offsetY ?? 0);
+    renderEscapeRopeScene();
   } else if (state === "party_menu") {
     partyMenu.render();
   } else if (state === "item_menu") {
@@ -2875,6 +2969,20 @@ function renderCutScene(): void {
   if (sequence.visibleBox) sequence.text.renderRetained();
 }
 
+function renderFieldMoveReturn(): void {
+  const sequence = fieldMoveReturn;
+  if (!sequence) return;
+  clear();
+  if (sequence.white) { drawFadeOverlay(1); return; }
+  renderOverworldScene(player.getCameraX(), player.getCameraY(), false, 0, { drawActors: false });
+}
+
+function renderEscapeRopeScene(): void {
+  clear();
+  renderOverworldScene(player.getCameraX(), player.getCameraY(), false, escapeRope?.offsetY ?? 0,
+    { drawActors: !escapeRope?.hideDepartureSprites });
+}
+
 /**
  * The map and its sprites, lowest OAM priority drawn first, each with its grass priority;
  * then the OAM shadows, under every sprite pixel. Ordinarily the NPCs, Pikachu, then the
@@ -2888,6 +2996,7 @@ interface ScenePicture {
   beforeBlock?: { bx: number; by: number; id: number; thirds: number };
 }
 function renderOverworldScene(camX: number, camY: number, invertBg = false, playerOffsetY = 0, picture?: ScenePicture): void {
+  const drawActors = picture?.drawActors !== false && !landingSpritesSuppressed;
   // The departure's BG0 lives only until the Dock is left: a later visit loads a fresh map view.
   if (currentMapName !== 'VermilionDock' && getDockDepartureVisual()) clearDockDepartureVisual();
   if (currentMapName === 'VermilionDock') {
@@ -2900,7 +3009,7 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
     if (stage === 'departed' || (!dockDeparture && hasFlag('SS_ANNE_LEFT'))) {
       renderDockDepartureMap(gameMap, camX, camY, stage === 'departed' ? dockDeparture?.model : undefined);
       picture?.beforeActors?.();
-      if (picture?.drawActors !== false) renderFieldActors(camX, camY, invertBg, playerOffsetY);
+      if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY);
       return;
     }
   }
@@ -2917,7 +3026,7 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
     }
   }
   picture?.beforeActors?.();
-  if (picture?.drawActors !== false) renderFieldActors(camX, camY, invertBg, playerOffsetY);
+  if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY);
 }
 
 function renderFieldActors(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
@@ -2974,6 +3083,12 @@ function renderPikachuEmotionScene(): void {
 /** Handle an action returned by the overworld controller. */
 function handleOverworldAction(action: OverworldAction): void {
   switch (action.type) {
+    case 'vermilionGymDoorRedraw':
+      vermilionGymDoorRedraw = new VermilionGymDoorRedraw(gameMap, player, action.open);
+      if (vermilionGymDoorRedraw.done) throw new Error('visible Vermilion Gym door redraw completed before it started');
+      vermilionGymDoorPassPending = true;
+      state = 'gym_door_redraw';
+      break;
     case 'pikachuEmotion':
       startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction,
         currentMapName === 'BillsHouse' ? { script: getMapScript('BillsHouse'), metBill2: hasFlag('MET_BILL_2') } : undefined);

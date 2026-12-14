@@ -25,7 +25,7 @@ const CURRENT_MAPS = [
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
   'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
-  'VermilionCity', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
+  'VermilionCity', 'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
@@ -93,6 +93,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   Museum2F: ['youngster', 'gramps', 'scientist', 'brunette_girl', 'hiker'],
   PewterGym: ['super_nerd', 'cooltrainer_m', 'gym_guide'],
   CeruleanGym: ['brunette_girl', 'cooltrainer_f', 'swimmer', 'gym_guide'],
+  VermilionGym: ['rocker', 'gentleman', 'super_nerd', 'sailor', 'gym_guide'],
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
   MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
   CeruleanPokecenter: ['nurse', 'super_nerd', 'gentleman', 'link_receptionist', 'chansey'],
@@ -177,6 +178,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeruleanMelaniesHouse: 5, BikeShop: 4,
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
   VermilionCity: 9, VermilionPokecenter: 6, VermilionMart: 4,
+  VermilionGym: 6,
   // C2 upper decks: Pikachu plus each distinct walking picture. Cabins share pictures across repeated objects.
   VermilionDock: 1, SSAnne1F: 3, SSAnne2F: 3, SSAnne3F: 2, SSAnneB1F: 1, SSAnneBow: 4,
   SSAnneKitchen: 2, SSAnneCaptainsRoom: 2, SSAnne1FRooms: 8, SSAnne2FRooms: 8, SSAnneB1FRooms: 5,

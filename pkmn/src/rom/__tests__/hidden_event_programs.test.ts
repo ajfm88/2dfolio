@@ -64,7 +64,8 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         if (label === 'GymStatues') {
           // tx_pre_id branches on the badge: story/pewter_gym.test.ts pins it.
           expect(predef).toBeNull();
-          expect(event!.scriptId).toBe(map.name === 'CeruleanGym' ? 'CERULEAN_GYM_STATUES' : 'PEWTER_GYM_STATUES');
+          expect(event!.scriptId).toBe(map.name === 'CeruleanGym' ? 'CERULEAN_GYM_STATUES' :
+            map.name === 'VermilionGym' ? 'VERMILION_GYM_STATUES' : 'PEWTER_GYM_STATUES');
           continue;
         }
         if (label === 'AerodactylFossil' || label === 'KabutopsFossil') {
@@ -91,6 +92,12 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(predef).toBeNull();
           expect(event!.scriptId).toBe('BILLS_HOUSE_PC');
           expect(event!.program).toBeUndefined();
+          continue;
+        }
+        if (map.name === 'VermilionGym' && (label === 'PrintTrashText' || label === 'GymTrashScript')) {
+          // The plain can and indexed puzzle cans dispatch through the Gym's shared trash script.
+          expect(event!.scriptId).toBe(label === 'PrintTrashText' ? 'PRINT_TRASH_TEXT' : 'VERMILION_GYM_TRASH');
+          expect(programs.VermilionGymTrashText).toBeDefined();
           continue;
         }
         expect(event!.program, `${map.name} (${x},${y}) ${label}`).toBe(predef);

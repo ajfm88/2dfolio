@@ -64,7 +64,7 @@ const MAP_CONSTANTS: Record<string, string> = {
   MT_MOON_B2F: 'MtMoonB2F',
   BIKE_SHOP: 'BikeShop',
   // C1 checkpoint-03: Vermilion City's hidden MAX_ETHER and the Pokecenter's two hidden events (hidden_events.asm).
-  VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter',
+  VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter', VERMILION_GYM: 'VermilionGym',
   // C2 checkpoint-01: both hidden Kitchen trash cans and the Great Ball event (also indexed by hidden_item_coords.asm).
   SS_ANNE_KITCHEN: 'SSAnneKitchen',
   // C2 checkpoint-02: the lower-cabin Hyper Potion uses HiddenItems, which has no facing check.

@@ -42,6 +42,7 @@ import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
+import '../story/vermilion_gym';
 import '../story/route24';
 import '../story/bills_house';
 import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
@@ -69,6 +70,7 @@ import {
   buildOldMan2Script,
 } from '../story/viridian_city';
 import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startTrainerWalkUp } from './map_trainers';
+import { replaceVermilionGymDoorBlock } from './vermilion_gym_door';
 import { mtMoonB2FScript } from './mt_moon_b2f';
 import { ceruleanCityScript } from './cerulean_city';
 import { vermilionCityScript } from './vermilion_city';
@@ -121,6 +123,7 @@ export interface OverworldDeps {
 /** Actions returned to main.ts for state transitions. */
 export type OverworldAction =
   | { type: 'repelExpired' }
+  | { type: 'vermilionGymDoorRedraw'; open: boolean }
   | { type: 'pikachuEmotion' }
   | { type: 'textbox'; text: string; call?: 'text' | 'printText'; autoBox?: boolean; program?: string }
   | { type: 'script'; commands: ScriptCommand[] }
@@ -401,6 +404,12 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
   if (ow.doorExitStep) return null;
+  if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
+    ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.
+    const open = hasFlag('EVENT_2ND_LOCK_OPENED');
+    if (player.mapStepY <= 9) return { type: 'vermilionGymDoorRedraw', open };
+    replaceVermilionGymDoorBlock(deps.gameMap, open); // off-screen ReplaceTileBlock returns without waiting
+  }
   if (currentMapName === 'VermilionDock') {
     if (!hasFlag('STARTED_WALKING_OUT_OF_DOCK')
       && !canRunVermilionDockMapScript(hasFlag('GOT_HM01'))) return null;

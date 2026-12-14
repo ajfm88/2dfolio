@@ -15,7 +15,7 @@ import { setSpriteIndex } from './sprite_index';
 /** The maps whose default script is CheckFightingMapTrainers (trainer_tripwires.test.ts
  *  keeps this in step with pret's scripts/*.asm). */
 export const TRAINER_MAPS: ReadonlySet<string> = new Set([
-  'ViridianForest', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route6', 'Route21', 'Route25', 'Route24',
+  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'Route3', 'Route4', 'Route6', 'Route21', 'Route25', 'Route24',
   'MtMoon1F', 'MtMoonB2F', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',
 ]);
 
@@ -26,6 +26,8 @@ export const TRAINER_SCRIPT = { DEFAULT: 0, START_BATTLE: 1, END_BATTLE: 2, BROC
 export interface TrainerSightState {
   seenByTrainer: boolean;
   engagedNpc: Npc | null;
+  curMapLoaded1?: boolean;
+  curMapLoaded2?: boolean;
 }
 
 export type TrainerScriptAction =
@@ -112,7 +114,13 @@ export function endTrainerBattle(mapName: string, ow: TrainerSightState): void {
   ow.seenByTrainer = false;
   ow.engagedNpc = null;
   setJoyIgnore('none');
-  if (TRAINER_MAPS.has(mapName)) setMapScript(mapName, TRAINER_SCRIPT.DEFAULT);
+  if (TRAINER_MAPS.has(mapName)) {
+    setMapScript(mapName, TRAINER_SCRIPT.DEFAULT);
+    // EndTrainerBattle (home/trainers.asm) rearms both EnterMap callbacks. Route25's
+    // callback already consumes the bit on this pass; VermilionGym needs its second pass.
+    if ('curMapLoaded1' in ow) ow.curMapLoaded1 = true;
+    if ('curMapLoaded2' in ow) ow.curMapLoaded2 = true;
+  }
 }
 
 /**

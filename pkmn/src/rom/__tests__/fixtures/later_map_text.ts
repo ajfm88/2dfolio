@@ -1,4 +1,4 @@
-// Map text added after the frozen text baselines (A5b, A5c1, A5c3d checkpoint-03, A5c3e checkpoint-02). Those tests
+// Map text added after the frozen text baselines (A5b and the later map checkpoints). Those tests
 // prove their own checkpoint's additions and that nothing else changed; later maps' programs and TextPointers tables
 // are listed here once, each with its slice, so the old proofs keep their scope. Every label is checked against
 // pret's symbols in battle_text_data.test.ts.
@@ -318,6 +318,15 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'SSAnneKitchenCook7Text', 'SSAnneKitchenCook7Text.MainCourseIsText', '_SSAnneKitchenCook7MainCourseIsText',
   'SSAnneKitchenCook7SalmonDuSaladText', 'SSAnneKitchenCook7EelsAuBarbecueText', 'SSAnneKitchenCook7PrimeBeefSteakText',
   'VermilionGymTrashText', '_VermilionGymTrashText',
+  // C3 checkpoint-04: the Gym trainers, Guide wrappers/children, and inert Surge pointer texts needed for the full table.
+  'VermilionGymLTSurgeThunderBadgeInfoText', '_VermilionGymLTSurgeThunderBadgeInfoText',
+  'VermilionGymLTSurgeReceivedTM24Text', '_VermilionGymLTSurgeReceivedTM24Text', '_TM24ExplanationText',
+  'VermilionGymLTSurgeTM24NoRoomText', '_VermilionGymLTSurgeTM24NoRoomText',
+  'VermilionGymGentlemanEndBattleText', '_VermilionGymGentlemanEndBattleText',
+  'VermilionGymSuperNerdEndBattleText', '_VermilionGymSuperNerdEndBattleText',
+  'VermilionGymSailorEndBattleText', '_VermilionGymSailorEndBattleText',
+  'VermilionGymGymGuideText.ChampInMakingText', '_VermilionGymGymGuideChampInMakingText',
+  'VermilionGymGymGuideText.BeatLTSurgeText', '_VermilionGymGymGuideBeatLTSurgeText',
 ];
 
 /** The same slice's TextPointers tables. */
@@ -329,7 +338,7 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers',
   'Route5_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
   'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers', 'Route21_TextPointers',
-  'VermilionCity_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
+  'VermilionCity_TextPointers', 'VermilionGym_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
   'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',
   'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
   'SSAnne3F_TextPointers', 'SSAnneBow_TextPointers', 'SSAnneCaptainsRoom_TextPointers',

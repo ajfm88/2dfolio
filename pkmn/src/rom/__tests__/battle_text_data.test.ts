@@ -46,6 +46,7 @@ it('adds exactly 370 non-map programs, leaving link-only and evolution texts out
   // A5c3d checkpoint-03 adds TrainerEndBattleText and _TrainerNameText to the prior 360; A5c3e checkpoint-02 adds
   // DoYouWantToNicknameText and DontHavePokemonText with their two FAR children.
   // V3 checkpoint-01's 25 map programs are later map text (fixtures/later_map_text.ts), not battle programs.
+  // C3 checkpoint-04 adds 17 Vermilion Gym map programs (including Surge's unhandled table targets).
   expect(Object.keys(committed.programs)).toHaveLength(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + cut.length);
   expect(Object.keys(committed.programs).filter(label => !(label in frozen.programs) && !LATER_MAP_PROGRAMS.includes(label) && !machine.includes(label) && !aide.includes(label) && !fieldPoison.includes(label) && !fieldRepel.includes(label) && !trades.includes(label) && !tradeMovie.includes(label) && !vitamin.includes(label) && !refusing.includes(label) && !bicycleText.includes(label))).toHaveLength(370);
   for (const label of ['LinkBattleLostText', '_LinkBattleLostText', 'YouWinText', 'YouLoseText', 'DrawText',
@@ -90,7 +91,7 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
     expect(extracted.programs._MoveNameText[0]).toEqual({ op: 'ram', binding: 'stringBuffer' });
     expect(extracted.programs._ExpPointsText[0]).toEqual({ op: 'decimal', binding: 'expAmountGained', bytes: 2, digits: 4 });
   });
-  it('takes all 370 new symbol addresses from pret symbols, without duplicate addresses or labels', () => {
+  it('takes all new symbol addresses from pret symbols, without duplicate addresses or labels', () => {
     const root = resolve(__dirname, '../../../..');
     const sym = execFileSync('git', ['-C', 'refs/pokeyellow', 'show', 'origin/symbols:pokeyellow.sym'],
       { cwd: root, encoding: 'utf8', windowsHide: true });

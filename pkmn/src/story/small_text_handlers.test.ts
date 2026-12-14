@@ -185,6 +185,8 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 8 }, (_, n) => [`Route3:${n + 2}`, 'A5b4 trainer'])),
       'PewterGym:2': 'A5b4 trainer',
       'CeruleanGym:2': 'A5b4 trainer', 'CeruleanGym:3': 'A5b4 trainer',
+      // C3 checkpoint-04: the three gym trainers use generic headers; Surge's custom text_asm is checkpoint-05.
+      ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`VermilionGym:${n + 1}`, n === 0 ? 'C3 checkpoint-05 Surge text_asm' : 'C3 generic trainer header'])),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     const seen: string[] = [];
@@ -202,14 +204,16 @@ describe('small handlers from the cartridge branches', () => {
     // C1 checkpoint-02 adds Route6:1-6 (the six trainers, excluded above) and Route6Gate:1 (the guard's talk, registered).
     // C1 checkpoint-03 adds VermilionCity:2, :3 and :7 (Gambler1, the sailor, Jenny), VermilionMart:1 (the clerk's mart script) and
     // VermilionPokecenter:1, :4 and :5 (nurse, cable club, Chansey): 128 + 7 = 135. Machop (:5) is a plain text call here, so it is not counted.
+    // C3 checkpoint-04 adds VermilionGym:1-5 (Surge's deferred handler, three generic trainer headers and the Guide): 176 + 5 = 181.
     // C1 checkpoint-04 adds VermilionOldRodHouse:1 (the guru's text_asm handler): 136. The Pidgey (text_far + PlayCry) is a
     // plain text call here, like the Machop, so it is not counted either.
     // C1 checkpoint-05 adds PokemonFanClub:1-5 (the fans, Pokemon and chairman handlers); its receptionist is plain text.
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
-    expect(seen).toHaveLength(176); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
-      'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7', 'VermilionMart:1', 'VermilionOldRodHouse:1',
-      'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
+    expect(seen).toHaveLength(181); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+      'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
+      'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
+      'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
     expect(seen.filter(key => key.startsWith('SSAnne')).sort()).toEqual([
       'SSAnne2F:2', 'SSAnneCaptainsRoom:1',
       'SSAnne1FRooms:1', 'SSAnne1FRooms:2', 'SSAnne1FRooms:3', 'SSAnne1FRooms:4', 'SSAnne1FRooms:10',

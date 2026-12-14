@@ -155,7 +155,7 @@ function buildFossilScript(picture: MonPopupPicture, program: string): ScriptCom
 }
 
 /** Build script commands for scripted hidden events. Returns null if no script. */
-export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext): ScriptCommand[] | null {
+export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext, argument?: number): ScriptCommand[] | null {
   if (scriptId === 'BILLS_HOUSE_PC') {
     if (!ctx || ctx.facing !== 'up') return null;
     if (ctx.hasFlag('LEFT_BILLS_HOUSE_AFTER_HELPING')) return buildBillsHousePokemonListScript();
@@ -180,6 +180,10 @@ export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext)
   if (scriptId === 'VIRIDIAN_SCHOOL_BLACKBOARD') return buildSchoolBlackboardScript();
   if (scriptId === 'TOWN_MAP_TEXT') return buildTownMapSignScript();
   if (scriptId === 'PRINT_TRASH_TEXT') return displayTextID([print('VermilionGymTrashText')]);
+  if (scriptId === 'VERMILION_GYM_TRASH') {
+    if (argument === undefined || argument < 0 || argument > 14) throw new Error(`invalid Vermilion Gym trash index: ${argument}`);
+    return displayTextID([print('VermilionGymTrashText')]);
+  }
   if (scriptId === 'AERODACTYL_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilaerodactyl.png', dimensions: 0x77 }, 'AerodactylFossilText');
   if (scriptId === 'KABUTOPS_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilkabutops.png', dimensions: 0x66 }, 'KabutopsFossilText');
   if (scriptId === 'FAN_CLUB_PICTURE_1') return buildMonPopupScript({ url: '/gfx/sprites/front/78.png', dimensions: 0x77 }, 'FanClubPicture1Text');
@@ -209,7 +213,7 @@ export function bookshelfContext(
  * are text_asm and PrintText into a new box (first glyph +23).
  */
 export function interactionDisplay(
-  interaction: { scriptId: string } | { program: string },
+  interaction: { scriptId: string; argument?: number } | { program: string },
   ctx: TextHandlerContext,
   shelf: BookshelfContext,
 ): ScriptCommand[] | null {
@@ -224,6 +228,9 @@ export function interactionDisplay(
     case 'CERULEAN_GYM_STATUES':
       return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_2') ? 'GymStatueText2' : 'GymStatueText1',
         bindings: { gymCityName: 'CERULEAN CITY', gymLeaderName: 'MISTY' } }]);
+    case 'VERMILION_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_3') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'VERMILION CITY', gymLeaderName: 'LT.SURGE' } }]);
     case 'OAKS_LAB_RIGHT_POSTER':
       // CountSetBits(wPokedexOwned); cp 2; jr c keeps SaveOptionText.
       return displayTextID([{ type: 'printText', box: 'keep',
@@ -244,7 +251,7 @@ export function interactionDisplay(
       return handler ? handler(ctx) : null;
     }
     default:
-      return getHiddenEventScript(interaction.scriptId, ctx);
+      return getHiddenEventScript(interaction.scriptId, ctx, interaction.argument);
   }
 }
 

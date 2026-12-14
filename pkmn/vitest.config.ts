@@ -10,9 +10,10 @@ export default defineConfig({
       // only in Vitest; the production entry point exposes no testing controls.
       return code.slice(0, code.lastIndexOf('\ninit().catch')) + `
 export const mainTest = {
-  gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
+  gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderFieldMoveReturn, renderEscapeRopeScene, renderOverworldScene, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
   writeSave, startNewGame, loadSavedGame, handleWarpLoad, handleBlackoutWarp, connectToMap, beginBicycleUse, completeBicycleUseText,
-  beginEscapeRope, get escapeRope() { return escapeRope; }, get cutSequence() { return cutSequence; }, startBattleReturn,
+  beginEscapeRope, get escapeRope() { return escapeRope; }, get menuClose() { return menuClose; }, get cutSequence() { return cutSequence; }, get fieldMoveReturn() { return fieldMoveReturn; }, startBattleReturn,
+  get lastBlackoutWarp() { return lastBlackoutWarp; },
   set lastBlackoutWarp(value: { destMap: string; destWarpId: number }) { lastBlackoutWarp = value; },
   init, gameLoop, renderLiveBattle, startBattle, startTrainerBattle, engageTrainer, handleOverworldAction,
   renderTrade() { if (tradeLinkState && evolutionCurrent) renderEvolution(); else tradeRender(); },
@@ -51,14 +52,15 @@ export const mainTest = {
   reset() {
     if (currentSession && !currentSession.done) currentSession.abort();
     state = 'overworld'; currentSession = null; battleInput = null; menuClose = null; closingSave = false;
-    closeForEscapeRope = false; escapeRope = null; escapeRopeLoading = false; cutSequence = null;
+    closeForEscapeRope = false; escapeRope = null; escapeRopePreviousImageIndex = undefined; escapeRopeLoading = false;
+    fieldMoveReturn = null; fieldMoveReturnMove = null; landingSpritesSuppressed = false; cutSequence = null;
     tradeLoading = null; tradeFrames = null; tradeLinkState = 0; forceEvolution = false; evolutionCurrent = null;
     textBox.dismiss(); fadeAlpha = 0; fadeDir = null;
     fadeCallback = null; prevTickInPassState = false; pendingWarpMusic = null;
     introFrames = 0; introMapReady = false;
     battleEntry = null; pendingTrainer = null; engagedTrainer = null; battleReturn = null; walkingPoison = null;
     blackout = null; blackoutAfterTrainerEngage = false;
-    setWalkBikeSurfState(0); player.syncBikeSprite();
+    setWalkBikeSurfState(0); player.syncBikeSprite(); player.imageIndexOverride = null;
     reconcilePoisonFaint = false;
     playerParty.length = 0; playerBag = new Bag();
     npcs = []; currentMapName = 'RedsHouse2F';

@@ -113,6 +113,7 @@ const MAP_PALETTE: Record<string, string> = {
   Museum2F: 'PEWTER',
   PewterGym: 'PEWTER',
   CeruleanGym: 'CERULEAN',
+  VermilionGym: 'VERMILION',
   CeruleanCity: 'CERULEAN',
   CeruleanPokecenter: 'CERULEAN',
   CeruleanMart: 'CERULEAN',

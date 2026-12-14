@@ -28,6 +28,7 @@ import { suspendTileAnimations } from '../overworld/tile_animation';
 import { MenuInput } from './menu_input';
 import { getFieldMoveData } from './field_move_data';
 import { canCutTile, fieldMoveMenuLayout, fieldMovesFor, type FieldMoveEntry } from './field_move_menu';
+import { canUseEscapeRope, isOutsideMap } from '../overworld/escape_rope';
 import { nextPartyMenuRedrawFrame } from './party_menu_redraw';
 export { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 
@@ -35,6 +36,7 @@ type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats' | 'field_text' 
 
 export interface PartyMenuFieldContext {
   hasBadge: (flag: string) => boolean;
+  mapName: string;
   tileset: string;
   tileInFront: number;
 }
@@ -101,7 +103,27 @@ export class PartyMenu {
   private fieldReturnRefusal = false;
   private fieldMoveEntries: FieldMoveEntry[] = [];
   private cutMonName: string | null = null;
+  private fieldMoveSuccess: 'DIG' | 'TELEPORT' | 'FLASH' | null = null;
+  private fieldMovePreparation: 'TELEPORT' | null = null;
+  private fieldResultMove: 'TELEPORT' | 'FLASH' | null = null;
+  private fieldResultWait = 0;
+  private fieldResultWaitStarted = false;
   takeCutMonName(): string | null { const name = this.cutMonName; this.cutMonName = null; return name; }
+  takeFieldMoveSuccess(): 'DIG' | 'TELEPORT' | 'FLASH' | null {
+    const move = this.fieldMoveSuccess;
+    this.fieldMoveSuccess = null;
+    if (move) {
+      this.fieldResultText = null;
+      this.fieldResultMove = null;
+      this.openingTextBox.dismiss();
+    }
+    return move;
+  }
+  takeFieldMovePreparation(): 'TELEPORT' | null {
+    const move = this.fieldMovePreparation;
+    this.fieldMovePreparation = null;
+    return move;
+  }
   private fieldMenuInput: MenuInput | null = null;
   private itemTextBox: TextBox | null = null;
   private machineAble: ((mon: BattlePokemon) => boolean) | null = null;
@@ -167,6 +189,11 @@ export class PartyMenu {
     this.fieldReturnAge = null;
     this.fieldMoveEntries = [];
     this.cutMonName = null;
+    this.fieldMoveSuccess = null;
+    this.fieldMovePreparation = null;
+    this.fieldResultMove = null;
+    this.fieldResultWait = 0;
+    this.fieldResultWaitStarted = false;
     this.fieldMenuInput = null;
     this.itemTextBox = null;
     this.machineAble = null;
@@ -340,6 +367,19 @@ export class PartyMenu {
     if (this.fieldResultText !== null) {
       this.openingTextBox.update();
       if (!this.openingTextBox.isComplete) return null;
+      if (this.fieldResultMove) {
+        if (this.fieldResultWait > 0 && !this.fieldResultWaitStarted) {
+          this.fieldResultWaitStarted = true;
+          if (this.fieldResultMove === 'TELEPORT') this.fieldMovePreparation = 'TELEPORT';
+          return null;
+        }
+        if (this.fieldResultWait > 0 && --this.fieldResultWait > 0) return null;
+        this.fieldMoveSuccess = this.fieldResultMove;
+        this.fieldResultText = null;
+        this.fieldResultMove = null;
+        this.state = 'list';
+        return null;
+      }
       this.fieldResultText = null;
       this.beginFieldReturn(true);
       return null;
@@ -480,16 +520,49 @@ export class PartyMenu {
       this.state = 'list'; // UsedCut returns success to StartMenu_Pokemon, which closes text after the effect.
       return;
     }
-    // DIG, TELEPORT, FLASH and the remaining unbuilt field handlers return via .loop for now.
+    if (entry.moveName === 'DIG') {
+      if (!context || !canUseEscapeRope({ mapName: context.mapName, tileset: context.tileset })) {
+        this.showFieldResult('ItemUseNotTimeText');
+        return;
+      }
+      this.fieldMoveSuccess = 'DIG';
+      this.state = 'list';
+      return;
+    }
+    if (entry.moveName === 'TELEPORT') {
+      if (!context || !isOutsideMap(context.tileset)) {
+        this.showFieldResult('StartMenu_Pokemon.cannotUseTeleportNowText', {
+          bindings: { nameBuffer: this.party[this.cursor].nickname },
+        });
+        return;
+      }
+      this.showFieldResult('StartMenu_Pokemon.warpToLastPokemonCenterText', {
+        success: 'TELEPORT', waitAfterText: 60,
+      });
+      return;
+    }
+    if (entry.moveName === 'FLASH') {
+      this.showFieldResult('StartMenu_Pokemon.flashLightsAreaText', { success: 'FLASH' });
+      return;
+    }
+    // FLY, SURF, STRENGTH and SOFTBOILED remain on the checkpoint seam.
     this.beginFieldReturn();
   }
 
-  private showFieldResult(program: string): void {
+  private showFieldResult(program: string, options: {
+    bindings?: TextBindings;
+    success?: 'TELEPORT' | 'FLASH';
+    waitAfterText?: number;
+  } = {}): void {
     this.fieldResultText = program;
+    this.fieldResultMove = options.success ?? null;
+    this.fieldResultWait = options.waitAfterText ?? 0;
+    this.fieldResultWaitStarted = false;
     this.state = 'field_text';
     this.cursorGlyph = '\u25b7';
     this.promptVisible = false;
-    this.openingTextBox.printStandalone({ program });
+    if (options.bindings) this.openingTextBox.printStandalone({ program }, { bindings: options.bindings });
+    else this.openingTextBox.printStandalone({ program });
   }
 
   private beginFieldReturn(refusal = false): void {

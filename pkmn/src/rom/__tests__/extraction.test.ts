@@ -1091,7 +1091,7 @@ describe('Map extraction', () => {
     expect(extracted!.npcs).toEqual(expected.npcs);
   });
 
-  // Every extracted map (upstream's 12 + V1's 7 + V2a's 5).
+  // Every extracted map (upstream's 12 + each added map checkpoint).
   const ALL_MAP_NAMES = [
     'PalletTown', 'ViridianCity', 'Route1', 'Route22',
     'RedsHouse1F', 'RedsHouse2F', 'BluesHouse', 'OaksLab',
@@ -1110,13 +1110,30 @@ describe('Map extraction', () => {
     'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
     'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
     'VermilionPokecenter', 'VermilionMart',
+    // C3 checkpoint-04: Vermilion Gym.
+    'VermilionGym',
     // C1 checkpoint-04: the three small houses.
     'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse', 'PokemonFanClub',
   ];
 
-  it('should extract all 72 maps', () => {
+  it('should extract all 73 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
+  });
+
+  it('C3 checkpoint-04: matches the Gym blocks, warps, trainers, parties, sights, texts and can indices to ROM', () => {
+    const extracted = extractMap(rom, 'VermilionGym', itemNames, trainerClassNames);
+    expect(extracted).not.toBeNull();
+    expect(JSON.parse(JSON.stringify(extracted))).toEqual(loadJson('maps/VermilionGym.json'));
+    expect(extracted!.blocks[2 * extracted!.width + 2]).toBe(0x05);
+    expect(extracted!.npcs.slice(1, 4).map(npc => [npc.trainerClass, npc.trainerParty, npc.sightRange])).toEqual([
+      ['GENTLEMAN', 2, 3], ['ROCKER', 0, 2], ['SAILOR', 7, 3],
+    ]);
+    expect(extracted!.hiddenEvents?.slice(3).map(event => event.argument)).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+    ]);
+    expect(extractTextPrograms(rom).textPointers.VermilionGym_TextPointers).toEqual(
+      loadJson<{ textPointers: Record<string, unknown> }>('text_programs.json').textPointers.VermilionGym_TextPointers);
   });
 
   // Deep comparison of every map against ground truth

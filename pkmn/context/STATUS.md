@@ -12,10 +12,10 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Claude briefs C3 checkpoint-03 (Dig, Teleport, Flash).** Facts are in note 268 §1.3–§1.5; next free note number: 281.
+> **⚠ Next: Claude writes the C3 checkpoint-05 brief** (trash cans, the door opening, Lt. Surge, the doormat/Pikachu warp fix). The research is done: **note 268 §30** (with §1.4–§1.5). Write the brief as §31 and the prompts as `notes/285` (Luna) and `notes/286` (review), on the pattern of §25 and `notes/283`/`284`. Nothing is uncommitted and nobody is mid-task. Next free note number: 285.
 > Also open, any time Luna and the reviewer are idle: the phone test (note 273 §3).
 
-**Last updated:** 2026-12-11 (local) · **Phase:** **C2 (the S.S. Anne) is complete** (DECISIONS #199; 16 of 36 milestones): the user's closing walkthrough, with the 04/05a/05b gate folded in, passed 2026-12-10 (note 251 §34). 71 runtime-wired maps, 72 extracted. **C3 (Cut + Lt. Surge) is planned** (note 268, #200: five checkpoints and the walkthrough); checkpoints 01, 02a and 02b are done and player-verified.
+**Last updated:** 2026-12-12 (local) · **Phase:** **C2 (the S.S. Anne) is complete** (DECISIONS #199; 16 of 36 milestones): the user's closing walkthrough, with the 04/05a/05b gate folded in, passed 2026-12-10 (note 251 §34). 72 runtime-wired maps, 73 extracted. **C3 (Cut + Lt. Surge) is planned** (note 268, #200: five checkpoints and the walkthrough); checkpoints 01, 02a and 02b are done and player-verified; 03 and 04 are done and player-verified. 05 is next, then the walkthrough.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -149,7 +149,7 @@ Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - PP Up in the field;
 - Safari Ball's field USE (F2).
 
-Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-09 from Chrome's storage after the C2 02/03 gate (SSAnne2F (23,12), 2.83 h, ¥22,133; SHA-256 `5c73ac0f…`). On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
+Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-12 from Chrome's storage after the C3 03 + 04 gate (VermilionGym (1,12), 3.48 h, ¥29,052; SHA-256 `fe7e1ae0…`). On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -178,7 +178,13 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~C3 checkpoint-02a: Cut's logic~~ | Done 2026-12-11 (note 268 §10–§15): extraction, the block swap, growing back, the text, the frame program, the sound. Two defects repaired. ROM 9,409/9,409; no-ROM 8,808 / 601, 411 files. |
 | — | ~~C3 checkpoint-02b: Cut's picture~~ | Done 2026-12-11 (note 268 §16–§19): the cut sprites, the thirds, hidden sprites. ROM 9,425/9,425; no-ROM 8,824 / 601, 413 files. |
 | — | ~~Player gate: C3 checkpoints 01 + 02~~ | Passed 2026-12-11 (note 268 §20). |
-| 0 | **Brief C3 checkpoint-03: Dig, Teleport, Flash** | **Next, Claude's.** Same setup and roles (#200). |
+| — | ~~Brief C3 checkpoint-03~~ | Done 2026-12-12: note 268 §21; prompts `notes/281`/`282`. |
+| — | ~~C3 checkpoint-03: Dig, Teleport, Flash~~ | Done 2026-12-12 (note 268 §21–§24), with five corrections to the Escape Rope's animation. Nemotron PASS. ROM 9,476/9,476; no-ROM 8,875 / 601, 413 files. **Player gate pending** (§21.7), with checkpoint-04's. |
+| — | ~~Brief C3 checkpoint-04~~ | Done 2026-12-12: note 268 §25; prompts `notes/283`/`284`. |
+| — | ~~C3 checkpoint-04: Vermilion Gym's map~~ | Done 2026-12-12 (note 268 §25–§28): the map, three trainers, the Guide, statues, cans (trash only) and the door. Nemotron PASS. ROM 9,496/9,496; no-ROM 8,893 / 603, 414 files. |
+| — | ~~Player gate: C3 checkpoints 03 + 04~~ | Passed 2026-12-12 (note 268 §29). |
+| 0 | **Brief C3 checkpoint-05: the cans, the door, Lt. Surge, the doormat fix** | **Next, Claude's.** Research in note 268 §30. Then Luna implements (`notes/285`), Grok reviews (`notes/286`), Claude closes out. |
+| 1 | **C3 closing walkthrough** | The user's, with checkpoint-05's player gate folded in. Then C3 is complete. |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -264,77 +270,29 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-12-11 - Claude: C3 checkpoints 01 + 02 pass the player gate
-- The user played the field-move menu and Cut and reported it implemented correctly. Docs only; no code changed and no tests run.
-- The phone test wasn't reported, so it stays open.
+### 2026-12-12 - Claude: C3 checkpoints 03 + 04 pass the player gate; checkpoint-05 researched
+- The user passed the gate (note 268 §29). Docs only since `a984d89`.
+- Checkpoint-05's facts are in note 268 §30. The brief and its prompts are **not** written yet.
+- The user's save was backed up from Chrome into `pkmn-save.txt` (VermilionGym, all three trainers beaten).
 
-### 2026-12-11 - Claude: C3 checkpoint-02b reviewed, fixed and closed
-- Grok ran out of usage, so a Sonnet subagent reviewed at the user's request: FAIL on two small defects, both from my brief. Characters and cut sprites changed one
-  frame early (VBlank's OAM DMA precedes `PrepareOAMData`), and the old tree's strips were clipped 4 px low. I fixed both and closed the test gaps it found;
-  the fixes were not re-reviewed (note 268 §18–§19).
-- My gates on the final tree: typecheck and build pass, ROM 9,425/9,425, no-ROM 8,824 / 601, 413 files.
+### 2026-12-12 - C3 checkpoint-04 (Vermilion Gym's map) done
+- Luna implemented; Claude checked it against the ASM and added three tests (leaving by both doormats with real key presses; Lt. Surge inert); Nemotron PASS (note 268 §26–§28).
+- Found an older bug: a bump into Pikachu on a doormat leaves the building, in every building tried. Fix planned for checkpoint-05 (`notes/57`).
 
-### 2026-12-11 - Claude: C3 checkpoint-02a closed, 02b briefed
-- Grok's review failed on one frame: the block was swapped at P+c+1, and the ASM swaps at P+c. The error was in my brief. I made the one-line
-  move and shifted the four assertions Grok named; Grok has not re-reviewed it, so 02b's review prompt covers it (note 268 §14–§15).
-- My gates on the final tree: typecheck and build pass, ROM 9,409/9,409, no-ROM 8,808 / 601, 411 files.
-- 02b's brief is §16, prompts `notes/279`/`280`. It corrects §10.8: the cut sprites are drawn behind the characters (OAM 36–39).
+### 2026-12-12 - Claude: C3 checkpoint-04 (Vermilion Gym's map) briefed
+- Note 268 §25, prompts `notes/283`/`284`. Docs only.
+- The Gym's own map data has Surge's door open; the map script closes it. After a battle near it, the cartridge shows it open and then closing, twice over. Kept.
+- Leaner prompts from here: 8 workers, full suites once on the final code, 6 mutations each.
 
-### 2026-12-11 - Claude: C3 checkpoint-02a checked before review; one repair
-- Luna's 02a is in the working tree, uncommitted (note 268 §11; Luna's gates: ROM 9,392/9,392, no-ROM 8,791 pass / 601 skip). I ran no tests.
-- Reading the diff against the ASM found one defect: CUT facing up reads the faced square's upper tile, so six of the twelve trees
-  refuse from below. Repair brief §12, prompt `notes/278`; the review prompt `notes/277` now covers the repair too.
+### 2026-12-12 - C3 checkpoint-03 (Dig, Teleport, Flash) done
+- Luna implemented; Claude's check before the review found three defects the tests missed, and Luna repaired them; Nemotron PASS (note 268 §22–§24).
+- The Escape Rope now lands facing down, rises and falls facing down at 2 frames a step, and stays white longer. Escape Rope and blackout arrivals roll Vermilion's first trash can.
+- Full suites now run with `--maxWorkers=8`, about 45 s each instead of about 110 s at 2 workers.
+- The battle renderer's 1 ms check takes more samples, because it missed by 0.06–0.14 ms on a busy PC. The limit is unchanged.
 
-### 2026-12-11 - Claude: C3 checkpoint-02 split into 02a and 02b
-- Luna stopped at the brief's split condition without changing any file. Adopted: 02a is the logic and timing, 02b the picture (note 268 §10.8).
-- Both blockers are answered there: no retained picture is needed (the scene is still, and `uiTiles.cover` keeps coverage), and clearing the
-  cut where `GameMap.load` assigns `mapData` is enough, because a missing map fails before that line.
-- Docs only: no code changed and no tests run. Prompts `notes/276`/`277` now cover 02a.
-
-### 2026-12-11 - Claude: C3 checkpoint-02 (Cut) briefed
-- Note 268 §10, prompts `notes/276`/`277`. Docs only: no code changed and no tests run.
-- Found while tracing the ASM:
-  - The text box and the tree stay on screen until the animation starts, then go one third per frame. The sound comes after it.
-  - On a Game Boy Color the tree halves flicker and the grass leaves don't: the grass code overwrites the palette bits.
-  - Grass across a map edge can be cut (Pallet's north exit faces Route 1's). The plan's "per-load copy" missed that; §10.4 replaces it.
-
-### 2026-12-11 - Claude: phone picture-loading slice closed and committed
-- Grok's review passed with no findings (note 273 §5). ROM 9,341/9,341; no-ROM 8,742 / 599, 408 files (Grok's run).
-- The cause on the user's real phone is still unconfirmed. `front/25.png` is also loaded elsewhere with no retry: look there first if the phone
-  still fails.
-
-### 2026-12-11 - Claude: C3 checkpoint-01 closed and committed; phone slice briefed
-- Grok's re-review passed with no findings (note 268 §8). START → POKéMON now lists field moves, STATS, SWITCH, CANCEL; the party cursor sits beside the HP bar in every list.
-- Gates (Grok's run): ROM 9,334/9,334; no-ROM 8,735 / 599; typecheck and build ok.
-- The phone slice is note 273. Only the battle-picture decoder can produce the user's error. The root cause is still unconfirmed.
-
-### 2026-12-11 - Claude: C3 checkpoint-01 failed review; repair briefed
-- Grok's finding is real: the list's prompt returns at R+9, too early. Its R+15 rule wasn't the cartridge's picture either, so note 268 §6.1 gives the full frame table.
-- **Found while checking:** the party cursor belongs on each entry's second line (`wTopMenuItemY` = 1). Ours is on the name's line in every party list, battle included. It predates C3; the repair fixes it.
-- Luna's repair is in (§7). It redrew the submenu for six frames after a refusal; Claude fixed that line and its test (§7.1) and re-ran typecheck and the full ROM suite.
-- The checkpoint stays uncommitted until the re-review passes.
-
-### 2026-12-11 - Claude: phone startup error looked at; fix queued
-- The user saw "The source image cannot be decoded" on a phone. Diagnosis and scope are in *Next up* row 1; the cause is likely, not confirmed. No code changed, no tests run.
-
-### 2026-12-11 - Claude: C3 planned; checkpoint-01 briefed
-- The user kept C2's roles (DECISIONS #200). Note 268 is the plan; §3 briefs checkpoint-01; prompts `notes/269` (Luna) and `270` (reviewer). Docs only: no code changed and no tests run.
-- Found while planning:
-  - The field submenu is STATS / SWITCH / CANCEL on the cartridge. Ours copied battle's SWITCH-first order. CANCEL leaves the party menu, and the cursor doesn't wrap.
-  - Cut trees grow back on every map load, battles included. `GameMap` must swap blocks on a per-load copy.
-  - All 12 trees on the extracted maps have a table swap (note 268 §1.2).
-  - Dig, Teleport and Flash are already obtainable, so they became checkpoint-03.
-- **Next:** the user relays `notes/269` to Luna.
-
-### 2026-12-10 - Claude: C2 closed; C3 outlined
-- The user played C2's closing walkthrough with the 04/05a/05b gate folded in: every check passed (note 251 §34). One unreproduced observation: on an earlier attempt the rival turned before his battle; the replay was correct (faces down from (36,8)). Logged, not a finding.
-- C2 closed: DECISIONS #199, PLAN, PROJECT, CLAUDE.md (16 of 36 milestones).
-- At the user's request, C3 got only an at-a-glance outline (`notes/267-c3-outline.md`); tomorrow's agent plans it in depth. Found while outlining: the port has no field-move menu yet (party sub-menu is upstream's fixed SWITCH/STATS/CANCEL), and VermilionGym is unextracted.
-
-### 2026-12-10 - Claude: C2 checkpoint-05b closed for the day; gates deferred to the walkthrough
-- The user deferred the 04/05a/05b player gate to C2's closing walkthrough at the start of the next session. A banner at the top of this file and queue row 0 ask for both (§33.1 + note 251 §2 item 6).
-
-### 2026-12-10 - Claude: C2 checkpoint-05b closed out and committed
-- Luna implemented 05b (§31); Grok FAILed it (§32): the band, window and smoke used Game Boy lines over the port's BG, which sits 4 px higher (notes/57 F-1). The ground jumped 4 px for the window's 122 frames.
-- Claude fixed it (§33): all three are moved by `pixelOffsetY`. Also fixed: the departed renderer shows the wrapped BG columns 0–3 until the Dock is left. The erase tail bytes and the one-frame-early window are accepted (#198).
-- Gates: no-ROM 8,690 / 596; ROM 9,286/9,286; build ok. The combined player gate is §33.1.
+### 2026-12-12 - Claude: C3 checkpoint-03 (Dig, Teleport, Flash) briefed
+- Note 268 §21, prompts `notes/281`/`282`. Docs only: no code changed and no tests run.
+- No extraction is needed: all four texts are already extracted.
+- Tracing the shared teleport animation found five differences in our Escape Rope, fixed in this checkpoint (§21.4). The visible ones: the player should land
+  facing down, and should rise and fall facing down at 2 frames a step. Ours turns, takes 3, and keeps the old facing.
+- Arriving by Escape Rope or blackout also skips `EnterMap`'s two map-loaded flags, so Vermilion's first trash can isn't rolled. Fixed here too, because checkpoint-05 reads it.

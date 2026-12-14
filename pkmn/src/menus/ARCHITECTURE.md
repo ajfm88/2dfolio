@@ -634,11 +634,17 @@ The submenu uses `MenuInput` with A and B watched, fresh presses, Delay3 and no 
 open; result text and the R+18 redraw also keep `PartyMenu.ownsInput` true, so `main.ts` skips its ordinary
 `syncJoypadRead()` in those phases. `main.ts` supplies the current badge flags, map tileset and tile at the player's
 facing coordinates. `canCutTile()` accepts OVERWORLD `$3d` and `$52`, and GYM `$50`; DOJO is not accepted. CUT checks
-BADGE_2 before the facing tile. Its two refusals use the extracted cartridge text programs. FLY, SURF, STRENGTH and FLASH
-check their badges; the other field handlers return through `.loop` for checkpoint-03.
+BADGE_2 before the facing tile. Its two refusals use the extracted cartridge text programs. FLY, SURF and STRENGTH
+check their badges and remain on the later checkpoint seam. DIG uses the Escape Rope location gate without consuming
+an item. TELEPORT accepts OVERWORLD/PLATEAU and binds the selected mon's nickname on refusal. FLASH checks BADGE_1;
+its text waits for the prompt button.
 
 Checkpoint-02a's successful CUT reports the selected mon's nickname to `main.ts` and leaves the party
-menu immediately; it does not run `.loop`. The facing tile follows `GetTileAndCoordsInFrontOfPlayer`:
+menu immediately; it does not run `.loop`. DIG reports success immediately. TELEPORT reports it after its text and
+60 frames with the box still up and no input; FLASH reports it when its prompt is dismissed. Main runs their shared
+`.goBackToMap` 37-frame prefix, then the close (`currentMapCloseFrames - 4` for DIG/TELEPORT, full cost for FLASH).
+The two warp moves continue into the Escape Rope state; FLASH returns on the first map pass. The facing tile follows
+`GetTileAndCoordsInFrontOfPlayer`:
 all four facings read the lower tile of the faced square. `CutSequence`
 owns the field effect. The two refusals still return through `.loop`.
 

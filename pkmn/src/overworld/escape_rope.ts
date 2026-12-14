@@ -4,15 +4,19 @@ import { setNoBattles } from './no_battles';
 const ALLOWED_TILESETS = new Set(['FOREST', 'CEMETERY', 'CAVERN', 'FACILITY', 'INTERIOR']);
 const EXCLUDED_MAPS = new Set(['AgathasRoom', 'BillsHouse', 'PokemonFanClub']);
 
-/**
- * ItemUseEscapeRope's flag writes on a successful use (item_effects.asm:1651–1655), beside main.ts's Pikachu hide:
- * BIT_NO_BATTLES is reset. The warp bits are the warp's own state and live with the warp.
- */
-export function escapeRopeItemUse(): void {
+/** Successful Dig/Teleport/Escape Rope resets BIT_NO_BATTLES (ASM lines 254, 1655). */
+export function fieldWarpMoveUse(): void {
   setNoBattles(false);
 }
 
+export function escapeRopeItemUse(): void { fieldWarpMoveUse(); }
+
 export interface EscapeRopeLocation { mapName: string; tileset: string; inBattle?: boolean }
+
+/** CheckIfInOutsideMap (home/overworld.asm:686-692): OVERWORLD or PLATEAU. */
+export function isOutsideMap(tileset: string): boolean {
+  return tileset === 'OVERWORLD' || tileset === 'PLATEAU';
+}
 
 export function canUseEscapeRope(location: EscapeRopeLocation): boolean {
   return !location.inBattle && !EXCLUDED_MAPS.has(location.mapName) && ALLOWED_TILESETS.has(location.tileset);
