@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 73 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(73); // C3 checkpoint-04 adds Vermilion Gym to the 72-map set.
+it('every NPC of all 79 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(79); // D1 checkpoint-02 adds three maps.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 73 maps is its pret object_event, once, in ROM order', () =
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(297); // C3 checkpoint-04 adds Vermilion Gym's five object events.
+  expect(npcs).toBe(336); // D1 checkpoint-02 adds 18 object events.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -84,7 +84,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ]);
 });
 
-  it('each of today\'s 55 toggle rows finds its NPC by objectId', () => {
+  it('each of today\'s 56 toggle rows finds its NPC by objectId', () => {
   const ids: Record<string, number> = Object.fromEntries(maps.map(m => [m.name, -1]));
   const mapIdOf = (name: string): number => {
     const first = toggles.mapFirst[name];
@@ -114,7 +114,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     'OaksLab:6=prof2', 'PalletTown:1=prof', 'PewterCity:3=super_nerd1', 'PewterCity:5=youngster',
     'Route22:1=rival1', 'Route22:2=rival2', 'Route24:1=cooltrainer_m1', 'Route24:8=tm_thunder_wave',
     'Route25:10=tm_seismic_toss',
-    'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind',
+    'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind', 'Route9:10=tm_teleport',
     'SSAnne1FRooms:10=tm_body_slam', 'SSAnne2F:2=rival', 'SSAnne2FRooms:6=max_ether', 'SSAnne2FRooms:9=rare_candy',
     'SSAnneB1FRooms:9=ether', 'SSAnneB1FRooms:10=tm_rest', 'SSAnneB1FRooms:11=max_potion',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',

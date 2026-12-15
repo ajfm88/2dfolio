@@ -17,6 +17,9 @@ export const SS_ANNE_SMOKE_PUFF_TILE = symToOffset(0x1e, 0x618a);
 // engine/menus/text_box.asm; pokeyellow.sym origin/symbols).
 export const CUT_TREE_BLOCK_SWAPS = symToOffset(0x03, 0x6f80);
 export const CUT_ANIMATION_OFFSETS = symToOffset(0x03, 0x6f0f);
+/** GymTrashCans3c (engine/events/hidden_events/vermilion_gym_trash2.asm). */
+export const GYM_TRASH_CANS_3C = symToOffset(0x3c, 0x6d31);
+export const GYM_TRASH_CANS_3C_LENGTH = 585;
 export const FIELD_MOVE_NAMES = symToOffset(0x01, 0x7635);
 export const FIELD_MOVE_DISPLAY_DATA = symToOffset(0x01, 0x76cb);
 
@@ -368,6 +371,11 @@ export const HEAL_MACHINE_GFX  = symToOffset(0x1c, 0x450b);  // PokeCenterFlashi
 export const TOWN_MAP_TILES     = symToOffset(0x04, 0x5138);  // WorldMapTileGraphics — 2bpp, 16 tiles
 export const TOWN_MAP_CURSOR    = symToOffset(0x1c, 0x4fc4);  // TownMapCursor — 1bpp, 4 tiles
 export const MON_NEST_ICON      = symToOffset(0x1c, 0x574b);  // MonNestIcon — 1bpp, 1 tile
+export const TOWN_MAP_ORDER     = symToOffset(0x1c, 0x4f95);  // TownMapOrder (engine/items/town_map.asm)
+export const TOWN_MAP_ORDER_END = symToOffset(0x1c, 0x4fc4);  // TownMapOrderEnd
+export const TOWN_MAP_EXTERNAL_ENTRIES = symToOffset(0x1c, 0x539c); // ExternalMapEntries
+export const TOWN_MAP_INTERNAL_ENTRIES = symToOffset(0x1c, 0x540b); // InternalMapEntries
+export const TOWN_MAP_NAMES_BANK = 0x1c;
 
 // Pokedex
 export const POKEDEX_TILES      = symToOffset(0x04, 0x5018);  // PokedexTileGraphics — 2bpp, 18 tiles
@@ -400,6 +408,12 @@ export const PICK_UP_ITEM_TEXT_ADDR = 0x23ef;
 export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count: number }> = {
   Route3: { offset: symToOffset(0x15, 0x5525), bank: 0x15, count: 10 },
   Route4: { offset: symToOffset(0x15, 0x5685), bank: 0x15, count: 6 },
+  Route9: { offset: symToOffset(0x15, 0x56e9), bank: 0x15, count: 11 },
+  Route10: { offset: symToOffset(0x16, 0x51eb), bank: 0x16, count: 10 },
+  RockTunnelPokecenter: { offset: symToOffset(0x12, 0x5342), bank: 0x12, count: 5 },
+  LavenderTown: { offset: symToOffset(0x11, 0x410e), bank: 0x11, count: 9 },
+  RockTunnel1F: { offset: symToOffset(0x11, 0x4596), bank: 0x11, count: 8 },
+  RockTunnelB1F: { offset: symToOffset(0x11, 0x6273), bank: 0x11, count: 8 },
   Route5: { offset: symToOffset(0x15, 0x56c9), bank: 0x15, count: 1 },
   Route5Gate: { offset: symToOffset(0x07, 0x58ae), bank: 0x07, count: 3 },
   UndergroundPathRoute5: { offset: symToOffset(0x17, 0x55bb), bank: 0x17, count: 1 },

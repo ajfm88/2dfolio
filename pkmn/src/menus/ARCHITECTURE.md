@@ -146,6 +146,14 @@ unchanged until A5c; menus shared with battle (including PartyMenu) use this
 common glyph renderer. `menu_render.test.ts` checks actual Canvas tile calls,
 sheet selection, spacing and scaling (6 tests).
 
+## Town Map and Pokédex AREA data (D1 checkpoint-02)
+
+`town_map.json` is extracted from the cartridge's outdoor and grouped indoor location tables plus the 47-byte `TownMapOrder`. It keeps the tilemap and stores resolved entries by map name and resolved browsing rows. The extractor uses the first indoor group limit greater than the map ID, matching `LoadTownMapEntry`; a map with no group is an extraction error.
+
+`TownMap.show()` places the cursor and title at the current map's entry, while the browsing index starts at row 0. Up and Down move through the 47-row list with wraparound. The player and cursor use screen Y `mapY * 8 + 5`; nest icons retain their separate `+8` placement.
+
+Pokédex AREA uses one location per map with a wild encounter table, using the same extracted Town Map entries. The Cerulean Cave entry at `(9,1)` is skipped, matching `DisplayWildLocations`. If no nests remain, the screen draws the 17-by-4 `AREA UNKNOWN` box and omits the player marker.
+
 ## Key Files
 
 | File | LOC | Purpose |

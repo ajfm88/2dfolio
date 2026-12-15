@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { momText, tvText, daisyText, gamblerText, caterpillarText, girlText, pewterSuperNerdText } from './small_text_handlers';
+import { momText, tvText, daisyText, gamblerText, caterpillarText, girlText, pewterSuperNerdText, lavenderTownLittleGirlText } from './small_text_handlers';
 import { getTextHandler, getTextScript } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';
 import { buildViridianMartParcelScript } from './viridian_mart';
@@ -139,6 +139,48 @@ describe('small handlers from the cartridge branches', () => {
     expect(getTextHandler('PewterCity', 4)).toBe(pewterSuperNerdText);
     for (const label of programs(commands)) expect(getTextProgramData().programs[label], label).toBeDefined();
   });
+  it('Little Girl YES selects believers; NO and B select her full ghost response', () => {
+    const commands = lavenderTownLittleGirlText();
+    expect(commands.map(c => c.type)).toEqual(['displayOpen', 'printText', 'yesNoChoice', 'displayClose']);
+    const choice = commands.find(c => c.type === 'yesNoChoice');
+    if (choice?.type !== 'yesNoChoice') throw new Error('Expected the YES/NO menu');
+    expect(programs(choice.yes)).toEqual(['_LavenderTownLittleGirlSoThereAreBelieversText']);
+    expect(programs(choice.no)).toEqual(['_LavenderTownLittleGirlHaHaGuessNotText']);
+    expect(programs(commands)).toEqual([
+      '_LavenderTownLittleGirlDoYouBelieveInGhostsText',
+      '_LavenderTownLittleGirlSoThereAreBelieversText',
+      '_LavenderTownLittleGirlHaHaGuessNotText',
+    ]);
+    expect(getTextHandler('LavenderTown', 1)).toBe(lavenderTownLittleGirlText);
+    for (const label of programs(commands)) expect(getTextProgramData().programs[label], label).toBeDefined();
+  });
+  it.each(['yes', 'no', 'b'] as const)('runs the Little Girl %s branch through the retained text script', path => {
+    const deps = scene('LavenderTown');
+    const printed: string[] = [];
+    const print = vi.spyOn(deps.textBox, 'print').mockImplementation(function (this: TextBox, source, options) {
+      if ('program' in source) printed.push(source.program);
+      return TextBox.prototype.print.call(this, source, options);
+    });
+    try {
+      initScript(getTextHandler('LavenderTown', 1)!(ctx()));
+      let choiceFrames = 0;
+      for (let t = 0; t < 1800 && getActiveScript(); t++) {
+        const script = getActiveScript()!;
+        const command = script.commands[script.index];
+        if (command?.type === 'yesNoChoice') choiceFrames++;
+        const key = command?.type === 'yesNoChoice' && path === 'b' ? 'b'
+          : command?.type === 'yesNoChoice' && path === 'no' && choiceFrames < 30 ? 'down' : 'a';
+        vi.mocked(isPassPressed).mockImplementation(button => button === key && t % 4 === 0);
+        vi.mocked(isHeld).mockImplementation(button => button === 'a' && t % 4 === 0);
+        updateScript(deps, false);
+      }
+      expect(getActiveScript()).toBeNull();
+      expect(printed).toEqual(['_LavenderTownLittleGirlDoYouBelieveInGhostsText',
+        path === 'yes' ? '_LavenderTownLittleGirlSoThereAreBelieversText' : '_LavenderTownLittleGirlHaHaGuessNotText']);
+    } finally {
+      print.mockRestore(); initScript([]);
+    }
+  });
   it('all migrated builders are free of legacy text and reference extracted programs', () => {
     const flows = [momText(ctx()), momText(ctx('GOT_STARTER')), tvText(ctx()), daisyText(ctx('GOT_POKEDEX')),
       potionSampleScript(false), potionSampleScript(true), gamblerText(ctx()), girlText(ctx()), caterpillarText(), pewterSuperNerdText(),
@@ -155,6 +197,7 @@ describe('small handlers from the cartridge branches', () => {
       'ViridianForest:4': 'A5b4 trainer', 'ViridianForest:5': 'A5b4 trainer', 'ViridianForest:6': 'A5b4 trainer',
       'ViridianForest:7': 'A5b4 pickup', 'ViridianForest:8': 'A5b4 pickup', 'ViridianForest:9': 'A5b4 pickup',
       'ViridianPokecenter:4': 'Cable club receptionist: link features need a user decision',
+      'RockTunnelPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'PewterPokecenter:4': 'Cable club: user decision',
       'MtMoonPokecenter:6': 'Cable club: user decision',
       'CeruleanPokecenter:4': 'Cable club: user decision', 'VermilionPokecenter:4': 'Cable club: user decision',
@@ -168,6 +211,14 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route6:${n + 1}`, 'C1 trainer header'])),
       // Note 249: Route 21's nine trainers are TRAINER_MAPS trainers too (TalkToTrainer headers), not handlers.
       ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`Route21:${n + 1}`, 'note 249 trainer header'])),
+      // D1 checkpoint-01: Route 10's six trainer pointers use the TRAINER_MAPS header path.
+      ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route10:${n + 1}`, 'D1 trainer header'])),
+      // D1 checkpoint-01: Route 9's nine trainer pointers use the TRAINER_MAPS header path.
+      ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`Route9:${n + 1}`, 'D1 trainer header'])),
+      // D1 checkpoint-02: Rock Tunnel's fifteen trainer pointers use the TRAINER_MAPS header path.
+      ...Object.fromEntries(Array.from({ length: 7 }, (_, n) => [`RockTunnel1F:${n + 1}`, 'D1 trainer header'])),
+      ...Object.fromEntries(Array.from({ length: 8 }, (_, n) => [`RockTunnelB1F:${n + 1}`, 'D1 trainer header'])),
+      'Route9:10': 'D1 pickup',
       ...Object.fromEntries(Array.from({ length: 7 }, (_, n) => [`MtMoon1F:${n + 1}`, 'A5b4 trainer'])),
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`MtMoon1F:${n + 8}`, 'A5b4 pickup'])),
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`MtMoonB2F:${n + 3}`, 'A5b4 trainer'])),
@@ -185,8 +236,8 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 8 }, (_, n) => [`Route3:${n + 2}`, 'A5b4 trainer'])),
       'PewterGym:2': 'A5b4 trainer',
       'CeruleanGym:2': 'A5b4 trainer', 'CeruleanGym:3': 'A5b4 trainer',
-      // C3 checkpoint-04: the three gym trainers use generic headers; Surge's custom text_asm is checkpoint-05.
-      ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`VermilionGym:${n + 1}`, n === 0 ? 'C3 checkpoint-05 Surge text_asm' : 'C3 generic trainer header'])),
+      // C3 checkpoint-05 adds Surge's live handler; the three trainers still use generic headers.
+      ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`VermilionGym:${n + 2}`, 'C3 generic trainer header'])),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     const seen: string[] = [];
@@ -204,13 +255,14 @@ describe('small handlers from the cartridge branches', () => {
     // C1 checkpoint-02 adds Route6:1-6 (the six trainers, excluded above) and Route6Gate:1 (the guard's talk, registered).
     // C1 checkpoint-03 adds VermilionCity:2, :3 and :7 (Gambler1, the sailor, Jenny), VermilionMart:1 (the clerk's mart script) and
     // VermilionPokecenter:1, :4 and :5 (nurse, cable club, Chansey): 128 + 7 = 135. Machop (:5) is a plain text call here, so it is not counted.
-    // C3 checkpoint-04 adds VermilionGym:1-5 (Surge's deferred handler, three generic trainer headers and the Guide): 176 + 5 = 181.
+    // C3 checkpoint-04/05 adds VermilionGym:1-5 (Surge's live handler, three generic trainer headers and the Guide): 176 + 5 = 181.
     // C1 checkpoint-04 adds VermilionOldRodHouse:1 (the guru's text_asm handler): 136. The Pidgey (text_far + PlayCry) is a
     // plain text call here, like the Machop, so it is not counted either.
     // C1 checkpoint-05 adds PokemonFanClub:1-5 (the fans, Pokemon and chairman handlers); its receptionist is plain text.
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
-    expect(seen).toHaveLength(181); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // D1 checkpoint-01 adds 19 Route 9/10/Center calls; checkpoint-02 adds 15 trainer headers and LavenderTown's girl handler: 200 + 16 = 216.
+    expect(seen).toHaveLength(216); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
       'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
       'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);

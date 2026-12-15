@@ -66,6 +66,8 @@ interface SaveFields {
   statusFlags1?: number;
   /** wFirstLockTrashCanIndex (events.ts), since C1 checkpoint-03; absent in older saves means 0. No version bump: an optional field. */
   firstLockTrashCanIndex?: number;
+  /** wSecondLockTrashCanIndex (events.ts), since C3 checkpoint-05; absent in older saves means [0, 0]. */
+  secondLockTrashCanPair?: [number, number];
   /** Bicycle state (engine/items/item_effects.asm); absent in older saves means walking. No version bump. */
   walkBikeSurfState?: 0 | 1;
   /** wDestinationWarpID; absent in older saves means the initialized value 0. */
@@ -160,6 +162,7 @@ export function saveGame(
   firstLockTrashCanIndex: number = 0,
   walkBikeSurfState: 0 | 1 = 0,
   destinationWarpId = 0,
+  secondLockTrashCanPair: [number, number] = [0, 0],
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -192,6 +195,7 @@ export function saveGame(
     firstLockTrashCanIndex,
     walkBikeSurfState,
     destinationWarpId,
+    secondLockTrashCanPair,
     toggleableObjectFlags,
     options,
     pikachuEmotionModifier,

@@ -15,6 +15,51 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-13 - Claude: C3 complete
+- The user's closing walkthrough passed (note 268 §35, DECISIONS #201). Docs only.
+- The user asked how to change the trainer's name in a save: `playerName`, plus each own Pokémon's `ot` bytes, which the starter-Pikachu check compares. A console snippet was tested on an in-memory copy of the backup.
+
+### 2026-12-13 - C3 checkpoint-05 (doormat, trash cans, Lt. Surge) done
+- Luna implemented; Claude's check corrected the sound after a lost battle with the door open, a warp bit and a comment, and added tests; Grok PASS with two lows, one now pinned by a test and one in `notes/57` (note 268 §32–§34).
+- Bank `$08` sound ids now fall back to the battle sounds, as the cartridge's bank does. Five older tests had pinned silence there.
+- Not yet played in a browser: the second lock, the open door and Surge. The closing walkthrough covers them.
+
+### 2026-12-13 - Claude: C3 checkpoint-05 briefed
+- Note 268 §31, prompts `notes/285`/`286`. Docs only: no code changed and no tests run.
+- §30 was re-read against the ASM and the ROM. One correction: the Thunder Badge raises Defense, although Surge says SPEED. The port already does this.
+- Two traps added: scripted steps must not warp on indoor mats, and the carried warp bit must stay with the maps that have it today.
+
+### 2026-12-13 - Claude: phone touch controls moved clear of the browser's bar
+- On the user's Galaxy Note 10+ (Samsung Internet) the bottom bar covered half the buttons. `game/index.html`: the touch layout uses `100dvh`, and the controls are centered under the canvas instead of at the bottom edge. Landscape and keyboard-only desktop are unchanged.
+- Measured in muted Chromium at the phone's size: the old layout matched the user's screenshot; the new one clears the bar even if the browser overstates the height. Typecheck clean; CSS only, full suites not run. **The user's check on the phone is pending** (with note 273 §3's).
+
+### 2026-12-12 - Claude: C3 checkpoints 03 + 04 pass the player gate; checkpoint-05 researched
+- The user passed the gate (note 268 §29). Docs only since `a984d89`.
+- Checkpoint-05's facts are in note 268 §30. The brief and its prompts are **not** written yet.
+- The user's save was backed up from Chrome into `pkmn-save.txt` (VermilionGym, all three trainers beaten).
+
+### 2026-12-12 - C3 checkpoint-04 (Vermilion Gym's map) done
+- Luna implemented; Claude checked it against the ASM and added three tests (leaving by both doormats with real key presses; Lt. Surge inert); Nemotron PASS (note 268 §26–§28).
+- Found an older bug: a bump into Pikachu on a doormat leaves the building, in every building tried. Fix planned for checkpoint-05 (`notes/57`).
+
+### 2026-12-12 - Claude: C3 checkpoint-04 (Vermilion Gym's map) briefed
+- Note 268 §25, prompts `notes/283`/`284`. Docs only.
+- The Gym's own map data has Surge's door open; the map script closes it. After a battle near it, the cartridge shows it open and then closing, twice over. Kept.
+- Leaner prompts from here: 8 workers, full suites once on the final code, 6 mutations each.
+
+### 2026-12-12 - C3 checkpoint-03 (Dig, Teleport, Flash) done
+- Luna implemented; Claude's check before the review found three defects the tests missed, and Luna repaired them; Nemotron PASS (note 268 §22–§24).
+- The Escape Rope now lands facing down, rises and falls facing down at 2 frames a step, and stays white longer. Escape Rope and blackout arrivals roll Vermilion's first trash can.
+- Full suites now run with `--maxWorkers=8`, about 45 s each instead of about 110 s at 2 workers.
+- The battle renderer's 1 ms check takes more samples, because it missed by 0.06–0.14 ms on a busy PC. The limit is unchanged.
+
+### 2026-12-12 - Claude: C3 checkpoint-03 (Dig, Teleport, Flash) briefed
+- Note 268 §21, prompts `notes/281`/`282`. Docs only: no code changed and no tests run.
+- No extraction is needed: all four texts are already extracted.
+- Tracing the shared teleport animation found five differences in our Escape Rope, fixed in this checkpoint (§21.4). The visible ones: the player should land
+  facing down, and should rise and fall facing down at 2 frames a step. Ours turns, takes 3, and keeps the old facing.
+- Arriving by Escape Rope or blackout also skips `EnterMap`'s two map-loaded flags, so Vermilion's first trash can isn't rolled. Fixed here too, because checkpoint-05 reads it.
+
 ### 2026-12-11 - Claude: C3 checkpoints 01 + 02 pass the player gate
 - The user played the field-move menu and Cut and reported it implemented correctly. Docs only; no code changed and no tests run.
 - The phone test wasn't reported, so it stays open.

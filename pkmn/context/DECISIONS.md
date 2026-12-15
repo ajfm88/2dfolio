@@ -2475,6 +2475,19 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
        cave darkness stays D1. Fly, Surf and Strength stay F2; Softboiled goes to D3.
      - **The field submenu's J2 items move up to checkpoint-01:** CANCEL's exit and the frames of the return to the list.
        The swap's own frames stay J2.
+201. **C3 (Cut + Lt. Surge) is complete** (user, 2026-12-13; note 268 §35). All five checkpoints passed review, and the
+     user's closing walkthrough passed with checkpoint-05's gate folded in. 72 runtime-wired maps, 73 extracted.
+     **Next:** D1 (Routes 7–10 and Rock Tunnel). Its plan should confirm the roles with the user.
+202. **D1 keeps C3's roles; four checkpoints and the walkthrough** (user and Claude, 2026-12-13; note 287).
+     (1) **Roles (user: "so that luna can build and grok review"):** Luna (max effort) implements, Grok (medium effort)
+     reviews, with Nemotron standing in when Grok's usage is out; Claude plans, briefs, closes out and commits; the user
+     relays and does the player gates. (2) **Bar:** C3's (#200), frame-level (#198). (3) **Path (Claude):** 01 Routes 9
+     and 10 and the Rock Tunnel Pokémon Center; 02 Rock Tunnel and Lavender outdoors; 03 the warp's fade to black, for
+     every door; 04 the darkness; 05 the user's closing walkthrough. 01 and 02 share one player gate.
+     - **Routes 7 and 8 go to D3 (Claude):** PLAN listed them in both. Nothing in D1 or D2 needs them; they lead to
+       Saffron's gates and Celadon.
+     - **The warp's fade moves up from the parked warp-timing slice (Claude):** the dark tunnel has no fade at all, and
+       the port's white one would show. `LoadMapData`'s own frames stay J2.
 
 ## Open — not decided, needs the user
 

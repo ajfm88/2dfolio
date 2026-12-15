@@ -32,8 +32,7 @@ interface TownMapData {
   tilemap: number[];
   width: number;
   height: number;
-  locations: Record<string, { x: number; y: number; name: string }>;
-  indoorMapParent: Record<string, string>;
+  entries: Record<string, { x: number; y: number; name: string }>;
 }
 
 type PokedexState = 'list' | 'side_menu' | 'data' | 'data_page2' | 'area';
@@ -160,11 +159,7 @@ export class PokedexMenu {
   }
 
   private resolveLocation(currentMapName?: string): void {
-    // Resolve player's map location (indoor maps → parent town)
-    if (currentMapName && this.townMapData) {
-      const parent = this.townMapData.indoorMapParent[currentMapName];
-      this.playerLocationKey = parent ?? currentMapName;
-    }
+    if (currentMapName && this.townMapData) this.playerLocationKey = currentMapName;
   }
 
   /** ShowPokedexData's stand-in (O-45.2): the data page for one species, closing back to the caller.
@@ -636,7 +631,7 @@ export class PokedexMenu {
 
     const ctx = getCtx();
     const s = getScale();
-    const { tilemap, width, height, locations } = this.townMapData;
+    const { tilemap, width, height, entries } = this.townMapData;
 
     // Draw the tilemap (full screen 20x18 tiles)
     for (let row = 0; row < height; row++) {
@@ -660,22 +655,26 @@ export class PokedexMenu {
 
     // Get the entry's locations
     const entry = this.pokedexData[this.selectedDex];
-    const entryLocations = entry?.locations || [];
+    // FindWildLocationsOfMon returns map IDs. Cerulean Cave is the sole $19 coordinate and is skipped by ASM.
+    const entryLocations = (entry?.locations || []).filter(locKey => {
+      const loc = entries[locKey];
+      return loc !== undefined && !(loc.x === 9 && loc.y === 1);
+    });
 
     if (entryLocations.length === 0) {
       // "AREA UNKNOWN" centered text box
       const boxX = T;
       const boxY = 7 * T;
-      const boxW = 18 * T;
+      const boxW = 17 * T;
       const boxH = 4 * T;
       drawBox(boxX, boxY, boxW, boxH);
-      drawText('AREA UNKNOWN', 4 * T, 9 * T);
+      drawText(' AREA UNKNOWN', 2 * T, 9 * T);
     } else {
       // Player sprite first (below nests) — always visible, non-blinking
-      const playerLoc = locations[this.playerLocationKey];
+      const playerLoc = entries[this.playerLocationKey];
       if (playerLoc && this.playerSprite) {
         const ppx = playerLoc.x * 8 + 12;
-        const ppy = playerLoc.y * 8 + 4;
+        const ppy = playerLoc.y * 8 + 5;
         ctx.drawImage(
           this.playerSprite,
           0, 0, 16, 16,
@@ -686,7 +685,7 @@ export class PokedexMenu {
       // Draw nest icons on top (blinking)
       if (this.blinkTimer < BLINK_ON && this.nestIcon) {
         for (const locKey of entryLocations) {
-          const loc = locations[locKey];
+          const loc = entries[locKey];
           if (!loc) continue;
           // OAM coordinate conversion: ASM uses (coord*8)+24, screen = OAM-16(Y) / OAM-8(X)
           const px = loc.x * 8 + 16;

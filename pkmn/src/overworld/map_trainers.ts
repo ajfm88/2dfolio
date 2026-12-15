@@ -15,8 +15,8 @@ import { setSpriteIndex } from './sprite_index';
 /** The maps whose default script is CheckFightingMapTrainers (trainer_tripwires.test.ts
  *  keeps this in step with pret's scripts/*.asm). */
 export const TRAINER_MAPS: ReadonlySet<string> = new Set([
-  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'Route3', 'Route4', 'Route6', 'Route21', 'Route25', 'Route24',
-  'MtMoon1F', 'MtMoonB2F', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',
+  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'Route3', 'Route4', 'Route6', 'Route21', 'Route25', 'Route24', 'Route9', 'Route10',
+  'MtMoon1F', 'MtMoonB2F', 'RockTunnel1F', 'RockTunnelB1F', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',
 ]);
 
 /** w<Map>CurScript for the generic trio (gyms add their own phases after these, V3). */

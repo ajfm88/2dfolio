@@ -363,7 +363,7 @@
   ],
   "width": 20,
   "height": 18,
-  "locations": {
+  "entries": {
     "PalletTown": {
       "x": 2,
       "y": 11,
@@ -374,50 +374,175 @@
       "y": 8,
       "name": "VIRIDIAN CITY"
     },
+    "Route1": {
+      "x": 2,
+      "y": 10,
+      "name": "ROUTE 1"
+    },
+    "Route22": {
+      "x": 0,
+      "y": 8,
+      "name": "ROUTE 22"
+    },
+    "RedsHouse1F": {
+      "x": 2,
+      "y": 11,
+      "name": "PALLET TOWN"
+    },
+    "RedsHouse2F": {
+      "x": 2,
+      "y": 11,
+      "name": "PALLET TOWN"
+    },
+    "BluesHouse": {
+      "x": 2,
+      "y": 11,
+      "name": "PALLET TOWN"
+    },
+    "OaksLab": {
+      "x": 2,
+      "y": 11,
+      "name": "PALLET TOWN"
+    },
+    "ViridianPokecenter": {
+      "x": 2,
+      "y": 8,
+      "name": "VIRIDIAN CITY"
+    },
+    "ViridianMart": {
+      "x": 2,
+      "y": 8,
+      "name": "VIRIDIAN CITY"
+    },
+    "ViridianSchoolHouse": {
+      "x": 2,
+      "y": 8,
+      "name": "VIRIDIAN CITY"
+    },
+    "ViridianNicknameHouse": {
+      "x": 2,
+      "y": 8,
+      "name": "VIRIDIAN CITY"
+    },
+    "Route2": {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    "DiglettsCaveRoute2": {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    "ViridianForestNorthGate": {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    "Route2TradeHouse": {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    "Route2Gate": {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    "ViridianForestSouthGate": {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    "ViridianForest": {
+      "x": 2,
+      "y": 4,
+      "name": "VIRIDIAN FOREST"
+    },
+    "PewterCity": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
     "CeruleanCity": {
       "x": 10,
       "y": 2,
       "name": "CERULEAN CITY"
     },
-    "LavenderTown": {
-      "x": 14,
-      "y": 5,
-      "name": "LAVENDER TOWN"
-    },
-    "VermilionCity": {
+    "CeruleanPokecenter": {
       "x": 10,
-      "y": 9,
-      "name": "VERMILION CITY"
-    },
-    "CeladonCity": {
-      "x": 7,
-      "y": 5,
-      "name": "CELADON CITY"
-    },
-    "FuchsiaCity": {
-      "x": 8,
-      "y": 13,
-      "name": "FUCHSIA CITY"
-    },
-    "CinnabarIsland": {
-      "x": 2,
-      "y": 15,
-      "name": "CINNABAR ISLAND"
-    },
-    "IndigoPlateau": {
-      "x": 0,
       "y": 2,
-      "name": "INDIGO PLATEAU"
+      "name": "CERULEAN CITY"
     },
-    "SaffronCity": {
+    "CeruleanMart": {
       "x": 10,
-      "y": 5,
-      "name": "SAFFRON CITY"
+      "y": 2,
+      "name": "CERULEAN CITY"
     },
-    "Route1": {
+    "CeruleanTrashedHouse": {
+      "x": 10,
+      "y": 2,
+      "name": "CERULEAN CITY"
+    },
+    "CeruleanBadgeHouse": {
+      "x": 10,
+      "y": 2,
+      "name": "CERULEAN CITY"
+    },
+    "CeruleanMelaniesHouse": {
+      "x": 10,
+      "y": 2,
+      "name": "CERULEAN CITY"
+    },
+    "BikeShop": {
+      "x": 10,
+      "y": 2,
+      "name": "CERULEAN CITY"
+    },
+    "BillsHouse": {
+      "x": 12,
+      "y": 0,
+      "name": "SEA COTTAGE"
+    },
+    "PewterNidoranHouse": {
       "x": 2,
-      "y": 10,
-      "name": "ROUTE 1"
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "PewterMart": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "PewterSpeechHouse": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "PewterPokecenter": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "Museum1F": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "Museum2F": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "PewterGym": {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    "CeruleanGym": {
+      "x": 10,
+      "y": 2,
+      "name": "CERULEAN CITY"
     },
     "Route3": {
       "x": 4,
@@ -429,15 +554,210 @@
       "y": 2,
       "name": "ROUTE 4"
     },
+    "Route9": {
+      "x": 13,
+      "y": 2,
+      "name": "ROUTE 9"
+    },
+    "Route10": {
+      "x": 14,
+      "y": 4,
+      "name": "ROUTE 10"
+    },
+    "LavenderTown": {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
+    "RockTunnel1F": {
+      "x": 14,
+      "y": 3,
+      "name": "ROCK TUNNEL"
+    },
+    "RockTunnelB1F": {
+      "x": 14,
+      "y": 3,
+      "name": "ROCK TUNNEL"
+    },
+    "Route21": {
+      "x": 2,
+      "y": 13,
+      "name": "SEA ROUTE 21"
+    },
     "Route5": {
       "x": 10,
       "y": 3,
+      "name": "ROUTE 5"
+    },
+    "Route5Gate": {
+      "x": 10,
+      "y": 4,
+      "name": "ROUTE 5"
+    },
+    "UndergroundPathRoute5": {
+      "x": 10,
+      "y": 4,
       "name": "ROUTE 5"
     },
     "Route6": {
       "x": 10,
       "y": 8,
       "name": "ROUTE 6"
+    },
+    "Route6Gate": {
+      "x": 10,
+      "y": 6,
+      "name": "ROUTE 6"
+    },
+    "UndergroundPathRoute6": {
+      "x": 10,
+      "y": 6,
+      "name": "ROUTE 6"
+    },
+    "UndergroundPathNorthSouth": {
+      "x": 10,
+      "y": 5,
+      "name": "UNDERGROUND PATH"
+    },
+    "Route24": {
+      "x": 10,
+      "y": 1,
+      "name": "ROUTE 24"
+    },
+    "Route25": {
+      "x": 11,
+      "y": 0,
+      "name": "ROUTE 25"
+    },
+    "MtMoon1F": {
+      "x": 6,
+      "y": 2,
+      "name": "MT.MOON"
+    },
+    "MtMoonB1F": {
+      "x": 6,
+      "y": 2,
+      "name": "MT.MOON"
+    },
+    "MtMoonB2F": {
+      "x": 6,
+      "y": 2,
+      "name": "MT.MOON"
+    },
+    "MtMoonPokecenter": {
+      "x": 5,
+      "y": 2,
+      "name": "ROUTE 4"
+    },
+    "RockTunnelPokecenter": {
+      "x": 14,
+      "y": 3,
+      "name": "ROCK TUNNEL"
+    },
+    "DiglettsCave": {
+      "x": 3,
+      "y": 4,
+      "name": "DIGLETT's CAVE"
+    },
+    "DiglettsCaveRoute11": {
+      "x": 13,
+      "y": 9,
+      "name": "ROUTE 11"
+    },
+    "VermilionCity": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "VermilionGym": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "VermilionDock": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "SSAnne1F": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnne2F": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnne3F": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnneB1F": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnneBow": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnneKitchen": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnneCaptainsRoom": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnne1FRooms": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnne2FRooms": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "SSAnneB1FRooms": {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    "VermilionPokecenter": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "VermilionMart": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "VermilionPidgeyHouse": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "VermilionOldRodHouse": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "VermilionTradeHouse": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    "PokemonFanClub": {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
     },
     "Route7": {
       "x": 8,
@@ -448,16 +768,6 @@
       "x": 13,
       "y": 5,
       "name": "ROUTE 8"
-    },
-    "Route9": {
-      "x": 13,
-      "y": 2,
-      "name": "ROUTE 9"
-    },
-    "Route10": {
-      "x": 14,
-      "y": 4,
-      "name": "ROUTE 10"
     },
     "Route11": {
       "x": 12,
@@ -509,136 +819,382 @@
       "y": 15,
       "name": "SEA ROUTE 20"
     },
-    "Route21": {
-      "x": 2,
-      "y": 13,
-      "name": "SEA ROUTE 21"
-    },
-    "Route22": {
-      "x": 0,
-      "y": 8,
-      "name": "ROUTE 22"
-    },
     "Route23": {
       "x": 0,
       "y": 6,
       "name": "ROUTE 23"
     },
-    "Route24": {
-      "x": 10,
-      "y": 1,
-      "name": "ROUTE 24"
-    },
-    "Route25": {
-      "x": 11,
-      "y": 0,
-      "name": "ROUTE 25"
-    },
-    "DiglettsCave": {
-      "x": 3,
-      "y": 4,
-      "name": "DIGLETT's CAVE"
-    },
-    "MtMoon": {
-      "x": 6,
-      "y": 2,
-      "name": "MT.MOON"
-    },
-    "SeaCottage": {
-      "x": 12,
-      "y": 0,
-      "name": "SEA COTTAGE"
-    },
-    "SSAnne": {
-      "x": 9,
-      "y": 10,
-      "name": "S.S.ANNE"
-    },
-    "RockTunnel": {
-      "x": 14,
-      "y": 3,
-      "name": "ROCK TUNNEL"
-    },
-    "PokemonTower": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
-    },
-    "SafariZone": {
-      "x": 8,
-      "y": 12,
-      "name": "SAFARI ZONE"
-    },
-    "SeafoamIslands": {
-      "x": 5,
-      "y": 15,
-      "name": "SEAFOAM ISLANDS"
-    },
-    "VictoryRoad": {
-      "x": 0,
-      "y": 4,
-      "name": "VICTORY ROAD"
-    },
     "PowerPlant": {
       "x": 15,
       "y": 4,
       "name": "POWER PLANT"
+    },
+    "VictoryRoad1F": {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
+    "PokemonTower1F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower2F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower3F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower4F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower5F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower6F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower7F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "SeafoamIslandsB1F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB2F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB3F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB4F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "PokemonMansion1F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "SeafoamIslands1F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "VictoryRoad2F": {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
+    "VictoryRoad3F": {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
+    "PokemonMansion2F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "PokemonMansion3F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "PokemonMansionB1F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "SafariZoneEast": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneNorth": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneWest": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneCenter": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "CeruleanCave2F": {
+      "x": 9,
+      "y": 1,
+      "name": "CERULEAN CAVE"
+    },
+    "CeruleanCaveB1F": {
+      "x": 9,
+      "y": 1,
+      "name": "CERULEAN CAVE"
+    },
+    "CeruleanCave1F": {
+      "x": 9,
+      "y": 1,
+      "name": "CERULEAN CAVE"
     }
   },
   "order": [
-    "PalletTown",
-    "Route1",
-    "ViridianCity",
-    "DiglettsCave",
-    "Route3",
-    "MtMoon",
-    "Route4",
-    "CeruleanCity",
-    "Route24",
-    "Route25",
-    "SeaCottage",
-    "Route5",
-    "Route6",
-    "VermilionCity",
-    "SSAnne",
-    "Route9",
-    "RockTunnel",
-    "Route10",
-    "LavenderTown",
-    "PokemonTower",
-    "Route8",
-    "Route7",
-    "CeladonCity",
-    "SaffronCity",
-    "Route11",
-    "Route12",
-    "Route13",
-    "Route14",
-    "Route15",
-    "Route16",
-    "Route17",
-    "Route18",
-    "FuchsiaCity",
-    "SafariZone",
-    "Route19",
-    "SeafoamIslands",
-    "Route20",
-    "CinnabarIsland",
-    "Route21",
-    "Route22",
-    "Route23",
-    "VictoryRoad",
-    "IndigoPlateau",
-    "PowerPlant"
-  ],
-  "indoorMapParent": {
-    "RedsHouse1F": "PalletTown",
-    "RedsHouse2F": "PalletTown",
-    "BluesHouse": "PalletTown",
-    "OaksLab": "PalletTown",
-    "ViridianPokecenter": "ViridianCity",
-    "ViridianMart": "ViridianCity",
-    "ViridianSchoolHouse": "ViridianCity",
-    "ViridianNicknameHouse": "ViridianCity"
-  }
+    {
+      "x": 2,
+      "y": 11,
+      "name": "PALLET TOWN"
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "name": "ROUTE 1"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "name": "VIRIDIAN CITY"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "name": "ROUTE 2"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "name": "VIRIDIAN FOREST"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "name": "DIGLETT's CAVE"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "name": "PEWTER CITY"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "name": "ROUTE 3"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "name": "MT.MOON"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "name": "ROUTE 4"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "name": "CERULEAN CITY"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "name": "ROUTE 24"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "name": "ROUTE 25"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "name": "SEA COTTAGE"
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "name": "ROUTE 5"
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "name": "ROUTE 6"
+    },
+    {
+      "x": 10,
+      "y": 9,
+      "name": "VERMILION CITY"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "name": "S.S.ANNE"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "name": "ROUTE 9"
+    },
+    {
+      "x": 14,
+      "y": 3,
+      "name": "ROCK TUNNEL"
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "name": "ROUTE 10"
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "name": "ROUTE 8"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "name": "ROUTE 7"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
+    {
+      "x": 12,
+      "y": 9,
+      "name": "ROUTE 11"
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "name": "ROUTE 12"
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "name": "ROUTE 13"
+    },
+    {
+      "x": 11,
+      "y": 12,
+      "name": "ROUTE 14"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "name": "ROUTE 15"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "name": "ROUTE 16"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "name": "ROUTE 17"
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "name": "ROUTE 18"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "name": "SEA ROUTE 19"
+    },
+    {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    {
+      "x": 4,
+      "y": 15,
+      "name": "SEA ROUTE 20"
+    },
+    {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    {
+      "x": 2,
+      "y": 13,
+      "name": "SEA ROUTE 21"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "name": "ROUTE 22"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "name": "ROUTE 23"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "name": "INDIGO PLATEAU"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "name": "POWER PLANT"
+    }
+  ]
 }

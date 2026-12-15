@@ -18,6 +18,11 @@
       "direction": "west",
       "mapName": "Route4",
       "offset": 4
+    },
+    {
+      "direction": "east",
+      "mapName": "Route9",
+      "offset": 4
     }
   ],
   "blocks": [

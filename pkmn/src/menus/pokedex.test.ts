@@ -96,7 +96,7 @@ describe('pre-edit Pokédex behavior',()=>{
    expect(lastFrame.some(r=>r[0]==='text'&&r[2]===8&&Number(r[3])>=88)).toBe(false);
    expect(await press(p,'b')).toBe('open');
    await press(p,'down');await press(p,'down');await press(p,'a');
-   text('AREA UNKNOWN',32,72);
+   text(' AREA UNKNOWN',16,72);
   }
  });
  it('keeps owned height, weight, descriptions, page two and return to the side menu',async()=>{
@@ -106,6 +106,26 @@ describe('pre-edit Pokédex behavior',()=>{
   expect(await press(p,'a')).toBe('open');text('it burns. You can',8,88);
   expect(await press(p,'b')).toBe('open');text('▶',120,64);
   expect(await press(p,'b')).toBe('open');expect(await press(p,'b')).toBe('closed');
+ });
+
+ it.each([[19,32,56,'Route2'],[10,32,40,'ViridianForest']] as const)(
+  'draws one AREA nest at the cartridge coordinate for %s (%s)',async(dex,x,y,mapName)=>{
+   restorePokedex([dex],[]);const p=new PokedexMenu();await p.show('RockTunnelB1F');await frame(p);
+   for(let i=0;i<dex-1;i++)await press(p,'down');
+   await press(p,'a');await press(p,'down');await press(p,'down');await press(p,'a');
+   const nests=output.log.filter(row=>row[0]==='ctx'&&row[1]==='drawImage'
+    &&(row[2] as {asset?:string})?.asset==='/gfx/town_map/mon_nest_icon.png');
+   expect(nests.some(row=>row[7]===x&&row[8]===y),`${mapName} nest at (${x},${y})`).toBe(true);
+  });
+
+ it('skips Cerulean Cave nests and draws AREA UNKNOWN without the player when that was the only location',async()=>{
+  restorePokedex([108],[]);const p=new PokedexMenu();await p.show('Route2');await frame(p);
+  for(let i=0;i<107;i++)await press(p,'down');
+  await press(p,'a');await press(p,'down');await press(p,'down');await press(p,'a');
+  expect(lastFrame).toContainEqual(['box',8,56,136,32]);
+  expect(lastFrame).toContainEqual(['text',' AREA UNKNOWN',16,72]);
+  expect(lastFrame.some(row=>row[0]==='ctx'&&row[1]==='drawImage'
+    &&['/gfx/town_map/mon_nest_icon.png','/gfx/sprites/red.png'].includes((row[2] as {asset?:string})?.asset ?? ''))).toBe(false);
  });
 
 });

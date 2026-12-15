@@ -8,12 +8,13 @@ import { extractMoves } from './extractors/moves';
 import { extractTypeChart } from './extractors/types';
 import { extractPokemon } from './extractors/pokemon';
 import { extractTrainers } from './extractors/trainers';
-import { extractAllWild } from './extractors/wild';
+import { extractAllWild, WILD_MAP_NAMES } from './extractors/wild';
 import { extractAllBlocksets, extractTilesetAnimations } from './extractors/blocksets';
 import { extractCollisionTiles } from './extractors/collision';
 import { extractPikachuMovement } from './extractors/pikachu_movement';
 import { extractPokedex } from './extractors/pokedex';
-import { extractAllMaps } from './extractors/maps';
+import { EXTRACTABLE_MAPS, extractAllMaps } from './extractors/maps';
+import { extractTownMap } from './extractors/town_map';
 import { extractMusic, extractSfx, extractSfxChannelsAt, extractWaveSamples, extractNoiseInstruments } from './extractors/audio';
 import { extractPikachuClip, pikachuClipFile, PIKACHU_CLIP_NUMBERS } from './extractors/pikachu_pcm';
 import { extractFontGraphics, extractTilesetGraphics, extractFlowerTilePatterns, extractAllAdditionalGraphics } from './extractors/graphics';
@@ -33,6 +34,7 @@ import { extractCries } from './extractors/cries';
 import { extractMachines } from './extractors/machines';
 import { extractFieldMoves } from './extractors/field_moves';
 import { extractCutTreeBlocks } from './extractors/cut_tree_blocks';
+import { extractGymTrashCans3c } from './extractors/gym_trash_cans';
 import { extractItemAttributes } from './extractors/item_attributes';
 import { extractMachineCompatibility } from './extractors/machine_compatibility';
 import type { ExtractedData } from './data_provider';
@@ -152,6 +154,7 @@ export async function extractRom(
   data.jsonData['machine_data.json'] = extractMachines(rom);
   data.jsonData['field_moves.json'] = extractFieldMoves(rom);
   data.jsonData['cut_tree_blocks.json'] = extractCutTreeBlocks(rom);
+  data.jsonData['gym_trash_cans.json'] = extractGymTrashCans3c(rom);
   data.jsonData['item_attributes.json'] = extractItemAttributes(rom);
   data.jsonData['machine_compatibility.json'] = extractMachineCompatibility(rom);
   data.jsonData['move_names.json'] = readMoveDisplayNames(rom);
@@ -206,9 +209,11 @@ export async function extractRom(
   data.jsonData['collision_tiles.json'] = extractCollisionTiles(rom);
   data.jsonData['pikachu_movement.json'] = extractPikachuMovement(rom);
 
-  // Town map data is static coordinate data (tilemap + location positions).
-  // Not extracted from ROM — embedded as static import for production mode.
-  data.jsonData['town_map.json'] = (await import('./town_map_data')).default;
+  // Town Map positions, names and order come from the cartridge tables; only its tilemap is embedded.
+  data.jsonData['town_map.json'] = extractTownMap(rom, {
+    ...EXTRACTABLE_MAPS,
+    ...Object.fromEntries(Object.entries(WILD_MAP_NAMES).map(([id, name]) => [name, Number(id)])),
+  });
 
   progress('Extracting Pokedex & maps...');
   data.jsonData['pokedex.json'] = extractPokedex(rom, pokemonInternalNames);

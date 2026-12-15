@@ -200,13 +200,22 @@ describe('SFX by the current audio bank, through the facade', () => {
   it('an id with no file in the current bank plays nothing and warns once per pair', async () => {
     const play = await sfxStarts(), warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await api.playMusic('wildbattle'); step(3);
-    void api.playSFX('collision'); step(); void api.playSFX('collision'); step();
+    void api.playSFX('cut'); step(); void api.playSFX('cut'); step();
     expect(play).not.toHaveBeenCalled();
     expect(api.isSoundFinished()).toBe(true);
-    expect(warn.mock.calls.map(call => String(call[0]))).toEqual(['No SFX file for id $b4 in audio bank $8']);
+    expect(warn.mock.calls.map(call => String(call[0]))).toEqual(['No SFX file for id $ac in audio bank $8']);
     void api.playSFX('press_ab');
     expect(play).toHaveBeenCalledTimes(1);
     expect(play.mock.calls[0][0]).toEqual(await file('press_ab'));
+  });
+
+  it('the Vermilion Gym door after a lost battle plays the battle bank\'s $ad, SFX_Battle_17', async () => {
+    const play = await sfxStarts(), warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await api.loadSfx('battle_17'); // the battle session preloads every MOVE_SFX_FILES body into the same cache
+    await api.playMusic('gymleaderbattle'); step(3);
+    void api.playSFX('go_inside'); step();
+    expect(play.mock.calls.map(call => call[0])).toEqual([await file('battle_17')]);
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 

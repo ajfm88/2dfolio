@@ -12,6 +12,7 @@ import type { MenuBoxLayout, MonPopupPicture } from '../script/types';
 import { copyFrames } from '../overworld/sprite_sets';
 import { displayTextID, getTextHandler } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';
+import { vermilionGymTrashCanText } from './vermilion_gym_trash';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
 
@@ -182,6 +183,7 @@ export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext,
   if (scriptId === 'PRINT_TRASH_TEXT') return displayTextID([print('VermilionGymTrashText')]);
   if (scriptId === 'VERMILION_GYM_TRASH') {
     if (argument === undefined || argument < 0 || argument > 14) throw new Error(`invalid Vermilion Gym trash index: ${argument}`);
+    if (ctx) return vermilionGymTrashCanText(ctx, argument);
     return displayTextID([print('VermilionGymTrashText')]);
   }
   if (scriptId === 'AERODACTYL_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilaerodactyl.png', dimensions: 0x77 }, 'AerodactylFossilText');

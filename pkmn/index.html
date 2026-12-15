@@ -30,6 +30,12 @@
         overflow: hidden;
       }
 
+      /* On phones 100vh is the height with the browser's bars hidden, so a visible bottom bar
+         covers the end of the page. 100dvh is the part that shows; older browsers keep 100vh. */
+      body.touch-enabled {
+        height: 100dvh;
+      }
+
       body.touch-enabled canvas {
         /* Push canvas up slightly so it's centered between top and controls */
         flex-shrink: 0;
@@ -52,7 +58,8 @@
         align-items: center;
         user-select: none;
         -webkit-user-select: none;
-        margin-top: auto;
+        /* Centered between the canvas and the bottom edge, clear of the browser's bar */
+        margin: auto 0;
       }
 
       .touch-enabled #touch-controls {
@@ -176,7 +183,7 @@
           width: 100%;
           height: 100%;
           max-width: none;
-          margin-top: 0;
+          margin: 0;
           padding: 10px;
           padding-left: calc(10px + env(safe-area-inset-left, 0px));
           padding-right: calc(10px + env(safe-area-inset-right, 0px));

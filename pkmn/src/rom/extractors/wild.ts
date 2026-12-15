@@ -22,7 +22,7 @@ const NUM_ENCOUNTER_SLOTS = 10;
 
 /** Map constant indices that have wild encounter data, mapped to JSON file names.
  *  Derived from data/wild/grass_water.asm WildDataPointers table. */
-const WILD_MAP_NAMES: Record<number, string> = {
+export const WILD_MAP_NAMES: Record<number, string> = {
   0x0C: 'Route1',
   0x0D: 'Route2',
   0x0E: 'Route3',

@@ -108,7 +108,8 @@ Without the adapter the existing engine behavior is unchanged. The production im
   V5g1 checkpoint-02 (note 103 §10, #132; reviewed, awaiting the user's SAVE play-test) uses `SFX_FILES` in
   `sound_ids.ts`: `(bank, id) → committed file`, recomputed from the ROM by `extraction.test.ts`.
   Banks `$02`, `$08` and `$1f` use their rows; any other bank defaults to Audio 4 (`$20`), as
-  `DetermineAudioFunction` does. An unmapped pair plays nothing and warns once per pair per page.
+  `DetermineAudioFunction` does. Bank `$08` falls back to `MOVE_SFX_FILES`, Audio 2's own battle sounds (C3 checkpoint-05:
+  the Vermilion Gym door after a lost battle plays `SFX_Battle_17`). An unmapped pair plays nothing and warns once per pair per page.
   Music identity is checked first. `SFX_IDS` and `isSfxPlaying(name)`'s file-name comparison are unchanged.
   The three Audio 3 files are preloaded without new ids: `save_3` (37 updates), `turn_on_pc_3` (81)
   and `enter_pc_3` (18), versus Audio 1's 40/70/22. Thus SAVE in Oak's Lab, Viridian Forest and

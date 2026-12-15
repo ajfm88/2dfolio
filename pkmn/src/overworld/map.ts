@@ -76,8 +76,15 @@ const INSTANT_WARP_TILES: Record<string, number[]> = {
   CAVERN:       [0x18, 0x1A, 0x22],
 };
 
-// ExtraWarpCheck in home/overworld.asm selects function 2 for SHIP / SHIP_PORT, except SSAnne3F
-// (function 1) and SSAnneBow (a Bow-only $15 tile check). All other ship maps use the carpet lists.
+// ExtraWarpCheck's function 2 tilesets (home/overworld.asm). The named map exceptions
+// also use function 2; keep the list together so later maps do not inherit function 1.
+const FUNCTION_2_WARP_TILESETS: ReadonlySet<string> = new Set(['OVERWORLD', 'SHIP', 'SHIP_PORT', 'PLATEAU']);
+const FUNCTION_2_WARP_MAPS: ReadonlySet<string> = new Set([
+  'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB4F', 'RockTunnel1F',
+]);
+
+// These maps carry BIT_STANDING_ON_WARP across a map load. Keep separate from the full
+// ExtraWarpCheck map set: the bit's behavior is limited to ship maps and SSAnne3F.
 const EXTRA_WARP_TILESETS: ReadonlySet<string> = new Set(['SHIP', 'SHIP_PORT']);
 const WARP_CARPET_TILES: Record<Direction, readonly number[]> = {
   down: [0x01, 0x12, 0x17, 0x3d, 0x04, 0x18, 0x33],
@@ -605,9 +612,29 @@ export class GameMap {
     return tiles.includes(tile);
   }
 
-  /** Whether the current map takes the ExtraWarpCheck branch before collision/directional input. */
+  /** Whether this map uses the existing ship-specific warpStandingBit path. Keep separate from function 1 selection. */
   usesExtraWarpCheck(): boolean {
     return !!this.mapData && (this.mapData.name === 'SSAnne3F' || EXTRA_WARP_TILESETS.has(this.mapData.tileset));
+  }
+
+  /** Whether ExtraWarpCheck uses function 1 (the player faces outward from a map edge). */
+  usesFunction1WarpCheck(): boolean {
+    if (!this.mapData) return false;
+    return this.mapData.name === 'SSAnne3F'
+      || (!FUNCTION_2_WARP_TILESETS.has(this.mapData.tileset) && !FUNCTION_2_WARP_MAPS.has(this.mapData.name));
+  }
+
+  /** IsPlayerFacingEdgeOfMap; player coordinates are the sprite's top-left 8 px tile. */
+  isFacingOutOfMap(tileX: number, tileY: number, direction: Direction): boolean {
+    if (!this.mapData) return false;
+    // Map script coordinates advance once per 16 px step. The player's tile coordinates
+    // advance twice per step, while map dimensions are 32 px blocks (four 8 px tiles).
+    switch (direction) {
+      case 'down': return tileY === this.height * 4 - 2;
+      case 'up': return tileY === 0;
+      case 'left': return tileX === 0;
+      case 'right': return tileX === this.width * 4 - 2;
+    }
   }
 
   /** ExtraWarpCheck tile/facing predicate; player coordinates are the sprite's top-left tile. */
@@ -616,15 +643,7 @@ export class GameMap {
     // SSAnne3F is the assembly's only SHIP function-1 exception. It warps at the edge
     // only when facing out of the map (IsPlayerFacingEdgeOfMap).
     if (this.mapData?.name === 'SSAnne3F') {
-      // wXCoord/wYCoord advances once per 16 px step. Player.tileX/tileY use
-      // 8 px tiles, so the outermost reachable coordinate is twice the ASM
-      // edge coordinate (2 * map size - 1), i.e. 4 * size - 2.
-      switch (direction) {
-        case 'down': return tileY === this.height * 4 - 2;
-        case 'up': return tileY === 0;
-        case 'left': return tileX === 0;
-        case 'right': return tileX === this.width * 4 - 2;
-      }
+      return this.isFacingOutOfMap(tileX, tileY, direction);
     }
     const tiles = WARP_CARPET_TILES[direction];
     const [frontX, frontY] = direction === 'down' ? [tileX, tileY + 3]

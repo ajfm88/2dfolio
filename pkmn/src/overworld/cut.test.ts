@@ -89,7 +89,7 @@ describe('Cut on the committed maps', () => {
     ['ViridianCity', 14, 4], ['ViridianCity', 8, 22],
     ['Route2', 5, 10], ['Route2', 15, 22], ['Route2', 5, 38], ['Route2', 12, 52],
     ['Route2', 12, 60], ['Route2', 12, 68], ['PewterCity', 26, 4],
-    ['CeruleanCity', 19, 28], ['Route25', 26, 3], ['VermilionCity', 15, 18],
+    ['CeruleanCity', 19, 28], ['Route9', 5, 8], ['Route25', 26, 3], ['VermilionCity', 15, 18],
   ] as const)('%s tree (%i,%i) becomes walkable without changing cached JSON', (name, x, y) => {
     const world = loaded(name), before = world.mapData!.blocks.slice();
     const tx = 2 * x, ty = 2 * y;
@@ -111,7 +111,7 @@ describe('Cut on the committed maps', () => {
     ['ViridianCity', 14, 4], ['ViridianCity', 8, 22],
     ['Route2', 5, 10], ['Route2', 15, 22], ['Route2', 5, 38], ['Route2', 12, 52],
     ['Route2', 12, 60], ['Route2', 12, 68], ['PewterCity', 26, 4],
-    ['CeruleanCity', 19, 28], ['Route25', 26, 3], ['VermilionCity', 15, 18],
+    ['CeruleanCity', 19, 28], ['Route9', 5, 8], ['Route25', 26, 3], ['VermilionCity', 15, 18],
   ] as const)('%s tree (%i,%i) has a cuttable front tile from every walkable neighbour', (name, x, y) => {
     const world = loaded(name), tx = x * 2, ty = y * 2;
     const neighbours = [[tx, ty - 2, 'down'], [tx, ty + 2, 'up'],

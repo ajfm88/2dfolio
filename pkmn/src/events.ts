@@ -66,6 +66,16 @@ export function getFirstLockTrashCanIndex(): number { return firstLockTrashCanIn
 export function setFirstLockTrashCanIndex(value: number): void { firstLockTrashCanIndex = value & 0xff; }
 export function restoreFirstLockTrashCanIndex(value: number): void { firstLockTrashCanIndex = value & 0xff; }
 
+/** wSecondLockTrashCanIndex, retained after the first switch is found and saved with the can index. */
+let secondLockTrashCanPair: [number, number] = [0, 0];
+export function getSecondLockTrashCanPair(): [number, number] { return [...secondLockTrashCanPair]; }
+export function setSecondLockTrashCanPair(first: number, second: number): void {
+  secondLockTrashCanPair = [first & 0xff, second & 0xff];
+}
+export function restoreSecondLockTrashCanPair(pair: readonly number[]): void {
+  secondLockTrashCanPair = [(pair[0] ?? 0) & 0xff, (pair[1] ?? 0) & 0xff];
+}
+
 export function getMapScript(mapName: string): number {
   return mapScripts.get(mapName) ?? 0;
 }
@@ -115,4 +125,6 @@ export const EVENT = {
   BADGE_6: 'BADGE_6',
   BADGE_7: 'BADGE_7',
   BADGE_8: 'BADGE_8',
+  EVENT_1ST_LOCK_OPENED: 'EVENT_1ST_LOCK_OPENED',
+  EVENT_2ND_LOCK_OPENED: 'EVENT_2ND_LOCK_OPENED',
 } as const;

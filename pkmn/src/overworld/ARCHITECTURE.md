@@ -34,21 +34,31 @@ after the started walk has finished; departure itself never sets that event.
 retains the previous value, and special loads such as battle return and blackout use `$ff`; Continue restores the
 saved index, while older saves default it to 0. `curMapLoaded2` is set on `EnterMap` paths, including normal warps and
 battle return, but not by connection crossings. Its two readers are Route 25's `route25ToggleBillsScript` and
-Vermilion City's `VermilionCityLeftSSAnneCallbackScript`; each consumes the bit. Both warp paths use `ExtraWarpCheck` before collision or directional input. SHIP and SHIP_PORT
-use function 2, `IsWarpTileInFrontOfPlayer`: the tile one step ahead against the per-facing carpet lists of
+Vermilion City's `VermilionCityLeftSSAnneCallbackScript`; each consumes the bit. `ExtraWarpCheck` gates both warp
+paths. Function 1, `IsPlayerFacingEdgeOfMap`, applies to every non-OVERWORLD, non-SHIP, non-SHIP_PORT and non-PLATEAU
+tileset, plus `SSAnne3F`, except Rocket Hideout B1F/B2F/B4F and Rock Tunnel 1F (the later function-2 maps). It passes
+only at the matching map edge while facing outward. OVERWORLD and PLATEAU keep their coordinate-only approximation.
+SHIP and SHIP_PORT use function 2, `IsWarpTileInFrontOfPlayer`: the tile one step ahead against the per-facing carpet lists of
 `WarpTileListPointers` (`warp_carpet_tile_ids.asm`; down `$01,$12,$17,$3D,$04,$18,$33`, up `$01,$5C`, left `$1A,$4B`,
-right `$0F,$4E`), not the standing-tile lists of `WarpTileIDPointers`. `SSAnne3F` is the cartridge's one SHIP
-function-1 exception: it warps only while facing outward from the matching map edge (`IsPlayerFacingEdgeOfMap`).
-`SSAnneBow` checks only tile `$15` in front, regardless of facing. `CheckWarpsNoCollision` warps at once on a door or
-standing warp tile; otherwise it requires the map's `ExtraWarpCheck` predicate and a held D-pad. This lets holding an
-exit direction onto a gangplank warp leave at the end of that step. `CheckWarpsCollision` warps on a bump only when
-the same map predicate passes (`home/overworld.asm:211-221`), so a side-wall bump on a warp does nothing
-(`GameMap.usesExtraWarpCheck`, `isExtraWarpTileInFrontOfPlayer`; note 251 §6). Between two of these maps the player arrives with the cartridge's own
+right `$0F,$4E`), not the standing-tile lists of `WarpTileIDPointers`. `SSAnneBow` checks only tile `$15` in front,
+regardless of facing. A non-instant warp on a function-1 map fires at the end of an outward step when a real direction
+is held; a collision warp requires the same outward facing. The simulated-step shortcut stays on the existing ship
+paths. `GameMap.usesExtraWarpCheck()` remains ship-specific because the carried `BIT_STANDING_ON_WARP` depends on that
+set; `usesFunction1WarpCheck()` selects the new edge predicate independently.
+`CheckWarpsNoCollision` warps at once on a door or standing warp tile; otherwise it requires the map's `ExtraWarpCheck`
+predicate and a held D-pad. This lets holding an exit direction onto a gangplank warp leave at the end of that step.
+`CheckWarpsCollision` warps on a bump only when the same map predicate passes (`home/overworld.asm:211-221`), so a
+side-wall bump on a warp does nothing. Function-1 step warps require a real held direction; the ship path alone keeps
+the `stepWasSimulated` exception. The function-1 census test pins every non-instant exit to an edge. Between two ship maps the player arrives with the cartridge's own
 `BIT_STANDING_ON_WARP` (`OverworldState.warpStandingBit`, applied in `main.ts` `handleWarpLoad`). `CheckWarpsNoCollision`
 sets it, then `IsPlayerStandingOnDoorTileOrWarpTile` clears it for a non-door warp tile (`$37,$39,$4A`) but not a door
 (`$1E`) or an extra-check tile; `CheckWarpsCollision` keeps it; only the next step's check clears it after that
 (`home/overworld.asm:266-267`). So the stairs (2F ↔ 3F, 1F ↔ B1F, 1F ↔ 2F) land with it clear and a bump does
-nothing, while a cabin door carries it onto the cabin mat. A door landing's step-out clears it (note 251 §18). Other tilesets retain the existing warp approximation, including its instant-tile landing rule.
+nothing, while a cabin door carries it onto the cabin mat. A door landing's step-out clears it (note 251 §18).
+
+Checkpoint-05's live edge coverage also walks out the top and bottom Route 5 and Route 6 gate warps. Indoor door
+coverage enters Vermilion's Mart, Pokécenter, Gym and Pidgey house, tests Pikachu bumps, and confirms the Gym's two
+doormats accept the held outward step without a second bump.
 
 Checkpoint-03 extracts SSAnne2F, SSAnne2FRooms, SSAnne3F and SSAnneBow; the 1F stairs now resolve to 2F. The new maps
 use SSAnne1F as their last-map parent. SSAnne2FRooms and SSAnneBow join `TRAINER_MAPS`; the rival object is present
@@ -149,7 +159,11 @@ Maps are JSON files in `data/maps/`. A map references a tileset (e.g., `"OVERWOR
 - **Collision tiles**: `COLLISION_NAMES` mapping -> `collision_tiles.json` (walkable tile IDs per tileset)
 - **Grass tiles**: `GRASS_TILES` mapping in `map.ts` (for wild encounter triggering)
 
-Walkability check: `isWalkable(tileX, tileY)` checks tile at `(tileX, tileY + 1)` — the bottom-left tile of the player's 2x2 sprite area.
+Walkability check: `isWalkable(tileX, tileY)` checks tile at `(tileX, tileY + 1)`, the bottom-left tile of the player's 2x2 sprite area. An out-of-bounds step is rejected when that edge has no extracted connection. Route 10 south now connects to Lavender Town at offset 0; Lavender's unextracted south and west connections stay shut.
+
+D1 checkpoint-01 adds Route 9, Route 10 and Rock Tunnel Pokecenter. Cerulean east joins Route 9 at offset 4; Route 9 and Route 10 join at offset 0. D1 checkpoint-02 adds RockTunnel1F and RockTunnelB1F, including both Route 10 doors, eight reciprocal ladder warps, and the south exit. `resolveLastMap` returns Route10 for both floors, preserving the Center's LAST_MAP doors and the blackout/field-warp landing. Both floors are trainer maps, use the CAVE palette and `dungeon3` music, and keep their cartridge wild encounters.
+
+LavenderTown is an outdoor OVERWORLD map with its six cartridge doors kept closed until the later phase. Its north edge connects to Route 10; the unsupported south and west edges remain closed. The Lavender connection also makes Route 10's south edge walkable.
 
 ## Map sprite sets (A5b2 data, A5b4 runtime)
 
@@ -573,7 +587,7 @@ header path, including the Bow's `def_trainers 4` headers for object slots 4 and
   `StartTrainerBattle` does. Talking to an unbeaten trainer also sets 2 (`trainerTalkedTo`).
 - **2 `EndTrainerBattle`:** the first pass after the battle clears the seen state and returns
   to 0, with no sight check that pass. A battle blackout runs the current map script (`AllPokemonFainted`); on a wild loss that may be the default sight check rather than `EndTrainerBattle`.
-- **Vermilion Gym door callbacks:** the map script consumes `curMapLoaded2` before this trainer trio. The entry block is open in map data; the first loaded pass overlays the closed block. At y ≤ 9, `VermilionGymDoorRedraw` holds tile animation and BG transfer, performs the palette wait, then copies nine two-row bands with no joypad read. At y ≥ 10 it updates the loaded block without a redraw. `EndTrainerBattle` rearms both loaded bits on trainer maps, so the Gym closes twice after a battle: once on the first EnterMap pass, again after the same pass runs EndTrainerBattle. The map JSON blocks remain unchanged.
+- **Vermilion Gym door callbacks:** the map script consumes `curMapLoaded2` before this trainer trio. The entry block is open in map data; the first loaded pass overlays the closed block. At y ≤ 9, `VermilionGymDoorRedraw` holds tile animation and BG transfer, performs the palette wait, then copies nine two-row bands with no joypad read; at y ≥ 10 it updates the loaded block without a redraw. Second-lock success sets `curMapLoaded2` before its text, so the callback opens the door after the box closes and requests `go_inside` a second time. A lost Gym battle reasserts `curMapLoaded2` before `RunMapScript`; the lost-battle callback updates the block synchronously and never requests the redraw. Trainer battles rearm both loaded bits, so ordinary returns run the Gym callback twice; the map JSON blocks remain unchanged.
 - **Every battle return that isn't a blackout** runs `EnterMap`'s `UpdateSprites`
   (`enterMapAfterBattle`). A trainer that came into view on the battle step can spot you on
   the first pass back.
@@ -620,6 +634,7 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 - `isLedge(tileX, tileY, dir)` — check if player can ledge-hop in the given direction
 - `isDoorTile(tileX, tileY)` — check if tile is a door (for auto-step-out after warp)
 - `isInstantWarpTile(tileX, tileY)` — check if tile triggers a warp immediately when stepped on
+- `usesFunction1WarpCheck()` / `isFacingOutOfMap(tileX, tileY, direction)` — select function 1 and test its edge/facing condition
 
 ## Key Files
 
@@ -649,7 +664,8 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `overworld_controller.ts` | 539 | Per-frame overworld update logic, interaction handling |
 | `item_pickup.ts` | — | Item-ball, hidden-item and Route 1 sample command builders (A1b) |
 | `vermilion_city.ts` | 94 | Vermilion City's map script (C1 checkpoint-03): the trash-can roll on BIT_CUR_MAP_LOADED_1, the S.S. Anne callback on BIT_CUR_MAP_LOADED_2, the Fan Club leave flag, and the ticket-square state table (ALLOWED_TO_PASS, the sailor's push-up) |
-| `vermilion_gym.test.ts` | — | Vermilion Gym's extracted map, trash events, door redraw and live trainer paths (C3 checkpoint-04) |
+| `gym_trash_cans.ts` | — | Loads the 585-byte GymTrashCans3c window, including bytes reachable through the three-choice sampler bug |
+| `vermilion_gym.test.ts` | — | Vermilion Gym's extracted map, live trash puzzle and saves, door redraw/loss path and trainer paths (C3 checkpoint-05) |
 
 ## Tile animation (checkpoint-01, note 245 §1)
 

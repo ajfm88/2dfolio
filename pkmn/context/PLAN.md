@@ -177,13 +177,13 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 |---|---|---|
 | C1 ✅ | **Travel + city** (**done 2026-12-08**, note 231, #194) — Routes 5/6, Underground Path, Saffron gates (locked), Vermilion City + buildings, Fan Club | walk Cerulean → underground → Vermilion; all buildings; get Bike Voucher |
 | C2 ✅ | **S.S. Anne** (**done 2026-12-10**, note 251, #197, #199; closing walkthrough passed) — all floors + NPCs, Rival battle on 2F, Captain → HM01 Cut; ship departs | board with ticket; beat Rival; receive HM01 |
-| C3 🔨 | **Cut + Lt. Surge** (planned 2026-12-11: note 268, #200; 01 the field-move menu, 02 Cut, 03 Dig/Teleport/Flash, 04 the Gym, 05 the trash cans and Surge, then the walkthrough) — field Cut mechanic (badge-gated), tree cutting in overworld; Vermilion Gym trash can puzzle, Thunder Badge + TM24 | teach Cut; cut tree; solve trash cans; beat Surge → badge + TM |
+| C3 ✅ | **Cut + Lt. Surge** (**done 2026-12-13**, note 268, #200, #201; closing walkthrough passed; 01 the field-move menu, 02 Cut, 03 Dig/Teleport/Flash, 04 the Gym, 05 the trash cans and Surge) — field Cut mechanic (badge-gated), tree cutting in overworld; Vermilion Gym trash can puzzle, Thunder Badge + TM24 | teach Cut; cut tree; solve trash cans; beat Surge → badge + TM |
 
 ## Phase D — Lavender + Celadon (5 slices)
 
 | ID | Slice | Verify |
 |---|---|---|
-| D1 ⬜ | **Routes + Rock Tunnel** — Routes 7-10, HM Flash (cave darkness + badge-gated), Rock Tunnel 1F + B1F, arrive Lavender | walk east from Cerulean; Flash in cave; exit to Lavender |
+| D1 🔨 | **Routes + Rock Tunnel** (note 287, #202; 01 Routes 9–10 and the Pokémon Center, 02 Rock Tunnel and Lavender outdoors plus the town map's real positions, 03 the warp's fade to black, 04 the darkness, 05 the walkthrough) — Routes 9-10 (Routes 7-8 are D3's), HM Flash (cave darkness), Rock Tunnel 1F + B1F, arrive Lavender | walk east from Cerulean; Flash in cave; exit to Lavender |
 | D2 ⬜ | **Pokemon Tower** — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
 | D3 ⬜ | **Celadon City + Gym** — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
 | D4 ⬜ | **Rocket Hideout** — Game Corner, prize room; Hideout B1F-B4F (spinner tiles, Lift Key, elevator); Giovanni → Silph Scope | navigate spinners; beat Giovanni → Silph Scope |

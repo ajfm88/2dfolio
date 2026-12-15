@@ -116,8 +116,7 @@ describe('B2 checkpoint-02a Cerulean houses', () => {
     await world('CeruleanCity', 33, 9);
     await walkUntil(() => host.player.mapStepY === 16, 'down');
     await walkUntil(() => host.player.mapStepX === 39, 'right');
-    for (let i = 0; i < 100; i++) tick(['right']);
-    expect(host.gameMap.mapData?.name).toBe('CeruleanCity'); // Route 9 is not extracted yet.
+    expect(host.gameMap.mapData?.name).toBe('CeruleanCity'); // The east connection starts beyond the last in-bounds step.
     expect(host.player.mapStepX).toBe(39);
     expect(host.overworldDeps().npcs.find(n => n.data.id === 'guard2')?.hidden).toBe(false);
     expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();

@@ -17,9 +17,8 @@ interface TownMapData {
   tilemap: number[];
   width: number;
   height: number;
-  locations: Record<string, TownMapLocation>;
-  order: string[];
-  indoorMapParent: Record<string, string>;
+  entries: Record<string, TownMapLocation>;
+  order: TownMapLocation[];
 }
 
 type TownMapResult = 'open' | 'closed';
@@ -42,6 +41,7 @@ export class TownMap {
   private cursorSprite: HTMLCanvasElement | null = null;
   private loaded = false;
   private cursorIndex = 0;
+  private cursorLocation: TownMapLocation | null = null;
   private playerLocationKey = '';
   private blinkTimer = 0;
 
@@ -60,13 +60,10 @@ export class TownMap {
       this.loaded = true;
     }
 
-    // Resolve indoor maps to their parent location
-    const parentKey = this.data!.indoorMapParent[currentMapName];
-    this.playerLocationKey = parentKey ?? currentMapName;
-
-    // Set cursor to player's current location in the order list
-    const orderIdx = this.data!.order.indexOf(this.playerLocationKey);
-    this.cursorIndex = orderIdx >= 0 ? orderIdx : 0;
+    this.playerLocationKey = currentMapName;
+    this.cursorLocation = this.data!.entries[currentMapName] ?? null;
+    // The cartridge shows the current map's own entry first, but browsing starts at TownMapOrder row 0.
+    this.cursorIndex = 0;
     this.blinkTimer = 0;
   }
 
@@ -83,8 +80,10 @@ export class TownMap {
     const len = this.data.order.length;
     if (up) {
       this.cursorIndex = (this.cursorIndex + 1) % len;
+      this.cursorLocation = this.data.order[this.cursorIndex];
     } else if (down) {
       this.cursorIndex = (this.cursorIndex - 1 + len) % len;
+      this.cursorLocation = this.data.order[this.cursorIndex];
     } else {
       return 'closed';
     }
@@ -97,7 +96,7 @@ export class TownMap {
 
     const ctx = getCtx();
     const s = getScale();
-    const { tilemap, width, height, locations, order } = this.data;
+    const { tilemap, width, height, entries } = this.data;
 
     // Draw the tilemap (full screen 20×18 tiles)
     for (let row = 0; row < height; row++) {
@@ -114,8 +113,7 @@ export class TownMap {
     }
 
     // Current cursor location
-    const cursorKey = order[this.cursorIndex];
-    const cursorLoc = locations[cursorKey];
+    const cursorLoc = this.cursorLocation;
     if (!cursorLoc) return;
 
     // Draw location name at top-left (inside border, starting at tile 1)
@@ -124,14 +122,14 @@ export class TownMap {
     drawText(name, TILE_SIZE, 0);
 
     // Sprite screen position from OAM coordinates (town_map.asm:433-468):
-    // OAM = (x*8+24, y*8+24), then -4,-4 centering, then OAM→screen offset (-8, -16)
-    // Final sprite top-left: screen_x = x*8+12, screen_y = y*8+4
+    // WriteTownMapSpriteOAM subtracts 4 from both bytes with X carry into Y, then OAM→screen is (-8,-16).
+    // Final player/cursor top-left: screen_x = x*8+12, screen_y = y*8+5.
 
     // 1. Draw Red's sprite at player's current location (always visible)
-    const playerLoc = locations[this.playerLocationKey];
+    const playerLoc = entries[this.playerLocationKey];
     if (playerLoc && this.playerSprite) {
       const px = playerLoc.x * 8 + 12;
-      const py = playerLoc.y * 8 + 4;
+      const py = playerLoc.y * 8 + 5;
       ctx.drawImage(
         this.playerSprite,
         0, 0, SPRITE_SIZE, SPRITE_SIZE,
@@ -142,7 +140,7 @@ export class TownMap {
     // 2. Draw blinking cursor at the selected/browsed location
     if (this.blinkTimer < BLINK_ON && this.cursorSprite) {
       const cx = cursorLoc.x * 8 + 12;
-      const cy = cursorLoc.y * 8 + 4;
+      const cy = cursorLoc.y * 8 + 5;
       ctx.drawImage(
         this.cursorSprite,
         0, 0, CURSOR_SIZE, CURSOR_SIZE,

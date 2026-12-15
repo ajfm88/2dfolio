@@ -41,6 +41,11 @@
     "CeruleanGym": 65,
     "Route3": 14,
     "Route4": 15,
+    "Route9": 20,
+    "Route10": 21,
+    "LavenderTown": 4,
+    "RockTunnel1F": 82,
+    "RockTunnelB1F": 232,
     "Route21": 32,
     "Route5": 16,
     "Route5Gate": 70,
@@ -55,6 +60,7 @@
     "MtMoonB1F": 60,
     "MtMoonB2F": 61,
     "MtMoonPokecenter": 68,
+    "RockTunnelPokecenter": 81,
     "DiglettsCave": 197,
     "DiglettsCaveRoute11": 85,
     "VermilionCity": 5,
@@ -297,6 +303,50 @@
       6,
       71
     ],
+    "Route9": [
+      6,
+      7,
+      7,
+      6,
+      14,
+      14,
+      4,
+      14,
+      4,
+      71
+    ],
+    "Route10": [
+      12,
+      14,
+      12,
+      6,
+      14,
+      6
+    ],
+    "LavenderTown": [
+      8,
+      7,
+      12
+    ],
+    "RockTunnel1F": [
+      14,
+      14,
+      14,
+      12,
+      6,
+      6,
+      6
+    ],
+    "RockTunnelB1F": [
+      6,
+      14,
+      12,
+      12,
+      14,
+      6,
+      14,
+      12
+    ],
     "Route21": [
       47,
       47,
@@ -387,6 +437,13 @@
       16,
       10,
       76,
+      42,
+      68
+    ],
+    "RockTunnelPokecenter": [
+      41,
+      16,
+      47,
       42,
       68
     ],

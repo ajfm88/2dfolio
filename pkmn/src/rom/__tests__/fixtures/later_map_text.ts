@@ -318,7 +318,13 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'SSAnneKitchenCook7Text', 'SSAnneKitchenCook7Text.MainCourseIsText', '_SSAnneKitchenCook7MainCourseIsText',
   'SSAnneKitchenCook7SalmonDuSaladText', 'SSAnneKitchenCook7EelsAuBarbecueText', 'SSAnneKitchenCook7PrimeBeefSteakText',
   'VermilionGymTrashText', '_VermilionGymTrashText',
-  // C3 checkpoint-04: the Gym trainers, Guide wrappers/children, and inert Surge pointer texts needed for the full table.
+  'VermilionGymTrashSuccessText1', '_VermilionGymTrashSuccessText1',
+  'VermilionGymTrashFailText', '_VermilionGymTrashFailText',
+  'VermilionGymTrashSuccessText3', '_VermilionGymTrashSuccessText3',
+  // C3 checkpoint-04/05: the Gym trainers, Guide, Surge story texts and pointers needed for the full table.
+  'VermilionGymLTSurgeText.PreBattleText', '_VermilionGymLTSurgePreBattleText',
+  'VermilionGymLTSurgeText.PostBattleAdviceText', '_VermilionGymLTSurgePostBattleAdviceText',
+  'VermilionGymLTSurgeReceivedThunderBadgeText', '_VermilionGymLTSurgeReceivedThunderBadgeText',
   'VermilionGymLTSurgeThunderBadgeInfoText', '_VermilionGymLTSurgeThunderBadgeInfoText',
   'VermilionGymLTSurgeReceivedTM24Text', '_VermilionGymLTSurgeReceivedTM24Text', '_TM24ExplanationText',
   'VermilionGymLTSurgeTM24NoRoomText', '_VermilionGymLTSurgeTM24NoRoomText',
@@ -327,6 +333,34 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'VermilionGymSailorEndBattleText', '_VermilionGymSailorEndBattleText',
   'VermilionGymGymGuideText.ChampInMakingText', '_VermilionGymGymGuideChampInMakingText',
   'VermilionGymGymGuideText.BeatLTSurgeText', '_VermilionGymGymGuideBeatLTSurgeText',
+  // D1 checkpoint-01: Route 9 and Route 10 trainer headers/signs and Rock Tunnel Pokecenter talks.
+  ...['CooltrainerF1', 'AJ', 'CooltrainerM2', 'CooltrainerF2', 'Hiker1', 'Hiker2', 'Youngster1', 'Hiker3', 'Youngster2']
+    .flatMap(who => ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`Route9${who}${kind}`, `_Route9${who}${kind}`])),
+  'Route9SignText', '_Route9SignText',
+  ...['SuperNerd1', 'Hiker1', 'SuperNerd2', 'CooltrainerF1', 'Hiker2', 'CooltrainerF2']
+    .flatMap(who => ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`Route10${who}${kind}`, `_Route10${who}${kind}`])),
+  'Route10RockTunnelSignText', '_Route10RockTunnelSignText',
+  'Route10PowerPlantSignText', '_Route10PowerPlantSignText',
+  'RockTunnelPokecenterGentlemanText', '_RockTunnelPokecenterGentlemanText',
+  'RockTunnelPokecenterFisherText', '_RockTunnelPokecenterFisherText',
+  'RockTunnelPokecenterBenchGuyText', '_RockTunnelPokecenterGuyText',
+  // D1 checkpoint-02: Lavender Town's talks/signs and both Rock Tunnel floors' signs and trainer text.
+  ...['Hiker1', 'Hiker2', 'Hiker3', 'SuperNerd', 'CooltrainerF1', 'CooltrainerF2', 'CooltrainerF3']
+    .flatMap(who => ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`RockTunnel1F${who}${kind}`, `_RockTunnel1F${who}${kind}`])),
+  ...['CooltrainerF1', 'Hiker1', 'SuperNerd1', 'SuperNerd2', 'Hiker2', 'CooltrainerF2', 'Hiker3', 'SuperNerd3']
+    .flatMap(who => ['BattleText', 'EndBattleText', 'AfterBattleText']
+      .flatMap(kind => [`RockTunnelB1F${who}${kind}`, `_RockTunnelB1F${who}${kind}`])),
+  'RockTunnel1FSignText', '_RockTunnel1FSignText',
+  'LavenderTownCooltrainerMText', '_LavenderTownCooltrainerMText',
+  'LavenderTownSuperNerdText', '_LavenderTownSuperNerdText',
+  'LavenderTownLittleGirlText.DoYouBelieveInGhostsText', '_LavenderTownLittleGirlDoYouBelieveInGhostsText',
+  'LavenderTownLittleGirlText.SoThereAreBelieversText', '_LavenderTownLittleGirlSoThereAreBelieversText',
+  'LavenderTownLittleGirlText.HaHaGuessNotText', '_LavenderTownLittleGirlHaHaGuessNotText',
+  ...['Sign', 'SilphScopeSign', 'PokemonHouseSign', 'PokemonTowerSign'].flatMap(name =>
+    [`LavenderTown${name}Text`, `_LavenderTown${name}Text`]),
 ];
 
 /** The same slice's TextPointers tables. */
@@ -343,7 +377,8 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
   'SSAnne3F_TextPointers', 'SSAnneBow_TextPointers', 'SSAnneCaptainsRoom_TextPointers',
   'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers',
-  'PokemonFanClub_TextPointers'];
+  'PokemonFanClub_TextPointers', 'Route9_TextPointers', 'Route10_TextPointers', 'RockTunnelPokecenter_TextPointers',
+  'LavenderTown_TextPointers', 'RockTunnel1F_TextPointers', 'RockTunnelB1F_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

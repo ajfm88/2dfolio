@@ -271,7 +271,11 @@ and ten map frames elapse (`main.ts`, `field_pokedex_return`).
 - **Pokemon Fan Club**: `pokemon_fan_club.ts` owns the saved 0/1 map script, first-entry Pikachu run, 10% later-entry roll, cross-wired fan boasts, both cries, the Bike Voucher branches and the printer-free photo party choice. `hidden_events.ts` runs the two wall-picture sprite popups. The Vermilion City return clears Pikachu's map-script active bit; map-specific Joy2/Love2 expressions live in `pikachu/`.
 - **S.S. Anne Kitchen**: `ss_anne_kitchen.ts` registers Cook7 text 7. It reads the current `hRandomAdd` bits for the source's three main-course branches without drawing Random; `hidden_events.ts` shares `PRINT_TRASH_TEXT` between the kitchen and Vermilion Gym.
 - **S.S. Anne Dock**: `ss_anne.ts` ports `VermilionDock_Script`'s HM01/destination-warp guard, ship departure, simulated UP walk-out and later `WALKED_OUT_OF_DOCK` event. Vermilion City's `curMapLoaded2` callback takes over the walk after the gangplank warp; 05a leaves its drawing work for 05b.
-- **Vermilion Gym**: `vermilion_gym.ts` registers Guide text ID 5 and selects the challenge line until `BADGE_3`, then the Lt. Surge victory line. `hidden_events.ts` binds the two up-facing statues to `GymStatueText1/2` with VERMILION CITY / LT.SURGE and routes all fifteen indexed puzzle cans, plus the separate plain can, to `VermilionGymTrashText`. The trash handlers intentionally have no facing test before checkpoint-05 implements the puzzle.
+- **Vermilion Gym**: `vermilion_gym.ts` registers Lt. Surge text ID 1, his battle and reward path, and Guide text ID 5; the Guide selects the challenge line until `BADGE_3`. `hidden_events.ts` binds the two up-facing statues to `GymStatueText1/2` with VERMILION CITY / LT.SURGE and dispatches all fifteen indexed cans to `vermilion_gym_trash.ts`; the separate plain can always prints `VermilionGymTrashText`. The handler preserves Yellow's count-three full-byte sampler bug, carry-dependent re-roll and saved pair. It sets lock flags and the Gym map-loaded callback before result text, then waits around each source SFX.
+
+## Lavender Town Little Girl (D1 checkpoint-02)
+
+`small_text_handlers.ts` registers LavenderTown text ID 1 as one `DisplayTextID`. It prints the ghost question, then opens YES/NO: YES (menu item 0) prints the believers line; NO and B print the cartridge's two-paragraph Ha-ha response. The map keeps her WALK / ANY_DIR movement from the ROM.
 
 ## Key Files
 
@@ -285,7 +289,8 @@ and ten map frames elapse (`main.ts`, `field_pokedex_return`).
 | `vermilion_city.ts` | 86 | Vermilion City's text handlers (C1 checkpoint-03): Gambler1, the west sailor's ticket check and greeting, Machop's cry and two texts, and Officer Jenny's Squirtle at level 10 after BADGE_3 |
 | `ss_anne_kitchen.ts` | — | S.S. Anne Kitchen Cook7 text 7: two text programs selected from the current `hRandomAdd`, with no new random draw (C2 checkpoint-01) |
 | `vermilion_small_houses.ts` | 60 | The Vermilion Pidgey house's Pidgey (text, then its cry) and the Old Rod house's fishing guru (BIT_GOT_OLD_ROD set before TakeThis, with the bag-full branch); the youngster, the letter and the gentleman are plain text (C1 checkpoint-04) |
-| `vermilion_gym.ts` | — | Vermilion Gym Guide text ID 5, selected by `BADGE_3` (C3 checkpoint-04) |
+| `vermilion_gym.ts` | — | Lt. Surge's battle, Thunder Badge/TM24 reward branches and Guide text (C3 checkpoint-05) |
+| `vermilion_gym_trash.ts` | — | GymTrashScript's two locks, sampled pair, result texts, SFX waits and map-loaded callback (C3 checkpoint-05) |
 | `machine_gifts.ts` | — | Oak's Aide HM05 and Viridian City fisherman TM42 gifts (A2 checkpoint-05) |
 | `pokemon_fan_club.ts` | — | Fan Club Pikachu run, fan and chairman handlers; the printer session remains J2 |
 | `viridian_city.ts` | 230 | Viridian City's map script: the three old men, the catch demos, the Gym door (V1e) |

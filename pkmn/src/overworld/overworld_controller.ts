@@ -42,7 +42,7 @@ import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
-import '../story/vermilion_gym';
+import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
 import '../story/bills_house';
 import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
@@ -249,13 +249,14 @@ export function updateOverworld(
   }
 
   // Collision-based warp: player is on a non-instant warp tile and pressed into
-  // a wall/edge. Matches assembly CheckWarpsCollision. On SHIP / SHIP_PORT the
-  // collision passes only if ExtraWarpCheck's function 2 does (home/overworld.asm:211-221);
-  // other tilesets keep upstream's coordinate-only approximation.
+  // a wall/edge. CheckWarpsCollision applies ExtraWarpCheck on both function 1
+  // and function 2 maps (home/overworld.asm:211-221).
   if (ow.standingOnWarp && player.justCollided) {
     const warp = gameMap.getWarpAt(player.tileX, player.tileY);
-    const extraCheck = !gameMap.usesExtraWarpCheck()
-      || gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
+    const extraCheck = gameMap.usesFunction1WarpCheck()
+      ? gameMap.isFacingOutOfMap(player.tileX, player.tileY, player.direction)
+      : !gameMap.usesExtraWarpCheck()
+        || gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
     if (warp && extraCheck) {
       ow.standingOnWarp = false;
       ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
@@ -308,10 +309,11 @@ export function finishTrainerEngage(
 
 // ── Interaction handling ──────────────────────────────────────────────
 
-function textContext(deps: OverworldDeps, shopItems?: string[]): TextHandlerContext {
+function textContext(deps: OverworldDeps, shopItems?: string[], ow?: OverworldState): TextHandlerContext {
   return { hasFlag, bag: deps.playerBag, ownedCount: getOwnedCount(),
     party: deps.playerParty, facing: deps.player.direction, findNpc: deps.findNpc,
-    step: { x: deps.player.mapStepX, y: deps.player.mapStepY }, onHeal: deps.onPokecenterHeal, shopItems };
+    step: { x: deps.player.mapStepX, y: deps.player.mapStepY }, onHeal: deps.onPokecenterHeal, shopItems,
+    ...(ow ? { onMapLoaded2: () => { ow.curMapLoaded2 = true; } } : {}) };
 }
 
 function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItems?: string[]): OverworldAction | null {
@@ -374,7 +376,7 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
   }
 
   if ('scriptId' in interaction || 'program' in interaction) {
-    const commands = interactionDisplay(interaction, textContext(deps), bookshelfContext(deps.player, deps.gameMap));
+    const commands = interactionDisplay(interaction, textContext(deps, undefined, ow), bookshelfContext(deps.player, deps.gameMap));
     return commands ? { type: 'script', commands } : null;
   }
 
@@ -407,7 +409,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
     ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.
     const open = hasFlag('EVENT_2ND_LOCK_OPENED');
-    if (player.mapStepY <= 9) return { type: 'vermilionGymDoorRedraw', open };
+    if (player.mapStepY <= 9 && !battleLost) return { type: 'vermilionGymDoorRedraw', open };
     replaceVermilionGymDoorBlock(deps.gameMap, open); // off-screen ReplaceTileBlock returns without waiting
   }
   if (currentMapName === 'VermilionDock') {
@@ -434,6 +436,14 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       return null;
     }
     return { type: 'script', commands: ceruleanGymMistyPostBattle() };
+  }
+  if (currentMapName === VERMILION_GYM && getMapScript(VERMILION_GYM) === TRAINER_SCRIPT.BROCK_POST_BATTLE) {
+    if (battleLost) {
+      setJoyIgnore('none');
+      setMapScript(VERMILION_GYM, TRAINER_SCRIPT.DEFAULT);
+      return null;
+    }
+    return { type: 'script', commands: vermilionGymSurgeAfterBattle() };
   }
 
   // Route5GateDefaultScript / Route6GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
@@ -654,10 +664,17 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
         ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? gameMap.isDoorTile(player.tileX, player.tileY) : null;
         return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
       }
-      if (gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction)
-        && (player.stepWasSimulated || (joyHeld() & 0xF0) !== 0)) {
+      const function1 = gameMap.usesFunction1WarpCheck();
+      const extraCheck = function1
+        ? gameMap.isFacingOutOfMap(player.tileX, player.tileY, player.direction)
+        : gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
+      // Simulated presses are retained for the existing ship paths. Indoor function-1
+      // exits require a real held direction, as CheckWarpsNoCollision reads Joypad.
+      const heldOrShipSimulation = (gameMap.usesExtraWarpCheck() && player.stepWasSimulated)
+        || (!player.stepWasSimulated && (joyHeld() & 0xF0) !== 0);
+      if (extraCheck && heldOrShipSimulation) {
         ow.standingOnWarp = false;
-        ow.warpStandingBit = true;
+        ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
         return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
       }
       ow.standingOnWarp = true;

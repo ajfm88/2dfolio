@@ -26,6 +26,7 @@ import type { BattlePokemon } from '../battle/types';
 import type { GameMap,Player } from '../overworld';
 import type { OverworldDeps,OverworldState } from '../overworld';
 import { loadPikachuMovementData, type PikachuFollower } from '../pikachu';
+import { loadGymTrashCanData } from '../overworld/gym_trash_cans';
 import { enablePikachuFollowing } from '../pikachu/pikachu_following';
 import { restoreFlags,restoreMapScripts } from '../events';
 import { restorePokedex } from '../pokedex_state';
@@ -44,7 +45,7 @@ import type { BoxedPokemon } from '../pokemon_storage';
 
 export type Session=ReturnType<typeof createBattleSession>;
 export const host=(main as unknown as {mainTest:{
-  reset():void;writeSave():void;loadSavedGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
+  reset():void;writeSave():void;loadSavedGame():Promise<void>;startNewGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
   renderTrade():void; readonly tradeLoading:boolean;
   startBattle(mon:BattlePokemon):void;startTrainerBattle(name:string,index:number,opts?:{endBattleLabels?:{win:string;lose:string}}):void;
   startScript(commands:ScriptCommand[]):void;finishFade():Promise<void>;
@@ -74,7 +75,7 @@ export async function loadMainBattleRig(preloadVictories=true){
     injectRawImage('/gfx/'+file.replace(/\\/g,'/'),new ImageData(new Uint8ClampedArray(p.data),p.width,p.height));
   }
   await Promise.all([initTextSystem(),loadGameText(),loadTextPrograms(),loadMapSpriteSets(),loadBattleTransitionData(),
-    loadBattleData(),loadTrainerData(),loadPikachuMovementData(),host.player.loadSprite(),host.pikachuFollower.loadSprite()]);
+    loadBattleData(),loadTrainerData(),loadPikachuMovementData(),loadGymTrashCanData(),host.player.loadSprite(),host.pikachuFollower.loadSprite()]);
   await loadBattleSessionData(async file=>{const p=PNG.sync.read(readFileSync('static/'+file));return {width:p.width,height:p.height,data:p.data};});
   await loadBattleStandInData();vi.spyOn(GBSynthesizer.prototype,'resume').mockResolvedValue();
   audio.initAudio();await audio.resumeAudio();

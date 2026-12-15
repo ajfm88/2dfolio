@@ -17,6 +17,8 @@ export interface TextHandlerContext {
   onHeal?: () => void;
   /** The talked-to clerk's inventory. DisplayPokemartDialogue's LoadItemList. */
   shopItems?: string[];
+  /** VermilionGym_Script's BIT_CUR_MAP_LOADED_2, set by opening lock two before its text. */
+  onMapLoaded2?: () => void;
 }
 export type TextHandler = (ctx: TextHandlerContext) => ScriptCommand[];
 const handlers = new Map<string, TextHandler>();

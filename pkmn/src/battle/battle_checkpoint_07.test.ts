@@ -34,3 +34,12 @@ it('carries a trained >255 party stat through the battle copy and a stage change
   expect(s.wBattleMonAttack).toBe(604); // 537 + floor(537/8)
   expect(s.readBE(A.wPartyMons + 36)).toBe(358);
 });
+
+it('BADGE_3 bit 2 boosts Defense, while Speed stays unchanged', () => {
+  const s = new BattleState();
+  s.wObtainedBadges = 0x04;
+  s.wBattleMonDefense = 80;
+  s.wBattleMonSpeed = 80;
+  applyBadgeStatBoosts(s);
+  expect([s.wBattleMonDefense, s.wBattleMonSpeed]).toEqual([90, 80]);
+});

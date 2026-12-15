@@ -88,7 +88,8 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     // Opening checkpoints 05 and 09: SFX_INTRO_CRASH, SFX_INTRO_WHOOSH and SFX_SHOOTING_STAR are Audio 3's alone.
     for (const name of ['intro_crash', 'intro_whoosh', 'shooting_star'] as const) {
       expect(sfxNameForSound(SFX_IDS[name], 0x1f), name).toBe(name);
-      for (const bank of [0x02, 0x08, 0x20]) expect(sfxNameForSound(SFX_IDS[name], bank), `${name} in ${bank}`).toBeUndefined();
+      for (const bank of [0x02, 0x20]) expect(sfxNameForSound(SFX_IDS[name], bank), `${name} in ${bank}`).toBeUndefined();
+      expect(sfxNameForSound(SFX_IDS[name], 0x08), name).not.toBe(name); // Audio 2's slot is a battle sound
     }
     const field = Object.entries(SFX_IDS).filter(([name]) => !['run', 'intro_crash', 'intro_whoosh', 'shooting_star'].includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
@@ -97,7 +98,7 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     for (const [name, id] of shared) expect(sfxNameForSound(id, 0x1f), name).toBe(name);
   });
 
-  it('Audio 2 and Audio 4 hold only the ids whose bodies a committed file has', () => {
+  it('Audio 2 falls back to its own battle sounds; Audio 4 holds only the ids whose bodies a committed file has', () => {
     expect(sfxNameForSound(SFX_IDS.press_ab, 0x08)).toBe('press_ab');
     expect(sfxNameForSound(SFX_IDS.run, 0x08)).toBe('run');
     expect(sfxNameForSound(SFX_IDS.poisoned, 0x02)).toBe('poisoned');
@@ -105,8 +106,10 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     expect(sfxNameForSound(SFX_IDS.poisoned, 0x08)).toBe('run');
     expect(sfxNameForSound(SFX_IDS.run, 0x02)).toBe('poisoned');
     expect(sfxNameForSound(SFX_IDS.get_item1, 0x08)).toBe('level_up'); // the Rare Candy comment in party_menu.asm
-    expect(sfxNameForSound(SFX_IDS.collision, 0x08)).toBeUndefined();
-    expect(sfxNameForSound(SFX_IDS.save, 0x08)).toBeUndefined();
+    expect(sfxNameForSound(SFX_IDS.go_inside, 0x08)).toBe('battle_17'); // a lost Vermilion Gym battle, door open
+    expect(sfxNameForSound(SFX_IDS.collision, 0x08)).toBe('battle_1e');
+    expect(sfxNameForSound(SFX_IDS.save, 0x08)).toBe('horn_drill');
+    expect(sfxNameForSound(0xac, 0x08)).toBeUndefined(); // SFX_Battle_16: no move uses it, so it has no file
     expect(sfxNameForSound(SFX_IDS.press_ab, 0x20)).toBe('press_ab');
     expect(sfxNameForSound(SFX_IDS.save, 0x20)).toBeUndefined();
   });
@@ -164,7 +167,7 @@ describe('ledge and tink in the bank table (V5g3 checkpoint-03, note 108)', () =
     for (const bank of [0x02, 0x08, 0x1f, 0x20]) expect(sfxNameForSound(SFX_IDS.tink, bank)).toBe('tink');
     expect(sfxNameForSound(SFX_IDS.ledge, 0x02)).toBe('ledge');
     expect(sfxNameForSound(SFX_IDS.ledge, 0x1f)).toBe('ledge');
-    expect(sfxNameForSound(SFX_IDS.ledge, 0x08)).toBeUndefined();
+    expect(sfxNameForSound(SFX_IDS.ledge, 0x08)).toBe('battle_0c');
     expect(sfxNameForSound(SFX_IDS.ledge, 0x20)).toBeUndefined();
   });
 });

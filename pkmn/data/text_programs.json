@@ -1669,6 +1669,60 @@
         "program": "_KeptGoingAndCrashedText"
       }
     ],
+    "LavenderTownCooltrainerMText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownCooltrainerMText"
+      }
+    ],
+    "LavenderTownLittleGirlText.DoYouBelieveInGhostsText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownLittleGirlDoYouBelieveInGhostsText"
+      }
+    ],
+    "LavenderTownLittleGirlText.HaHaGuessNotText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownLittleGirlHaHaGuessNotText"
+      }
+    ],
+    "LavenderTownLittleGirlText.SoThereAreBelieversText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownLittleGirlSoThereAreBelieversText"
+      }
+    ],
+    "LavenderTownPokemonHouseSignText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownPokemonHouseSignText"
+      }
+    ],
+    "LavenderTownPokemonTowerSignText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownPokemonTowerSignText"
+      }
+    ],
+    "LavenderTownSignText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownSignText"
+      }
+    ],
+    "LavenderTownSilphScopeSignText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownSilphScopeSignText"
+      }
+    ],
+    "LavenderTownSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_LavenderTownSuperNerdText"
+      }
+    ],
     "LearnedMove1Text": [
       {
         "op": "far",
@@ -3733,10 +3787,424 @@
         "program": "_Rival1WinText"
       }
     ],
+    "RockTunnel1FCooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF1AfterBattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF1BattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF1EndBattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF2AfterBattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF2BattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF2EndBattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF3AfterBattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF3BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF3BattleText"
+      }
+    ],
+    "RockTunnel1FCooltrainerF3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FCooltrainerF3EndBattleText"
+      }
+    ],
+    "RockTunnel1FHiker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker1AfterBattleText"
+      }
+    ],
+    "RockTunnel1FHiker1BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker1BattleText"
+      }
+    ],
+    "RockTunnel1FHiker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker1EndBattleText"
+      }
+    ],
+    "RockTunnel1FHiker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker2AfterBattleText"
+      }
+    ],
+    "RockTunnel1FHiker2BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker2BattleText"
+      }
+    ],
+    "RockTunnel1FHiker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker2EndBattleText"
+      }
+    ],
+    "RockTunnel1FHiker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker3AfterBattleText"
+      }
+    ],
+    "RockTunnel1FHiker3BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker3BattleText"
+      }
+    ],
+    "RockTunnel1FHiker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FHiker3EndBattleText"
+      }
+    ],
+    "RockTunnel1FSignText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FSignText"
+      }
+    ],
+    "RockTunnel1FSuperNerdAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FSuperNerdAfterBattleText"
+      }
+    ],
+    "RockTunnel1FSuperNerdBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FSuperNerdBattleText"
+      }
+    ],
+    "RockTunnel1FSuperNerdEndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnel1FSuperNerdEndBattleText"
+      }
+    ],
+    "RockTunnelB1FCooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FCooltrainerF1AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FCooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FCooltrainerF1BattleText"
+      }
+    ],
+    "RockTunnelB1FCooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FCooltrainerF1EndBattleText"
+      }
+    ],
+    "RockTunnelB1FCooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FCooltrainerF2AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FCooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FCooltrainerF2BattleText"
+      }
+    ],
+    "RockTunnelB1FCooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FCooltrainerF2EndBattleText"
+      }
+    ],
+    "RockTunnelB1FHiker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker1AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FHiker1BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker1BattleText"
+      }
+    ],
+    "RockTunnelB1FHiker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker1EndBattleText"
+      }
+    ],
+    "RockTunnelB1FHiker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker2AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FHiker2BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker2BattleText"
+      }
+    ],
+    "RockTunnelB1FHiker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker2EndBattleText"
+      }
+    ],
+    "RockTunnelB1FHiker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker3AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FHiker3BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker3BattleText"
+      }
+    ],
+    "RockTunnelB1FHiker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FHiker3EndBattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd1AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd1BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd1BattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd1EndBattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd2AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd2BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd2BattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd2EndBattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd3AfterBattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd3BattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd3BattleText"
+      }
+    ],
+    "RockTunnelB1FSuperNerd3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelB1FSuperNerd3EndBattleText"
+      }
+    ],
+    "RockTunnelPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelPokecenterGuyText"
+      }
+    ],
+    "RockTunnelPokecenterFisherText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelPokecenterFisherText"
+      }
+    ],
+    "RockTunnelPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_RockTunnelPokecenterGentlemanText"
+      }
+    ],
     "RoseText": [
       {
         "op": "far",
         "program": "_RoseText"
+      }
+    ],
+    "Route10CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route10CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route10CooltrainerF1BattleText"
+      }
+    ],
+    "Route10CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route10CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route10CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route10CooltrainerF2BattleText"
+      }
+    ],
+    "Route10CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route10Hiker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10Hiker1AfterBattleText"
+      }
+    ],
+    "Route10Hiker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route10Hiker1BattleText"
+      }
+    ],
+    "Route10Hiker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10Hiker1EndBattleText"
+      }
+    ],
+    "Route10Hiker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10Hiker2AfterBattleText"
+      }
+    ],
+    "Route10Hiker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route10Hiker2BattleText"
+      }
+    ],
+    "Route10Hiker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10Hiker2EndBattleText"
+      }
+    ],
+    "Route10PowerPlantSignText": [
+      {
+        "op": "far",
+        "program": "_Route10PowerPlantSignText"
+      }
+    ],
+    "Route10RockTunnelSignText": [
+      {
+        "op": "far",
+        "program": "_Route10RockTunnelSignText"
+      }
+    ],
+    "Route10SuperNerd1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10SuperNerd1AfterBattleText"
+      }
+    ],
+    "Route10SuperNerd1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route10SuperNerd1BattleText"
+      }
+    ],
+    "Route10SuperNerd1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10SuperNerd1EndBattleText"
+      }
+    ],
+    "Route10SuperNerd2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10SuperNerd2AfterBattleText"
+      }
+    ],
+    "Route10SuperNerd2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route10SuperNerd2BattleText"
+      }
+    ],
+    "Route10SuperNerd2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route10SuperNerd2EndBattleText"
       }
     ],
     "Route1PrintSignText.text": [
@@ -4689,6 +5157,174 @@
       {
         "op": "far",
         "program": "_Route6Youngster2EndBattleText"
+      }
+    ],
+    "Route9AJAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9AJAfterBattleText"
+      }
+    ],
+    "Route9AJBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9AJBattleText"
+      }
+    ],
+    "Route9AJEndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9AJEndBattleText"
+      }
+    ],
+    "Route9CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route9CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerF1BattleText"
+      }
+    ],
+    "Route9CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route9CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route9CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerF2BattleText"
+      }
+    ],
+    "Route9CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route9CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route9CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerM2BattleText"
+      }
+    ],
+    "Route9CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route9Hiker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker1AfterBattleText"
+      }
+    ],
+    "Route9Hiker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker1BattleText"
+      }
+    ],
+    "Route9Hiker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker1EndBattleText"
+      }
+    ],
+    "Route9Hiker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker2AfterBattleText"
+      }
+    ],
+    "Route9Hiker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker2BattleText"
+      }
+    ],
+    "Route9Hiker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker2EndBattleText"
+      }
+    ],
+    "Route9Hiker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker3AfterBattleText"
+      }
+    ],
+    "Route9Hiker3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker3BattleText"
+      }
+    ],
+    "Route9Hiker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Hiker3EndBattleText"
+      }
+    ],
+    "Route9SignText": [
+      {
+        "op": "far",
+        "program": "_Route9SignText"
+      }
+    ],
+    "Route9Youngster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Youngster1AfterBattleText"
+      }
+    ],
+    "Route9Youngster1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Youngster1BattleText"
+      }
+    ],
+    "Route9Youngster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Youngster1EndBattleText"
+      }
+    ],
+    "Route9Youngster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Youngster2AfterBattleText"
+      }
+    ],
+    "Route9Youngster2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Youngster2BattleText"
+      }
+    ],
+    "Route9Youngster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route9Youngster2EndBattleText"
       }
     ],
     "SSAnne1FRoomsCooltrainerFAfterBattleText": [
@@ -5908,10 +6544,28 @@
         "program": "_TM24ExplanationText"
       }
     ],
+    "VermilionGymLTSurgeReceivedThunderBadgeText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymLTSurgeReceivedThunderBadgeText"
+      }
+    ],
     "VermilionGymLTSurgeTM24NoRoomText": [
       {
         "op": "far",
         "program": "_VermilionGymLTSurgeTM24NoRoomText"
+      }
+    ],
+    "VermilionGymLTSurgeText.PostBattleAdviceText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymLTSurgePostBattleAdviceText"
+      }
+    ],
+    "VermilionGymLTSurgeText.PreBattleText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymLTSurgePreBattleText"
       }
     ],
     "VermilionGymLTSurgeThunderBadgeInfoText": [
@@ -5930,6 +6584,33 @@
       {
         "op": "far",
         "program": "_VermilionGymSuperNerdEndBattleText"
+      }
+    ],
+    "VermilionGymTrashFailText": [
+      {
+        "op": "far",
+        "program": "_VermilionGymTrashFailText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "VermilionGymTrashSuccessText1": [
+      {
+        "op": "far",
+        "program": "_VermilionGymTrashSuccessText1"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "VermilionGymTrashSuccessText3": [
+      {
+        "op": "far",
+        "program": "_VermilionGymTrashSuccessText3"
+      },
+      {
+        "op": "asm"
       }
     ],
     "VermilionGymTrashText": [
@@ -8562,6 +9243,60 @@
         "text": "<USER>\nkept going and\ncrashed!<PROMPT>"
       }
     ],
+    "_LavenderTownCooltrainerMText": [
+      {
+        "op": "text",
+        "text": "This town is known\nas the grave site\nof POKéMON.\fMemorial services\nare held in\nPOKéMON TOWER.<DONE>"
+      }
+    ],
+    "_LavenderTownLittleGirlDoYouBelieveInGhostsText": [
+      {
+        "op": "text",
+        "text": "Do you believe in\nGHOSTs?<DONE>"
+      }
+    ],
+    "_LavenderTownLittleGirlHaHaGuessNotText": [
+      {
+        "op": "text",
+        "text": "Hahaha, I guess\nnot.\fThat white hand\non your shoulder,\nit's not real.<DONE>"
+      }
+    ],
+    "_LavenderTownLittleGirlSoThereAreBelieversText": [
+      {
+        "op": "text",
+        "text": "Really? So there\nare believers...<DONE>"
+      }
+    ],
+    "_LavenderTownPokemonHouseSignText": [
+      {
+        "op": "text",
+        "text": "LAVENDER VOLUNTEER\nPOKéMON HOUSE<DONE>"
+      }
+    ],
+    "_LavenderTownPokemonTowerSignText": [
+      {
+        "op": "text",
+        "text": "May the Souls of\nPOKéMON Rest Easy\nPOKéMON TOWER<DONE>"
+      }
+    ],
+    "_LavenderTownSignText": [
+      {
+        "op": "text",
+        "text": "LAVENDER TOWN\nThe Noble Purple\nTown<DONE>"
+      }
+    ],
+    "_LavenderTownSilphScopeSignText": [
+      {
+        "op": "text",
+        "text": "New SILPH SCOPE!\fMake the Invisible\nPlain to See!\fSILPH CO.<DONE>"
+      }
+    ],
+    "_LavenderTownSuperNerdText": [
+      {
+        "op": "text",
+        "text": "GHOSTs appeared\nin POKéMON TOWER.\fI think they're\nthe spirits of\nPOKéMON that the\nROCKETs killed.<DONE>"
+      }
+    ],
     "_LearnedMove1Text": [
       {
         "op": "ram",
@@ -10864,10 +11599,424 @@
         "text": "<RIVAL>: Yeah! Am\nI great or what?<PROMPT>"
       }
     ],
+    "_RockTunnel1FCooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I saw a MACHOP\nin this tunnel!<DONE>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "Eek! Don't try\nanything funny in\nthe dark!<DONE>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "It\nwas too dark!<PROMPT>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You looked cute\nand harmless!<DONE>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "I came this far\nfor POKéMON!<DONE>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nout of POKéMON!<PROMPT>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Whew! I'm all\nsweaty now!<DONE>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF3BattleText": [
+      {
+        "op": "text",
+        "text": "You have POKéMON!\nLet's start!<DONE>"
+      }
+    ],
+    "_RockTunnel1FCooltrainerF3EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nplay hard!<PROMPT>"
+      }
+    ],
+    "_RockTunnel1FHiker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Watch for ONIX!\nIt can put the\nsqueeze on you!<DONE>"
+      }
+    ],
+    "_RockTunnel1FHiker1BattleText": [
+      {
+        "op": "text",
+        "text": "This tunnel goes\na long way, kid!<DONE>"
+      }
+    ],
+    "_RockTunnel1FHiker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Doh!\nYou win!<PROMPT>"
+      }
+    ],
+    "_RockTunnel1FHiker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "That sleeping\nPOKéMON on ROUTE\n12 forced me to\ntake this detour.<DONE>"
+      }
+    ],
+    "_RockTunnel1FHiker2BattleText": [
+      {
+        "op": "text",
+        "text": "Hmm. Maybe I'm\nlost in here...<DONE>"
+      }
+    ],
+    "_RockTunnel1FHiker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ease up!\nWhat am I doing?\nWhich way is out?<PROMPT>"
+      }
+    ],
+    "_RockTunnel1FHiker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You're talented\nenough to hike!<DONE>"
+      }
+    ],
+    "_RockTunnel1FHiker3BattleText": [
+      {
+        "op": "text",
+        "text": "Outsiders like\nyou need to show\nme some respect!<DONE>"
+      }
+    ],
+    "_RockTunnel1FHiker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I give!<PROMPT>"
+      }
+    ],
+    "_RockTunnel1FSignText": [
+      {
+        "op": "text",
+        "text": "ROCK TUNNEL\nCERULEAN CITY -\nLAVENDER TOWN<DONE>"
+      }
+    ],
+    "_RockTunnel1FSuperNerdAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Oh well, I'll get\na ZUBAT as I go!<DONE>"
+      }
+    ],
+    "_RockTunnel1FSuperNerdBattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON fight!\nReady, go!<DONE>"
+      }
+    ],
+    "_RockTunnel1FSuperNerdEndBattleText": [
+      {
+        "op": "text",
+        "text": "Game\nover!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FCooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I want to go \nhome!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FCooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "Hikers leave twigs\nas trail markers.<DONE>"
+      }
+    ],
+    "_RockTunnelB1FCooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ohhh!\nI did my best!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FCooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like tiny\nPOKéMON, big ones\nare too scary!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FCooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "I don't often\ncome here, but I\nwill fight you.<DONE>"
+      }
+    ],
+    "_RockTunnelB1FCooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh!\nI lost!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FHiker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I go for power\nbecause I hate\nthinking!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FHiker1BattleText": [
+      {
+        "op": "text",
+        "text": "Hahaha! Can you\nbeat my power?<DONE>"
+      }
+    ],
+    "_RockTunnelB1FHiker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oops!\nOut-muscled!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FHiker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "In mountains,\nyou'll often find\nrock-type POKéMON.<DONE>"
+      }
+    ],
+    "_RockTunnelB1FHiker2BattleText": [
+      {
+        "op": "text",
+        "text": "My POKéMON\ntechniques will\nleave you crying!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FHiker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I give!\nYou're a better\ntechnician!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FHiker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'll raise my\nPOKéMON to beat\nyours, kid!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FHiker3BattleText": [
+      {
+        "op": "text",
+        "text": "Hit me with your\nbest shot!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FHiker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Fired\naway!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "When you finish\nyour POKéDEX, can\nI have it?<DONE>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd1BattleText": [
+      {
+        "op": "text",
+        "text": "You have a\nPOKéDEX?\nI want one too!<DONE>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Shoot!\nI'm so jealous!<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Costume players\ndress up as\nPOKéMON for fun.<DONE>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd2BattleText": [
+      {
+        "op": "text",
+        "text": "Do you know about\ncostume players?<DONE>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Well,\nthat's that.<PROMPT>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm an artist,\nnot a fighter.<DONE>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd3BattleText": [
+      {
+        "op": "text",
+        "text": "I draw POKéMON\nwhen I'm home.<DONE>"
+      }
+    ],
+    "_RockTunnelB1FSuperNerd3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whew!\nI'm exhausted!<PROMPT>"
+      }
+    ],
+    "_RockTunnelPokecenterFisherText": [
+      {
+        "op": "text",
+        "text": "I sold a useless\nNUGGET for ¥5000!<DONE>"
+      }
+    ],
+    "_RockTunnelPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "The element types\nof POKéMON make\nthem stronger\nthan some types\nand weaker than\nothers!<DONE>"
+      }
+    ],
+    "_RockTunnelPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "I heard that\nGHOSTs haunt\nLAVENDER TOWN!<DONE>"
+      }
+    ],
     "_RoseText": [
       {
         "op": "text",
         "text": " rose!<PROMPT>"
+      }
+    ],
+    "_Route10CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I noticed some\nPOKéMANIACs\nprowling around.<DONE>"
+      }
+    ],
+    "_Route10CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "I've been to a\nPOKéMON GYM a few\ntimes. But, I\nlost each time.<DONE>"
+      }
+    ],
+    "_Route10CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ohh!\nBlew it again!<PROMPT>"
+      }
+    ],
+    "_Route10CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The POKéMON here\nare so chunky!\nThere should be a\npink one with a\nfloral pattern!<DONE>"
+      }
+    ],
+    "_Route10CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "I'm feeling a bit\nfaint from this\ntough hike.<DONE>"
+      }
+    ],
+    "_Route10CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nnot up to it!<PROMPT>"
+      }
+    ],
+    "_Route10Hiker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Haha-ha-choo!\nHa-choo!\nSnort! Snivel!<DONE>"
+      }
+    ],
+    "_Route10Hiker1BattleText": [
+      {
+        "op": "text",
+        "text": "Ha-hahah-ah-ha!<DONE>"
+      }
+    ],
+    "_Route10Hiker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ha-haha!\nNot laughing!\nHa-hay fever!\nHaha-ha-choo!<PROMPT>"
+      }
+    ],
+    "_Route10Hiker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I feel bloated on\nmountain air!<DONE>"
+      }
+    ],
+    "_Route10Hiker2BattleText": [
+      {
+        "op": "text",
+        "text": "Ah! This mountain\nair is delicious!<DONE>"
+      }
+    ],
+    "_Route10Hiker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "That\ncleared my head!<PROMPT>"
+      }
+    ],
+    "_Route10PowerPlantSignText": [
+      {
+        "op": "text",
+        "text": "POWER PLANT<DONE>"
+      }
+    ],
+    "_Route10RockTunnelSignText": [
+      {
+        "op": "text",
+        "text": "ROCK TUNNEL<DONE>"
+      }
+    ],
+    "_Route10SuperNerd1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I have more rare\nPOKéMON at home!<DONE>"
+      }
+    ],
+    "_Route10SuperNerd1BattleText": [
+      {
+        "op": "text",
+        "text": "Wow, are you a\nPOKéMANIAC too?\nWant to see my\ncollection?<DONE>"
+      }
+    ],
+    "_Route10SuperNerd1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Humph.\nI'm not angry!<PROMPT>"
+      }
+    ],
+    "_Route10SuperNerd2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I don't like you\nfor beating me!<DONE>"
+      }
+    ],
+    "_Route10SuperNerd2BattleText": [
+      {
+        "op": "text",
+        "text": "Hi, kid, want to\nsee my POKéMON?<DONE>"
+      }
+    ],
+    "_Route10SuperNerd2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh no!\nMy POKéMON!<PROMPT>"
       }
     ],
     "_Route1SignText": [
@@ -11820,6 +12969,174 @@
       {
         "op": "text",
         "text": "You\nare too good!<PROMPT>"
+      }
+    ],
+    "_Route9AJAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'll restart my\n100-win streak\nwith SANDSHREW.<DONE>"
+      }
+    ],
+    "_Route9AJBattleText": [
+      {
+        "op": "text",
+        "text": "I aim to be the\nultimate trainer!<DONE>"
+      }
+    ],
+    "_Route9AJEndBattleText": [
+      {
+        "op": "text",
+        "text": "My\nSANDSHREW lost?<PROMPT>"
+      }
+    ],
+    "_Route9CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You need light to\nget through that\ndark tunnel ahead.<DONE>"
+      }
+    ],
+    "_Route9CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "You have POKéMON\nwith you!\nYou're mine!<DONE>"
+      }
+    ],
+    "_Route9CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\ndeceived me!<PROMPT>"
+      }
+    ],
+    "_Route9CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You're obviously\ntalented! Good\nluck to you!<DONE>"
+      }
+    ],
+    "_Route9CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "Don't you dare\ncondescend me!<DONE>"
+      }
+    ],
+    "_Route9CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "No!\nYou're too much!<PROMPT>"
+      }
+    ],
+    "_Route9CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Are you off to\nROCK TUNNEL too?<DONE>"
+      }
+    ],
+    "_Route9CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "I'm taking ROCK\nTUNNEL to go to\nLAVENDER...<DONE>"
+      }
+    ],
+    "_Route9CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Can't\nmeasure up!<PROMPT>"
+      }
+    ],
+    "_Route9Hiker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You sure had guts\nstanding up to me\nthere, eh?<DONE>"
+      }
+    ],
+    "_Route9Hiker1BattleText": [
+      {
+        "op": "text",
+        "text": "Bwahaha!\nGreat! I was\nbored, eh!<DONE>"
+      }
+    ],
+    "_Route9Hiker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Keep it\ncoming, eh!\fOh wait. I'm out\nof POKéMON!<PROMPT>"
+      }
+    ],
+    "_Route9Hiker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Hahaha! Kids\nshould be tough!<DONE>"
+      }
+    ],
+    "_Route9Hiker2BattleText": [
+      {
+        "op": "text",
+        "text": "Hahaha!\nAren't you a\nlittle toughie!<DONE>"
+      }
+    ],
+    "_Route9Hiker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "What's\nthat?<PROMPT>"
+      }
+    ],
+    "_Route9Hiker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Hahahaha!\nUs hearty guys\nalways laugh!<DONE>"
+      }
+    ],
+    "_Route9Hiker3BattleText": [
+      {
+        "op": "text",
+        "text": "Hahahaha!\nCome on, dude!<DONE>"
+      }
+    ],
+    "_Route9Hiker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Hahahaha!\nYou beat me fair!<PROMPT>"
+      }
+    ],
+    "_Route9SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 9\nCERULEAN CITY-\nROCK TUNNEL<DONE>"
+      }
+    ],
+    "_Route9Youngster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I have to collect\nmore than bugs to\nget stronger...<DONE>"
+      }
+    ],
+    "_Route9Youngster1BattleText": [
+      {
+        "op": "text",
+        "text": "I got up early\nevery day to\nraise my POKéMON\nfrom cocoons!<DONE>"
+      }
+    ],
+    "_Route9Youngster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "WHAT?\fWhat a total\nwaste of time!<PROMPT>"
+      }
+    ],
+    "_Route9Youngster2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If you don't like\nbug POKéMON, you\nbug me!<DONE>"
+      }
+    ],
+    "_Route9Youngster2BattleText": [
+      {
+        "op": "text",
+        "text": "Go, my super bug\nPOKéMON!<DONE>"
+      }
+    ],
+    "_Route9Youngster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "My\nbugs...<PROMPT>"
       }
     ],
     "_RunAwayText": [
@@ -13132,6 +14449,18 @@
         "text": "Yo! Champ in\nmaking!\fLT.SURGE has a\nnickname. People\nrefer to him as\nthe Lightning\nAmerican!\fHe's an expert on\nelectric POKéMON!\fBirds and water\nPOKéMON are at\nrisk! Beware of\nparalysis too!\fLT.SURGE is very\ncautious!\fYou'll have to\nbreak a code to\nget to him!<DONE>"
       }
     ],
+    "_VermilionGymLTSurgePostBattleAdviceText": [
+      {
+        "op": "text",
+        "text": "A little word of\nadvice, kid!\fElectricity is\nsure powerful!\fBut, it's useless\nagainst ground-\ntype POKéMON!<DONE>"
+      }
+    ],
+    "_VermilionGymLTSurgePreBattleText": [
+      {
+        "op": "text",
+        "text": "Ten-hut! Welcome\nto VERMILION GYM!\fWill you look at\nthat, a pint-size\nchallenger!\fHahaha! You've got\nbig and brassy\nnerves to take me\non with your puny\npower!\fA POKéMON battle\nis war! I'll show\nyou, civilian!\fI'll shock you\ninto surrender!<DONE>"
+      }
+    ],
     "_VermilionGymLTSurgeReceivedTM24Text": [
       {
         "op": "text",
@@ -13144,6 +14473,12 @@
       {
         "op": "text",
         "text": "!"
+      }
+    ],
+    "_VermilionGymLTSurgeReceivedThunderBadgeText": [
+      {
+        "op": "text",
+        "text": "Whoa!\fYou're the real\ndeal, kid!\fFine then, take\nthe THUNDERBADGE!<PROMPT>"
       }
     ],
     "_VermilionGymLTSurgeTM24NoRoomText": [
@@ -13168,6 +14503,24 @@
       {
         "op": "text",
         "text": "Fried!<PROMPT>"
+      }
+    ],
+    "_VermilionGymTrashFailText": [
+      {
+        "op": "text",
+        "text": "Nope! There's\nonly trash here.\nHey! The electric\nlocks were reset!"
+      }
+    ],
+    "_VermilionGymTrashSuccessText1": [
+      {
+        "op": "text",
+        "text": "Hey! There's a\nswitch under the\ntrash!\nTurn it on!\fThe 1st electric\nlock opened!"
+      }
+    ],
+    "_VermilionGymTrashSuccessText3": [
+      {
+        "op": "text",
+        "text": "The 2nd electric\nlock opened!\fThe motorized door\nopened!"
       }
     ],
     "_VermilionGymTrashText": [
@@ -15598,6 +16951,189 @@
       {
         "call": "text",
         "program": "PokemonFanClubReceptionistText"
+      }
+    ],
+    "Route9_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route9SignText"
+      }
+    ],
+    "Route10_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route10RockTunnelSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route10RockTunnelSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route10PowerPlantSignText"
+      }
+    ],
+    "RockTunnelPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "RockTunnelPokecenterGentlemanText"
+      },
+      {
+        "call": "text",
+        "program": "RockTunnelPokecenterFisherText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "LavenderTown_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "LavenderTownCooltrainerMText"
+      },
+      {
+        "call": "text",
+        "program": "LavenderTownSuperNerdText"
+      },
+      {
+        "call": "text",
+        "program": "LavenderTownSignText"
+      },
+      {
+        "call": "text",
+        "program": "LavenderTownSilphScopeSignText"
+      },
+      {
+        "call": "text",
+        "program": "MartSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "LavenderTownPokemonHouseSignText"
+      },
+      {
+        "call": "text",
+        "program": "LavenderTownPokemonTowerSignText"
+      }
+    ],
+    "RockTunnel1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "RockTunnel1FSignText"
+      }
+    ],
+    "RockTunnelB1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
       }
     ]
   },

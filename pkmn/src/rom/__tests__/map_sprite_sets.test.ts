@@ -24,7 +24,7 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
@@ -97,6 +97,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
   MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
   CeruleanPokecenter: ['nurse', 'super_nerd', 'gentleman', 'link_receptionist', 'chansey'],
+  RockTunnelPokecenter: ['nurse', 'gentleman', 'fisher', 'link_receptionist', 'chansey'],
   CeruleanMart: ['clerk', 'cooltrainer_m', 'cooltrainer_f'],
   CeruleanTrashedHouse: ['fishing_guru', 'girl'],
   CeruleanBadgeHouse: ['middle_aged_man'],
@@ -118,6 +119,8 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   MtMoonB1F: [],
   MtMoonB2F: ['super_nerd', 'jessie', 'rocket', 'rocket', 'rocket', 'james',
     'fossil', 'fossil', 'poke_ball', 'poke_ball'],
+  RockTunnel1F: ['hiker', 'hiker', 'hiker', 'super_nerd', 'cooltrainer_f', 'cooltrainer_f', 'cooltrainer_f'],
+  RockTunnelB1F: ['cooltrainer_f', 'hiker', 'super_nerd', 'super_nerd', 'hiker', 'cooltrainer_f', 'hiker', 'super_nerd'],
   RedsHouse1F: ['mom'],
   RedsHouse2F: [],
   BluesHouse: ['daisy', 'daisy', 'pokedex'],
@@ -156,7 +159,8 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
 
 const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   PewterCity: 9, PewterNidoranHouse: 4, PewterMart: 4, PewterSpeechHouse: 3, PewterPokecenter: 7,
-  Route3: 9, Route4: 9, Route24: 9, Route25: 9, BillsHouse: 3, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
+  Route3: 9, Route4: 9, Route9: 9, Route10: 9, LavenderTown: 9, RockTunnel1F: 4, RockTunnelB1F: 4,
+  Route24: 9, Route25: 9, BillsHouse: 3, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
   OaksLab: 5, ViridianPokecenter: 6, ViridianMart: 4, ViridianSchoolHouse: 4,
   ViridianNicknameHouse: 4, ViridianForest: 3, ViridianForestNorthGate: 3,
   ViridianForestSouthGate: 3, Route2Gate: 3, Route2TradeHouse: 3,
@@ -172,7 +176,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   Route6: 9, Route6Gate: 2, UndergroundPathRoute6: 2, UndergroundPathNorthSouth: 1,
   // Note 249: Route 21 is an outdoor map on SPRITESET_PALLET_VIRIDIAN (data/maps/sprite_sets.asm: ROUTE_21), the set Pallet
   // uses, so its walking half holds Pallet's nine copies.
-  Route21: 9,
+  Route21: 9, RockTunnelPokecenter: 6,
   CeruleanCity: 9, CeruleanPokecenter: 6, CeruleanMart: 4,
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
@@ -196,6 +200,7 @@ function fileOff(bank: number, addr: number): number {
 function asmMapConst(name: string): string {
   if (name === 'MtMoonB1F') return 'MT_MOON_B1F';
   if (name === 'MtMoonB2F') return 'MT_MOON_B2F';
+  if (name === 'RockTunnelB1F') return 'ROCK_TUNNEL_B1F';
   if (name === 'SSAnne1F') return 'SS_ANNE_1F';
   if (name === 'SSAnne2F') return 'SS_ANNE_2F';
   if (name === 'SSAnne2FRooms') return 'SS_ANNE_2F_ROOMS';

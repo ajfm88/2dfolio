@@ -71,6 +71,10 @@ const MAP_CONSTANTS: Record<string, string> = {
   SS_ANNE_B1F_ROOMS: 'SSAnneB1FRooms',
   // C1 checkpoint-05: the two wall-picture popups (hidden_events.asm).
   POKEMON_FAN_CLUB: 'PokemonFanClub',
+  // D1 checkpoint-01: the Center bench and PC (hidden_events.asm:215-217).
+  ROCK_TUNNEL_POKECENTER: 'RockTunnelPokecenter',
+  ROUTE_9: 'Route9',
+  ROUTE_10: 'Route10',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};

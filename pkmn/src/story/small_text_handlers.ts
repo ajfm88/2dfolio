@@ -22,6 +22,7 @@ registerTextHandler('PewterPokecenter', 6, monText('NurseChanseyText', 0x28));
 registerTextHandler('MtMoonPokecenter', 7, monText('NurseChanseyText', 0x28));
 registerTextHandler('CeruleanPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('VermilionPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('RockTunnelPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('SSAnne1FRooms', 8, monText('_SSAnne1FRoomsWigglytuffText', 0x65, 'keep'));
 registerTextHandler('SSAnne2FRooms', 5, () => displayTextID([
   print('_SSAnne2FRoomsGentleman3Text'),
@@ -91,6 +92,13 @@ export function pewterSuperNerdText(): ScriptCommand[] {
     { type: 'yesNoChoice', yes: [print('PewterCitySuperNerd2Text.ThatsRightText')],
       no: [print('PewterCitySuperNerd2Text.ImSprayingRepelText')] }]);
 }
+/** LavenderTownLittleGirlText: YesNoChoice stores YES as item 0; the cartridge's NO branch has two text paragraphs. */
+export function lavenderTownLittleGirlText(): ScriptCommand[] {
+  return displayTextID([print('_LavenderTownLittleGirlDoYouBelieveInGhostsText'),
+    { type: 'yesNoChoice',
+      yes: [print('_LavenderTownLittleGirlSoThereAreBelieversText')],
+      no: [print('_LavenderTownLittleGirlHaHaGuessNotText')] }]);
+}
 /** Museum2FHikerText: BIT_PIKACHU_SPAWN_STARTER (the starter alive in the party; refreshed every overworld pass), then cp 101. */
 export function museum2FHikerText(ctx: TextHandlerContext): ScriptCommand[] {
   const line = !shouldPikachuFollow(ctx.party) ? 1 : getPikachuHappiness() < 101 ? 2 : 3;
@@ -111,6 +119,7 @@ registerTextHandler('ViridianCity', 2, gamblerText);
 registerTextHandler('ViridianCity', 3, caterpillarText);
 registerTextHandler('ViridianCity', 4, girlText);
 registerTextHandler('PewterCity', 4, pewterSuperNerdText);
+registerTextHandler('LavenderTown', 1, lavenderTownLittleGirlText);
 registerTextHandler('Museum2F', 5, museum2FHikerText);
 registerTextHandler('ViridianCity', 5, () => buildSleepingOldManScript(false));
 registerTextHandler('ViridianCity', 7, buildOldMan1Script);

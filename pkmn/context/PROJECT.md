@@ -43,14 +43,14 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** **C3 (Cut + Lt. Surge)**: planned in note 268 (#200); checkpoints 01–04 are done and player-verified; 05 (the trash cans and Lt. Surge) is next. C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
+**Current priority:** **D1 (Routes 7–10 and Rock Tunnel)**: not planned yet. C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
 **Deferred:** sprite randomizer (X1), Netlify (X2). **Dead last:** deploy.
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-10 — C2 complete (16/36 milestones), C3 next
+## State as of 2026-12-13 — C3 complete (17/36 milestones), D1 next
 
-- **C3 (Cut + Lt. Surge) is in progress** (note 268, #200): five checkpoints and the walkthrough; 01–04 (the field-move menu, Cut, Dig/Teleport/Flash, Vermilion Gym's map) are done and player-verified. 05 is the trash cans and Lt. Surge.
+- **C3 (Cut + Lt. Surge) is done** (note 268, #200, #201): the field-move menu, Cut, Dig/Teleport/Flash, Vermilion Gym with its trash cans and door, Lt. Surge's Thunder Badge and TM24; 72 runtime-wired maps. Closing walkthrough passed 2026-12-13.
 
 - **C2 (the S.S. Anne) is done** (note 251, #197, #199): the Dock, every deck and cabin, the rival on 2F, the
   Captain and HM01, and the ship's departure; 71 runtime-wired maps. Closing walkthrough passed 2026-12-10.
@@ -100,8 +100,8 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   their maps (C1, F1, H2), enforced by a tripwire test. **A4 is complete.**
 - **B2 (complete, note 182):** checkpoints 01–07c bring the runtime to 46 maps, Bill's whole event and his PC's Eevee list (Cerulean City, its Pokécenter,
   Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Routes 24–25 and Bill's house), 295 committed JSON files.
-- **Tests:** last full green ROM **9,496/9,496**, no-ROM **8,893 pass / 603 skip**, 414 files
-  (2026-12-12, `--maxWorkers=8`, C3 checkpoint-04, note 268). Typecheck and build pass.
+- **Tests:** last full green ROM **9,605/9,605**, no-ROM **8,993 pass / 612 skip**, 419 files
+  (2026-12-13, `--maxWorkers=8`, D1 checkpoint-02, note 287). Typecheck and build pass.
 - **Opening:** 07b/08b reviews and notes 134–137 are closed. The development preview exercises the reusable
   foreground program with an original geometric cutscene. The game still reaches the title after the shooting star.
   The original 2c3 timing, live unit 3 integration, combined unit 4 audit, and O-59 remain open.

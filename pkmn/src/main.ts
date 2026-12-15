@@ -8,6 +8,7 @@ import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
 import { FieldMoveReturn } from './overworld/field_move_return';
 import { CutSequence } from './overworld/cut_sequence';
 import { loadCutData, getCutData, getCutTileInFront } from './overworld/cut';
+import { loadGymTrashCanData } from './overworld/gym_trash_cans';
 import { cutSpriteTiles } from './overworld/cut_picture';
 import { loadCutPictureAssets, renderCutSprites } from './overworld/cut_picture_render';
 import { TradeFieldDisplay, type TradeFieldSnapshot } from './overworld/trade_field';
@@ -166,7 +167,8 @@ import type { StartReturn } from './menus/start_menu';
 import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, hasSavedGame, type SaveData } from "./save";
 import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
   getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
-  getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, setNoNpcFacePlayer } from "./events";
+  getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, getSecondLockTrashCanPair,
+  restoreSecondLockTrashCanPair, setNoNpcFacePlayer } from "./events";
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
@@ -557,6 +559,7 @@ async function init(): Promise<void> {
     loadTextPrograms(),
     loadFieldMoveData(),
     loadCutData(),
+    loadGymTrashCanData(),
     loadCutPictureAssets(),
     loadVitaminStats(),
     loadStatusScreenAssets(),
@@ -648,6 +651,7 @@ function writeSave(): void {
     getFirstLockTrashCanIndex(),
     getWalkBikeSurfState(),
     ow.destinationWarpId,
+    getSecondLockTrashCanPair(),
   );
 }
 
@@ -726,6 +730,7 @@ async function loadSavedGame(): Promise<void> {
   restorePikachuMapScriptFlags(saved.pikachuMapScriptFlags ?? 0);
   restoreStatusFlags1(saved.statusFlags1 ?? 0); // C1 checkpoint-01; absent in older saves means clear
   restoreFirstLockTrashCanIndex(saved.firstLockTrashCanIndex ?? 0); // C1 checkpoint-03; absent in older saves means 0
+  restoreSecondLockTrashCanPair(saved.secondLockTrashCanPair ?? [0, 0]); // C3 checkpoint-05; absent in older saves means [0, 0]
   // A save from before V5c checkpoint-03b has no flags: derive them from its keys and events (restored above).
   restoreToggleableObjectFlags(saved.toggleableObjectFlags ?? legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
   restorePikachuHappiness(saved.pikachuHappiness ?? 90, saved.pikachuMood ?? 128);
@@ -798,6 +803,7 @@ async function startNewGame(): Promise<void> {
   restorePikachuMapScriptFlags(0);
   restoreStatusFlags1(0);
   restoreFirstLockTrashCanIndex(0);
+  restoreSecondLockTrashCanPair([0, 0]);
   initializeToggleableObjectFlags(); // init_player_data.asm: InitializeToggleableObjectsFlags
   restorePokedex([], []);     // clear pokedex
   setRivalStarter(undefined);
@@ -1355,11 +1361,14 @@ const MAP_MUSIC: Record<string, string> = {
   ViridianCity: 'cities1',
   PewterCity: 'cities1',
   CeruleanCity: 'cities2',
+  LavenderTown: 'lavender',
   // Routes
   Route1: 'routes1',
   Route22: 'routes1',
   Route3: 'routes3',
   Route4: 'routes3',
+  Route9: 'routes3',
+  Route10: 'routes3',
   // Note 249 (data/maps/songs.asm:35): Route 21, the strip Pallet's south edge shows, is MUSIC_ROUTES3.
   Route21: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
@@ -1376,6 +1385,8 @@ const MAP_MUSIC: Record<string, string> = {
   MtMoon1F: 'dungeon3',
   MtMoonB1F: 'dungeon3',
   MtMoonB2F: 'dungeon3',
+  RockTunnel1F: 'dungeon3',
+  RockTunnelB1F: 'dungeon3',
   // Indoor — Pallet
   RedsHouse1F: 'pallettown',
   RedsHouse2F: 'pallettown',
@@ -1404,6 +1415,7 @@ const MAP_MUSIC: Record<string, string> = {
   PewterSpeechHouse: 'cities1',
   PewterPokecenter: 'pokecenter',
   MtMoonPokecenter: 'pokecenter',
+  RockTunnelPokecenter: 'pokecenter',
   CeruleanPokecenter: 'pokecenter',
   CeruleanMart: 'pokecenter',
   VermilionCity: 'vermilion',
@@ -2483,6 +2495,9 @@ function gameTick(): void {
 
         if (plan.blackout) {
           cancelPendingMapMusic();
+          // .battleOccurred sets BIT_CUR_MAP_LOADED_2 before AllPokemonFainted runs the map script (there is no EnterMap on
+          // this path), so VermilionGym_Script swaps the door block once more, without a redraw.
+          if (currentMapName === 'VermilionGym') ow.curMapLoaded2 = true;
           // AllPokemonFainted invokes the current map script, which may be the trainer
           // sight check after a wild battle, rather than always EndTrainerBattle.
           const action = runMapScript(overworldDeps(), ow, true, true);

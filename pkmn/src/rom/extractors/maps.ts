@@ -16,6 +16,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x01: 'ViridianCity',
   0x02: 'PewterCity',
   0x03: 'CeruleanCity',
+  0x04: 'LavenderTown',
   0x05: 'VermilionCity',
   0x5E: 'VermilionDock',
   0x5F: 'SSAnne1F',
@@ -31,6 +32,8 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x0C: 'Route1',
   0x0E: 'Route3',
   0x0F: 'Route4',
+  0x14: 'Route9',
+  0x15: 'Route10',
   0x3B: 'MtMoon1F',
   0x3C: 'MtMoonB1F',
   0x3D: 'MtMoonB2F',
@@ -58,6 +61,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x33: 'ViridianForest',
   0xC5: 'DiglettsCave',
   0x55: 'DiglettsCaveRoute11',
+  0xE8: 'RockTunnelB1F',
   // V2 Pewter; V3 Museum + Gym; B1 Route 4 and its Pokécenter.
   0x34: 'Museum1F',
   0x35: 'Museum2F',
@@ -68,6 +72,8 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x39: 'PewterSpeechHouse',
   0x3A: 'PewterPokecenter',
   0x44: 'MtMoonPokecenter',
+  0x51: 'RockTunnelPokecenter',
+  0x52: 'RockTunnel1F',
   0x40: 'CeruleanPokecenter',
   0x43: 'CeruleanMart',
   0x3E: 'CeruleanTrashedHouse',
@@ -540,6 +546,56 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'tm_whirlwind', object: true },
     ],
   },
+  // D1 checkpoint-01: Route 9, Route 10 and the Center. Checkpoint-02 adds the town and both tunnel floors.
+  Route9: {
+    signTextOffsets: [symToOffset(0x29, 0x404c)],
+    hiddenEvents: [{ x: 14, y: 7, item: 'ETHER', flag: 'HIDDEN_ITEM_ROUTE_9_ETHER' }],
+    npcs: [
+      { id: 'cooltrainer_f1' }, { id: 'youngster' }, { id: 'cooltrainer_m1' }, { id: 'cooltrainer_f2' },
+      { id: 'hiker1' }, { id: 'hiker2' }, { id: 'youngster1' }, { id: 'hiker3' }, { id: 'youngster2' },
+      { id: 'tm_teleport', object: true },
+    ],
+  },
+  Route10: {
+    signTextOffsets: [symToOffset(0x29, 0x4303), symToOffset(0x26, 0x40fc), symToOffset(0x29, 0x4303), symToOffset(0x29, 0x4310)],
+    hiddenEvents: [
+      { x: 9, y: 17, item: 'SUPER_POTION', flag: 'HIDDEN_ITEM_ROUTE_10_SUPER_POTION' },
+      { x: 16, y: 53, item: 'MAX_ETHER', flag: 'HIDDEN_ITEM_ROUTE_10_MAX_ETHER' },
+    ],
+    npcs: [
+      { id: 'super_nerd1' }, { id: 'hiker1' }, { id: 'super_nerd2' },
+      { id: 'cooltrainer_f1' }, { id: 'hiker2' }, { id: 'cooltrainer_f2' },
+    ],
+  },
+  LavenderTown: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x5703), // LavenderTownSignText
+      symToOffset(0x2d, 0x5728), // LavenderTownSilphScopeSignText
+      symToOffset(0x26, 0x40d2), // _MartSignText
+      symToOffset(0x26, 0x40fc), // _PokeCenterSignText
+      symToOffset(0x2d, 0x5765), // LavenderTownPokemonHouseSignText
+      symToOffset(0x2d, 0x5784), // LavenderTownPokemonTowerSignText
+    ],
+    npcs: [
+      { id: 'little_girl', scripted: true },
+      { id: 'cooltrainer_m' },
+      { id: 'super_nerd' },
+    ],
+  },
+  RockTunnel1F: {
+    signTextOffsets: [symToOffset(0x28, 0x58bc)],
+    npcs: [
+      { id: 'hiker1' }, { id: 'hiker2' }, { id: 'hiker3' }, { id: 'super_nerd' },
+      { id: 'cooltrainer_f1' }, { id: 'cooltrainer_f2' }, { id: 'cooltrainer_f3' },
+    ],
+  },
+  RockTunnelB1F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'cooltrainer_f1' }, { id: 'hiker1' }, { id: 'super_nerd1' }, { id: 'super_nerd2' },
+      { id: 'hiker2' }, { id: 'cooltrainer_f2' }, { id: 'hiker3' }, { id: 'super_nerd3' },
+    ],
+  },
   // C1 checkpoint-01: Route 5 and its two indoor maps. The guard (text_asm, the drink) and the little girl (the RICKY
   // trade) print from engine code, so their dialogue is empty.
   Route5: {
@@ -815,6 +871,20 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'super_nerd2', textOffset: symToOffset(0x2d, 0x4c4b) },
       { id: 'youngster', scripted: true }, // gym guide, V2b
     ] },
+  RockTunnelPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'RockTunnelPokecenterBenchGuyText', textOffset: symToOffset(0x27, 0x61c5) },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', textOffset: symToOffset(0x2c, 0x7772) },
+      { id: 'gentleman' },
+      { id: 'fisher' },
+      { id: 'link_receptionist', textOffset: symToOffset(0x2c, 0x788d) },
+      { id: 'chansey', textOffset: symToOffset(0x26, 0x431d) },
+    ],
+  },
   PewterPokecenter: {
     signTextOffsets: [],
     hiddenEvents: [
@@ -1116,6 +1186,11 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CeruleanGym: 0x41,
   Route3: 0x0E,
   Route4: 0x0F,
+  Route9: 0x14,
+  Route10: 0x15,
+  LavenderTown: 0x04,
+  RockTunnel1F: 0x52,
+  RockTunnelB1F: 0xE8,
   Route21: 0x20,
   Route5: 0x10,
   Route5Gate: 0x46,
@@ -1130,6 +1205,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   MtMoonB1F: 0x3C,
   MtMoonB2F: 0x3D,
   MtMoonPokecenter: 0x44,
+  RockTunnelPokecenter: 0x51,
   DiglettsCave: 0xC5,
   DiglettsCaveRoute11: 0x55,
   VermilionCity: 0x05,
@@ -1689,6 +1765,9 @@ export function resolveLastMap(mapName: string): string {
     PewterSpeechHouse: 'PewterCity',
     PewterPokecenter: 'PewterCity',
     MtMoonPokecenter: 'Route4',
+    RockTunnelPokecenter: 'Route10',
+    RockTunnel1F: 'Route10',
+    RockTunnelB1F: 'Route10',
     CeruleanPokecenter: 'CeruleanCity',
     CeruleanMart: 'CeruleanCity',
     CeruleanTrashedHouse: 'CeruleanCity',

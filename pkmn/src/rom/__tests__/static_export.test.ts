@@ -47,12 +47,13 @@ describe('static/ export: asset keys', () => {
   // Tile animation checkpoint-01 adds tileset_animations.json and flower_tiles.json, 353 → 355.
   // Note 249 adds maps/Route21.json, 355 → 356.
   // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoints 03/04 add five maps, 362 → 367; checkpoint-05a adds the shared S.S. Anne horn, 367 → 368.
-  // C3 checkpoint-04 adds maps/VermilionGym.json → 371.
-  it('includes field moves, item attributes, move sounds and tile-animation data in the JSON mirror (371 JSON total)', () => {
+  // C3 checkpoint-04 adds maps/VermilionGym.json → 371; checkpoint-05 adds gym_trash_cans.json → 372. D1 checkpoint-02 adds three maps to 378.
+  it('includes field moves, item attributes, move sounds and tile-animation data in the JSON mirror (378 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(371);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(378);
+    expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
-    for (const name of ['VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
+    for (const name of ['Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'RockTunnelPokecenter', 'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
       'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('maps/Route5.json');

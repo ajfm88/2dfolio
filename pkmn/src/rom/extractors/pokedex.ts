@@ -216,62 +216,20 @@ function buildDexToInternalMap(rom: BinaryReader): Map<number, number> {
   return map;
 }
 
-/** Map from Pokemon constant name to location key for pokedex.
- *  Most are identity mappings. Multi-floor dungeons collapse to one location. */
-const WILD_FILE_TO_LOCATION: Record<string, string> = {
-  'Route1': 'Route1', 'Route2': 'Route2', 'Route3': 'Route3', 'Route4': 'Route4',
-  'Route5': 'Route5', 'Route6': 'Route6', 'Route7': 'Route7', 'Route8': 'Route8',
-  'Route9': 'Route9', 'Route10': 'Route10', 'Route11': 'Route11', 'Route12': 'Route12',
-  'Route13': 'Route13', 'Route14': 'Route14', 'Route15': 'Route15', 'Route16': 'Route16',
-  'Route17': 'Route17', 'Route18': 'Route18', 'Route19': 'Route19', 'Route20': 'Route20',
-  'Route21': 'Route21', 'Route22': 'Route22', 'Route23': 'Route23', 'Route24': 'Route24',
-  'Route25': 'Route25',
-  'ViridianForest': 'ViridianForest',
-  'DiglettsCave': 'DiglettsCave',
-  'MtMoon1F': 'MtMoon', 'MtMoonB1F': 'MtMoon', 'MtMoonB2F': 'MtMoon',
-  'RockTunnel1F': 'RockTunnel', 'RockTunnelB1F': 'RockTunnel',
-  'PokemonTower1F': 'PokemonTower', 'PokemonTower2F': 'PokemonTower',
-  'PokemonTower3F': 'PokemonTower', 'PokemonTower4F': 'PokemonTower',
-  'PokemonTower5F': 'PokemonTower', 'PokemonTower6F': 'PokemonTower',
-  'PokemonTower7F': 'PokemonTower',
-  'SafariZoneCenter': 'SafariZone', 'SafariZoneEast': 'SafariZone',
-  'SafariZoneNorth': 'SafariZone', 'SafariZoneWest': 'SafariZone',
-  'SeafoamIslands1F': 'SeafoamIslands', 'SeafoamIslandsB1F': 'SeafoamIslands',
-  'SeafoamIslandsB2F': 'SeafoamIslands', 'SeafoamIslandsB3F': 'SeafoamIslands',
-  'SeafoamIslandsB4F': 'SeafoamIslands',
-  'VictoryRoad1F': 'VictoryRoad', 'VictoryRoad2F': 'VictoryRoad',
-  'VictoryRoad3F': 'VictoryRoad',
-  'PowerPlant': 'PowerPlant',
-  'PokemonMansion1F': 'CinnabarIsland', 'PokemonMansion2F': 'CinnabarIsland',
-  'PokemonMansion3F': 'CinnabarIsland', 'PokemonMansionB1F': 'CinnabarIsland',
-  'CeruleanCave1F': 'CeruleanCity', 'CeruleanCave2F': 'CeruleanCity',
-  'CeruleanCaveB1F': 'CeruleanCity',
-};
-
-/** Build a mapping from Pokemon constant name to array of location strings */
+/** Build one location per wild-map table, in the cartridge's map-ID scan order. */
 function buildPokemonLocations(rom: BinaryReader, pokemonNames: Record<number, string>): Map<string, string[]> {
   const allWild = extractAllWild(rom, pokemonNames);
-  const pokemonLocs = new Map<string, Set<string>>();
+  const pokemonLocs = new Map<string, string[]>();
 
   for (const [mapName, data] of Object.entries(allWild)) {
-    const locationKey = WILD_FILE_TO_LOCATION[mapName];
-    if (!locationKey) continue;
-
-    const allEncounters = [...data.grass, ...data.water];
-    for (const enc of allEncounters) {
-      if (!pokemonLocs.has(enc.pokemon)) {
-        pokemonLocs.set(enc.pokemon, new Set());
-      }
-      pokemonLocs.get(enc.pokemon)!.add(locationKey);
+    for (const enc of [...data.grass, ...data.water]) {
+      const locations = pokemonLocs.get(enc.pokemon) ?? [];
+      if (!locations.includes(mapName)) locations.push(mapName);
+      pokemonLocs.set(enc.pokemon, locations);
     }
   }
 
-  // Convert sets to alphabetically sorted arrays (matching gen_pokedex.js output)
-  const result = new Map<string, string[]>();
-  for (const [pokemon, locs] of pokemonLocs) {
-    result.set(pokemon, [...locs].sort());
-  }
-  return result;
+  return pokemonLocs;
 }
 
 /** Extract all 151 Pokedex entries from ROM */

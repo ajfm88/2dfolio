@@ -1,0 +1,215 @@
+{
+  "name": "LavenderTown",
+  "width": 10,
+  "height": 9,
+  "tileset": "OVERWORLD",
+  "connections": [
+    {
+      "direction": "north",
+      "mapName": "Route10",
+      "offset": 0
+    }
+  ],
+  "blocks": [
+    87,
+    87,
+    37,
+    123,
+    123,
+    40,
+    104,
+    127,
+    105,
+    44,
+    123,
+    32,
+    33,
+    123,
+    121,
+    40,
+    55,
+    125,
+    126,
+    44,
+    123,
+    124,
+    114,
+    123,
+    123,
+    36,
+    87,
+    6,
+    87,
+    42,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    121,
+    40,
+    123,
+    123,
+    121,
+    2,
+    3,
+    121,
+    123,
+    123,
+    123,
+    40,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    32,
+    33,
+    40,
+    123,
+    2,
+    3,
+    2,
+    3,
+    123,
+    123,
+    124,
+    115,
+    40,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    40,
+    63,
+    63,
+    63,
+    59,
+    123,
+    62,
+    63,
+    63,
+    63,
+    44
+  ],
+  "borderBlock": 44,
+  "warps": [
+    {
+      "x": 3,
+      "y": 5,
+      "destMap": "UnknownMap_141",
+      "destWarpId": 0
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "destMap": "UnknownMap_142",
+      "destWarpId": 0
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "destMap": "UnknownMap_149",
+      "destWarpId": 0
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "destMap": "UnknownMap_150",
+      "destWarpId": 0
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "destMap": "UnknownMap_151",
+      "destWarpId": 0
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "destMap": "UnknownMap_229",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 4,
+      "x": 11,
+      "y": 9,
+      "text": "LAVENDER TOWN\nThe Noble Purple\nTown"
+    },
+    {
+      "textId": 5,
+      "x": 9,
+      "y": 3,
+      "text": "New SILPH SCOPE!\fMake the Invisible\nPlain to See!\fSILPH CO."
+    },
+    {
+      "textId": 6,
+      "x": 16,
+      "y": 13,
+      "text": "All your item\nneeds fulfilled!\nPOKéMON MART"
+    },
+    {
+      "textId": 7,
+      "x": 4,
+      "y": 5,
+      "text": "Heal Your POKéMON!\nPOKéMON CENTER"
+    },
+    {
+      "textId": 8,
+      "x": 5,
+      "y": 9,
+      "text": "LAVENDER VOLUNTEER\nPOKéMON HOUSE"
+    },
+    {
+      "textId": 9,
+      "x": 17,
+      "y": 7,
+      "text": "May the Souls of\nPOKéMON Rest Easy\nPOKéMON TOWER"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "little_girl",
+      "sprite": "little_girl",
+      "x": 15,
+      "y": 9,
+      "movement": "walk",
+      "dialogue": ""
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cooltrainer_m",
+      "sprite": "cooltrainer_m",
+      "x": 9,
+      "y": 10,
+      "movement": "stay",
+      "dialogue": "This town is known\nas the grave site\nof POKéMON.\fMemorial services\nare held in\nPOKéMON TOWER."
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "super_nerd",
+      "sprite": "super_nerd",
+      "x": 8,
+      "y": 7,
+      "movement": "walk",
+      "dialogue": "GHOSTs appeared\nin POKéMON TOWER.\fI think they're\nthe spirits of\nPOKéMON that the\nROCKETs killed.",
+      "walkDir": "left_right"
+    }
+  ]
+}

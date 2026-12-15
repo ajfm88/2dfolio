@@ -50,7 +50,7 @@ describe('Bill house generated Pikachu assets', () => {
     expect(SFX_HEADERS.switch).toEqual({ bank: 0x02, addr: 0x41d7 });
     expect(sfxNameForSound(0x9d, 0x02)).toBe('switch');
     expect(sfxNameForSound(0x9d, 0x1f)).toBe('switch');
-    expect(sfxNameForSound(0x9d, 0x08)).toBeUndefined();
+    expect(sfxNameForSound(0x9d, 0x08)).toBe('peck'); // Audio 2's $9d is a battle sound
     for (const name of ['switch'])
       expect(readFileSync(resolve(GAME, `static/audio/sfx/${name}.json`), 'utf8'))
         .toBe(readFileSync(resolve(GAME, `data/audio/sfx/${name}.json`), 'utf8'));

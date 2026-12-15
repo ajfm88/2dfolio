@@ -165,6 +165,8 @@ export function sfxNameForSound(id: number, bank: number): string | undefined {
     return `cry${base.toString(16).padStart(2, '0')}`;
   }
   const table = bank === 0x02 || bank === 0x08 || bank === 0x1f ? SFX_FILES[bank] : SFX_FILES[0x20];
-  return table[id];
+  // Audio 2's other slots are its battle sounds, committed under their own names: after a lost battle the Vermilion Gym
+  // door's $ad is SFX_Battle_17, not SFX_Go_Inside, because the battle music's bank is still loaded.
+  return table[id] ?? (bank === 0x08 ? MOVE_SFX_FILES[id] : undefined);
 }
 

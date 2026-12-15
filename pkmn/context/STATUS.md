@@ -12,10 +12,10 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Claude writes the C3 checkpoint-05 brief** (trash cans, the door opening, Lt. Surge, the doormat/Pikachu warp fix). The research is done: **note 268 §30** (with §1.4–§1.5). Write the brief as §31 and the prompts as `notes/285` (Luna) and `notes/286` (review), on the pattern of §25 and `notes/283`/`284`. Nothing is uncommitted and nobody is mid-task. Next free note number: 285.
-> Also open, any time Luna and the reviewer are idle: the phone test (note 273 §3).
+> **⚠ Next (2026-12-14): Lavender Town's music.** The user played D1 checkpoints 01 + 02 and everything passed, but this song sounds "a bit off" (`notes/57`, last entry). Look into it first; then Claude briefs checkpoint-03, the warp's fade to black (note 287 §1.3). Nothing is uncommitted. Next free note number: 292.
+> **To do, the user (planned for 2026-12-14): the phone check.** On the phone over local Wi-Fi: the touch buttons clear the browser's bottom bar, and every picture loads (note 273 §3).
 
-**Last updated:** 2026-12-12 (local) · **Phase:** **C2 (the S.S. Anne) is complete** (DECISIONS #199; 16 of 36 milestones): the user's closing walkthrough, with the 04/05a/05b gate folded in, passed 2026-12-10 (note 251 §34). 72 runtime-wired maps, 73 extracted. **C3 (Cut + Lt. Surge) is planned** (note 268, #200: five checkpoints and the walkthrough); checkpoints 01, 02a and 02b are done and player-verified; 03 and 04 are done and player-verified. 05 is next, then the walkthrough.
+**Last updated:** 2026-12-13 (local) · **Phase:** **C3 (Cut + Lt. Surge) is complete** (DECISIONS #201; 17 of 36 milestones): the user's closing walkthrough passed 2026-12-13 (note 268 §35). 72 runtime-wired maps, 73 extracted. Phase C is done. **D1 is under way** (note 287, #202): checkpoints 01 and 02 are done; 78 runtime-wired maps, 79 extracted.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -139,7 +139,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is in progress** (note 268, #200; Luna max implements, Grok medium reviews): 01 the field-move menu (done 2026-12-11), 02 Cut, 03 Dig/Teleport/Flash, 04 Vermilion Gym, 05 the trash cans and Surge, then the walkthrough. Player gates: 01+02 together, 03+04 together, 05 with the walkthrough.
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is under way** (note 287, #202); checkpoints 01 and 02 are done.
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -149,7 +149,7 @@ Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - PP Up in the field;
 - Safari Ball's field USE (F2).
 
-Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-12 from Chrome's storage after the C3 03 + 04 gate (VermilionGym (1,12), 3.48 h, ¥29,052; SHA-256 `fe7e1ae0…`). On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
+Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-13 from Chrome's storage after C3's closing walkthrough (VermilionCity (19,10), 3.60 h, ¥51,524, three badges; SHA-256 `74af5e08…`). On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -183,8 +183,17 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~Brief C3 checkpoint-04~~ | Done 2026-12-12: note 268 §25; prompts `notes/283`/`284`. |
 | — | ~~C3 checkpoint-04: Vermilion Gym's map~~ | Done 2026-12-12 (note 268 §25–§28): the map, three trainers, the Guide, statues, cans (trash only) and the door. Nemotron PASS. ROM 9,496/9,496; no-ROM 8,893 / 603, 414 files. |
 | — | ~~Player gate: C3 checkpoints 03 + 04~~ | Passed 2026-12-12 (note 268 §29). |
-| 0 | **Brief C3 checkpoint-05: the cans, the door, Lt. Surge, the doormat fix** | **Next, Claude's.** Research in note 268 §30. Then Luna implements (`notes/285`), Grok reviews (`notes/286`), Claude closes out. |
-| 1 | **C3 closing walkthrough** | The user's, with checkpoint-05's player gate folded in. Then C3 is complete. |
+| — | ~~Brief C3 checkpoint-05~~ | Done 2026-12-13: note 268 §31; prompts `notes/285`/`286`. |
+| — | ~~C3 checkpoint-05: the doormat, the cans and door, Lt. Surge~~ | Done 2026-12-13 (note 268 §31–§34). Grok PASS. ROM 9,539/9,539; no-ROM 8,935 / 604, 417 files. |
+| — | ~~C3 closing walkthrough~~ | Passed 2026-12-13 (note 268 §35). **C3 complete** (#201). |
+| — | ~~Plan D1 + brief checkpoint-01~~ | Done 2026-12-13: note 287 (4 checkpoints + walkthrough), #202; prompts `notes/288`/`289`. |
+| — | ~~D1 checkpoint-01: Routes 9–10, the Pokémon Center~~ | Done 2026-12-13 (note 287 §3–§6). Grok PASS. ROM 9,568/9,568; no-ROM 8,961 / 607, 418 files. Player gate passed with checkpoint-02's. |
+| — | ~~D1 checkpoint-02: Rock Tunnel (lit), Lavender outdoors, the town map~~ | Done 2026-12-13 (note 287 §7–§10). Grok PASS, no findings. ROM 9,605/9,605; no-ROM 8,993 / 612, 419 files. |
+| — | ~~Player gate: D1 checkpoints 01 + 02~~ | Passed 2026-12-13 (note 287 §10). |
+| 1 | **Lavender Town's music** | The user hears something off (`notes/57`). Not investigated yet. |
+| 2 | **D1 checkpoint-03: the warp's fade to black** | Not briefed (note 287 §1.3). |
+| 3 | **D1 checkpoint-04: the darkness** | Not briefed (note 287 §1.2). Then the closing walkthrough. |
+| — | **The user's phone check** | Planned for 2026-12-14: touch buttons, and picture loading over local Wi-Fi (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -270,29 +279,18 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-12-12 - Claude: C3 checkpoints 03 + 04 pass the player gate; checkpoint-05 researched
-- The user passed the gate (note 268 §29). Docs only since `a984d89`.
-- Checkpoint-05's facts are in note 268 §30. The brief and its prompts are **not** written yet.
-- The user's save was backed up from Chrome into `pkmn-save.txt` (VermilionGym, all three trainers beaten).
+### 2026-12-13 - D1 checkpoint-02 done (Rock Tunnel, Lavender outdoors, the town map)
+- Luna implemented; Claude's check found no defect and strengthened three tests (+3); Grok PASS with no findings (note 287 §8–§10).
+- The town map and the Pokédex AREA page now read the ROM's tables for every map.
+- The user's gate for 01 + 02 passed the same day. Open from it: Lavender's music sounds off, for 2026-12-14. Checkpoint-03 is not briefed yet.
 
-### 2026-12-12 - C3 checkpoint-04 (Vermilion Gym's map) done
-- Luna implemented; Claude checked it against the ASM and added three tests (leaving by both doormats with real key presses; Lt. Surge inert); Nemotron PASS (note 268 §26–§28).
-- Found an older bug: a bump into Pikachu on a doormat leaves the building, in every building tried. Fix planned for checkpoint-05 (`notes/57`).
+### 2026-12-13 - D1 checkpoint-01 done (Routes 9–10, the Pokémon Center); checkpoint-02 briefed
+- Luna implemented; Claude's check corrected the Center's place on the town map and added nine live tests; Grok PASS with one low (the Pokémaniac's meeting music had no test), closed (note 287 §4–§6).
+- Found: the town map opens on Pallet Town for 51 older maps, and its first Up/Down is wrong. The user added the fix to checkpoint-02.
+- Checkpoint-02 briefed in note 287 §7 from the ASM; the tunnel's route was checked by a flood fill over pret's blocks. Not yet played in a browser by the user: the gate is after 02.
 
-### 2026-12-12 - Claude: C3 checkpoint-04 (Vermilion Gym's map) briefed
-- Note 268 §25, prompts `notes/283`/`284`. Docs only.
-- The Gym's own map data has Surge's door open; the map script closes it. After a battle near it, the cartridge shows it open and then closing, twice over. Kept.
-- Leaner prompts from here: 8 workers, full suites once on the final code, 6 mutations each.
-
-### 2026-12-12 - C3 checkpoint-03 (Dig, Teleport, Flash) done
-- Luna implemented; Claude's check before the review found three defects the tests missed, and Luna repaired them; Nemotron PASS (note 268 §22–§24).
-- The Escape Rope now lands facing down, rises and falls facing down at 2 frames a step, and stays white longer. Escape Rope and blackout arrivals roll Vermilion's first trash can.
-- Full suites now run with `--maxWorkers=8`, about 45 s each instead of about 110 s at 2 workers.
-- The battle renderer's 1 ms check takes more samples, because it missed by 0.06–0.14 ms on a busy PC. The limit is unchanged.
-
-### 2026-12-12 - Claude: C3 checkpoint-03 (Dig, Teleport, Flash) briefed
-- Note 268 §21, prompts `notes/281`/`282`. Docs only: no code changed and no tests run.
-- No extraction is needed: all four texts are already extracted.
-- Tracing the shared teleport animation found five differences in our Escape Rope, fixed in this checkpoint (§21.4). The visible ones: the player should land
-  facing down, and should rise and fall facing down at 2 frames a step. Ours turns, takes 3, and keeps the old facing.
-- Arriving by Escape Rope or blackout also skips `EnterMap`'s two map-loaded flags, so Vermilion's first trash can isn't rolled. Fixed here too, because checkpoint-05 reads it.
+### 2026-12-13 - Claude: D1 planned, checkpoint-01 briefed
+- Note 287 (plan and brief), prompts `notes/288`/`289`, DECISIONS #202. Docs only: no code changed and no tests run.
+- Routes 7–8 are left to D3. The warp's real fade to black, parked since October, becomes checkpoint-03 because the dark tunnel needs it.
+- Checked against the maps' own blocks: Route 9's Cut tree is the only way in from Cerulean, and Rock Tunnel's reachable exits need no new warp rule.
+- The phone check is the user's, planned for 2026-12-14.

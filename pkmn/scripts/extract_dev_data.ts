@@ -15,12 +15,13 @@ import { extractMoves } from '../src/rom/extractors/moves';
 import { extractTypeChart } from '../src/rom/extractors/types';
 import { extractPokemon } from '../src/rom/extractors/pokemon';
 import { extractTrainers } from '../src/rom/extractors/trainers';
-import { extractAllWild } from '../src/rom/extractors/wild';
+import { extractAllWild, WILD_MAP_NAMES } from '../src/rom/extractors/wild';
 import { extractAllBlocksets, extractTilesetAnimations } from '../src/rom/extractors/blocksets';
 import { extractCollisionTiles } from '../src/rom/extractors/collision';
 import { extractPikachuMovement } from '../src/rom/extractors/pikachu_movement';
 import { extractPokedex } from '../src/rom/extractors/pokedex';
-import { extractAllMaps } from '../src/rom/extractors/maps';
+import { EXTRACTABLE_MAPS, extractAllMaps } from '../src/rom/extractors/maps';
+import { extractTownMap } from '../src/rom/extractors/town_map';
 import { extractMusic, extractSfx, extractSfxChannelsAt, extractWaveSamples, extractNoiseInstruments } from '../src/rom/extractors/audio';
 import { extractPikachuClip, pikachuClipFile, PIKACHU_CLIP_NUMBERS } from '../src/rom/extractors/pikachu_pcm';
 import { readMoveNames, readMoveDisplayNames, readItemNames, readItemDisplayNames, readTrainerClassNames, readPokemonInternalNames, readMonsterNames } from '../src/rom/extractors/text';
@@ -38,10 +39,10 @@ import { extractCries } from '../src/rom/extractors/cries';
 import { extractMachines } from '../src/rom/extractors/machines';
 import { extractFieldMoves } from '../src/rom/extractors/field_moves';
 import { extractCutTreeBlocks } from '../src/rom/extractors/cut_tree_blocks';
+import { extractGymTrashCans3c } from '../src/rom/extractors/gym_trash_cans';
 import { extractItemAttributes } from '../src/rom/extractors/item_attributes';
 import { extractFlowerTilePatterns } from '../src/rom/extractors/graphics';
 import { extractMachineCompatibility } from '../src/rom/extractors/machine_compatibility';
-import townMapData from '../src/rom/town_map_data';
 import { extractRom } from '../src/rom/index';
 import { installNodeImageData } from '../src/rom/node_image_data';
 import { writeStatic } from '../src/rom/static_export';
@@ -151,6 +152,7 @@ writeJson('item_names.json', readItemDisplayNames(rom)); count++;
 writeJson('machine_data.json', extractMachines(rom)); count++;
 writeJson('field_moves.json', extractFieldMoves(rom)); count++;
 writeJson('cut_tree_blocks.json', extractCutTreeBlocks(rom)); count++;
+writeJson('gym_trash_cans.json', extractGymTrashCans3c(rom)); count++;
 writeJson('item_attributes.json', extractItemAttributes(rom)); count++;
 writeJson('tileset_animations.json', extractTilesetAnimations(rom)); count++;
 writeJson('flower_tiles.json', extractFlowerTilePatterns(rom)); count++;
@@ -188,7 +190,10 @@ for (const [name, blocks] of Object.entries(blocksets)) {
 
 writeJson('collision_tiles.json', extractCollisionTiles(rom)); count++;
 writeJson('pikachu_movement.json', extractPikachuMovement(rom)); count++;
-writeJson('town_map.json', townMapData); count++;
+writeJson('town_map.json', extractTownMap(rom, {
+  ...EXTRACTABLE_MAPS,
+  ...Object.fromEntries(Object.entries(WILD_MAP_NAMES).map(([id, name]) => [name, Number(id)])),
+})); count++;
 writeJson('pokedex.json', extractPokedex(rom, pokemonInternalNames)); count++;
 
 const maps = extractAllMaps(rom, itemNames, trainerClassNames);

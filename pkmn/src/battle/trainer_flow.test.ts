@@ -12,7 +12,7 @@ import {
 
 describe('meet music (PlayTrainerMusic)', () => {
   it('plays the male track for any class not on a list', () => {
-    for (const c of ['BUG_CATCHER', 'YOUNGSTER', 'HIKER', 'SAILOR', 'PROF_OAK']) {
+    for (const c of ['BUG_CATCHER', 'YOUNGSTER', 'HIKER', 'SAILOR', 'POKEMANIAC', 'PROF_OAK']) {
       expect(meetMusicFor(c)).toBe('meetmaletrainer');
     }
   });

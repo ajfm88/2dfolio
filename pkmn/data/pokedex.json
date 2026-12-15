@@ -324,17 +324,17 @@
     ],
     "locations": [
       "Route1",
-      "Route11",
-      "Route12",
-      "Route13",
       "Route2",
-      "Route21",
-      "Route24",
-      "Route25",
       "Route5",
       "Route6",
       "Route7",
       "Route8",
+      "Route11",
+      "Route12",
+      "Route13",
+      "Route21",
+      "Route24",
+      "Route25",
       "ViridianForest"
     ]
   },
@@ -357,6 +357,10 @@
       ]
     ],
     "locations": [
+      "Route5",
+      "Route6",
+      "Route7",
+      "Route8",
       "Route11",
       "Route12",
       "Route13",
@@ -365,10 +369,6 @@
       "Route21",
       "Route24",
       "Route25",
-      "Route5",
-      "Route6",
-      "Route7",
-      "Route8",
       "ViridianForest"
     ]
   },
@@ -411,22 +411,24 @@
       ]
     ],
     "locations": [
-      "CinnabarIsland",
       "Route1",
-      "Route10",
-      "Route11",
-      "Route16",
-      "Route18",
       "Route2",
-      "Route21",
-      "Route22",
       "Route3",
       "Route4",
       "Route5",
       "Route6",
       "Route7",
       "Route8",
-      "Route9"
+      "Route9",
+      "Route10",
+      "Route11",
+      "Route16",
+      "Route18",
+      "Route21",
+      "Route22",
+      "PokemonMansion1F",
+      "PokemonMansion2F",
+      "PokemonMansion3F"
     ]
   },
   {
@@ -448,13 +450,16 @@
       ]
     ],
     "locations": [
-      "CinnabarIsland",
+      "Route9",
       "Route10",
       "Route11",
       "Route16",
       "Route18",
       "Route21",
-      "Route9"
+      "PokemonMansion1F",
+      "PokemonMansion2F",
+      "PokemonMansion3F",
+      "PokemonMansionB1F"
     ]
   },
   {
@@ -476,12 +481,12 @@
       ]
     ],
     "locations": [
-      "Route16",
-      "Route18",
-      "Route22",
       "Route3",
       "Route4",
-      "Route9"
+      "Route9",
+      "Route16",
+      "Route18",
+      "Route22"
     ]
   },
   {
@@ -503,11 +508,11 @@
       ]
     ],
     "locations": [
+      "Route9",
       "Route16",
       "Route17",
       "Route18",
-      "Route23",
-      "Route9"
+      "Route23"
     ]
   },
   {
@@ -609,9 +614,9 @@
       ]
     ],
     "locations": [
-      "MtMoon",
       "Route3",
-      "Route4"
+      "Route4",
+      "MtMoon1F"
     ]
   },
   {
@@ -633,7 +638,8 @@
       ]
     ],
     "locations": [
-      "CeruleanCity"
+      "CeruleanCave2F",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -655,11 +661,14 @@
       ]
     ],
     "locations": [
-      "Route10",
       "Route2",
-      "Route22",
       "Route9",
-      "SafariZone"
+      "Route10",
+      "Route22",
+      "SafariZoneEast",
+      "SafariZoneNorth",
+      "SafariZoneWest",
+      "SafariZoneCenter"
     ]
   },
   {
@@ -681,9 +690,10 @@
       ]
     ],
     "locations": [
-      "Route23",
       "Route9",
-      "SafariZone"
+      "Route23",
+      "SafariZoneEast",
+      "SafariZoneNorth"
     ]
   },
   {
@@ -725,11 +735,14 @@
       ]
     ],
     "locations": [
-      "Route10",
       "Route2",
-      "Route22",
       "Route9",
-      "SafariZone"
+      "Route10",
+      "Route22",
+      "SafariZoneEast",
+      "SafariZoneNorth",
+      "SafariZoneWest",
+      "SafariZoneCenter"
     ]
   },
   {
@@ -751,9 +764,10 @@
       ]
     ],
     "locations": [
-      "Route23",
       "Route9",
-      "SafariZone"
+      "Route23",
+      "SafariZoneWest",
+      "SafariZoneCenter"
     ]
   },
   {
@@ -795,7 +809,9 @@
       ]
     ],
     "locations": [
-      "MtMoon"
+      "MtMoon1F",
+      "MtMoonB1F",
+      "MtMoonB2F"
     ]
   },
   {
@@ -922,10 +938,18 @@
       ]
     ],
     "locations": [
-      "MtMoon",
-      "RockTunnel",
-      "SeafoamIslands",
-      "VictoryRoad"
+      "MtMoon1F",
+      "MtMoonB1F",
+      "MtMoonB2F",
+      "RockTunnel1F",
+      "VictoryRoad1F",
+      "SeafoamIslandsB1F",
+      "SeafoamIslandsB2F",
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F",
+      "SeafoamIslands1F",
+      "VictoryRoad2F",
+      "RockTunnelB1F"
     ]
   },
   {
@@ -947,9 +971,16 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
-      "SeafoamIslands",
-      "VictoryRoad"
+      "SeafoamIslandsB1F",
+      "SeafoamIslandsB2F",
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F",
+      "SeafoamIslands1F",
+      "VictoryRoad2F",
+      "VictoryRoad3F",
+      "CeruleanCave2F",
+      "CeruleanCaveB1F",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -998,11 +1029,12 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
       "Route12",
       "Route13",
       "Route14",
-      "Route15"
+      "Route15",
+      "CeruleanCave2F",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -1044,8 +1076,9 @@
       ]
     ],
     "locations": [
-      "MtMoon",
-      "SafariZone"
+      "MtMoonB1F",
+      "MtMoonB2F",
+      "SafariZoneCenter"
     ]
   },
   {
@@ -1067,8 +1100,8 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
-      "SafariZone"
+      "SafariZoneCenter",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -1115,9 +1148,9 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
       "Route14",
-      "Route15"
+      "Route15",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -1267,10 +1300,10 @@
       ]
     ],
     "locations": [
-      "Route22",
-      "Route23",
       "Route3",
-      "Route4"
+      "Route4",
+      "Route22",
+      "Route23"
     ]
   },
   {
@@ -1314,7 +1347,7 @@
       ]
     ],
     "locations": [
-      "CinnabarIsland"
+      "PokemonMansion1F"
     ]
   },
   {
@@ -1483,8 +1516,9 @@
       ]
     ],
     "locations": [
-      "RockTunnel",
-      "Route10"
+      "Route10",
+      "RockTunnel1F",
+      "RockTunnelB1F"
     ]
   },
   {
@@ -1506,7 +1540,8 @@
       ]
     ],
     "locations": [
-      "VictoryRoad"
+      "VictoryRoad2F",
+      "VictoryRoad3F"
     ]
   },
   {
@@ -1575,11 +1610,12 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
       "Route12",
       "Route13",
       "Route14",
-      "Route15"
+      "Route15",
+      "CeruleanCave2F",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -1624,7 +1660,8 @@
       "Route19",
       "Route20",
       "Route21",
-      "SeafoamIslands"
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F"
     ]
   },
   {
@@ -1666,9 +1703,14 @@
       ]
     ],
     "locations": [
-      "MtMoon",
-      "RockTunnel",
-      "VictoryRoad"
+      "MtMoon1F",
+      "MtMoonB1F",
+      "MtMoonB2F",
+      "RockTunnel1F",
+      "VictoryRoad1F",
+      "VictoryRoad2F",
+      "VictoryRoad3F",
+      "RockTunnelB1F"
     ]
   },
   {
@@ -1690,8 +1732,12 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
-      "VictoryRoad"
+      "VictoryRoad1F",
+      "VictoryRoad2F",
+      "VictoryRoad3F",
+      "CeruleanCave2F",
+      "CeruleanCaveB1F",
+      "CeruleanCave1F"
     ]
   },
   {
@@ -1777,7 +1823,9 @@
     "locations": [
       "Route12",
       "Route13",
-      "SeafoamIslands"
+      "SeafoamIslandsB1F",
+      "SeafoamIslandsB2F",
+      "SeafoamIslands1F"
     ]
   },
   {
@@ -1801,7 +1849,7 @@
     "locations": [
       "Route12",
       "Route13",
-      "SeafoamIslands"
+      "SeafoamIslandsB2F"
     ]
   },
   {
@@ -1823,8 +1871,8 @@
       ]
     ],
     "locations": [
-      "PowerPlant",
-      "Route10"
+      "Route10",
+      "PowerPlant"
     ]
   },
   {
@@ -1937,7 +1985,10 @@
       ]
     ],
     "locations": [
-      "SeafoamIslands"
+      "SeafoamIslandsB1F",
+      "SeafoamIslandsB2F",
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F"
     ]
   },
   {
@@ -1959,7 +2010,8 @@
       ]
     ],
     "locations": [
-      "SeafoamIslands"
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F"
     ]
   },
   {
@@ -1981,8 +2033,11 @@
       ]
     ],
     "locations": [
-      "CinnabarIsland",
-      "PowerPlant"
+      "PowerPlant",
+      "PokemonMansion1F",
+      "PokemonMansion2F",
+      "PokemonMansion3F",
+      "PokemonMansionB1F"
     ]
   },
   {
@@ -2004,8 +2059,10 @@
       ]
     ],
     "locations": [
-      "CinnabarIsland",
-      "PowerPlant"
+      "PowerPlant",
+      "PokemonMansion2F",
+      "PokemonMansion3F",
+      "PokemonMansionB1F"
     ]
   },
   {
@@ -2067,7 +2124,11 @@
       ]
     ],
     "locations": [
-      "PokemonTower"
+      "PokemonTower3F",
+      "PokemonTower4F",
+      "PokemonTower5F",
+      "PokemonTower6F",
+      "PokemonTower7F"
     ]
   },
   {
@@ -2089,7 +2150,11 @@
       ]
     ],
     "locations": [
-      "PokemonTower"
+      "PokemonTower3F",
+      "PokemonTower4F",
+      "PokemonTower5F",
+      "PokemonTower6F",
+      "PokemonTower7F"
     ]
   },
   {
@@ -2131,8 +2196,10 @@
       ]
     ],
     "locations": [
-      "RockTunnel",
-      "VictoryRoad"
+      "VictoryRoad1F",
+      "VictoryRoad2F",
+      "VictoryRoad3F",
+      "RockTunnelB1F"
     ]
   },
   {
@@ -2196,7 +2263,11 @@
       ]
     ],
     "locations": [
-      "SeafoamIslands"
+      "SeafoamIslandsB1F",
+      "SeafoamIslandsB2F",
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F",
+      "SeafoamIslands1F"
     ]
   },
   {
@@ -2218,7 +2289,10 @@
       ]
     ],
     "locations": [
-      "SeafoamIslands"
+      "SeafoamIslandsB1F",
+      "SeafoamIslandsB2F",
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F"
     ]
   },
   {
@@ -2282,7 +2356,10 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneEast",
+      "SafariZoneNorth",
+      "SafariZoneWest",
+      "SafariZoneCenter"
     ]
   },
   {
@@ -2324,8 +2401,12 @@
       ]
     ],
     "locations": [
-      "PokemonTower",
-      "SafariZone"
+      "PokemonTower5F",
+      "PokemonTower6F",
+      "PokemonTower7F",
+      "SafariZoneEast",
+      "SafariZoneNorth",
+      "SafariZoneWest"
     ]
   },
   {
@@ -2347,7 +2428,8 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneEast",
+      "SafariZoneWest"
     ]
   },
   {
@@ -2409,7 +2491,7 @@
       ]
     ],
     "locations": [
-      "CeruleanCity"
+      "CeruleanCaveB1F"
     ]
   },
   {
@@ -2471,8 +2553,10 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
-      "SafariZone"
+      "SafariZoneNorth",
+      "SafariZoneCenter",
+      "CeruleanCave2F",
+      "CeruleanCaveB1F"
     ]
   },
   {
@@ -2494,7 +2578,8 @@
       ]
     ],
     "locations": [
-      "CeruleanCity"
+      "CeruleanCave2F",
+      "CeruleanCaveB1F"
     ]
   },
   {
@@ -2516,8 +2601,9 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
-      "SafariZone"
+      "SafariZoneEast",
+      "SafariZoneCenter",
+      "CeruleanCaveB1F"
     ]
   },
   {
@@ -2539,7 +2625,8 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneWest",
+      "SafariZoneCenter"
     ]
   },
   {
@@ -2561,7 +2648,7 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneNorth"
     ]
   },
   {
@@ -2663,7 +2750,8 @@
       ]
     ],
     "locations": [
-      "SeafoamIslands"
+      "SeafoamIslandsB3F",
+      "SeafoamIslandsB4F"
     ]
   },
   {
@@ -2725,7 +2813,8 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneEast",
+      "SafariZoneNorth"
     ]
   },
   {
@@ -2807,7 +2896,8 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneNorth",
+      "SafariZoneWest"
     ]
   },
   {
@@ -2829,7 +2919,8 @@
       ]
     ],
     "locations": [
-      "SafariZone"
+      "SafariZoneEast",
+      "SafariZoneWest"
     ]
   },
   {
@@ -2911,8 +3002,10 @@
       ]
     ],
     "locations": [
-      "CeruleanCity",
-      "CinnabarIsland"
+      "PokemonMansionB1F",
+      "CeruleanCave2F",
+      "CeruleanCaveB1F",
+      "CeruleanCave1F"
     ]
   },
   {
