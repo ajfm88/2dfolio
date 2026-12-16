@@ -10,6 +10,7 @@ const saved = vi.hoisted(() => {
 vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, consumeDebugWarp: () => null }));
 vi.mock('./renderer', () => ({
   getMonsterPalette: () => 'YELLOWMON', drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
+  withOverworldObjectPalette: (_register: number, _palette: unknown, draw: () => unknown) => draw(), applyBgShades: vi.fn(),
   beginSpriteLog: vi.fn(), endSpriteLog: () => [], drawZzzBubble: vi.fn(),
   getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {} }), getActivePalette: () => 'PALLET',
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',

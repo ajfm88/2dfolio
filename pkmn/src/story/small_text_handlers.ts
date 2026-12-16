@@ -11,6 +11,7 @@ import { tradeDialogue } from './trade_dialogue';
 import { TOGGLE } from '../overworld/toggleable_objects';
 import { currentOverworldRandom } from '../overworld/overworld_random';
 import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
+import { nameRaterText } from './name_rater';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
 const monText = (program: string, species: number, box: 'new' | 'keep' = 'new') => () =>
@@ -23,6 +24,20 @@ registerTextHandler('MtMoonPokecenter', 7, monText('NurseChanseyText', 0x28));
 registerTextHandler('CeruleanPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('VermilionPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('RockTunnelPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('LavenderPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('MrFujisHouse', 1, ctx => displayTextID([print(
+  `MrFujisHouseSuperNerdText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'MrFujiHadBeenPrayingText' : 'MrFujiIsntHereText'}`)]));
+registerTextHandler('MrFujisHouse', 2, ctx => displayTextID([print(
+  `MrFujisHouseLittleGirlText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'PokemonAreNiceToHugText' : 'ThisIsMrFujisHouseText'}`)]));
+registerTextHandler('MrFujisHouse', 3, monText('_MrFujisHousePsyduckText', 0x2f, 'keep'));
+registerTextHandler('MrFujisHouse', 4, monText('_MrFujisHouseNidorinoText', 0xa7, 'keep'));
+registerTextHandler('MrFujisHouse', 6, () => displayTextID([print('MrFujisHouseMrFujiPokedexText')]));
+registerTextHandler('LavenderMart', 3, ctx => displayTextID([print(
+  `LavenderMartCooltrainerMText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'NuggetText' : 'ReviveText'}`)]));
+registerTextHandler('LavenderCuboneHouse', 1, monText('_LavenderCuboneHouseCuboneText', 0x11, 'keep'));
+registerTextHandler('LavenderCuboneHouse', 2, ctx => displayTextID([print(
+  `LavenderCuboneHouseBrunetteGirlText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'TheGhostIsGoneText' : 'PoorCubonesMotherText'}`)]));
+registerTextHandler('NameRatersHouse', 1, nameRaterText);
 registerTextHandler('SSAnne1FRooms', 8, monText('_SSAnne1FRoomsWigglytuffText', 0x65, 'keep'));
 registerTextHandler('SSAnne2FRooms', 5, () => displayTextID([
   print('_SSAnne2FRoomsGentleman3Text'),

@@ -22,7 +22,7 @@ import { readItemNames } from './text';
 export type TextBinding = 'gymCityName' | 'gymLeaderName' | 'stringBuffer' | 'nameBuffer' | 'linkEnemyTrainerName' | 'boxNumString' | 'money' | 'coins' | 'hpDifference'
   | 'battleMonNick' | 'enemyMonNick' | 'trainerName' | 'learnMoveMonName' | 'caughtMonNick'
   | 'curEnemyLevel' | 'playerNumHits' | 'enemyNumHits' | 'expAmountGained' | 'amountMoneyWon' | 'totalPayDayMoney'
-  | 'inGameTradeGiveMonName' | 'inGameTradeReceiveMonName'
+  | 'inGameTradeGiveMonName' | 'inGameTradeReceiveMonName' | 'buffer'
   | 'oaksAideRequirement' | 'oaksAideOwnedCount' | 'oaksAideRewardItemName';
 
 /** A sound command's effect (TextCommandSounds, home/text.asm). */
@@ -115,6 +115,7 @@ const BINDINGS = createTextOperandBindings([
   ['ram', 0xCF4A, 'stringBuffer'],     // wStringBuffer
   ['ram', 0xD886, 'linkEnemyTrainerName'], // wLinkEnemyTrainerName
   ['ram', 0xCD6D, 'nameBuffer'],       // wNameBuffer
+  ['ram', 0xCEE9, 'buffer'],           // wBuffer
   ['ram', 0xCD3D, 'boxNumString'],     // wBoxNumString
   ['bcd', 0xFF9F, 'money'],           // hMoney
   ['bcd', 0xFFA0, 'coins'],           // hCoins

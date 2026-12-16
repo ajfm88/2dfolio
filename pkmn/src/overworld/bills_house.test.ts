@@ -16,6 +16,7 @@ import { host, loadMainBattleRig, mon, resetMainBattleRig, tick, until, world, f
 import { isObjectHidden, TOGGLE, toggleableObjectList, showObject } from './toggleable_objects';
 import { getActiveScript } from '../script/script_controller';
 import { CONNECTION_SPAWN_STATE, warpSpawnState } from '../pikachu/pikachu_spawn';
+import { setNoBattles } from './no_battles';
 
 const map = (name: string): MapData => JSON.parse(readFileSync(`data/maps/${name}.json`, 'utf8')) as MapData;
 const names = (commands: ScriptCommand[]) => commands.map(c => c.type === 'printText' ? c.program : c.type);
@@ -153,8 +154,10 @@ describe("Bill's house", () => {
     restorePikachuHappiness(90, 100);
     host.ow.stepCounter = 1;
     setPikachuMapScriptActive(true);
+    setNoBattles(true); // This test covers the map-script gates, not a Route 25 grass roll.
     expect(handleStepComplete(host.overworldDeps(), host.ow, false)).toBeNull();
     expect(getPikachuMood()).toBe(100);
+    setNoBattles(false);
     setPikachuMapScriptActive(false);
     host.ow.stepCounter = 1;
     expect(handleStepComplete(host.overworldDeps(), host.ow, false)?.type).toBe('walkingPoison');

@@ -92,7 +92,7 @@ function photoOffer(ctx: TextHandlerContext): ScriptCommand[] {
     { type: 'yesNoChoice',
       no: [{ type: 'loadGBPal' }, print('PokemonFanClubChairmanText.PrintText2')],
       yes: [
-        { type: 'saveTradeScreen' },
+        { type: 'saveFieldScreen' },
         { type: 'fieldPartyChoice', party: ctx.party, then: (slot: number | null) => slot === null
           ? [{ type: 'loadGBPal' }, print('PokemonFanClubChairmanText.PrintText2')]
           // .print ends through .gbpals_print_text too: LoadGBPal, then PrintText4 (no printer, so B-cancel).

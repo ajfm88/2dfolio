@@ -2488,6 +2488,17 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
        Saffron's gates and Celadon.
      - **The warp's fade moves up from the parked warp-timing slice (Claude):** the dark tunnel has no fade at all, and
        the port's white one would show. `LoadMapData`'s own frames stay J2.
+203. **D1 (Routes 9–10 and Rock Tunnel) is complete** (user, 2026-12-14; note 287 §21). All four checkpoints passed
+     review and their player gates, and the user's closing walkthrough passed. 78 runtime-wired maps. Lavender's
+     buildings stay shut until D2; Routes 7 and 8 are D3's (#202).
+     **Next:** D2 (Pokémon Tower). Its plan should confirm the roles with the user.
+204. **D2 keeps D1's roles; four checkpoints and the walkthrough** (user and Claude, 2026-12-14; note 296).
+     (1) **Roles (confirmed by the user):** Luna (max effort) implements, Grok (medium effort) reviews, with Nemotron standing
+     in when Grok's usage is out; Claude plans, briefs, closes out and commits; the user relays and does the player gates.
+     (2) **Bar:** D1's (#202), frame-level (#198). (3) **Path (Claude):** 01 Lavender's five buildings; 02 Tower 1F–2F and
+     the rival; 03 Tower 3F–4F and the ghost battles; 04 Tower 5F–6F; 05 the user's closing walkthrough. 01 and 02 share one
+     player gate, 03 and 04 the next.
+     - **The Name Rater moves up from E2 (Claude):** his house is one of Lavender's buildings, and the naming screen exists.
 
 ## Open — not decided, needs the user
 

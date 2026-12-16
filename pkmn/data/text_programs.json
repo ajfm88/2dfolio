@@ -1669,6 +1669,63 @@
         "program": "_KeptGoingAndCrashedText"
       }
     ],
+    "LavenderCityPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_LavenderPokecenterGuyText"
+      }
+    ],
+    "LavenderCuboneHouseBrunetteGirlText.PoorCubonesMotherText": [
+      {
+        "op": "far",
+        "program": "_LavenderCuboneHouseBrunetteGirlPoorCubonesMotherText"
+      }
+    ],
+    "LavenderCuboneHouseBrunetteGirlText.TheGhostIsGoneText": [
+      {
+        "op": "far",
+        "program": "_LavenderCuboneHouseBrunetteGirlGhostIsGoneText"
+      }
+    ],
+    "LavenderCuboneHouseCuboneText": [
+      {
+        "op": "far",
+        "program": "_LavenderCuboneHouseCuboneText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "LavenderMartBaldingGuyText": [
+      {
+        "op": "far",
+        "program": "_LavenderMartBaldingGuyText"
+      }
+    ],
+    "LavenderMartCooltrainerMText.NuggetText": [
+      {
+        "op": "far",
+        "program": "_LavenderMartCooltrainerMNuggetText"
+      }
+    ],
+    "LavenderMartCooltrainerMText.ReviveText": [
+      {
+        "op": "far",
+        "program": "_LavenderMartCooltrainerMReviveText"
+      }
+    ],
+    "LavenderPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_LavenderPokecenterGentlemanText"
+      }
+    ],
+    "LavenderPokecenterLittleGirlText": [
+      {
+        "op": "far",
+        "program": "_LavenderPokecenterLittleGirlText"
+      }
+    ],
     "LavenderTownCooltrainerMText": [
       {
         "op": "far",
@@ -1795,6 +1852,12 @@
       {
         "op": "far",
         "program": "_MadeWhirlwindText"
+      }
+    ],
+    "MagazinesText": [
+      {
+        "op": "far",
+        "program": "_MagazinesText"
       }
     ],
     "MagikarpSalesman.IGotADealText": [
@@ -1960,6 +2023,86 @@
       {
         "op": "far",
         "program": "_MoveWasDisabledText"
+      }
+    ],
+    "MrFujisHouseLittleGirlText.PokemonAreNiceToHugText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseLittleGirlPokemonAreNiceToHugText"
+      }
+    ],
+    "MrFujisHouseLittleGirlText.ThisIsMrFujisHouseText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseLittleGirlThisIsMrFujisHouseText"
+      }
+    ],
+    "MrFujisHouseMrFujiPokedexText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseMrFujiPokedexText"
+      }
+    ],
+    "MrFujisHouseMrFujiText.HasMyFluteHelpedYouText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseMrFujiHasMyFluteHelpedYouText"
+      }
+    ],
+    "MrFujisHouseMrFujiText.IThinkThisMayHelpYourQuestText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseMrFujiIThinkThisMayHelpYourQuestText"
+      }
+    ],
+    "MrFujisHouseMrFujiText.PokeFluteNoRoomText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseMrFujiPokeFluteNoRoomText"
+      }
+    ],
+    "MrFujisHouseMrFujiText.ReceivedPokeFluteText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseMrFujiReceivedPokeFluteText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "far",
+        "program": "_MrFujisHouseMrFujiPokeFluteExplanationText"
+      }
+    ],
+    "MrFujisHouseNidorinoText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseNidorinoText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "MrFujisHousePsyduckText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHousePsyduckText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "MrFujisHouseSuperNerdText.MrFujiHadBeenPrayingText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseSuperNerdMrFujiHadBeenPrayingText"
+      }
+    ],
+    "MrFujisHouseSuperNerdText.MrFujiIsntHereText": [
+      {
+        "op": "far",
+        "program": "_MrFujisHouseSuperNerdMrFujiIsntHereText"
       }
     ],
     "MtMoon1FBewareZubatSign": [
@@ -2441,6 +2584,48 @@
       {
         "op": "far",
         "program": "_MustRechargeText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.ATrulyImpeccableNameText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterATrulyImpeccableNameText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.ComeAnyTimeYouLikeText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterComeAnyTimeYouLikeText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.GiveItANiceNameText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterGiveItANiceNameText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.PokemonHasBeenRenamedText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterPokemonHasBeenRenamedText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.WantMeToRateText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterWantMeToRateText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.WhatShouldWeNameItText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterWhatShouldWeNameItText"
+      }
+    ],
+    "NameRatersHouseNameRaterText.WhichPokemonText": [
+      {
+        "op": "far",
+        "program": "_NameRatersHouseNameRaterWhichPokemonText"
       }
     ],
     "NeedYourPokemonText": [
@@ -9243,6 +9428,60 @@
         "text": "<USER>\nkept going and\ncrashed!<PROMPT>"
       }
     ],
+    "_LavenderCuboneHouseBrunetteGirlGhostIsGoneText": [
+      {
+        "op": "text",
+        "text": "The GHOST of\nPOKéMON TOWER is\ngone!\fSomeone must have\nsoothed its\nrestless soul!<DONE>"
+      }
+    ],
+    "_LavenderCuboneHouseBrunetteGirlPoorCubonesMotherText": [
+      {
+        "op": "text",
+        "text": "I hate those\nhorrible ROCKETs!\fThat poor CUBONE's\nmother...\fIt was killed\ntrying to escape\nfrom TEAM ROCKET!<DONE>"
+      }
+    ],
+    "_LavenderCuboneHouseCuboneText": [
+      {
+        "op": "text",
+        "text": "CUBONE: Kyarugoo!"
+      }
+    ],
+    "_LavenderMartBaldingGuyText": [
+      {
+        "op": "text",
+        "text": "I'm searching for\nitems that raise\nthe abilities of\nPOKéMON during a\nsingle battle.\fX ATTACK, X\nDEFEND, X SPEED\nand X SPECIAL are\nwhat I'm after.\fDo you know where\nI can get them?<DONE>"
+      }
+    ],
+    "_LavenderMartCooltrainerMNuggetText": [
+      {
+        "op": "text",
+        "text": "I found a NUGGET\nin the mountains.\fI thought it was\nuseless, but it\nsold for ¥5000!<DONE>"
+      }
+    ],
+    "_LavenderMartCooltrainerMReviveText": [
+      {
+        "op": "text",
+        "text": "You know REVIVE?\nIt revives any\nfainted POKéMON!<DONE>"
+      }
+    ],
+    "_LavenderPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET will\ndo anything for\nthe sake of gold!<DONE>"
+      }
+    ],
+    "_LavenderPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "CUBONEs wear\nskulls, right?\fPeople will pay a\nlot for one!<DONE>"
+      }
+    ],
+    "_LavenderPokecenterLittleGirlText": [
+      {
+        "op": "text",
+        "text": "I saw CUBONE's\nmother die trying\nto escape from\nTEAM ROCKET!<DONE>"
+      }
+    ],
     "_LavenderTownCooltrainerMText": [
       {
         "op": "text",
@@ -9377,6 +9616,12 @@
       {
         "op": "text",
         "text": "\nmade a whirlwind!<PROMPT>"
+      }
+    ],
+    "_MagazinesText": [
+      {
+        "op": "text",
+        "text": "POKéMON magazines!\fPOKéMON notebooks!\fPOKéMON graphs!<DONE>"
       }
     ],
     "_MartSignText": [
@@ -9613,6 +9858,86 @@
       {
         "op": "text",
         "text": " was\ndisabled!<PROMPT>"
+      }
+    ],
+    "_MrFujisHouseLittleGirlPokemonAreNiceToHugText": [
+      {
+        "op": "text",
+        "text": "It's so warm!\nPOKéMON are so\nnice to hug!<DONE>"
+      }
+    ],
+    "_MrFujisHouseLittleGirlThisIsMrFujisHouseText": [
+      {
+        "op": "text",
+        "text": "This is really\nMR.FUJI's house.\fHe's really kind!\fHe looks after\nabandoned and\norphaned POKéMON!<DONE>"
+      }
+    ],
+    "_MrFujisHouseMrFujiHasMyFluteHelpedYouText": [
+      {
+        "op": "text",
+        "text": "MR.FUJI: Has my\nFLUTE helped you?<DONE>"
+      }
+    ],
+    "_MrFujisHouseMrFujiIThinkThisMayHelpYourQuestText": [
+      {
+        "op": "text",
+        "text": "MR.FUJI: <PLAYER>.\fYour POKéDEX quest\nmay fail without\nlove for your\nPOKéMON.\fI think this may\nhelp your quest.<PROMPT>"
+      }
+    ],
+    "_MrFujisHouseMrFujiPokeFluteExplanationText": [
+      {
+        "op": "text",
+        "text": "\fUpon hearing POKé\nFLUTE, sleeping\nPOKéMON will\nspring awake.\fIt works on all\nsleeping POKéMON.<DONE>"
+      }
+    ],
+    "_MrFujisHouseMrFujiPokeFluteNoRoomText": [
+      {
+        "op": "text",
+        "text": "You must make\nroom for this!<DONE>"
+      }
+    ],
+    "_MrFujisHouseMrFujiPokedexText": [
+      {
+        "op": "text",
+        "text": "POKéMON Monthly\nGrand Prize\nDrawing!\fThe application\nform is...\fGone! It's been\nclipped out!<DONE>"
+      }
+    ],
+    "_MrFujisHouseMrFujiReceivedPokeFluteText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\na "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_MrFujisHouseNidorinoText": [
+      {
+        "op": "text",
+        "text": "NIDORINO: Gaoo!"
+      }
+    ],
+    "_MrFujisHousePsyduckText": [
+      {
+        "op": "text",
+        "text": "PSYDUCK: Gwappa!"
+      }
+    ],
+    "_MrFujisHouseSuperNerdMrFujiHadBeenPrayingText": [
+      {
+        "op": "text",
+        "text": "MR.FUJI had been\npraying alone for\nCUBONE's mother.<DONE>"
+      }
+    ],
+    "_MrFujisHouseSuperNerdMrFujiIsntHereText": [
+      {
+        "op": "text",
+        "text": "That's odd, MR.FUJI\nisn't here.\nWhere'd he go?<DONE>"
       }
     ],
     "_MtMoon1FBewareZubatSign": [
@@ -10111,6 +10436,72 @@
       {
         "op": "text",
         "text": "<USER>\nmust recharge!<PROMPT>"
+      }
+    ],
+    "_NameRatersHouseNameRaterATrulyImpeccableNameText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": ", is it?\nThat is a truly\nimpeccable name!\fTake good care of\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!<DONE>"
+      }
+    ],
+    "_NameRatersHouseNameRaterComeAnyTimeYouLikeText": [
+      {
+        "op": "text",
+        "text": "Fine! Come any-\ntime you like!<DONE>"
+      }
+    ],
+    "_NameRatersHouseNameRaterGiveItANiceNameText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": ", is it?\nThat is a decent\nnickname!\fBut, would you\nlike me to give\nit a nicer name?\fHow about it?<DONE>"
+      }
+    ],
+    "_NameRatersHouseNameRaterPokemonHasBeenRenamedText": [
+      {
+        "op": "text",
+        "text": "OK! This POKéMON\nhas been renamed\n"
+      },
+      {
+        "op": "ram",
+        "binding": "buffer"
+      },
+      {
+        "op": "text",
+        "text": "!\fThat's a better\nname than before!<DONE>"
+      }
+    ],
+    "_NameRatersHouseNameRaterWantMeToRateText": [
+      {
+        "op": "text",
+        "text": "Hello, hello!\nI am the official\nNAME RATER!\fWant me to rate\nthe nicknames of\nyour POKéMON?<DONE>"
+      }
+    ],
+    "_NameRatersHouseNameRaterWhatShouldWeNameItText": [
+      {
+        "op": "text",
+        "text": "Fine! What should\nwe name it?<PROMPT>"
+      }
+    ],
+    "_NameRatersHouseNameRaterWhichPokemonText": [
+      {
+        "op": "text",
+        "text": "Which POKéMON\nshould I look at?<PROMPT>"
       }
     ],
     "_NeedYourPokemonText": [
@@ -17132,6 +17523,77 @@
       {
         "call": "handler"
       },
+      {
+        "call": "handler"
+      }
+    ],
+    "LavenderPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "LavenderPokecenterGentlemanText"
+      },
+      {
+        "call": "text",
+        "program": "LavenderPokecenterLittleGirlText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "LavenderMart_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "LavenderMartBaldingGuyText"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "MrFujisHouse_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MrFujisHousePsyduckText"
+      },
+      {
+        "call": "text",
+        "program": "MrFujisHouseNidorinoText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "MrFujisHouseMrFujiPokedexText"
+      }
+    ],
+    "LavenderCuboneHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "LavenderCuboneHouseCuboneText"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "NameRatersHouse_TextPointers": [
       {
         "call": "handler"
       }

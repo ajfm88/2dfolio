@@ -89,6 +89,12 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xA3: 'VermilionOldRodHouse',
   0xC4: 'VermilionTradeHouse',
   0xE6: 'CeruleanBadgeHouse',
+  // D2 checkpoint-01: Lavender's Pokecenter, houses and Mart. Pokemon Tower ($8E) remains unnamed until CP2.
+  0x8D: 'LavenderPokecenter',
+  0x95: 'MrFujisHouse',
+  0x96: 'LavenderMart',
+  0x97: 'LavenderCuboneHouse',
+  0xE5: 'NameRatersHouse',
   // C1 checkpoint-01: Route 5, the Saffron guard's gate and the Underground Path entrance (constants/map_constants.asm)
   0x10: 'Route5',
   0x46: 'Route5Gate',
@@ -581,6 +587,44 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'cooltrainer_m' },
       { id: 'super_nerd' },
     ],
+  },
+  // D2 checkpoint-01: the town buildings share Lavender's wLastMap palette and LAST_MAP return.
+  LavenderPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'LavenderCityPokecenterBenchGuyText',
+        textOffset: symToOffset(0x27, 0x614f) },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', scripted: true }, { id: 'gentleman' }, { id: 'little_girl' },
+      { id: 'link_receptionist', scripted: true }, { id: 'chansey', scripted: true },
+    ],
+  },
+  LavenderMart: {
+    signTextOffsets: [],
+    npcs: [{ id: 'clerk', scripted: true }, { id: 'balding_guy' }, { id: 'cooltrainer_m', scripted: true }],
+  },
+  MrFujisHouse: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 1, program: 'MagazinesText' },
+      { x: 1, y: 1, program: 'MagazinesText' },
+      { x: 7, y: 1, program: 'MagazinesText' },
+    ],
+    npcs: [
+      { id: 'super_nerd', scripted: true }, { id: 'little_girl', scripted: true },
+      { id: 'psyduck', scripted: true }, { id: 'nidorino', scripted: true },
+      { id: 'mr_fuji', scripted: true }, { id: 'pokedex' },
+    ],
+  },
+  LavenderCuboneHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'cubone', scripted: true }, { id: 'brunette_girl', scripted: true }],
+  },
+  NameRatersHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'name_rater', scripted: true }],
   },
   RockTunnel1F: {
     signTextOffsets: [symToOffset(0x28, 0x58bc)],
@@ -1227,6 +1271,12 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   VermilionOldRodHouse: 0xA3,
   VermilionTradeHouse: 0xC4,
   PokemonFanClub: 0x5A,
+  // D2 checkpoint-01; POKEMON_TOWER_1F ($8E) intentionally stays unextracted.
+  LavenderPokecenter: 0x8D,
+  LavenderMart: 0x96,
+  MrFujisHouse: 0x95,
+  LavenderCuboneHouse: 0x97,
+  NameRatersHouse: 0xE5,
 };
 
 // ── ROM parsing ────────────────────────────────────────────────
@@ -1768,6 +1818,11 @@ export function resolveLastMap(mapName: string): string {
     RockTunnelPokecenter: 'Route10',
     RockTunnel1F: 'Route10',
     RockTunnelB1F: 'Route10',
+    LavenderPokecenter: 'LavenderTown',
+    LavenderMart: 'LavenderTown',
+    MrFujisHouse: 'LavenderTown',
+    LavenderCuboneHouse: 'LavenderTown',
+    NameRatersHouse: 'LavenderTown',
     CeruleanPokecenter: 'CeruleanCity',
     CeruleanMart: 'CeruleanCity',
     CeruleanTrashedHouse: 'CeruleanCity',

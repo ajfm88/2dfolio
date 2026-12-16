@@ -7,7 +7,7 @@ import { readdirSync } from 'fs';
 import { resolve } from 'path';
 import { SoundChannel, perfectPitchRegister } from './sound_channel';
 import { registerToHz, waveRegisterToHz } from './frequency_table';
-import { rig, track, sfxData, musicData } from '../test/audio_rig';
+import { rig, track, sfxData, musicData, WAVES } from '../test/audio_rig';
 import type { MusicCommand } from './music_engine';
 
 const C_ = 0, D_ = 2, A_SHARP = 10;
@@ -227,5 +227,31 @@ describe('the hand-off on a wave channel and the update order', () => {
     r.run(73 + 12);
     expect(r.synth.values('wave').filter(([u]) => u > 85)).toEqual([[97, 3]]);
     expect(r.synth.wave.enabled).toBe(true);
+  });
+});
+
+describe('wave instruments (Audio1_ApplyWavePatternAndFrequency 916–953)', () => {
+  // A missing pattern fails silently: the channel would keep the previous song's wave.
+  // Pokemon Tower's channel 3 opens on wave3 and moves to wave5.
+  it.each([['lavender', [5]], ['pokemontower', [3, 5]]] as const)('%s plays its wave channel on waves %j, not on the last song\'s wave', (name, waves) => {
+    const r = rig(track(3, [noteType(12, 1, 0), octave(4), note(C_, 16), RET]));
+    r.update();
+    expect(r.synth.wave.waveform).toBe(WAVES[0]);
+    r.music.play(musicData(name));
+    r.run(3000);
+    const notes = r.synth.values('wave').slice(1);
+    expect(notes.length).toBeGreaterThan(20);
+    expect(new Set(notes.map(([, wave]) => wave))).toEqual(new Set(waves));
+    expect(r.synth.wave.waveform).not.toBe(WAVES[0]);
+  });
+
+  it('every song\'s wave notes find their pattern', () => {
+    const songs = readdirSync(resolve(__dirname, '../../data/audio/music')).map(f => f.replace('.json', ''));
+    for (const song of songs) {
+      const r = rig(musicData(song));
+      r.run(3000);
+      // startNote writes the level for every wave note, and the pattern only when it exists
+      expect(r.synth.at('wave'), song).toEqual(r.synth.at('level2'));
+    }
   });
 });

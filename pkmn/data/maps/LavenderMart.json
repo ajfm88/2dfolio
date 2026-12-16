@@ -1,0 +1,85 @@
+{
+  "name": "LavenderMart",
+  "width": 4,
+  "height": 4,
+  "tileset": "MART",
+  "connections": [],
+  "blocks": [
+    18,
+    19,
+    19,
+    9,
+    37,
+    15,
+    20,
+    20,
+    24,
+    25,
+    21,
+    21,
+    23,
+    26,
+    11,
+    15
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "LavenderTown",
+      "destWarpId": 3
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "LavenderTown",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 0,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right",
+      "shopItems": [
+        "GREAT_BALL",
+        "SUPER_POTION",
+        "REVIVE",
+        "ESCAPE_ROPE",
+        "SUPER_REPEL",
+        "ANTIDOTE",
+        "BURN_HEAL",
+        "ICE_HEAL",
+        "PARALYZE_HEAL"
+      ]
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "balding_guy",
+      "sprite": "balding_guy",
+      "x": 3,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "I'm searching for\nitems that raise\nthe abilities of\nPOKéMON during a\nsingle battle.\fX ATTACK, X\nDEFEND, X SPEED\nand X SPECIAL are\nwhat I'm after.\fDo you know where\nI can get them?"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "cooltrainer_m",
+      "sprite": "cooltrainer_m",
+      "x": 7,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": ""
+    }
+  ]
+}

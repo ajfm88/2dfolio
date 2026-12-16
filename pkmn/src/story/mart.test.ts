@@ -11,7 +11,7 @@ import { GameMap } from '../overworld/map';
 import { Player } from '../overworld/player';
 import { Npc } from '../overworld/npc';
 import { PikachuFollower } from '../pikachu/pikachu_follower';
-import { Bag, BAG_ITEM_CAPACITY, getAllItemIds, isKeyItem } from '../items';
+import { Bag, BAG_ITEM_CAPACITY, getAllItemIds, getItemPrice, isKeyItem } from '../items';
 import { restoreFlags, setFlag } from '../events';
 import { isHeld, isPassPressed, readJoypad, syncJoypadRead } from '../input';
 import { createOverworldState, updateOverworld } from '../overworld/overworld_controller';
@@ -32,6 +32,8 @@ vi.mock('../renderer', () => ({ fillRect: vi.fn(), drawTile: vi.fn(), drawSprite
 
 const mapData = JSON.parse(readFileSync(resolve(__dirname, '../../data/maps/ViridianMart.json'), 'utf8'));
 const clerkItems = ['POKE_BALL', 'POTION', 'ANTIDOTE', 'PARALYZE_HEAL', 'BURN_HEAL'];
+const lavenderStock = (JSON.parse(readFileSync(resolve(__dirname, '../../data/maps/LavenderMart.json'), 'utf8')) as {
+  npcs: { shopItems?: string[] }[] }).npcs[0]!.shopItems!;
 
 beforeAll(async () => { await initTextSystem(); await loadTextPrograms(); });
 beforeEach(() => {
@@ -351,7 +353,7 @@ describe('DisplayPokemartDialogue on one retained display', () => {
     expect(frame).toBeGreaterThan(dismissed);
   });
 
-  function openList(deps: ScriptDeps) {
+  function openList(deps: ScriptDeps, items: readonly string[] = clerkItems) {
     const printed: string[] = [];
     const print = deps.textBox.print.bind(deps.textBox);
     vi.spyOn(deps.textBox, 'print').mockImplementation((source, options) => {
@@ -366,12 +368,41 @@ describe('DisplayPokemartDialogue on one retained display', () => {
       if (menu < 0 && getMartTiles()?.at(13, 0) === 'M') menu = frame;
       if (list < 0 && getMartTiles()?.at(4, 2) === '┌') list = frame;
     };
-    initScript(buildMartScript(clerkItems));
+    initScript(buildMartScript(items));
     step(0);
     let frame = 1;
     for (; list < 0 && frame < 2000; frame++) step(frame, menu >= 0 && frame === menu + 3 ? 'a' : undefined);
     return { printed, step, list, frame };
   }
+
+  it.each([['REVIVE', 2, 1500], ['SUPER_REPEL', 4, 500]] as const)(
+    'Lavender ROM stock sells %s for %i', (item, index, price) => {
+      expect(getItemPrice(item)).toBe(price);
+      const { deps, bag, money } = world(3000);
+      const run = openList(deps, lavenderStock);
+      const list = run.list;
+      let priceFrame = -1, decided = -1, bought = false;
+      const itemSelectFrame = list + 16 + index * 8;
+      for (let frame = list + 1; frame < list + 900 && !bought; frame++) {
+        let button: 'a' | 'down' | undefined;
+        const downIndex = frame - (list + 16);
+        if (downIndex >= 0 && downIndex < index * 8 && downIndex % 8 === 0) button = 'down';
+        else if (frame === itemSelectFrame || frame === itemSelectFrame + 1) button = 'a';
+        else if (priceFrame >= 0 && decided < 0 && deps.textBox.isWaitingForInput) button = 'a';
+        else if (decided >= 0 && frame === decided + 3 && money() === 3000) button = 'a';
+        else if (run.printed.includes('PokemartBoughtItemText') && deps.textBox.isWaitingForInput) button = 'a';
+        run.step(frame, button);
+        if (priceFrame < 0 && run.printed.includes('PokemartTellBuyPriceText')) {
+          priceFrame = frame;
+        }
+        if (priceFrame >= 0 && decided < 0 && deps.textBox.isComplete) decided = frame;
+        bought = run.printed.includes('PokemartBoughtItemText') && bag.getCount(item) === 1;
+      }
+      expect(priceFrame).toBeGreaterThan(list);
+      expect(bought).toBe(true);
+      expect(bag.items).toEqual([{ id: item, count: 1 }]);
+      expect(money()).toBe(3000 - price);
+    });
 
   it('B on the quantity and B on YES/NO leave the bag, the money and the scroll offset', () => {
     const { deps, bag, money } = world();

@@ -15,6 +15,54 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-14 - Player gate for D1 checkpoints 03 + 04 passed; closing walkthrough written
+- The user: "all works as intended". In the dark the game had slowed to a crawl: screen read-backs on a GPU canvas. Fixed with `willReadFrequently` on two canvases, and the user confirmed it (note 287 §19). Headless timings cannot show this cost.
+- The trainers' "!" is invisible in the dark: colour 3 on a colour-3 floor, as the registers give. Not a bug.
+- Checkpoint-05's walkthrough list: note 287 §20.
+
+### 2026-12-14 - D1 checkpoint-04 done (Rock Tunnel's darkness); joint player gate next
+- Luna implemented (note 287 §16); Claude's check passed it (end of §16); Grok PASS (§17). Its one low finding, a saved `1` not pinned by a test, is fixed by a test (§18).
+- Visible beyond the brief, and ASM-correct: Pikachu's emotion portrait now uses `PAL_PIKACHU_PORTRAIT` on every map.
+- Title-exit darkness stays J2 (`notes/57`). A dark trainer battle was not automated; the player gate covers it.
+
+### 2026-12-14 - Claude: D1 checkpoint-04 briefed
+- Note 287 §15, prompts `notes/294`/`295`. Docs only: no code changed and no tests run.
+- The user will play checkpoints 03 and 04 in one gate, after Grok's review of 04 (§15.9).
+- Read from the ASM beyond §1.2: the OPTION screen is dark too, poison flashes bright in the dark, a field whiteout lights the cave for eight frames, and the Escape Rope's spin stays dark.
+
+### 2026-12-14 - D1 checkpoint-03 done (the warp's fade to black); player gate next
+- Luna implemented; Claude's check found no defect in the game code and took the new tests from 7 to 16 (note 287 §12).
+- Grok FAILED it: the map appears one frame early. Not accepted: the cartridge is black for 10 frames without the load's own, and the port draws 10. A test now counts them; Grok's change gives 11 (§14). No code changed after the review.
+- To J2 (`notes/57`): the blackout is the one that is a frame too long; a load that throws leaves a black screen.
+
+### 2026-12-14 - Claude: D1 checkpoint-03 briefed
+- Note 287 §11, prompts `notes/292`/`293`. Docs only: no code changed in the repo.
+- The fade's shape was tried in a scratch copy: of 8,996 no-ROM tests, one broke for a real reason (a ship cabin test that reads the facing after the step out begins).
+- Added to the scope from the ASM: the half second of ignored input after a door. Found on the way: battle transitions draw Red on foot when he is on the Bicycle, and Oak's escort has no door sound. Both are in the brief.
+
+### 2026-12-14 - Claude: Lavender Town's music fixed
+- The extractor stopped one wave short, so Lavender's channel 3 played on the previous song's wave. Extracted the sixth; Pokémon Tower gets it too. No engine change.
+- Four tests added; three of them fail on the old data. Typecheck, build and both suites pass. No independent review.
+- **User-verified the same day:** "we got the eerie feeling of the original. perfect replica".
+- Left for J2: the song's highest notes alias in our synthesizer (`notes/57`).
+- Next: brief D1 checkpoint-03. Nothing of it is written yet.
+
+### 2026-12-13 - D1 checkpoint-02 done (Rock Tunnel, Lavender outdoors, the town map)
+- Luna implemented; Claude's check found no defect and strengthened three tests (+3); Grok PASS with no findings (note 287 §8–§10).
+- The town map and the Pokédex AREA page now read the ROM's tables for every map.
+- The user's gate for 01 + 02 passed the same day. Open from it: Lavender's music sounds off, for 2026-12-14. Checkpoint-03 is not briefed yet.
+
+### 2026-12-13 - D1 checkpoint-01 done (Routes 9–10, the Pokémon Center); checkpoint-02 briefed
+- Luna implemented; Claude's check corrected the Center's place on the town map and added nine live tests; Grok PASS with one low (the Pokémaniac's meeting music had no test), closed (note 287 §4–§6).
+- Found: the town map opens on Pallet Town for 51 older maps, and its first Up/Down is wrong. The user added the fix to checkpoint-02.
+- Checkpoint-02 briefed in note 287 §7 from the ASM; the tunnel's route was checked by a flood fill over pret's blocks. Not yet played in a browser by the user: the gate is after 02.
+
+### 2026-12-13 - Claude: D1 planned, checkpoint-01 briefed
+- Note 287 (plan and brief), prompts `notes/288`/`289`, DECISIONS #202. Docs only: no code changed and no tests run.
+- Routes 7–8 are left to D3. The warp's real fade to black, parked since October, becomes checkpoint-03 because the dark tunnel needs it.
+- Checked against the maps' own blocks: Route 9's Cut tree is the only way in from Cerulean, and Rock Tunnel's reachable exits need no new warp rule.
+- The phone check is the user's, planned for 2026-12-14.
+
 ### 2026-12-13 - Claude: C3 complete
 - The user's closing walkthrough passed (note 268 §35, DECISIONS #201). Docs only.
 - The user asked how to change the trainer's name in a save: `playerName`, plus each own Pokémon's `ot` bytes, which the starter-Pikachu check compares. A console snippet was tested on an in-memory copy of the backup.
@@ -341,6 +389,23 @@ C1 ran under DECISIONS #192/#193. The bar is B2's. The roles are a trial the use
   - The ball toss inlines HIDEPIC/SHOWPIC. They now go through PlayAnimation, and the ball tests stay unchanged.
 - Note 203 §23 holds the brief; the prompts are `notes/213` (Luna) and `notes/214` (Grok). The cited moves were checked against their data rows.
 - **Next:** the user sends 213 to Luna, then 214 to Grok. Claude then re-runs the gates and closes out.
+
+### Archived STATUS queue rows: C2 (moved 2026-12-14)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| — | ~~Plan C2 + brief checkpoint-01~~ | Done 2026-12-09: note 251 (6 checkpoints), #197 (Luna max / Grok medium); prompts `notes/252`/`253`. |
+| — | ~~C2 checkpoint-01~~ | Done 2026-12-09 (note 251 §3–§8): the Dock, 1F and the Kitchen; player-verified. Luna §4; Grok FAIL §5; Claude's repair §6; Grok PASS §7; the trash-can facing fix §8. |
+| — | ~~Brief C2 checkpoint-02~~ | Done 2026-12-09 (note 251 §9; prompts `notes/255`/`256`). |
+| — | ~~C2 checkpoint-02~~ | Done 2026-12-09 (note 251 §9–§12): 1F's cabins, B1F and B1F's cabins; Luna §10, Grok PASS §11. **Player gate pending**, run together with checkpoint-03's. ROM 9,216/9,216; no-ROM 8,629 pass / 587 skip, 405 files. |
+| — | ~~Brief C2 checkpoint-03~~ | Done 2026-12-09 (note 251 §13; prompts `notes/257`/`258`). |
+| — | ~~C2 checkpoint-03~~ | Done 2026-12-09 (note 251 §13–§21): 2F (no rival), its cabins, 3F and the Bow; Luna §14; Grok FAIL §15 and §17; Claude's repairs §16 (withdrawn) and §18 (the carried warp bit); Grok PASS §19; player gate for 02 and 03 passed §21. ROM 9,260/9,260; no-ROM 8,668 pass / 592 skip, 405 files. |
+| — | ~~Brief C2 checkpoint-04~~ | Done 2026-12-10 (note 251 §22; prompts `notes/261`/`262`). |
+| — | ~~C2 checkpoint-04~~ | Committed 2026-12-10 (note 251 §23–§25). **Player gate deferred** by the user: run it together with checkpoint-05's (and 06's, if split) as one combined gate. |
+| — | ~~Brief C2 checkpoint-05a~~ | Done 2026-12-10 (note 251 §26; prompts `notes/263`/`264`). 05 split: 05a = the departure's logic, walk-out, Vermilion path, `curMapLoaded2` fix; 05b = its drawing. |
+| — | ~~C2 checkpoint-05a~~ | Committed 2026-12-10 (note 251 §27–§29; Grok PASS, three lows closed). |
+| — | ~~Brief C2 checkpoint-05b~~ | Done 2026-12-10 (note 251 §30; prompts `notes/265`/`266`). |
+| — | ~~C2 closing walkthrough + the 04/05a/05b player gate~~ | Passed 2026-12-10 (note 251 §34). **C2 complete** (#199). |
 
 ### Archived STATUS queue rows (moved 2026-12-09)
 

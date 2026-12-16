@@ -10,7 +10,7 @@ import { MenuInput } from '../menus/menu_input';
 import type { MenuSession } from '../menus/menu_session';
 import { PcSession } from '../menus/pc';
 import type { PcStorage } from '../menus/pc';
-import { captureTradeField, type TradeFieldSnapshot } from '../overworld/trade_field';
+import { captureFieldScreen, type FieldScreenSnapshot } from '../overworld/field_screen';
 import { PokemartSession } from '../menus/pokemart';
 import { ListMenu } from '../menus/list_menu';
 import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
@@ -94,10 +94,12 @@ export interface ScriptDeps {
 
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
-  | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: TradeFieldSnapshot }
-  | { type: 'restoreTradePartyScreen'; saved: TradeFieldSnapshot; finish(): void }
+  | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: FieldScreenSnapshot }
+  | { type: 'restoreTradePartyScreen'; saved: FieldScreenSnapshot; finish(): void }
+  | { type: 'restoreFieldPartyScreen'; saved: FieldScreenSnapshot; finish(): void }
   // AskName's DisplayNamingScreen: main runs the keyboard, calls finish() with the name, then advances the script
   | { type: 'nicknameScreen'; speciesName: string; dex: number; finish(name: string | null): void }
+  | { type: 'nameRaterNamingScreen'; speciesName: string; dex: number; saved: FieldScreenSnapshot; finish(name: string | null): void }
   | { type: 'catchDemo'; battleType: CatchDemoBattleType; species: string; level: number }
   | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
   | { type: 'warp'; map: string; warpId: number }
@@ -110,7 +112,7 @@ export type ScriptAction =
 // ── Module-level script state ──────────────────────────────────────────
 
 let activeScript: ScriptRunner | null = null;
-let tradeScreen: TradeFieldSnapshot | undefined;
+let fieldScreen: FieldScreenSnapshot | undefined;
 let scriptSound: { name: string; played: boolean; waitForCurrent: boolean; waitForFinish: boolean } | null = null;
 let scriptCry: ReturnType<typeof playCry> | null = null;
 let scriptDisplayWaiting = false;
@@ -287,7 +289,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptAwaitInteraction = null;
   scriptFreeSub = 'move';
   scriptChoice = null;
-  tradeScreen = undefined;
+  fieldScreen = undefined;
   scriptMenuBox = null;
   screenBuffer2 = null;
   scriptMenu = null;
@@ -647,7 +649,8 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
         frame: (read, sound) => {
           const result = menu.frameBattleChoice(read, sound);
           if (!result) return false;
-          activeScript!.commands.splice(activeScript!.index + 1, 0, { type: 'restoreTradePartyScreen',
+          const restoreType = cmd.returnScreen === 'field' ? 'restoreFieldPartyScreen' : 'restoreTradePartyScreen';
+          activeScript!.commands.splice(activeScript!.index + 1, 0, { type: restoreType,
             then: () => cmd.then(result.kind === 'chosen' ? result.slot : null) });
           return true;
         },
@@ -671,24 +674,44 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     case 'nicknameScreen':
       return { type: 'nicknameScreen', speciesName: cmd.speciesName, dex: cmd.dex, finish: cmd.finish }; // main advances the script
 
-    case 'saveTradeScreen':
-      tradeScreen = captureTradeField(deps.gameMap, player, textBox);
+    case 'nameRaterNamingScreen': {
+      if (!fieldScreen) throw new Error('Name Rater naming screen requires Buffer2');
+      const script = activeScript;
+      return { type: 'nameRaterNamingScreen', speciesName: cmd.speciesName, dex: cmd.dex, saved: fieldScreen, finish(name) {
+        if (currentCommand(script) !== cmd) throw new Error('Name Rater naming screen already returned');
+        cmd.finish(name);
+        advanceScript(script);
+      } };
+    }
+
+    case 'saveFieldScreen':
+      fieldScreen = captureFieldScreen(deps.gameMap, player, textBox);
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
 
     case 'restoreTradePartyScreen': {
-      if (!tradeScreen) throw new Error('trade party return requires Buffer2');
+      if (!fieldScreen) throw new Error('trade party return requires Buffer2');
       const script = activeScript;
-      return { type: 'restoreTradePartyScreen', saved: tradeScreen, finish() {
+      return { type: 'restoreTradePartyScreen', saved: fieldScreen, finish() {
         if (currentCommand(script) !== cmd) throw new Error('trade party choice already returned');
         script.commands.splice(script.index + 1, 0, ...cmd.then());
         advanceScript(script);
       } };
     }
 
+    case 'restoreFieldPartyScreen': {
+      if (!fieldScreen) throw new Error('field party return requires Buffer2');
+      const script = activeScript;
+      return { type: 'restoreFieldPartyScreen', saved: fieldScreen, finish() {
+        if (currentCommand(script) !== cmd) throw new Error('field party choice already returned');
+        script.commands.splice(script.index + 1, 0, ...cmd.then());
+        advanceScript(script);
+      } };
+    }
+
     case 'tradeHandoff':
-      if (!tradeScreen) throw new Error('trade movie requires Buffer2');
-      return { type: 'tradeAnimation', species: cmd.species, pending: cmd.pending, saved: tradeScreen };
+      if (!fieldScreen) throw new Error('trade movie requires Buffer2');
+      return { type: 'tradeAnimation', species: cmd.species, pending: cmd.pending, saved: fieldScreen };
 
     case 'emotionBubble':
       scriptBubbleKind = cmd.kind ?? 'exclamation';

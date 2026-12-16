@@ -414,6 +414,12 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   LavenderTown: { offset: symToOffset(0x11, 0x410e), bank: 0x11, count: 9 },
   RockTunnel1F: { offset: symToOffset(0x11, 0x4596), bank: 0x11, count: 8 },
   RockTunnelB1F: { offset: symToOffset(0x11, 0x6273), bank: 0x11, count: 8 },
+  // D2 checkpoint-01 (scripts/Lavender*.asm).
+  LavenderPokecenter: { offset: symToOffset(0x17, 0x47ae), bank: 0x17, count: 5 },
+  LavenderMart: { offset: symToOffset(0x17, 0x4811), bank: 0x17, count: 3 },
+  MrFujisHouse: { offset: symToOffset(0x07, 0x51b4), bank: 0x07, count: 6 },
+  LavenderCuboneHouse: { offset: symToOffset(0x07, 0x52ba), bank: 0x07, count: 2 },
+  NameRatersHouse: { offset: symToOffset(0x07, 0x535c), bank: 0x07, count: 1 },
   Route5: { offset: symToOffset(0x15, 0x56c9), bank: 0x15, count: 1 },
   Route5Gate: { offset: symToOffset(0x07, 0x58ae), bank: 0x07, count: 3 },
   UndergroundPathRoute5: { offset: symToOffset(0x17, 0x55bb), bank: 0x17, count: 1 },

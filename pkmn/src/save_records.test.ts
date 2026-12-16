@@ -19,12 +19,14 @@ beforeEach(()=>{raw=null;vi.stubGlobal('localStorage',{getItem:()=>raw,setItem:(
 function serialized(){
   const party=[trainedSaveMon(),createPokemon(122,15)!],boxes=[frontSaveBox()],bag=new Bag();bag.items=[{id:'POTION',count:2}];
   saveGame('Route1',80,80,'down',party,bag,1234,new Set(['ViridianForest:1']),['GOT_POKEDEX'],[{id:'POTION',count:1}],
-    500,150,210,boxes,0,[19,122],[19,122],'ASH','GARY',{destMap:'PalletTown',destWarpId:0},1,{Route1:0},[],0xc1,5);
+    500,150,210,boxes,0,[19,122],[19,122],'ASH','GARY',{destMap:'PalletTown',destWarpId:0},1,{Route1:0},[],0xc1,5,
+    undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,6);
   return {party,boxes,saved:loadGame() as SaveDataV2};
 }
 it('version2 preserves party/box bytes and live stored fields, sleep5, PP Ups0-3, names and front order',()=>{
   const {party,boxes,saved}=serialized();
   expect(saved.version).toBe(2);expect(saved.options).toBe(0xc1);expect(saved.pikachuEmotionModifier).toBe(5);
+  expect(saved.mapPalOffset).toBe(6);
   expect(saved.party[0].mon).toHaveLength(44);expect(saved.party[0].ot).toHaveLength(11);expect(saved.party[0].nick).toHaveLength(11);
   expect(saved.pcBoxes[0].map(p=>p.mon.length)).toEqual([33,33,33]);
   const restored=restoreParty(saved),restoredBoxes=restoreBoxes(saved);

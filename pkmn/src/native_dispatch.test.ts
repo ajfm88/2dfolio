@@ -8,6 +8,7 @@ vi.mock('./audio', () => ({ playCry: function* () {}, requestCry: vi.fn(), start
 vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, consumeDebugWarp: () => null }));
 vi.mock('./renderer', () => ({ getMonsterPalette: () => 'YELLOWMON', drawFadeOverlay: vi.fn(), fillRect: vi.fn(),
   drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1, getCtx: () => ({ drawImage() {} }),
+  withOverworldObjectPalette: (_register: number, _palette: unknown, draw: () => unknown) => draw(), applyBgShades: vi.fn(),
   getActivePalette: () => 'PALLET', setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
   loadFont: async () => ({ width: 128 }), loadTileset: async () => ({ width: 128 }),
   loadTilesetTransparent: async () => ({ width: 128 }), loadSprite: async () => ({ width: 16, height: 96 }),

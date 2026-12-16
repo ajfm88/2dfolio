@@ -1,7 +1,7 @@
 ﻿import type { BattleCell } from '../battle/battle_screen';
 import { battleGlyphTile } from '../battle/battle_screen';
 import { reloadCurrentWildData } from '../battle/encounter';
-import type { TradeReturnScreenPort } from '../battle/trade_return';
+import type { FieldReturnScreenPort } from '../battle/trade_return';
 import { drawTile, fillRect, getCtx, getMapPalette, getScale, setActivePalette } from '../renderer';
 import { textBgTransfer } from '../text/bg_transfer';
 import { getBorderCanvas, getFontCanvas, type TextBox, type TextBoxScreen } from '../text/textbox';
@@ -10,7 +10,7 @@ import type { GameMap } from './map';
 import type { Player } from './player';
 import { suspendTileAnimations } from './tile_animation';
 
-export interface TradeFieldSnapshot {
+export interface FieldScreenSnapshot {
   readonly cells: readonly BattleCell[];
   readonly text: TextBoxScreen;
   readonly cameraRemainderY: number;
@@ -21,8 +21,8 @@ function mapView(map: GameMap, player: Player): BattleCell[] {
   return Array.from({ length: 360 }, (_, i) => map.getTileAt(left + i % 20, top + Math.floor(i / 20)));
 }
 
-/** DoInGameTradeDialogue saves the CPU map after DisplayTextIDInit drew its empty border. */
-export function captureTradeField(map: GameMap, player: Player, box: TextBox): TradeFieldSnapshot {
+/** Save the CPU map after DisplayTextIDInit drew its empty border. */
+export function captureFieldScreen(map: GameMap, player: Player, box: TextBox): FieldScreenSnapshot {
   const cells = mapView(map, player), text = box.saveScreen();
   if (text.border) {
     textBoxBorder({ at: (x, y) => cells[y * 20 + x], put: (x, y, value) => { cells[y * 20 + x] = value ?? ' '; } },
@@ -35,7 +35,7 @@ export function captureTradeField(map: GameMap, player: Player, box: TextBox): T
 type Pattern = { sheet: HTMLCanvasElement; tile: number };
 
 /** The retained window (automatic BG thirds), map view (two-row VRAM writes), and restored field OBJ. */
-export class TradeFieldDisplay implements TradeReturnScreenPort {
+export class FieldScreenDisplay implements FieldReturnScreenPort {
   private cpu: BattleCell[] = Array(360).fill(' ');
   private shown: BattleCell[] = Array(360).fill(' ');
   private readonly patterns: Pattern[] = [];
@@ -48,7 +48,7 @@ export class TradeFieldDisplay implements TradeReturnScreenPort {
   private windowShown: BattleCell[] | null = null;
 
   constructor(private readonly map: GameMap, private readonly player: Player, private readonly box: TextBox,
-    private readonly saved: TradeFieldSnapshot,
+    private readonly saved: FieldScreenSnapshot,
     private readonly reloadActors: (playerSheet: HTMLCanvasElement) => HTMLCanvasElement,
     private readonly movie?: { clearCpu(): void; clearSprites(): void; vblank(): void; render(): void }) {}
 

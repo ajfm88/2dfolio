@@ -30,6 +30,7 @@ const CURRENT_MAPS = [
   'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
   'PokemonFanClub',
+  'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -121,6 +122,11 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
     'fossil', 'fossil', 'poke_ball', 'poke_ball'],
   RockTunnel1F: ['hiker', 'hiker', 'hiker', 'super_nerd', 'cooltrainer_f', 'cooltrainer_f', 'cooltrainer_f'],
   RockTunnelB1F: ['cooltrainer_f', 'hiker', 'super_nerd', 'super_nerd', 'hiker', 'cooltrainer_f', 'hiker', 'super_nerd'],
+  LavenderPokecenter: ['nurse', 'gentleman', 'little_girl', 'link_receptionist', 'chansey'],
+  LavenderMart: ['clerk', 'balding_guy', 'cooltrainer_m'],
+  MrFujisHouse: ['super_nerd', 'little_girl', 'monster', 'monster', 'mr_fuji', 'pokedex'],
+  LavenderCuboneHouse: ['monster', 'brunette_girl'],
+  NameRatersHouse: ['silph_president'],
   RedsHouse1F: ['mom'],
   RedsHouse2F: [],
   BluesHouse: ['daisy', 'daisy', 'pokedex'],
@@ -160,6 +166,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
 const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   PewterCity: 9, PewterNidoranHouse: 4, PewterMart: 4, PewterSpeechHouse: 3, PewterPokecenter: 7,
   Route3: 9, Route4: 9, Route9: 9, Route10: 9, LavenderTown: 9, RockTunnel1F: 4, RockTunnelB1F: 4,
+  LavenderPokecenter: 6, LavenderMart: 4, MrFujisHouse: 5, LavenderCuboneHouse: 3, NameRatersHouse: 2,
   Route24: 9, Route25: 9, BillsHouse: 3, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
   OaksLab: 5, ViridianPokecenter: 6, ViridianMart: 4, ViridianSchoolHouse: 4,
   ViridianNicknameHouse: 4, ViridianForest: 3, ViridianForestNorthGate: 3,

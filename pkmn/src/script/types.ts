@@ -39,16 +39,18 @@ export type ScriptCommand = (
   | { type: 'pokemart'; items: string[] }
   | { type: 'badgeList'; offset?: number; item?: number }
   | { type: 'pc'; mode: 'direct' | 'generic' }
-  | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[] }
+  | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[]; returnScreen?: 'trade' | 'field' }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }
-  | { type: 'saveTradeScreen' }
+  | { type: 'saveFieldScreen' }
   // GivePokemon (home/give.asm, engine/events/give_pokemon.asm): field_give_pokemon's steps as commands; `then` gets the carry
   | { type: 'givePokemon'; species: number; level: number; then: (result: GiveResult) => ScriptCommand[] }
   // The commands that continue a running host, built when this one is reached (after the player's answers)
   | { type: 'expand'; build: () => ScriptCommand[] }
   // AskName's DisplayNamingScreen (NAME_MON_SCREEN): main runs the screen; `finish` gets the typed name, null if empty
   | { type: 'nicknameScreen'; speciesName: string; dex: number; finish: (name: string | null) => void }
+  | { type: 'nameRaterNamingScreen'; speciesName: string; dex: number; finish: (name: string | null) => void }
   | { type: 'restoreTradePartyScreen'; then: () => ScriptCommand[] }
+  | { type: 'restoreFieldPartyScreen'; then: () => ScriptCommand[] }
   // TextBoxBorder + PlaceString into wTileMap, kept until redrawn; null: LoadScreenTilesFromBuffer1 removed it
   | { type: 'menuBox'; layout: MenuBoxLayout | null }
   // HandleMenuInput_ (menus/menu_input.ts); `then` returns the commands for the keys it read

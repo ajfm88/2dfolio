@@ -163,7 +163,11 @@ Walkability check: `isWalkable(tileX, tileY)` checks tile at `(tileX, tileY + 1)
 
 D1 checkpoint-01 adds Route 9, Route 10 and Rock Tunnel Pokecenter. Cerulean east joins Route 9 at offset 4; Route 9 and Route 10 join at offset 0. D1 checkpoint-02 adds RockTunnel1F and RockTunnelB1F, including both Route 10 doors, eight reciprocal ladder warps, and the south exit. `resolveLastMap` returns Route10 for both floors, preserving the Center's LAST_MAP doors and the blackout/field-warp landing. Both floors are trainer maps, use the CAVE palette and `dungeon3` music, and keep their cartridge wild encounters.
 
-LavenderTown is an outdoor OVERWORLD map with its six cartridge doors kept closed until the later phase. Its north edge connects to Route 10; the unsupported south and west edges remain closed. The Lavender connection also makes Route 10's south edge walkable.
+LavenderTown is an outdoor OVERWORLD map. Five cartridge doors enter the D2 buildings; the Pokemon Tower door (warp 1) stays shut because its map, `UnknownMap_142`, is not extracted until checkpoint-02, like every other unextracted door. The north edge connects to Route 10; unsupported south and west edges remain closed.
+
+### Lavender Town buildings (D2 checkpoint-01)
+
+The five extracted interiors use LavenderTown as their LAST_MAP parent and its LAVENDER palette. The Escape Rope and shared field-warp destination row lands at (3,6) facing down. The Center and Mart use pokecenter, Mr. Fuji and Cubone houses share lavender without restarting it, and Name Rater's house uses cities2.
 
 ## Map sprite sets (A5b2 data, A5b4 runtime)
 
@@ -463,14 +467,31 @@ original bytes, and talking to the beaten trainer only prints its after text.
 
 ## Screen Fade Transitions
 
-Ordinary warp transitions use a white fade overlay:
-- `warpToMap()` in main.ts sets `state = 'transition'`, starts fade-out (alpha 0->1 over `FADE_FRAMES=8`)
-- When fully faded, `fadeCallback` fires -> `performWarpLoad()` in `map_transitions.ts` loads map async
-- After load, fade-in starts (alpha 1->0), then state returns to `'overworld'`
-- `drawFadeOverlay(alpha)` renders at end of every frame
-- Battle end: instant white-out (`fadeAlpha=1`) -> fade-in from white (assembly: `GBPalWhiteOut` -> `GBFadeInFromWhite`)
+Ordinary warps use the cartridge black fade-out, then reveal the loaded map at full colour:
+- `warpToMap()` owns the `fade -> loading -> dark` transition. `FADE_TO_BLACK` holds each of its four BG/OBJ palette triples for eight serviced frames (32 total). The first render draws step 4.
+- During the fade, the initial player/NPC/Pikachu sprites remain frozen, while the BG map view is captured again for every render. This keeps animated water and flowers current. The player capture uses the sheet currently shown, including `red_bike.png`.
+- The load draws solid palette colour 3, and so does the tick after it. `OverworldLoop`'s second delay ends on the next tick, which runs the map-entry scripts and the first pass and draws the map. With a load that costs no frame that is 10 black pictures from `FadePal1` on (8 + 2), the cartridge's count; a test pins it (note 287 §14). There is no ordinary warp fade-in.
+- The ordinary warp input lock starts after map loading. Its 30 serviced-frame count accounts for the three palette-command service frames and four player graphics-copy frames in the remaining 23. Those load frames themselves stay with J2. The counter is separate from `wJoyIgnore` and masks real input without losing raw button history.
+- `handleWarpLoad()` remains a map-state load only. Unknown `UnknownMap_*` destinations leave the source map in control with no entry scripts, music request, or input lock.
 
-Blackout has its own program in `main.ts`: the four `FadePal4` through `FadePal1` BG/OBJ triples, eight frames each; audio fade and stop; the money/heal reset; then SpecialEnterMap's twenty-frame wait and the town's `FlyWarpData` coordinate. Following is re-enabled on loading the map. The destination remains dark through OverworldLoop's two serviced delay frames before the palette is restored and input resumes. It does not run an entry animation or generic fade-in. An eligible starter is placed on the player's landing tile, and the next step can immediately check a warp. A battle loss invokes the current map script first; a wild loss may trigger trainer sight and its emotion bubble before blackout. Field poison does not run the map script. See note 143 checkpoint-06.
+Walking across a map edge has no fade. D1 checkpoint-04 (`map_palette.ts`, note 287 §15) keeps the saved map selector
+(`wMapPalOffset`, 0/6) separate from the displayed BGP/OBP registers. `LoadGBPal` runs before each overworld pass
+and after text closes. Outside→Rock Tunnel 1F sets 6 at tick 0, starts the ordinary 32-frame fade without its door
+sound, then plays that sound and loads at tick 32. A dark ladder or exit starts the load and sound at tick 0 while
+holding the captured old picture; tick 1 shows the loaded map under the existing dark registers, and tick 2 runs its
+first pass. A successful exit clears the selector only after load; a failed load restores it. Lit warps and edge
+connections keep their existing timing.
+
+FadePal2 shades map, text and opaque sprites: BGP `$FE`, OBP0 `$FE`, OBP1 `$F8`. Battle entry keeps those registers
+until the transition reaches black; battle return restores them after ten white frames and skips the ordinary white
+fade. Poison inverts the current BGP for five frames. FLASH clears the selector when chosen, while Escape Rope/DIG
+clear it without reloading registers during the spin; the first white-fade frame is lit. Field blackout begins with
+FadePal4. Save Continue restores only offset 6 as dark; old saves and New Game start lit. See `renderer/ARCHITECTURE.md`
+for pixel remapping and `menus/ARCHITECTURE.md` for the dark-screen list.
+
+Blackout has its own program in `main.ts`: the four `FadePal4` through `FadePal1` BG/OBJ triples, eight frames each; audio fade and stop; the money/heal reset; then SpecialEnterMap's twenty-frame wait and the town's `FlyWarpData` coordinate. Following is re-enabled on loading the map. The destination remains dark for two ticks after the load before the palette is restored and input resumes: one tick longer than the cartridge (`notes/57`, J2). It does not run an entry animation or generic fade-in. An eligible starter is placed on the player's landing tile, and the next step can immediately check a warp. A battle loss invokes the current map script first; a wild loss may trigger trainer sight and its emotion bubble before blackout. Field poison does not run the map script. See note 143 checkpoint-06.
+
+Battle end keeps its instant white-out and fade-in (`GBPalWhiteOut` -> `GBFadeInFromWhite`). Script `fadeOut` / `fadeIn` / `gbFade`, Escape Rope, Dig, Teleport, CONTINUE, NEW GAME, intro exit, START menu, bag whites, and battle return keep their own transitions.
 
 ## Battle Transitions
 
@@ -678,8 +699,7 @@ Main services it beside VBlank Random only on a serviced VBlank; battle entry ke
 captured transition, then battle init clears it. START remains animated. Every party list (`PartyMenu`'s
 DisplayPartyMenu/GoBackToPartyMenu pair: START, field item uses, TM, the script party choice), status, trainer card,
 and Pokédex data pages save/clear/restore the flag; the START party submenu and the item-use text after a choice run
-live, as the ASM's pops order it (menus/ARCHITECTURE.md). Evolution restores on every path. PC, bag and text remain live. The in-game trade `RedrawMapView` rows suspend
-and restore the flag in `TradeFieldDisplay`.
+live, as the ASM's pops order it (menus/ARCHITECTURE.md). Evolution restores on every path. PC, bag and text remain live. The in-game trade RedrawMapView rows suspend and restore the flag in the shared FieldScreenDisplay. Name Rater party and naming returns share the short restoreFieldScreen sequence; trade calls that same base and keeps its tileset reload, extra waits and wild-data reload.
 
 ## Vermilion Dock departure (checkpoint-05b)
 

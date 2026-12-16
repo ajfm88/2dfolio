@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import { joyIgnored, setJoyIgnore } from './joy_ignore';
+import { clearHalfSecondInputIgnore, setHalfSecondInputIgnore, tickHalfSecondInputIgnore } from './half_second_ignore';
 
 // input.ts listens on window at import; give it a stand-in that never fires.
 vi.stubGlobal('window', { addEventListener: () => {} });
@@ -7,6 +8,7 @@ let input: typeof import('./input');
 beforeAll(async () => { input = await import('./input'); });
 afterEach(() => {
   setJoyIgnore('none');
+  clearHalfSecondInputIgnore();
   for (const b of ['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select'] as const) input.setKey(b, false);
   input.syncJoypadRead();
   input.updateInput();
@@ -50,5 +52,24 @@ describe('wJoyIgnore (engine/joypad.asm _Joypad)', () => {
     expect(input.isPassPressed('a')).toBe(true);
     expect(input.isPassPressed('up')).toBe(false);
     expect(input.isHeld('up')).toBe(false);
+  });
+
+  it('keeps the half-second warp lock separate from wJoyIgnore and retains raw button history', () => {
+    setHalfSecondInputIgnore(2);
+    setJoyIgnore('all');
+    input.setKey('a', true);
+    input.setKey('right', true);
+    input.readJoypad();
+    setJoyIgnore('none');
+    expect(joyIgnored('a')).toBe(true);
+    expect(input.isHeld('right')).toBe(false);
+
+    tickHalfSecondInputIgnore();
+    input.readJoypad();
+    expect(input.isHeld('right')).toBe(false);
+    tickHalfSecondInputIgnore();
+    input.readJoypad();
+    expect(input.isHeld('right')).toBe(true);
+    expect(input.isPassPressed('a')).toBe(false);
   });
 });

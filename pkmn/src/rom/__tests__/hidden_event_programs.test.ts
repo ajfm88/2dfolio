@@ -104,7 +104,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         checked++;
       }
     }
-    expect(checked).toBe(19); // D1 checkpoint-01 adds Rock Tunnel Pokecenter's bench guy.
+    expect(checked).toBe(23); // D2 adds Lavender Pokecenter's bench and Mr. Fuji's three magazine shelves.
   });
 
   it('every committed hidden-event program and every bookshelf predef target is extracted', () => {

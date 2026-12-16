@@ -759,6 +759,31 @@
       "y": 9,
       "name": "VERMILION CITY"
     },
+    "LavenderPokecenter": {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
+    "LavenderMart": {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
+    "MrFujisHouse": {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
+    "LavenderCuboneHouse": {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
+    "NameRatersHouse": {
+      "x": 14,
+      "y": 5,
+      "name": "LAVENDER TOWN"
+    },
     "Route7": {
       "x": 8,
       "y": 5,

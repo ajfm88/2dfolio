@@ -72,6 +72,8 @@ interface SaveFields {
   walkBikeSurfState?: 0 | 1;
   /** wDestinationWarpID; absent in older saves means the initialized value 0. */
   destinationWarpId?: number;
+  /** wMapPalOffset; absent in older saves means a lit map. */
+  mapPalOffset?: number;
   /** HideObject keys (Map:npcId), A1b to V5c checkpoint-03a. Read for migration only; never written. */
   hiddenObjects?: string[];
   /** wToggleableObjectFlags, 32 bytes, since V5c checkpoint-03b. A save without it is migrated from
@@ -163,6 +165,7 @@ export function saveGame(
   walkBikeSurfState: 0 | 1 = 0,
   destinationWarpId = 0,
   secondLockTrashCanPair: [number, number] = [0, 0],
+  mapPalOffset = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -196,6 +199,7 @@ export function saveGame(
     walkBikeSurfState,
     destinationWarpId,
     secondLockTrashCanPair,
+    mapPalOffset,
     toggleableObjectFlags,
     options,
     pikachuEmotionModifier,

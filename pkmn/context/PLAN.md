@@ -183,8 +183,8 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 
 | ID | Slice | Verify |
 |---|---|---|
-| D1 🔨 | **Routes + Rock Tunnel** (note 287, #202; 01 Routes 9–10 and the Pokémon Center, 02 Rock Tunnel and Lavender outdoors plus the town map's real positions, 03 the warp's fade to black, 04 the darkness, 05 the walkthrough) — Routes 9-10 (Routes 7-8 are D3's), HM Flash (cave darkness), Rock Tunnel 1F + B1F, arrive Lavender | walk east from Cerulean; Flash in cave; exit to Lavender |
-| D2 ⬜ | **Pokemon Tower** — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
+| D1 ✅ | **Routes + Rock Tunnel** (note 287, #202; 01 Routes 9–10 and the Pokémon Center ✅, 02 Rock Tunnel and Lavender outdoors plus the town map's real positions ✅ 2026-12-13, 03 the warp's fade to black and 04 the darkness ✅ 2026-12-14, 05 the walkthrough ✅ 2026-12-14; complete, DECISIONS #203) — Routes 9-10 (Routes 7-8 are D3's), HM Flash (cave darkness), Rock Tunnel 1F + B1F, arrive Lavender | walk east from Cerulean; Flash in cave; exit to Lavender |
+| D2 ⬜ | **Pokemon Tower** (plan: note 296; the Name Rater moves here from E2) — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
 | D3 ⬜ | **Celadon City + Gym** — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
 | D4 ⬜ | **Rocket Hideout** — Game Corner, prize room; Hideout B1F-B4F (spinner tiles, Lift Key, elevator); Giovanni → Silph Scope | navigate spinners; beat Giovanni → Silph Scope |
 | D5 ⬜ | **Tower endgame** — Tower 7F: Silph Scope reveals ghosts, Marowak battle, Rockets, Mr. Fuji rescue → Poke Flute | use Scope; beat Marowak ghost; rescue Fuji → Poke Flute |
@@ -194,7 +194,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | E1 ⬜ | **Key items + Snorlax** — Silph Scope ghost reveal, Poke Flute wakes Snorlax on Routes 12 and 16. The in-battle flute (`audio/poke_flute.asm`) is code, not a track: today's `pokefluteinbattle.json` is garbage (`STATUS.md` → *Found during the 2026-10-06 code read*) | use Flute on Snorlax → battle; road clears |
-| E2 ⬜ | **Fishing + evolution + misc** — fishing rods (Old/Good/Super), stone + trade evolution (level-up evolution already works), Daycare, Name Rater. (Bill's PC and DEPOSITED happiness moved to A5b7e, DECISIONS #58.) | fish on water; evolve Eevee with Water Stone |
+| E2 ⬜ | **Fishing + evolution + misc** — fishing rods (Old/Good/Super), stone + trade evolution (level-up evolution already works), Daycare. (The Name Rater moved to D2, note 296.) (Bill's PC and DEPOSITED happiness moved to A5b7e, DECISIONS #58.) | fish on water; evolve Eevee with Water Stone |
 
 ## Phase F — Fuchsia + Safari Zone (2 slices)
 

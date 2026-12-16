@@ -12,10 +12,10 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next (2026-12-14): Lavender Town's music.** The user played D1 checkpoints 01 + 02 and everything passed, but this song sounds "a bit off" (`notes/57`, last entry). Look into it first; then Claude briefs checkpoint-03, the warp's fade to black (note 287 §1.3). Nothing is uncommitted. Next free note number: 292.
-> **To do, the user (planned for 2026-12-14): the phone check.** On the phone over local Wi-Fi: the touch buttons clear the browser's bottom bar, and every picture loads (note 273 §3).
+> **⚠ Next (2026-12-16): Claude briefs D2 checkpoint-02** (Tower 1F–2F, the rival, scared Pikachu). Start at `notes/296-d2-plan.md` §7; prompts go in notes 299 and 300. Checkpoint-01 is done and committed; its player gate runs together with checkpoint-02's. Next free note number: 299.
+> **To do, the user (planned for 2026-12-14, no result yet): the phone check.** On the phone over local Wi-Fi: the touch buttons clear the browser's bottom bar, and every picture loads (note 273 §3).
 
-**Last updated:** 2026-12-13 (local) · **Phase:** **C3 (Cut + Lt. Surge) is complete** (DECISIONS #201; 17 of 36 milestones): the user's closing walkthrough passed 2026-12-13 (note 268 §35). 72 runtime-wired maps, 73 extracted. Phase C is done. **D1 is under way** (note 287, #202): checkpoints 01 and 02 are done; 78 runtime-wired maps, 79 extracted.
+**Last updated:** 2026-12-15 (local) · **Phase:** **D1 (Routes 9–10 and Rock Tunnel) is complete** (DECISIONS #203; 18 of 36 milestones). 83 runtime-wired maps, 84 extracted. **D2 is under way** (note 296, #204): checkpoint-01 is done.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -57,7 +57,7 @@ main game (#172, #174).
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (366 JSON) + `game/static/` (550 PNG, 8 tilemaps, 366 JSON), 1,290 generated files total as of C2 checkpoint-03; the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (383 JSON) + `game/static/` (551 PNG, 8 tilemaps, 383 JSON), 1,325 generated files total as of 2026-12-15; the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
@@ -65,7 +65,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 339 JSON → `data/`; static 545 PNG + 8 tilemaps + 339 JSON mirror (1,231 generated files, as of move animations checkpoint-01b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **C2 checkpoint-03 (2026-12-09).** ROM 9,260/9,260; no-ROM 8,668 pass / 592 skip, 405 files. Typecheck and build clean. Both suites passed with `--maxWorkers=2`. |
+| Tests | **D2 checkpoint-01 (2026-12-15).** ROM 9,690/9,690; no-ROM 9,071 pass / 619 skip, 424 files. Typecheck and build clean. Both suites passed with `--maxWorkers=8`. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -139,7 +139,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is under way** (note 287, #202); checkpoints 01 and 02 are done.
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is under way** (note 296, #204): checkpoint-01 is done; checkpoint-02 is next to brief.
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -158,18 +158,7 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | # | Work | Scope |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | — | *Finished rows from B1 checkpoint-07a3 through Pallet's south edge* | Moved to `HISTORY.md` → *Archived STATUS queue rows (moved 2026-12-09)*. |
-| — | ~~Plan C2 + brief checkpoint-01~~ | Done 2026-12-09: note 251 (6 checkpoints), #197 (Luna max / Grok medium); prompts `notes/252`/`253`. |
-| — | ~~C2 checkpoint-01~~ | Done 2026-12-09 (note 251 §3–§8): the Dock, 1F and the Kitchen; player-verified. Luna §4; Grok FAIL §5; Claude's repair §6; Grok PASS §7; the trash-can facing fix §8. |
-| — | ~~Brief C2 checkpoint-02~~ | Done 2026-12-09 (note 251 §9; prompts `notes/255`/`256`). |
-| — | ~~C2 checkpoint-02~~ | Done 2026-12-09 (note 251 §9–§12): 1F's cabins, B1F and B1F's cabins; Luna §10, Grok PASS §11. **Player gate pending**, run together with checkpoint-03's. ROM 9,216/9,216; no-ROM 8,629 pass / 587 skip, 405 files. |
-| — | ~~Brief C2 checkpoint-03~~ | Done 2026-12-09 (note 251 §13; prompts `notes/257`/`258`). |
-| — | ~~C2 checkpoint-03~~ | Done 2026-12-09 (note 251 §13–§21): 2F (no rival), its cabins, 3F and the Bow; Luna §14; Grok FAIL §15 and §17; Claude's repairs §16 (withdrawn) and §18 (the carried warp bit); Grok PASS §19; player gate for 02 and 03 passed §21. ROM 9,260/9,260; no-ROM 8,668 pass / 592 skip, 405 files. |
-| — | ~~Brief C2 checkpoint-04~~ | Done 2026-12-10 (note 251 §22; prompts `notes/261`/`262`). |
-| — | ~~C2 checkpoint-04~~ | Committed 2026-12-10 (note 251 §23–§25). **Player gate deferred** by the user: run it together with checkpoint-05's (and 06's, if split) as one combined gate. |
-| — | ~~Brief C2 checkpoint-05a~~ | Done 2026-12-10 (note 251 §26; prompts `notes/263`/`264`). 05 split: 05a = the departure's logic, walk-out, Vermilion path, `curMapLoaded2` fix; 05b = its drawing. |
-| — | ~~C2 checkpoint-05a~~ | Committed 2026-12-10 (note 251 §27–§29; Grok PASS, three lows closed). |
-| — | ~~Brief C2 checkpoint-05b~~ | Done 2026-12-10 (note 251 §30; prompts `notes/265`/`266`). |
-| — | ~~C2 closing walkthrough + the 04/05a/05b player gate~~ | Passed 2026-12-10 (note 251 §34). **C2 complete** (#199). |
+| — | *Finished C2 rows* | Moved to `HISTORY.md` → *Archived STATUS queue rows: C2 (moved 2026-12-14)*. |
 | — | ~~Outline C3~~ | Done 2026-12-10: `notes/267-c3-outline.md` (at-a-glance only, at the user's request). |
 | — | ~~Plan C3 + brief checkpoint-01~~ | Done 2026-12-11: note 268 (5 checkpoints + walkthrough), #200; prompts `notes/269`/`270`. |
 | — | ~~C3 checkpoint-01: the field-move menu~~ | Done 2026-12-11 (note 268 §3–§9): built, repaired, re-reviewed PASS. Player gate folded into 02's. |
@@ -190,10 +179,15 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~D1 checkpoint-01: Routes 9–10, the Pokémon Center~~ | Done 2026-12-13 (note 287 §3–§6). Grok PASS. ROM 9,568/9,568; no-ROM 8,961 / 607, 418 files. Player gate passed with checkpoint-02's. |
 | — | ~~D1 checkpoint-02: Rock Tunnel (lit), Lavender outdoors, the town map~~ | Done 2026-12-13 (note 287 §7–§10). Grok PASS, no findings. ROM 9,605/9,605; no-ROM 8,993 / 612, 419 files. |
 | — | ~~Player gate: D1 checkpoints 01 + 02~~ | Passed 2026-12-13 (note 287 §10). |
-| 1 | **Lavender Town's music** | The user hears something off (`notes/57`). Not investigated yet. |
-| 2 | **D1 checkpoint-03: the warp's fade to black** | Not briefed (note 287 §1.3). |
-| 3 | **D1 checkpoint-04: the darkness** | Not briefed (note 287 §1.2). Then the closing walkthrough. |
-| — | **The user's phone check** | Planned for 2026-12-14: touch buttons, and picture loading over local Wi-Fi (note 273 §3). |
+| — | ~~Lavender Town's music~~ | Fixed 2026-12-14: its wave was never extracted (`notes/57`). User-verified the same day. ROM 9,609/9,609; no-ROM 8,996 / 613, 419 files. |
+| — | ~~D1 checkpoint-04: the darkness~~ | Done 2026-12-14 (note 287 §15–§18). Grok PASS, one low finding fixed (a test). ROM 9,665/9,665; no-ROM 9,052 / 613, 422 files. |
+| — | ~~Player gate: D1 checkpoints 03 + 04~~ | Passed 2026-12-14 (note 287 §19), with a speed fix for the dark screens. |
+| — | ~~D1 closing walkthrough (checkpoint-05)~~ | Passed 2026-12-14 (note 287 §21). **D1 is complete** (DECISIONS #203). |
+| — | ~~Plan D2~~ | Done 2026-12-14: `notes/296-d2-plan.md`. Five checkpoints; the Name Rater moves up from E2. Roles confirmed (#204). |
+| — | ~~Brief D2 checkpoint-01~~ | Done 2026-12-14: note 296 §3; prompts `notes/297`/`298`. |
+| — | ~~D2 checkpoint-01: Lavender's five buildings~~ | Done 2026-12-15 (note 296 §3–§6). Grok PASS, no findings. ROM 9,690/9,690; no-ROM 9,071 / 619, 424 files. Player gate with checkpoint-02's. |
+| 1 | **Brief D2 checkpoint-02** | Claude: note 296 §1–§2 and §7. Then Luna implements, Grok reviews. |
+| — | **The user's phone check** | Planned for 2026-12-14, no result yet: touch buttons, and picture loading over local Wi-Fi (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
 
@@ -279,18 +273,20 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
-### 2026-12-13 - D1 checkpoint-02 done (Rock Tunnel, Lavender outdoors, the town map)
-- Luna implemented; Claude's check found no defect and strengthened three tests (+3); Grok PASS with no findings (note 287 §8–§10).
-- The town map and the Pokédex AREA page now read the ROM's tables for every map.
-- The user's gate for 01 + 02 passed the same day. Open from it: Lavender's music sounds off, for 2026-12-14. Checkpoint-03 is not briefed yet.
+### 2026-12-15 - D2 checkpoint-01 done (Lavender's five buildings, the Name Rater)
+- Grok PASS, no findings (note 296 §5). Claude reran typecheck and the ROM suite on the final tree, closed out (§6) and committed.
+- Session ended here at the user's request; context files brought up to date.
+- Next: Claude briefs checkpoint-02 (note 296 §7). The player gate covers both.
 
-### 2026-12-13 - D1 checkpoint-01 done (Routes 9–10, the Pokémon Center); checkpoint-02 briefed
-- Luna implemented; Claude's check corrected the Center's place on the town map and added nine live tests; Grok PASS with one low (the Pokémaniac's meeting music had no test), closed (note 287 §4–§6).
-- Found: the town map opens on Pallet Town for 51 older maps, and its first Up/Down is wrong. The user added the fix to checkpoint-02.
-- Checkpoint-02 briefed in note 287 §7 from the ASM; the tunnel's route was checked by a flood fill over pret's blocks. Not yet played in a browser by the user: the gate is after 02.
+### 2026-12-14 - D2 checkpoint-01 built (Luna) and checked (Claude)
+- Claude fixed five things (note 296 §4): two wrong cries, a screen return 5 frames short, the naming icon, three text boxes, an unneeded map field. Cubone's house is not black. ROM 9,690/9,690; no-ROM 9,071 / 619 skip, 424 files.
 
-### 2026-12-13 - Claude: D1 planned, checkpoint-01 briefed
-- Note 287 (plan and brief), prompts `notes/288`/`289`, DECISIONS #202. Docs only: no code changed and no tests run.
-- Routes 7–8 are left to D3. The warp's real fade to black, parked since October, becomes checkpoint-03 because the dark tunnel needs it.
-- Checked against the maps' own blocks: Route 9's Cut tree is the only way in from Cerulean, and Rock Tunnel's reachable exits need no new warp rule.
-- The phone check is the user's, planned for 2026-12-14.
+### 2026-12-14 - D2 checkpoint-01 briefed (Claude)
+- The user confirmed D2's roles (#204). Brief: note 296 §3; prompts `notes/297` and `298`. Docs only: no code changed, no tests run.
+- Corrected in the plan: Mr. Fuji's Pokédex is visible now (only he has a toggle row), and the Name Rater's house plays `cities2`.
+- Watch in the review: the Name Rater's screen return is shorter than the trade's, and the trade's frames must not change.
+- Next: the user gives `notes/297` to Luna, then `notes/298` to Grok.
+
+### 2026-12-14 - D1 complete
+- The user's closing walkthrough passed (note 287 §21). DECISIONS #203; CLAUDE, PROJECT and PLAN updated. 18 of 36 milestones.
+- Next: plan D2 (Pokémon Tower).

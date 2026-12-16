@@ -102,6 +102,7 @@ export class PartyMenu {
   private fieldReturnAge: number | null = null;
   private fieldReturnRefusal = false;
   private fieldMoveEntries: FieldMoveEntry[] = [];
+  private fieldMoveSelected: 'FLASH' | null = null;
   private cutMonName: string | null = null;
   private fieldMoveSuccess: 'DIG' | 'TELEPORT' | 'FLASH' | null = null;
   private fieldMovePreparation: 'TELEPORT' | null = null;
@@ -122,6 +123,11 @@ export class PartyMenu {
   takeFieldMovePreparation(): 'TELEPORT' | null {
     const move = this.fieldMovePreparation;
     this.fieldMovePreparation = null;
+    return move;
+  }
+  takeFieldMoveSelected(): 'FLASH' | null {
+    const move = this.fieldMoveSelected;
+    this.fieldMoveSelected = null;
     return move;
   }
   private fieldMenuInput: MenuInput | null = null;
@@ -188,6 +194,7 @@ export class PartyMenu {
     this.fieldResultText = null;
     this.fieldReturnAge = null;
     this.fieldMoveEntries = [];
+    this.fieldMoveSelected = null;
     this.cutMonName = null;
     this.fieldMoveSuccess = null;
     this.fieldMovePreparation = null;
@@ -542,6 +549,7 @@ export class PartyMenu {
       return;
     }
     if (entry.moveName === 'FLASH') {
+      this.fieldMoveSelected = 'FLASH';
       this.showFieldResult('StartMenu_Pokemon.flashLightsAreaText', { success: 'FLASH' });
       return;
     }

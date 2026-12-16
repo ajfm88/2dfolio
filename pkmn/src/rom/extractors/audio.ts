@@ -268,7 +268,7 @@ function decodeFade(nibble: number): number {
 
 /**
  * Extract wave sample data from ROM.
- * Returns an array of 5 waveforms, each an array of 32 nibble values.
+ * Returns Yellow's 6 waveforms, each an array of 32 nibble values.
  * Matches data/audio/wave_samples.json format.
  */
 export function extractWaveSamples(rom: BinaryReader): number[][] {
@@ -277,7 +277,7 @@ export function extractWaveSamples(rom: BinaryReader): number[][] {
   // The actual waveform data starts at wave0 = 02:5a26
   const WAVE_POINTERS = bankOffset(0x02, 0x5a16);
   const WAVE_BANK = 0x02;
-  const NUM_WAVES = 5; // Only 5 unique waveforms (wave0-wave4) in the JSON
+  const NUM_WAVES = 6; // wave5: Lavender Town and Pokemon Tower
 
   const waves: number[][] = [];
 

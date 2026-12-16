@@ -64,6 +64,8 @@ export const CGB_PALETTES: Record<string, Palette> = {
   PINKMON:   pal(31,31,31, 31,15,18, 31, 0, 6,  3, 3, 3),
   YELLOWMON: pal(31,31,31, 31,31, 0, 28,14, 0,  3, 3, 3),
   GRAYMON:   pal(31,31,31, 20,23,10, 11,11, 5,  3, 3, 3),
+  // PAL_PIKACHU_PORTRAIT, home/palettes.asm LoadOverworldPikachuFrontpicPalettes.
+  PIKACHU_PORTRAIT: pal(31,31,31, 31,18,0, 19,7,1, 3,3,3),
 
   // SetPal_BattleBlack (sgb_palettes.asm PAL_BLACK). Not one of the overworld names.
   PAL_BLACK: pal(31,31,31,  3, 3, 3,  3, 3, 3,  3, 3, 3),
@@ -164,6 +166,11 @@ const MAP_PALETTE: Record<string, string> = {
   Route10: 'ROUTE',
   RockTunnelPokecenter: 'ROUTE',
   LavenderTown: 'LAVENDER',
+  LavenderPokecenter: 'LAVENDER',
+  LavenderMart: 'LAVENDER',
+  MrFujisHouse: 'LAVENDER',
+  LavenderCuboneHouse: 'LAVENDER',
+  NameRatersHouse: 'LAVENDER',
   RockTunnel1F: 'CAVE',
   RockTunnelB1F: 'CAVE',
   Route24: 'ROUTE',

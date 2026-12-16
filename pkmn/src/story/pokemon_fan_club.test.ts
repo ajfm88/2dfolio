@@ -196,7 +196,7 @@ describe('Fan Club chairman', () => {
     expect(printed(flow)).toEqual(['PokemonFanClubChairmanText.PrintText1', 'PokemonFanClubChairmanText.PrintText2']);
     expect(yesNo.no.map(command => command.type === 'printText' ? command.program : command.type))
       .toEqual(['loadGBPal', 'PokemonFanClubChairmanText.PrintText2']);
-    expect(yesNo.yes[0]).toEqual({ type: 'saveTradeScreen' });
+    expect(yesNo.yes[0]).toEqual({ type: 'saveFieldScreen' });
     const party = yesNo.yes.find(command => command.type === 'fieldPartyChoice');
     expect(party?.type).toBe('fieldPartyChoice');
     if (party?.type !== 'fieldPartyChoice') throw new Error('expected party choice');

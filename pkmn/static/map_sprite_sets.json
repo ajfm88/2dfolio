@@ -81,7 +81,12 @@
     "VermilionPidgeyHouse": 93,
     "VermilionOldRodHouse": 163,
     "VermilionTradeHouse": 196,
-    "PokemonFanClub": 90
+    "PokemonFanClub": 90,
+    "LavenderPokecenter": 141,
+    "LavenderMart": 150,
+    "MrFujisHouse": 149,
+    "LavenderCuboneHouse": 151,
+    "NameRatersHouse": 229
   },
   "mapObjects": {
     "PalletTown": [
@@ -570,6 +575,33 @@
       60,
       16,
       42
+    ],
+    "LavenderPokecenter": [
+      41,
+      16,
+      8,
+      42,
+      68
+    ],
+    "LavenderMart": [
+      38,
+      52,
+      7
+    ],
+    "MrFujisHouse": [
+      12,
+      8,
+      5,
+      5,
+      22,
+      75
+    ],
+    "LavenderCuboneHouse": [
+      5,
+      29
+    ],
+    "NameRatersHouse": [
+      43
     ]
   },
   "pictureIdsBySprite": {

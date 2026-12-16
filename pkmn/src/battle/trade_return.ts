@@ -32,7 +32,7 @@ export type TradeReturnProgress =
   | { kind: 'done'; result: TradeReturnResult }
   | { kind: 'idle' };
 
-export interface TradeReturnScreenPort {
+export interface FieldReturnScreenPort {
   /** Service one VBlank; automatic BG thirds advance here when the host has enabled them. */
   frame(): void;
   /** GBPalWhiteOut or LoadGBPal. */
@@ -84,7 +84,7 @@ function requiredFunction(record: object, name: string): void {
     throw new Error(`trade return missing ${name} port`);
 }
 
-function checkPorts(screen: TradeReturnScreenPort, evolution: TradeForcedEvolutionPort): void {
+function checkPorts(screen: FieldReturnScreenPort, evolution: TradeForcedEvolutionPort): void {
   for (const name of ['frame', 'setPalette', 'clearScreen', 'clearOam', 'setSpriteUpdatesEnabled',
     'reloadMapSpriteTilePatterns', 'loadScreenTilesFromBuffer2', 'loadTextBoxTilePatterns',
     'runDefaultPaletteCommand', 'reloadTilesetTilePatterns', 'loadWildData', 'redrawMapView'])
@@ -138,9 +138,10 @@ function* service(program: Iterable<unknown>, label: string, requireFrames = fal
   if (requireFrames && frames === 0) throw new Error(`trade return ${label} omitted source-serviced frames`);
 }
 
-/** InGameTrade_RestoreScreen is called both on leaving the party picker and after the transaction. */
-export function* restoreTradeField(screen: TradeReturnScreenPort, snapshot: readonly BattleCell[],
-  enter: (phase: TradeReturnPhase) => void = () => {}): Generator<typeof FRAME> {
+/** GBPalWhiteOutWithDelay3 + RestoreScreenTilesAndReloadTilePatterns (home/palettes.asm:4-21) + LoadGBPal.
+ *  `beforeNormalPalette` is what a caller runs between the last two. */
+export function* restoreFieldScreen(screen: FieldReturnScreenPort, snapshot: readonly BattleCell[],
+  enter: (phase: TradeReturnPhase) => void = () => {}, beforeNormalPalette?: () => Iterable<unknown>): Generator<typeof FRAME> {
   enter('restore-whiteout');
   screen.setPalette('white');
   yield* wait(3); // GBPalWhiteOutWithDelay3.
@@ -158,16 +159,24 @@ export function* restoreTradeField(screen: TradeReturnScreenPort, snapshot: read
   screen.runDefaultPaletteCommand();
   enter('restore-default-palette-delay');
   yield* wait(3);
-
-  enter('restore-tileset-patterns');
-  screen.reloadTilesetTilePatterns();
-  enter('restore-buffer2-after-tileset');
-  screen.loadScreenTilesFromBuffer2(snapshot);
-  enter('restore-tileset-delay');
-  yield* wait(3);
+  if (beforeNormalPalette) yield* service(beforeNormalPalette(), 'restore-field-details');
 
   enter('restore-normal-palette');
   screen.setPalette('normal');
+}
+
+/** The in-game trade adds a tileset reload, a ten-frame hold and wild data to the shared return. */
+export function* restoreTradeField(screen: FieldReturnScreenPort, snapshot: readonly BattleCell[],
+  enter: (phase: TradeReturnPhase) => void = () => {}): Generator<typeof FRAME> {
+  const tradeOnly = function* (): Generator<typeof FRAME> {
+    enter('restore-tileset-patterns');
+    screen.reloadTilesetTilePatterns();
+    enter('restore-buffer2-after-tileset');
+    screen.loadScreenTilesFromBuffer2(snapshot);
+    enter('restore-tileset-delay');
+    yield* wait(3);
+  };
+  yield* restoreFieldScreen(screen, snapshot, enter, tradeOnly);
   enter('restore-normal-palette-delay');
   yield* wait(10);
 
@@ -194,7 +203,7 @@ export class TradeReturnProgram {
     movieResult: TradeMovieDone,
     pendingTrade: PendingTradeAnimation | Generator<TradeStep, TradeResult>,
     savedFieldScreen: readonly BattleCell[],
-    private readonly screen: TradeReturnScreenPort,
+    private readonly screen: FieldReturnScreenPort,
     private readonly evolution: TradeForcedEvolutionPort,
   ) {
     validateMovieResult(movieResult);

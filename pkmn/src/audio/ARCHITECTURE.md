@@ -221,10 +221,10 @@ Without the adapter the existing engine behavior is unchanged. The production im
 - Known audio departures, each with a home, are in `notes/16-a1a-plan.md` §8:
   - the pulse envelope runs per frame count, not at 64 Hz, and SFX tails are cut;
   - the pitch-slide algorithm differs;
-  - `.wave5` isn't extracted;
   - noise-channel rests don't silence it.
   - every channel is sampled nearest-neighbour at the output rate; for the PCM clips (23,302 Hz into 48 kHz) this
     jitters each edge by up to one output sample, a likely part of the crackle the user heard (note 113 §11; backlog).
+    It also aliases high wave-channel notes, worst in Lavender's octaves 6–8 (notes/57, 2026-12-14).
   - The field's bank-$02-only SFX copy and three-update SAVE timing departure are retired by
     V5g1 checkpoint-02: bank `$1f` now uses its three differing bodies. The battle's separate
     text-sound path now shares the bank table (V5g1 checkpoint-03); field concurrency/priority is

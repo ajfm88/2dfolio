@@ -84,7 +84,7 @@ export async function loadMainBattleRig(preloadVictories=true){
 }
 export function resetMainBattleRig(){
   vi.spyOn(GBSynthesizer.prototype,'resume').mockResolvedValue();
-  host.reset();restoreFlags(['GOT_STARTER','GOT_POKEDEX','FOLLOWED_OAK_INTO_LAB','BATTLED_RIVAL_IN_OAKS_LAB']);restoreMapScripts({});
+  host.reset();host.player.stepWasSimulated=false;restoreFlags(['GOT_STARTER','GOT_POKEDEX','FOLLOWED_OAK_INTO_LAB','BATTLED_RIVAL_IN_OAKS_LAB']);restoreMapScripts({});
   stageTogglesFromEvents(); // the toggle flags those four events stand for (V5c checkpoint-03b)
   restorePokedex([25],[25]);enablePikachuFollowing();setJoyIgnore('none');setPlayerName('ASH');setRivalName('GARY');setSpriteIndex(0);
   host.money=3000;host.boxes.forEach(box=>box.splice(0));resetListStateForEmptySlot();

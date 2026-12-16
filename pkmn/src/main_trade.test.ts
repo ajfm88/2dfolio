@@ -4,7 +4,7 @@ import { host, loadMainBattleRig, resetMainBattleRig, world, mon, tick, frameNow
 import { getCompletedTradeFlags, inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
 import { TradeMovieProgram } from './battle/trade_movie';
 import { TradeReturnProgram } from './battle/trade_return';
-import { TradeFieldDisplay } from './overworld/trade_field';
+import { FieldScreenDisplay } from './overworld/field_screen';
 import { tradeDialogue } from './story/trade_dialogue';
 import { getActiveScript } from './script/script_controller';
 import { TextBox } from './text/textbox';
@@ -57,7 +57,7 @@ it.each([false, true])('runs the real movie, field return and retained result te
   const texts = vi.spyOn(TextBox.prototype, 'print');
   const movies = vi.spyOn(TradeMovieProgram.prototype, 'advance');
   const returns = vi.spyOn(TradeReturnProgram.prototype, 'advance');
-  const reload = vi.spyOn(TradeFieldDisplay.prototype, 'loadScreenTilesFromBuffer2');
+  const reload = vi.spyOn(FieldScreenDisplay.prototype, 'loadScreenTilesFromBuffer2');
   const status = () => texts.mock.calls.flatMap(([request]) => 'program' in request ? [request.program] : []);
   const original = [...host.playerParty], dex = [getOwnedList(), getSeenList()];
   if (forced) host.startScript(tradeDialogue(9, host.playerParty));

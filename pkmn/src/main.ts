@@ -2,7 +2,7 @@ import { getPikachuEmotionModifier, setPikachuEmotionModifier } from './pikachu/
 import { loadVitaminStats } from './menus/field_vitamin';
 import type { FieldEvolutionPort } from './menus/field_stone';
 import { mapChangeSound } from './overworld/map_change_sound';
-import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse } from './overworld/escape_rope';
+import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse, isOutsideMap } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
 import { FieldMoveReturn } from './overworld/field_move_return';
@@ -11,8 +11,8 @@ import { loadCutData, getCutData, getCutTileInFront } from './overworld/cut';
 import { loadGymTrashCanData } from './overworld/gym_trash_cans';
 import { cutSpriteTiles } from './overworld/cut_picture';
 import { loadCutPictureAssets, renderCutSprites } from './overworld/cut_picture_render';
-import { TradeFieldDisplay, type TradeFieldSnapshot } from './overworld/trade_field';
-import { TradeReturnProgram, restoreTradeField, evolutionBWouldCancel, type TradeForcedEvolutionPort } from './battle/trade_return';
+import { FieldScreenDisplay, type FieldScreenSnapshot } from './overworld/field_screen';
+import { TradeReturnProgram, restoreFieldScreen, restoreTradeField, evolutionBWouldCancel, type TradeForcedEvolutionPort } from './battle/trade_return';
 import { loadLiveTradeMedia, startLiveTradeMovie } from './battle/trade_live';
 import { TradeMovieSurface } from './battle/trade_movie_surface';
 import type { ScriptAction } from './script/script_controller';
@@ -34,9 +34,11 @@ import { getSpriteIndex, setSpriteIndex } from './overworld/sprite_index';
 import { loadBattleTransitionData, getBattleTransitionData, chooseBattleTransition, battleTransitionLevels } from './overworld/battle_transition_choice';
 import { battleTransition } from './overworld/battle_transition';
 import { TransitionScreen } from './overworld/transition_screen';
-import { captureTransitionScene, renderTransitionScreen } from './overworld/transition_screen_render';
+import { captureTransitionMap, captureTransitionScene, renderTransitionScreen } from './overworld/transition_screen_render';
 import type { TransitionCapture } from './overworld/transition_screen_render';
-import { FADE_TO_BLACK, gbFadeTriple } from './overworld/gb_fade';
+import { FADE_TO_BLACK, GB_FADE_FRAMES, GB_FADE_STEP_FRAMES, gbFadeTriple } from './overworld/gb_fade';
+import { getMapPalOffset, getMapPaletteRegisters, gbPalNormal, loadMapPalette, resetMapPalette,
+  restoreMapPalOffset, setMapBGP, setMapPalOffset, setMapPaletteRegisters } from './overworld/map_palette';
 import {
   initRenderer,
   clear,
@@ -58,10 +60,11 @@ import {
   applyBgShades,
   drawTileRemapped,
   getActivePalette,
-  getPaletteColors,
   setAnimatedTilePixels,
   loadSpriteMapped,
+  withOverworldObjectPalette,
 } from "./renderer";
+import { getPaletteColors } from './renderer/palettes';
 import { dmgShadeMapping } from './renderer/palette_shades';
 import { clearDockDepartureVisual, getDockDepartureVisual } from './overworld/dock_departure_overlay';
 import { renderDockDepartureMap, renderDockDepartureOverlay } from './overworld/dock_departure_render';
@@ -105,6 +108,7 @@ import type { WalkingPoisonEvent } from "./overworld/walking_poison";
 import { EmotionBubble } from "./overworld/emotion_bubble";
 import { updateSprites, setSpritesUpdateEnabled } from "./overworld/sprites";
 import { setJoyIgnore } from "./input/joy_ignore";
+import { clearHalfSecondInputIgnore, setHalfSecondInputIgnore, tickHalfSecondInputIgnore } from './input/half_second_ignore';
 import type { OverworldAction, OverworldDeps } from "./overworld";
 import { PikachuFollower, shouldPikachuFollow, resetPikachuHappiness, restorePikachuHappiness, getPikachuHappiness, getPikachuMood, loadPikachuMovementData, modifyPikachuHappiness } from "./pikachu";
 import { enablePikachuFollowing, isPikachuFollowingDisabled } from "./pikachu/pikachu_following";
@@ -248,6 +252,7 @@ let closingSave = false;
 let closeForEscapeRope = false;
 let escapeRope: EscapeRopeAnimation | null = null;
 let escapeRopePreviousImageIndex: Player['imageIndexOverride'] | undefined;
+let escapeRopeSavedOffset: 0 | 6 = 0;
 let fieldMoveReturn: FieldMoveReturn | null = null;
 let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | null = null;
 let landingSpritesSuppressed = false;
@@ -286,6 +291,7 @@ function openFieldPokedex(species: number): void {
   if (!dex) throw new RangeError(`DisplayPokedex: invalid species ${species}`);
   const page: FieldPokedex = { dex, phase: 'loading', frames: 0, ready: false };
   fieldPokedex = page;
+  gbPalNormal();
   state = 'field_pokedex';
   void pokedexMenu.load().then(() => { page.ready = true; });
 }
@@ -345,7 +351,7 @@ let evolutionReturnState: GameState = 'overworld';
 
 // Menus
 const startMenu = new StartMenuSession(() => {
-  captureUi(() => startMenu.paint());
+  captureCurrentUi(() => startMenu.paint());
   fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower);
 });
 const partyMenu = new PartyMenu(undefined, { cry: playCry, clip: startPikachuClip });
@@ -357,9 +363,10 @@ let townMapFromScript = false; // the Town Map sign's handler waits for DisplayT
 let townMapFromBag = false;
 // AskName's DisplayNamingScreen for a script (GivePokemon): the script's callback for the typed name
 let nicknameFinish: ((name: string | null) => void) | null = null;
+let nameRaterScreen: Extract<ScriptAction, { type: 'nameRaterNamingScreen' }> | null = null;
 const optionMenu = new OptionMenu();
 const saveMenu = new SaveSession(startMenu, textBox, () => {
-  captureUi(() => saveMenu.paint());
+  captureCurrentUi(() => saveMenu.paint());
   fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower);
 }, writeSave);
 
@@ -403,6 +410,7 @@ interface BattleEntry {
 }
 let battleEntry: BattleEntry | null = null;
 let battleSavedTileAnimationFlag: number | null = null;
+let battleMapPalOffset: 0 | 6 = 0;
 
 function snapshotBattleWorld(encounter: LiveBattleEncounter) {
   return liveBattleWorld({options:optionMenu.options,badges:[...getPlayerBadges()],mapName:getMapName(),
@@ -418,10 +426,35 @@ function captureOverworldTransition(): TransitionCapture {
     render: source.render.bind(source), rawSheet: getLoadedRawImageData(`/gfx/sprites/${sprite}.png`),
   });
   return captureTransitionScene(gameMap, player.getCameraX(), player.getCameraY(), {
-    player: actor(player, 'red'),
+    player: actor(player, player.showsBikeSheet ? 'red_bike' : 'red'),
     npcs: [...npcs, ...getScriptNpcs()].map(npc => ({ ...actor(npc, npc.data.sprite), data: npc.data })),
     pikachu: actor(pikachuFollower, 'pikachu'),
   }, data.mapObjectCounts[name]);
+}
+
+/** Draw a retained overworld capture with one Game Boy palette step. Warps refresh the BG view
+ *  each rendered frame; their actors stay frozen in the original capture. */
+function drawOverworldTransitionPalette(
+  capture: TransitionCapture, screen: TransitionScreen, palette: readonly [number, number, number], refreshMap: boolean,
+): TransitionCapture {
+  setMapPaletteRegisters(palette);
+  const cameraX = player.getCameraX(), cameraY = player.getCameraY();
+  const frameCapture = refreshMap
+    ? { ...capture, view: captureTransitionMap(gameMap, cameraX, cameraY) }
+    : capture;
+  screen.bgp = palette[0]; screen.obp0 = palette[1]; screen.obp1 = palette[2];
+  renderTransitionScreen(screen, frameCapture, sprite => {
+    gameMap.renderGrassOverlay(sprite.x + cameraX, sprite.y + cameraY, cameraX, cameraY,
+      (tileset, tileId, x, y) => drawTileRemapped(tileset, tileId, x, y, screen.bgp, frameCapture.palette));
+  });
+  return frameCapture;
+}
+
+function drawTransitionBlack(palette: TransitionCapture['palette'] | ReturnType<typeof getPaletteColors>): void {
+  const colour = palette[3];
+  const ctx = getCtx(), scale = getScale();
+  ctx.fillStyle = `rgb(${colour.join(',')})`;
+  ctx.fillRect(0, 0, 160 * scale, 144 * scale);
 }
 
 /** InitBattleCommon: E stops, E+1 requests music, E+2 enters BattleTransition. */
@@ -431,6 +464,7 @@ function beginBattleEntry(
   encounter?: LiveBattleEncounter,
 ): void {
   battleSavedTileAnimationFlag = getTileAnimationState().hTileAnimations;
+  battleMapPalOffset = getMapPalOffset();
   cancelPendingMapMusic();
   const music = playBattleMusic({ curOpponent, gymLeaderNo });
   music.next();
@@ -458,8 +492,15 @@ function tickBattleEntry(): void {
     entry.choice = chooseBattleTransition({ ...entry.levels, opponentIsTrainer: entry.opponentIsTrainer, mapId: data.mapIds[name] });
     entry.capture = captureOverworldTransition();
     entry.screen = new TransitionScreen(entry.capture.slots, getSpriteIndex());
-    entry.screen.obp0 = overworldObjectPalettes.obp0;
-    entry.screen.obp1 = overworldObjectPalettes.obp1;
+    if (getMapPalOffset() === 6) {
+      const registers = getMapPaletteRegisters();
+      entry.screen.bgp = registers.rBGP;
+      entry.screen.obp0 = registers.rOBP0;
+      entry.screen.obp1 = registers.rOBP1;
+    } else {
+      entry.screen.obp0 = overworldObjectPalettes.obp0;
+      entry.screen.obp1 = overworldObjectPalettes.obp1;
+    }
     entry.program = battleTransition(entry.screen, entry.choice);
     entry.program.next(); // prime tick 0, with no extra VBlank
     return;
@@ -467,6 +508,7 @@ function tickBattleEntry(): void {
   entry.screen.vblank(); // sole owner of the shared BG transfer clock in this state
   if (!entry.initialising && entry.program!.next().done) {
     entry.initialising = true;
+    setMapPalOffset(0); // InitBattleVariables clears wMapPalOffset after the transition reaches black.
     const pending = entry.initialise();
     if (pending) void pending.then(() => { battleEntry = null; });
     else battleEntry = null;
@@ -652,6 +694,7 @@ function writeSave(): void {
     getWalkBikeSurfState(),
     ow.destinationWarpId,
     getSecondLockTrashCanPair(),
+    getMapPalOffset(),
   );
 }
 
@@ -663,6 +706,7 @@ function restoreSavedSettings(saved:SaveData|null):void {
 
 /** Load a saved game and transition to overworld. */
 async function loadSavedGame(): Promise<void> {
+  clearHalfSecondInputIgnore();
   const saved = loadGame();
   if (!saved) return;
   clearDockDepartureVisual();
@@ -673,6 +717,8 @@ async function loadSavedGame(): Promise<void> {
   setBattleAndStartSavedMenuItem(0); // WRAM, never restored from SRAM
 
   currentMapName = saved.mapName;
+  restoreMapPalOffset(saved.mapPalOffset);
+  loadMapPalette();
   setSpritesUpdateEnabled(true); // Continue enters through LoadMapData/EnterMap.
   setActivePalette(getMapPalette(saved.mapName));
   await reloadBorderTiles();
@@ -765,6 +811,8 @@ async function loadSavedGame(): Promise<void> {
 
 /** Start a new game — place player in Red's bedroom. */
 async function startNewGame(): Promise<void> {
+  clearHalfSecondInputIgnore();
+  resetMapPalette();
   clearDockDepartureVisual();
   setWalkBikeSurfState(0);
   setSpritesUpdateEnabled(true);
@@ -896,9 +944,15 @@ function* battleReturnProgram(resume: 'overworld' | 'script'): Generator<void, v
   gameMap.clearReplacedBlocks(); // EnterMap rebuilds wOverworldMap after every battle.
   gameMap.loadMapTilePatterns(); // EnterMap loads the header and tile patterns after battle.
   loadMapMusic(currentMapName, true);
-  for (const [bgp] of BATTLE_RETURN_FADE) {
-    battleReturn!.bgp = bgp;
-    for (let i = 0; i < BATTLE_RETURN_FADE_STEP_FRAMES; i++) yield;
+  if (getMapPalOffset() === 6) {
+    loadMapPalette(); // Dark MapEntryAfterBattle returns without GBFadeInFromWhite (home/overworld.asm:729-735).
+    battleReturn!.bgp = getMapPaletteRegisters().rBGP;
+  } else {
+    for (const palette of BATTLE_RETURN_FADE) {
+      setMapPaletteRegisters(palette);
+      battleReturn!.bgp = palette[0];
+      for (let i = 0; i < BATTLE_RETURN_FADE_STEP_FRAMES; i++) yield;
+    }
   }
   enterMapAfterBattle();
   if (resume === 'script') {
@@ -909,6 +963,7 @@ function* battleReturnProgram(resume: 'overworld' | 'script'): Generator<void, v
     state = 'script';
     advanceActiveScript();
   } else {
+    if (getMapPalOffset() === 6) yield; // the first OverworldLoop delay; pass resumes on the second tick
     battleReturn = null;
     state = 'overworld';
   }
@@ -918,6 +973,9 @@ function* battleReturnProgram(resume: 'overworld' | 'script'): Generator<void, v
  * same CPU slice: the first of the ten DelayFrames is this tick. */
 function startBattleReturn(resume: 'overworld' | 'script'): void {
   fadeAlpha = 0; fadeDir = null;
+  restoreMapPalOffset(battleMapPalOffset); // InitBattleCommon restores wMapPalOffset after InitBattleVariables.
+  battleMapPalOffset = 0;
+  setMapPaletteRegisters([0, 0, 0]); // EndOfBattle's GBPalWhiteOut.
   battleReturn = { program: battleReturnProgram(resume), bgp: null };
   state = 'battle_return';
   battleReturn.program.next();
@@ -929,6 +987,7 @@ function renderBattleReturn(): void {
   // BGP 0: every CGB palette's colour 0 is (31,31,31), white after gbcCorrect.
   if (bgp === null) { drawFadeOverlay(1, '#ffffff'); return; }
   renderOverworldScene(player.getCameraX(), player.getCameraY());
+  if (getMapPalOffset() === 6) return;
   // With OBP0 $d0 / OBP1 $e0 sprites already composed, BGP's mapping of the composed shades equals each
   // OBJ register of FadePal7 and FadePal6 (note 92 §2.4), so one pass over the frame is exact.
   applyBgShades(getCtx(), bgp, getPaletteColors(getActivePalette()));
@@ -942,8 +1001,7 @@ function renderBattleReturn(): void {
  * OBJ palettes are not written. Only BG, and the grass tiles drawn over sprites, use $1b.
  */
 const POISON_INVERT_FRAMES = 5;
-const POISON_BGP_INVERTED = 0x1b;
-let walkingPoison: { program: Generator<void, void, void>; bgp: number; lateVBlank: boolean } | null = null;
+let walkingPoison: { program: Generator<void, void, void>; bgp: number; originalBGP: number; lateVBlank: boolean } | null = null;
 /** DisplayTextIDInit's UpdateSprites for the faint text that just opened. */
 let reconcilePoisonFaint = false;
 
@@ -955,6 +1013,7 @@ function* showWalkingPoisonText(program: string, bindings?: { nameBuffer: string
     yield;
     mapDialogue.update();
   }
+  loadMapPalette(); // CloseTextDisplay (home/text_script.asm:104-134).
 }
 
 function* walkingPoisonProgram(first: WalkingPoisonEvent, steps: Generator<WalkingPoisonEvent, void, void>): Generator<void> {
@@ -973,10 +1032,12 @@ function* walkingPoisonProgram(first: WalkingPoisonEvent, steps: Generator<Walki
   }
   if (event.poisonEffect) {
     yield; // the frame the call starts on stays normal; UpdateCGBPal_BGP waits for VBlank
-    walkingPoison!.bgp = POISON_BGP_INVERTED;
+    walkingPoison!.bgp = getMapPaletteRegisters().rBGP ^ 0xff;
+    setMapBGP(walkingPoison!.bgp);
     walkingPoison!.lateVBlank = true;
     for (let frame = 0; frame < POISON_INVERT_FRAMES; frame++) yield;
-    walkingPoison!.bgp = 0xe4;
+    walkingPoison!.bgp = walkingPoison!.originalBGP;
+    setMapBGP(walkingPoison!.originalBGP);
     playSFX('poisoned');
   }
   if (event.blackout) {
@@ -994,7 +1055,8 @@ function* walkingPoisonProgram(first: WalkingPoisonEvent, steps: Generator<Walki
 }
 
 function startWalkingPoison(first: WalkingPoisonEvent, steps: Generator<WalkingPoisonEvent, void, void>): void {
-  walkingPoison = { program: walkingPoisonProgram(first, steps), bgp: 0xe4, lateVBlank: false };
+  const bgp = getMapPaletteRegisters().rBGP;
+  walkingPoison = { program: walkingPoisonProgram(first, steps), bgp, originalBGP: bgp, lateVBlank: false };
   state = 'walking_poison';
   walkingPoison.program.next();
 }
@@ -1024,16 +1086,17 @@ function resetOnBlackout(): void {
   ow.engagedNpc = null;
   setJoyIgnore('all');
   pikachuFollower.visible = false;
+  setMapPalOffset(0); // ResetStatusAndHalveMoneyOnBlackout (engine/events/black_out.asm:5-14).
 }
 
-type TradeAction = Extract<ScriptAction, { type: 'tradeAnimation' | 'restoreTradePartyScreen' }>;
+type TradeAction = Extract<ScriptAction, { type: 'tradeAnimation' | 'restoreTradePartyScreen' | 'restoreFieldPartyScreen' }>;
 let tradeFrames: Generator<void> | null = null;
 let tradeLoading: { error?: unknown } | null = null;
 let tradeRender: () => void;
-let tradeReturnField: TradeFieldDisplay | null = null;
+let tradeReturnField: FieldScreenDisplay | null = null;
 
-function tradeField(saved: TradeFieldSnapshot, movie?: ReturnType<typeof startLiveTradeMovie>): TradeFieldDisplay {
-  return new TradeFieldDisplay(gameMap, player, textBox, saved, sheet => {
+function tradeField(saved: FieldScreenSnapshot, movie?: ReturnType<typeof startLiveTradeMovie>): FieldScreenDisplay {
+  return new FieldScreenDisplay(gameMap, player, textBox, saved, sheet => {
     const original = player.spriteSheet;
     player.spriteSheet = sheet;
     try {
@@ -1092,6 +1155,30 @@ function* runPartyTradeRestore(action: Extract<TradeAction, { type: 'restoreTrad
   action.finish();
 }
 
+function* runPartyFieldRestore(action: Extract<TradeAction, { type: 'restoreFieldPartyScreen' }>): Generator<void> {
+  const field = tradeField(action.saved);
+  tradeRender = () => field.render();
+  for (const _ of restoreFieldScreen(field, action.saved.cells)) { void _; field.frame(); yield; }
+  action.finish();
+}
+
+function* runNameRaterScreenReturn(action: Extract<ScriptAction, { type: 'nameRaterNamingScreen' }>,
+  name: string | null, field: FieldScreenDisplay): Generator<void> {
+  for (const _ of restoreFieldScreen(field, action.saved.cells)) { void _; field.frame(); yield; }
+  action.finish(name);
+}
+
+function beginNameRaterScreenReturn(action: Extract<ScriptAction, { type: 'nameRaterNamingScreen' }>,
+  name: string | null): void {
+  if (tradeFrames || tradeLoading) throw new Error('field screen return already active');
+  const field = tradeField(action.saved);
+  tradeRender = () => field.render();
+  tradeFrames = runNameRaterScreenReturn(action, name, field);
+  uiEntry.opened(true);
+  state = 'trade';
+  tickTrade();
+}
+
 function* runTradeMovie(action: Extract<TradeAction, { type: 'tradeAnimation' }>,
   media: Awaited<ReturnType<typeof loadLiveTradeMedia>>): Generator<void> {
   const surface = new TradeMovieSurface(media.assets);
@@ -1123,6 +1210,11 @@ function beginTradeAction(action: TradeAction): void {
   state = 'trade';
   if (action.type === 'restoreTradePartyScreen') {
     tradeFrames = runPartyTradeRestore(action);
+    tickTrade();
+    return;
+  }
+  if (action.type === 'restoreFieldPartyScreen') {
+    tradeFrames = runPartyFieldRestore(action);
     tickTrade();
     return;
   }
@@ -1362,6 +1454,11 @@ const MAP_MUSIC: Record<string, string> = {
   PewterCity: 'cities1',
   CeruleanCity: 'cities2',
   LavenderTown: 'lavender',
+  LavenderPokecenter: 'pokecenter',
+  LavenderMart: 'pokecenter',
+  MrFujisHouse: 'lavender',
+  LavenderCuboneHouse: 'lavender',
+  NameRatersHouse: 'cities2',
   // Routes
   Route1: 'routes1',
   Route22: 'routes1',
@@ -1491,17 +1588,50 @@ function loadMapMusic(mapName: string, afterBattle = false): void {
 
 /** Transition to a new map via warp (entering/exiting buildings).
  *  forceStepDown: if true, always auto-step down from warp tile (for blackout). */
-function warpToMap(destMapName: string, destWarpId: number, forceStepDown = false, stepPos?: { x: number; y: number }): void {
-  state = "transition";
-  fadeDir = "out";
+function warpToMap(
+  destMapName: string, destWarpId: number, forceStepDown = false, stepPos?: { x: number; y: number }, sound: string | null = null,
+): void {
+  const sourceTileset = gameMap.mapData?.tileset ?? '';
+  const sourceOutside = isOutsideMap(sourceTileset);
+  const previousOffset = getMapPalOffset();
+  const enteringTunnel = sourceOutside && destMapName === 'RockTunnel1F';
+  if (enteringTunnel) setMapPalOffset(6);
+  const instantDarkWarp = previousOffset === 6 && !enteringTunnel;
+  const instantPicture = instantDarkWarp ? captureNative(() => {
+    clear();
+    renderOverworldScene(player.getCameraX(), player.getCameraY());
+  }) : null;
+  state = 'transition';
+  fadeDir = null;
   fadeAlpha = 0;
-  fadeCallback = () => {
-    handleWarpLoad(destMapName, destWarpId, stepPos, forceStepDown);
+  fadeCallback = null;
+  const current: WarpTransition = {
+    phase: instantDarkWarp ? 'instant-loading' : 'fade', frame: 0, capture: null, screen: null, pending: null,
+    instantPicture, loadComplete: false, sound, soundAtFadeEnd: enteringTunnel && sound !== null,
+    load: () => handleWarpLoad(destMapName, destWarpId, stepPos, forceStepDown, sourceTileset, previousOffset),
   };
+  warpTransition = current;
+  if (instantDarkWarp) {
+    if (sound) void playSFX(sound);
+    current.pending = current.load().then(() => {
+      if (warpTransition !== current) return;
+      if (state !== 'transition') {
+        warpTransition = null;
+        clearHalfSecondInputIgnore();
+        return;
+      }
+      setHalfSecondInputIgnore(WARP_INPUT_FRAMES_AFTER_LOAD);
+      current.loadComplete = true;
+    });
+  } else if (sound && !current.soundAtFadeEnd) {
+    void playSFX(sound);
+  }
 }
 
 /** HandleFlyWarpOrDungeonWarp after a successful Escape Rope closes START. */
 function beginEscapeRope(hideDepartureSprites = false): void {
+  escapeRopeSavedOffset = getMapPalOffset();
+  setMapPalOffset(0); // HandleFlyWarpOrDungeonWarp clears the selector without reloading registers.
   closeForEscapeRope = false;
   cancelPendingMapMusic();
   // The bike stays on through LeaveMapAnim: StopBikeSurf runs after the spin (loadEscapeRopeDestination).
@@ -1577,6 +1707,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
     );
     if (!result) throw new Error('Escape Rope destination map could not be loaded');
     currentMapName = destination.destMap;
+    loadMapPalette();
     setSpritesUpdateEnabled(true);
     ow.destinationWarpId = 0xff; // LoadSpecialWarpData
     npcs = result.npcs;
@@ -1599,6 +1730,8 @@ async function loadEscapeRopeDestination(): Promise<void> {
     escapeRope = null;
     escapeRopeLoading = false;
     fadeAlpha = 0;
+    restoreMapPalOffset(escapeRopeSavedOffset);
+    loadMapPalette();
     pikachuFollower.visible = shouldPikachuFollow(playerParty);
     state = 'overworld';
     loadMapMusic(currentMapName);
@@ -1611,6 +1744,25 @@ let blackout: {
   phase: 'fade' | 'audio' | 'entry' | 'loading' | 'dark'; frame: number; battle: boolean;
   capture: TransitionCapture | null; screen: TransitionScreen | null; pending: Promise<void> | null;
 } | null = null;
+
+const WARP_IGNORE_INPUT_FRAMES = 30;
+const MAP_LOAD_PALETTE_SERVICE_FRAMES = 3;
+const PLAYER_GRAPHICS_COPY_FRAMES = 4;
+const WARP_DARK_TICKS = 2;
+const WARP_INPUT_FRAMES_AFTER_LOAD = WARP_IGNORE_INPUT_FRAMES - MAP_LOAD_PALETTE_SERVICE_FRAMES - PLAYER_GRAPHICS_COPY_FRAMES;
+interface WarpTransition {
+  phase: 'fade' | 'loading' | 'dark' | 'instant-loading' | 'instant-landed';
+  frame: number;
+  capture: TransitionCapture | null;
+  screen: TransitionScreen | null;
+  pending: Promise<void> | null;
+  instantPicture: HTMLCanvasElement | null;
+  loadComplete: boolean;
+  sound: string | null;
+  soundAtFadeEnd: boolean;
+  load(): Promise<void>;
+}
+let warpTransition: WarpTransition | null = null;
 
 /** Blackout uses the destination town's FlyWarpData position (not a door warp). */
 function handleBlackoutWarp(battle = false): void {
@@ -1682,19 +1834,73 @@ function tickBlackout(): boolean {
   const current = blackout;
   if (!current) return false;
   textBgTransfer.tick(); // DelayFrames and StopMusic's wait continue to service VBlank.
-  if (current.phase === 'fade' && ++current.frame === 32) {
+  if (current.phase === 'fade' && ++current.frame === GB_FADE_FRAMES) {
     current.phase = 'audio';
     current.pending = blackoutAfterFade();
   } else if (current.phase === 'entry' && ++current.frame === 20) {
     current.phase = 'loading';
     current.pending = blackoutEnterMap();
-  } else if (current.phase === 'dark' && ++current.frame === 2) {
+  } else if (current.phase === 'dark' && ++current.frame === WARP_DARK_TICKS) {
     blackout = null;
     state = 'overworld';
     checkMapEntryScripts();
     if (state === 'overworld') {
       // The two OverworldLoop delays just elapsed. Resume their pass now, then
       // leave the clock at the start of the next two-frame pair.
+      passClock.reset();
+      prevTickInPassState = true;
+      return runOverworldFrame(true);
+    }
+  }
+  return false;
+}
+
+function tickWarpTransition(): boolean {
+  const current = warpTransition;
+  if (!current) return false;
+  textBgTransfer.tick(); // FadePal DelayFrames continue to service VBlank.
+  if (current.phase === 'instant-loading') {
+    if (current.loadComplete) {
+      current.phase = 'instant-landed';
+      current.frame = 1; // tick 1 is the first scanout of the newly loaded map
+    }
+    return false;
+  }
+  if (current.phase === 'instant-landed' && ++current.frame === WARP_DARK_TICKS) {
+    warpTransition = null;
+    state = 'overworld';
+    checkMapEntryScripts();
+    if (state === 'overworld') {
+      passClock.reset();
+      prevTickInPassState = true;
+      return runOverworldFrame(true);
+    }
+    return false;
+  }
+  if (current.phase === 'fade' && ++current.frame === GB_FADE_FRAMES) {
+    if (current.soundAtFadeEnd && current.sound) void playSFX(current.sound);
+    current.phase = 'loading';
+    current.pending = current.load().then(() => {
+      if (warpTransition !== current) return;
+      // LoadMapData services three frames after its palette command, then each
+      // 12-tile player graphics copy services two more (note 287 §11.4, #73).
+      // The port leaves those load frames to J2 and carries the remaining count.
+      if (state !== 'transition') {
+        warpTransition = null;
+        clearHalfSecondInputIgnore();
+        return; // UnknownMap_*: no lock, no entry scripts or music request.
+      }
+      setHalfSecondInputIgnore(WARP_INPUT_FRAMES_AFTER_LOAD);
+      current.phase = 'dark';
+      // Black has been on screen since the tick that started the load. The first DelayFrame ends on the next tick;
+      // the second ends on the one after, which runs LoadGBPal and the first pass (note 287 §14).
+      current.frame = 0;
+    });
+  } else if (current.phase === 'dark' && ++current.frame === WARP_DARK_TICKS) {
+    warpTransition = null;
+    state = 'overworld';
+    checkMapEntryScripts();
+    if (state === 'overworld') {
       passClock.reset();
       prevTickInPassState = true;
       return runOverworldFrame(true);
@@ -1718,29 +1924,20 @@ function renderScriptGbFade(): boolean {
     scriptGbCapture = { owner: fade, capture, screen: new TransitionScreen(capture.slots, getSpriteIndex()) };
   }
   const { capture, screen } = scriptGbCapture;
-  const [bgp, obp0, obp1] = gbFadeTriple(fade.direction, fade.elapsed);
-  screen.bgp = bgp; screen.obp0 = obp0; screen.obp1 = obp1;
-  const cameraX = player.getCameraX(), cameraY = player.getCameraY(), palette = capture.palette;
-  renderTransitionScreen(screen, capture, sprite => {
-    gameMap.renderGrassOverlay(sprite.x + cameraX, sprite.y + cameraY, cameraX, cameraY,
-      (tileset, tileId, x, y) => drawTileRemapped(tileset, tileId, x, y, bgp, palette));
-  });
+  drawOverworldTransitionPalette(capture, screen, gbFadeTriple(fade.direction, fade.elapsed), false);
   return true;
 }
 
 function renderBlackout(): void {
   const current = blackout!;
   if (current.phase === 'dark') {
-    const colour = getPaletteColors(getActivePalette())[3];
-    const ctx = getCtx(), scale = getScale();
-    ctx.fillStyle = `rgb(${colour.join(',')})`;
-    ctx.fillRect(0, 0, 160 * scale, 144 * scale);
+    drawTransitionBlack(getPaletteColors(getActivePalette()));
     return;
   }
-  const index = current.phase === 'fade' ? Math.min(3, Math.floor(current.frame / 8)) : 3;
-  const [bgp, obp0, obp1] = BLACKOUT_FADE[index];
+  const index = current.phase === 'fade' ? Math.min(3, Math.floor(current.frame / GB_FADE_STEP_FRAMES)) : 3;
+  const palette = BLACKOUT_FADE[index];
   if (current.battle) {
-    const colour = getPaletteColors('PAL_BLACK')[(bgp & 3)];
+    const colour = getPaletteColors('PAL_BLACK')[palette[0] & 3];
     const ctx = getCtx(), scale = getScale();
     ctx.fillStyle = `rgb(${colour.join(',')})`;
     ctx.fillRect(0, 0, 160 * scale, 144 * scale);
@@ -1750,13 +1947,31 @@ function renderBlackout(): void {
     current.capture = captureOverworldTransition();
     current.screen = new TransitionScreen(current.capture.slots, getSpriteIndex());
   }
-  const screen = current.screen!;
-  screen.bgp = bgp; screen.obp0 = obp0; screen.obp1 = obp1;
-  const cameraX = player.getCameraX(), cameraY = player.getCameraY(), palette = current.capture.palette;
-  renderTransitionScreen(screen, current.capture, sprite => {
-    gameMap.renderGrassOverlay(sprite.x + cameraX, sprite.y + cameraY, cameraX, cameraY,
-      (tileset, tileId, x, y) => drawTileRemapped(tileset, tileId, x, y, bgp, palette));
-  });
+  drawOverworldTransitionPalette(current.capture, current.screen!, palette, false);
+}
+
+function renderWarpTransition(): void {
+  const current = warpTransition;
+  if (!current) return;
+  if (current.phase === 'instant-loading') {
+    if (current.instantPicture) getCtx().drawImage(current.instantPicture, 0, 0, 160 * getScale(), 144 * getScale());
+    return;
+  }
+  if (current.phase === 'instant-landed') {
+    clear();
+    renderOverworldScene(player.getCameraX(), player.getCameraY());
+    return;
+  }
+  if (current.phase !== 'fade') {
+    drawTransitionBlack(current.capture?.palette ?? getPaletteColors(getActivePalette()));
+    return;
+  }
+  if (!current.capture) {
+    current.capture = captureOverworldTransition();
+    current.screen = new TransitionScreen(current.capture.slots, getSpriteIndex());
+  }
+  const index = Math.min(FADE_TO_BLACK.length - 1, Math.floor(current.frame / GB_FADE_STEP_FRAMES));
+  current.capture = drawOverworldTransitionPalette(current.capture, current.screen!, FADE_TO_BLACK[index], true);
 }
 
 /** Warp to a specific step position on a map (no warp ID needed). */
@@ -1768,6 +1983,8 @@ async function handleWarpLoad(
   destWarpId: number,
   stepPos?: { x: number; y: number },
   forceStepDown = false,
+  sourceTileset?: string,
+  previousOffset?: 0 | 6,
 ): Promise<void> {
   const carriedStandingBit = ow.warpStandingBit;
   ow.warpStandingBit = null;
@@ -1778,12 +1995,18 @@ async function handleWarpLoad(
     stepPos
   );
   if (!result) {
-    fadeDir = null;
-    fadeAlpha = 0;
-    state = "overworld";
+    if (previousOffset !== undefined) {
+      restoreMapPalOffset(previousOffset);
+      loadMapPalette();
+    }
+    state = 'overworld';
     return;
   }
   currentMapName = destMapName;
+  if (sourceTileset !== undefined && previousOffset !== undefined) {
+    if (isOutsideMap(sourceTileset) && destMapName === 'RockTunnel1F') setMapPalOffset(6);
+    else if (!isOutsideMap(sourceTileset) && isOutsideMap(gameMap.mapData?.tileset ?? '')) setMapPalOffset(0);
+  }
   setSpritesUpdateEnabled(true);
   ow.destinationWarpId = destWarpId;
   setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER before map scripts run.
@@ -1808,12 +2031,7 @@ async function handleWarpLoad(
     pikachuFollower.visible = false;
     ow.pikachuDeferredSpawn = true;
   }
-  // Start fade-in (from white back to normal)
-  fadeDir = "in";
-  fadeCallback = () => {
-    state = "overworld";
-    checkMapEntryScripts();
-  };
+  // warpToMap owns the remaining black ticks and the first map pass.
 }
 
 /** Transition to a connected map (walking off map edge). */
@@ -1907,6 +2125,22 @@ function returnToStart(kind: StartReturn): void {
   fadeAlpha = startMenu.paletteWhite ? 1 : 0;
 }
 
+function bagMenuPaletteIsLit(): boolean {
+  return bagMenu.paletteWhite || bagMenu.medicineShowsParty || bagMenu.machineShowsParty || bagMenu.stoneEvolutionVisible;
+}
+
+function captureCurrentUi(draw: () => void): () => void {
+  let dark = getMapPalOffset() === 6;
+  if (state === 'party_menu' || state === 'trainer_card' || state === 'dex' || state === 'field_pokedex' || state === 'town_map')
+    dark = false;
+  if (state === 'option_menu' && stateBeforeMenu !== 'start_menu') dark = false;
+  if (state === 'item_menu' && bagMenuPaletteIsLit()) dark = false;
+  if (state === 'start_menu' && startMenu.paletteWhite) dark = false;
+  const portraitRegion = dark && state === 'pikachu_emotion' && pikachuEmotionPhase() === 'portrait'
+    ? [{ x: 56, y: 48, width: 40, height: 40, palette: getPaletteColors('PIKACHU_PORTRAIT') }] : [];
+  return captureUi(draw, dark ? getMapPaletteRegisters().rBGP : 0xe4, portraitRegion);
+}
+
 /** Finish a pass after the map script/read, including a resumed spotting pass. */
 function restOfPass(deps: OverworldDeps): void {
   try { restOfPassBody(deps); } finally {
@@ -1938,7 +2172,10 @@ function runOverworldFrame(isPass: boolean): boolean {
     warpToMap(debugWarp.map, debugWarp.warpId, false, debugWarp.stepPos);
     return true;
   }
-  if (isPass) player.finishLanding();
+  if (isPass) {
+    loadMapPalette(); // OverworldLoop calls LoadGBPal before every pass (home/overworld.asm:43-60).
+    player.finishLanding();
+  }
   const deps = overworldDeps();
   if (isPass) player.preparePass();
   if (isPass && player.mapScriptBoundary) {
@@ -1989,6 +2226,7 @@ function gameTick(): void {
   // PlayPikachuSoundClip between `di` and `ei` (core/cpu_freeze.ts): no VBlank and no program. The hardware clock
   // above still counts. Play time is wall-clock (V5f ruling 2), so the next serviced tick adds the whole span.
   if (takeFrozenFrame()) { holdAudioClock(); return; }
+  tickHalfSecondInputIgnore();
   // Accumulate play time (only during gameplay, not title/menu screens)
   const now = Date.now();
   const timerCounting = state !== "title_screen" && state !== "main_menu" && state !== "oak_speech" && state !== "naming_screen" && state !== "intro_entry" && state !== "intro_exit";
@@ -2036,7 +2274,7 @@ function gameTick(): void {
   const sessionOwnInput = state === 'dex' || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
-  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
+  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
 
   if (state === "splash") {
     // Waiting for mouse click — no game logic
@@ -2137,7 +2375,11 @@ function gameTick(): void {
     }
   } else if (state === "naming_screen") {
     const namingResult = namingScreen.update();
-    if (namingResult === 'done' && nicknameFinish) {
+    if (namingResult === 'done' && nameRaterScreen) {
+      const action = nameRaterScreen;
+      nameRaterScreen = null;
+      beginNameRaterScreenReturn(action, namingScreen.result || null);
+    } else if (namingResult === 'done' && nicknameFinish) {
       // AskName returns into the retained DisplayTextID of the script that asked: no new DisplayTextIDInit.
       const finish = nicknameFinish;
       nicknameFinish = null;
@@ -2172,14 +2414,20 @@ function gameTick(): void {
       restOfPass(deps);
     }
   } else if (state === "start_menu") {
+    const whiteBefore = startMenu.paletteWhite;
+    const returningBefore = startMenu.returnScreen;
     const action = startMenu.frame(readJoypad);
     fadeAlpha = startMenu.paletteWhite ? 1 : 0;
+    if (getMapPalOffset() === 6 && ((whiteBefore && !startMenu.paletteWhite) ||
+        (returningBefore === 'dex' && startMenu.returnScreen === null))) loadMapPalette();
     if (action === "dex") {
       pokedexMenu.show(currentMapName);
+      gbPalNormal();
       state = "dex";
     } else if (action === "party") {
       if (playerParty.length === 0) { startMenu.redisplay(); return; }
       partyMenu.open(playerParty); // DisplayPartyMenu: PartyMenu owns the hTileAnimations save/zero/restore
+      gbPalNormal();
       state = "party_menu";
     } else if (action === "save") {
       const badgeCount = BADGE_FLAGS.filter(f => hasFlag(f)).length;
@@ -2199,6 +2447,7 @@ function gameTick(): void {
       const badges = BADGE_FLAGS.map(f => hasFlag(f));
       trainerCardTileAnimationRestore = suspendTileAnimations();
       trainerCard.show(getPlayerName(), playerMoney, playTimeMs, badges);
+      gbPalNormal();
       state = "trainer_card";
     } else if (action === "option") {
       optionMenu.show();
@@ -2218,7 +2467,7 @@ function gameTick(): void {
     if (menuClose!.complete) {
       menuClose = null; textBox.dismiss();
       if (closeForEscapeRope) beginEscapeRope();
-      else state = 'overworld';
+      else { loadMapPalette(); state = 'overworld'; }
     }
   } else if (state === "party_menu") {
     const wasStatusScreen = partyMenu.statusScreenActive;
@@ -2231,8 +2480,10 @@ function gameTick(): void {
       tileInFront,
     });
     const cutMonName = partyMenu.takeCutMonName();
+    const fieldMoveSelected = partyMenu.takeFieldMoveSelected();
     const fieldMovePreparation = partyMenu.takeFieldMovePreparation();
     const fieldMove = partyMenu.takeFieldMoveSuccess();
+    if (fieldMoveSelected === 'FLASH') setMapPalOffset(0); // .flash clears wMapPalOffset before PrintText (start_sub_menus.asm:211-223).
     if (fieldMovePreparation !== null) prepareFieldWarpMove();
     if (cutMonName !== null) {
       cutSequence = new CutSequence(gameMap, facing.tx, facing.ty, cutMonName, tileInFront === 0x52,
@@ -2241,7 +2492,6 @@ function gameTick(): void {
         () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
       state = 'cut';
     } else if (fieldMove !== null) {
-      // FLASH clears wMapPalOffset only; no loaded map uses the dark palette.
       beginFieldMoveReturn(fieldMove, fieldMove === 'TELEPORT');
     } else if (partyResult === "close") {
       returnToStart('party');
@@ -2262,13 +2512,17 @@ function gameTick(): void {
       fieldMoveReturn = null;
       fieldMoveReturnMove = null;
       if (move === 'DIG' || move === 'TELEPORT') beginEscapeRope(true);
-      else { landingSpritesSuppressed = true; state = 'overworld'; }
+      else { loadMapPalette(); landingSpritesSuppressed = true; state = 'overworld'; }
     }
   } else if (state === "item_menu") {
+    const paletteWasLit = bagMenuPaletteIsLit();
     const third = textBgTransfer.enabled ? textBgTransfer.nextPortion : null;
     const bagShown = bagMenu.tiles.saveVisibleTiles();
     const itemResult = bagMenu.frame(readJoypad, () => { playSFX('press_ab'); });
     fadeAlpha = bagMenu.paletteWhite ? 1 : 0;
+    const paletteIsLit = bagMenuPaletteIsLit();
+    if (!paletteWasLit && paletteIsLit) gbPalNormal();
+    else if (paletteWasLit && !paletteIsLit) loadMapPalette();
     if (third !== null) startMenu.tiles.copyShownThird(third); // same VBlank, retained START beneath ITEM
     if (itemResult === "closed") {
       startMenu.tiles.restoreVisibleTiles(bagShown);
@@ -2276,6 +2530,7 @@ function gameTick(): void {
     }
     else if (itemResult === "town_map") {
       townMapFromBag = true;
+      gbPalNormal();
       state = "town_map";
       townMap.show(currentMapName);
     } else if (itemResult === 'escape_rope') {
@@ -2302,7 +2557,9 @@ function gameTick(): void {
   } else if (state === 'escape_rope') {
     const animation = escapeRope;
     if (!animation) throw new Error('Escape Rope animation state is missing');
+    const phaseBeforeTick = animation.phase;
     animation.tick(isAudioFadingOut());
+    if (phaseBeforeTick !== 'fadeOut' && animation.phase === 'fadeOut') gbPalNormal();
     if (animation.takeStartMusic()) fadeOutAndStopMusic(4); // after UpdateSprites + Delay3
     player.direction = animation.direction;
     player.imageIndexOverride = animation.standingDownPicture ? 0 : escapeRopePreviousImageIndex ?? null;
@@ -2368,6 +2625,7 @@ function gameTick(): void {
       setMasterVolume(7, 7);
       fadeAlpha = 0;
       gameMap.reloadTilePatterns();
+      loadMapPalette();
       page.frames = 10; // ReloadMapData, then DelayFrames 10 before FlagAction(SEEN).
       state = 'field_pokedex_return';
     }
@@ -2385,6 +2643,7 @@ function gameTick(): void {
       // still open
     } else if (townMapFromBag) {
       // ItemUseTownMap returns to ItemMenuLoop. ExitTownMap has already cleared the screen.
+      loadMapPalette();
       townMapFromBag = false;
       state = "item_menu";
       bagMenu.returnFromTownMap();
@@ -2392,6 +2651,7 @@ function gameTick(): void {
       // DisplayTownMap returns into TownMapText's handler, whose display is still open. That
       // is no new DisplayTextIDInit: keep the UI-entry edge from firing an opening UpdateSprites.
       townMapFromScript = false;
+      loadMapPalette();
       uiEntry.opened(true);
       state = "script";
       advanceActiveScript();
@@ -2420,7 +2680,7 @@ function gameTick(): void {
           player,
           playerFacing: player.direction,
           inGrass: () => gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY),
-          captureBorder: () => { captureUi(drawUiLayer); },
+          captureBorder: () => { captureCurrentUi(drawUiLayer); },
           coveredUpdate: () => fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower),
         });
         const cry = takeBillEmotionCry();
@@ -2445,6 +2705,7 @@ function gameTick(): void {
     }
   } else if (state === "textbox") {
     if (mapDialogue.update()) {
+      loadMapPalette(); // CloseTextDisplay restores the map palette (home/text_script.asm:104-134).
       // CloseTextDisplay restores the facing saved AFTER MakeNPCFacePlayer.
       // Keep it; fixed STAY sprites turn back through their own random cycle.
       ow.interactedNpc = null;
@@ -2463,6 +2724,8 @@ function gameTick(): void {
     updateEvolution();
   } else if (state === 'transition' && blackout) {
     if (tickBlackout()) return;
+  } else if (state === 'transition' && warpTransition) {
+    if (tickWarpTransition()) return;
   } else if (state === "battle_return") {
     battleReturn!.program.next();
   } else if (state === "walking_poison") {
@@ -2588,7 +2851,9 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
     pikachuFollower,
   };
   const stepsBefore = player.stepsCompleted;
+  const displayWasActive = textBox.active;
   const scriptAction = runScript(scriptDeps, isPass, displayAdvanced);
+  if (displayWasActive && !textBox.active) loadMapPalette(); // CloseTextDisplay's LoadGBPal.
   if (isPass) passClock.delay(player.takeFrameDelay()); // a pushed hop lands too
   if (player.stepsCompleted !== stepsBefore && player.stepWasHop && scriptAction?.type !== 'overworldStep') {
     const action = handleStepComplete(overworldDeps(), ow, true);
@@ -2649,13 +2914,14 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
         });
         break;
       case 'warp':
-        warpToMap(scriptAction.map, scriptAction.warpId);
+        warpToMap(scriptAction.map, scriptAction.warpId, false, undefined, 'go_inside'); // Oak's PlayMapChangeSound.
         break;
       case 'openStartMenu':
         openStartMenu();
         break;
       case 'tradeAnimation':
       case 'restoreTradePartyScreen':
+      case 'restoreFieldPartyScreen':
         beginTradeAction(scriptAction);
         break;
       case 'nicknameScreen':
@@ -2663,9 +2929,15 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
         namingScreen.show('nickname', { speciesName: scriptAction.speciesName, dex: scriptAction.dex });
         state = "naming_screen";
         break;
+      case 'nameRaterNamingScreen':
+        nameRaterScreen = scriptAction;
+        namingScreen.show('nickname', { speciesName: scriptAction.speciesName, dex: scriptAction.dex });
+        state = 'naming_screen';
+        break;
       case 'townMap':
         // TownMapText's farcall DisplayTownMap, inside its retained display
         townMapFromScript = true;
+        gbPalNormal();
         state = "town_map";
         townMap.show(currentMapName);
         break;
@@ -2742,7 +3014,7 @@ function checkUiEntry(): void {
     reconcilePoisonFaint = false;
     pikachuFollower.reconcileStorageParty(playerParty);
   }
-  openOverworldUi(state, player, gameMap, pikachuFollower, () => { captureUi(drawUiLayer); });
+  openOverworldUi(state, player, gameMap, pikachuFollower, () => { captureCurrentUi(drawUiLayer); });
 }
 
 function runDueTicks(now: number): boolean {
@@ -2837,7 +3109,7 @@ function gameLoop(now = 0): void {
 
   // DisplayTextIDInit checks sprite availability after the UI has written its
   // tiles. Capture those boxes first, then composite them over the scene once.
-  const drawUi = captureUi(drawUiLayer);
+  const drawUi = captureCurrentUi(drawUiLayer);
 
   // Render
   if (state === "splash") {
@@ -2888,24 +3160,18 @@ function gameLoop(now = 0): void {
     const camX = player.getCameraX();
     const camY = player.getCameraY();
     clear();
-    gameMap.render(camX, camY);
-    for (const npc of npcs) npc.render(camX, camY);
-    pikachuFollower.render(camX, camY);
-    player.render(camX, camY);
+    renderOverworldScene(camX, camY);
   } else if (state === "trainer_card") {
     clear();
     trainerCard.render();
   } else if (state === "option_menu") {
     clear();
-    optionMenu.render();
+    renderOptionMenu();
   } else if (state === "save_menu") {
     const camX = player.getCameraX();
     const camY = player.getCameraY();
     clear();
-    gameMap.render(camX, camY);
-    for (const npc of npcs) npc.render(camX, camY);
-    pikachuFollower.render(camX, camY);
-    player.render(camX, camY);
+    renderOverworldScene(camX, camY);
   } else if (state === "dex") {
     clear();
     pokedexMenu.render();
@@ -2926,6 +3192,8 @@ function gameLoop(now = 0): void {
     renderPikachuEmotionScene();
   } else if (state === 'transition' && blackout) {
     renderBlackout();
+  } else if (state === 'transition' && warpTransition) {
+    renderWarpTransition();
   } else if (state === "transition" && fadeAlpha >= 1) {
     // Fully faded out — draw white screen while loading
     clear();
@@ -2939,11 +3207,16 @@ function gameLoop(now = 0): void {
 
     clear();
     renderOverworldScene(camX, camY);
-    renderHealingMachine();
-    renderScriptExclamation(camX, camY, player, npcs, pikachuFollower);
+    const registers = getMapPaletteRegisters();
+    const mapColors = getPaletteColors(getActivePalette());
+    withOverworldObjectPalette(registers.rOBP0, mapColors, () => {
+      renderHealingMachine();
+      renderScriptExclamation(camX, camY, player, npcs, pikachuFollower);
+    });
     // EmotionBubble's OAM entries come first: over every sprite
     const bubble = state === 'emotion_bubble' ? emotionBubble.showing : null;
-    if (bubble) drawExclamationBubble(bubble.x - camX, bubble.y - camY - 4);
+    if (bubble) withOverworldObjectPalette(registers.rOBP0, mapColors,
+      () => drawExclamationBubble(bubble.x - camX, bubble.y - camY - 4));
   }
 
   drawUi();
@@ -2992,6 +3265,12 @@ function renderFieldMoveReturn(): void {
   renderOverworldScene(player.getCameraX(), player.getCameraY(), false, 0, { drawActors: false });
 }
 
+function renderOptionMenu(): void {
+  optionMenu.render();
+  if (stateBeforeMenu === 'start_menu' && getMapPalOffset() === 6) applyBgShades(getCtx(), getMapPaletteRegisters().rBGP,
+    getPaletteColors(getActivePalette()));
+}
+
 function renderEscapeRopeScene(): void {
   clear();
   renderOverworldScene(player.getCameraX(), player.getCameraY(), false, escapeRope?.offsetY ?? 0,
@@ -3025,6 +3304,7 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
       renderDockDepartureMap(gameMap, camX, camY, stage === 'departed' ? dockDeparture?.model : undefined);
       picture?.beforeActors?.();
       if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY);
+      else applyOverworldBackgroundPalette(invertBg);
       return;
     }
   }
@@ -3042,11 +3322,19 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
   }
   picture?.beforeActors?.();
   if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY);
+  else applyOverworldBackgroundPalette(invertBg);
+}
+
+function applyOverworldBackgroundPalette(invertBg: boolean): void {
+  const bgp = invertBg ? (walkingPoison?.bgp ?? getMapPaletteRegisters().rBGP) : getMapPaletteRegisters().rBGP;
+  if (bgp !== 0xe4) applyBgShades(getCtx(), bgp, getPaletteColors(getActivePalette()));
 }
 
 function renderFieldActors(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
-  const bgp = invertBg ? (walkingPoison?.bgp ?? 0xe4) : 0xe4;
-  const palette = invertBg && bgp !== 0xe4 ? getPaletteColors(getActivePalette()) : null;
+  const registers = getMapPaletteRegisters();
+  const bgp = invertBg ? (walkingPoison?.bgp ?? registers.rBGP) : registers.rBGP;
+  const colors = getPaletteColors(getActivePalette());
+  const palette = bgp === 0xe4 ? null : colors;
   if (palette) applyBgShades(getCtx(), bgp, palette);
   beginSpriteLog();
   const pikachuOnTop = pikachuFollower.movementSwapped;
@@ -3072,7 +3360,9 @@ function renderFieldActors(camX: number, camY: number, invertBg = false, playerO
     }
   };
   const draw = { player: drawPlayer, npcs: drawNpcs, pikachu: drawPikachu };
-  for (const sprite of spriteDrawOrder(pikachuOnTop)) draw[sprite]();
+  const drawActors = (): void => { for (const sprite of spriteDrawOrder(pikachuOnTop)) draw[sprite](); };
+  if (registers.rOBP0 === 0xfe) withOverworldObjectPalette(registers.rOBP0, colors, drawActors);
+  else drawActors();
   const sprites = endSpriteLog();
   player.renderLedgeShadow(camX, camY);
   pikachuFollower.renderMovementShadow(camX, camY, sprites);
@@ -3090,8 +3380,11 @@ function renderPikachuEmotionScene(): void {
   const bubble = pikachuEmotionBubble();
   if (bubble) {
     const x = bubble.x - camX, y = bubble.y - camY - 4;
-    if (pikachuEmotionBubbleKind() === 'heart') drawHeartBubble(x, y);
-    else drawZzzBubble(x, y);
+    const registers = getMapPaletteRegisters();
+    withOverworldObjectPalette(registers.rOBP0, getPaletteColors(getActivePalette()), () => {
+      if (pikachuEmotionBubbleKind() === 'heart') drawHeartBubble(x, y);
+      else drawZzzBubble(x, y);
+    });
   }
 }
 
@@ -3125,8 +3418,8 @@ function handleOverworldAction(action: OverworldAction): void {
       break;
     case 'warp':
       // PlayMapChangeSound: the tile under the player on the warp square picks the sound (V5g3 checkpoint-01).
-      playSFX(mapChangeSound(gameMap.mapData?.tileset ?? '', gameMap.getTileAt(player.tileX, player.tileY)));
-      warpToMap(action.destMap, action.destWarpId);
+      warpToMap(action.destMap, action.destWarpId, false, undefined,
+        mapChangeSound(gameMap.mapData?.tileset ?? '', gameMap.getTileAt(player.tileX, player.tileY)));
       break;
     case 'connectToMap':
       connectToMap(action.destMap, action.dir, action.offset);
@@ -3151,7 +3444,8 @@ function handleOverworldAction(action: OverworldAction): void {
       startWalkingPoison(action.first, action.steps);
       break;
     case 'repelExpired':
-      walkingPoison = { program: repelExpiredProgram(), bgp: 0xe4, lateVBlank: false };
+      const bgp = getMapPaletteRegisters().rBGP;
+      walkingPoison = { program: repelExpiredProgram(), bgp, originalBGP: bgp, lateVBlank: false };
       state = 'walking_poison';
       walkingPoison.program.next();
       break;
@@ -3163,7 +3457,7 @@ function pikachuExitDeps() {
   return {
     follower: pikachuFollower,
     playerFacing: player.direction,
-    showMapView: () => { captureUi(drawUiLayer); },
+    showMapView: () => { captureCurrentUi(drawUiLayer); },
     fontLoadedUpdate: () => fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower),
     closeFrames: () => currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY }),
     updateSprites: () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); },

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { applyBgShades, dmgShadeMapping, remapBgShades } from './palette_shades';
+import { applyBgShades, dmgShadeMapping, remapBgShadeRegions, remapBgShades } from './palette_shades';
 import { getPaletteColors } from './palettes';
 import { obpMapping } from './renderer';
 
@@ -44,6 +44,28 @@ describe('intro DMG/CGB shade pass', () => {
       .toThrow('four distinct colours');
     expect(() => remapBgShades(new Uint8ClampedArray(4), 0x54, [[24, 24, 24], palette[1], palette[2], palette[3]]))
       .toThrow('conflicts with font ink');
+  });
+
+  it('leaves transparent pixels alone and still rejects an unknown opaque colour', () => {
+    const pixels = new Uint8ClampedArray([1, 2, 3, 0, 25, 25, 25, 255]);
+    remapBgShades(pixels, 0x54, palette);
+    expect(Array.from(pixels)).toEqual([1, 2, 3, 0, ...palette[1], 255]);
+    expect(() => remapBgShades(new Uint8ClampedArray([1, 2, 3, 255]), 0x54, palette))
+      .toThrow('Unknown BG colour');
+  });
+
+  it('shades the Pikachu portrait by its own palette alongside the cave text box', () => {
+    const cave = getPaletteColors('CAVE'), portrait = getPaletteColors('PIKACHU_PORTRAIT');
+    const pixels = new Uint8ClampedArray([
+      ...cave[0], 255, ...portrait[0], 255, ...portrait[1], 255,
+    ]);
+    remapBgShadeRegions(pixels, 3, 1, 0xfe, cave, [{ x: 1, y: 0, width: 2, height: 1, palette: portrait }]);
+    expect(Array.from(pixels)).toEqual([
+      ...cave[2], 255, ...portrait[2], 255, ...portrait[3], 255,
+    ]);
+    expect(() => remapBgShadeRegions(new Uint8ClampedArray([1, 2, 3, 255]), 1, 1, 0xfe, cave,
+      [{ x: 0, y: 0, width: 1, height: 1, palette: portrait }]))
+      .toThrow('Unknown BG colour');
   });
 
   it('reads and writes the native screen once, recolouring the canvas before it is composited', () => {

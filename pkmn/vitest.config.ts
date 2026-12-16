@@ -9,10 +9,17 @@ export default defineConfig({
       // Exercise the real dispatch without booting RAF/audio. These bindings exist
       // only in Vitest; the production entry point exposes no testing controls.
       return code.slice(0, code.lastIndexOf('\ninit().catch')) + `
+let directWarpEntryPending = false;
 export const mainTest = {
   gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderFieldMoveReturn, renderEscapeRopeScene, renderOverworldScene, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
-  writeSave, startNewGame, loadSavedGame, handleWarpLoad, handleBlackoutWarp, connectToMap, beginBicycleUse, completeBicycleUseText,
+  writeSave, startNewGame, loadSavedGame,
+  async handleWarpLoad(map: string, warp: number, stepPos?: { x: number; y: number }, forceStepDown = false) {
+    await handleWarpLoad(map, warp, stepPos, forceStepDown);
+    if (!warpTransition && currentMapName === map) directWarpEntryPending = true;
+  },
+  handleBlackoutWarp, connectToMap, beginBicycleUse, completeBicycleUseText,
   beginEscapeRope, get escapeRope() { return escapeRope; }, get menuClose() { return menuClose; }, get cutSequence() { return cutSequence; }, get fieldMoveReturn() { return fieldMoveReturn; }, startBattleReturn,
+  startWalkingPoison, resetOnBlackout,
   get lastBlackoutWarp() { return lastBlackoutWarp; },
   set lastBlackoutWarp(value: { destMap: string; destWarpId: number }) { lastBlackoutWarp = value; },
   init, gameLoop, renderLiveBattle, startBattle, startTrainerBattle, engageTrainer, handleOverworldAction,
@@ -21,9 +28,13 @@ export const mainTest = {
   get pageTicks() { return pageTicks; }, get random() { return sessionRandom; },
   get boxes() { return pcBoxes; }, get money() { return playerMoney; }, set money(value: number) { playerMoney=value; },
   get currentPcBox() { return currentPcBox; }, set currentPcBox(value: number) { currentPcBox = value; },
-  renderBattleEntry, get battleEntry() { return battleEntry; }, ow,
+  renderBattleEntry, get battleEntry() { return battleEntry; }, captureOverworldTransition, renderWarpTransition, renderScriptGbFade, warpToMap,
+  get warpTransition() { return warpTransition; }, get playTimeMs() { return playTimeMs; }, ow,
   get evolutionText() { return evolutionTextLines; },
   get battleReturnBgp() { return battleReturn ? battleReturn.bgp : undefined; }, renderBattleReturn,
+  get mapPalOffset() { return getMapPalOffset(); }, set mapPalOffset(value: number) { setMapPalOffset(value); },
+  get mapPaletteRegisters() { return getMapPaletteRegisters(); }, loadMapPalette, captureCurrentUi, renderOptionMenu,
+  get battleMapPalOffset() { return battleMapPalOffset; }, set battleMapPalOffset(value: 0 | 6) { battleMapPalOffset = value; },
   get walkingPoisonBgp() { return walkingPoison ? walkingPoison.bgp : undefined; }, renderWalkingPoison,
   get blackout() { return blackout; }, renderBlackout,
   async finishFade() {
@@ -33,7 +44,19 @@ export const mainTest = {
       while (blackout?.phase === 'entry') gameTick();
       await blackout?.pending;
       while (blackout?.phase === 'dark') gameTick();
-    } else { const callback = fadeCallback; fadeCallback = null; await callback?.(); }
+    } else if (warpTransition) {
+      const current = warpTransition;
+      while (warpTransition === current && current.phase === 'fade') gameTick();
+      if (warpTransition === current) await current.pending;
+      while (warpTransition === current && current.phase === 'dark') gameTick();
+    } else {
+      const callback = fadeCallback; fadeCallback = null; await callback?.();
+      if (!callback && directWarpEntryPending) {
+        directWarpEntryPending = false;
+        state = 'overworld';
+        checkMapEntryScripts();
+      }
+    }
   },
   startMenu, partyMenu, bagMenu, optionMenu,
   oakSpeech, namingScreen, titleScreen, clearSaveDialogue, boot, get introMapReady() { return introMapReady; },
@@ -45,6 +68,7 @@ export const mainTest = {
   },
   get session() { return currentSession; },
   get state() { return state; }, set state(value: GameState) { state = value; }, get fade() { return fadeAlpha; },
+  get stateBeforeMenu() { return stateBeforeMenu; }, set stateBeforeMenu(value: GameState) { stateBeforeMenu = value; },
   get mapName() { return currentMapName; }, mainMenu,
   get bag() { return playerBag; },
   get defeatedTrainers() { return defeatedTrainers; },
@@ -59,7 +83,10 @@ export const mainTest = {
     fadeCallback = null; prevTickInPassState = false; pendingWarpMusic = null;
     introFrames = 0; introMapReady = false;
     battleEntry = null; pendingTrainer = null; engagedTrainer = null; battleReturn = null; walkingPoison = null;
-    blackout = null; blackoutAfterTrainerEngage = false;
+    blackout = null; blackoutAfterTrainerEngage = false; warpTransition = null; directWarpEntryPending = false;
+    clearHalfSecondInputIgnore();
+    resetMapPalette();
+    battleMapPalOffset = 0; escapeRopeSavedOffset = 0;
     setWalkBikeSurfState(0); player.syncBikeSprite(); player.imageIndexOverride = null;
     reconcilePoisonFaint = false;
     playerParty.length = 0; playerBag = new Bag();

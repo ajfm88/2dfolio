@@ -8,8 +8,8 @@ export function tradeDialogue(index: number, party: BattlePokemon[]): ScriptComm
   const offer = inGameTradeOffer(index);
   const bindings = { inGameTradeGiveMonName: offer.giveMonName, inGameTradeReceiveMonName: offer.receiveMonName };
   const print = (name: string): ScriptCommand => ({ type: 'printText', program: `${name}${offer.row.dialogueSet + 1}Text`, bindings });
-  if (offer.text === 'AfterTrade') return displayTextID([{ type: 'saveTradeScreen' }, print('AfterTrade')]);
-  return displayTextID([{ type: 'saveTradeScreen' }, print('WannaTrade'), { type: 'yesNoChoice', no: [print('NoTrade')], yes: [
+  if (offer.text === 'AfterTrade') return displayTextID([{ type: 'saveFieldScreen' }, print('AfterTrade')]);
+  return displayTextID([{ type: 'saveFieldScreen' }, print('WannaTrade'), { type: 'yesNoChoice', no: [print('NoTrade')], yes: [
     { type: 'fieldPartyChoice', party, then: slot => {
       const iterator = inGameTrade(index, party, slot === null ? 'cancel' : slot);
       const first = iterator.next();

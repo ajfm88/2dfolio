@@ -26,6 +26,7 @@ vi.mock('./renderer', () => ({
   loadTilesetTransparent: async () => ({ width: 128 }),
   getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
   setAnimatedTilePixels: vi.fn(),
+  withOverworldObjectPalette: (_register: number, _palette: unknown, draw: () => unknown) => draw(), applyBgShades: vi.fn(),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }),
   obpMapping: (reg: number) => [0, 1, 2, 3].map(c => (reg >> (2 * c)) & 3),
   loadSprite: async () => ({ width: 16, height: 96 }), loadBattleSprite: async () => ({ width: 56 }),
@@ -118,6 +119,7 @@ const host = (main as unknown as { mainTest: {
   readonly menuClose: { frames: number; elapsed: number } | null;
   readonly escapeRope: { phase: string } | null;
   mapNpcs: [];
+  mapPalOffset: number; mapPaletteRegisters: { rBGP: number; rOBP0: number; rOBP1: number }; loadMapPalette(): void;
   playerParty: BattlePokemon[]; player: Player; gameMap: GameMap; pikachuFollower: PikachuFollower;
   ow: { doorExitStep: boolean; justWarped: boolean; standingOnWarp: boolean; curMapLoaded1: boolean; curMapLoaded2: boolean };
 } }).mainTest;
@@ -1660,6 +1662,30 @@ describe('C3 checkpoint-01 field menu through main', () => {
     r.step(); expect(host.state).toBe('field_move_return');
   });
 
+  it.each([['DIG', 'RockTunnelB1F'], ['TELEPORT', 'PewterCity']] as const)
+    ('%s lands at Lavender Town after the shared FlyWarpData return', async (move, sourceMap) => {
+      await loadFieldMap(sourceMap);
+      host.lastBlackoutWarp = { destMap: 'LavenderTown', destWarpId: 0 };
+      const r = openFieldMenu(move);
+      firstSubmenuAction(r, 'a');
+      if (move === 'TELEPORT') {
+        const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+        for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+        expect(box.isComplete).toBe(true);
+        r.wait(59); expect(host.state).toBe('party_menu'); r.step();
+      }
+      expect(host.state).toBe('field_move_return');
+      const sequence = host.fieldMoveReturn!;
+      for (let age = 1; age <= 37; age++) r.step();
+      for (let frame = 1; frame <= sequence.closeFrames; frame++) r.step();
+      expect(host.state).toBe('escape_rope');
+      for (let frame = 0; frame < 1000 && host.state !== 'overworld'; frame++) {
+        r.step(); await Promise.resolve();
+      }
+      expect([host.state, host.mapName, host.player.mapStepX, host.player.mapStepY, host.player.direction])
+        .toEqual(['overworld', 'LavenderTown', 3, 6, 'down']);
+    });
+
   it('DIG is refused in a town with ItemUseNotTimeText and leaves an Escape Rope in the bag', async () => {
     await loadFieldMap('ViridianCity');
     host.bag.items = [{ id: 'ESCAPE_ROPE', count: 1 }];
@@ -1971,6 +1997,23 @@ describe('C3 checkpoint-01 field menu through main', () => {
     for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
     expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
     assertFieldReturnAtR18(r);
+  });
+
+  it('FLASH without the Boulder Badge leaves a dark map selector unchanged', () => {
+    host.mapPalOffset = 6; host.loadMapPalette();
+    const r = openFieldMenu('FLASH');
+    firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('StartMenu_Pokemon.newBadgeRequiredText');
+    expect(host.mapPalOffset).toBe(6);
+  });
+
+  it('FLASH with the Boulder Badge clears the selector when selected, before the return', () => {
+    setFlag('BADGE_1'); host.mapPalOffset = 6; host.loadMapPalette();
+    const r = openFieldMenu('FLASH');
+    firstSubmenuAction(r, 'a');
+    expect(host.mapPalOffset).toBe(0);
+    expect(host.state).toBe('party_menu'); // The success text is still on the party screen.
+    expect(host.mapPaletteRegisters.rBGP).toBe(0xe4); // Party entry had already called GBPalNormal.
   });
 });
 

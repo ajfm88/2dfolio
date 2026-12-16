@@ -45,6 +45,19 @@ MEWMON's #191919 remains a separate exact input. Unknown or ambiguous colours th
 preserving normal font pixels. `applyBgShades` applies this to the native canvas once, before OBJ drawing.
 Other fades keep their existing renderer paths.
 
+## Rock Tunnel map palette (D1 checkpoint-04, note 287 §15)
+
+`overworld/map_palette.ts` owns the saved 0/6 map selector separately from the displayed BGP/OBP registers. The
+overworld reads the registers on every pass. Background pixels and captured opaque UI pixels are remapped through
+`rBGP`; transparent UI pixels are skipped, while an unknown opaque colour still throws. At `$E4` the shade pass does
+no canvas read or write. Under FadePal2 (`$FE/$FE/$F8`), opaque map sprites use a WeakMap cache keyed by source
+sheet and are drawn as palette colour 3 silhouettes; palette-0 pixels stay transparent. The same OBP0 scope covers
+map objects and emotion bubbles.
+
+Pikachu's emotion portrait is loaded in the cartridge's `PAL_PIKACHU_PORTRAIT` palette. Its 40×40 UI region is shaded
+with that palette while the surrounding border uses the map palette; combining their colour keys would be ambiguous
+because both palettes share white. Other screens keep the ordinary single-palette capture path.
+
 `menus/intro_screen_render.ts` clips/translates the entire window by WX−7, draws the intro model's visible cells
 and current picture slots, shades BG/window, then invokes its OBJ callback. Rendering advances no clocks.
 `prepareIntroPicture` pads to 56×56 with the ASM's center/bottom alignment and optionally flips pixels within
@@ -54,11 +67,12 @@ and the `loadSpriteMapped` variants for its stored OBP0 register.
 
 ## CGB Color Palettes
 
-- `palettes.ts` — 28 CGB palettes from `CGBBasePalettes` in `data/sgb/sgb_palettes.asm`, color-corrected via `gbcCorrect()`
+- `palettes.ts` — 29 CGB palettes from `CGBBasePalettes` in `data/sgb/sgb_palettes.asm`, color-corrected via `gbcCorrect()`
 - **14 location palettes**: ROUTE, PALLET, VIRIDIAN, PEWTER, CERULEAN, LAVENDER, VERMILION, CELADON, FUCHSIA, CINNABAR, INDIGO, SAFFRON, CAVE, TOWNMAP
 - **10 monster palettes**: MEWMON, BLUEMON, REDMON, CYANMON, PURPLEMON, BROWNMON, GREENMON, PINKMON, YELLOWMON, GRAYMON. RIVAL uses REDMON (not BLUEMON!)
 - **3 HP bar palettes**: GREENBAR (>50%), YELLOWBAR (>25%), REDBAR (<=25%)
 - **1 title screen palette**: LOGO2 (yellow letters, deep blue shadows)
+- **1 Pikachu portrait palette**: PIKACHU_PORTRAIT (overworld emotion portraits)
 - Per-map palette via `getMapPalette(mapName)`. Indoor maps use parent town's palette.
 - DiglettsCave and DiglettsCaveRoute11 use CAVE (V4 checkpoint-02). `SetPal_Overworld` selects `PAL_CAVE` for the CAVERN tileset before it reads the map id. DiglettsCaveRoute2 already used CAVE.
 - **Sprite OBP0**: shade mapping `[0,0,1,3]` via `OBP0_MAPPING` in renderer.ts (not identity like BGP)

@@ -277,6 +277,12 @@ and ten map frames elapse (`main.ts`, `field_pokedex_return`).
 
 `small_text_handlers.ts` registers LavenderTown text ID 1 as one `DisplayTextID`. It prints the ghost question, then opens YES/NO: YES (menu item 0) prints the believers line; NO and B print the cartridge's two-paragraph Ha-ha response. The map keeps her WALK / ANY_DIR movement from the ROM.
 
+## Lavender Town buildings and Name Rater (D2 checkpoint-01)
+
+The five Lavender Town doors enter their extracted Center, Mart, Mr. Fuji and Cubone houses, and Name Rater house. small_text_handlers.ts and name_rater.ts own the map people; both the Mr. Fuji house and Cubone's girl, plus the Mart Cooltrainer, read RESCUED_MR_FUJI. The flag remains unset here. Mr. Fuji's row 5 stays deferred to D5, and the Center receptionist stays deferred pending the user decision. The Pokedex, magazine shelves, Pokecenter bench and Pokemon cries use their extracted programs and handlers.
+
+name_rater.ts checks the selected Pokemon's full 11-byte OT name and 2-byte ID, treating an empty legacy OT name as the player's encoded name. It keeps NO, B, traded Pokemon and empty-name exits on the cartridge text path, changes only the selected slot, and prints the chosen name through wBuffer. Its naming-screen header uses the species name and icon. Both returns use restoreFieldScreen with the ordinary party or naming UI; gift naming remains on its existing path.
+
 ## Key Files
 
 | File | LOC | Purpose |

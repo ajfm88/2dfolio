@@ -361,6 +361,35 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'LavenderTownLittleGirlText.HaHaGuessNotText', '_LavenderTownLittleGirlHaHaGuessNotText',
   ...['Sign', 'SilphScopeSign', 'PokemonHouseSign', 'PokemonTowerSign'].flatMap(name =>
     [`LavenderTown${name}Text`, `_LavenderTown${name}Text`]),
+  // D2 checkpoint-01: five Lavender buildings, including the hidden shelves and Name Rater.
+  'LavenderPokecenterGentlemanText', '_LavenderPokecenterGentlemanText',
+  'LavenderPokecenterLittleGirlText', '_LavenderPokecenterLittleGirlText',
+  'LavenderMartBaldingGuyText', '_LavenderMartBaldingGuyText',
+  'LavenderMartCooltrainerMText.ReviveText', '_LavenderMartCooltrainerMReviveText',
+  'LavenderMartCooltrainerMText.NuggetText', '_LavenderMartCooltrainerMNuggetText',
+  'MrFujisHouseSuperNerdText.MrFujiIsntHereText', '_MrFujisHouseSuperNerdMrFujiIsntHereText',
+  'MrFujisHouseSuperNerdText.MrFujiHadBeenPrayingText', '_MrFujisHouseSuperNerdMrFujiHadBeenPrayingText',
+  'MrFujisHouseLittleGirlText.ThisIsMrFujisHouseText', '_MrFujisHouseLittleGirlThisIsMrFujisHouseText',
+  'MrFujisHouseLittleGirlText.PokemonAreNiceToHugText', '_MrFujisHouseLittleGirlPokemonAreNiceToHugText',
+  'MrFujisHousePsyduckText', '_MrFujisHousePsyduckText',
+  'MrFujisHouseNidorinoText', '_MrFujisHouseNidorinoText',
+  'MrFujisHouseMrFujiText.IThinkThisMayHelpYourQuestText', '_MrFujisHouseMrFujiIThinkThisMayHelpYourQuestText',
+  'MrFujisHouseMrFujiText.ReceivedPokeFluteText', '_MrFujisHouseMrFujiReceivedPokeFluteText',
+  '_MrFujisHouseMrFujiPokeFluteExplanationText',
+  'MrFujisHouseMrFujiText.PokeFluteNoRoomText', '_MrFujisHouseMrFujiPokeFluteNoRoomText',
+  'MrFujisHouseMrFujiText.HasMyFluteHelpedYouText', '_MrFujisHouseMrFujiHasMyFluteHelpedYouText',
+  'MrFujisHouseMrFujiPokedexText', '_MrFujisHouseMrFujiPokedexText',
+  'LavenderCuboneHouseCuboneText', '_LavenderCuboneHouseCuboneText',
+  'LavenderCuboneHouseBrunetteGirlText.PoorCubonesMotherText', '_LavenderCuboneHouseBrunetteGirlPoorCubonesMotherText',
+  'LavenderCuboneHouseBrunetteGirlText.TheGhostIsGoneText', '_LavenderCuboneHouseBrunetteGirlGhostIsGoneText',
+  'NameRatersHouseNameRaterText.WantMeToRateText', '_NameRatersHouseNameRaterWantMeToRateText',
+  'NameRatersHouseNameRaterText.WhichPokemonText', '_NameRatersHouseNameRaterWhichPokemonText',
+  'NameRatersHouseNameRaterText.GiveItANiceNameText', '_NameRatersHouseNameRaterGiveItANiceNameText',
+  'NameRatersHouseNameRaterText.WhatShouldWeNameItText', '_NameRatersHouseNameRaterWhatShouldWeNameItText',
+  'NameRatersHouseNameRaterText.PokemonHasBeenRenamedText', '_NameRatersHouseNameRaterPokemonHasBeenRenamedText',
+  'NameRatersHouseNameRaterText.ComeAnyTimeYouLikeText', '_NameRatersHouseNameRaterComeAnyTimeYouLikeText',
+  'NameRatersHouseNameRaterText.ATrulyImpeccableNameText', '_NameRatersHouseNameRaterATrulyImpeccableNameText',
+  'LavenderCityPokecenterBenchGuyText', '_LavenderPokecenterGuyText', 'MagazinesText', '_MagazinesText',
 ];
 
 /** The same slice's TextPointers tables. */
@@ -378,7 +407,9 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SSAnne3F_TextPointers', 'SSAnneBow_TextPointers', 'SSAnneCaptainsRoom_TextPointers',
   'VermilionPidgeyHouse_TextPointers', 'VermilionOldRodHouse_TextPointers', 'VermilionTradeHouse_TextPointers',
   'PokemonFanClub_TextPointers', 'Route9_TextPointers', 'Route10_TextPointers', 'RockTunnelPokecenter_TextPointers',
-  'LavenderTown_TextPointers', 'RockTunnel1F_TextPointers', 'RockTunnelB1F_TextPointers'];
+  'LavenderTown_TextPointers', 'RockTunnel1F_TextPointers', 'RockTunnelB1F_TextPointers',
+  'LavenderPokecenter_TextPointers', 'LavenderMart_TextPointers', 'MrFujisHouse_TextPointers',
+  'LavenderCuboneHouse_TextPointers', 'NameRatersHouse_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

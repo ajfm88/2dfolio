@@ -2,6 +2,14 @@
 
 Repel, Super Repel and Max Repel use their 100/200/250-step field effects in BagSession. The item-use program binds the selected item name; the heal-ailment sound and scroll-button wait precede removal of one item from the selected stack and the ordinary ItemMenuLoop return.
 
+D1 checkpoint-04 (note 287 §15) keeps the Rock Tunnel map selector in `overworld/map_palette.ts`. With offset 6,
+START, SAVE, the ordinary bag, OPTION opened from START, map text and Pikachu's emotion box are captured under the
+current BGP register. The bag's existing white states, including medicine/evolution/party views, keep their own
+palette. The party list, submenu and STATS, item use on a Pokémon, Trainer Card, Pokédex pages and Town Map call
+`GBPalNormal`; their return keeps the saved cave selector and reloads it at the existing white-frame boundary.
+OPTION opened from the title menu remains lit. `renderer/ARCHITECTURE.md` describes the separate Pikachu portrait
+palette used inside its dark emotion box.
+
 A2 checkpoint-04c adds a field machine-use session owned by BagSession. It
 drives the boot and teach text, YES/NO and the TM/HM party chooser, including
 per-species ABLE labels and retry messages, before delegating successful

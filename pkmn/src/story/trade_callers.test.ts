@@ -39,7 +39,7 @@ it('binds all ten rows to the source dialogue set and both MonsterNames, before 
       expect(programs[`_${program}`], `_${program}`).toBeDefined();
     }
     const fresh = tradeDialogue(index, []);
-    expect(fresh[1]).toEqual({ type: 'saveTradeScreen' });
+    expect(fresh[1]).toEqual({ type: 'saveFieldScreen' });
     expect(printed(fresh).map(c => c.program)).toEqual([`WannaTrade${n}Text`]);
     const choice = fresh.find(c => c.type === 'yesNoChoice');
     expect(choice?.type).toBe('yesNoChoice');
@@ -49,7 +49,7 @@ it('binds all ten rows to the source dialogue set and both MonsterNames, before 
     expect(printed(fresh)[0].bindings).toEqual(binding);
     restoreCompletedTradeFlags(1 << index);
     const repeat = tradeDialogue(index, []);
-    expect(repeat[1]).toEqual({ type: 'saveTradeScreen' });
+    expect(repeat[1]).toEqual({ type: 'saveFieldScreen' });
     expect(printed(repeat)).toEqual([{ type: 'printText', program: `AfterTrade${n}Text`, bindings: binding }]);
     expect(repeat.some(c => c.type === 'yesNoChoice')).toBe(false);
     restoreCompletedTradeFlags();

@@ -17,7 +17,8 @@ import { extractCollisionTiles } from '../extractors/collision';
 import { extractPokedex } from '../extractors/pokedex';
 import { decompressSprite } from '../sprite_decompress';
 import { extractMusic, extractSfx, extractSfxAt, SFX_HEADERS, extractWaveSamples, extractNoiseInstruments } from '../extractors/audio';
-import { extractMap, extractAllMaps } from '../extractors/maps';
+import { extractMap, extractAllMaps, EXTRACTABLE_MAPS } from '../extractors/maps';
+import { extractToggleableObjects } from '../extractors/toggleable_objects';
 import { readMoveNames, readItemNames, readTrainerClassNames, readPokemonInternalNames } from '../extractors/text';
 import { OLD_MAN_PIC_BACK } from '../rom_offsets';
 import { extractGameText } from '../extractors/game_text';
@@ -498,6 +499,16 @@ describe('Audio: Wave samples extraction', () => {
     for (let i = 0; i < expected.length; i++) {
       expect(extracted[i]).toEqual(expected[i]);
     }
+  });
+
+  it('reads every wave the pointer table names: six, with entries 6 and 7 sharing wave5', () => {
+    const pointers = Array.from({ length: 8 }, (_, i) => rom.readWord(2 * 0x4000 + 0x1a16 + i * 2)); // 02:5a16
+    expect(pointers).toEqual([0x5a26, 0x5a36, 0x5a46, 0x5a56, 0x5a66, 0x5a76, 0x5a76, 0x5a76]);
+    const extracted = extractWaveSamples(rom);
+    expect(extracted.length).toBe(new Set(pointers).size);
+    // wave_samples.asm .wave5, the bytes pret lists for audio 1
+    expect(extracted[5]).toEqual([14, 13, 0, 0, 9, 0, 15, 0, 7, 7, 14, 12, 0, 2, 14, 8,
+      13, 12, 8, 1, 12, 1, 14, 11, 0, 0, 4, 11, 11, 1, 14, 11]);
   });
 });
 
@@ -1114,9 +1125,47 @@ describe('Map extraction', () => {
     'VermilionGym',
     // C1 checkpoint-04: the three small houses.
     'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse', 'PokemonFanClub',
+    // D2 checkpoint-01: Lavender's Pokecenter, Mart, two houses, and Name Rater.
+    'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
   ];
 
-  it('should extract all 79 maps', () => {
+  it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
+    const ids = {
+      LavenderPokecenter: 0x8d, MrFujisHouse: 0x95, LavenderMart: 0x96,
+      LavenderCuboneHouse: 0x97, NameRatersHouse: 0xe5,
+    } as const;
+    for (const [name, id] of Object.entries(ids)) {
+      expect(EXTRACTABLE_MAPS[name]).toBe(id);
+      expect(JSON.parse(JSON.stringify(extractMap(rom, name, itemNames, trainerClassNames))))
+        .toEqual(loadJson(`maps/${name}.json`));
+    }
+    const pointers = extractTextPrograms(rom).textPointers;
+    expect(pointers.LavenderPokecenter_TextPointers).toEqual([
+      { call: 'script', script: 'pokecenterNurse' },
+      { call: 'text', program: 'LavenderPokecenterGentlemanText' },
+      { call: 'text', program: 'LavenderPokecenterLittleGirlText' },
+      { call: 'script', script: 'cableClubReceptionist' }, { call: 'handler' },
+    ]);
+    expect(pointers.LavenderMart_TextPointers).toEqual([
+      { call: 'script', script: 'mart' }, { call: 'text', program: 'LavenderMartBaldingGuyText' }, { call: 'handler' },
+    ]);
+    expect(extractMap(rom, 'LavenderMart', itemNames, trainerClassNames)?.npcs[0]?.shopItems).toEqual([
+      'GREAT_BALL', 'SUPER_POTION', 'REVIVE', 'ESCAPE_ROPE', 'SUPER_REPEL', 'ANTIDOTE', 'BURN_HEAL', 'ICE_HEAL', 'PARALYZE_HEAL',
+    ]);
+    expect(pointers.MrFujisHouse_TextPointers).toEqual([
+      { call: 'handler' }, { call: 'handler' }, { call: 'text', program: 'MrFujisHousePsyduckText' },
+      { call: 'text', program: 'MrFujisHouseNidorinoText' }, { call: 'handler' }, { call: 'text', program: 'MrFujisHouseMrFujiPokedexText' },
+    ]);
+    expect(pointers.LavenderCuboneHouse_TextPointers).toEqual([
+      { call: 'text', program: 'LavenderCuboneHouseCuboneText' }, { call: 'handler' },
+    ]);
+    expect(pointers.NameRatersHouse_TextPointers).toEqual([{ call: 'handler' }]);
+    const toggles = extractToggleableObjects(rom);
+    expect(toggles.mapFirst.MrFujisHouse).toBe(68);
+    expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
+  });
+
+  it('should extract all 84 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

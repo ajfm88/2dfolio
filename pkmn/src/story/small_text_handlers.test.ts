@@ -198,6 +198,7 @@ describe('small handlers from the cartridge branches', () => {
       'ViridianForest:7': 'A5b4 pickup', 'ViridianForest:8': 'A5b4 pickup', 'ViridianForest:9': 'A5b4 pickup',
       'ViridianPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'RockTunnelPokecenter:4': 'Cable club receptionist: link features need a user decision',
+      'LavenderPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'PewterPokecenter:4': 'Cable club: user decision',
       'MtMoonPokecenter:6': 'Cable club: user decision',
       'CeruleanPokecenter:4': 'Cable club: user decision', 'VermilionPokecenter:4': 'Cable club: user decision',
@@ -240,6 +241,7 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`VermilionGym:${n + 2}`, 'C3 generic trainer header'])),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
+    excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
     const seen: string[] = [];
     for (const file of readdirSync(resolve(dataDir, 'maps'))) {
       const m = map(file.replace(/\.json$/, '')); const calls = getTextProgramData().textPointers[`${m.name}_TextPointers`];
@@ -262,7 +264,8 @@ describe('small handlers from the cartridge branches', () => {
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
     // D1 checkpoint-01 adds 19 Route 9/10/Center calls; checkpoint-02 adds 15 trainer headers and LavenderTown's girl handler: 200 + 16 = 216.
-    expect(seen).toHaveLength(216); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226.
+    expect(seen).toHaveLength(226); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
       'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
       'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
@@ -276,6 +279,14 @@ describe('small handlers from the cartridge branches', () => {
     ].sort());
     expect(seen.filter(key => key.startsWith('PokemonFanClub')).sort()).toEqual([
       'PokemonFanClub:1', 'PokemonFanClub:2', 'PokemonFanClub:3', 'PokemonFanClub:4', 'PokemonFanClub:5']);
+    expect(seen.filter(key => key.startsWith('Lavender')).sort()).toEqual([
+      'LavenderCuboneHouse:2', 'LavenderMart:1', 'LavenderMart:3', 'LavenderPokecenter:1',
+      'LavenderPokecenter:4', 'LavenderPokecenter:5', 'LavenderTown:1',
+    ]);
+    expect(seen.filter(key => key.startsWith('MrFujisHouse')).sort()).toEqual([
+      'MrFujisHouse:1', 'MrFujisHouse:2', 'MrFujisHouse:5',
+    ]);
+    expect(seen.filter(key => key.startsWith('NameRatersHouse'))).toEqual(['NameRatersHouse:1']);
     expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });

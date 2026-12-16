@@ -3,6 +3,7 @@
 // Pure: no window, so the overworld controller can set it in tests.
 
 import type { GameButton } from '../core';
+import { halfSecondInputIgnored } from './half_second_ignore';
 
 /** wJoyIgnore: none, D-pad, SELECT|START|D-pad (controls), $ff (all), or PAD_B alone (DoClearSaveDialogue). */
 export type JoyIgnore = 'none' | 'dpad' | 'controls' | 'all' | 'b';
@@ -21,6 +22,6 @@ export function joyIgnore(): JoyIgnore {
 
 /** Is this button masked out of the joypad reads? */
 export function joyIgnored(button: GameButton): boolean {
-  return mask === 'all' || (mask === 'b' && button === 'b') || ((mask === 'dpad' || mask === 'controls') && DPAD.has(button))
+  return halfSecondInputIgnored() || mask === 'all' || (mask === 'b' && button === 'b') || ((mask === 'dpad' || mask === 'controls') && DPAD.has(button))
     || (mask === 'controls' && (button === 'start' || button === 'select'));
 }

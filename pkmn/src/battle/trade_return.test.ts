@@ -12,7 +12,7 @@ import { getOwnedList, isOwned, restorePokedex } from '../pokedex_state';
 import type { BattleCell } from './battle_screen';
 import {
   TradeReturnProgram, evolutionBWouldCancel,
-  type TradeForcedEvolutionContext, type TradeReturnScreenPort,
+  type TradeForcedEvolutionContext, type FieldReturnScreenPort,
 } from './trade_return';
 import type { TradeMovieDone } from './trade_movie';
 
@@ -71,7 +71,7 @@ function fakeScreen(saved: readonly BattleCell[]) {
       portion = (portion + 1) % 3;
     }
   };
-  const screen: TradeReturnScreenPort = {
+  const screen: FieldReturnScreenPort = {
     frame,
     setPalette(mode) { palette = mode; calls.push(`palette:${mode}`); },
     clearScreen() { cpu.fill(' '); calls.push('clear-screen'); },
@@ -240,7 +240,7 @@ describe('trade post-movie return and forced evolution seam', () => {
     expect(() => new TradeReturnProgram(done, pending.wrapper, [] as BattleCell[], screen.screen, evo.evolution))
       .toThrow('saved Buffer2');
     expect(() => new TradeReturnProgram(done, pending.wrapper, saved,
-      { ...screen.screen, frame: undefined } as unknown as TradeReturnScreenPort, evo.evolution)).toThrow('frame port');
+      { ...screen.screen, frame: undefined } as unknown as FieldReturnScreenPort, evo.evolution)).toThrow('frame port');
     expect(() => new TradeReturnProgram(done, { ...pending.wrapper, selectedSlot: 1 }, saved,
       screen.screen, evo.evolution)).toThrow('does not match its transaction');
     expect(party).toEqual(before);

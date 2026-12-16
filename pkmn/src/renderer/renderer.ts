@@ -4,7 +4,7 @@
 import { GB_WIDTH, GB_HEIGHT, TILE_SIZE } from "../core";
 import { getPaletteColors, paletteToHex } from "./palettes";
 import { uiTiles } from './ui_tiles';
-import { dmgShadeMapping, type ShadePalette } from './palette_shades';
+import { dmgShadeMapping, remapBgShadeRegions, type ShadePalette, type ShadeRegion } from './palette_shades';
 
 type Rgb = [number, number, number];
 
@@ -18,19 +18,25 @@ let uiCanvas: HTMLCanvasElement | null = null;
 
 /** Draw UI once to a transparent layer first, exposing its tile coverage to the
  *  sprites. Composite it after the map/sprites, preserving the normal draw order. */
-export function captureUi(draw: () => void): () => void {
+export function captureUi(draw: () => void, shadeRegister = 0xe4, shadeRegions: readonly ShadeRegion[] = []): () => void {
   uiTiles.clear();
   if (!uiCanvas) {
     uiCanvas = document.createElement('canvas');
     uiCanvas.width = GB_WIDTH;
     uiCanvas.height = GB_HEIGHT;
   }
-  const uiCtx = uiCanvas.getContext('2d')!;
+  const uiCtx = uiCanvas.getContext('2d', { willReadFrequently: true })!;
   uiCtx.clearRect(0, 0, GB_WIDTH, GB_HEIGHT);
   uiCtx.imageSmoothingEnabled = false;
   const sceneCtx = ctx;
   ctx = uiCtx;
   try { draw(); } finally { ctx = sceneCtx; }
+  if (shadeRegister !== 0xe4) {
+    const image = uiCtx.getImageData(0, 0, GB_WIDTH, GB_HEIGHT);
+    remapBgShadeRegions(image.data, GB_WIDTH, GB_HEIGHT, shadeRegister,
+      getPaletteColors(currentPaletteName) as ShadePalette, shadeRegions);
+    uiCtx.putImageData(image, 0, 0);
+  }
   return () => sceneCtx.drawImage(uiCanvas!, 0, 0);
 }
 
@@ -64,7 +70,8 @@ export function getActivePalette(): string {
 
 export function initRenderer(): void {
   canvas = document.getElementById("screen") as HTMLCanvasElement;
-  ctx = canvas.getContext("2d")!;
+  // The dark map palette (note 287 §15) reads the screen back every frame: keep it CPU-side.
+  ctx = canvas.getContext("2d", { willReadFrequently: true })!;
 
   // Render at native Game Boy resolution; CSS handles the upscaling
   canvas.width = GB_WIDTH;
@@ -271,7 +278,7 @@ export async function loadTileset(
   url: string,
   palette?: string
 ): Promise<HTMLCanvasElement> {
-  const pal = palette ?? currentPaletteName;
+  const pal = palette ?? (normalizeUrl(url).startsWith('/gfx/pikachu/') ? 'PIKACHU_PORTRAIT' : currentPaletteName);
   const key = cacheKey(url, pal);
   if (colorizedCache.has(key)) return colorizedCache.get(key)!;
 
@@ -491,8 +498,9 @@ export function drawHeartBubble(screenX: number, screenY: number): void {
 }
 
 function drawEmote(sprite: HTMLCanvasElement, screenX: number, screenY: number): void {
+  const source = darkOverworldObjectSheet(sprite);
   ctx.drawImage(
-    sprite,
+    source,
     0,
     0,
     16,
@@ -502,6 +510,35 @@ function drawEmote(sprite: HTMLCanvasElement, screenX: number, screenY: number):
     16 * scale,
     16 * scale
   );
+}
+
+let overworldObjectPalette: { register: number; palette: ShadePalette } | null = null;
+const darkObjectSheets = new WeakMap<HTMLCanvasElement, { key: string; canvas: HTMLCanvasElement }>();
+
+/** Scope the OBP0 register to map objects; ordinary and menu sprites stay untouched. */
+export function withOverworldObjectPalette<T>(register: number, palette: ShadePalette, draw: () => T): T {
+  const previous = overworldObjectPalette;
+  overworldObjectPalette = register === 0xfe ? { register, palette } : null;
+  try { return draw(); } finally { overworldObjectPalette = previous; }
+}
+
+function darkOverworldObjectSheet(sheet: HTMLCanvasElement): HTMLCanvasElement {
+  const active = overworldObjectPalette;
+  if (!active || active.register !== 0xfe) return sheet;
+  const key = active.palette.map(rgb => rgb.join(',')).join(';');
+  const cached = darkObjectSheets.get(sheet);
+  if (cached?.key === key) return cached.canvas;
+  const source = sheet.getContext('2d')!.getImageData(0, 0, sheet.width, sheet.height);
+  const colour = active.palette[3];
+  for (let i = 0; i < source.data.length; i += 4) {
+    if (source.data[i + 3] === 0) continue;
+    source.data[i] = colour[0]; source.data[i + 1] = colour[1]; source.data[i + 2] = colour[2];
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = sheet.width; canvas.height = sheet.height;
+  canvas.getContext('2d')!.putImageData(source, 0, 0);
+  darkObjectSheets.set(sheet, { key, canvas });
+  return canvas;
 }
 
 /** Draw a full-screen overlay for fade transitions. alpha 0=transparent, 1=opaque. */
@@ -629,12 +666,13 @@ export function drawSprite(
   flipX = false
 ): void {
   spriteLog?.push({ sheet: spriteSheet, frameX, frameY, destX, destY, flipX });
+  const source = darkOverworldObjectSheet(spriteSheet);
   ctx.save();
   if (flipX) {
     ctx.translate((destX + 16) * scale, destY * scale);
     ctx.scale(-1, 1);
     ctx.drawImage(
-      spriteSheet,
+      source,
       frameX,
       frameY,
       16,
@@ -646,7 +684,7 @@ export function drawSprite(
     );
   } else {
     ctx.drawImage(
-      spriteSheet,
+      source,
       frameX,
       frameY,
       16,

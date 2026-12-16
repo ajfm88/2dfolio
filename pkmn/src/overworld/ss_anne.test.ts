@@ -39,7 +39,8 @@ import { getDockDepartureVisual } from './dock_departure_overlay';
 import { getTileAnimationState } from './tile_animation';
 
 const map = (name: string): MapData => JSON.parse(readFileSync(`data/maps/${name}.json`, 'utf8')) as MapData;
-const live = host as typeof host & { handleBlackoutWarp(): void; defeatedTrainers: Set<string> };
+const live = host as typeof host & { handleBlackoutWarp(): void; defeatedTrainers: Set<string>;
+  warpTransition: { phase: 'fade' | 'loading' | 'dark'; pending: Promise<void> | null } | null };
 const programs = (commands: ScriptCommand[]) => commands.flatMap(command => command.type === 'printText' ? [command.program] : []);
 const context = (): TextHandlerContext => ({
   hasFlag, bag: host.bag, ownedCount: 0, facing: 'down', step: { x: 11, y: 13 }, party: host.playerParty,
@@ -100,14 +101,14 @@ function pathToWarp(destination: string, destinationWarpId?: number, sourceWarp?
 }
 
 async function walkToWarp(
-  destination: string, destinationWarpId?: number, sourceWarp?: { x: number; y: number }, blockedRetries = 0,
+  destination: string, destinationWarpId?: number, sourceWarp?: { x: number; y: number }, blockedRetries = 0, stopAtDark = false,
 ): Promise<Direction> {
   const source = host.gameMap.mapData!.name;
   const path = pathToWarp(destination, destinationWarpId, sourceWarp);
   const retry = async (): Promise<Direction> => {
     if (blockedRetries >= 8) throw new Error(`blocked by moving NPCs after 8 route retries from ${source} to ${destination}:${destinationWarpId}`);
     for (let frame = 0; frame < 80; frame++) { tick(); await Promise.resolve(); }
-    return walkToWarp(destination, destinationWarpId, sourceWarp, blockedRetries + 1);
+    return walkToWarp(destination, destinationWarpId, sourceWarp, blockedRetries + 1, stopAtDark);
   };
   if (!path) return retry();
   if (path.length === 0 && !host.ow.standingOnWarp) {
@@ -117,11 +118,15 @@ async function walkToWarp(
     for (let frame = 0; frame < 80 && host.gameMap.mapData?.name === source
       && host.player.mapStepX === x && host.player.mapStepY === y; frame++) {
       tick([direction]); await Promise.resolve();
+      if (stopAtDark && host.gameMap.mapData?.name !== source && live.warpTransition) {
+        await live.warpTransition.pending;
+        if (live.warpTransition?.phase === 'dark') return direction;
+      }
     }
     if (host.gameMap.mapData?.name === source && host.player.mapStepX === x && host.player.mapStepY === y)
       return retry();
     for (let frame = 0; frame < 120 && host.state !== 'overworld'; frame++) { tick(); await Promise.resolve(); }
-    return walkToWarp(destination, destinationWarpId, sourceWarp);
+    return walkToWarp(destination, destinationWarpId, sourceWarp, 0, stopAtDark);
   }
   for (const direction of path) {
     const x = host.player.mapStepX, y = host.player.mapStepY;
@@ -129,10 +134,20 @@ async function walkToWarp(
     for (let frame = 0; frame < 80 && host.gameMap.mapData?.name === source
       && host.player.mapStepX === x && host.player.mapStepY === y; frame++) {
       tick([direction]); await Promise.resolve();
+      if (stopAtDark && host.gameMap.mapData?.name !== source && live.warpTransition) {
+        await live.warpTransition.pending;
+        if (live.warpTransition?.phase === 'dark') return direction;
+      }
     }
     if (host.gameMap.mapData?.name === source && host.player.mapStepX === x && host.player.mapStepY === y)
       return retry();
-    for (let frame = 0; frame < 120 && host.state !== 'overworld'; frame++) { tick(); await Promise.resolve(); }
+    for (let frame = 0; frame < 120 && host.state !== 'overworld'; frame++) {
+      tick(); await Promise.resolve();
+      if (stopAtDark && host.gameMap.mapData?.name !== source && live.warpTransition) {
+        await live.warpTransition.pending;
+        if (live.warpTransition?.phase === 'dark') return direction;
+      }
+    }
     if (host.gameMap.mapData?.name !== source) return direction;
   }
   if (host.gameMap.mapData?.name === source && host.ow.standingOnWarp) {
@@ -921,17 +936,23 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
     for (let i = 0; i < doors.length; i++) {
       const door = doors[i], cabinDoor = cabinDoors[i];
       await world('SSAnne1F', door.x, door.y + 1, []);
-      const enteredFacing = await walkToWarp('SSAnne1FRooms', i, { x: door.x, y: door.y });
+      const enteredFacing = await walkToWarp('SSAnne1FRooms', i, { x: door.x, y: door.y }, 0, true);
       expect(host.gameMap.mapData?.name).toBe('SSAnne1FRooms');
+      await live.warpTransition!.pending;
+      expect(live.warpTransition?.phase).toBe('dark');
       expect([host.player.mapStepX, host.player.mapStepY]).toEqual([cabinDoor.x, cabinDoor.y]);
       expect(enteredFacing).toBe('up');
-      expect(host.player.direction).toBe(enteredFacing);
+      expect(host.player.direction).toBe(enteredFacing); // arrival facing is read while the screen is black
+      await host.finishFade();
       expect(getPikachuSpawnState()).toBe(0);
-      const exitedFacing = await walkToWarp('SSAnne1F', i + 2, { x: cabinDoor.x, y: cabinDoor.y });
+      const exitedFacing = await walkToWarp('SSAnne1F', i + 2, { x: cabinDoor.x, y: cabinDoor.y }, 0, true);
       expect(host.gameMap.mapData?.name).toBe('SSAnne1F');
+      await live.warpTransition!.pending;
+      expect(live.warpTransition?.phase).toBe('dark');
       expect([host.player.mapStepX, host.player.mapStepY]).toEqual([door.x, door.y]);
       expect(exitedFacing).toBe('up');
-      expect(host.player.direction).toBe(exitedFacing);
+      expect(host.player.direction).toBe(exitedFacing); // arrival facing is read while the screen is black
+      if (i < doors.length - 1) await host.finishFade();
       expect(getPikachuSpawnState()).toBe(0);
     }
   });

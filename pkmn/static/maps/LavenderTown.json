@@ -107,7 +107,7 @@
     {
       "x": 3,
       "y": 5,
-      "destMap": "UnknownMap_141",
+      "destMap": "LavenderPokecenter",
       "destWarpId": 0
     },
     {
@@ -119,25 +119,25 @@
     {
       "x": 7,
       "y": 9,
-      "destMap": "UnknownMap_149",
+      "destMap": "MrFujisHouse",
       "destWarpId": 0
     },
     {
       "x": 15,
       "y": 13,
-      "destMap": "UnknownMap_150",
+      "destMap": "LavenderMart",
       "destWarpId": 0
     },
     {
       "x": 3,
       "y": 13,
-      "destMap": "UnknownMap_151",
+      "destMap": "LavenderCuboneHouse",
       "destWarpId": 0
     },
     {
       "x": 7,
       "y": 13,
-      "destMap": "UnknownMap_229",
+      "destMap": "NameRatersHouse",
       "destWarpId": 0
     }
   ],

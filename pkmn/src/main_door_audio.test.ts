@@ -7,6 +7,7 @@ vi.hoisted(() => {
 vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, consumeDebugWarp: () => null }));
 vi.mock('./renderer', () => ({
   getMonsterPalette: () => 'YELLOWMON', drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
+  withOverworldObjectPalette: (_register: number, _palette: unknown, draw: () => unknown) => draw(), applyBgShades: vi.fn(),
   beginSpriteLog: vi.fn(), endSpriteLog: () => [], drawZzzBubble: vi.fn(),
   getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {} }), getActivePalette: () => 'PALLET',
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
@@ -68,7 +69,7 @@ describe.each([
     await audio.playMusic(from); for (let i = 0; i < 5; i++) step();
     const sfxStart = tick;
     await audio.playSFX(sfx);
-    for (let i = 0; i < 8; i++) step(); // the port's 8-frame screen fade
+    for (let i = 0; i < 32; i++) step(); // the port's 32-frame screen fade
     await host.handleWarpLoad(dest, 0);
     expect(audio.isAudioFadingOut()).toBe(false);
 

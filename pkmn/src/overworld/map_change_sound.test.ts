@@ -30,12 +30,13 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
         sounds.set(`${name}:${index}`, mapChangeSound(map.mapData!.tileset, map.getTileAt(2 * warp.x, 2 * warp.y)));
       });
     }
-    // D1 checkpoint-02 adds 18 warps (Lavender Town and both Rock Tunnel floors): 250 + 18 = 268; Lavender Town adds five tile-$0B warps.
+    // D1 checkpoint-02 adds 18 warps (Lavender Town and both Rock Tunnel floors): 250 + 18 = 268.
+    // D2 checkpoint-01 adds the five buildings' two return mats each: 268 + 10 = 278. The existing five Lavender Town doors stay tile-$0B.
     // C1 checkpoint-01 adds 12 warps (Route 5, its gate, the Underground Path): 134 + 12 = 146; Route 5's three tile-$0B warps add 3 doors.
     // C1 checkpoint-02 adds 13 warps (Route 6 has 4, its gate 4, the Underground Path 3, the tunnel 2): 146 + 13 = 159.
     // C1 checkpoint-03 adds 13 warps; checkpoint-04 adds six house warps; checkpoint-05 adds two Fan Club exits; C2 checkpoint-01 adds 14 ship warps: 180 + 14 = 194.
     // C2 checkpoint-02 adds 22 cabin/B1F warps: 194 + 22 = 216; checkpoint-03 adds 25 upper-deck warps (216 → 241); checkpoint-04 adds the Captain's return warp. C3 checkpoint-04 adds the Gym's two exits (242 → 244).
-    expect(sounds.size).toBe(268);
+    expect(sounds.size).toBe(278);
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40.
