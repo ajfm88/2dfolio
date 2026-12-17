@@ -163,11 +163,21 @@ Walkability check: `isWalkable(tileX, tileY)` checks tile at `(tileX, tileY + 1)
 
 D1 checkpoint-01 adds Route 9, Route 10 and Rock Tunnel Pokecenter. Cerulean east joins Route 9 at offset 4; Route 9 and Route 10 join at offset 0. D1 checkpoint-02 adds RockTunnel1F and RockTunnelB1F, including both Route 10 doors, eight reciprocal ladder warps, and the south exit. `resolveLastMap` returns Route10 for both floors, preserving the Center's LAST_MAP doors and the blackout/field-warp landing. Both floors are trainer maps, use the CAVE palette and `dungeon3` music, and keep their cartridge wild encounters.
 
-LavenderTown is an outdoor OVERWORLD map. Five cartridge doors enter the D2 buildings; the Pokemon Tower door (warp 1) stays shut because its map, `UnknownMap_142`, is not extracted until checkpoint-02, like every other unextracted door. The north edge connects to Route 10; unsupported south and west edges remain closed.
+LavenderTown is an outdoor OVERWORLD map. All six doors open: five buildings (D2 checkpoint-01) and PokemonTower1F (checkpoint-02). The north edge connects to Route 10; unsupported south and west edges remain closed.
 
 ### Lavender Town buildings (D2 checkpoint-01)
 
 The five extracted interiors use LavenderTown as their LAST_MAP parent and its LAVENDER palette. The Escape Rope and shared field-warp destination row lands at (3,6) facing down. The Center and Mart use pokecenter, Mr. Fuji and Cubone houses share lavender without restarting it, and Name Rater's house uses cities2.
+
+### Pokemon Tower 1F through 6F (D2 checkpoints 02–04)
+
+PokemonTower1F through PokemonTower6F are the extracted 10x9 CEMETERY floors. All use the GRAYMON palette and `pokemontower` music, resolve LAST_MAP to LavenderTown, and use GO_OUTSIDE on every source-CEMETERY warp. Floors 3F–6F join `TRAINER_MAPS`; each floor uses the ordinary trainer state machine, with 5F and 6F dispatched through their own map scripts first. The 3F/4F wild tables have rate 10 and Gastly/Haunter slots; 5F/6F have rate 15 with the source Cubone slot (level 20 on 5F, 22 on 6F). Toggle rows 58–64 are the 3F Escape Rope, 4F Elixer/Awakening/HP Up, 5F Nugget, and 6F Rare Candy/X Accuracy. The 1F–6F stairs connect both ways through 5F; 6F's stair to unnamed map `$94` keeps control on 6F. The two 1F door mats return to Lavender. Lavender's Tower approach is GO_OUTSIDE because its source tile is not `$0B`; the destination does not choose this sound (`home/overworld.asm`, `PlayMapChangeSound`).
+
+The 2F rival's map-script state machine is in `pokemon_tower_2f.ts`. It triggers at (15,5) or (14,6), records which side he is on, writes the live facings, waits six frames, then opens the text. A lost battle returns to the default state and keeps him visible. A win sets the beaten event and D-pad mask, prints the second text, runs Pikachu's right-side movement only when ON_LEFT is clear, then starts the rival's all-button-masked walk to the stairs. When movement ends, the script hides toggle row 57, clears the mask, restores map music and returns to state 0 (`scripts/PokemonTower2F.asm:20-125`, `scripts/PokemonTower2F_2.asm:1-12`).
+
+`pokemon_tower_5f.ts` checks the four purified-zone coordinates on each default pass. The first inside pass sets `IN_PURIFIED_ZONE` and `NO_BATTLES`, restores party HP, PP and status, then runs the three 8-frame white palette steps, two 3-frame delays on white, the three fade-in steps, and text 7. Further passes inside return without a trainer check or another heal; an outside pass clears both flags before the trainer check. A step into the zone can still roll its encounter before the next map-script pass. A lost-battle pass holds the zone event for J2 because the blackout host accepts only `trainerEngage` actions.
+
+`pokemon_tower_6f.ts` triggers the fixed internal wild species `$91` at level 30 on (10,16). Result 0 sets `BEAT_GHOST_MAROWAK` and prints text 7 around the species cry and 30-frame wait; this preserves the cartridge's POKÉ DOLL result-zero skip. RUN (result 2) pushes RIGHT to (11,16) with one `pushPlayer` press (`releaseJoyIgnore`: the mask clears when the press runs out). Like every simulated step it counts no step, poison or encounter, and Pikachu swaps places as usual. It then waits three frames and resets state 3 to 0. Lost battles reset state and the joypad mask; both 5F/6F trigger hold-backs on blackout passes remain J2. The 6F stair to `$94` stays unresolved (`scripts/PokemonTower5F.asm:16-50`, `scripts/PokemonTower6F.asm:25-97`).
 
 ## Map sprite sets (A5b2 data, A5b4 runtime)
 
@@ -667,7 +677,7 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `simulated_joypad.ts` | — | Raw RLE decoding, PewterGuys prefix overwrite, backwards input and independent NPC encoding (V2b CP2). Pure |
 | `sprite_collision.ts` | — | Screen basis, collision mask, screen edge, sprite in front, the Pikachu counter rule (A6c, pure) |
 | `sprites.ts` | — | `spriteTable()`, `updateSprites()` in slot order, `recordStepForPikachu()` (A6a, A6c) |
-| `ui_entry.ts` | — | A text box or menu opening over the map: `overworldUiOpen()`, `UiEntry`, `fontLoadedUpdateSprites()` (DisplayTextIDInit's UpdateSprites; A6c review R-2) |
+| `ui_entry.ts` | — | A text box or menu opening over the map: `overworldUiOpen()`, `UiEntry`, `fontLoadedUpdateSprites()` (DisplayTextIDInit's UpdateSprites; A6c review R-2). Each NPC's picture takes its live facing there too (`Npc.fontLoadedUpdate`), so a script's `faceNpc` with `write: 'live'` shows when the box opens |
 | `sprite_visibility.ts` | — | The sprite window, NPC and Pikachu UI footprints (`spriteCovered`, `pikachuCovered`), the image latch |
 | `player.ts` | — | Player input, collision, rendering; movement via `PlayerWalk` |
 | `npc.ts` | — | NPC sprites, dialogue, trainer detection, the beaten-trainer hook; movement via `NpcWalk` |

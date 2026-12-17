@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import { BattleState } from './battle_state';
-import { BattleScreen } from './battle_screen';
+import { BattleScreen, type BattleCell } from './battle_screen';
 import type { BattleSfx } from './battle_audio';
 import type { RawImage } from './battle_screen_render';
 import { BattleUnsupportedState } from './battle_move_data';
@@ -27,11 +27,15 @@ const BALL = { MASTER: 1, ULTRA: 2, GREAT: 3, POKE: 4 } as const;
 const TILE_COPY = 10;
 
 interface Rig { state: BattleState; screen: BattleScreen; host: SubanimationHost; plays: [number, number][]; frames: number;
-  obp0: number[] }
+  obp0: number[]; sweeps: number[]; sweepSnapshots: BattleCell[][][] }
 function rig(id: number, setup: Partial<{ item: number; battle: number; animData: number; shakes: number; ball: boolean }> = {}): Rig {
   const state = new BattleState(), screen = new BattleScreen(), plays: [number, number][] = [];
-  const r: Rig = { state, screen, plays, frames: 0, obp0: [], host: {
-    screen, audio: { play: sound => { plays.push([sound.id, r.frames]); return true; } },
+  const r: Rig = { state, screen, plays, frames: 0, obp0: [], sweeps: [], sweepSnapshots: [], host: {
+    screen, audio: { play: sound => { plays.push([sound.id, r.frames]); return true; }, writeSweep: value => {
+      r.sweeps.push(value);
+      r.sweepSnapshots.push(Array.from({ length: 8 }, (_, y) => Array.from({ length: 8 }, (_, i) =>
+        screen.at(11 + i, y) ?? ' ')));
+    } },
     renderTiles: { sprites: { width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) } },
     moveAnimationTiles: moveTiles, ballPoof, animations: data,
     ...(setup.ball === false ? {} : { ball: { toss: ballToss, tink } }),
@@ -116,10 +120,41 @@ describe('DoBallTossSpecialEffects (animations.asm:724-777)', () => {
     expect(r.plays).toEqual([[0x91, TILE_COPY + 4]]);
   });
 
-  it("a ghost's toss throws where the Marowak dodge would start: the ninth block, counter 3", () => {
-    const r = rig(ID.TOSS, { animData: 0x10 });
-    expect(() => run(r)).toThrow(BattleUnsupportedState);
-    expect(r.frames).toBe(TILE_COPY + 9 * 4); // counters 11..3 are nine blocks; the effect runs after each clean frame
+  it('a wild ghost slides right three columns across seven rows at counters 3, 2 and 1, without adding frames', () => {
+    const ghost = rig(ID.TOSS, { animData: 0x10 }), ordinary = rig(ID.TOSS);
+    for (const r of [ghost, ordinary]) for (let y = 0; y < 8; y++) for (let x = 11; x <= 18; x++)
+      r.screen.put(x, y, String.fromCharCode(75 + x - 11));
+    const frames = run(ghost), ordinaryFrames = run(ordinary);
+    expect(frames).toBe(TILE_COPY + 11 * 4);
+    expect(frames).toBe(ordinaryFrames);
+    expect(ghost.sweeps).toEqual([0x08, 0x08, 0x08]);
+    for (const [step, expected] of [
+      [1, ['K', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']],
+      [2, ['K', 'K', 'K', 'L', 'M', 'N', 'O', 'P']],
+      [3, ['K', 'K', 'K', 'K', 'L', 'M', 'N', 'O']],
+    ] as const) {
+      expect(ghost.sweepSnapshots[step - 1]!.slice(0, 7)).toEqual(Array.from({ length: 7 }, () => expected));
+      expect(ghost.sweepSnapshots[step - 1]![7]).toEqual([...'KLMNOPQR']);
+    }
+    expect(ghost.screen.at(11, 0)).toBe('K'); // the unswept left column is smeared in behind the picture.
+    expect(ghost.screen.at(18, 0)).toBe('O'); // its right edge advances onto column 18.
+  });
+
+  it.each([['Master', BALL.MASTER], ['Ultra', BALL.ULTRA]] as const)('a %s Ball still flashes at every block when a ghost dodges it', (_name, item) => {
+    const r = rig(ID.ULTRATOSS, { item, animData: 0x10 }); run(r);
+    // animations.asm:725-731 runs before the ghost branch: $F0, then its XOR-$3C complement, block by block.
+    expect(Array.from({ length: 11 }, (_, k) => r.obp0[TILE_COPY + k * 3]))
+      .toEqual(Array.from({ length: 11 }, (_, k) => k % 2 ? 0xf0 ^ 0x3c : 0xf0));
+    expect(r.sweeps).toEqual([0x08, 0x08, 0x08]);
+  });
+
+  it('a trainer battle with ghost animation data keeps the ordinary blocked-ball toss', () => {
+    const r = rig(ID.TOSS, { battle: 2, animData: 0x10 });
+    for (let y = 0; y < 7; y++) for (let x = 11; x <= 18; x++) r.screen.put(x, y, 'A');
+    expect(run(r)).toBe(TILE_COPY + 10 * 4);
+    expect(r.sweeps).toEqual([]);
+    expect(Array.from({ length: 7 }, (_, y) => Array.from({ length: 8 }, (_, i) => r.screen.at(11 + i, y))))
+      .toEqual(Array.from({ length: 7 }, () => Array.from({ length: 8 }, () => 'A')));
   });
 
   it('without the ball sounds bound the toss throws before any sound', () => {

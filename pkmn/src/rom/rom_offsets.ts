@@ -358,6 +358,9 @@ export const PIKACHU_EMOTION_SPRITES: Record<string, PikachuEmotionEntry> = {
   'e63f7': { offset: symToOffset(0x39, 0x63f7), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'e6587': { offset: symToOffset(0x39, 0x6587), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'e6646': { offset: symToOffset(0x39, 0x6646), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
+  // D2 checkpoint-02: PikachuScared1GFX / PikachuScared2GFX.
+  'e6e6f': { offset: symToOffset(0x39, 0x6e6f), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
+  'e6fff': { offset: symToOffset(0x39, 0x6fff), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'f0cf4': { offset: symToOffset(0x3c, 0x4cf4), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 },
   'f0abf': { offset: symToOffset(0x3c, 0x4abf), type: 'pic', width: 40, height: 40, tilesWide: 5, dataSize: 400 }, // PikachuSurprised1Pic
   'f0b64': { offset: symToOffset(0x3c, 0x4b64), type: 'gfx', width: 40, height: 40, tilesWide: 5, dataSize: 400 }, // PikachuSurprised2GFX
@@ -420,6 +423,15 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   MrFujisHouse: { offset: symToOffset(0x07, 0x51b4), bank: 0x07, count: 6 },
   LavenderCuboneHouse: { offset: symToOffset(0x07, 0x52ba), bank: 0x07, count: 2 },
   NameRatersHouse: { offset: symToOffset(0x07, 0x535c), bank: 0x07, count: 1 },
+  // D2 checkpoint-02 (scripts/PokemonTower{1F,2F}.asm).
+  PokemonTower1F: { offset: symToOffset(0x18, 0x4430), bank: 0x18, count: 5 },
+  PokemonTower2F: { offset: symToOffset(0x18, 0x45da), bank: 0x18, count: 2 },
+  // D2 checkpoint-03 (scripts/PokemonTower{3F,4F}.asm).
+  PokemonTower3F: { offset: symToOffset(0x18, 0x46d4), bank: 0x18, count: 4 },
+  PokemonTower4F: { offset: symToOffset(0x18, 0x47fe), bank: 0x18, count: 6 },
+  // D2 checkpoint-04 (scripts/PokemonTower{5F,6F}.asm).
+  PokemonTower5F: { offset: symToOffset(0x18, 0x498a), bank: 0x18, count: 7 },
+  PokemonTower6F: { offset: symToOffset(0x18, 0x4ba0), bank: 0x18, count: 7 },
   Route5: { offset: symToOffset(0x15, 0x56c9), bank: 0x15, count: 1 },
   Route5Gate: { offset: symToOffset(0x07, 0x58ae), bank: 0x07, count: 3 },
   UndergroundPathRoute5: { offset: symToOffset(0x17, 0x55bb), bank: 0x17, count: 1 },
@@ -544,6 +556,8 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   billsHouseEnterSeparatorNotDown: { offset: symToOffset(0x07, 0x6152), length: 8 },
   billsHouseExitSeparator: { offset: symToOffset(0x07, 0x61dc), length: 3 },
   pokemonFanClubPikachuRunsToClefairy: { offset: symToOffset(0x16, 0x5a8c), length: 7 },
+  // scripts/PokemonTower2F_2.asm loads this address; the identical Viridian program is at a different address.
+  pokemonTower2F: { offset: symToOffset(0x3c, 0x5e2b), length: 5 },
 } as const;
 
 // Internal trade movie graphics and tilemaps (pret symbols).

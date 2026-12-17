@@ -218,6 +218,13 @@ const ANIM_SCRIPTS: Record<number, PikachuAnimScript> = {
     frames: [d(8), o(12), d(8), o(12)],
     duration: 50,
   },
+  // Script 22 — Scared in Pokemon Tower: BGFrames_5, then BGFrames_28.
+  22: {
+    baseFace: `${P}/unknown_e6e6f.png`,
+    overlays: [{ path: `${P}/unknown_e6fff.png`, x: 0, y: 0 }],
+    frames: [d(8), o(100)],
+    duration: 40,
+  },
   // Confused: BGFrames_5 holds base; BGFrames_29 delays 16 then shows tilemap 37 for 16, twice.
   23: {
     baseFace: `${P}/unknown_e718f.png`,
@@ -299,6 +306,9 @@ export function selectPikachuEmotion(party: BattlePokemon[], mapName?: string, b
     if (pikachu.status === 'SLP') return 11;
     if (pikachu.status !== null) return 28;
   }
+  if (mapName === 'PokemonTower1F' || mapName === 'PokemonTower2F' || mapName === 'PokemonTower3F'
+      || mapName === 'PokemonTower4F' || mapName === 'PokemonTower5F' || mapName === 'PokemonTower6F'
+      || mapName === 'PokemonTower7F') return 22;
   const scriptNum = getScriptFromMatrix(pikachuHappiness, pikachuMood);
   return ANIM_SCRIPTS[scriptNum] ? scriptNum : 1;
 }

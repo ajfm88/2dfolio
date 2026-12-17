@@ -44,7 +44,7 @@ import { setFlag, hasFlag, clearFlag, setMapScript } from '../events';
 import { hideObject, showObject, toggleableObjectList } from '../overworld/toggleable_objects';
 import { setJoyIgnore } from '../input/joy_ignore';
 import { SimulatedJoypad } from '../overworld/simulated_joypad';
-import { GB_FADE_FRAMES } from '../overworld/gb_fade';
+import { gbFadeFrames } from '../overworld/gb_fade';
 import { isBikeRiding } from '../overworld/bicycle';
 import { playCry, playSFX, isSoundFinished } from '../audio';
 import type { Direction } from '../core';
@@ -102,6 +102,7 @@ export type ScriptAction =
   | { type: 'nameRaterNamingScreen'; speciesName: string; dex: number; saved: FieldScreenSnapshot; finish(name: string | null): void }
   | { type: 'catchDemo'; battleType: CatchDemoBattleType; species: string; level: number }
   | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
+  | { type: 'startWildBattle'; species: string | number; level: number }
   | { type: 'warp'; map: string; warpId: number }
   | { type: 'openStartMenu' }
   | { type: 'townMap' }
@@ -125,8 +126,9 @@ let scriptWaitElapsed = 0;
 let scriptWaitOnFrame: ((elapsed: number) => void) | null = null;
 let scriptFade: { direction: 'out' | 'in'; frames: number; elapsed: number } | null = null;
 // GBFadeOutToBlack / GBFadeInFromBlack (overworld/gb_fade.ts): the live state object, so the renderer can key its capture to it.
-export interface ScriptGbFade { readonly direction: 'out' | 'in'; elapsed: number }
+export interface ScriptGbFade { readonly direction: 'out' | 'in'; readonly palette: 'black' | 'white'; elapsed: number }
 let scriptGbFade: ScriptGbFade | null = null;
+let scriptGbFadeWhiteHold = false;
 let scriptAsyncPending = false;
 let scriptBattlePending = false;
 let lastBattleWon = true; // wBattleResult == 0 for the most recent battle
@@ -164,7 +166,7 @@ let pendingPikachuSpawnState: PikachuSpawnState | null = null;
 // Pikachu's facing as DisplayTextIDInit saved it; CloseTextDisplay restores it
 let savedPikachuFacing: Direction | null = null;
 // pushPlayer: one simulated joypad step in progress
-let scriptPush: { dir: Direction; started: boolean } | null = null;
+let scriptPush: { dir: Direction; started: boolean; releaseJoyIgnore: boolean } | null = null;
 // moveParallel: the player's presses, waiting for the NPC to begin its step `fromNpcStep`
 let scriptParallel: { playerPath: Direction[]; fromNpcStep: number; playerStarted: boolean } | null = null;
 let pikachuDrawingDisabled = false; // DisablePikachuOverworldSpriteDrawing / Enable counterpart
@@ -245,6 +247,11 @@ export function getScriptGbFade(): ScriptGbFade | null {
   return scriptGbFade;
 }
 
+/** A completed white-out remains over the captured field until its white-in starts or completes. */
+export function isScriptGbFadeWhiteHeld(): boolean {
+  return scriptGbFadeWhiteHold;
+}
+
 /** Find an NPC by ID (checks both map NPCs and script-created NPCs). */
 /** The current map's NPC behind a toggle index, as IsObjectHidden pairs them: `undefined` when the toggle is
  *  another map's row, `null` when it is this map's but no NPC stands in that object's place. */
@@ -284,6 +291,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptAsyncPending = false;
   scriptFade = null;
   scriptGbFade = null;
+  scriptGbFadeWhiteHold = false;
   scriptWhiteCleared = scriptWhite; // a replaced script must not leave the screen white
   scriptWhite = false;
   scriptAwaitInteraction = null;
@@ -497,10 +505,17 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
   // GBFadeOutToBlack / GBFadeInFromBlack: four palettes of DelayFrames(8), then the script continues (overworld/gb_fade.ts)
   if (scriptGbFade) {
-    scriptGbFade.elapsed++;
-    if (scriptGbFade.elapsed >= GB_FADE_FRAMES) {
+    const completedFade = scriptGbFade;
+    completedFade.elapsed++;
+    if (completedFade.elapsed >= gbFadeFrames(completedFade.palette)) {
       scriptGbFade = null;
       advanceScript(activeScript);
+      if (completedFade.palette === 'white') {
+        scriptGbFadeWhiteHold = completedFade.direction === 'out';
+        // GBFadeOutToWhite returns into Delay3 on the same CPU tick. GBFadeInFromWhite
+        // returns into DisplayTextID on its final DelayFrames tick.
+        return runScript(deps, isPass, displayAdvanced);
+      }
     }
     return null;
   }
@@ -548,6 +563,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
   if (scriptPush) {
     if (scriptPush.started && !player.isBusy) {
       player.finishLanding();
+      if (scriptPush.releaseJoyIgnore) setJoyIgnore('none');
       scriptPush = null;
       advanceScript(activeScript);
       return null;
@@ -734,6 +750,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       break;
     case 'displayOpen':
       scriptDisplayStarted = true;
+      if (cmd.playerFacing) player.direction = cmd.playerFacing;
       textBox.open({ autoBox: cmd.autoBox ?? mapAutoTextBox(deps.gameMap.mapData?.name ?? ''), spriteUpdate: cmd.spriteUpdate, windowUp: cmd.windowUp });
       if (npcCloseFacings.size) {
         const saved = [...npcCloseFacings];
@@ -1006,7 +1023,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     }
 
     case 'gbFade':
-      scriptGbFade = { direction: cmd.direction, elapsed: 0 };
+      scriptGbFade = { direction: cmd.direction, palette: cmd.palette ?? 'black', elapsed: 0 };
       break;
 
     case 'faceNpc': {
@@ -1054,7 +1071,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
     case 'pushPlayer':
       player.cancelMovement();
-      scriptPush = { dir: cmd.direction, started: false };
+      scriptPush = { dir: cmd.direction, started: false, releaseJoyIgnore: cmd.releaseJoyIgnore ?? false };
       break;
 
     case 'stopPlayer':
@@ -1181,6 +1198,10 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       scriptBattlePending = true; // the battle's end resumes the script, as for 'startBattle'
       return { type: 'catchDemo', battleType: cmd.battleType, species: cmd.species, level: cmd.level };
 
+    case 'startWildBattle':
+      scriptBattlePending = true;
+      return { type: 'startWildBattle', species: cmd.species, level: cmd.level };
+
     case 'moveParallel': {
       const npc = lookupNpc(cmd.npcId, npcs);
       if (npc) {
@@ -1233,6 +1254,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
         }
       }
       advanceScript(activeScript);
+      if (cmd.inPass) return runScript(deps, isPass, displayAdvanced);
       break;
 
     case 'pikachuToNurse': {
@@ -1446,6 +1468,10 @@ function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMo
     // MtMoonB2FMoveSuperNerdScript: b = SPRITE_FACING_LEFT, PikachuMovementData_AvoidHelixFossil
     program = 'mtMoonAvoidHelixFossil';
     side = 'left';
+  } else if (caller === 'pokemonTower2F') {
+    // PokemonTower2FPikachuMovementScript: b = SPRITE_FACING_RIGHT.
+    program = 'pokemonTower2F';
+    side = 'right';
   } else if (caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2') {
     program = caller;
     side = caller === 'billsHouseWatchPlayer1' ? 'up' : 'right';
@@ -1459,7 +1485,7 @@ function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMo
   pikachuFollower.startMovement(getPikachuMovementData(), pikachuMovementProgram(program),
     gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY), player);
   return { refresh: caller === 'viridianStepAside' || caller === 'oaksLab'
-    || caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2' };
+    || caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2' || caller === 'pokemonTower2F' };
 }
 
 /** PikachuWalksToNurseJoy.GetMovementData: null when Pikachu is above the player. */

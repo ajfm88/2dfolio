@@ -56,6 +56,9 @@ export class BattleAudio {
       setMute: value => { this.muteAudioAndPauseMusic = value; } };
   }
 
+  /** DoBallTossSpecialEffects writes rAUD1SWEEP directly, outside any sound. */
+  writeSweep(value: number): void { this.sfx.writeSweep(value); }
+
   /** Return the page's engines to their exact previous owners; safe to call twice. */
   dispose(): void { this.restoreHooks?.(); this.restoreHooks = null; }
 

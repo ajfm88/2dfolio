@@ -8,6 +8,7 @@
 
 import type { Player } from './player';
 import type { GameMap } from './map';
+import type { Npc } from './npc';
 import type { PikachuFollower } from '../pikachu/pikachu_follower';
 import { uiTiles } from '../renderer/ui_tiles';
 
@@ -72,7 +73,8 @@ export function setOpeningSpriteUpdates(enabled: boolean): void {
 /**
  * One opening, in source order. `captureLayer` draws the state's UI layer and registers
  * its tiles (main.ts: `captureUi(drawUiLayer)`).
- *   - Usually DisplayTextIDInit draws the box, then runs UpdateSprites.
+ *   - Usually DisplayTextIDInit draws the box, then runs UpdateSprites: every NPC's picture takes its live facing
+ *     (a script's SetSpriteFacingDirection shows here), then Pikachu.
  *   - Talking to Pikachu (`pikachu_emotion`): InitializePikachuTextID sets
  *     wAutoTextBoxDrawingControl, so DisplayTextIDInit draws no border and its
  *     UpdateSprites sees the bare map — the face-player turn happens there. The portrait's
@@ -86,9 +88,11 @@ export function openOverworldUi(
   gameMap: GameMap,
   pikachuFollower: PikachuFollower | undefined,
   captureLayer: () => void,
+  npcs: readonly Npc[] = [],
 ): void {
   const updateOpeningSprites = openingSpriteUpdates;
   openingSpriteUpdates = true; // DisplayTextIDInit tests and clears BIT_NO_SPRITE_UPDATES.
+  if (updateOpeningSprites) for (const npc of npcs) npc.fontLoadedUpdate();
   if (!pikachuFollower?.visible) return;
   if (!updateOpeningSprites) {
     captureLayer();

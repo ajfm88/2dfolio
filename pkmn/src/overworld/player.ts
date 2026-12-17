@@ -107,7 +107,7 @@ export class Player {
 
   /** The facing the sprite shows (wSpritePlayerStateData1FacingDirection). */
   get direction(): Direction { return this.walk.facing; }
-  set direction(dir: Direction) { this.walk.facing = dir; }
+  set direction(dir: Direction) { this.walk.turnTo(dir); }
 
   async loadSprite(): Promise<void> {
     [this.walkingSheet, this.bikeSheet] = await Promise.all([

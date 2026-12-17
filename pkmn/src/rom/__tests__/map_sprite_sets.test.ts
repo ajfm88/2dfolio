@@ -31,6 +31,7 @@ const CURRENT_MAPS = [
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
   'PokemonFanClub',
   'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
+  'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -127,6 +128,12 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   MrFujisHouse: ['super_nerd', 'little_girl', 'monster', 'monster', 'mr_fuji', 'pokedex'],
   LavenderCuboneHouse: ['monster', 'brunette_girl'],
   NameRatersHouse: ['silph_president'],
+  PokemonTower1F: ['link_receptionist', 'middle_aged_woman', 'balding_guy', 'girl', 'channeler'],
+  PokemonTower2F: ['blue', 'channeler'],
+  PokemonTower3F: ['channeler', 'channeler', 'channeler', 'poke_ball'],
+  PokemonTower4F: ['channeler', 'channeler', 'channeler', 'poke_ball', 'poke_ball', 'poke_ball'],
+  PokemonTower5F: ['channeler', 'channeler', 'channeler', 'channeler', 'channeler', 'poke_ball'],
+  PokemonTower6F: ['channeler', 'channeler', 'channeler', 'poke_ball', 'poke_ball'],
   RedsHouse1F: ['mom'],
   RedsHouse2F: [],
   BluesHouse: ['daisy', 'daisy', 'pokedex'],
@@ -197,6 +204,8 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   VermilionPidgeyHouse: 3, VermilionOldRodHouse: 2, VermilionTradeHouse: 2,
   // C1 checkpoint-05: Pikachu plus the six distinct walking Fan Club pictures.
   PokemonFanClub: 7,
+  // D2 checkpoint-02: Pikachu plus each distinct walking picture on the two indoor Tower floors.
+  PokemonTower1F: 6, PokemonTower2F: 3, PokemonTower3F: 2, PokemonTower4F: 2, PokemonTower5F: 2, PokemonTower6F: 2,
 };
 
 function fileOff(bank: number, addr: number): number {

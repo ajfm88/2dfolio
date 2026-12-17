@@ -4,7 +4,7 @@ export {
   initScript, updateScript, getActiveScript,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript,
   setLastBattleWon, wasLastBattleWon,
-  getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, lookupNpc,
+  getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderMenuSession,
 } from './script_controller';

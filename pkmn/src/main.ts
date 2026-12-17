@@ -36,7 +36,7 @@ import { battleTransition } from './overworld/battle_transition';
 import { TransitionScreen } from './overworld/transition_screen';
 import { captureTransitionMap, captureTransitionScene, renderTransitionScreen } from './overworld/transition_screen_render';
 import type { TransitionCapture } from './overworld/transition_screen_render';
-import { FADE_TO_BLACK, GB_FADE_FRAMES, GB_FADE_STEP_FRAMES, gbFadeTriple } from './overworld/gb_fade';
+import { FADE_FROM_WHITE, FADE_TO_BLACK, GB_FADE_FRAMES, GB_FADE_STEP_FRAMES, gbFadeTriple } from './overworld/gb_fade';
 import { getMapPalOffset, getMapPaletteRegisters, gbPalNormal, loadMapPalette, resetMapPalette,
   restoreMapPalOffset, setMapBGP, setMapPalOffset, setMapPaletteRegisters } from './overworld/map_palette';
 import {
@@ -181,7 +181,7 @@ import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
   initScript, updateScript as runScript, getActiveScript,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon,
-  getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, lookupNpc,
+  getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderMenuSession,
 } from "./script";
@@ -935,7 +935,7 @@ const EVOLUTION_ANIM_CYCLES = 8;       // assembly: lb bc, $1, $10 → c decreme
  */
 const BATTLE_RETURN_WHITE_FRAMES = 10;
 /** home/fade.asm FadePal7, FadePal6, FadePal5: [rBGP, rOBP0, rOBP1]. */
-const BATTLE_RETURN_FADE: readonly (readonly [number, number, number])[] = [[0x40, 0x40, 0x40], [0x90, 0x80, 0x90], [0xe4, 0xd0, 0xe0]];
+const BATTLE_RETURN_FADE = FADE_FROM_WHITE;
 const BATTLE_RETURN_FADE_STEP_FRAMES = 8;
 let battleReturn: { program: Generator<void, void, void>; bgp: number | null } | null = null;
 
@@ -1459,6 +1459,12 @@ const MAP_MUSIC: Record<string, string> = {
   MrFujisHouse: 'lavender',
   LavenderCuboneHouse: 'lavender',
   NameRatersHouse: 'cities2',
+  PokemonTower1F: 'pokemontower',
+  PokemonTower2F: 'pokemontower',
+  PokemonTower3F: 'pokemontower',
+  PokemonTower4F: 'pokemontower',
+  PokemonTower5F: 'pokemontower',
+  PokemonTower6F: 'pokemontower',
   // Routes
   Route1: 'routes1',
   Route22: 'routes1',
@@ -1918,13 +1924,25 @@ let scriptGbCapture: { owner: ScriptGbFade; capture: TransitionCapture; screen: 
  */
 function renderScriptGbFade(): boolean {
   const fade = getScriptGbFade();
-  if (!fade) { scriptGbCapture = null; return false; }
+  if (!fade) {
+    if (isScriptGbFadeWhiteHeld() && scriptGbCapture) {
+      const { capture, screen } = scriptGbCapture;
+      drawOverworldTransitionPalette(capture, screen, [0x00, 0x00, 0x00], false);
+      return true;
+    }
+    scriptGbCapture = null;
+    return false;
+  }
   if (scriptGbCapture?.owner !== fade) {
-    const capture = captureOverworldTransition();
-    scriptGbCapture = { owner: fade, capture, screen: new TransitionScreen(capture.slots, getSpriteIndex()) };
+    if (fade.palette === 'white' && fade.direction === 'in' && isScriptGbFadeWhiteHeld() && scriptGbCapture) {
+      scriptGbCapture.owner = fade;
+    } else {
+      const capture = captureOverworldTransition();
+      scriptGbCapture = { owner: fade, capture, screen: new TransitionScreen(capture.slots, getSpriteIndex()) };
+    }
   }
   const { capture, screen } = scriptGbCapture;
-  drawOverworldTransitionPalette(capture, screen, gbFadeTriple(fade.direction, fade.elapsed), false);
+  drawOverworldTransitionPalette(capture, screen, gbFadeTriple(fade.direction, fade.elapsed, fade.palette), false);
   return true;
 }
 
@@ -2913,6 +2931,18 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
           gymLeaderNo: scriptAction.gymLeaderNo,
         });
         break;
+      case 'startWildBattle': {
+        // The map script writes an internal species byte (wCurOpponent), as the original
+        // Marowak event does; live party factories take the corresponding Pokédex number.
+        const species = typeof scriptAction.species === 'number'
+          ? POKEDEX_ORDER[scriptAction.species - 1]
+          : scriptAction.species;
+        if (species === undefined) throw new RangeError(`startWildBattle: invalid internal species ${scriptAction.species}`);
+        const enemy = createPokemon(species, scriptAction.level);
+        if (!enemy) throw new Error(`startWildBattle: unknown species ${scriptAction.species}`);
+        startBattle(enemy);
+        break;
+      }
       case 'warp':
         warpToMap(scriptAction.map, scriptAction.warpId, false, undefined, 'go_inside'); // Oak's PlayMapChangeSound.
         break;
@@ -3014,7 +3044,7 @@ function checkUiEntry(): void {
     reconcilePoisonFaint = false;
     pikachuFollower.reconcileStorageParty(playerParty);
   }
-  openOverworldUi(state, player, gameMap, pikachuFollower, () => { captureCurrentUi(drawUiLayer); });
+  openOverworldUi(state, player, gameMap, pikachuFollower, () => { captureCurrentUi(drawUiLayer); }, npcs);
 }
 
 function runDueTicks(now: number): boolean {

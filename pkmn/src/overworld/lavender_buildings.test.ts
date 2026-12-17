@@ -57,7 +57,7 @@ describe('D2 checkpoint-01 Lavender buildings', () => {
     const town = map('LavenderTown');
     expect(town.warps).toEqual([
       { x: 3, y: 5, destMap: 'LavenderPokecenter', destWarpId: 0 },
-      { x: 14, y: 5, destMap: 'UnknownMap_142', destWarpId: 0 },
+      { x: 14, y: 5, destMap: 'PokemonTower1F', destWarpId: 0 },
       { x: 7, y: 9, destMap: 'MrFujisHouse', destWarpId: 0 },
       { x: 15, y: 13, destMap: 'LavenderMart', destWarpId: 0 },
       { x: 3, y: 13, destMap: 'LavenderCuboneHouse', destWarpId: 0 },

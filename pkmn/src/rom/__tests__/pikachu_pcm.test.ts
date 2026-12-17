@@ -20,6 +20,7 @@ const committed = (root: 'data' | 'static', number: number): string =>
 const CLIPS = [
   { number: 1, bank: 0x21, addr: 0x4000, length: 2327, next: 0x491a },
   { number: 4, bank: 0x21, addr: 0x59ee, length: 4087, next: null },
+  { number: 5, bank: 0x22, addr: 0x4000, length: 4159, next: null },
   { number: 11, bank: 0x24, addr: 0x4000, length: 1823, next: 0x4722 },
   { number: 17, bank: 0x34, addr: 0x4000, length: 2143, next: null },
   { number: 28, bank: 0x35, addr: 0x4b5a, length: 4679, next: null },
@@ -29,8 +30,8 @@ const CLIPS = [
 ] as const;
 
 describe('Pikachu\'s clips: the committed files (opening checkpoint-03, data only)', () => {
-  it('setup writes exactly the eight clips used by the title, battle, status screen and Bill\'s PC, with identical static mirrors', () => {
-    expect([...PIKACHU_CLIP_NUMBERS]).toEqual([1, 4, 9, 11, 17, 19, 26, 28, 35, 37, 40]);
+  it('setup writes all 12 used clips, including Fan Club cry 5, with identical static mirrors', () => {
+    expect([...PIKACHU_CLIP_NUMBERS]).toEqual([1, 4, 5, 9, 11, 17, 19, 26, 28, 35, 37, 40]);
     const names = PIKACHU_CLIP_NUMBERS.map(number => `pikachu_cry_${number}.json`).sort();
     for (const root of ['data', 'static'] as const) {
       expect(readdirSync(resolve(GAME, root, 'audio/pikachu_cries')).sort()).toEqual(names);

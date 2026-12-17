@@ -67,6 +67,12 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'S.S. Anne B1F cabins', map: 'SSAnneB1FRooms', warpId: 0 },
   { label: 'S.S. Anne Kitchen', map: 'SSAnneKitchen', warpId: 0 },
   { label: 'Pokémon Fan Club', map: 'PokemonFanClub', warpId: 0, stepPos: { x: 2, y: 6 } },
+  { label: 'Pokémon Tower 1F', map: 'PokemonTower1F', warpId: 0 },
+  { label: 'Pokémon Tower 2F', map: 'PokemonTower2F', warpId: 1 },
+  { label: 'Pokémon Tower 3F', map: 'PokemonTower3F', warpId: 1 },
+  { label: 'Pokémon Tower 4F', map: 'PokemonTower4F', warpId: 1 },
+  { label: 'Pokémon Tower 5F', map: 'PokemonTower5F', warpId: 0 },
+  { label: 'Pokémon Tower 6F', map: 'PokemonTower6F', warpId: 0 },
   // Routes
   { label: 'Route 1',        map: 'Route1',        warpId: 0, stepPos: { x: 5, y: 17 } },
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },

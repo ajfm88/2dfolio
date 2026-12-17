@@ -6,7 +6,6 @@ import * as slides from './battle/battle_slides';
 import * as balls from './battle/battle_ball_animation';
 import * as sessions from './battle/battle_session';
 import {BattleAudio} from './battle/battle_audio';
-import {BattleUnsupportedState} from './battle/battle_move_data';
 import {D} from './battle/battle_end_state';
 import {I} from './battle/battle_item_state';
 import {W_SPRITE_FLIPPED} from './battle/battle_state';
@@ -223,12 +222,13 @@ it.each([{data:0x63,item:4,cues:[193,195,194,195],last:166,wait:54+40+3+178+40+3
   expect(cells(s.screen,12,0)).toEqual(before);host.renderLiveBattle();expect(region(output.pixels,96,0)).toBe(beforeHash);
 });
 
-it('session ball data $10 (a ghost): the ultra toss throws where the Marowak dodge starts, the ninth block (#105)',async()=>{
-  const s=await begin();menu(s);const b=ballObserver();
+it('session ball data $10 (a ghost): the ultra toss completes the dodge and writes the sweep three times',async()=>{
+  const s=await begin();menu(s);const b=ballObserver();const sweep=vi.spyOn(BattleAudio.prototype,'writeSweep');
   s.state.mem[I.wPokeBallAnimData]=0x10;s.state.mem[I.wCurItem]=8;s.state.hWhoseTurn=0;s.state.wAnimationID=0xc1;
   const program=s.animation(s.state);
-  expect(()=>{let next=program.next();for(let i=0;!next.done&&i<1000;i++){tick();next=program.next();}}).toThrow(BattleUnsupportedState);
-  expect(b.cues).toEqual([198]);expect(b.frames).toHaveLength(10+9*3);
+  let next=program.next();for(let i=0;!next.done&&i<1000;i++){tick();next=program.next();}
+  expect(next.done).toBe(true);expect(b.cues).toEqual([198]);expect(b.frames).toHaveLength(10+11*3);
+  expect(sweep.mock.calls).toEqual([[0x08],[0x08],[0x08]]);
 });
 
 it('trainer block plays toss, the existing faint-thud, then BLOCKBALL without changing the pic',async()=>{

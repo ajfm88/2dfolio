@@ -46,7 +46,7 @@ it('adds exactly 370 non-map programs, leaving link-only and evolution texts out
   // A5c3d checkpoint-03 adds TrainerEndBattleText and _TrainerNameText to the prior 360; A5c3e checkpoint-02 adds
   // DoYouWantToNicknameText and DontHavePokemonText with their two FAR children.
   // V3 checkpoint-01's 25 map programs are later map text (fixtures/later_map_text.ts), not battle programs.
-  // C3 checkpoint-04 adds 17 Vermilion Gym map programs (including Surge's unhandled table targets).
+  // C3 checkpoint-04 adds 17 Vermilion Gym map programs; D2 checkpoint-02 adds 20 Tower programs and checkpoint-03 adds 36 Channeler programs.
   expect(Object.keys(committed.programs)).toHaveLength(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + cut.length);
   expect(Object.keys(committed.programs).filter(label => !(label in frozen.programs) && !LATER_MAP_PROGRAMS.includes(label) && !machine.includes(label) && !aide.includes(label) && !fieldPoison.includes(label) && !fieldRepel.includes(label) && !trades.includes(label) && !tradeMovie.includes(label) && !vitamin.includes(label) && !refusing.includes(label) && !bicycleText.includes(label))).toHaveLength(370);
   for (const label of ['LinkBattleLostText', '_LinkBattleLostText', 'YouWinText', 'YouLoseText', 'DrawText',

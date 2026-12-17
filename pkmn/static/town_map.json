@@ -784,6 +784,36 @@
       "y": 5,
       "name": "LAVENDER TOWN"
     },
+    "PokemonTower1F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower2F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower3F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower4F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower5F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
+    "PokemonTower6F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
     "Route7": {
       "x": 8,
       "y": 5,
@@ -858,36 +888,6 @@
       "x": 0,
       "y": 4,
       "name": "VICTORY ROAD"
-    },
-    "PokemonTower1F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
-    },
-    "PokemonTower2F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
-    },
-    "PokemonTower3F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
-    },
-    "PokemonTower4F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
-    },
-    "PokemonTower5F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
-    },
-    "PokemonTower6F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
     },
     "PokemonTower7F": {
       "x": 15,

@@ -69,6 +69,7 @@ export const EMOTION_MOVEMENTS: Readonly<Record<number, readonly PikachuMovement
 
 /** data/pikachu/pikachu_emotions.asm: PCM operand, dummy2 opcode and trailing subcommands. */
 export const BILL_EMOTIONS = {
+  22: { cry: 4, dummy2: true, subcommands: [] }, // PikachuEmotionScared, Pokémon Tower
   23: { cry: 19, dummy2: true, subcommands: ['SHOWMAPVIEW'] },
   27: { cry: 9, dummy2: true, subcommands: [] },
   31: { cry: 19, dummy2: false, subcommands: ['SHOWMAPVIEW', 'CHECKBILLSHOUSE'] },

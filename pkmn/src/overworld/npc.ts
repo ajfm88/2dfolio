@@ -160,6 +160,15 @@ export class Npc {
 
   /** SetSpriteFacingDirection: live facing without repainting IMAGEINDEX. */
   setLiveFacing(dir: Direction): void { this.walk.facing = dir; }
+  /**
+   * UpdateNPCSprite with BIT_FONT_LOADED set (movement.asm NotYetMoving, UpdateSpriteImage): nothing moves, and the picture
+   * becomes the standing frame of the live facing. A pending face-player turn keeps its own service.
+   */
+  fontLoadedUpdate(): void {
+    if (this.facePlayerPending) return;
+    this.imageDirection = this.direction;
+    this.imageFrame = 0;
+  }
   /** SetSpriteImageIndex: standing IMAGEINDEX, without changing the live facing. */
   showStandingImage(dir: Direction): void {
     this.imageDirection = dir;

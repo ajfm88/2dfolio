@@ -254,6 +254,31 @@ describe('Wild encounter extraction', () => {
     expect(extracted!.water).toEqual(expected.water);
   });
 
+  it.each(['PokemonTower3F', 'PokemonTower4F'] as const)('extracts %s wild encounter data against its committed table', mapName => {
+    const extracted = extractWild(rom, mapName, pokemonInternalNames);
+    const expected = loadJson<Record<string, unknown>>(`wild/${mapName}.json`);
+    expect(extracted).toEqual(expected);
+    expect(extracted).toMatchObject({ grassRate: 10, waterRate: 0, water: [] });
+    expect(extracted!.grass).toEqual([
+      ...[20, 21, 22, 23, 24, 19, 18, 25].map(level => ({ level, pokemon: 'GASTLY' })),
+      { level: 20, pokemon: 'HAUNTER' }, { level: 25, pokemon: 'HAUNTER' },
+    ]);
+  });
+
+  it.each([
+    ['PokemonTower5F', 20], ['PokemonTower6F', 22],
+  ] as const)('extracts %s wild encounters, including its source Cubone slot', (mapName, cuboneLevel) => {
+    const extracted = extractWild(rom, mapName, pokemonInternalNames);
+    const expected = loadJson<Record<string, unknown>>(`wild/${mapName}.json`);
+    expect(extracted).toEqual(expected);
+    expect(extracted).toMatchObject({ grassRate: 15, waterRate: 0, water: [] });
+    expect(extracted!.grass).toEqual([
+      ...[22, 23, 24, 25, 26, 21].map(level => ({ level, pokemon: 'GASTLY' })),
+      { level: cuboneLevel, pokemon: 'CUBONE' }, { level: 27, pokemon: 'GASTLY' },
+      { level: 22, pokemon: 'HAUNTER' }, { level: 27, pokemon: 'HAUNTER' },
+    ]);
+  });
+
   it('should extract all wild encounter maps', () => {
     const all = extractAllWild(rom, pokemonInternalNames);
     // Should have at least Route1, Route22, ViridianForest
@@ -1127,6 +1152,8 @@ describe('Map extraction', () => {
     'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse', 'PokemonFanClub',
     // D2 checkpoint-01: Lavender's Pokecenter, Mart, two houses, and Name Rater.
     'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
+    // D2 checkpoint-02: the two open Pokemon Tower floors.
+    'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1165,7 +1192,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 84 maps', () => {
+  it('should extract all 90 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

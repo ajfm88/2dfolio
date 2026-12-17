@@ -1,6 +1,7 @@
 // home/fade.asm's GBFadeOutToBlack and GBFadeInFromBlack (B1 checkpoint-06b). Pins the palette triples and the frame map.
 import { describe, expect, it } from 'vitest';
-import { FADE_TO_BLACK, GB_FADE_FRAMES, GB_FADE_STEP_FRAMES, gbFadeTriple } from './gb_fade';
+import { FADE_FROM_WHITE, FADE_TO_BLACK, FADE_TO_WHITE, GB_FADE_FRAMES, GB_FADE_STEP_FRAMES,
+  GB_FADE_WHITE_FRAMES, gbFadeFrames, gbFadeTriple } from './gb_fade';
 
 describe('the GB palette fade (home/fade.asm)', () => {
   it('FadePal4, FadePal3, FadePal2, FadePal1 as [rBGP, rOBP0, rOBP1] (each `dc` row packs four shades)', () => {
@@ -37,6 +38,18 @@ describe('the GB palette fade (home/fade.asm)', () => {
   it('the in and out fades are mirror images, so a fade-in after a fade-out starts where it stopped', () => {
     for (let e = 0; e < GB_FADE_FRAMES; e++) {
       expect(gbFadeTriple('in', e)).toEqual(gbFadeTriple('out', GB_FADE_FRAMES - 1 - e));
+    }
+  });
+
+  it('GBFadeOutToWhite and GBFadeInFromWhite hold each of their three source palettes for eight frames', () => {
+    expect([GB_FADE_WHITE_FRAMES, gbFadeFrames('white')]).toEqual([24, 24]);
+    expect(FADE_TO_WHITE).toEqual([[0x90, 0x80, 0x90], [0x40, 0x40, 0x40], [0x00, 0x00, 0x00]]);
+    expect(FADE_FROM_WHITE).toEqual([[0x40, 0x40, 0x40], [0x90, 0x80, 0x90], [0xe4, 0xd0, 0xe0]]);
+    for (const [direction, triples] of [['out', FADE_TO_WHITE], ['in', FADE_FROM_WHITE]] as const) {
+      const drawn = Array.from({ length: gbFadeFrames('white') }, (_, frame) => gbFadeTriple(direction, frame, 'white'));
+      for (let step = 0; step < triples.length; step++) {
+        expect(drawn.slice(step * 8, step * 8 + 8)).toEqual(Array(8).fill(triples[step]));
+      }
     }
   });
 });

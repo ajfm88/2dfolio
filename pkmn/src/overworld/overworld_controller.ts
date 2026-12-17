@@ -75,6 +75,9 @@ import { mtMoonB2FScript } from './mt_moon_b2f';
 import { ceruleanCityScript } from './cerulean_city';
 import { vermilionCityScript } from './vermilion_city';
 import { canRunVermilionDockMapScript, vermilionDockMapScript, ssAnne2FScript, ssAnneCaptainRoomMapScript } from './ss_anne';
+import { POKEMON_TOWER_2F, pokemonTower2FScript } from './pokemon_tower_2f';
+import { pokemonTower5FScript } from './pokemon_tower_5f';
+import { pokemonTower6FScript } from './pokemon_tower_6f';
 import { VERMILION_CITY } from '../story/vermilion_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
@@ -482,6 +485,9 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
   if (currentMapName === 'SSAnne2F') return ssAnne2FScript(player, npcs, battleLost);
+  if (currentMapName === POKEMON_TOWER_2F) return pokemonTower2FScript(player, npcs, textContext(deps), battleLost);
+  if (currentMapName === 'PokemonTower5F') return pokemonTower5FScript(player, npcs, ow, battleLost);
+  if (currentMapName === 'PokemonTower6F') return pokemonTower6FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'SSAnneCaptainsRoom') {
     ssAnneCaptainRoomMapScript(hasFlag('GOT_HM01'));
     return null;

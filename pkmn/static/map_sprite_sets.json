@@ -86,7 +86,13 @@
     "LavenderMart": 150,
     "MrFujisHouse": 149,
     "LavenderCuboneHouse": 151,
-    "NameRatersHouse": 229
+    "NameRatersHouse": 229,
+    "PokemonTower1F": 142,
+    "PokemonTower2F": 143,
+    "PokemonTower3F": 144,
+    "PokemonTower4F": 145,
+    "PokemonTower5F": 146,
+    "PokemonTower6F": 147
   },
   "mapObjects": {
     "PalletTown": [
@@ -602,6 +608,46 @@
     ],
     "NameRatersHouse": [
       43
+    ],
+    "PokemonTower1F": [
+      42,
+      28,
+      52,
+      13,
+      25
+    ],
+    "PokemonTower2F": [
+      2,
+      25
+    ],
+    "PokemonTower3F": [
+      25,
+      25,
+      25,
+      71
+    ],
+    "PokemonTower4F": [
+      25,
+      25,
+      25,
+      71,
+      71,
+      71
+    ],
+    "PokemonTower5F": [
+      25,
+      25,
+      25,
+      25,
+      25,
+      71
+    ],
+    "PokemonTower6F": [
+      25,
+      25,
+      25,
+      71,
+      71
     ]
   },
   "pictureIdsBySprite": {

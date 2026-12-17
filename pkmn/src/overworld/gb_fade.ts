@@ -12,15 +12,37 @@ export const FADE_TO_BLACK: readonly GbPaletteTriple[] = [
   [0xff, 0xff, 0xff],
 ];
 
+/** FadePal6, FadePal7 and FadePal8 (GBFadeOutToWhite, home/fade.asm:29-46). */
+export const FADE_TO_WHITE: readonly GbPaletteTriple[] = [
+  [0x90, 0x80, 0x90],
+  [0x40, 0x40, 0x40],
+  [0x00, 0x00, 0x00],
+];
+
+/** FadePal7, FadePal6 and FadePal5 (GBFadeInFromWhite, home/fade.asm:54-70). */
+export const FADE_FROM_WHITE: readonly GbPaletteTriple[] = [
+  [0x40, 0x40, 0x40],
+  [0x90, 0x80, 0x90],
+  [0xe4, 0xd0, 0xe0],
+];
+
 /** Each palette is held for DelayFrames(8), and the fade runs four of them: 32 frames in all. */
 export const GB_FADE_STEP_FRAMES = 8;
 export const GB_FADE_FRAMES = GB_FADE_STEP_FRAMES * FADE_TO_BLACK.length;
+export const GB_FADE_WHITE_FRAMES = GB_FADE_STEP_FRAMES * FADE_TO_WHITE.length;
+
+export function gbFadeFrames(palette: 'black' | 'white' = 'black'): number {
+  return palette === 'black' ? GB_FADE_FRAMES : GB_FADE_WHITE_FRAMES;
+}
 
 /**
  * The palette on screen `elapsed` frames into a fade. GBFadeOutToBlack walks FadePal4 → FadePal1; GBFadeInFromBlack
  * walks FadePal1 → FadePal4 (its FadePal1 is the first palette it sets).
  */
-export function gbFadeTriple(direction: 'out' | 'in', elapsed: number): GbPaletteTriple {
-  const step = Math.min(FADE_TO_BLACK.length - 1, Math.floor(elapsed / GB_FADE_STEP_FRAMES));
-  return FADE_TO_BLACK[direction === 'out' ? step : FADE_TO_BLACK.length - 1 - step];
+export function gbFadeTriple(direction: 'out' | 'in', elapsed: number, palette: 'black' | 'white' = 'black'): GbPaletteTriple {
+  const steps = palette === 'white'
+    ? direction === 'out' ? FADE_TO_WHITE : FADE_FROM_WHITE
+    : direction === 'out' ? FADE_TO_BLACK : [...FADE_TO_BLACK].reverse();
+  const step = Math.min(steps.length - 1, Math.floor(elapsed / GB_FADE_STEP_FRAMES));
+  return steps[step];
 }

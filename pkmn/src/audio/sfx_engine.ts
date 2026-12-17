@@ -148,6 +148,9 @@ export class SfxEngine {
     this.waveSamples = samples;
   }
 
+  /** Write Channel 1's hardware sweep register without changing the active sound stream. */
+  writeSweep(value: number): void { this.synth.writeSweep(value); }
+
   /** Audio1_EnableChannelOutput changes routing without re-triggering or muting the DAC. */
   enableChannelOutput(hwChannel: number): void { this.synth.setChannelOutput(hwChannel, true); }
 

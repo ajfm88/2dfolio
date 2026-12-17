@@ -3850,6 +3850,330 @@
         "program": "_PokemonStuffText"
       }
     ],
+    "PokemonTower1FBaldingGuyText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower1FBaldingGuyText"
+      }
+    ],
+    "PokemonTower1FChannelerText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower1FChannelerText"
+      }
+    ],
+    "PokemonTower1FGirlText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower1FGirlText"
+      }
+    ],
+    "PokemonTower1FMiddleAgedWomanText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower1FMiddleAgedWomanText"
+      }
+    ],
+    "PokemonTower1FReceptionistText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower1FReceptionistText"
+      }
+    ],
+    "PokemonTower2FChannelerText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower2FChannelerText"
+      }
+    ],
+    "PokemonTower2FRivalText.DefeatedText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower2FRivalDefeatedText"
+      }
+    ],
+    "PokemonTower2FRivalText.HowsYourDexText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower2FRivalHowsYourDexText"
+      }
+    ],
+    "PokemonTower2FRivalText.VictoryText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower2FRivalVictoryText"
+      }
+    ],
+    "PokemonTower2FRivalText.WhatBringsYouHereText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower2FRivalWhatBringsYouHereText"
+      }
+    ],
+    "PokemonTower3FChanneler1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler1AfterBattleText"
+      }
+    ],
+    "PokemonTower3FChanneler1BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler1BattleText"
+      }
+    ],
+    "PokemonTower3FChanneler1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler1EndBattleText"
+      }
+    ],
+    "PokemonTower3FChanneler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler2AfterBattleText"
+      }
+    ],
+    "PokemonTower3FChanneler2BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler2BattleText"
+      }
+    ],
+    "PokemonTower3FChanneler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler2EndBattleText"
+      }
+    ],
+    "PokemonTower3FChanneler3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler3AfterBattleText"
+      }
+    ],
+    "PokemonTower3FChanneler3BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler3BattleText"
+      }
+    ],
+    "PokemonTower3FChanneler3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower3FChanneler3EndBattleText"
+      }
+    ],
+    "PokemonTower4FChanneler1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler1AfterBattleText"
+      }
+    ],
+    "PokemonTower4FChanneler1BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler1BattleText"
+      }
+    ],
+    "PokemonTower4FChanneler1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler1EndBattleText"
+      }
+    ],
+    "PokemonTower4FChanneler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler2AfterBattleText"
+      }
+    ],
+    "PokemonTower4FChanneler2BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler2BattleText"
+      }
+    ],
+    "PokemonTower4FChanneler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler2EndBattleText"
+      }
+    ],
+    "PokemonTower4FChanneler3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler3AfterBattleText"
+      }
+    ],
+    "PokemonTower4FChanneler3BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler3BattleText"
+      }
+    ],
+    "PokemonTower4FChanneler3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower4FChanneler3EndBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler1Text": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler1Text"
+      }
+    ],
+    "PokemonTower5FChanneler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler2AfterBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler2BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler2BattleText"
+      }
+    ],
+    "PokemonTower5FChanneler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler2EndBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler3AfterBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler3BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler3BattleText"
+      }
+    ],
+    "PokemonTower5FChanneler3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler3EndBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler4AfterBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler4BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler4BattleText"
+      }
+    ],
+    "PokemonTower5FChanneler4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler4EndBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler5AfterBattleText"
+      }
+    ],
+    "PokemonTower5FChanneler5BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler5BattleText"
+      }
+    ],
+    "PokemonTower5FChanneler5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FChanneler5EndBattleText"
+      }
+    ],
+    "PokemonTower5FPurifiedZoneText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower5FPurifiedZoneText"
+      }
+    ],
+    "PokemonTower6FBeGoneText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FBeGoneText"
+      }
+    ],
+    "PokemonTower6FChanneler1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler1AfterBattleText"
+      }
+    ],
+    "PokemonTower6FChanneler1BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler1BattleText"
+      }
+    ],
+    "PokemonTower6FChanneler1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler1EndBattleText"
+      }
+    ],
+    "PokemonTower6FChanneler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler2AfterBattleText"
+      }
+    ],
+    "PokemonTower6FChanneler2BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler2BattleText"
+      }
+    ],
+    "PokemonTower6FChanneler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler2EndBattleText"
+      }
+    ],
+    "PokemonTower6FChanneler3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler3AfterBattleText"
+      }
+    ],
+    "PokemonTower6FChanneler3BattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler3BattleText"
+      }
+    ],
+    "PokemonTower6FChanneler3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FChanneler3EndBattleText"
+      }
+    ],
+    "PokemonTower6FGhostWasCubonesMotherText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FGhostWasCubonesMotherText"
+      }
+    ],
+    "PokemonTower6FSoulWasCalmedText": [
+      {
+        "op": "far",
+        "program": "_PokemonTower6FSoulWasCalmedText"
+      }
+    ],
     "PoofText": [
       {
         "op": "far",
@@ -11854,6 +12178,330 @@
         "text": "Wow! Tons of\nPOKéMON stuff!<DONE>"
       }
     ],
+    "_PokemonTower1FBaldingGuyText": [
+      {
+        "op": "text",
+        "text": "I came to pray\nfor my CLEFAIRY.\fSniff! I can't\nstop crying...<DONE>"
+      }
+    ],
+    "_PokemonTower1FChannelerText": [
+      {
+        "op": "text",
+        "text": "I am a CHANNELER!\nThere are spirits\nup to mischief!<DONE>"
+      }
+    ],
+    "_PokemonTower1FGirlText": [
+      {
+        "op": "text",
+        "text": "My GROWLITHE...\nWhy did you die?<DONE>"
+      }
+    ],
+    "_PokemonTower1FMiddleAgedWomanText": [
+      {
+        "op": "text",
+        "text": "Did you come to\npay respects?\nBless you!<DONE>"
+      }
+    ],
+    "_PokemonTower1FReceptionistText": [
+      {
+        "op": "text",
+        "text": "POKéMON TOWER was\nerected in the\nmemory of POKéMON\nthat had died.<DONE>"
+      }
+    ],
+    "_PokemonTower2FChannelerText": [
+      {
+        "op": "text",
+        "text": "Even we could not\nidentify the\nwayward GHOSTs!\fA SILPH SCOPE\nmight be able to\nunmask them.<DONE>"
+      }
+    ],
+    "_PokemonTower2FRivalDefeatedText": [
+      {
+        "op": "text",
+        "text": "What?\nYou stinker!\fI took it easy on\nyou too!<PROMPT>"
+      }
+    ],
+    "_PokemonTower2FRivalHowsYourDexText": [
+      {
+        "op": "text",
+        "text": "How's your POKéDEX\ncoming, pal?\nI just caught a\nCUBONE!\fI can't find the\ngrown-up MAROWAK\nyet!\fI doubt there are\nany left! Well, I\nbetter get going!\nI've got a lot to\naccomplish, pal!\fSmell ya later!<DONE>"
+      }
+    ],
+    "_PokemonTower2FRivalVictoryText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Well,\nlook at all your\nwimpy POKéMON!\fToughen them up a\nbit more!<PROMPT>"
+      }
+    ],
+    "_PokemonTower2FRivalWhatBringsYouHereText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Hey,\n<PLAYER>! What\nbrings you here?\nYour POKéMON\ndon't look dead!\fI can at least\nmake them faint!\nLet's go, pal!<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The GHOSTs can be\nidentified by the\nSILPH SCOPE.<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler1BattleText": [
+      {
+        "op": "text",
+        "text": "Urrg...Awaa...\nHuhu...graa..<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Hwa!\nI'm saved!<PROMPT>"
+      }
+    ],
+    "_PokemonTower3FChanneler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Sorry! I was\npossessed!<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler2BattleText": [
+      {
+        "op": "text",
+        "text": "Kekeke....\nKwaaah!<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Hmm?\nWhat am I doing?<PROMPT>"
+      }
+    ],
+    "_PokemonTower3FChanneler3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My friends were\npossessed too!<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler3BattleText": [
+      {
+        "op": "text",
+        "text": "Be gone!\nEvil spirit!<DONE>"
+      }
+    ],
+    "_PokemonTower3FChanneler3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whew!\nThe spirit left!<PROMPT>"
+      }
+    ],
+    "_PokemonTower4FChanneler1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I must have been\ndreaming...<DONE>"
+      }
+    ],
+    "_PokemonTower4FChanneler1BattleText": [
+      {
+        "op": "text",
+        "text": "GHOST! No!\nKwaaah!<DONE>"
+      }
+    ],
+    "_PokemonTower4FChanneler1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Where\nis the GHOST?<PROMPT>"
+      }
+    ],
+    "_PokemonTower4FChanneler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "We can't crack\nthe identity of\nthe GHOSTs.<DONE>"
+      }
+    ],
+    "_PokemonTower4FChanneler2BattleText": [
+      {
+        "op": "text",
+        "text": "Be cursed with\nme! Kwaaah!<DONE>"
+      }
+    ],
+    "_PokemonTower4FChanneler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "What!<PROMPT>"
+      }
+    ],
+    "_PokemonTower4FChanneler3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "May the departed\nsouls of POKéMON\nrest in peace...<DONE>"
+      }
+    ],
+    "_PokemonTower4FChanneler3BattleText": [
+      {
+        "op": "text",
+        "text": "Huhuhu...\nBeat me not!<DONE>"
+      }
+    ],
+    "_PokemonTower4FChanneler3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Huh?\nWho? What?<PROMPT>"
+      }
+    ],
+    "_PokemonTower5FChanneler1Text": [
+      {
+        "op": "text",
+        "text": "Come, child! I\nsealed this space\nwith white magic!\fYou can rest here!<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I was under\npossession!<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler2BattleText": [
+      {
+        "op": "text",
+        "text": "Give...me...\nyour...soul...<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Gasp!<PROMPT>"
+      }
+    ],
+    "_PokemonTower5FChanneler3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I was possessed!<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler3BattleText": [
+      {
+        "op": "text",
+        "text": "You...shall...\njoin...us...<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler3EndBattleText": [
+      {
+        "op": "text",
+        "text": "What\na nightmare!<PROMPT>"
+      }
+    ],
+    "_PokemonTower5FChanneler4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I regained my\nsenses!<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler4BattleText": [
+      {
+        "op": "text",
+        "text": "Zombies!<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ha?<PROMPT>"
+      }
+    ],
+    "_PokemonTower5FChanneler5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I fell to evil\nspirits despite\nmy training!<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler5BattleText": [
+      {
+        "op": "text",
+        "text": "Urgah...\nUrff....<DONE>"
+      }
+    ],
+    "_PokemonTower5FChanneler5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoo!<PROMPT>"
+      }
+    ],
+    "_PokemonTower5FPurifiedZoneText": [
+      {
+        "op": "text",
+        "text": "Entered purified,\nprotected zone!\f<PLAYER>'s POKéMON\nare fully healed!<DONE>"
+      }
+    ],
+    "_PokemonTower6FBeGoneText": [
+      {
+        "op": "text",
+        "text": "Be gone...\nIntruders...<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I feel anemic and\nweak...<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler1BattleText": [
+      {
+        "op": "text",
+        "text": "Give...me...\nblood...<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Groan!<PROMPT>"
+      }
+    ],
+    "_PokemonTower6FChanneler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Hair didn't fall\nout! It was an\nevil spirit!<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler2BattleText": [
+      {
+        "op": "text",
+        "text": "Urff... Kwaah!<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Some-\nthing fell out!<PROMPT>"
+      }
+    ],
+    "_PokemonTower6FChanneler3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "What's going on\nhere?<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler3BattleText": [
+      {
+        "op": "text",
+        "text": "Ke..ke...ke...\nke..ke...ke!!<DONE>"
+      }
+    ],
+    "_PokemonTower6FChanneler3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Keee!<PROMPT>"
+      }
+    ],
+    "_PokemonTower6FGhostWasCubonesMotherText": [
+      {
+        "op": "text",
+        "text": "The GHOST was the\nrestless soul of\nCUBONE's mother!<DONE>"
+      }
+    ],
+    "_PokemonTower6FSoulWasCalmedText": [
+      {
+        "op": "text",
+        "text": "The mother's soul\nwas calmed.\fIt departed to\nthe afterlife!<DONE>"
+      }
+    ],
     "_PoofText": [
       {
         "op": "text",
@@ -17594,6 +18242,120 @@
       }
     ],
     "NameRatersHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "PokemonTower1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "PokemonTower1FReceptionistText"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower1FMiddleAgedWomanText"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower1FBaldingGuyText"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower1FGirlText"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower1FChannelerText"
+      }
+    ],
+    "PokemonTower2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower2FChannelerText"
+      }
+    ],
+    "PokemonTower3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "PokemonTower4F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "PokemonTower5F_TextPointers": [
+      {
+        "call": "text",
+        "program": "PokemonTower5FChanneler1Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower5FPurifiedZoneText"
+      }
+    ],
+    "PokemonTower6F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower6FBeGoneText"
+      },
       {
         "call": "handler"
       }

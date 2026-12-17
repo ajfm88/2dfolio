@@ -686,17 +686,13 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
     expect(printed).toEqual(['_LavenderTownLittleGirlDoYouBelieveInGhostsText', reply]);
   });
 
-  it('keeps the Lavender Tower door shut and leaves the player in control', async () => {
+  it('enters Pokémon Tower from Lavender through the newly open door', async () => {
       const [x, y] = [14, 5] as const;
       await world('LavenderTown', x, y + 1, []);
       host.player.direction = 'up'; await walk('up', 80);
-      for (let i = 0; i < 80; i++) { tick(); await Promise.resolve(); }
+      for (let i = 0; i < 180 && host.state === 'transition'; i++) { tick(); await Promise.resolve(); }
       expect(host.state).toBe('overworld');
-      expect(host.gameMap.mapData?.name).toBe('LavenderTown');
-      const before = host.player.mapStepY;
-      await walk('down', 32);
-      expect(host.gameMap.mapData?.name).toBe('LavenderTown');
-      expect(host.player.mapStepY).toBeGreaterThan(before);
+      expect(host.gameMap.mapData?.name).toBe('PokemonTower1F');
   });
 
   it('walks Route 9’s west edge back to Cerulean', async () => {

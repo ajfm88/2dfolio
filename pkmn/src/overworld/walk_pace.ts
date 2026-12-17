@@ -529,6 +529,15 @@ export class PlayerWalk {
     return this.hopping && this.hopPass >= 0 ? HOP_Y_OFFSETS[this.hopPass] : 0;
   }
 
+  /**
+   * A script turns the player by writing wPlayerMovingDirection. When the step that started the script has left a press
+   * there, replace it too, or the next standing update would turn the player back (note 296 §9, Claude's check).
+   */
+  turnTo(dir: Direction): void {
+    this.facing = dir;
+    if (this.movingDir) this.movingDir = dir;
+  }
+
   /** UpdatePlayerSprite: the facing follows wPlayerMovingDirection while standing, and
    *  the walk animation runs whenever a direction is pressed or a step is under way. */
   private spriteUpdate(): void {

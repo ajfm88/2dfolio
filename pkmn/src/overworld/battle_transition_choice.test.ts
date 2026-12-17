@@ -45,7 +45,8 @@ it('keeps every inclusive dungeon boundary, and the cartridge missing-maps bug',
   expect(Object.keys(file.mapIds).filter(name => isDungeonMap(file.mapIds[name], file)))
     .toEqual(['ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F',
       'SSAnneB1F', 'SSAnneBow', 'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
-      'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse']);
+      'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse',
+      'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F']);
   // Diglett's Cave, Power Plant, Seafoam B1F and Silph 9F are deliberately missed.
   for (const id of [197, 83, 159, 233]) expect(isDungeonMap(id, file)).toBe(false);
 });

@@ -26,6 +26,8 @@ export interface BattleMenuContext {
   moveMenuType: 0 | 1 | 2;
   battleMoves: number[];
   battlePP: number[];
+  /** wBattleMonNick, read by NoMovesLeftText. battleContext always has it; a fixture without it can't print that text. */
+  battleMonNick?: string;
   enemyMoves: number[];
   party: MenuMonMoves[];
   playerMonNumber: number;

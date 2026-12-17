@@ -1280,6 +1280,12 @@
     "LavenderMart": null,
     "MrFujisHouse": 68,
     "LavenderCuboneHouse": null,
-    "NameRatersHouse": null
+    "NameRatersHouse": null,
+    "PokemonTower1F": null,
+    "PokemonTower2F": 57,
+    "PokemonTower3F": 58,
+    "PokemonTower4F": 59,
+    "PokemonTower5F": 62,
+    "PokemonTower6F": 63
   }
 }

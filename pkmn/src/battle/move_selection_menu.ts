@@ -164,7 +164,7 @@ export function* moveSelectionMenu(ctx: BattleMenuContext, host: MoveMenuHost): 
   cursor.rowStep = 1;
   for (;;) {
     if (ctx.moveMenuType === 0 && !anyMoveToSelect(ctx)) {
-      yield* host.printText('NoMovesLeftText');
+      yield* host.printText('NoMovesLeftText', { battleMonNick: ctx.battleMonNick });
       yield* delayFrames(60);
       return { zero: true };
     }

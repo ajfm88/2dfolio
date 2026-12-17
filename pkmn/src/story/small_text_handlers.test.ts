@@ -239,6 +239,15 @@ describe('small handlers from the cartridge branches', () => {
       'CeruleanGym:2': 'A5b4 trainer', 'CeruleanGym:3': 'A5b4 trainer',
       // C3 checkpoint-05 adds Surge's live handler; the three trainers still use generic headers.
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`VermilionGym:${n + 2}`, 'C3 generic trainer header'])),
+      // D2 checkpoint-03: all six Channelers are handled by TRAINER_MAPS, not story text handlers.
+      ...Object.fromEntries(['PokemonTower3F', 'PokemonTower4F'].flatMap(mapName =>
+        Array.from({ length: 3 }, (_, n) => [`${mapName}:${n + 1}`, 'D2 generic Channeler trainer header']))),
+      'PokemonTower3F:4': 'A5b4 pickup', 'PokemonTower4F:4': 'A5b4 pickup',
+      'PokemonTower4F:5': 'A5b4 pickup', 'PokemonTower4F:6': 'A5b4 pickup',
+      ...Object.fromEntries(Array.from({ length: 4 }, (_, n) => [`PokemonTower5F:${n + 2}`, 'D2 generic Channeler trainer header'])),
+      'PokemonTower5F:6': 'A5b4 pickup',
+      ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`PokemonTower6F:${n + 1}`, 'D2 generic Channeler trainer header'])),
+      'PokemonTower6F:4': 'A5b4 pickup', 'PokemonTower6F:5': 'A5b4 pickup',
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
@@ -264,8 +273,8 @@ describe('small handlers from the cartridge branches', () => {
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
     // D1 checkpoint-01 adds 19 Route 9/10/Center calls; checkpoint-02 adds 15 trainer headers and LavenderTown's girl handler: 200 + 16 = 216.
-    // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226.
-    expect(seen).toHaveLength(226); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226. D2 checkpoint-02 adds the 2F rival: 226 + 1 = 227; checkpoint-03 adds six generic headers/four pickups, and checkpoint-04 adds seven headers/five pickups (→ 247).
+    expect(seen).toHaveLength(247); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
       'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
       'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
@@ -287,6 +296,11 @@ describe('small handlers from the cartridge branches', () => {
       'MrFujisHouse:1', 'MrFujisHouse:2', 'MrFujisHouse:5',
     ]);
     expect(seen.filter(key => key.startsWith('NameRatersHouse'))).toEqual(['NameRatersHouse:1']);
+    expect(seen.filter(key => key.startsWith('PokemonTower')).sort()).toEqual([
+      'PokemonTower2F:1', 'PokemonTower3F:1', 'PokemonTower3F:2', 'PokemonTower3F:3', 'PokemonTower3F:4',
+      'PokemonTower4F:1', 'PokemonTower4F:2', 'PokemonTower4F:3', 'PokemonTower4F:4', 'PokemonTower4F:5', 'PokemonTower4F:6',
+      'PokemonTower5F:2', 'PokemonTower5F:3', 'PokemonTower5F:4', 'PokemonTower5F:5', 'PokemonTower5F:6',
+      'PokemonTower6F:1', 'PokemonTower6F:2', 'PokemonTower6F:3', 'PokemonTower6F:4', 'PokemonTower6F:5']);
     expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });

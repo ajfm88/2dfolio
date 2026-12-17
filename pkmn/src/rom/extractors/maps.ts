@@ -29,6 +29,12 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x66: 'SSAnne1FRooms',
   0x67: 'SSAnne2FRooms',
   0x68: 'SSAnneB1FRooms',
+  0x8E: 'PokemonTower1F',
+  0x8F: 'PokemonTower2F',
+  0x90: 'PokemonTower3F',
+  0x91: 'PokemonTower4F',
+  0x92: 'PokemonTower5F',
+  0x93: 'PokemonTower6F',
   0x0C: 'Route1',
   0x0E: 'Route3',
   0x0F: 'Route4',
@@ -831,6 +837,48 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'seel' }, { id: 'chairman' }, { id: 'receptionist' },
     ],
   },
+  // D2 checkpoint-02: both Tower floors are CEMETERY. The 2F rival's text_asm is
+  // handled by the map script; do not use readMapText's simple-text fallback.
+  PokemonTower1F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'link_receptionist' }, { id: 'middle_aged_woman' }, { id: 'balding_guy' },
+      { id: 'girl' }, { id: 'channeler' },
+    ],
+  },
+  PokemonTower2F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'rival', scripted: true }, { id: 'channeler' }],
+  },
+  PokemonTower3F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'channeler1' }, { id: 'channeler2' }, { id: 'channeler3' }, { id: 'escape_rope', object: true },
+    ],
+  },
+  PokemonTower4F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'channeler1' }, { id: 'channeler2' }, { id: 'channeler3' },
+      { id: 'elixer', object: true }, { id: 'awakening', object: true }, { id: 'hp_up', object: true },
+    ],
+  },
+  // D2 checkpoint-04: the purified zone and hidden Elixer on 5F; Marowak and two balls on 6F.
+  PokemonTower5F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 4, y: 12, item: 'ELIXER', flag: 'HIDDEN_ITEM_POKEMON_TOWER_5F_ELIXER' }],
+    npcs: [
+      { id: 'channeler1' }, { id: 'channeler2' }, { id: 'channeler3' }, { id: 'channeler4' },
+      { id: 'channeler5' }, { id: 'nugget', object: true },
+    ],
+  },
+  PokemonTower6F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'channeler1' }, { id: 'channeler2' }, { id: 'channeler3' },
+      { id: 'rare_candy', object: true }, { id: 'x_accuracy', object: true },
+    ],
+  },
   Route24: {
     signTextOffsets: [],
     hiddenEvents: [],
@@ -1271,12 +1319,21 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   VermilionOldRodHouse: 0xA3,
   VermilionTradeHouse: 0xC4,
   PokemonFanClub: 0x5A,
-  // D2 checkpoint-01; POKEMON_TOWER_1F ($8E) intentionally stays unextracted.
+  // D2 checkpoint-01.
   LavenderPokecenter: 0x8D,
   LavenderMart: 0x96,
   MrFujisHouse: 0x95,
   LavenderCuboneHouse: 0x97,
   NameRatersHouse: 0xE5,
+  // D2 checkpoint-02.
+  PokemonTower1F: 0x8E,
+  PokemonTower2F: 0x8F,
+  // D2 checkpoint-03.
+  PokemonTower3F: 0x90,
+  PokemonTower4F: 0x91,
+  // D2 checkpoint-04.
+  PokemonTower5F: 0x92,
+  PokemonTower6F: 0x93,
 };
 
 // ── ROM parsing ────────────────────────────────────────────────
@@ -1823,6 +1880,12 @@ export function resolveLastMap(mapName: string): string {
     MrFujisHouse: 'LavenderTown',
     LavenderCuboneHouse: 'LavenderTown',
     NameRatersHouse: 'LavenderTown',
+    PokemonTower1F: 'LavenderTown',
+    PokemonTower2F: 'LavenderTown',
+    PokemonTower3F: 'LavenderTown',
+    PokemonTower4F: 'LavenderTown',
+    PokemonTower5F: 'LavenderTown',
+    PokemonTower6F: 'LavenderTown',
     CeruleanPokecenter: 'CeruleanCity',
     CeruleanMart: 'CeruleanCity',
     CeruleanTrashedHouse: 'CeruleanCity',

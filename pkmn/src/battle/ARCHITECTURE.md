@@ -317,6 +317,19 @@ dex-page and naming-screen programs remain explicit presentation ports; party/bo
 owner surround them. The box object mirror is deferred to A5c3f. Item names use the general byte decoder,
 including the accented POKé BALL glyph. Shared scratch such as `$D11D` and `$CD6D` retains its source aliases.
 
+On wild maps `$8E`–`$94`, `IsGhostBattle` checks the map and the Silph Scope bag entry. For a Tower wild
+battle without the Scope, `LoadEnemyMonData` still records and sees the species before `InitWildBattle`
+substitutes GHOST's picture/name; the intro skips the cry. Player and enemy move handling prints ScaredText
+and GetOutText before damage or PP updates, except player sleep/freeze status handling. RUN is automatic.
+Channeler battles use trainer battle kind, so their Gastly/Haunter appear as themselves and take normal type
+matchups (`engine/battle/init_battle.asm:61-95`, `engine/battle/core.asm:1535,3452-3497`).
+
+D2 checkpoint-03 ports the wild-ghost throw effect in `DoBallTossSpecialEffects`: at counters 3, 2 and 1,
+copy rows 0–6 from columns 17…11 into 18…12 and write `$08` to the channel-1 sweep register. It adds no
+frames. Trainer battles return before this branch. `BattleAudio.writeSweep` is the sole path to the synthesizer;
+the shifted background remains until the bag-item continuation reloads Buffer 1 (`animations.asm:724-777`,
+`core.asm:UseBagItem`, `audio/sfx/ball_toss.asm`).
+
 `battle_trainer_ai.ts` ports all 47 class rows, gates, item routines and real switching. Its carry return
 consumes the enemy's turn. Count0 returns before Random, FF loads the class count, and EnemySendOut resets
 FF without a switch decrement. The four-byte switch write-back includes the party-position byte; first-mon1

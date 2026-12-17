@@ -43,3 +43,8 @@ export const RIVAL_STARTER = { JOLTEON: 1, FLAREON: 2, VAPOREON: 3 } as const;
 export function rivalStarterAfterLabBattle(playerWon: boolean): number {
   return playerWon ? RIVAL_STARTER.FLAREON : RIVAL_STARTER.VAPOREON;
 }
+
+/** Later RIVAL2 battles use wRivalStarter; Skip Intro saves may not have run the lab battle. */
+export function rivalStarterPartyIndex(starter: number | undefined): number {
+  return starter === undefined ? RIVAL_STARTER.FLAREON : starter;
+}

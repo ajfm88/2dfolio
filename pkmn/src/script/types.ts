@@ -32,7 +32,7 @@ export interface MenuBoxLayout {
 export interface MonPopupPicture { url: string; dimensions: number }
 
 export type ScriptCommand = (
-  | { type: 'displayOpen'; autoBox?: boolean; spriteUpdate?: boolean; windowUp?: boolean }
+  | { type: 'displayOpen'; autoBox?: boolean; spriteUpdate?: boolean; windowUp?: boolean; /** wPlayerMovingDirection, applied by the opening UpdateSprites */ playerFacing?: Direction }
   | { type: 'printText'; program: string; bindings?: TextBindings; box?: 'new' | 'keep'; noDelay?: boolean }
   | { type: 'playCry'; species: number }
   // DisplayPokemartDialogue_ (engine/events/pokemart.asm), after the greeting PrintText.
@@ -106,8 +106,8 @@ export type ScriptCommand = (
   | { type: 'wait'; frames: number; native?: boolean; onFrame?: (elapsed: number) => void }
   // MOVEMENTSTATUS_DELAY ($2, its delay byte kept) and SetSpriteFacingDirection: the sprite rests where it stands (B1 06b)
   | { type: 'restNpc'; npcId: string; facing: Direction }
-  // GBFadeOutToBlack / GBFadeInFromBlack (home/fade.asm): gbFadeTriple's four palettes, eight frames each (overworld/gb_fade.ts)
-  | { type: 'gbFade'; direction: 'out' | 'in' }
+  // GBFadeOutToBlack / GBFadeInFromBlack, or GBFadeOutToWhite / GBFadeInFromWhite (home/fade.asm; overworld/gb_fade.ts)
+  | { type: 'gbFade'; direction: 'out' | 'in'; palette?: 'black' | 'white' }
   // `hide` / `show`: toggle flags written with the event, sprites untouched. The cutscenes still move their
   // sprites with hideNpc / unhideNpc; the cartridge's own HideObject / ShowObject points are the J2 cutscene audit's.
   | { type: 'setFlag'; flag: string; hide?: readonly number[]; show?: readonly number[] }
@@ -115,15 +115,16 @@ export type ScriptCommand = (
   // w<Map>CurScript's resting value (events.ts setMapScript)
   | { type: 'setMapScript'; map: string; state: number }
   // One simulated joypad step (StartSimulatingJoypadStates): unlike movePlayer it
-  // goes through collision, so a blocked step only turns the player
-  | { type: 'pushPlayer'; direction: Direction }
+  // goes through collision, so a blocked step only turns the player.
+  // releaseJoyIgnore: AreInputsSimulated's .doneSimulating clears wJoyIgnore when the press runs out
+  | { type: 'pushPlayer'; direction: Direction; releaseJoyIgnore?: boolean }
   // TryApplyPikachuMovementData from a map script (try_pikachu_movement.asm): runs the
   // caller's movement program (pikachu_movement.ts) when the starter is out and Pikachu is
   // on the expected side, then refreshes following. Viridian expects RIGHT; Oak's Lab
   // picks its program and side by the player's Y (OaksLabPikachuMovementScript).
   // Mt. Moon B2F's helpers (MtMoonB2F_2.asm) run the same guard and call, but do not refresh: the
   // Dome expects RIGHT (mtMoonAvoidDomeFossil), the Helix LEFT (mtMoonAvoidHelixFossil). B1 checkpoint-05c.
-  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' }
+  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' | 'pokemonTower2F' }
   | { type: 'addPokemon'; species: string | number; level: number }
   | { type: 'showNpc'; npcId: string; x: number; y: number; sprite: string; direction?: Direction; textId?: number }
   | { type: 'hideNpc'; npcId: string }
@@ -142,7 +143,10 @@ export type ScriptCommand = (
   | { type: 'unhideNpc'; npcId: string }
   | { type: 'awaitInteraction'; npcId: string; guardStepY: number; guardProgram: string }
   | { type: 'startBattle'; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string; endBattleProgram?: string; gymLeaderNo?: number }
-  | { type: 'healParty' }
+  // A scripted, non-random wild battle through main.ts's ordinary wild startBattle path.
+  | { type: 'startWildBattle'; species: string | number; level: number }
+  // HealParty; `inPass`: the next command runs in the same tick, as the ASM's call returns
+  | { type: 'healParty'; inPass?: true }
   | { type: 'restoreMapMusic'; waitForCurrent?: boolean }
   | { type: 'healingMachine' }
   // DisplayPokemonCenterDialogue_'s Pikachu calls (engine/events/pokecenter.asm):

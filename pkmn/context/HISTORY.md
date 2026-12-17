@@ -15,6 +15,46 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-15 - D2 checkpoint-03 done (Tower 3F–4F, the first ghosts)
+- Grok PASS; its one low finding, an unpinned Master/Ultra Ball flash, has a test now (note 296 §15). Gates: ROM 9,785/9,785; no-ROM 9,149 / 636 skip, 428 files. Committed.
+- Session ended here at the user's request. Next: Claude briefs checkpoint-04 (§16, with the POKé DOLL skip on 6F to keep).
+
+### 2026-12-15 - D2 checkpoint-03 implemented and checked; review next
+- Luna implemented it (note 296 §13). Claude's check found no bug in the game code; it fixed one wrong test and added 13 scenes (balls at ghosts, Gastly's own moves, sight).
+- Gates: no-ROM 9,147 pass / 636 skip; ROM 9,783/9,783, 428 files. The checkpoint is uncommitted until the review passes.
+
+### 2026-12-15 - D2 checkpoint-02 done; checkpoint-03 briefed (Claude)
+- Grok PASS; its one low finding, a test that didn't pin Pikachu's follow command, is fixed and its mutation is caught (note 296 §11). Committed.
+- Checkpoint-03's brief: note 296 §12; prompts `notes/301` and `302`. Found while briefing: throwing a ball at a Tower ghost crashes, because its dodge was never built (§12.4). FIGHT, RUN, the POKÉ DOLL and switching work.
+
+### 2026-12-15 - D2 checkpoint-02 implemented and checked; review next
+- Luna implemented it (note 296 §9). Claude's check fixed three visible faults in the rival's scene (end of §9), two of them in shared code that also corrects the S.S. Anne, Cerulean and Pewter scenes.
+- Committed separately: two battle crashes older than D2 (no PP left; scared of a Tower ghost).
+- Gates: no-ROM 9,101 pass / 630 skip; ROM 9,731/9,731. The checkpoint itself is uncommitted until the review passes.
+
+### 2026-12-15 - D2 checkpoint-02 briefed (Claude)
+- Brief: note 296 §8; prompts `notes/299` and `300`. Docs only: no code changed, no tests run.
+- Found while briefing: a save made with Skip Intro has no `rivalStarter` (the user's has none), so the brief adds a fallback; the two scared faces were never extracted; Pikachu's clip 5 was never extracted either, so he is silent in the Fan Club (repaired in this checkpoint, §8.4).
+- The user moved the browser check to after checkpoint-04, for the whole Tower at once.
+
+### 2026-12-15 - D2 checkpoint-01 done (Lavender's five buildings, the Name Rater)
+- Grok PASS, no findings (note 296 §5). Claude reran typecheck and the ROM suite on the final tree, closed out (§6) and committed.
+- Session ended here at the user's request; context files brought up to date.
+- Next: Claude briefs checkpoint-02 (note 296 §7). The player gate covers both.
+
+### 2026-12-14 - D2 checkpoint-01 built (Luna) and checked (Claude)
+- Claude fixed five things (note 296 §4): two wrong cries, a screen return 5 frames short, the naming icon, three text boxes, an unneeded map field. Cubone's house is not black. ROM 9,690/9,690; no-ROM 9,071 / 619 skip, 424 files.
+
+### 2026-12-14 - D2 checkpoint-01 briefed (Claude)
+- The user confirmed D2's roles (#204). Brief: note 296 §3; prompts `notes/297` and `298`. Docs only: no code changed, no tests run.
+- Corrected in the plan: Mr. Fuji's Pokédex is visible now (only he has a toggle row), and the Name Rater's house plays `cities2`.
+- Watch in the review: the Name Rater's screen return is shorter than the trade's, and the trade's frames must not change.
+- Next: the user gives `notes/297` to Luna, then `notes/298` to Grok.
+
+### 2026-12-14 - D1 complete
+- The user's closing walkthrough passed (note 287 §21). DECISIONS #203; CLAUDE, PROJECT and PLAN updated. 18 of 36 milestones.
+- Next: plan D2 (Pokémon Tower).
+
 ### 2026-12-14 - Player gate for D1 checkpoints 03 + 04 passed; closing walkthrough written
 - The user: "all works as intended". In the dark the game had slowed to a crawl: screen read-backs on a GPU canvas. Fixed with `willReadFrequently` on two canvases, and the user confirmed it (note 287 §19). Headless timings cannot show this cost.
 - The trainers' "!" is invisible in the dark: colour 3 on a colour-3 floor, as the registers give. Not a bug.

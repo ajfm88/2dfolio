@@ -171,6 +171,13 @@ const MAP_PALETTE: Record<string, string> = {
   MrFujisHouse: 'LAVENDER',
   LavenderCuboneHouse: 'LAVENDER',
   NameRatersHouse: 'LAVENDER',
+  // SetPal_Overworld's CEMETERY branch selects PAL_GRAYMON, independent of wLastMap.
+  PokemonTower1F: 'GRAYMON',
+  PokemonTower2F: 'GRAYMON',
+  PokemonTower3F: 'GRAYMON',
+  PokemonTower4F: 'GRAYMON',
+  PokemonTower5F: 'GRAYMON',
+  PokemonTower6F: 'GRAYMON',
   RockTunnel1F: 'CAVE',
   RockTunnelB1F: 'CAVE',
   Route24: 'ROUTE',

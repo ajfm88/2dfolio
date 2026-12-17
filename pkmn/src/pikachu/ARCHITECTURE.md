@@ -22,7 +22,7 @@ the modifier to0. See note72 §10.23.5 and InitPlayerData2.
 ASM: `engine/events/pikachu_happiness.asm`, `engine/pikachu/pikachu_emotions.asm`.
 
 - **State**: `pikachuHappiness` (0-255, default 90) and `pikachuMood` (0-255, default 128)
-- **Face selection**: PewterPokecenter + following disabled selects 26 before the status checks. Otherwise SLP selects 11, another status selects 28, then the mood x happiness matrix applies. Main passes its live map name.
+- **Face selection**: PewterPokecenter + following disabled selects 26 before status checks. Otherwise SLP selects 11, another status selects 28, then PokemonTower1F through PokemonTower7F selects scared emotion 22 before the modifier and mood matrix. Main passes its live map name.
 - **Modifiers**: the tables below. Older events nudge mood toward a target value
   (known audit gap); WALKING leaves it unchanged. DEPOSITED follows the ASM's
   direct decrease to $62, leaving lower moods alone. **Bug reproduced:**
@@ -59,6 +59,7 @@ Implemented (effect tiers are happiness <100 / <200 / 200+):
 - Each script has a base face PNG + overlay PNG(s). Frame sequences alternate between base-only (delay) and base+overlay.
 - 1 assembly tick = 3 game frames (~50ms). Sequences loop until duration expires or A/B pressed.
 - Pikachu faces: `gfx/pikachu/unknown_eXXXX.png` (40x40, 2-bit grayscale)
+- `BILL_EMOTIONS` row 22, the Tower's scared emotion, uses cry 4 and the scared portrait (`unknown_e6e6f`, `unknown_e6fff`) with frames `d(8), o(100)`. It has no bubble, movement, map-view update, or happiness/mood write; sleep and other status still take priority (`engine/pikachu/pikachu_emotions.asm:331-344`, `data/pikachu/pikachu_emotions.asm:149-153`).
 
 ## Oak's Pikachu catch
 

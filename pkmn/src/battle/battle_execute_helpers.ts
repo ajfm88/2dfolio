@@ -1,5 +1,6 @@
 // Execution helpers. pret e89ead15 core.asm:3452–3497,5084–5210,6370–6379,6787–6823.
 import { A, isGhostBattle, type BattleState } from './battle_state';
+import { decodeBattleText } from './battle_text_codec';
 import { reloadMoveData } from './battle_move_data';
 import { metronomePickMove } from './battle_math';
 import { playMoveAnimation } from './battle_turn_status';
@@ -44,7 +45,7 @@ export function* printGhostText(state: BattleState, host: BattleTurnTextHost): P
   if (!isGhostBattle(state)) return false;
   if (state.hWhoseTurn === 0) {
     if ((state.wBattleMonStatus & 0x27) !== 0) return false;
-    yield* host.printText('ScaredText');
+    yield* host.printText('ScaredText', { battleMonNick: decodeBattleText(state.mem, A.wBattleMonNick) });
   } else yield* host.printText('GetOutText');
   return true;
 }

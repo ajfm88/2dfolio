@@ -32,15 +32,22 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     }
     // D1 checkpoint-02 adds 18 warps (Lavender Town and both Rock Tunnel floors): 250 + 18 = 268.
     // D2 checkpoint-01 adds the five buildings' two return mats each: 268 + 10 = 278. The existing five Lavender Town doors stay tile-$0B.
+    // D2 checkpoint-02 adds three 1F warps and two 2F warps; CEMETERY uses GO_OUTSIDE for all five.
+    // D2 checkpoint-03 adds two warps each on 3F and 4F; all four source-CEMETERY warps use GO_OUTSIDE.
     // C1 checkpoint-01 adds 12 warps (Route 5, its gate, the Underground Path): 134 + 12 = 146; Route 5's three tile-$0B warps add 3 doors.
     // C1 checkpoint-02 adds 13 warps (Route 6 has 4, its gate 4, the Underground Path 3, the tunnel 2): 146 + 13 = 159.
     // C1 checkpoint-03 adds 13 warps; checkpoint-04 adds six house warps; checkpoint-05 adds two Fan Club exits; C2 checkpoint-01 adds 14 ship warps: 180 + 14 = 194.
     // C2 checkpoint-02 adds 22 cabin/B1F warps: 194 + 22 = 216; checkpoint-03 adds 25 upper-deck warps (216 → 241); checkpoint-04 adds the Captain's return warp. C3 checkpoint-04 adds the Gym's two exits (242 → 244).
-    expect(sounds.size).toBe(278);
+    expect(sounds.size).toBe(291);
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40.
     expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(47);
+    expect(sounds.get('LavenderTown:1')).toBe('go_outside'); // The Tower approach is not tile $0B.
+    for (const key of ['PokemonTower1F:0', 'PokemonTower1F:1', 'PokemonTower1F:2', 'PokemonTower2F:0', 'PokemonTower2F:1',
+      'PokemonTower3F:0', 'PokemonTower3F:1', 'PokemonTower4F:0', 'PokemonTower4F:1',
+      'PokemonTower5F:0', 'PokemonTower5F:1', 'PokemonTower6F:0', 'PokemonTower6F:1'])
+      expect(sounds.get(key), key).toBe('go_outside');
     expect([sounds.get('Route10:0'), sounds.get('Route10:1'), sounds.get('Route10:2'), sounds.get('Route10:3')])
       .toEqual(['go_inside', 'go_outside', 'go_outside', 'go_inside']);
     expect([sounds.get('RockTunnelPokecenter:0'), sounds.get('RockTunnelPokecenter:1')]).toEqual(['go_outside', 'go_outside']);

@@ -283,6 +283,14 @@ The five Lavender Town doors enter their extracted Center, Mart, Mr. Fuji and Cu
 
 name_rater.ts checks the selected Pokemon's full 11-byte OT name and 2-byte ID, treating an empty legacy OT name as the player's encoded name. It keeps NO, B, traded Pokemon and empty-name exits on the cartridge text path, changes only the selected slot, and prints the chosen name through wBuffer. Its naming-screen header uses the species name and icon. Both returns use restoreFieldScreen with the ordinary party or naming UI; gift naming remains on its existing path.
 
+## Pokemon Tower (D2 checkpoint-02)
+
+PokemonTower1F's receptionist has the cartridge's `SPRITE_LINK_RECEPTIONIST` picture and ordinary text pointer. She uses no link handler. The 2F rival text handler prints the encounter line, selects trainer class RIVAL2 and party index `rivalStarter + 1` in cartridge terms (the port's zero-based party index is the starter value), and supplies the cartridge win/loss labels. A missing starter uses the Flareon team without writing the save. The map state machine owns the trigger, six-frame facing delay, loss reset, post-win text, Pikachu step-aside, stair walk and hide (`scripts/PokemonTower1F.asm:5-31`, `scripts/PokemonTower2F.asm:20-125,132-177`).
+
+`pokemon_tower_5f.ts` owns the four-square purified zone at (10,8), (11,8), (10,9), and (11,9). First entry sets `IN_PURIFIED_ZONE`, masks the D-pad, sets `NO_BATTLES`, heals HP/PP/status, fades white for 24 frames, holds white for six frames, fades in for 24 frames, and displays text 7 before clearing the mask. While the flag remains set, passes inside return without a trainer check or a repeat heal; any outside pass clears both zone flags before checking trainers. The map script deliberately waits until after the step's encounter roll to set `NO_BATTLES` (`scripts/PokemonTower5F.asm:16-50`).
+
+`pokemon_tower_6f.ts` checks the (10,16) trigger and starts `RESTLESS_SOUL` (internal `$91`) at level 30 after text 6. The return branch follows `wBattleResult`: 0 sets `BEAT_GHOST_MAROWAK` and prints both halves of text 7 with the ghost cry and 30-frame wait; this intentionally keeps the cartridge's POKÉ DOLL skip. RUN (2) sets state 3 and simulates one RIGHT step to (11,16), then waits `Delay3` and resets to state 0. It is an ordinary simulated step: no step count, poison or encounter. A lost-battle state resets the map script and joypad mask; blackout-pass hold-backs for the 5F and 6F triggers are recorded under J2 (`scripts/PokemonTower6F.asm:25-97`).
+
 ## Key Files
 
 | File | LOC | Purpose |

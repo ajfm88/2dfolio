@@ -390,6 +390,26 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'NameRatersHouseNameRaterText.ComeAnyTimeYouLikeText', '_NameRatersHouseNameRaterComeAnyTimeYouLikeText',
   'NameRatersHouseNameRaterText.ATrulyImpeccableNameText', '_NameRatersHouseNameRaterATrulyImpeccableNameText',
   'LavenderCityPokecenterBenchGuyText', '_LavenderPokecenterGuyText', 'MagazinesText', '_MagazinesText',
+  // D2 checkpoint-02: the two Tower floor tables, ordinary texts and all four inner rival texts.
+  ...['Receptionist', 'MiddleAgedWoman', 'BaldingGuy', 'Girl', 'Channeler'].flatMap(who =>
+    [`PokemonTower1F${who}Text`, `_PokemonTower1F${who}Text`]),
+  'PokemonTower2FChannelerText', '_PokemonTower2FChannelerText',
+  ...['WhatBringsYouHere', 'Defeated', 'Victory', 'HowsYourDex'].flatMap(name =>
+    [`PokemonTower2FRivalText.${name}Text`, `_PokemonTower2FRival${name}Text`]),
+  // D2 checkpoint-03: the six Channelers' battle, end and after-battle programs (each root and far child).
+  ...['PokemonTower3F', 'PokemonTower4F'].flatMap(floor =>
+    [1, 2, 3].flatMap(index => ['Battle', 'EndBattle', 'AfterBattle'].flatMap(kind =>
+      [`${floor}Channeler${index}${kind}Text`, `_${floor}Channeler${index}${kind}Text`]))),
+  // D2 checkpoint-04: 5F's direct text and four trainers, plus 6F's seven pointers and Marowak return texts.
+  'PokemonTower5FChanneler1Text', '_PokemonTower5FChanneler1Text',
+  ...[2, 3, 4, 5].flatMap(index => ['Battle', 'EndBattle', 'AfterBattle'].flatMap(kind =>
+    [`PokemonTower5FChanneler${index}${kind}Text`, `_PokemonTower5FChanneler${index}${kind}Text`])),
+  'PokemonTower5FPurifiedZoneText', '_PokemonTower5FPurifiedZoneText',
+  ...[1, 2, 3].flatMap(index => ['Battle', 'EndBattle', 'AfterBattle'].flatMap(kind =>
+    [`PokemonTower6FChanneler${index}${kind}Text`, `_PokemonTower6FChanneler${index}${kind}Text`])),
+  'PokemonTower6FBeGoneText', '_PokemonTower6FBeGoneText',
+  'PokemonTower6FGhostWasCubonesMotherText', '_PokemonTower6FGhostWasCubonesMotherText',
+  'PokemonTower6FSoulWasCalmedText', '_PokemonTower6FSoulWasCalmedText',
 ];
 
 /** The same slice's TextPointers tables. */
@@ -409,7 +429,9 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'PokemonFanClub_TextPointers', 'Route9_TextPointers', 'Route10_TextPointers', 'RockTunnelPokecenter_TextPointers',
   'LavenderTown_TextPointers', 'RockTunnel1F_TextPointers', 'RockTunnelB1F_TextPointers',
   'LavenderPokecenter_TextPointers', 'LavenderMart_TextPointers', 'MrFujisHouse_TextPointers',
-  'LavenderCuboneHouse_TextPointers', 'NameRatersHouse_TextPointers'];
+  'LavenderCuboneHouse_TextPointers', 'NameRatersHouse_TextPointers',
+  'PokemonTower1F_TextPointers', 'PokemonTower2F_TextPointers', 'PokemonTower3F_TextPointers', 'PokemonTower4F_TextPointers',
+  'PokemonTower5F_TextPointers', 'PokemonTower6F_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

@@ -4,7 +4,7 @@ vi.mock('../menus', () => ({ drawBox: vi.fn() }));
 import { selectPikachuEmotion, pikachuAnimScriptFor } from './pikachu_happiness';
 import { BILL_EMOTIONS, billEmotionCry, applyPikachuEmotionFollowCheck } from './pikachu_emotion';
 import { disablePikachuFollowing, enablePikachuFollowing, isPikachuFollowingDisabled } from './pikachu_following';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PikachuMovementData } from '../rom/extractors/pikachu_movement';
 import { PikachuMovementRun, createPikachuMovementWork, decodePikachuMovementProgram, SPRITE_FACING } from './pikachu_movement';
@@ -36,14 +36,20 @@ describe('Bill house Pikachu movement', () => {
 });
 
 describe('Bill house Pikachu emotions', () => {
-  it('has the four ASM cry, dummy2, face and subcommand rows', () => {
+  it('has the five ASM cry, dummy2, face and subcommand rows', () => {
     expect(BILL_EMOTIONS).toEqual({
+      22: { cry: 4, dummy2: true, subcommands: [] }, // D2 checkpoint-02: PikachuEmotionScared
       23: { cry: 19, dummy2: true, subcommands: ['SHOWMAPVIEW'] },
       27: { cry: 9, dummy2: true, subcommands: [] },
       31: { cry: 19, dummy2: false, subcommands: ['SHOWMAPVIEW', 'CHECKBILLSHOUSE'] },
       32: { cry: 26, dummy2: false, subcommands: [] },
     });
-    expect([23, 27, 31, 32].map(billEmotionCry)).toEqual([19, 9, 19, 26]);
+    expect([22, 23, 27, 31, 32].map(billEmotionCry)).toEqual([4, 19, 9, 19, 26]);
+  });
+
+  it('has a committed clip for every cry an emotion asks for, the Fan Club\'s PikachuCry5 included', () => {
+    for (const cry of [5, ...Object.values(BILL_EMOTIONS).map(row => row.cry)])
+      expect(existsSync(`static/audio/pikachu_cries/pikachu_cry_${cry}.json`), `clip ${cry}`).toBe(true);
   });
 
   it('uses the BG frame lists and durations for Confused and Surprised', () => {

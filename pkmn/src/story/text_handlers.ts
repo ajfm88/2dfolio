@@ -39,8 +39,9 @@ export function getTextHandler(map: string, textId: number | undefined): TextHan
   return textId === undefined ? undefined : handlers.get(`${map}:${textId}`);
 }
 /** DisplayTextIDInit -> handler -> AfterDisplayingTextID/Hold -> CloseTextDisplay. */
-export function displayTextID(body: ScriptCommand[], opts: { autoBox?: boolean; outerWait?: boolean; textId?: number } = {}): ScriptCommand[] {
+export function displayTextID(body: ScriptCommand[], opts: { autoBox?: boolean; outerWait?: boolean; textId?: number; playerFacing?: Direction } = {}): ScriptCommand[] {
   return [{ type: 'displayOpen', autoBox: opts.autoBox ?? true,
-    ...(opts.textId === undefined ? {} : { spriteIndex: opts.textId }) }, ...body,
+    ...(opts.textId === undefined ? {} : { spriteIndex: opts.textId }),
+    ...(opts.playerFacing ? { playerFacing: opts.playerFacing } : {}) }, ...body,
     { type: 'displayClose', outerWait: opts.outerWait ?? true }];
 }

@@ -492,9 +492,10 @@ describe('battle-loss blackout uses the same reset and still ends the trainer', 
   it('bounds wild-loss map scripts to the loaded maps with wild data', () => {
     const maps = new Set(readdirSync('data/maps').filter(name => name.endsWith('.json')));
     const wild = readdirSync('data/wild').filter(name => maps.has(name)).sort();
-    expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'RockTunnel1F.json', 'RockTunnelB1F.json', 'Route1.json',
+    expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'PokemonTower3F.json', 'PokemonTower4F.json', 'PokemonTower5F.json', 'PokemonTower6F.json',
+      'RockTunnel1F.json', 'RockTunnelB1F.json', 'Route1.json',
       'Route10.json', 'Route2.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
-      'Route6.json', 'Route9.json', 'ViridianForest.json']); // Route 9 and Route 10 wild tables were already committed with the ROM data.
+      'Route6.json', 'Route9.json', 'ViridianForest.json']); // D2 checkpoint-03 adds the two Tower ghost tables; Route 9/10 data predates it.
   });
   it('a wild loss in Forest runs the sight script and completes its bubble before blackout', async () => {
     const pokemon = mon(19, 0);

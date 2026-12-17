@@ -71,7 +71,7 @@ export interface SubanimationHost {
   screen: BattleScreen;
   /** Existing session owner for picture VRAM, picture variants and extracted tile-ID lists. */
   pictures?: PicVariantHost;
-  audio: Pick<BattleAudio, 'play'> & Partial<Pick<BattleAudio, 'frequencyModifier' | 'tempoModifier'>>;
+  audio: Pick<BattleAudio, 'play'> & Partial<Pick<BattleAudio, 'writeSweep' | 'frequencyModifier' | 'tempoModifier'>>;
   /** The session's shared $8000 atlas, replaced (never mutated) as VBlank copies land. */
   renderTiles: Pick<BattleRenderTiles, 'sprites'>;
   /** Decoded gfx/battle/move_anim_0.png (MoveAnimationTiles0). */
@@ -751,8 +751,11 @@ function doBallTossSpecialEffects(state: BattleState, host: SubanimationHost): v
   }
   if (m[I.wPokeBallAnimData] !== GHOST_ANIM_DATA) return;
   const counter = m[SUBANIM.wSubAnimCounter];
-  if (counter === 3 || counter === 2 || counter === 1)
-    throw new BattleUnsupportedState('the ghost dodge (AnimCopyRowRight, rAUD1SWEEP) waits for the Pokémon Tower phase (#101)');
+  if (counter !== 3 && counter !== 2 && counter !== 1) return;
+  for (let y = 0; y < 7; y++) {
+    for (let x = 17; x >= 11; x--) host.screen.put(x + 1, y, host.screen.at(x, y) ?? ' ');
+  }
+  host.audio.writeSweep?.(0x08); // rAUD1SWEEP off. The 16-frame toss sound has already ended by now.
 }
 
 /** DoBallShakeSpecialEffects (779-811): the tink and 40 frames at each shake's start; restart while shakes remain. */

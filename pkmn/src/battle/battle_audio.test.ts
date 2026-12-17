@@ -20,6 +20,11 @@ describe('BattleAudio (Audio2_PlaySound)', () => {
     setLowHealthAlarm(0);
     Object.assign(sfxModifierState, { frequency: 0, tempo: 0, savedVolume: 0 });
   });
+  it('writes the channel-1 sweep register through the battle audio owner', () => {
+    const r = rig(); const audio = new BattleAudio(r.sfx, r.music);
+    audio.writeSweep(0x08);
+    expect(r.synth.sweepRegister).toBe(0x08);
+  });
   it('walks a multi-channel header backwards and keeps the partial InitSFXVariables clear on rejection', () => {
     const r = rig(); const audio = new BattleAudio(r.sfx, r.music);
     setLowHealthChannel5(0x86); // active low-health alarm owns CHAN5

@@ -1,6 +1,8 @@
 import { vi } from 'vitest';
 vi.hoisted(()=>Object.assign(globalThis,{window:{addEventListener(){}},localStorage:{getItem:()=>null}}));
-vi.mock('../debug',()=>({isNoClip:()=>false,isNoEncounters:()=>false,consumeDebugWarp:()=>null}));
+/** The debug panel's switches as main.ts sees them. The rig's reset turns them off. */
+const switches=vi.hoisted(()=>({noEncounters:false}));
+vi.mock('../debug',()=>({isNoClip:()=>false,isNoEncounters:()=>switches.noEncounters,consumeDebugWarp:()=>null}));
 import * as main from '../main';
 import * as renderer from '../renderer';
 import * as audio from '../audio';
@@ -56,7 +58,7 @@ export const host=(main as unknown as {mainTest:{
   readonly boxes:BoxedPokemon[][];currentPcBox:number;readonly namingScreen:NamingScreen;readonly bag:Bag;readonly optionMenu:OptionMenu;
   readonly battleEntry:{screen:{vblank():void}|null}|null;
 }}).mainTest;
-export {audio,input,renderer};
+export {audio,input,renderer,switches as debugSwitches};
 export let output:RasterCanvas;
 let now=1000,frame=0;
 export const keys:GameButton[]=['a','b','start','select','up','down','left','right'];
@@ -84,7 +86,7 @@ export async function loadMainBattleRig(preloadVictories=true){
 }
 export function resetMainBattleRig(){
   vi.spyOn(GBSynthesizer.prototype,'resume').mockResolvedValue();
-  host.reset();host.player.stepWasSimulated=false;restoreFlags(['GOT_STARTER','GOT_POKEDEX','FOLLOWED_OAK_INTO_LAB','BATTLED_RIVAL_IN_OAKS_LAB']);restoreMapScripts({});
+  switches.noEncounters=false;host.reset();host.player.stepWasSimulated=false;restoreFlags(['GOT_STARTER','GOT_POKEDEX','FOLLOWED_OAK_INTO_LAB','BATTLED_RIVAL_IN_OAKS_LAB']);restoreMapScripts({});
   stageTogglesFromEvents(); // the toggle flags those four events stand for (V5c checkpoint-03b)
   restorePokedex([25],[25]);enablePikachuFollowing();setJoyIgnore('none');setPlayerName('ASH');setRivalName('GARY');setSpriteIndex(0);
   host.money=3000;host.boxes.forEach(box=>box.splice(0));resetListStateForEmptySlot();

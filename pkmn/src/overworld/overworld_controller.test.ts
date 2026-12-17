@@ -784,6 +784,23 @@ describe('A6e: Pikachu\'s scripted movement through the script controller', () =
     expect([p.followCommand, p.followBufferLength]).toEqual([2, 1]);
   });
 
+  it('Pokemon Tower: Pikachu moves only from the player\'s right, then refreshes the follow buffer', () => {
+    const deps = out('left'); // PokemonTower2F's guard expects RIGHT.
+    const p = deps.pikachuFollower;
+    initScript([{ type: 'tryPikachuMovement', caller: 'pokemonTower2F' }]);
+    expect(runToEnd({ ...deps, textBox: new TextBox() })).toBe(37);
+    // RefreshPikachuFollow replaces the spawn's command 3 (Pikachu on the right) with 2, "up" (Pikachu below)
+    expect([p.mapStepX, p.mapStepY, p.direction, p.followCommand, p.followBufferLength]).toEqual([8, 9, 'right', 2, 1]);
+
+    const below = out('up');
+    const before = [below.pikachuFollower.mapStepX, below.pikachuFollower.mapStepY,
+      below.pikachuFollower.followCommand, below.pikachuFollower.followBufferLength];
+    initScript([{ type: 'tryPikachuMovement', caller: 'pokemonTower2F' }]);
+    expect(runToEnd({ ...below, textBox: new TextBox() })).toBe(1);
+    expect([below.pikachuFollower.mapStepX, below.pikachuFollower.mapStepY,
+      below.pikachuFollower.followCommand, below.pikachuFollower.followBufferLength]).toEqual(before);
+  });
+
   it('a guard that fails takes no interpreter frames and refreshes nothing', () => {
     const deps = out('up'); // Pikachu below: Viridian expects RIGHT
     const p = deps.pikachuFollower;
