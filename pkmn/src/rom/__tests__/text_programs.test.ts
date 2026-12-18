@@ -92,7 +92,7 @@ function labelBodies(): Map<string, string[]> {
 
 const BINDINGS: Record<string, string> = {
   wLinkEnemyTrainerName: 'linkEnemyTrainerName', wStringBuffer: 'stringBuffer', wNameBuffer: 'nameBuffer', wBuffer: 'buffer', wBoxNumString: 'boxNumString',
-  hMoney: 'money', hCoins: 'coins', wHPBarHPDifference: 'hpDifference',
+  hMoney: 'money', hCoins: 'coins', wPlayerCoins: 'playerCoins', wHPBarHPDifference: 'hpDifference',
   wBattleMonNick: 'battleMonNick', wEnemyMonNick: 'enemyMonNick', wTrainerName: 'trainerName', wGymCityName: 'gymCityName', wGymLeaderName: 'gymLeaderName',
   wLearnMoveMonName: 'learnMoveMonName', wBoxMonNicks: 'caughtMonNick', wCurEnemyLevel: 'curEnemyLevel',
   wPlayerNumHits: 'playerNumHits', wEnemyNumHits: 'enemyNumHits', wExpAmountGained: 'expAmountGained',

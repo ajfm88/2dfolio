@@ -7,7 +7,7 @@ import { PIKACHU_CRIES_POINTER_TABLE } from '../rom_offsets';
 export const NUM_PIKACHU_CRIES = 42;
 
 /** pret's PikachuCryN numbers used by the title, battle, status screen and Bill's PC. */
-export const PIKACHU_CLIP_NUMBERS: readonly number[] = [1, 4, 5, 9, 11, 17, 19, 26, 28, 35, 37, 40];
+export const PIKACHU_CLIP_NUMBERS: readonly number[] = [1, 4, 5, 9, 11, 17, 19, 23, 26, 28, 35, 37, 40];
 
 export interface PikachuClip {
   /** The table index `ldpikacry` loads into e: pret's PikachuCryN is id N - 1. */

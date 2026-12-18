@@ -117,6 +117,16 @@ const MAP_PALETTE: Record<string, string> = {
   CeruleanGym: 'CERULEAN',
   VermilionGym: 'VERMILION',
   CeruleanCity: 'CERULEAN',
+  CeladonCity: 'CELADON',
+  CeladonPokecenter: 'CELADON',
+  CeladonDiner: 'CELADON',
+  CeladonChiefHouse: 'CELADON',
+  CeladonHotel: 'CELADON',
+  CeladonMansion1F: 'CELADON',
+  CeladonMansion2F: 'CELADON',
+  CeladonMansion3F: 'CELADON',
+  CeladonMansionRoof: 'CELADON',
+  CeladonMansionRoofHouse: 'CELADON',
   CeruleanPokecenter: 'CERULEAN',
   CeruleanMart: 'CERULEAN',
   VermilionCity: 'VERMILION',
@@ -155,6 +165,15 @@ const MAP_PALETTE: Record<string, string> = {
   Route6Gate: 'ROUTE',
   UndergroundPathRoute6: 'ROUTE',
   UndergroundPathNorthSouth: 'ROUTE',
+
+  // D3 checkpoint-01: Routes 7–8, their gates, and both tunnel entrances and its west–east path use ROUTE.
+  Route7: 'ROUTE',
+  Route8: 'ROUTE',
+  Route7Gate: 'ROUTE',
+  Route8Gate: 'ROUTE',
+  UndergroundPathRoute7: 'ROUTE',
+  UndergroundPathRoute8: 'ROUTE',
+  UndergroundPathWestEast: 'ROUTE',
 
   // Route 2 + Viridian Forest. Gates, houses and the Forest take wLastMap's palette
   // (Route 2 → ROUTE); the CAVERN tileset forces PAL_CAVE

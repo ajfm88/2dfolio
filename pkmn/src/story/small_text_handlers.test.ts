@@ -200,6 +200,7 @@ describe('small handlers from the cartridge branches', () => {
       'RockTunnelPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'LavenderPokecenter:4': 'Cable club receptionist: link features need a user decision',
       'PewterPokecenter:4': 'Cable club: user decision',
+      'CeladonPokecenter:4': 'Cable club: user decision',
       'MtMoonPokecenter:6': 'Cable club: user decision',
       'CeruleanPokecenter:4': 'Cable club: user decision', 'VermilionPokecenter:4': 'Cable club: user decision',
       'Route4:3': 'A5b4 pickup',
@@ -251,6 +252,8 @@ describe('small handlers from the cartridge branches', () => {
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
+    for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
+    for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
     const seen: string[] = [];
     for (const file of readdirSync(resolve(dataDir, 'maps'))) {
       const m = map(file.replace(/\.json$/, '')); const calls = getTextProgramData().textPointers[`${m.name}_TextPointers`];
@@ -273,8 +276,9 @@ describe('small handlers from the cartridge branches', () => {
     // Note 249 adds Route21:1-9 (the nine trainer headers, excluded above): 141 + 9 = 150.
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
     // D1 checkpoint-01 adds 19 Route 9/10/Center calls; checkpoint-02 adds 15 trainer headers and LavenderTown's girl handler: 200 + 16 = 216.
-    // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226. D2 checkpoint-02 adds the 2F rival: 226 + 1 = 227; checkpoint-03 adds six generic headers/four pickups, and checkpoint-04 adds seven headers/five pickups (→ 247).
-    expect(seen).toHaveLength(247); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226. D2 checkpoint-02 adds the 2F rival: 226 + 1 = 227; checkpoint-03 adds six generic headers/four pickups, and checkpoint-04 adds seven headers/five pickups (→ 247). D3 checkpoint-01 adds nine Route 8 trainer-header IDs and two gate-talk IDs (→ 258); checkpoint-02 adds eleven counted calls: the TM41 handler, Center nurse/receptionist/Chansey, Diner gift and six Route 16 trainer headers (→ 269).
+    // D3 checkpoint-03 adds six registered handlers: the granny, four 3F people, and the Eevee object (269 to 275).
+    expect(seen).toHaveLength(275); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
       'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
       'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
@@ -301,6 +305,8 @@ describe('small handlers from the cartridge branches', () => {
       'PokemonTower4F:1', 'PokemonTower4F:2', 'PokemonTower4F:3', 'PokemonTower4F:4', 'PokemonTower4F:5', 'PokemonTower4F:6',
       'PokemonTower5F:2', 'PokemonTower5F:3', 'PokemonTower5F:4', 'PokemonTower5F:5', 'PokemonTower5F:6',
       'PokemonTower6F:1', 'PokemonTower6F:2', 'PokemonTower6F:3', 'PokemonTower6F:4', 'PokemonTower6F:5']);
+    expect(seen.filter(key => key.startsWith('Route8:')).sort()).toEqual(
+      Array.from({ length: 9 }, (_, i) => `Route8:${i + 1}`));
     expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);
     expect(getTextHandler('RedsHouse1F', 2)).toBeDefined(); // TV is a hidden event, not a map sign.
   });

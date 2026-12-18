@@ -1,5 +1,4 @@
-// Opening checkpoint-03 (note 112): Pikachu's voice clips as data. Since checkpoint-04 (note 113) the audio facade's
-// PCM player reads them; nothing in the game calls that player yet.
+// Opening checkpoint-03 (note 112): Pikachu's voice clips as data. The Mansion script uses cry 23.
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
@@ -30,8 +29,8 @@ const CLIPS = [
 ] as const;
 
 describe('Pikachu\'s clips: the committed files (opening checkpoint-03, data only)', () => {
-  it('setup writes all 12 used clips, including Fan Club cry 5, with identical static mirrors', () => {
-    expect([...PIKACHU_CLIP_NUMBERS]).toEqual([1, 4, 5, 9, 11, 17, 19, 26, 28, 35, 37, 40]);
+  it('setup writes all 13 used clips, including Fan Club cry 5 and Mansion cry 23, with identical static mirrors', () => {
+    expect([...PIKACHU_CLIP_NUMBERS]).toEqual([1, 4, 5, 9, 11, 17, 19, 23, 26, 28, 35, 37, 40]);
     const names = PIKACHU_CLIP_NUMBERS.map(number => `pikachu_cry_${number}.json`).sort();
     for (const root of ['data', 'static'] as const) {
       expect(readdirSync(resolve(GAME, root, 'audio/pikachu_cries')).sort()).toEqual(names);
@@ -68,7 +67,7 @@ describe('Pikachu\'s clips: the committed files (opening checkpoint-03, data onl
     expect(holding(/pikachu_cr(y|ies)/)).toEqual(['audio/index.ts', 'audio/pikachu_pcm.ts']);
     expect(holding(/audio\/pikachu_cries\/pikachu_cry_\$\{/)).toEqual(['audio/index.ts']);
     expect(holding(/loadPikachuClip|startPikachuClip|playPikachuSoundClip/))
-      .toEqual(['audio/index.ts', 'battle/battle_session.ts', 'main.ts', 'menus/bills_pc.ts', 'menus/field_medicine.ts', 'menus/title_screen.ts']);
+      .toEqual(['audio/index.ts', 'battle/battle_session.ts', 'main.ts', 'menus/bills_pc.ts', 'menus/field_medicine.ts', 'menus/title_screen.ts', 'script/script_controller.ts']);
   });
 });
 

@@ -47,6 +47,26 @@ const DOOR_TILES: Record<string, number[]> = {
   INTERIOR:     [0x04, 0x15],
 };
 
+// wTilesetTalkingOverTiles: each tileset header's three counter tiles (data/tilesets/tileset_headers.asm).
+// A tileset that isn't listed has none.
+export const COUNTER_TILES: Record<string, number[]> = {
+  MART:         [0x18, 0x19, 0x1E],
+  DOJO:         [0x3A],
+  POKECENTER:   [0x18, 0x19, 0x1E],
+  GYM:          [0x3A],
+  FOREST_GATE:  [0x17, 0x32],
+  MUSEUM:       [0x17, 0x32],
+  GATE:         [0x17, 0x32],
+  CEMETERY:     [0x12],
+  LOBBY:        [0x15, 0x36],
+  CLUB:         [0x07, 0x17],
+  FACILITY:     [0x12],
+};
+
+// D3 checkpoint-02: Route 16 is loaded as a block-only scenery strip at Celadon's west edge.
+// Its road must render, while walking or biking must not enter the unplayable map.
+const SCENERY_CONNECTION_MAPS: ReadonlySet<string> = new Set(['Route16']);
+
 // Tiles that trigger an immediate warp when stepped on (no second press needed).
 // Union of door_tile_ids.asm + warp_tile_ids.asm per tileset.
 // Tiles NOT in this list at warp positions require pressing a direction again to warp
@@ -436,10 +456,22 @@ export class GameMap {
    *  which is the bottom-left tile of the player's 2x2 sprite area.
    *  Works for both in-bounds and out-of-bounds tiles (via connected maps). */
   isWalkable(tileX: number, tileY: number): boolean {
-    if (tileX < 0 && !this.getConnection('west')) return false;
-    if (tileX >= this.widthTiles && !this.getConnection('east')) return false;
-    if (tileY < 0 && !this.getConnection('north')) return false;
-    if (tileY >= this.heightTiles && !this.getConnection('south')) return false;
+    if (tileX < 0) {
+      const connection = this.getConnection('west');
+      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+    }
+    if (tileX >= this.widthTiles) {
+      const connection = this.getConnection('east');
+      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+    }
+    if (tileY < 0) {
+      const connection = this.getConnection('north');
+      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+    }
+    if (tileY >= this.heightTiles) {
+      const connection = this.getConnection('south');
+      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+    }
     return this.collisionTiles.has(this.getTileAt(tileX, tileY + 1));
   }
 
@@ -598,6 +630,11 @@ export class GameMap {
     if (!tiles) return false;
     const tile = this.getTileAt(tileX, tileY + 1);
     return tiles.includes(tile);
+  }
+
+  /** Whether the step at (tileX, tileY) is a counter that can be talked over (IsSpriteOrSignInFrontOfPlayer). */
+  isCounterTile(tileX: number, tileY: number): boolean {
+    return !!this.mapData && !!COUNTER_TILES[this.mapData.tileset]?.includes(this.getTileAt(tileX, tileY + 1));
   }
 
   /** Check if the tile under the player at (tileX, tileY) is an instant-warp tile

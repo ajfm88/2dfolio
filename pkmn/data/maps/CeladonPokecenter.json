@@ -1,0 +1,124 @@
+{
+  "name": "CeladonPokecenter",
+  "width": 7,
+  "height": 4,
+  "tileset": "POKECENTER",
+  "connections": [],
+  "blocks": [
+    32,
+    16,
+    1,
+    2,
+    12,
+    13,
+    13,
+    39,
+    4,
+    5,
+    7,
+    7,
+    34,
+    35,
+    8,
+    15,
+    15,
+    15,
+    15,
+    15,
+    27,
+    14,
+    10,
+    11,
+    14,
+    15,
+    15,
+    14
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 5
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 5
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "nurse",
+      "sprite": "nurse",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 7,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "POKé FLUTE awakens\nPOKéMON with a\nsound that only\nthey can hear!",
+      "direction": "down"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "beauty",
+      "sprite": "beauty",
+      "x": 10,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "I rode uphill on\nCYCLING ROAD from\nFUCHSIA!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "link_receptionist",
+      "sprite": "link_receptionist",
+      "x": 11,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "chansey",
+      "sprite": "chansey",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 0,
+      "y": 4,
+      "facing": "left",
+      "program": "CeladonCityPokecenterBenchGuyText",
+      "text": "If I had a BIKE,\nI would go to\nCYCLING ROAD!"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    }
+  ]
+}

@@ -1137,10 +1137,14 @@ describe('Map extraction', () => {
     'PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse',
     'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5',
     'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth',
+    'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast',
     'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
     'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
     // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart.
     'VermilionCity',
+    // D3 checkpoint-02: Celadon City, four buildings, and Route 16 scenery.
+    'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
+    'Route16', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
     // C2 checkpoint-01/02: the Dock, S.S. Anne decks, cabins and B1F.
     // Checkpoint-03 adds 2F, its cabins, 3F and the Bow; checkpoint-04 adds the Captain's room.
     'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
@@ -1192,7 +1196,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 90 maps', () => {
+  it('should extract all 108 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

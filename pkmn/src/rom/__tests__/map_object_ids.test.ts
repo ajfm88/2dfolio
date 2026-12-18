@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 90 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(90); // D2 checkpoint-04 adds both upper floors.
+it('every NPC of all 108 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(108); // D3 checkpoint-03 adds five maps.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 90 maps is its pret object_event, once, in ROM order', () =
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(381); // D2 checkpoint-04 adds five objects on 5F plus its Nugget and five objects on 6F.
+  expect(npcs).toBe(436); // D3 checkpoint-03 adds ten Mansion objects.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -84,7 +84,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ]);
 });
 
-it('each of today\'s 62 named toggle rows finds its NPC by objectId', () => {
+it('each of today\'s 64 named toggle rows finds its NPC by objectId', () => {
   const ids: Record<string, number> = Object.fromEntries(maps.map(m => [m.name, -1]));
   const mapIdOf = (name: string): number => {
     const first = toggles.mapFirst[name];
@@ -102,7 +102,8 @@ it('each of today\'s 62 named toggle rows finds its NPC by objectId', () => {
   expect(missing).toEqual([]);
   expect(found.sort()).toEqual([
     'BillsHouse:1=bill_pokemon', 'BillsHouse:2=bill1', 'BillsHouse:3=bill2',
-    'BluesHouse:1=daisy', 'BluesHouse:2=daisy_walking', 'BluesHouse:3=town_map', 'Museum1F:5=old_amber',
+    'BluesHouse:1=daisy', 'BluesHouse:2=daisy_walking', 'BluesHouse:3=town_map',
+    'CeladonMansionRoofHouse:2=eevee', 'Museum1F:5=old_amber',
     'CeruleanCity:1=rival', 'CeruleanCity:2=rocket', 'CeruleanCity:6=guard1',
     'CeruleanCity:10=super_nerd3', 'CeruleanCity:11=guard2',
     'CeruleanMelaniesHouse:2=bulbasaur', 'MrFujisHouse:5=mr_fuji',
@@ -114,7 +115,7 @@ it('each of today\'s 62 named toggle rows finds its NPC by objectId', () => {
     'OaksLab:6=prof2', 'PalletTown:1=prof', 'PewterCity:3=super_nerd1', 'PewterCity:5=youngster',
     'PokemonTower2F:1=rival',
     'PokemonTower3F:4=escape_rope', 'PokemonTower4F:4=elixer', 'PokemonTower4F:5=awakening', 'PokemonTower4F:6=hp_up',
-    'PokemonTower5F:6=nugget', 'PokemonTower6F:4=rare_candy', 'PokemonTower6F:5=x_accuracy',
+    'PokemonTower5F:6=nugget', 'PokemonTower6F:4=rare_candy', 'PokemonTower6F:5=x_accuracy', 'Route16:7=snorlax',
     'Route22:1=rival1', 'Route22:2=rival2', 'Route24:1=cooltrainer_m1', 'Route24:8=tm_thunder_wave',
     'Route25:10=tm_seismic_toss',
     'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind', 'Route9:10=tm_teleport',

@@ -438,6 +438,26 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Route6: { offset: symToOffset(0x16, 0x4f60), bank: 0x16, count: 7 },
   Route6Gate: { offset: symToOffset(0x07, 0x59c2), bank: 0x07, count: 3 },
   UndergroundPathRoute6: { offset: symToOffset(0x17, 0x5602), bank: 0x17, count: 1 },
+  // D3 checkpoint-01 (notes/305-d3-plan.md §4.1).
+  Route7: { offset: symToOffset(0x12, 0x40ef), bank: 0x12, count: 1 },
+  Route8: { offset: symToOffset(0x16, 0x506b), bank: 0x16, count: 10 },
+  Route7Gate: { offset: symToOffset(0x07, 0x5a89), bank: 0x07, count: 3 },
+  Route8Gate: { offset: symToOffset(0x07, 0x5b4b), bank: 0x07, count: 3 },
+  UndergroundPathRoute7: { offset: symToOffset(0x17, 0x563f), bank: 0x17, count: 1 },
+  UndergroundPathRoute8: { offset: symToOffset(0x07, 0x5b9b), bank: 0x07, count: 1 },
+  // D3 checkpoint-02 (scripts/CeladonCity.asm, Celadon buildings and Route16.asm).
+  CeladonCity: { offset: symToOffset(0x06, 0x5a5f), bank: 0x06, count: 18 },
+  CeladonPokecenter: { offset: symToOffset(0x12, 0x48c1), bank: 0x12, count: 5 },
+  CeladonDiner: { offset: symToOffset(0x12, 0x5178), bank: 0x12, count: 5 },
+  CeladonChiefHouse: { offset: symToOffset(0x12, 0x51f8), bank: 0x12, count: 3 },
+  CeladonHotel: { offset: symToOffset(0x12, 0x5252), bank: 0x12, count: 3 },
+  // D3 checkpoint-03 (scripts/CeladonMansion*.asm).
+  CeladonMansion1F: { offset: symToOffset(0x12, 0x45a3), bank: 0x12, count: 5 },
+  CeladonMansion2F: { offset: symToOffset(0x12, 0x466a), bank: 0x12, count: 1 },
+  CeladonMansion3F: { offset: symToOffset(0x12, 0x46cc), bank: 0x12, count: 8 },
+  CeladonMansionRoof: { offset: symToOffset(0x12, 0x4871), bank: 0x12, count: 1 },
+  CeladonMansionRoofHouse: { offset: symToOffset(0x07, 0x5646), bank: 0x07, count: 2 },
+  Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },

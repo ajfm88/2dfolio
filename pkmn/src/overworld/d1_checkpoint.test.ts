@@ -136,7 +136,10 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
       { direction: 'south', mapName: 'LavenderTown', offset: 0 },
       { direction: 'west', mapName: 'Route9', offset: 0 },
     ]);
-    expect(map('LavenderTown').connections).toEqual([{ direction: 'north', mapName: 'Route10', offset: 0 }]);
+    expect(map('LavenderTown').connections).toEqual([
+      { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'west', mapName: 'Route8', offset: 0 },
+    ]);
     expect(map('Route10').warps).toEqual([
       { x: 11, y: 19, destMap: 'RockTunnelPokecenter', destWarpId: 0 },
       { x: 8, y: 17, destMap: 'RockTunnel1F', destWarpId: 0 },
@@ -243,7 +246,10 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
     expect(resolveLastMap('RockTunnelB1F')).toBe('Route10');
 
     expect([lavender.width, lavender.height, lavender.tileset, lavender.borderBlock]).toEqual([10, 9, 'OVERWORLD', 0x2c]);
-    expect(lavender.connections).toEqual([{ direction: 'north', mapName: 'Route10', offset: 0 }]);
+    expect(lavender.connections).toEqual([
+      { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'west', mapName: 'Route8', offset: 0 },
+    ]);
     expect(lavender.warps.map(w => [w.x, w.y])).toEqual([[3, 5], [14, 5], [7, 9], [15, 13], [3, 13], [7, 13]]);
     expect(lavender.signs.map(s => [s.textId, s.x, s.y])).toEqual([
       [4, 11, 9], [5, 9, 3], [6, 16, 13], [7, 4, 5], [8, 5, 9], [9, 17, 7],
@@ -650,13 +656,16 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
     expect(host.pikachuFollower.visible).toBe(true);
   });
 
-  it('keeps Lavender Town’s south and west connections shut while allowing movement to each edge', async () => {
-    expect(map('LavenderTown').connections).toEqual([{ direction: 'north', mapName: 'Route10', offset: 0 }]);
+  it('keeps Lavender Town’s south and the closed rows of its west edge shut', async () => {
+    expect(map('LavenderTown').connections).toEqual([
+      { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'west', mapName: 'Route8', offset: 0 },
+    ]);
     await world('LavenderTown', 8, 14, []);
     host.player.direction = 'down'; await walk('down', 100);
     expect(host.gameMap.mapData?.name).toBe('LavenderTown');
     expect(host.player.mapStepY).toBe(17);
-    await world('LavenderTown', 2, 8, []);
+    await world('LavenderTown', 2, 7, []);
     host.player.direction = 'left'; await walk('left', 100);
     expect(host.gameMap.mapData?.name).toBe('LavenderTown');
     expect(host.player.mapStepX).toBe(0);

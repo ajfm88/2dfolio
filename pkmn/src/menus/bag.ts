@@ -274,6 +274,7 @@ export class BagSession {
 
   /**
    * Out of battle: balls print ItemUseNotTime. OAK'S PARCEL is ItemUseNotYoursToUse.
+   * The COIN CASE prints its count.
    * Medicine opens the party menu. Anything else is a recorded gap.
    */
   private beginUse(): BagResult {
@@ -306,6 +307,11 @@ export class BagSession {
     }
     if (id === 'OAKS_PARCEL') {
       this.print('ItemUseNotYoursToUseText', 'loop');
+      return 'open';
+    }
+    if (id === 'COIN_CASE') {
+      // ItemUseCoinCase. wPlayerCoins has no writer before the Game Corner (D4), so it is 0.
+      this.print('CoinCaseNumCoinsText', 'loop', { playerCoins: 0 });
       return 'open';
     }
     if (PARTY_MENU_ITEMS.has(id)) {

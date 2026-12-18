@@ -37,12 +37,13 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // C1 checkpoint-01 adds 12 warps (Route 5, its gate, the Underground Path): 134 + 12 = 146; Route 5's three tile-$0B warps add 3 doors.
     // C1 checkpoint-02 adds 13 warps (Route 6 has 4, its gate 4, the Underground Path 3, the tunnel 2): 146 + 13 = 159.
     // C1 checkpoint-03 adds 13 warps; checkpoint-04 adds six house warps; checkpoint-05 adds two Fan Club exits; C2 checkpoint-01 adds 14 ship warps: 180 + 14 = 194.
-    // C2 checkpoint-02 adds 22 cabin/B1F warps: 194 + 22 = 216; checkpoint-03 adds 25 upper-deck warps (216 → 241); checkpoint-04 adds the Captain's return warp. C3 checkpoint-04 adds the Gym's two exits (242 → 244).
-    expect(sounds.size).toBe(291);
+    // C2 checkpoint-02 adds 22 cabin/B1F warps: 194 + 22 = 216; checkpoint-03 adds 25 upper-deck warps (216 → 241); checkpoint-04 adds the Captain's return warp. C3 checkpoint-04 adds the Gym's two exits (242 → 244). D3 checkpoint-01 adds 26 warps across seven maps (291 → 317); checkpoint-02 adds 30 across Celadon City, its four buildings and Route16 (317 → 347).
+    // D3 checkpoint-03 adds 18 Mansion warps.
+    expect(sounds.size).toBe(365);
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
-    // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40.
-    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(47);
+    // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.
+    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(60);
     expect(sounds.get('LavenderTown:1')).toBe('go_outside'); // The Tower approach is not tile $0B.
     for (const key of ['PokemonTower1F:0', 'PokemonTower1F:1', 'PokemonTower1F:2', 'PokemonTower2F:0', 'PokemonTower2F:1',
       'PokemonTower3F:0', 'PokemonTower3F:1', 'PokemonTower4F:0', 'PokemonTower4F:1',

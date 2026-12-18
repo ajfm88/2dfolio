@@ -4,7 +4,7 @@ import { TEXT_A, TEXT_B, TextScreen } from './text_printer';
 import type { PlaceActors, PrinterPorts } from './text_printer';
 import type { TextBinding, TextPrograms } from '../rom/extractors/text_programs';
 
-type NumericTextBinding = Extract<TextBinding, 'money' | 'coins' | 'hpDifference'
+type NumericTextBinding = Extract<TextBinding, 'money' | 'coins' | 'playerCoins' | 'hpDifference'
   | 'playerNumHits' | 'enemyNumHits' | 'expAmountGained' | 'curEnemyLevel' | 'amountMoneyWon' | 'totalPayDayMoney'
   | 'oaksAideRequirement' | 'oaksAideOwnedCount'>;
 export type TextBindings = Partial<Record<Exclude<TextBinding, NumericTextBinding>, string>

@@ -287,6 +287,7 @@ restores 0.
 box, then `IsItOKToTossItemText` and YES/NO. A key item or HM skips the
 quantity box. Balls print `ItemUseNotTimeText`. OAK'S PARCEL prints
 `ItemUseNotYoursToUseText` ("This isn't yours to use!").
+The COIN CASE prints `CoinCaseNumCoinsText` with `playerCoins` (`wPlayerCoins`), a literal 0 until D4.
 The Town Map returns through `ItemMenuLoop`, which now pays the five-frame palette
 command before the list exists. An ordinary return keeps the old shown tiles through
 R+15 and dismisses retained text on the first real bottom-third copy. Medicine runs `FieldMedicine`:

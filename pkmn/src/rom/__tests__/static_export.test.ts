@@ -47,16 +47,20 @@ describe('static/ export: asset keys', () => {
   // Tile animation checkpoint-01 adds tileset_animations.json and flower_tiles.json, 353 → 355.
   // Note 249 adds maps/Route21.json, 355 → 356.
   // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoints 03/04 add five maps, 362 → 367; checkpoint-05a adds the shared S.S. Anne horn, 367 → 368.
-  // C3 checkpoint-04 adds maps/VermilionGym.json → 371; checkpoint-05 adds gym_trash_cans.json → 372. D1 checkpoint-02 adds three maps to 378; D2 checkpoint-01 adds five to 383; checkpoint-02 adds two maps and cry 5 to 386; checkpoint-03 adds two trainer maps to 388; checkpoint-04 adds Tower 5F and 6F to 390.
-  it('includes field moves, item attributes, move sounds and tile-animation data in the JSON mirror (390 JSON total)', () => {
+  // C3 checkpoint-04 adds maps/VermilionGym.json → 371; checkpoint-05 adds gym_trash_cans.json → 372. D1 checkpoint-02 adds three maps to 378; D2 checkpoint-01 adds five to 383; checkpoint-02 adds two maps and cry 5 to 386; checkpoint-03 adds two trainer maps to 388; checkpoint-04 adds Tower 5F and 6F to 390; D3 checkpoint-01 adds seven maps to 397; D3 checkpoint-02 adds six maps to 403; D3 checkpoint-03 adds five Mansion maps and clip 23 to 409.
+  it('includes field moves, item attributes, move sounds and tile-animation data in the JSON mirror (409 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(390);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(409);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     for (const name of ['Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'RockTunnelPokecenter', 'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
       'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
       'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
-      'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F'])
+      'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
+      'Route7', 'Route8', 'Route7Gate', 'Route8Gate', 'UndergroundPathRoute7', 'UndergroundPathRoute8', 'UndergroundPathWestEast'])
+      expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
+    for (const name of ['CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
+      'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel', 'Route16'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('audio/pikachu_cries/pikachu_cry_5.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route5.json');
@@ -75,7 +79,7 @@ describe('static/ export: asset keys', () => {
       expect(extracted.jsonData).toHaveProperty(`audio/sfx/cry${base.toString(16).padStart(2, '0')}.json`);
     }
     expect(extracted.jsonData).toHaveProperty('yellow_intro.json');
-    for (const number of [1, 4, 11, 17, 28, 35, 37, 40]) expect(extracted.jsonData).toHaveProperty(`audio/pikachu_cries/pikachu_cry_${number}.json`);
+    for (const number of [1, 4, 11, 17, 23, 28, 35, 37, 40]) expect(extracted.jsonData).toHaveProperty(`audio/pikachu_cries/pikachu_cry_${number}.json`);
     for (const name of ['intro_crash', 'intro_whoosh', 'shooting_star']) expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('audio/sfx/ss_anne_horn.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/ledge.json');

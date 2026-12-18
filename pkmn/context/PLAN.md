@@ -62,7 +62,7 @@ piece gets rebuilt, in `HISTORY.md` → *Prior work — code lost*.
 | **B** | B1–B2 | Mt. Moon → Cerulean | Misty beaten, S.S. Ticket obtained |
 | **C** | C1–C3 | Vermilion | have Cut, Lt. Surge beaten |
 | **D** | D1–D5 | Lavender + Celadon | have Silph Scope, Erika beaten, Poke Flute |
-| **E** | E1–E2 | Systems catch-up | PC/fishing/evolution/Snorlax work |
+| **E** | E1–E2 | Systems catch-up | Snorlax + Poké Flute, fishing, Daycare, the evolution screen's sound (the PC, stones and Name Rater are already done) |
 | **F** | F1–F2 | Fuchsia + Safari Zone | Koga beaten, have Surf/Strength/Fly |
 | **G** | G1–G2 | Saffron | Silph Co cleared, Sabrina beaten |
 | **H** | H1–H2 | Sea routes + Cinnabar | Articuno, Blaine beaten, 7 badges |
@@ -184,8 +184,8 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | D1 ✅ | **Routes + Rock Tunnel** (note 287, #202; 01 Routes 9–10 and the Pokémon Center ✅, 02 Rock Tunnel and Lavender outdoors plus the town map's real positions ✅ 2026-12-13, 03 the warp's fade to black and 04 the darkness ✅ 2026-12-14, 05 the walkthrough ✅ 2026-12-14; complete, DECISIONS #203) — Routes 9-10 (Routes 7-8 are D3's), HM Flash (cave darkness), Rock Tunnel 1F + B1F, arrive Lavender | walk east from Cerulean; Flash in cave; exit to Lavender |
-| D2 🔨 | **Pokemon Tower** (plan: note 296, #204; the Name Rater moves here from E2; 01 Lavender's buildings, 02 Tower 1F–2F, 03 Tower 3F–4F and 04 Tower 5F–6F ✅ 2026-12-15; 05 the user's walkthrough next) — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
-| D3 ⬜ | **Celadon City + Gym** — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
+| D2 ✅ | **Pokemon Tower** (**done 2026-12-15**, note 296, #204, #205; the Name Rater moves here from E2; 01 Lavender's buildings, 02 Tower 1F–2F, 03 Tower 3F–4F and 04 Tower 5F–6F ✅ 2026-12-15; closing walkthrough passed 2026-12-15) — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
+| D3 🔨 | **Celadon City + Gym** (plan: note 305; 01 Routes 7–8 and the Underground Path ✅ 2026-12-16, 02 the city ✅ 2026-12-16, 03 the Mansion and Eevee ✅ 2026-12-16, 04 the Dept Store, 05 the elevator and field Softboiled, 06 Erika, 07 the walkthrough) — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
 | D4 ⬜ | **Rocket Hideout** — Game Corner, prize room; Hideout B1F-B4F (spinner tiles, Lift Key, elevator); Giovanni → Silph Scope | navigate spinners; beat Giovanni → Silph Scope |
 | D5 ⬜ | **Tower endgame** — Tower 7F: Silph Scope reveals ghosts, Marowak battle, Rockets, Mr. Fuji rescue → Poke Flute | use Scope; beat Marowak ghost; rescue Fuji → Poke Flute |
 

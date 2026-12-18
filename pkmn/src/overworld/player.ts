@@ -252,8 +252,8 @@ export class Player {
 
     let found = npcAt(facing.tx, facing.ty);
 
-    // Counter tile: if no NPC at 1 step and that tile is not walkable, check 2 steps ahead
-    if (!found && !gameMap.isWalkable(facing.tx, facing.ty)) {
+    // .extendRangeOverCounter: only the tileset's own counter tiles reach two steps ahead
+    if (!found && gameMap.isCounterTile(facing.tx, facing.ty)) {
       const dx = this.direction === 'left' ? -MOVE_DISTANCE : this.direction === 'right' ? MOVE_DISTANCE : 0;
       const dy = this.direction === 'up' ? -MOVE_DISTANCE : this.direction === 'down' ? MOVE_DISTANCE : 0;
       const farTx = Math.round((this.x + dx * 2) / TILE_SIZE);

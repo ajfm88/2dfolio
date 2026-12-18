@@ -1,0 +1,75 @@
+{
+  "name": "CeladonChiefHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "MANSION",
+  "connections": [],
+  "blocks": [
+    68,
+    64,
+    63,
+    68,
+    11,
+    66,
+    67,
+    11,
+    11,
+    70,
+    71,
+    11,
+    54,
+    65,
+    11,
+    54
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 11
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 11
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "chief",
+      "sprite": "gramps",
+      "x": 4,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Hehehe! The slots\njust reel in the\ndough, big time!",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "rocket",
+      "sprite": "rocket",
+      "x": 1,
+      "y": 4,
+      "movement": "walk",
+      "dialogue": "CHIEF!\fWe just shipped\n2000 POKéMON as\nslot prizes!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "sailor",
+      "sprite": "sailor",
+      "x": 5,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "Don't touch the\nposter at the\nGAME CORNER!\fThere's no secret\nswitch behind it!",
+      "direction": "left"
+    }
+  ]
+}

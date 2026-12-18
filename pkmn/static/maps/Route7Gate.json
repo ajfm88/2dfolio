@@ -1,0 +1,62 @@
+{
+  "name": "Route7Gate",
+  "width": 3,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    28,
+    31,
+    29,
+    112,
+    33,
+    111,
+    110,
+    37,
+    109,
+    24,
+    30,
+    25
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 0,
+      "y": 3,
+      "destMap": "Route7",
+      "destWarpId": 3
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "destMap": "Route7",
+      "destWarpId": 3
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "destMap": "Route7",
+      "destWarpId": 1
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "destMap": "Route7",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "guard",
+      "sprite": "guard",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ]
+}

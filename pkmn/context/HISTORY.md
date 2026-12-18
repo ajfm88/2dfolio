@@ -15,6 +15,18 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-15 - D2 checkpoint-04 done (Tower 5F–6F, the ghost Marowak)
+- Grok PASS; its one low finding, a test that never turned Encounters OFF, is fixed and its mutation is caught (note 296 §20). Gates: ROM 9,845/9,845; no-ROM 9,205 / 640 skip, 429 files. Committed.
+- The user's walkthrough (§21): everything worked; no code change (§22). Next: Claude closes D2 and plans D3.
+
+### 2026-12-15 - D2 checkpoint-04 implemented and checked; review next
+- Luna implemented it (note 296 §18). Claude's check undid a change that let Pikachu block older scripted pushes, removed a 2-frame delay before the purified zone's fade, and added 17 played scenes (end of §18).
+- Gates: ROM 9,845/9,845; no-ROM 9,205 pass / 640 skip, 429 files. The checkpoint is uncommitted until the review passes.
+
+### 2026-12-15 - D2 checkpoint-04 briefed (Claude)
+- The brief: note 296 §17; prompts `notes/303` and `304`. Stale lines in PROJECT, PLAN, ARCHITECTURE, CONVENTIONS and STATUS corrected (test counts, file counts, D1/D2 state). Docs only; no suite run.
+- Found while briefing: the purified zone needs a white script fade, and the 6F script a wild-battle command; neither exists yet. A temporary test (deleted) showed the Marowak battle already leaves the right result for RUN, the DOLL, the DOLL after a faint, and a loss. Next: Luna.
+
 ### 2026-12-15 - D2 checkpoint-03 done (Tower 3F–4F, the first ghosts)
 - Grok PASS; its one low finding, an unpinned Master/Ultra Ball flash, has a test now (note 296 §15). Gates: ROM 9,785/9,785; no-ROM 9,149 / 636 skip, 428 files. Committed.
 - Session ended here at the user's request. Next: Claude briefs checkpoint-04 (§16, with the POKé DOLL skip on 6F to keep).
@@ -429,6 +441,51 @@ C1 ran under DECISIONS #192/#193. The bar is B2's. The roles are a trial the use
   - The ball toss inlines HIDEPIC/SHOWPIC. They now go through PlayAnimation, and the ball tests stay unchanged.
 - Note 203 §23 holds the brief; the prompts are `notes/213` (Luna) and `notes/214` (Grok). The cited moves were checked against their data rows.
 - **Next:** the user sends 213 to Luna, then 214 to Grok. Claude then re-runs the gates and closes out.
+
+### Archived STATUS queue rows: D2 (moved 2026-12-16)
+
+| # | Slice | Notes |
+|---|---|---|
+| — | ~~Plan D2~~ | Done 2026-12-14: `notes/296-d2-plan.md`. Five checkpoints; the Name Rater moves up from E2. Roles confirmed (#204). |
+| — | ~~Brief D2 checkpoint-01~~ | Done 2026-12-14: note 296 §3; prompts `notes/297`/`298`. |
+| — | ~~D2 checkpoint-01: Lavender's five buildings~~ | Done 2026-12-15 (note 296 §3–§6). Grok PASS, no findings. ROM 9,690/9,690; no-ROM 9,071 / 619, 424 files. Player gate after checkpoint-04. |
+| — | ~~Brief D2 checkpoint-02~~ | Done 2026-12-15: note 296 §8; prompts `notes/299`/`300`. |
+| — | ~~D2 checkpoint-02: Tower 1F–2F, the rival, scared Pikachu~~ | Done 2026-12-15 (note 296 §8–§11). Grok PASS, one low finding fixed (a test). ROM 9,731/9,731; no-ROM 9,101 / 630, 427 files. |
+| — | ~~Brief D2 checkpoint-03~~ | Done 2026-12-15: note 296 §12; prompts `notes/301`/`302`. |
+| — | ~~D2 checkpoint-03: Tower 3F–4F, the Channelers, the first ghosts~~ | Done 2026-12-15 (note 296 §12–§15). Grok PASS, one low finding fixed (a test). ROM 9,785/9,785; no-ROM 9,149 / 636, 428 files. |
+| — | ~~Brief D2 checkpoint-04~~ | Done 2026-12-15: note 296 §17; prompts `notes/303`/`304`. |
+| — | ~~D2 checkpoint-04: Tower 5F–6F, the purified zone, the ghost Marowak~~ | Done 2026-12-15 (note 296 §17–§20). Grok PASS, one low finding fixed (a test). ROM 9,845/9,845; no-ROM 9,205 / 640, 429 files. |
+| — | ~~D2 checkpoint-05: the walkthrough~~ | Played by the user 2026-12-15, everything worked (note 296 §22). |
+| — | ~~Close D2~~ | Done 2026-12-16: DECISIONS #205. |
+
+### Archived STATUS queue rows: C3 and D1 (moved 2026-12-16)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| — | ~~Outline C3~~ | Done 2026-12-10: `notes/267-c3-outline.md` (at-a-glance only, at the user's request). |
+| — | ~~Plan C3 + brief checkpoint-01~~ | Done 2026-12-11: note 268 (5 checkpoints + walkthrough), #200; prompts `notes/269`/`270`. |
+| — | ~~C3 checkpoint-01: the field-move menu~~ | Done 2026-12-11 (note 268 §3–§9): built, repaired, re-reviewed PASS. Player gate folded into 02's. |
+| — | ~~Startup picture loading on phones~~ | Done 2026-12-11 (note 273): at most 8 pictures at once, three tries, the file named in the error. Grok PASS. **Phone gate passed, reported 2026-12-17** (note 273 §3), over local Wi-Fi, never a deployment. ROM 9,341/9,341; no-ROM 8,742 / 599, 408 files. |
+| — | ~~Brief C3 checkpoint-02~~ | Done 2026-12-11: note 268 §10; prompts `notes/276`/`277`. |
+| — | ~~C3 checkpoint-02a: Cut's logic~~ | Done 2026-12-11 (note 268 §10–§15): extraction, the block swap, growing back, the text, the frame program, the sound. Two defects repaired. ROM 9,409/9,409; no-ROM 8,808 / 601, 411 files. |
+| — | ~~C3 checkpoint-02b: Cut's picture~~ | Done 2026-12-11 (note 268 §16–§19): the cut sprites, the thirds, hidden sprites. ROM 9,425/9,425; no-ROM 8,824 / 601, 413 files. |
+| — | ~~Player gate: C3 checkpoints 01 + 02~~ | Passed 2026-12-11 (note 268 §20). |
+| — | ~~Brief C3 checkpoint-03~~ | Done 2026-12-12: note 268 §21; prompts `notes/281`/`282`. |
+| — | ~~C3 checkpoint-03: Dig, Teleport, Flash~~ | Done 2026-12-12 (note 268 §21–§24), with five corrections to the Escape Rope's animation. Nemotron PASS. ROM 9,476/9,476; no-ROM 8,875 / 601, 413 files. **Player gate pending** (§21.7), with checkpoint-04's. |
+| — | ~~Brief C3 checkpoint-04~~ | Done 2026-12-12: note 268 §25; prompts `notes/283`/`284`. |
+| — | ~~C3 checkpoint-04: Vermilion Gym's map~~ | Done 2026-12-12 (note 268 §25–§28): the map, three trainers, the Guide, statues, cans (trash only) and the door. Nemotron PASS. ROM 9,496/9,496; no-ROM 8,893 / 603, 414 files. |
+| — | ~~Player gate: C3 checkpoints 03 + 04~~ | Passed 2026-12-12 (note 268 §29). |
+| — | ~~Brief C3 checkpoint-05~~ | Done 2026-12-13: note 268 §31; prompts `notes/285`/`286`. |
+| — | ~~C3 checkpoint-05: the doormat, the cans and door, Lt. Surge~~ | Done 2026-12-13 (note 268 §31–§34). Grok PASS. ROM 9,539/9,539; no-ROM 8,935 / 604, 417 files. |
+| — | ~~C3 closing walkthrough~~ | Passed 2026-12-13 (note 268 §35). **C3 complete** (#201). |
+| — | ~~Plan D1 + brief checkpoint-01~~ | Done 2026-12-13: note 287 (4 checkpoints + walkthrough), #202; prompts `notes/288`/`289`. |
+| — | ~~D1 checkpoint-01: Routes 9–10, the Pokémon Center~~ | Done 2026-12-13 (note 287 §3–§6). Grok PASS. ROM 9,568/9,568; no-ROM 8,961 / 607, 418 files. Player gate passed with checkpoint-02's. |
+| — | ~~D1 checkpoint-02: Rock Tunnel (lit), Lavender outdoors, the town map~~ | Done 2026-12-13 (note 287 §7–§10). Grok PASS, no findings. ROM 9,605/9,605; no-ROM 8,993 / 612, 419 files. |
+| — | ~~Player gate: D1 checkpoints 01 + 02~~ | Passed 2026-12-13 (note 287 §10). |
+| — | ~~Lavender Town's music~~ | Fixed 2026-12-14: its wave was never extracted (`notes/57`). User-verified the same day. ROM 9,609/9,609; no-ROM 8,996 / 613, 419 files. |
+| — | ~~D1 checkpoint-04: the darkness~~ | Done 2026-12-14 (note 287 §15–§18). Grok PASS, one low finding fixed (a test). ROM 9,665/9,665; no-ROM 9,052 / 613, 422 files. |
+| — | ~~Player gate: D1 checkpoints 03 + 04~~ | Passed 2026-12-14 (note 287 §19), with a speed fix for the dark screens. |
+| — | ~~D1 closing walkthrough (checkpoint-05)~~ | Passed 2026-12-14 (note 287 §21). **D1 is complete** (DECISIONS #203). |
 
 ### Archived STATUS queue rows: C2 (moved 2026-12-14)
 

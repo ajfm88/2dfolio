@@ -1,0 +1,63 @@
+{
+  "name": "CeladonMansionRoof",
+  "width": 4,
+  "height": 6,
+  "tileset": "MANSION",
+  "connections": [],
+  "blocks": [
+    69,
+    59,
+    28,
+    27,
+    61,
+    7,
+    29,
+    29,
+    33,
+    34,
+    29,
+    29,
+    37,
+    38,
+    29,
+    29,
+    51,
+    31,
+    30,
+    29,
+    32,
+    31,
+    31,
+    30
+  ],
+  "borderBlock": 9,
+  "warps": [
+    {
+      "x": 6,
+      "y": 1,
+      "destMap": "CeladonMansion3F",
+      "destWarpId": 1
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "destMap": "CeladonMansion3F",
+      "destWarpId": 2
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CeladonMansionRoofHouse",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 1,
+      "x": 3,
+      "y": 7,
+      "text": "I KNOW EVERYTHING!"
+    }
+  ],
+  "npcs": []
+}

@@ -1453,6 +1453,12 @@ const MAP_MUSIC: Record<string, string> = {
   ViridianCity: 'cities1',
   PewterCity: 'cities1',
   CeruleanCity: 'cities2',
+  CeladonCity: 'celadon',
+  CeladonMansion1F: 'celadon',
+  CeladonMansion2F: 'celadon',
+  CeladonMansion3F: 'celadon',
+  CeladonMansionRoof: 'celadon',
+  CeladonMansionRoofHouse: 'celadon',
   LavenderTown: 'lavender',
   LavenderPokecenter: 'pokecenter',
   LavenderMart: 'pokecenter',
@@ -1472,6 +1478,7 @@ const MAP_MUSIC: Record<string, string> = {
   Route4: 'routes3',
   Route9: 'routes3',
   Route10: 'routes3',
+  Route16: 'routes3',
   // Note 249 (data/maps/songs.asm:35): Route 21, the strip Pallet's south edge shows, is MUSIC_ROUTES3.
   Route21: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
@@ -1483,6 +1490,14 @@ const MAP_MUSIC: Record<string, string> = {
   Route6Gate: 'cities1',
   UndergroundPathRoute6: 'cities1',
   UndergroundPathNorthSouth: 'routes1',
+  // D3 checkpoint-01 (data/maps/songs.asm): Routes 7–8 and the gates, entrance buildings and west–east tunnel.
+  Route7: 'routes3',
+  Route8: 'routes3',
+  Route7Gate: 'cities1',
+  Route8Gate: 'cities1',
+  UndergroundPathRoute7: 'cities1',
+  UndergroundPathRoute8: 'cities1',
+  UndergroundPathWestEast: 'routes1',
   Route24: 'routes2',
   Route25: 'routes2',
   MtMoon1F: 'dungeon3',
@@ -1520,6 +1535,10 @@ const MAP_MUSIC: Record<string, string> = {
   MtMoonPokecenter: 'pokecenter',
   RockTunnelPokecenter: 'pokecenter',
   CeruleanPokecenter: 'pokecenter',
+  CeladonPokecenter: 'pokecenter',
+  CeladonDiner: 'celadon',
+  CeladonChiefHouse: 'celadon',
+  CeladonHotel: 'celadon',
   CeruleanMart: 'pokecenter',
   VermilionCity: 'vermilion',
   VermilionDock: 'ssanne',
@@ -1553,7 +1572,7 @@ const MAP_MUSIC: Record<string, string> = {
 };
 
 /** Get the music track for a map, or null if unknown. */
-function getMapMusic(mapName: string): string | null {
+export function getMapMusic(mapName: string): string | null {
   return MAP_MUSIC[mapName] ?? null;
 }
 

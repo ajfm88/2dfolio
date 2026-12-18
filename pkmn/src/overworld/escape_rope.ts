@@ -30,6 +30,7 @@ export function escapeRopeDestination(
     PalletTown: { x: 5, y: 6 }, ViridianCity: { x: 23, y: 26 }, PewterCity: { x: 13, y: 26 },
     Route4: { x: 11, y: 6 }, Route10: { x: 11, y: 20 }, CeruleanCity: { x: 19, y: 18 },
     VermilionCity: { x: 11, y: 4 },
+    CeladonCity: { x: 41, y: 10 },
     LavenderTown: { x: 3, y: 6 },
   };
   const stepPos = rows[last.destMap];

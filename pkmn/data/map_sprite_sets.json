@@ -54,6 +54,13 @@
     "Route6Gate": 73,
     "UndergroundPathRoute6": 74,
     "UndergroundPathNorthSouth": 119,
+    "Route7": 18,
+    "Route8": 19,
+    "Route7Gate": 76,
+    "UndergroundPathRoute7": 77,
+    "Route8Gate": 79,
+    "UndergroundPathRoute8": 80,
+    "UndergroundPathWestEast": 121,
     "Route24": 35,
     "Route25": 36,
     "MtMoon1F": 59,
@@ -64,6 +71,17 @@
     "DiglettsCave": 197,
     "DiglettsCaveRoute11": 85,
     "VermilionCity": 5,
+    "CeladonCity": 6,
+    "CeladonMansion1F": 128,
+    "CeladonMansion2F": 129,
+    "CeladonMansion3F": 130,
+    "CeladonMansionRoof": 131,
+    "CeladonMansionRoofHouse": 132,
+    "Route16": 27,
+    "CeladonPokecenter": 133,
+    "CeladonDiner": 138,
+    "CeladonChiefHouse": 139,
+    "CeladonHotel": 140,
     "VermilionGym": 92,
     "VermilionDock": 94,
     "SSAnne1F": 95,
@@ -391,6 +409,31 @@
       13
     ],
     "UndergroundPathNorthSouth": [],
+    "Route7": [],
+    "Route8": [
+      12,
+      11,
+      12,
+      6,
+      12,
+      6,
+      6,
+      11,
+      6
+    ],
+    "Route7Gate": [
+      49
+    ],
+    "UndergroundPathRoute7": [
+      10
+    ],
+    "Route8Gate": [
+      49
+    ],
+    "UndergroundPathRoute8": [
+      13
+    ],
+    "UndergroundPathWestEast": [],
     "Route24": [
       7,
       7,
@@ -470,6 +513,68 @@
       5,
       19,
       62
+    ],
+    "CeladonCity": [
+      8,
+      37,
+      13,
+      37,
+      37,
+      47,
+      5,
+      24,
+      24
+    ],
+    "CeladonMansion1F": [
+      5,
+      40,
+      56,
+      5
+    ],
+    "CeladonMansion2F": [],
+    "CeladonMansion3F": [
+      21,
+      38,
+      12,
+      44
+    ],
+    "CeladonMansionRoof": [],
+    "CeladonMansionRoofHouse": [
+      14,
+      71
+    ],
+    "Route16": [
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      77
+    ],
+    "CeladonPokecenter": [
+      41,
+      16,
+      15,
+      42,
+      68
+    ],
+    "CeladonDiner": [
+      20,
+      28,
+      10,
+      47,
+      36
+    ],
+    "CeladonChiefHouse": [
+      37,
+      24,
+      19
+    ],
+    "CeladonHotel": [
+      40,
+      15,
+      12
     ],
     "VermilionGym": [
       33,

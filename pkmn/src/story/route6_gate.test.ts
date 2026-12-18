@@ -7,7 +7,8 @@ import { Bag } from '../items';
 import { getStatusFlags1, isStatusFlag1Set, restoreStatusFlags1, setStatusFlag1 } from '../events';
 import type { ScriptCommand } from '../script/types';
 import { getTextHandler, type TextHandlerContext } from './text_handlers';
-import { BIT_GAVE_SAFFRON_GUARDS_DRINK, ROUTE5_GATE, ROUTE6_GATE, SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING,
+import { BIT_GAVE_SAFFRON_GUARDS_DRINK, ROUTE5_GATE, ROUTE6_GATE, ROUTE7_GATE, ROUTE8_GATE,
+  SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING,
   SAFFRON_GATES, saffronGateGuardTalk, saffronGatePlayerMovingEnd, saffronGatePush, saffronGateTrigger } from './saffron_gate';
 import './small_text_handlers';
 
@@ -50,7 +51,7 @@ describe('Route 6 gate constants (scripts/Route6Gate.asm)', () => {
       push: 'down', bitBeforeDrinkText: true });
     expect(ROUTE5_GATE).toMatchObject({ triggers: [{ x: 3, y: 3 }, { x: 4, y: 3 }], facing: 'left', push: 'up',
       bitBeforeDrinkText: false });
-    expect(SAFFRON_GATES).toEqual([ROUTE5_GATE, ROUTE6_GATE]);
+    expect(SAFFRON_GATES).toEqual([ROUTE5_GATE, ROUTE6_GATE, ROUTE7_GATE, ROUTE8_GATE]);
   });
 });
 

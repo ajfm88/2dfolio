@@ -619,6 +619,41 @@
       "y": 5,
       "name": "UNDERGROUND PATH"
     },
+    "Route7": {
+      "x": 8,
+      "y": 5,
+      "name": "ROUTE 7"
+    },
+    "Route8": {
+      "x": 13,
+      "y": 5,
+      "name": "ROUTE 8"
+    },
+    "Route7Gate": {
+      "x": 9,
+      "y": 5,
+      "name": "ROUTE 7"
+    },
+    "UndergroundPathRoute7": {
+      "x": 9,
+      "y": 5,
+      "name": "ROUTE 7"
+    },
+    "Route8Gate": {
+      "x": 11,
+      "y": 5,
+      "name": "ROUTE 8"
+    },
+    "UndergroundPathRoute8": {
+      "x": 11,
+      "y": 5,
+      "name": "ROUTE 8"
+    },
+    "UndergroundPathWestEast": {
+      "x": 10,
+      "y": 5,
+      "name": "UNDERGROUND PATH"
+    },
     "Route24": {
       "x": 10,
       "y": 1,
@@ -668,6 +703,61 @@
       "x": 10,
       "y": 9,
       "name": "VERMILION CITY"
+    },
+    "CeladonCity": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMansion1F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMansion2F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMansion3F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMansionRoof": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMansionRoofHouse": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "Route16": {
+      "x": 5,
+      "y": 5,
+      "name": "ROUTE 16"
+    },
+    "CeladonPokecenter": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonDiner": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonChiefHouse": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonHotel": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
     },
     "VermilionGym": {
       "x": 10,
@@ -814,16 +904,6 @@
       "y": 5,
       "name": "POKéMON TOWER"
     },
-    "Route7": {
-      "x": 8,
-      "y": 5,
-      "name": "ROUTE 7"
-    },
-    "Route8": {
-      "x": 13,
-      "y": 5,
-      "name": "ROUTE 8"
-    },
     "Route11": {
       "x": 12,
       "y": 9,
@@ -848,11 +928,6 @@
       "x": 10,
       "y": 13,
       "name": "ROUTE 15"
-    },
-    "Route16": {
-      "x": 5,
-      "y": 5,
-      "name": "ROUTE 16"
     },
     "Route17": {
       "x": 4,

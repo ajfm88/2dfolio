@@ -40,6 +40,8 @@ import '../story/ss_anne';
 import '../story/vermilion_small_houses';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
+import '../story/celadon_gifts';
+import '../story/celadon_mansion';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
@@ -198,11 +200,21 @@ export function updateOverworld(
         return action;
       }
     } else {
-      player.forceStep('down', sprites);
-      // PlayerStepOutFromDoor simulates an ordinary DOWN press, so Pikachu follows
-      // this step like any other (it was placed on or beside the player by its
-      // spawn state — pikachu_spawn.ts)
-      if (pikachuFollower.visible) recordStepForPikachu(player, pikachuFollower);
+      // PlayerStepOutFromDoor uses one simulated DOWN press; GetSimulatedInput clears
+      // wSimulatedJoypadStatesIndex before CollisionCheckOnLand, so walls and sprites
+      // still block it and run the ordinary one-shot collision sound path.
+      player.update(gameMap, npcs, 'down', sprites, () => spriteTable(player, npcs, pikachuFollower));
+      // A visible follower tracks the door step just like an ordinary simulated step.
+      if (player.justStartedStep && pikachuFollower.visible) recordStepForPikachu(player, pikachuFollower);
+      if (player.justCollided) {
+        // A blocked simulated press turns the player down and returns to normal control.
+        ow.doorExitStep = false;
+        if (ow.pikachuDeferredSpawn) {
+          pikachuFollower.visible = true;
+          pikachuFollower.spawn(player.x, player.y, player.direction);
+          ow.pikachuDeferredSpawn = false;
+        }
+      }
     }
     return null;
   }
@@ -449,7 +461,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     return { type: 'script', commands: vermilionGymSurgeAfterBattle() };
   }
 
-  // Route5GateDefaultScript / Route6GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
+  // Route5/6/7/8GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
   // PLAYER_MOVING can be armed by the other gate's guard (a talk in Route 6's gate arms Route 5's), so its end runs here.
   for (const gate of SAFFRON_GATES) {
     if (currentMapName !== gate.map) continue;

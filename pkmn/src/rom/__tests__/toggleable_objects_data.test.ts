@@ -51,6 +51,7 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   const owned = Object.fromEntries(Object.entries(file.mapFirst).filter(([, first]) => first !== null));
   expect(owned).toEqual({ PalletTown: 0, ViridianCity: 1, PewterCity: 4, CeruleanCity: 6, Route2: 26, Route9: 29, Route22: 35, Route24: 37, Route25: 39, BluesHouse: 40, BillsHouse: 97,
     OaksLab: 43, Museum1F: 51, CeruleanMelaniesHouse: 52, ViridianForest: 100, Route4: 28, MtMoon1F: 103, MtMoonB2F: 109,
+    Route16: 34, CeladonMansionRoofHouse: 69,
     PokemonTower2F: 57, PokemonTower3F: 58, PokemonTower4F: 59, PokemonTower5F: 62, PokemonTower6F: 63,
     SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68 });
   const rows = (name: string) => {

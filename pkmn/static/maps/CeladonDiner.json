@@ -1,0 +1,101 @@
+{
+  "name": "CeladonDiner",
+  "width": 5,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    44,
+    42,
+    46,
+    50,
+    48,
+    29,
+    32,
+    33,
+    20,
+    11,
+    45,
+    32,
+    33,
+    20,
+    11,
+    49,
+    40,
+    41,
+    21,
+    17
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 10
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 10
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "cook",
+      "sprite": "cook",
+      "x": 8,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "Hi!\fWe're taking a\nbreak now.",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "middle_aged_woman",
+      "sprite": "middle_aged_woman",
+      "x": 7,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "My POKéMON are\nweak, so I often\nhave to go to the\nDRUG STORE."
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "middle_aged_man",
+      "sprite": "middle_aged_man",
+      "x": 1,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "Psst! There's a\nbasement under\nthe GAME CORNER.",
+      "direction": "down"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "fisher",
+      "sprite": "fisher",
+      "x": 5,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "Munch...\fThe man at that\ntable lost it all\nat the slots.",
+      "direction": "right"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "gym_guide",
+      "sprite": "gym_guide",
+      "x": 0,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ]
+}

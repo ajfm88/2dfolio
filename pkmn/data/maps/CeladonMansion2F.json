@@ -1,0 +1,77 @@
+{
+  "name": "CeladonMansion2F",
+  "width": 4,
+  "height": 6,
+  "tileset": "MANSION",
+  "connections": [],
+  "blocks": [
+    15,
+    20,
+    21,
+    25,
+    17,
+    17,
+    26,
+    7,
+    39,
+    11,
+    4,
+    7,
+    43,
+    18,
+    19,
+    7,
+    47,
+    12,
+    13,
+    7,
+    7,
+    7,
+    7,
+    7
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 6,
+      "y": 1,
+      "destMap": "CeladonMansion3F",
+      "destWarpId": 0
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "destMap": "CeladonMansion1F",
+      "destWarpId": 3
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "destMap": "CeladonMansion1F",
+      "destWarpId": 4
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "destMap": "CeladonMansion3F",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [
+    {
+      "textId": 1,
+      "x": 4,
+      "y": 9,
+      "text": "GAME FREAK\nMeeting Room"
+    }
+  ],
+  "npcs": [],
+  "hiddenEvents": [
+    {
+      "x": 0,
+      "y": 5,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    }
+  ]
+}

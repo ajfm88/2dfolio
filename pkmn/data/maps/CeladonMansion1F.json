@@ -1,0 +1,120 @@
+{
+  "name": "CeladonMansion1F",
+  "width": 4,
+  "height": 6,
+  "tileset": "MANSION",
+  "connections": [],
+  "blocks": [
+    15,
+    1,
+    2,
+    3,
+    36,
+    42,
+    6,
+    7,
+    11,
+    11,
+    4,
+    7,
+    16,
+    11,
+    8,
+    7,
+    12,
+    12,
+    13,
+    7,
+    7,
+    7,
+    62,
+    7
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 4,
+      "y": 11,
+      "destMap": "CeladonCity",
+      "destWarpId": 2
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "destMap": "CeladonCity",
+      "destWarpId": 2
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "CeladonCity",
+      "destWarpId": 4
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "destMap": "CeladonMansion2F",
+      "destWarpId": 1
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "destMap": "CeladonMansion2F",
+      "destWarpId": 2
+    }
+  ],
+  "signs": [
+    {
+      "textId": 5,
+      "x": 4,
+      "y": 9,
+      "text": "CELADON MANSION\nManager's Suite"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "meowth",
+      "sprite": "monster",
+      "x": 0,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "MEOWTH: Meow!",
+      "direction": "right"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "granny",
+      "sprite": "granny",
+      "x": 1,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "clefairy",
+      "sprite": "fairy",
+      "x": 1,
+      "y": 8,
+      "movement": "walk",
+      "dialogue": "CLEFAIRY: Pi\npippippi!",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "nidoran_f",
+      "sprite": "monster",
+      "x": 4,
+      "y": 4,
+      "movement": "walk",
+      "dialogue": "NIDORAN: Kya\nkyaoo!",
+      "walkDir": "up_down"
+    }
+  ]
+}

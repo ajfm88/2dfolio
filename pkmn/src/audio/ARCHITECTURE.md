@@ -249,7 +249,7 @@ the caller leaves them set. Cry pitch reaches the pulse and noise channels. Cry 
 pulse timing, with noise retaining `$0100`. Music resumes on each released channel's next note
 or rest. See note 140 §2.2–§2.4 and §8.7.
 
-The committed PCM list is 1, 4, 11, 17, 28, 35, 37 and 40 under `audio/pikachu_cries/`. The title loads
+The committed PCM list is 1, 4, 5, 9, 11, 17, 19, 23, 26, 28, 35, 37 and 40 under `audio/pikachu_cries/`. The title loads
 1 and 11. The startup battle asset loader loads 4, 11, 17, 28, 35, 37 and 40 into the shared cache,
 so the field and battle status screens both have clip 17 available. The battle and status
 voice ports use the same three-prefix-frame cue and yield for the pending VBlank after the
@@ -262,3 +262,4 @@ before printing. The party and box starter checks share the five-byte OT-name an
 comparison. The starter uses clip 28 before deposit happiness and transfer, clip 35 before withdrawal,
 and clip 40 before the unhappy text while remaining boxed. Each uses the same three-frame cue and
 pending-VBlank yield as battle, without a joypad read during the wait.
+Celadon Mansion's granny uses clip 23 after its own 50-frame wait when Pikachu happiness is at least 251. The field script command waits for the clip asset, then advances `playPikachuSoundClip` one frame at a time through the shared PCM frame model.

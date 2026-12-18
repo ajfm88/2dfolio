@@ -537,6 +537,31 @@ describe('StartMenu_Item', () => {
     expect(menu.transfer.enabled).toBe(false);
   });
 
+  it('USE on the COIN CASE prints 0 coins, waits, and returns to the list', () => {
+    const menu = rig([{ id: 'COIN_CASE', count: 1 }]);
+    chooseUse(menu);
+    vi.mocked(isHeld).mockReturnValue(false); // release the A that chose USE
+    expect(menu.textBox.active).toBe(true);
+    for (let frame = 0; frame < 300 && !menu.textBox.isWaitingForInput; frame++) menu.frame();
+    // _CoinCaseNumCoinsText: "Coins", then wPlayerCoins, then a prompt. LEADING_ZEROES is bit 7,
+    // which in PrintBCDNumber SUPPRESSES them: no coins is one '0', left-aligned.
+    expect(menu.textBox.isWaitingForInput).toBe(true);
+    const shown = menu.textBox.saveScreen().buffer.join('');
+    expect(shown).toContain('Coins');
+    expect(shown.match(/\d+/g)).toEqual(['0']);
+    menu.frames(60);
+    expect(menu.textBox.isWaitingForInput).toBe(true); // it stays until a button is pressed
+    for (let frame = 0; frame < 300 && (menu.textBox.isWaitingForInput || !menu.textBox.isComplete); frame++) {
+      vi.mocked(isHeld).mockImplementation(key => menu.textBox.isWaitingForInput && key === 'a');
+      menu.frame();
+    }
+    vi.mocked(isHeld).mockReturnValue(false);
+    menu.frames(25);
+    expect(menu.textBox.active).toBe(false);
+    expect(menu.tiles.visibleAt(6, 4)).toBe('C');
+    expect(menu.bag.items).toEqual([{ id: 'COIN_CASE', count: 1 }]);
+  });
+
   it('USE on the Town Map leaves for the map and ItemMenuLoop brings the bag back', () => {
     const menu = rig([{ id: 'TOWN_MAP', count: 1 }]);
     menu.session.open(menu.bag);

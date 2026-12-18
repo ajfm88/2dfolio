@@ -89,6 +89,37 @@ export function buildSchoolBlackboardScript(): ScriptCommand[] {
   return displayTextID([print('ViridianSchoolBlackboardText1'), ...blackboardLoop(0, 0)], { outerWait: false });
 }
 
+// LinkCableHelp (engine/events/hidden_events/school_blackboard.asm): the four single-column
+// entries are two rows apart, and the selected cursor survives each returned information text.
+const MANSION_BLACKBOARD_BOX: MenuBoxLayout = {
+  x: 0, y: 0, width: 15, height: 10,
+  labels: [
+    { x: 2, y: 2, text: 'HOW TO LINK' }, { x: 2, y: 4, text: 'COLOSSEUM' },
+    { x: 2, y: 6, text: 'TRADE CENTER' }, { x: 2, y: 8, text: 'STOP READING' },
+  ],
+};
+
+function mansionBlackboardLoop(item: number): ScriptCommand[] {
+  const exit: ScriptCommand[] = [{ type: 'restoreSavedScreen' }];
+  return [
+    { type: 'menuBox', layout: MANSION_BLACKBOARD_BOX },
+    { type: 'printText', program: 'LinkCableHelpText2', noDelay: true },
+    { type: 'menuInput', menu: { watched: ['a', 'b'], maxItem: 3, topX: 1, topY: 2, item },
+      then: (keys, current) => keys.includes('b') || current === 3
+        ? exit
+        : [print(`LinkCableInfoText${current + 1}`), ...mansionBlackboardLoop(current)] },
+  ];
+}
+
+export function buildCeladonMansionBlackboardScript(): ScriptCommand[] {
+  return displayTextID([print('LinkCableHelpText1'), ...mansionBlackboardLoop(0)], { outerWait: false });
+}
+
+/** TMNotebook contains its own text_waitbutton; the predef sets the no-outer-wait flag. */
+export function buildCeladonMansionNotebookScript(): ScriptCommand[] {
+  return displayTextID([print('TMNotebook')], { outerWait: false });
+}
+
 // BillsHousePokemonList: internal species order $66-$69, distinct from Pokédex order.
 const BILLS_LIST_BOX: MenuBoxLayout = {
   x: 0, y: 0, width: 11, height: 12,
@@ -179,6 +210,8 @@ export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext,
   if (scriptId === 'POKECENTER_PC') return displayTextID([{ type: 'pc', mode: 'generic' }], { autoBox: false, outerWait: false });
   if (scriptId === 'VIRIDIAN_SCHOOL_NOTEBOOK') return buildSchoolNotebookScript();
   if (scriptId === 'VIRIDIAN_SCHOOL_BLACKBOARD') return buildSchoolBlackboardScript();
+  if (scriptId === 'CELADON_MANSION_BLACKBOARD') return buildCeladonMansionBlackboardScript();
+  if (scriptId === 'CELADON_MANSION_NOTEBOOK') return buildCeladonMansionNotebookScript();
   if (scriptId === 'TOWN_MAP_TEXT') return buildTownMapSignScript();
   if (scriptId === 'PRINT_TRASH_TEXT') return displayTextID([print('VermilionGymTrashText')]);
   if (scriptId === 'VERMILION_GYM_TRASH') {

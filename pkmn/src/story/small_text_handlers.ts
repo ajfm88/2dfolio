@@ -25,6 +25,7 @@ registerTextHandler('CeruleanPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('VermilionPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('RockTunnelPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('LavenderPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('CeladonPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('MrFujisHouse', 1, ctx => displayTextID([print(
   `MrFujisHouseSuperNerdText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'MrFujiHadBeenPrayingText' : 'MrFujiIsntHereText'}`)]));
 registerTextHandler('MrFujisHouse', 2, ctx => displayTextID([print(

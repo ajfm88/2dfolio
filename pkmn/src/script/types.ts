@@ -35,6 +35,8 @@ export type ScriptCommand = (
   | { type: 'displayOpen'; autoBox?: boolean; spriteUpdate?: boolean; windowUp?: boolean; /** wPlayerMovingDirection, applied by the opening UpdateSprites */ playerFacing?: Direction }
   | { type: 'printText'; program: string; bindings?: TextBindings; box?: 'new' | 'keep'; noDelay?: boolean }
   | { type: 'playCry'; species: number }
+  /** PikachuCryN as the PCM frame program, including its frozen-frame audio timing. */
+  | { type: 'playPikachuClip'; number: number }
   // DisplayPokemartDialogue_ (engine/events/pokemart.asm), after the greeting PrintText.
   | { type: 'pokemart'; items: string[] }
   | { type: 'badgeList'; offset?: number; item?: number }

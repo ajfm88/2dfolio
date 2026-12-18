@@ -24,8 +24,10 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
-  'VermilionCity', 'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'VermilionCity', 'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
+  'Route16', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
+  'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
@@ -96,6 +98,15 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   PewterGym: ['super_nerd', 'cooltrainer_m', 'gym_guide'],
   CeruleanGym: ['brunette_girl', 'cooltrainer_f', 'swimmer', 'gym_guide'],
   VermilionGym: ['rocker', 'gentleman', 'super_nerd', 'sailor', 'gym_guide'],
+  CeladonPokecenter: ['nurse', 'gentleman', 'beauty', 'link_receptionist', 'chansey'],
+  CeladonDiner: ['cook', 'middle_aged_woman', 'middle_aged_man', 'fisher', 'gym_guide'],
+  CeladonChiefHouse: ['gramps', 'rocket', 'sailor'],
+  CeladonHotel: ['granny', 'beauty', 'super_nerd'],
+  CeladonMansion1F: ['monster', 'granny', 'fairy', 'monster'],
+  CeladonMansion2F: [],
+  CeladonMansion3F: ['bike_shop_clerk', 'clerk', 'super_nerd', 'silph_worker_m'],
+  CeladonMansionRoof: [],
+  CeladonMansionRoofHouse: ['hiker', 'poke_ball'],
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
   MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
   CeruleanPokecenter: ['nurse', 'super_nerd', 'gentleman', 'link_receptionist', 'chansey'],
@@ -113,6 +124,9 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   Route6Gate: ['guard'],
   UndergroundPathRoute6: ['girl'],
   UndergroundPathNorthSouth: [],
+  // D3 checkpoint-01: the two gate guards, the path girls and the middle-aged man, and the objectless tunnel.
+  Route7Gate: ['guard'], UndergroundPathRoute7: ['middle_aged_man'], Route8Gate: ['guard'],
+  UndergroundPathRoute8: ['girl'], UndergroundPathWestEast: [],
   CeruleanMelaniesHouse: ['girl', 'bulbasaur', 'oddish', 'sandshrew'],
   BikeShop: ['bike_shop_clerk', 'middle_aged_woman', 'youngster'],
   BillsHouse: ['monster', 'super_nerd', 'super_nerd'],
@@ -188,6 +202,9 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // C1 checkpoint-02: Route 6 is a split map (SPLITSET_ROUTE_6, divider y=2: SAFFRON above it, VERMILION from y=2). Both
   // halves hold nine walking copies, as Route 5's SAFFRON south half does (pinned below). The tunnel holds Pikachu only.
   Route6: 9, Route6Gate: 2, UndergroundPathRoute6: 2, UndergroundPathNorthSouth: 1,
+  // D3 checkpoint-01: both split routes have nine copies; each gate/entrance has one picture plus Pikachu.
+  Route7: 9, Route8: 9, Route7Gate: 2, UndergroundPathRoute7: 2, Route8Gate: 2, UndergroundPathRoute8: 2,
+  UndergroundPathWestEast: 1,
   // Note 249: Route 21 is an outdoor map on SPRITESET_PALLET_VIRIDIAN (data/maps/sprite_sets.asm: ROUTE_21), the set Pallet
   // uses, so its walking half holds Pallet's nine copies.
   Route21: 9, RockTunnelPokecenter: 6,
@@ -195,7 +212,10 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
-  VermilionCity: 9, VermilionPokecenter: 6, VermilionMart: 4,
+  VermilionCity: 9, CeladonCity: 9, Route16: 9,
+  CeladonMansion1F: 4, CeladonMansion2F: 1, CeladonMansion3F: 5, CeladonMansionRoof: 1, CeladonMansionRoofHouse: 2,
+  CeladonPokecenter: 6, CeladonDiner: 6, CeladonChiefHouse: 4, CeladonHotel: 4,
+  VermilionPokecenter: 6, VermilionMart: 4,
   VermilionGym: 6,
   // C2 upper decks: Pikachu plus each distinct walking picture. Cabins share pictures across repeated objects.
   VermilionDock: 1, SSAnne1F: 3, SSAnne2F: 3, SSAnne3F: 2, SSAnneB1F: 1, SSAnneBow: 4,
@@ -421,6 +441,12 @@ describe('A5b2 committed map sprite sets', () => {
     expect(selectOutdoor(file, 0x0d, 99, 36)).toBe(2);
     expect(selectOutdoor(file, 0x0d, 0, 37)).toBe(1);
     expect(selectOutdoor(file, 0x0d, 99, 37)).toBe(1);
+    expect(file.outdoorSetIds[0x12]).toBe(0xfb);
+    expect(selectOutdoor(file, 0x12, 16, 0)).toBe(5);
+    expect(selectOutdoor(file, 0x12, 17, 0)).toBe(7);
+    expect(file.outdoorSetIds[0x13]).toBe(0xfc);
+    expect(selectOutdoor(file, 0x13, 2, 0)).toBe(7);
+    expect(selectOutdoor(file, 0x13, 3, 0)).toBe(3);
     for (const mapId of [0x00, 0x01, 0x0c, 0x21]) {
       expect(file.outdoorSetIds[mapId]).toBe(1);
       expect(selectOutdoor(file, mapId, 0, 0)).toBe(1);
@@ -690,7 +716,9 @@ describeRom('A5b2 map sprite sets from the ROM', () => {
         w = walkingCopies(extracted.spriteSets[setId]);
         // These routes happen to have nine objects as well as nine walking copies; allocation still comes from the outdoor set.
         // Note 249: Route21 is the same coincidence (nine objects on the Pallet/Viridian set, nine walking copies).
-        if (name === 'Route3' || name === 'Route24' || name === 'Route21') expect(ids.length).toBe(9);
+        // D3 checkpoint-01: Route8 has nine trainer objects, matching its nine walking copies by coincidence.
+        // D3 checkpoint-02: Celadon City has nine people, matching its nine walking copies by coincidence; Route16 has seven object events.
+        if (name === 'Route3' || name === 'Route24' || name === 'Route21' || name === 'Route8' || name === 'CeladonCity') expect(ids.length).toBe(9);
         else expect(ids.length, name).not.toBe(w);
       } else {
         w = walkingCopies(allocateSlots(pictures.SPRITE_PIKACHU, sourceKind, ids));

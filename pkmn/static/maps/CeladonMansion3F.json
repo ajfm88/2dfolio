@@ -1,0 +1,131 @@
+{
+  "name": "CeladonMansion3F",
+  "width": 4,
+  "height": 6,
+  "tileset": "MANSION",
+  "connections": [],
+  "blocks": [
+    15,
+    22,
+    23,
+    24,
+    14,
+    40,
+    41,
+    7,
+    35,
+    44,
+    45,
+    7,
+    10,
+    11,
+    8,
+    7,
+    12,
+    12,
+    13,
+    7,
+    7,
+    7,
+    7,
+    7
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 6,
+      "y": 1,
+      "destMap": "CeladonMansion2F",
+      "destWarpId": 0
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "destMap": "CeladonMansionRoof",
+      "destWarpId": 0
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "destMap": "CeladonMansionRoof",
+      "destWarpId": 1
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "destMap": "CeladonMansion2F",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [
+    {
+      "textId": 5,
+      "x": 1,
+      "y": 3,
+      "text": "It's the game\nprogram! Messing\nwith it could bug\nout the game!"
+    },
+    {
+      "textId": 6,
+      "x": 4,
+      "y": 3,
+      "text": "Someone's playing\na game instead of\nworking!"
+    },
+    {
+      "textId": 7,
+      "x": 1,
+      "y": 6,
+      "text": "It's the script!\nBetter not look\nat the ending!"
+    },
+    {
+      "textId": 8,
+      "x": 4,
+      "y": 9,
+      "text": "GAME FREAK\nDevelopment Room"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "programmer",
+      "sprite": "bike_shop_clerk",
+      "x": 0,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "graphic_artist",
+      "sprite": "clerk",
+      "x": 3,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "writer",
+      "sprite": "super_nerd",
+      "x": 0,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "game_designer",
+      "sprite": "silph_worker_m",
+      "x": 2,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": ""
+    }
+  ]
+}

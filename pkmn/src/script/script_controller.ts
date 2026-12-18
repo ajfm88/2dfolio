@@ -46,7 +46,7 @@ import { setJoyIgnore } from '../input/joy_ignore';
 import { SimulatedJoypad } from '../overworld/simulated_joypad';
 import { gbFadeFrames } from '../overworld/gb_fade';
 import { isBikeRiding } from '../overworld/bicycle';
-import { playCry, playSFX, isSoundFinished } from '../audio';
+import { playCry, playSFX, isSoundFinished, loadPikachuClip, playPikachuSoundClip } from '../audio';
 import type { Direction } from '../core';
 import { getPlayerId, getPlayerName } from '../core/player_state';
 import { markOwned } from '../pokedex_state';
@@ -116,6 +116,7 @@ let activeScript: ScriptRunner | null = null;
 let fieldScreen: FieldScreenSnapshot | undefined;
 let scriptSound: { name: string; played: boolean; waitForCurrent: boolean; waitForFinish: boolean } | null = null;
 let scriptCry: ReturnType<typeof playCry> | null = null;
+let scriptPikachuClip: { number: number; ready: boolean; iterator: Generator<void, void> | null; error?: unknown } | null = null;
 let scriptDisplayWaiting = false;
 let scriptDisplayStarted = false;
 let scriptClosingText = false;
@@ -280,6 +281,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptSound = null;
   scriptCry?.return();
   scriptCry = null;
+  scriptPikachuClip = null;
   scriptDisplayWaiting = false;
   scriptDisplayStarted = false;
   scriptClosingText = false;
@@ -427,6 +429,19 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
   if (scriptCry) {
     if (!scriptCry.next().done || !isSoundFinished()) return null;
     scriptCry = null;
+    advanceScript(activeScript);
+    return runScript(deps, isPass, displayAdvanced);
+  }
+  if (scriptPikachuClip) {
+    if (scriptPikachuClip.error !== undefined) {
+      const error = scriptPikachuClip.error;
+      scriptPikachuClip = null;
+      throw error;
+    }
+    if (!scriptPikachuClip.ready) return null;
+    scriptPikachuClip.iterator ??= playPikachuSoundClip(scriptPikachuClip.number);
+    if (!scriptPikachuClip.iterator.next().done) return null;
+    scriptPikachuClip = null;
     advanceScript(activeScript);
     return runScript(deps, isPass, displayAdvanced);
   }
@@ -909,6 +924,15 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     case 'playCry':
       scriptCry = playCry(cmd.species);
       return runScript(deps, isPass, displayAdvanced);
+
+    case 'playPikachuClip': {
+      const clip: { number: number; ready: boolean; iterator: Generator<void, void> | null; error?: unknown } = {
+        number: cmd.number, ready: false, iterator: null,
+      };
+      scriptPikachuClip = clip;
+      void loadPikachuClip(cmd.number).then(() => { clip.ready = true; }, error => { clip.error = error; });
+      return runScript(deps, isPass, displayAdvanced);
+    }
 
     case 'textButtonWait':
       if (!textBox.displaySession || !textBox.active) throw new Error('textButtonWait requires an open display');

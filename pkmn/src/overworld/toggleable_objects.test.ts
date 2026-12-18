@@ -59,6 +59,7 @@ describe('TOGGLE constants', () => {
       POKEMON_TOWER_5F_ITEM: ['PokemonTower5F', 6],
       POKEMON_TOWER_6F_ITEM_1: ['PokemonTower6F', 4],
       POKEMON_TOWER_6F_ITEM_2: ['PokemonTower6F', 5],
+      CELADON_MANSION_EEVEE_GIFT: ['CeladonMansionRoofHouse', 2],
     };
     for (const [name, [map, object]] of Object.entries(rows)) {
       expect([name, toggleableObjectIndex(map, object)]).toEqual([name, TOGGLE[name as keyof typeof TOGGLE]]);
@@ -124,10 +125,11 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('ViridianForest')).toEqual([{ object: 7, index: 0x64 }, { object: 8, index: 0x65 }, { object: 9, index: 0x66 }]);
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
     const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
-    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
+    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
+      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(65);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(67);
+    expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
     expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
@@ -263,6 +265,8 @@ describe('older saves (migration)', () => {
       'PokemonTower6F:rare_candy', 'PokemonTower6F:x_accuracy'); // The new Tower maps had no keys in older saves.
     arrived.push('SSAnne1FRooms:tm_body_slam', 'SSAnneB1FRooms:ether', 'SSAnneB1FRooms:tm_rest', 'SSAnneB1FRooms:max_potion');
     arrived.push('SSAnne2F:rival', 'SSAnne2FRooms:max_ether', 'SSAnne2FRooms:rare_candy');
+    arrived.push('Route16:snorlax'); // Route 16 was not present in saves from before its scenery extraction.
+    arrived.push('CeladonMansionRoofHouse:eevee'); // The new Mansion map had no legacy hiddenObjects key.
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

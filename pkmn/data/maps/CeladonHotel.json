@@ -1,0 +1,96 @@
+{
+  "name": "CeladonHotel",
+  "width": 7,
+  "height": 4,
+  "tileset": "POKECENTER",
+  "connections": [],
+  "blocks": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    14,
+    38,
+    4,
+    7,
+    7,
+    7,
+    7,
+    7,
+    8,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14,
+    10,
+    11,
+    14,
+    15,
+    15,
+    14
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 12
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 12
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "granny",
+      "sprite": "granny",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "POKéMON? No, this\nis a hotel for\npeople.\fWe're full up.",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "beauty",
+      "sprite": "beauty",
+      "x": 2,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "I'm on vacation\nwith my brother\nand boy friend.\fCELADON is such a\npretty city!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "super_nerd",
+      "sprite": "super_nerd",
+      "x": 8,
+      "y": 4,
+      "movement": "walk",
+      "dialogue": "Why did she bring\nher brother?",
+      "walkDir": "left_right"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 0,
+      "y": 4,
+      "facing": "left",
+      "program": "CeladonCityHotelText",
+      "text": "My sis brought me\non this vacation!"
+    }
+  ]
+}

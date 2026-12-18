@@ -18,6 +18,19 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x03: 'CeruleanCity',
   0x04: 'LavenderTown',
   0x05: 'VermilionCity',
+  // D3 checkpoint-02: Celadon and its in-scope buildings, plus the scenery strip.
+  0x06: 'CeladonCity',
+  // D3 checkpoint-03: the five Celadon Mansion floors.
+  0x80: 'CeladonMansion1F',
+  0x81: 'CeladonMansion2F',
+  0x82: 'CeladonMansion3F',
+  0x83: 'CeladonMansionRoof',
+  0x84: 'CeladonMansionRoofHouse',
+  0x1B: 'Route16',
+  0x85: 'CeladonPokecenter',
+  0x8A: 'CeladonDiner',
+  0x8B: 'CeladonChiefHouse',
+  0x8C: 'CeladonHotel',
   0x5E: 'VermilionDock',
   0x5F: 'SSAnne1F',
   0x60: 'SSAnne2F',
@@ -110,6 +123,14 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x49: 'Route6Gate',
   0x4A: 'UndergroundPathRoute6',
   0x77: 'UndergroundPathNorthSouth',
+  // D3 checkpoint-01: Routes 7–8, their gates and the west–east Underground Path.
+  0x12: 'Route7',
+  0x13: 'Route8',
+  0x4C: 'Route7Gate',
+  0x4D: 'UndergroundPathRoute7',
+  0x4F: 'Route8Gate',
+  0x50: 'UndergroundPathRoute8',
+  0x79: 'UndergroundPathWestEast',
   // Additional maps referenced by connections but not extracted
   0x20: 'Route21',
 };
@@ -687,6 +708,148 @@ const MAP_METADATA: Record<string, MapMeta> = {
     hiddenEvents: [
       { x: 3, y: 4, item: 'FULL_RESTORE', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_NORTH_SOUTH_FULL_RESTORE' },
       { x: 4, y: 34, item: 'X_SPECIAL', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_NORTH_SOUTH_X_SPECIAL' },
+    ],
+  },
+  // D3 checkpoint-01: Route 8's nine trainer headers, both Saffron gate guards and the two path entrances.
+  Route7: {
+    signTextOffsets: [symToOffset(0x28, 0x74d8)], // _Route7UndergroundPathSignText (text/Route7.asm)
+    npcs: [],
+  },
+  // D3 checkpoint-02: all in-scope texts, sprite ids and hidden interactions are indexed in ROM order.
+  CeladonCity: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x60b5), // farcalled Trainer Tips 1
+      symToOffset(0x2d, 0x5f32), symToOffset(0x26, 0x40fc), symToOffset(0x2d, 0x5f5b),
+      symToOffset(0x2d, 0x5f9c), symToOffset(0x2d, 0x5fad), symToOffset(0x2d, 0x5fd9),
+      symToOffset(0x2d, 0x6058), symToOffset(0x2d, 0x6084),
+    ],
+    hiddenEvents: [{ x: 48, y: 15, item: 'PP_UP', flag: 'HIDDEN_ITEM_CELADON_CITY_PP_UP' }],
+    npcs: [
+      { id: 'little_girl', textOffset: symToOffset(0x2d, 0x5ca8) },
+      { id: 'gramps1', textOffset: symToOffset(0x2d, 0x5cfb) },
+      { id: 'girl', textOffset: symToOffset(0x2d, 0x5d29) },
+      { id: 'gramps2', textOffset: symToOffset(0x2d, 0x5d56) },
+      { id: 'gramps3', scripted: true },
+      { id: 'fisher', textOffset: symToOffset(0x2d, 0x5e89) },
+      { id: 'poliwrath', scripted: true },
+      { id: 'rocket1', textOffset: symToOffset(0x2d, 0x5ef9) },
+      { id: 'rocket2', textOffset: symToOffset(0x2d, 0x5f13) },
+    ],
+  },
+  CeladonPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'CeladonCityPokecenterBenchGuyText', textOffset: symToOffset(0x27, 0x62fa) },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', scripted: true }, { id: 'gentleman', textOffset: symToOffset(0x2b, 0x6e46) },
+      { id: 'beauty', textOffset: symToOffset(0x2b, 0x6e82) }, { id: 'link_receptionist', scripted: true },
+      { id: 'chansey', scripted: true },
+    ],
+  },
+  CeladonDiner: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'cook', textOffset: symToOffset(0x2c, 0x415d) },
+      { id: 'middle_aged_woman', textOffset: symToOffset(0x2c, 0x417b) },
+      { id: 'middle_aged_man', textOffset: symToOffset(0x2c, 0x41b7) },
+      { id: 'fisher', textOffset: symToOffset(0x2c, 0x41e7) },
+      { id: 'gym_guide', scripted: true },
+    ],
+  },
+  CeladonChiefHouse: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'chief', textOffset: symToOffset(0x2c, 0x42f3) },
+      { id: 'rocket', textOffset: symToOffset(0x2c, 0x4328) },
+      { id: 'sailor', textOffset: symToOffset(0x2c, 0x435a) },
+    ],
+  },
+  CeladonHotel: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'CeladonCityHotelText', textOffset: symToOffset(0x27, 0x646d) },
+    ],
+    npcs: [
+      { id: 'granny', textOffset: symToOffset(0x2c, 0x43a8) },
+      { id: 'beauty', textOffset: symToOffset(0x2c, 0x43dd) },
+      { id: 'super_nerd', textOffset: symToOffset(0x2c, 0x442c) },
+    ],
+  },
+  // D3 checkpoint-03: Mansion NPCs, hidden PCs, link-cable blackboard and TM notebook.
+  CeladonMansion1F: {
+    signTextOffsets: [symToOffset(0x2b, 0x68b2)],
+    npcs: [
+      { id: 'meowth' }, { id: 'granny', scripted: true },
+      { id: 'clefairy' }, { id: 'nidoran_f' },
+    ],
+  },
+  CeladonMansion2F: {
+    signTextOffsets: [symToOffset(0x2b, 0x6a38)],
+    hiddenEvents: [{ x: 0, y: 5, scriptId: 'POKECENTER_PC', facing: 'up' }],
+    npcs: [],
+  },
+  CeladonMansion3F: {
+    signTextOffsets: [
+      symToOffset(0x2b, 0x6d0d), symToOffset(0x2b, 0x6d4c),
+      symToOffset(0x2b, 0x6d79), symToOffset(0x2b, 0x6da9),
+    ],
+    npcs: [
+      { id: 'programmer', scripted: true }, { id: 'graphic_artist', scripted: true },
+      { id: 'writer', scripted: true }, { id: 'game_designer', scripted: true },
+    ],
+  },
+  CeladonMansionRoof: {
+    signTextOffsets: [symToOffset(0x2b, 0x6dc6)],
+    npcs: [],
+  },
+  CeladonMansionRoofHouse: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 3, y: 0, scriptId: 'CELADON_MANSION_BLACKBOARD' },
+      { x: 4, y: 0, scriptId: 'CELADON_MANSION_BLACKBOARD' },
+      { x: 3, y: 4, scriptId: 'CELADON_MANSION_NOTEBOOK' },
+    ],
+    npcs: [{ id: 'hiker' }, { id: 'eevee', scripted: true }],
+  },
+  Route16: {
+    signTextOffsets: [symToOffset(0x29, 0x5946), symToOffset(0x29, 0x5965)],
+    npcs: [
+      { id: 'biker1' }, { id: 'biker2' }, { id: 'biker3' }, { id: 'biker4' },
+      { id: 'biker5' }, { id: 'biker6' }, { id: 'snorlax', scripted: true },
+    ],
+  },
+  Route8: {
+    signTextOffsets: [symToOffset(0x28, 0x78c1)], // _Route8UndergroundSignText (text/Route8.asm)
+    npcs: [
+      { id: 'super_nerd1' }, { id: 'gambler1' }, { id: 'super_nerd2' }, { id: 'cooltrainer_f1' },
+      { id: 'super_nerd3' }, { id: 'cooltrainer_f2' }, { id: 'cooltrainer_f3' }, { id: 'gambler2' },
+      { id: 'cooltrainer_f4' },
+    ],
+  },
+  Route7Gate: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard', scripted: true }],
+  },
+  Route8Gate: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard', scripted: true }],
+  },
+  UndergroundPathRoute7: {
+    signTextOffsets: [],
+    npcs: [{ id: 'middle_aged_man' }],
+  },
+  UndergroundPathRoute8: {
+    signTextOffsets: [],
+    npcs: [{ id: 'girl' }],
+  },
+  UndergroundPathWestEast: {
+    signTextOffsets: [],
+    npcs: [],
+    hiddenEvents: [
+      { x: 12, y: 2, item: 'NUGGET', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_WEST_EAST_NUGGET' },
+      { x: 21, y: 5, item: 'ELIXER', flag: 'HIDDEN_ITEM_UNDERGROUND_PATH_WEST_EAST_ELIXER' },
     ],
   },
   // Note 249 (Pallet's south edge): Route 21, the strip below Pallet. Its nine objects in object_event order
@@ -1291,6 +1454,13 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Route6Gate: 0x49,
   UndergroundPathRoute6: 0x4A,
   UndergroundPathNorthSouth: 0x77,
+  Route7: 0x12,
+  Route8: 0x13,
+  Route7Gate: 0x4C,
+  UndergroundPathRoute7: 0x4D,
+  Route8Gate: 0x4F,
+  UndergroundPathRoute8: 0x50,
+  UndergroundPathWestEast: 0x79,
   Route24: 0x23,
   Route25: 0x24,
   MtMoon1F: 0x3B,
@@ -1301,6 +1471,19 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   DiglettsCave: 0xC5,
   DiglettsCaveRoute11: 0x55,
   VermilionCity: 0x05,
+  // D3 checkpoint-02: five runtime maps plus Route 16 (extracted as scenery only).
+  CeladonCity: 0x06,
+  // D3 checkpoint-03: Celadon Mansion, 1F through the roof house.
+  CeladonMansion1F: 0x80,
+  CeladonMansion2F: 0x81,
+  CeladonMansion3F: 0x82,
+  CeladonMansionRoof: 0x83,
+  CeladonMansionRoofHouse: 0x84,
+  Route16: 0x1B,
+  CeladonPokecenter: 0x85,
+  CeladonDiner: 0x8A,
+  CeladonChiefHouse: 0x8B,
+  CeladonHotel: 0x8C,
   VermilionGym: 0x5C,
   VermilionDock: 0x5E,
   SSAnne1F: 0x5F,
@@ -1908,6 +2091,20 @@ export function resolveLastMap(mapName: string): string {
     // Underground Path's script sets wLastMap = ROUTE_6 on every pass (scripts/UndergroundPathRoute6.asm).
     Route6Gate: 'Route6',
     UndergroundPathRoute6: 'Route6',
+    // The gate exits rely on LAST_MAP; each path entrance writes its own route to wLastMap on every script pass.
+    Route7Gate: 'Route7',
+    Route8Gate: 'Route8',
+    UndergroundPathRoute7: 'Route7',
+    UndergroundPathRoute8: 'Route8',
+    CeladonPokecenter: 'CeladonCity',
+    CeladonDiner: 'CeladonCity',
+    CeladonChiefHouse: 'CeladonCity',
+    CeladonHotel: 'CeladonCity',
+    CeladonMansion1F: 'CeladonCity',
+    CeladonMansion2F: 'CeladonCity',
+    CeladonMansion3F: 'CeladonCity',
+    CeladonMansionRoof: 'CeladonCity',
+    CeladonMansionRoofHouse: 'CeladonCity',
     Route2Gate: 'Route2',
     Route2TradeHouse: 'Route2',
     DiglettsCaveRoute11: 'Route11', // scripts/DiglettsCaveRoute11.asm forces wLastMap = ROUTE_11

@@ -159,15 +159,27 @@ Maps are JSON files in `data/maps/`. A map references a tileset (e.g., `"OVERWOR
 - **Collision tiles**: `COLLISION_NAMES` mapping -> `collision_tiles.json` (walkable tile IDs per tileset)
 - **Grass tiles**: `GRASS_TILES` mapping in `map.ts` (for wild encounter triggering)
 
-Walkability check: `isWalkable(tileX, tileY)` checks tile at `(tileX, tileY + 1)`, the bottom-left tile of the player's 2x2 sprite area. An out-of-bounds step is rejected when that edge has no extracted connection. Route 10 south now connects to Lavender Town at offset 0; Lavender's unextracted south and west connections stay shut.
+Walkability check: `isWalkable(tileX, tileY)` checks tile at `(tileX, tileY + 1)`, the bottom-left tile of the player's 2x2 sprite area. An out-of-bounds step is rejected when that edge has no extracted connection. Route 10 south connects to Lavender Town at offset 0, and Lavender's west edge connects to Route 8 at offset 0; Lavender's south edge stays shut.
 
 D1 checkpoint-01 adds Route 9, Route 10 and Rock Tunnel Pokecenter. Cerulean east joins Route 9 at offset 4; Route 9 and Route 10 join at offset 0. D1 checkpoint-02 adds RockTunnel1F and RockTunnelB1F, including both Route 10 doors, eight reciprocal ladder warps, and the south exit. `resolveLastMap` returns Route10 for both floors, preserving the Center's LAST_MAP doors and the blackout/field-warp landing. Both floors are trainer maps, use the CAVE palette and `dungeon3` music, and keep their cartridge wild encounters.
+
+D3 checkpoint-02 adds Celadon City and the Center, Diner, Chief's house and Hotel. Route 7's west edge now connects into Celadon at offset -4. Celadon's west connection loads Route 16's blocks at offset +4 for the visible road strip; `SCENERY_CONNECTION_MAPS` makes that connection renderable but unwalkable. Connected-map loading still loads only blocks, so Route 16's trainers and Snorlax are never drawn from Celadon. Route 16 remains in `TRAINER_MAPS` for when its own map is playable.
+
+D3 checkpoint-03 adds Celadon Mansion 1F, 2F, 3F, Roof and Roof House (`$80`–`$84`). The three Mansion doors in Celadon City are now open; the back alley is reachable from the north city lane without Cut. Every floor resolves `LAST_MAP` to Celadon City and uses Celadon's palette and music. The back stair branch from 1F through 2F and 3F reaches the Roof House; the front branch stays separate from that gift path. The Mansion 1F remains in `PikachuSpawnDelayedMapList`, so the back entry places Pikachu on the player tile before its normal door step.
+
+`PlayerStepOutFromDoor` now sends a collision-checked simulated DOWN through `Player.update`. The simulated input is cleared before the ordinary sprite and terrain checks; a blocked landing turns the player down, plays the usual collision sound once, and returns control without moving. Other `forceStep` callers and open door steps are unchanged. The committed blocked landing set is the five Mansion staircase landings plus Cerulean City's (27,11), where Guard 2 blocks the step.
 
 LavenderTown is an outdoor OVERWORLD map. All six doors open: five buildings (D2 checkpoint-01) and PokemonTower1F (checkpoint-02). The north edge connects to Route 10; unsupported south and west edges remain closed.
 
 ### Lavender Town buildings (D2 checkpoint-01)
 
 The five extracted interiors use LavenderTown as their LAST_MAP parent and its LAVENDER palette. The Escape Rope and shared field-warp destination row lands at (3,6) facing down. The Center and Mart use pokecenter, Mr. Fuji and Cubone houses share lavender without restarting it, and Name Rater's house uses cities2.
+
+### Routes 7 and 8, Saffron gates and Underground Path (D3 checkpoint-01)
+
+Route 7, Route 8, both gate maps and all three Underground Path maps are extracted. Route 8 joins Lavender Town at offset 0; this is the only open edge among these two route maps. Route 7's route edges and Route 8's west edge remain closed. Both routes use the ROUTE palette and `routes3`; the gates and their short entrance buildings use `cities1`, and the west-east tunnel uses `routes1`. Route 8 is a trainer map with its nine cartridge trainers and route wild table; both routes load their cartridge grass tables. The two Cut trees at Route 8 (29,12) and (41,10) are the only paths into its fenced grass. Its road to Lavender stays passable without Cut.
+
+Route 7's sprite split is x=17 (Celadon/Saffron); Route 8's is x=3 (Saffron/Lavender). Route 7's entrance building resolves LAST_MAP to Route 7, and Route 8's entrance building resolves it to Route 8. The west-east tunnel's two doors lead to their corresponding short buildings; hidden NUGGET (12,2) and ELIXER (21,5) use persistent item flags. The guards share the existing Saffron drink bit and talk handler; their trigger rows preserve their distinct push directions and bit/text order (see `story/ARCHITECTURE.md`).
 
 ### Pokemon Tower 1F through 6F (D2 checkpoints 02–04)
 
@@ -223,7 +235,7 @@ hidden event matches by coordinates only, the first row on the step in front of 
 player. A routine's own facing test (`HiddenEvent.facing`) that the player does not
 meet ends the interaction: no bookshelf, sign or sprite. The caller supplies the
 hidden-item flag test; a found hidden item skips the bookshelf and falls through to
-signs/NPCs. The existing counter check still finds an NPC two steps away.
+signs/NPCs. A person two steps away answers only over one of the tileset's counter tiles (`COUNTER_TILES` in `map.ts`, from `tileset_headers.asm`).
 
 ## Item pickups (A1b, DECISIONS #41)
 

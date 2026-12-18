@@ -436,6 +436,410 @@
         "program": "_CantTakeMonText"
       }
     ],
+    "CeladonChiefHouseChiefText": [
+      {
+        "op": "far",
+        "program": "_CeladonChiefHouseChiefText"
+      }
+    ],
+    "CeladonChiefHouseRocketText": [
+      {
+        "op": "far",
+        "program": "_CeladonChiefHouseRocketText"
+      }
+    ],
+    "CeladonChiefHouseSailorText": [
+      {
+        "op": "far",
+        "program": "_CeladonChiefHouseSailorText"
+      }
+    ],
+    "CeladonCityDeptStoreSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityDeptStoreSignText"
+      }
+    ],
+    "CeladonCityFisherText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityFisherText"
+      }
+    ],
+    "CeladonCityGameCornerSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGameCornerSignText"
+      }
+    ],
+    "CeladonCityGirlText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGirlText"
+      }
+    ],
+    "CeladonCityGramps1Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGramps1Text"
+      }
+    ],
+    "CeladonCityGramps2Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGramps2Text"
+      }
+    ],
+    "CeladonCityGramps3Text.ReceivedTM41Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGramps3ReceivedTM41Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "CeladonCityGramps3Text.TM41ExplanationText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGramps3TM41ExplanationText"
+      }
+    ],
+    "CeladonCityGramps3Text.TM41NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGramps3TM41NoRoomText"
+      }
+    ],
+    "CeladonCityGramps3Text.Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGramps3Text"
+      }
+    ],
+    "CeladonCityGymSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityGymSignText"
+      }
+    ],
+    "CeladonCityHotelText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityHotelText"
+      }
+    ],
+    "CeladonCityLittleGirlText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityLittleGirlText"
+      }
+    ],
+    "CeladonCityMansionSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityMansionSignText"
+      }
+    ],
+    "CeladonCityPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityPokecenterGuyText"
+      }
+    ],
+    "CeladonCityPoliwrathText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityPoliwrathText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeladonCityPrintTrainerTips1Text.text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityTrainerTips1Text"
+      }
+    ],
+    "CeladonCityPrizeExchangeSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonCityPrizeExchangeSignText"
+      }
+    ],
+    "CeladonCityRocket1Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityRocket1Text"
+      }
+    ],
+    "CeladonCityRocket2Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityRocket2Text"
+      }
+    ],
+    "CeladonCitySignText": [
+      {
+        "op": "far",
+        "program": "_CeladonCitySignText"
+      }
+    ],
+    "CeladonCityTrainerTips2Text": [
+      {
+        "op": "far",
+        "program": "_CeladonCityTrainerTips2Text"
+      }
+    ],
+    "CeladonDinerCookText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerCookText"
+      }
+    ],
+    "CeladonDinerFisherText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerFisherText"
+      }
+    ],
+    "CeladonDinerMiddleAgedManText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerMiddleAgedManText"
+      }
+    ],
+    "CeladonDinerMiddleAgedWomanText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerMiddleAgedWomanText"
+      }
+    ],
+    "CeladonDinerPrintGymGuideText.CoinCaseNoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerGymGuideCoinCaseNoRoomText"
+      }
+    ],
+    "CeladonDinerPrintGymGuideText.ImFlatOutBustedText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerGymGuideImFlatOutBustedText"
+      }
+    ],
+    "CeladonDinerPrintGymGuideText.ReceivedCoinCaseText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerGymGuideReceivedCoinCaseText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      }
+    ],
+    "CeladonDinerPrintGymGuideText.WinItBackText": [
+      {
+        "op": "far",
+        "program": "_CeladonDinerGymGuideWinItBackText"
+      }
+    ],
+    "CeladonHotelBeautyText": [
+      {
+        "op": "far",
+        "program": "_CeladonHotelBeautyText"
+      }
+    ],
+    "CeladonHotelGrannyText": [
+      {
+        "op": "far",
+        "program": "_CeladonHotelGrannyText"
+      }
+    ],
+    "CeladonHotelSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_CeladonHotelSuperNerdText"
+      }
+    ],
+    "CeladonMansion1FClefairyText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1FClefairyText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeladonMansion1FManagersSuiteSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1FManagersSuiteSignText"
+      }
+    ],
+    "CeladonMansion1FMeowthText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1FMeowthText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeladonMansion1FNidoranFText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1FNidoranFText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CeladonMansion1Text10": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text10"
+      }
+    ],
+    "CeladonMansion1Text11": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text11"
+      }
+    ],
+    "CeladonMansion1Text12": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text12"
+      }
+    ],
+    "CeladonMansion1Text2": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text2"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMansion1Text6": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text6"
+      },
+      {
+        "op": "promptButton"
+      }
+    ],
+    "CeladonMansion1Text7": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text7"
+      }
+    ],
+    "CeladonMansion1Text8": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text8"
+      }
+    ],
+    "CeladonMansion1Text9": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion1Text9"
+      }
+    ],
+    "CeladonMansion2FMeetingRoomSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion2FMeetingRoomSignText"
+      }
+    ],
+    "CeladonMansion3FGameDesignerText.Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FGameDesignerText"
+      }
+    ],
+    "CeladonMansion3FGraphicArtistText.Text1": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FGraphicArtistText"
+      }
+    ],
+    "CeladonMansion3FPrintDevRoomSignText.text": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FDevRoomSignText"
+      }
+    ],
+    "CeladonMansion3FPrintGameProgramPCText.text": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FGameProgramPCText"
+      }
+    ],
+    "CeladonMansion3FPrintGameScriptPCText.text": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FGameScriptPCText"
+      }
+    ],
+    "CeladonMansion3FPrintPlayingGamePCText.text": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FPlayingGamePCText"
+      }
+    ],
+    "CeladonMansion3FProgrammerText1": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FProgrammerText"
+      }
+    ],
+    "CeladonMansion3FProgrammerText2": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FProgrammerText2"
+      }
+    ],
+    "CeladonMansion3FWriterText.Text1": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FWriterText"
+      }
+    ],
+    "CeladonMansion3FWriterText.Text2": [
+      {
+        "op": "far",
+        "program": "_CeladonMansion3FWriterText2"
+      }
+    ],
+    "CeladonMansionRoofHouseHikerText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansionRoofHouseHikerText"
+      }
+    ],
+    "CeladonMansionRoofHouseSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMansionRoofHouseSignText"
+      }
+    ],
+    "CeladonPokecenterBeautyText": [
+      {
+        "op": "far",
+        "program": "_CeladonPokecenterBeautyText"
+      }
+    ],
+    "CeladonPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_CeladonPokecenterGentlemanText"
+      }
+    ],
     "CeruleanBadgeHouseBoulderBadgeText": [
       {
         "op": "far",
@@ -866,6 +1270,12 @@
       },
       {
         "op": "waitButton"
+      }
+    ],
+    "CoinCaseNumCoinsText": [
+      {
+        "op": "far",
+        "program": "_CoinCaseNumCoinsText"
       }
     ],
     "CoinsScatteredText": [
@@ -4716,6 +5126,144 @@
         "program": "_Route10SuperNerd2EndBattleText"
       }
     ],
+    "Route16Biker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker1AfterBattleText"
+      }
+    ],
+    "Route16Biker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker1BattleText"
+      }
+    ],
+    "Route16Biker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker1EndBattleText"
+      }
+    ],
+    "Route16Biker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker2AfterBattleText"
+      }
+    ],
+    "Route16Biker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker2BattleText"
+      }
+    ],
+    "Route16Biker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker2EndBattleText"
+      }
+    ],
+    "Route16Biker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker3AfterBattleText"
+      }
+    ],
+    "Route16Biker3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker3BattleText"
+      }
+    ],
+    "Route16Biker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker3EndBattleText"
+      }
+    ],
+    "Route16Biker4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker4AfterBattleText"
+      }
+    ],
+    "Route16Biker4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker4EndBattleText"
+      }
+    ],
+    "Route16Biker5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker5AfterBattleText"
+      }
+    ],
+    "Route16Biker5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker5BattleText"
+      }
+    ],
+    "Route16Biker5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker5EndBattleText"
+      }
+    ],
+    "Route16Biker6AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker6AfterBattleText"
+      }
+    ],
+    "Route16Biker6BattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker6BattleText"
+      }
+    ],
+    "Route16Biker6EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route16Biker6EndBattleText"
+      }
+    ],
+    "Route16CyclingRoadSignText": [
+      {
+        "op": "far",
+        "program": "_Route16CyclingRoadSignText"
+      }
+    ],
+    "Route16SignText": [
+      {
+        "op": "far",
+        "program": "_Route16SignText"
+      }
+    ],
+    "Route16SnorlaxReturnedToMountainsText": [
+      {
+        "op": "far",
+        "program": "_Route16SnorlaxReturnedToMountainsText"
+      }
+    ],
+    "Route16SnorlaxText": [
+      {
+        "op": "far",
+        "program": "_Route16Text7"
+      }
+    ],
+    "Route16SnorlaxWokeUpText": [
+      {
+        "op": "far",
+        "program": "_Route16SnorlaxWokeUpText"
+      }
+    ],
+    "Route16biker4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route16biker4BattleText"
+      }
+    ],
     "Route1PrintSignText.text": [
       {
         "op": "far",
@@ -5666,6 +6214,180 @@
       {
         "op": "far",
         "program": "_Route6Youngster2EndBattleText"
+      }
+    ],
+    "Route7UndergroundPathSignText": [
+      {
+        "op": "far",
+        "program": "_Route7UndergroundPathSignText"
+      }
+    ],
+    "Route8CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route8CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF1BattleText"
+      }
+    ],
+    "Route8CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route8CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route8CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF2BattleText"
+      }
+    ],
+    "Route8CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route8CooltrainerF3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF3AfterBattleText"
+      }
+    ],
+    "Route8CooltrainerF3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF3BattleText"
+      }
+    ],
+    "Route8CooltrainerF3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF3EndBattleText"
+      }
+    ],
+    "Route8CooltrainerF4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF4AfterBattleText"
+      }
+    ],
+    "Route8CooltrainerF4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF4BattleText"
+      }
+    ],
+    "Route8CooltrainerF4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8CooltrainerF4EndBattleText"
+      }
+    ],
+    "Route8Gambler1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8Gambler1AfterBattleText"
+      }
+    ],
+    "Route8Gambler1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8Gambler1BattleText"
+      }
+    ],
+    "Route8Gambler1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8Gambler1EndBattleText"
+      }
+    ],
+    "Route8Gambler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8Gambler2AfterBattleText"
+      }
+    ],
+    "Route8Gambler2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8Gambler2BattleText"
+      }
+    ],
+    "Route8Gambler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8Gambler2EndBattleText"
+      }
+    ],
+    "Route8SuperNerd1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd1AfterBattleText"
+      }
+    ],
+    "Route8SuperNerd1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd1BattleText"
+      }
+    ],
+    "Route8SuperNerd1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd1EndBattleText"
+      }
+    ],
+    "Route8SuperNerd2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd2AfterBattleText"
+      }
+    ],
+    "Route8SuperNerd2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd2BattleText"
+      }
+    ],
+    "Route8SuperNerd2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd2EndBattleText"
+      }
+    ],
+    "Route8SuperNerd3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd3AfterBattleText"
+      }
+    ],
+    "Route8SuperNerd3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd3BattleText"
+      }
+    ],
+    "Route8SuperNerd3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route8SuperNerd3EndBattleText"
+      }
+    ],
+    "Route8UndergroundSignText": [
+      {
+        "op": "far",
+        "program": "_Route8UndergroundSignText"
       }
     ],
     "Route9AJAfterBattleText": [
@@ -6836,6 +7558,18 @@
       {
         "op": "far",
         "program": "_UndergroundPathRoute6GirlText"
+      }
+    ],
+    "UndergroundPathRoute7MiddleAgedManText": [
+      {
+        "op": "far",
+        "program": "_UndergroundPathRoute7MiddleAgedManText"
+      }
+    ],
+    "UndergroundPathRoute8GirlText": [
+      {
+        "op": "far",
+        "program": "_UndergroundPathRoute8GirlText"
       }
     ],
     "UnleashedEnergyText": [
@@ -8405,6 +9139,400 @@
         "text": "You can't take\nany more POKéMON.\fDeposit POKéMON\nfirst.<PROMPT>"
       }
     ],
+    "_CeladonChiefHouseChiefText": [
+      {
+        "op": "text",
+        "text": "Hehehe! The slots\njust reel in the\ndough, big time!<DONE>"
+      }
+    ],
+    "_CeladonChiefHouseRocketText": [
+      {
+        "op": "text",
+        "text": "CHIEF!\fWe just shipped\n2000 POKéMON as\nslot prizes!<DONE>"
+      }
+    ],
+    "_CeladonChiefHouseSailorText": [
+      {
+        "op": "text",
+        "text": "Don't touch the\nposter at the\nGAME CORNER!\fThere's no secret\nswitch behind it!<DONE>"
+      }
+    ],
+    "_CeladonCityDeptStoreSignText": [
+      {
+        "op": "text",
+        "text": "Find what you\nneed at CELADON\nDEPT. STORE!<DONE>"
+      }
+    ],
+    "_CeladonCityFisherText": [
+      {
+        "op": "text",
+        "text": "This is my trusted\npal, POLIWRATH!\fIt evolved from\nPOLIWHIRL when I\nused WATER STONE!<DONE>"
+      }
+    ],
+    "_CeladonCityGameCornerSignText": [
+      {
+        "op": "text",
+        "text": "ROCKET GAME CORNER\nThe playground\nfor grownups!<DONE>"
+      }
+    ],
+    "_CeladonCityGirlText": [
+      {
+        "op": "text",
+        "text": "The GAME CORNER\nis bad for our\ncity's image!<DONE>"
+      }
+    ],
+    "_CeladonCityGramps1Text": [
+      {
+        "op": "text",
+        "text": "Heheh! This GYM\nis great! It's\nfull of women!<DONE>"
+      }
+    ],
+    "_CeladonCityGramps2Text": [
+      {
+        "op": "text",
+        "text": "Moan! I blew it\nall at the slots!\fI knew I should\nhave cashed in my\ncoins for prizes!<DONE>"
+      }
+    ],
+    "_CeladonCityGramps3ReceivedTM41Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CeladonCityGramps3TM41ExplanationText": [
+      {
+        "op": "text",
+        "text": "TM41 teaches\nSOFTBOILED!\fOnly one POKéMON\ncan use it!\fThat POKéMON is\nCHANSEY!<DONE>"
+      }
+    ],
+    "_CeladonCityGramps3TM41NoRoomText": [
+      {
+        "op": "text",
+        "text": "Oh, your pack is\nfull of items!<DONE>"
+      }
+    ],
+    "_CeladonCityGramps3Text": [
+      {
+        "op": "text",
+        "text": "Hello, there!\fI've seen you,\nbut I never had a\nchance to talk!\fHere's a gift for\ndropping by!<PROMPT>"
+      }
+    ],
+    "_CeladonCityGymSignText": [
+      {
+        "op": "text",
+        "text": "CELADON CITY\nPOKéMON GYM\nLEADER: ERIKA\fThe Nature-Loving\nPrincess!<DONE>"
+      }
+    ],
+    "_CeladonCityHotelText": [
+      {
+        "op": "text",
+        "text": "My sis brought me\non this vacation!<DONE>"
+      }
+    ],
+    "_CeladonCityLittleGirlText": [
+      {
+        "op": "text",
+        "text": "I got my KOFFING\nfrom my friend!\fWe get along now,\nbecause I was\nvery nice to it!<DONE>"
+      }
+    ],
+    "_CeladonCityMansionSignText": [
+      {
+        "op": "text",
+        "text": "CELADON MANSION<DONE>"
+      }
+    ],
+    "_CeladonCityPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "If I had a BIKE,\nI would go to\nCYCLING ROAD!<DONE>"
+      }
+    ],
+    "_CeladonCityPoliwrathText": [
+      {
+        "op": "text",
+        "text": "POLIWRATH: Ribi\nribit!"
+      }
+    ],
+    "_CeladonCityPrizeExchangeSignText": [
+      {
+        "op": "text",
+        "text": "Coins exchanged\nfor prizes!\nPRIZE EXCHANGE<DONE>"
+      }
+    ],
+    "_CeladonCityRocket1Text": [
+      {
+        "op": "text",
+        "text": "What are you\nstaring at?<DONE>"
+      }
+    ],
+    "_CeladonCityRocket2Text": [
+      {
+        "op": "text",
+        "text": "Keep out of TEAM\nROCKET's way!<DONE>"
+      }
+    ],
+    "_CeladonCitySignText": [
+      {
+        "op": "text",
+        "text": "CELADON CITY\nThe City of\nRainbow Dreams<DONE>"
+      }
+    ],
+    "_CeladonCityTrainerTips1Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fX ACCURACY boosts\nthe accuracy of\ntechniques!\fDIRE HIT jacks up\nthe likelihood of\ncritical hits!\fGet your items at\nCELADON DEPT.\nSTORE!<DONE>"
+      }
+    ],
+    "_CeladonCityTrainerTips2Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fGUARD SPEC.\nprotects POKéMON\nagainst SPECIAL\nattacks such as\nfire and water!\fGet your items at\nCELADON DEPT.\nSTORE!<DONE>"
+      }
+    ],
+    "_CeladonDinerCookText": [
+      {
+        "op": "text",
+        "text": "Hi!\fWe're taking a\nbreak now.<DONE>"
+      }
+    ],
+    "_CeladonDinerFisherText": [
+      {
+        "op": "text",
+        "text": "Munch...\fThe man at that\ntable lost it all\nat the slots.<DONE>"
+      }
+    ],
+    "_CeladonDinerGymGuideCoinCaseNoRoomText": [
+      {
+        "op": "text",
+        "text": "Make room for\nthis!<DONE>"
+      }
+    ],
+    "_CeladonDinerGymGuideImFlatOutBustedText": [
+      {
+        "op": "text",
+        "text": "Go ahead! Laugh!\fI'm flat out\nbusted!\fNo more slots for\nme! I'm going\nstraight!\fHere! I won't be\nneeding this any-\nmore!<PROMPT>"
+      }
+    ],
+    "_CeladonDinerGymGuideReceivedCoinCaseText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\na "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CeladonDinerGymGuideWinItBackText": [
+      {
+        "op": "text",
+        "text": "I always thought\nI was going to\nwin it back...<DONE>"
+      }
+    ],
+    "_CeladonDinerMiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "Psst! There's a\nbasement under\nthe GAME CORNER.<DONE>"
+      }
+    ],
+    "_CeladonDinerMiddleAgedWomanText": [
+      {
+        "op": "text",
+        "text": "My POKéMON are\nweak, so I often\nhave to go to the\nDRUG STORE.<DONE>"
+      }
+    ],
+    "_CeladonHotelBeautyText": [
+      {
+        "op": "text",
+        "text": "I'm on vacation\nwith my brother\nand boy friend.\fCELADON is such a\npretty city!<DONE>"
+      }
+    ],
+    "_CeladonHotelGrannyText": [
+      {
+        "op": "text",
+        "text": "POKéMON? No, this\nis a hotel for\npeople.\fWe're full up.<DONE>"
+      }
+    ],
+    "_CeladonHotelSuperNerdText": [
+      {
+        "op": "text",
+        "text": "Why did she bring\nher brother?<DONE>"
+      }
+    ],
+    "_CeladonMansion1FClefairyText": [
+      {
+        "op": "text",
+        "text": "CLEFAIRY: Pi\npippippi!"
+      }
+    ],
+    "_CeladonMansion1FManagersSuiteSignText": [
+      {
+        "op": "text",
+        "text": "CELADON MANSION\nManager's Suite<DONE>"
+      }
+    ],
+    "_CeladonMansion1FMeowthText": [
+      {
+        "op": "text",
+        "text": "MEOWTH: Meow!"
+      }
+    ],
+    "_CeladonMansion1FNidoranFText": [
+      {
+        "op": "text",
+        "text": "NIDORAN: Kya\nkyaoo!"
+      }
+    ],
+    "_CeladonMansion1Text10": [
+      {
+        "op": "text",
+        "text": "Your PIKACHU seems\ntamed.<DONE>"
+      }
+    ],
+    "_CeladonMansion1Text11": [
+      {
+        "op": "text",
+        "text": "Your PIKACHU looks\nhappy with you.<DONE>"
+      }
+    ],
+    "_CeladonMansion1Text12": [
+      {
+        "op": "text",
+        "text": "You look like a\nfantastic duo.\fYou're making me\njealous!<DONE>"
+      }
+    ],
+    "_CeladonMansion1Text2": [
+      {
+        "op": "text",
+        "text": "My dear POKéMON\nkeep me company.\fMEOWTH even brings\nmoney home!<DONE>"
+      }
+    ],
+    "_CeladonMansion1Text6": [
+      {
+        "op": "text",
+        "text": "Oh, you have an\nadorable PIKACHU\nwith you."
+      }
+    ],
+    "_CeladonMansion1Text7": [
+      {
+        "op": "text",
+        "text": "It seems like it\nhasn't been tamed\nat all.<DONE>"
+      }
+    ],
+    "_CeladonMansion1Text8": [
+      {
+        "op": "text",
+        "text": "Why don't you\ntake more care\nwith PIKACHU?<DONE>"
+      }
+    ],
+    "_CeladonMansion1Text9": [
+      {
+        "op": "text",
+        "text": "You must be happy\nto have a POKéMON\nthat cute.<DONE>"
+      }
+    ],
+    "_CeladonMansion2FMeetingRoomSignText": [
+      {
+        "op": "text",
+        "text": "GAME FREAK\nMeeting Room<DONE>"
+      }
+    ],
+    "_CeladonMansion3FDevRoomSignText": [
+      {
+        "op": "text",
+        "text": "GAME FREAK\nDevelopment Room<DONE>"
+      }
+    ],
+    "_CeladonMansion3FGameDesignerText": [
+      {
+        "op": "text",
+        "text": "Is that right?\fI'm the game\ndesigner!\fFilling up your\nPOKéDEX is tough,\nbut don't quit!\fWhen you finish,\ncome tell me!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FGameProgramPCText": [
+      {
+        "op": "text",
+        "text": "It's the game\nprogram! Messing\nwith it could bug\nout the game!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FGameScriptPCText": [
+      {
+        "op": "text",
+        "text": "It's the script!\nBetter not look\nat the ending!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FGraphicArtistText": [
+      {
+        "op": "text",
+        "text": "I'm the graphic\nartist!\nI drew you!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FPlayingGamePCText": [
+      {
+        "op": "text",
+        "text": "Someone's playing\na game instead of\nworking!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FProgrammerText": [
+      {
+        "op": "text",
+        "text": "Me? I'm the\nprogrammer!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FProgrammerText2": [
+      {
+        "op": "text",
+        "text": "Me? I'm the\nprogrammer!\fWhat a surprise!\nI never expected\nanyone to fill a\nPOKéDEX.<DONE>"
+      }
+    ],
+    "_CeladonMansion3FWriterText": [
+      {
+        "op": "text",
+        "text": "I wrote the story!\nIsn't ERIKA cute?\fI like MISTY a\nlot too!\fOh, and SABRINA,\nI like her!<DONE>"
+      }
+    ],
+    "_CeladonMansion3FWriterText2": [
+      {
+        "op": "text",
+        "text": "I wrote the story!\fIt's great you\ncaught all the\nPOKéMON! Thanks!<DONE>"
+      }
+    ],
+    "_CeladonMansionRoofHouseHikerText": [
+      {
+        "op": "text",
+        "text": "I know everything\nabout the world\nof POKéMON in\nyour GAME BOY!\fGet together with\nyour friends and\ntrade POKéMON!<DONE>"
+      }
+    ],
+    "_CeladonMansionRoofHouseSignText": [
+      {
+        "op": "text",
+        "text": "I KNOW EVERYTHING!<DONE>"
+      }
+    ],
+    "_CeladonPokecenterBeautyText": [
+      {
+        "op": "text",
+        "text": "I rode uphill on\nCYCLING ROAD from\nFUCHSIA!<DONE>"
+      }
+    ],
+    "_CeladonPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "POKé FLUTE awakens\nPOKéMON with a\nsound that only\nthey can hear!<DONE>"
+      }
+    ],
     "_CeruleanBadgeHouseBoulderBadgeText": [
       {
         "op": "text",
@@ -8811,6 +9939,24 @@
       {
         "op": "text",
         "text": "Closed link to\nPROF.OAK's PC."
+      }
+    ],
+    "_CoinCaseNumCoinsText": [
+      {
+        "op": "text",
+        "text": "Coins\n"
+      },
+      {
+        "op": "bcd",
+        "binding": "playerCoins",
+        "bytes": 2,
+        "leadingZeroes": true,
+        "leftAlign": true,
+        "moneySign": false
+      },
+      {
+        "op": "text",
+        "text": " <PROMPT>"
       }
     ],
     "_CoinsScatteredText": [
@@ -13058,6 +14204,144 @@
         "text": "Oh no!\nMy POKéMON!<PROMPT>"
       }
     ],
+    "_Route16Biker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "We like just\nhanging here,\nwhat's it to you?<DONE>"
+      }
+    ],
+    "_Route16Biker1BattleText": [
+      {
+        "op": "text",
+        "text": "What do you want?<DONE>"
+      }
+    ],
+    "_Route16Biker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Don't you\ndare laugh!<PROMPT>"
+      }
+    ],
+    "_Route16Biker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Forget it, who\nneeds your BIKE!<DONE>"
+      }
+    ],
+    "_Route16Biker2BattleText": [
+      {
+        "op": "text",
+        "text": "Nice BIKE!\nHand it over!<DONE>"
+      }
+    ],
+    "_Route16Biker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Knock-\nout!<PROMPT>"
+      }
+    ],
+    "_Route16Biker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I hate losing!\nGet away from me!<DONE>"
+      }
+    ],
+    "_Route16Biker3BattleText": [
+      {
+        "op": "text",
+        "text": "Come out and play,\nlittle mouse!<DONE>"
+      }
+    ],
+    "_Route16Biker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nlittle rat!<PROMPT>"
+      }
+    ],
+    "_Route16Biker4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You can also get\nto FUCHSIA from\nVERMILION using a\ncoastal road.<DONE>"
+      }
+    ],
+    "_Route16Biker4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Kaboom!<PROMPT>"
+      }
+    ],
+    "_Route16Biker5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like my POKéMON\nferocious! They\ntear up enemies!<DONE>"
+      }
+    ],
+    "_Route16Biker5BattleText": [
+      {
+        "op": "text",
+        "text": "I'm feeling\nhungry and mean!<DONE>"
+      }
+    ],
+    "_Route16Biker5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Bad,\nbad, bad!<PROMPT>"
+      }
+    ],
+    "_Route16Biker6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like harassing\npeople with my\nvicious POKéMON!<DONE>"
+      }
+    ],
+    "_Route16Biker6BattleText": [
+      {
+        "op": "text",
+        "text": "Sure, I'll go!<DONE>"
+      }
+    ],
+    "_Route16Biker6EndBattleText": [
+      {
+        "op": "text",
+        "text": "Don't make\nme mad!<PROMPT>"
+      }
+    ],
+    "_Route16CyclingRoadSignText": [
+      {
+        "op": "text",
+        "text": "Enjoy the slope!\nCYCLING ROAD<DONE>"
+      }
+    ],
+    "_Route16SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 16\nCELADON CITY -\nFUCHSIA CITY<DONE>"
+      }
+    ],
+    "_Route16SnorlaxReturnedToMountainsText": [
+      {
+        "op": "text",
+        "text": "With a big yawn,\nSNORLAX returned\nto the mountains!<DONE>"
+      }
+    ],
+    "_Route16SnorlaxWokeUpText": [
+      {
+        "op": "text",
+        "text": "SNORLAX woke up!\fIt attacked in a\ngrumpy rage!<DONE>"
+      }
+    ],
+    "_Route16Text7": [
+      {
+        "op": "text",
+        "text": "A sleeping POKéMON\nblocks the way!<DONE>"
+      }
+    ],
+    "_Route16biker4BattleText": [
+      {
+        "op": "text",
+        "text": "Hey, you just\nbumped me!<DONE>"
+      }
+    ],
     "_Route1SignText": [
       {
         "op": "text",
@@ -14008,6 +15292,180 @@
       {
         "op": "text",
         "text": "You\nare too good!<PROMPT>"
+      }
+    ],
+    "_Route7UndergroundPathSignText": [
+      {
+        "op": "text",
+        "text": "UNDERGROUND PATH\nCELADON CITY -\nLAVENDER TOWN<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "When POKéMON grow\nup they get ugly!\nThey shouldn't\nevolve!<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "I like NIDORAN, so\nI collect them!<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Why? Why??<PROMPT>"
+      }
+    ],
+    "_Route8CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I think PIDGEY\nand RATTATA\nare cute too!<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "MEOWTH is so cute,\nmeow, meow, meow!<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Meow!<PROMPT>"
+      }
+    ],
+    "_Route8CooltrainerF3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "SAFFRON's gate-\nkeeper won't let\nus through.\nHe's so mean!<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF3BattleText": [
+      {
+        "op": "text",
+        "text": "We must look\nsilly standing\nhere like this!<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Look what\nyou did!<PROMPT>"
+      }
+    ],
+    "_Route8CooltrainerF4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I heard that\nCLEFAIRY evolves\nwhen it's exposed\nto a MOON STONE.<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF4BattleText": [
+      {
+        "op": "text",
+        "text": "What's a cute,\nround and fluffy\nPOKéMON?<DONE>"
+      }
+    ],
+    "_Route8CooltrainerF4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Stop!\fDon't be so mean\nto my CLEFAIRY!<PROMPT>"
+      }
+    ],
+    "_Route8Gambler1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Lady Luck's not\nwith me today!<DONE>"
+      }
+    ],
+    "_Route8Gambler1BattleText": [
+      {
+        "op": "text",
+        "text": "All right! Let's\nroll the dice!<DONE>"
+      }
+    ],
+    "_Route8Gambler1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Drat!\nCame up short!<PROMPT>"
+      }
+    ],
+    "_Route8Gambler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Gambling and\nPOKéMON are like\neating peanuts!\nJust can't stop!<DONE>"
+      }
+    ],
+    "_Route8Gambler2BattleText": [
+      {
+        "op": "text",
+        "text": "I'm a rambling,\ngambling dude!<DONE>"
+      }
+    ],
+    "_Route8Gambler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Missed\nthe big score!<PROMPT>"
+      }
+    ],
+    "_Route8SuperNerd1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I am better at\nschool than this!<DONE>"
+      }
+    ],
+    "_Route8SuperNerd1BattleText": [
+      {
+        "op": "text",
+        "text": "You look good at\nPOKéMON, but\nhow's your chem?<DONE>"
+      }
+    ],
+    "_Route8SuperNerd1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ow!\nMeltdown!<PROMPT>"
+      }
+    ],
+    "_Route8SuperNerd2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Go with GRIMER\nfirst...and...\n...and...then...<DONE>"
+      }
+    ],
+    "_Route8SuperNerd2BattleText": [
+      {
+        "op": "text",
+        "text": "You need strategy\nto win at this!<DONE>"
+      }
+    ],
+    "_Route8SuperNerd2EndBattleText": [
+      {
+        "op": "text",
+        "text": "It's\nnot logical!<PROMPT>"
+      }
+    ],
+    "_Route8SuperNerd3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "We're stuck here\nbecause of the\ngates at SAFFRON.<DONE>"
+      }
+    ],
+    "_Route8SuperNerd3BattleText": [
+      {
+        "op": "text",
+        "text": "School is fun, but\nso are POKéMON.<DONE>"
+      }
+    ],
+    "_Route8SuperNerd3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'll\nstay with school.<PROMPT>"
+      }
+    ],
+    "_Route8UndergroundSignText": [
+      {
+        "op": "text",
+        "text": "UNDERGROUND PATH\nCELADON CITY -\nLAVENDER TOWN<DONE>"
       }
     ],
     "_Route9AJAfterBattleText": [
@@ -15314,6 +16772,18 @@
       {
         "op": "text",
         "text": "People often lose\nthings in that\nUNDERGROUND PATH.<DONE>"
+      }
+    ],
+    "_UndergroundPathRoute7MiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "I heard a sleepy\nPOKéMON appeared\nnear CELADON CITY.<DONE>"
+      }
+    ],
+    "_UndergroundPathRoute8GirlText": [
+      {
+        "op": "text",
+        "text": "The dept. store\nin CELADON has a\ngreat selection!<DONE>"
       }
     ],
     "_UnleashedEnergyText": [
@@ -17305,6 +18775,83 @@
         "program": "UndergroundPathRoute6GirlText"
       }
     ],
+    "Route7_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route7UndergroundPathSignText"
+      }
+    ],
+    "Route8_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route8UndergroundSignText"
+      }
+    ],
+    "Route7Gate_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGeeImThirstyText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGiveDrinkText"
+      }
+    ],
+    "Route8Gate_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGeeImThirstyText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGateGuardGiveDrinkText"
+      }
+    ],
+    "UndergroundPathRoute7_TextPointers": [
+      {
+        "call": "text",
+        "program": "UndergroundPathRoute7MiddleAgedManText"
+      }
+    ],
+    "UndergroundPathRoute8_TextPointers": [
+      {
+        "call": "text",
+        "program": "UndergroundPathRoute8GirlText"
+      }
+    ],
     "Route21_TextPointers": [
       {
         "call": "handler"
@@ -18355,6 +19902,261 @@
       {
         "call": "text",
         "program": "PokemonTower6FBeGoneText"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "CeladonCity_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonCityLittleGirlText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityGramps1Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityGirlText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityGramps2Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityFisherText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityPoliwrathText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityRocket1Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityRocket2Text"
+      },
+      {
+        "call": "printText",
+        "program": "CeladonCityPrintTrainerTips1Text.text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCitySignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityGymSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityMansionSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityDeptStoreSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityTrainerTips2Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityPrizeExchangeSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonCityGameCornerSignText"
+      }
+    ],
+    "CeladonPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "CeladonPokecenterGentlemanText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonPokecenterBeautyText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "CeladonDiner_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonDinerCookText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonDinerMiddleAgedWomanText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonDinerMiddleAgedManText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonDinerFisherText"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "CeladonChiefHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonChiefHouseChiefText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonChiefHouseRocketText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonChiefHouseSailorText"
+      }
+    ],
+    "CeladonHotel_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonHotelGrannyText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonHotelBeautyText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonHotelSuperNerdText"
+      }
+    ],
+    "Route16_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route16SnorlaxText"
+      },
+      {
+        "call": "text",
+        "program": "Route16CyclingRoadSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route16SignText"
+      },
+      {
+        "call": "text",
+        "program": "Route16SnorlaxWokeUpText"
+      },
+      {
+        "call": "text",
+        "program": "Route16SnorlaxReturnedToMountainsText"
+      }
+    ],
+    "CeladonMansion1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMansion1FMeowthText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMansion1FClefairyText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMansion1FNidoranFText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMansion1FManagersSuiteSignText"
+      }
+    ],
+    "CeladonMansion2F_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMansion2FMeetingRoomSignText"
+      }
+    ],
+    "CeladonMansion3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "CeladonMansion3FPrintGameProgramPCText.text"
+      },
+      {
+        "call": "printText",
+        "program": "CeladonMansion3FPrintPlayingGamePCText.text"
+      },
+      {
+        "call": "printText",
+        "program": "CeladonMansion3FPrintGameScriptPCText.text"
+      },
+      {
+        "call": "printText",
+        "program": "CeladonMansion3FPrintDevRoomSignText.text"
+      }
+    ],
+    "CeladonMansionRoof_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMansionRoofHouseSignText"
+      }
+    ],
+    "CeladonMansionRoofHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMansionRoofHouseHikerText"
       },
       {
         "call": "handler"

@@ -1,7 +1,7 @@
 // scripts/Route5Gate.asm, scripts/Route6Gate.asm, engine/events/saffron_guards.asm (RemoveGuardDrink),
 // data/items/guard_drink_items.asm and text/SaffronGates.asm. The Saffron gate guard refuses the player until a drink is
-// handed over. Route 5's gate (C1 checkpoint-01) and Route 6's gate (checkpoint-02) share the talk and the drink; their
-// trigger squares, push direction and drink-bit order differ (SaffronGate).
+// handed over. All four Saffron gates share the talk and the drink; their trigger squares, push direction and bit order
+// differ (SaffronGate).
 import type { Direction } from '../core';
 import type { Bag } from '../items';
 import { isStatusFlag1Set, setStatusFlag1 } from '../events';
@@ -22,7 +22,7 @@ export interface SaffronGate {
   triggers: readonly { x: number; y: number }[];
   facing: Direction;
   push: Direction;
-  /** Route6GateDefaultScript sets the drink bit before GiveDrink's text; Route5GateDefaultScript sets it after. */
+  /** Route6/8 set the drink bit before GiveDrink's text; Route5/7 set it after. */
   bitBeforeDrinkText: boolean;
 }
 
@@ -44,8 +44,26 @@ export const ROUTE6_GATE: SaffronGate = {
   bitBeforeDrinkText: true,
 };
 
-/** Both gates, for the map script dispatch. */
-export const SAFFRON_GATES: readonly SaffronGate[] = [ROUTE5_GATE, ROUTE6_GATE];
+/** Route 7's gate: trigger squares (3,3)/(3,4), face UP, push LEFT; the drink bit follows its text. */
+export const ROUTE7_GATE: SaffronGate = {
+  map: 'Route7Gate',
+  triggers: [{ x: 3, y: 3 }, { x: 3, y: 4 }],
+  facing: 'up',
+  push: 'left',
+  bitBeforeDrinkText: false,
+};
+
+/** Route 8's gate: trigger squares (2,3)/(2,4), face UP, push RIGHT; the drink bit precedes its text. */
+export const ROUTE8_GATE: SaffronGate = {
+  map: 'Route8Gate',
+  triggers: [{ x: 2, y: 3 }, { x: 2, y: 4 }],
+  facing: 'up',
+  push: 'right',
+  bitBeforeDrinkText: true,
+};
+
+/** All four gates, for the map script dispatch. */
+export const SAFFRON_GATES: readonly SaffronGate[] = [ROUTE5_GATE, ROUTE6_GATE, ROUTE7_GATE, ROUTE8_GATE];
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
 
@@ -115,3 +133,5 @@ export function saffronGateGuardTalk(talkedIn: SaffronGate, ctx: TextHandlerCont
 
 registerTextHandler(ROUTE5_GATE.map, 1, ctx => saffronGateGuardTalk(ROUTE5_GATE, ctx));
 registerTextHandler(ROUTE6_GATE.map, 1, ctx => saffronGateGuardTalk(ROUTE6_GATE, ctx));
+registerTextHandler(ROUTE7_GATE.map, 1, ctx => saffronGateGuardTalk(ROUTE7_GATE, ctx));
+registerTextHandler(ROUTE8_GATE.map, 1, ctx => saffronGateGuardTalk(ROUTE8_GATE, ctx));

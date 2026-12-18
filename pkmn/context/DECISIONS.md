@@ -2500,6 +2500,14 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      player gate, 03 and 04 the next.
      - **The Name Rater moves up from E2 (Claude):** his house is one of Lavender's buildings, and the naming screen exists.
 
+205. **D2 (Lavender's buildings, Pokémon Tower 1F–6F) is complete** (user, 2026-12-15; note 296 §22). All four checkpoints
+     passed review, and the user's closing walkthrough, the one player gate for the whole Tower, passed. 89 runtime-wired
+     maps, 90 extracted. Ghosts still appearing after the POKé DOLL on the Marowak is the cartridge's behavior.
+     Tower 7F, the Marowak's unveiling, Mr. Fuji and the Poké Flute stay D5's.
+     **Next:** D3 (Celadon). Its plan should confirm the roles with the user.
+206. **D3's roles and player gate** (user, 2026-12-16; note 305). The same as D2's (#204): Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium effort) reviews, with Nemotron when Grok's usage is out.
+     One browser check by the user, at the end of D3 (checkpoint-07). Celadon's west edge shows Route 16 as scenery; the Game Corner stays D4's; the diploma is J2's (note 305 §1.4–1.5).
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

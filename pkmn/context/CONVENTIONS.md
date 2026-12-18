@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 9,845/9,845** as of 2026-12-15 (D2 checkpoint-04). No-ROM **9,205 pass / 640 skip**, 429 files. Run both full suites with `--maxWorkers=8` (measured 2026-12-13 on this PC, no-ROM: 2 workers 109 s, 4 64 s, 8 42 s, 16 30 s), once each on the final code; use focused tests before that; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 9,962/9,962** as of 2026-12-16 (D3 checkpoint-03). No-ROM **9,299 pass / 663 skip**, 438 files. Run both full suites with `--maxWorkers=8` (measured 2026-12-13 on this PC, no-ROM: 2 workers 109 s, 4 64 s, 8 42 s, 16 30 s), once each on the final code; use focused tests before that; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -371,6 +371,10 @@ The earlier Jessie-trigger guards flipped, and the fossil exit-walk test sets th
 **Lavender's wave (2026-12-14)** adds four cases. `audio/sound_channel.test.ts`: Lavender and Pokémon Tower play on their own waves, and every song's wave notes find their pattern (a missing one fails silently). `rom/__tests__/extraction.test.ts`: the ROM's wave pointer table and `.wave5`'s values.
 
 **D1 checkpoint-02 (note 287 §7–§10, 2026-12-13)** extends `overworld/d1_checkpoint.test.ts` to both Rock Tunnel floors and Lavender outdoors (the whole walk, every ladder, trainers, shut doors and edges, the Little Girl) and adds `rom/__tests__/town_map_entries.test.ts` (ROM-gated: every map's town map position and name, and the 47 order rows). ROM 9,605/9,605; no-ROM 8,993 pass / 612 skip, 419 files.
+
+**D3 checkpoint-03 (note 305 §12–§14, 2026-12-16)** adds `overworld/celadon_mansion.test.ts`, `story/celadon_mansion.test.ts` and the ROM-gated `rom/__tests__/celadon_mansion_assets.test.ts` (ROM 9,962/9,962; no-ROM 9,299 pass / 663 skip, 438 files). They pin both halves of the Mansion on foot, the blocked door landings (derived from every committed map), Eevee, the old woman, the blackboard and the notebook by button, and every tileset's counter tiles.
+
+**D3 checkpoint-02 (note 305 §8–§11, 2026-12-16)** adds `overworld/celadon_city.test.ts`, `story/celadon_gifts.test.ts` and the ROM-gated `rom/__tests__/celadon_city_assets.test.ts` (ROM 9,916/9,916; no-ROM 9,260 pass / 656 skip, 435 files). They pin Celadon and its four buildings on foot and by button, the shut doors, the west edge (Route 16 as scenery), the landing (41,10), TM41's island and both gifts. `test/route7_route8_test_helpers.ts` holds the shared held-input walking helpers.
 
 **D1 checkpoint-01 (note 287 §3–§6, 2026-12-13)** adds `overworld/d1_checkpoint.test.ts` (ROM 9,568/9,568; no-ROM 8,961 pass / 607 skip, 418 files). It pins Routes 9–10 and the Rock Tunnel Pokémon Center: connections walked both ways, the fifteen trainers, the Cut tree, TM30 and the hidden items, the shut doors, the landing at (11,20) and the town map positions.
 

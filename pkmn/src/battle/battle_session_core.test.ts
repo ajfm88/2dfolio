@@ -23,7 +23,8 @@ beforeAll(async()=>{
 
 it('cold session startup fetches main and session tables once even without main preloading them',()=>{
  // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart are battle map ids too (171 → 174). C1 checkpoint-04: the three small houses (174 → 177); checkpoint-05 adds PokemonFanClub (→ 178). C3 checkpoint-04 adds VermilionGym (190 → 191).
- expect(coldFetches.size).toBe(208); // D2 checkpoint-03 adds 3F/4F (204 → 206), checkpoint-04 adds 5F/6F (206 → 208); checkpoint-02 adds 1F and 2F. D2 checkpoint-01 adds five Lavender maps. D1 checkpoint-02 adds three map records. C2 checkpoint-04 adds the Captain's room (189 → 190). Checkpoint-03 adds four upper-deck maps (185 → 189). Note 249 adds Route21 (178 → 179); C2 checkpoint-01 adds three ship maps (179 → 182), and checkpoint-02 adds three cabin maps (182 → 185). Move animations checkpoint-02 adds 43 SFX bodies and MoveSoundTable. C1 checkpoint-01: maps/Route5, Route5Gate, UndergroundPathRoute5 (164 → 167); C1 checkpoint-02: Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth (167 → 171).
+ // D3 checkpoint-03 adds five Mansion maps (221 to 226).
+ expect(coldFetches.size).toBe(226); // D3 checkpoint-02 adds six maps (215 → 221); checkpoint-01 adds seven maps (208 → 215). D2 checkpoint-03 adds 3F/4F (204 → 206), checkpoint-04 adds 5F/6F (206 → 208); checkpoint-02 adds 1F and 2F. D2 checkpoint-01 adds five Lavender maps. D1 checkpoint-02 adds three map records. C2 checkpoint-04 adds the Captain's room (189 → 190). Checkpoint-03 adds four upper-deck maps (185 → 189). Note 249 adds Route21 (178 → 179); C2 checkpoint-01 adds three ship maps (179 → 182), and checkpoint-02 adds three cabin maps (182 → 185). Move animations checkpoint-02 adds 43 SFX bodies and MoveSoundTable. C1 checkpoint-01: maps/Route5, Route5Gate, UndergroundPathRoute5 (164 → 167); C1 checkpoint-02: Route6, Route6Gate, UndergroundPathRoute6, UndergroundPathNorthSouth (167 → 171).
  expect(coldFetches.has('battle_animations.json')&&coldFetches.has('audio/sfx/ball_poof.json')).toBe(true);
  for(const [name,count] of coldFetches)expect(count,name).toBe(1);
 });
@@ -75,7 +76,7 @@ it('the species and session sources import no node module',()=>{
  }
 });
 it('every committed map uses its tileset header animation, including Forest1, Dojo2 and Gym2',()=>{
- const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(90); // D2 checkpoint-04 adds Tower 5F and 6F.
+ const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(108); // D3 checkpoint-03 adds five Mansion maps.
  for(const file of files){
   const map=JSON.parse(readFileSync('data/maps/'+file,'utf8')) as {name:string;tileset:string};
   const expected=['OVERWORLD','DOJO','GYM'].includes(map.tileset)?2:['FOREST','CAVERN','SHIP','SHIP_PORT','FACILITY','PLATEAU'].includes(map.tileset)?1:0;

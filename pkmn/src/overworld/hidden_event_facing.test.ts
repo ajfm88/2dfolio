@@ -80,6 +80,10 @@ const MAP_CONSTANTS: Record<string, string> = {
   MR_FUJIS_HOUSE: 'MrFujisHouse',
   // D2 checkpoint-04: the hidden Elixer on 5F (hidden_events.asm:406-407).
   POKEMON_TOWER_5F: 'PokemonTower5F',
+  // D3 checkpoint-01: Route 7–8 tunnel hidden items (hidden_events.asm:193-195).
+  UNDERGROUND_PATH_WEST_EAST: 'UndergroundPathWestEast',
+  // D3 checkpoint-02: City PP Up and Center/Hotel bench and PC interactions.
+  CELADON_CITY: 'CeladonCity', CELADON_POKECENTER: 'CeladonPokecenter', CELADON_HOTEL: 'CeladonHotel',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};
@@ -116,10 +120,22 @@ describe('hidden-event data', () => {
       const rows = mapJson(map).hiddenEvents ?? [];
       const ours = rows.map(e => `${e.x},${e.y}`);
       if (map === 'RedsHouse1F') continue; // the TV: a bg_event the port keeps as two hidden-event rows (below)
+      if (map === 'CeladonMansion2F' || map === 'CeladonMansionRoofHouse') continue; // bg_events from objects/*.asm, not hidden_events.asm.
       expect([map, ours]).toEqual([map, constant ? pret[constant].map(e => `${e.x},${e.y}`) : []]);
     }
     expect(Object.keys(MAP_CONSTANTS).every(constant => constant in pret)).toBe(true);
     expect('REDS_HOUSE_1F' in pret).toBe(false);
+  });
+
+  it('Celadon Mansion background events follow their object tables', () => {
+    expect(mapJson('CeladonMansion2F').hiddenEvents).toEqual([
+      { x: 0, y: 5, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ]);
+    expect(mapJson('CeladonMansionRoofHouse').hiddenEvents).toEqual([
+      { x: 3, y: 0, scriptId: 'CELADON_MANSION_BLACKBOARD' },
+      { x: 4, y: 0, scriptId: 'CELADON_MANSION_BLACKBOARD' },
+      { x: 3, y: 4, scriptId: 'CELADON_MANSION_NOTEBOOK' },
+    ]);
   });
 
   it('`facing` is present exactly where the routine tests the facing, with the facing it requires', () => {

@@ -9,6 +9,8 @@ import '../story/lab_text_handlers';
 import '../story/cerulean_small_buildings';
 import '../story/vermilion_city';
 import '../story/vermilion_small_houses';
+import '../story/celadon_gifts';
+import '../story/celadon_mansion';
 import { getTextHandler } from '../story/text_handlers';
 import type { MapData } from '../core/types';
 import type { TextProgramsFile } from '../rom/extractors/text_programs';
