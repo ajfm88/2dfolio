@@ -6,9 +6,9 @@ import type { TextProgramsFile } from '../rom/extractors/text_programs';
 const data = JSON.parse(readFileSync(resolve(__dirname, '../../data/text_programs.json'), 'utf8')) as TextProgramsFile;
 
 describe('current map text-pointer bridge (A5b4)', () => {
-  it('resolves all 108 current maps, plus both source-selected alternate tables', () => {
+  it('resolves all 116 current maps, plus both source-selected alternate tables', () => {
     const maps = readdirSync(resolve(__dirname, '../../data/maps')).map(name => name.replace(/\.json$/, ''));
-    expect(maps).toHaveLength(108); // D3 checkpoint-03 adds five Mansion maps.
+    expect(maps).toHaveLength(116); // D3 checkpoint-06 adds CeladonGym.
     // UndergroundPathNorthSouth_TextPointers is `def_text_pointers` with only `text_end` (no texts), so no table is extracted for it.
     const noTextTable = ['UndergroundPathNorthSouth', 'UndergroundPathWestEast'];
     for (const map of maps.filter(name => !noTextTable.includes(name))) expect(data.textPointers[mapTextTable(map)], map).toBeDefined();

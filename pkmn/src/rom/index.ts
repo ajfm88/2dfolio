@@ -87,6 +87,8 @@ const SFX_NAMES = [
   'teleport_exit1', 'teleport_enter1', 'teleport_exit2', 'teleport_enter2',
   // C2 checkpoint-05a: shared S.S. Anne horn body (Audio 3's pointers resolve to the same commands).
   'ss_anne_horn',
+  // D3 checkpoint-05: the Celadon elevator's end announcement.
+  'safari_zone_pa',
   'intro_lunge', 'intro_whoosh', 'ledge', 'level_up', 'mon_faint',
   'not_very_effective', 'poke_ball', 'poke_ball_shake', 'pokedex_rating',
   'press_ab', 'push_boulder', 'shrink', 'run', 'faint_fall', 'faint_thud', 'switch', 'super_effective', 'tink', 'trade_machine',

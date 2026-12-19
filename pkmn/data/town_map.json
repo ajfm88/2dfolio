@@ -734,6 +734,41 @@
       "y": 5,
       "name": "CELADON CITY"
     },
+    "CeladonMart1F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMart2F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMart3F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMart4F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMartRoof": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMart5F": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "CeladonMartElevator": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
     "Route16": {
       "x": 5,
       "y": 5,
@@ -763,6 +798,11 @@
       "x": 10,
       "y": 9,
       "name": "VERMILION CITY"
+    },
+    "CeladonGym": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
     },
     "VermilionDock": {
       "x": 10,

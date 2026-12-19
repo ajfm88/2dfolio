@@ -2472,7 +2472,7 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      user's closing walkthrough. 05 may split in its brief.
      - **Dig, Teleport and Flash join C3 (Claude),** beyond PLAN's row. The player can already have all three (TM28, Abra,
        HM05), the new menu lists them, and the Escape Rope (A3) already has the leave and enter animations. Flash's
-       cave darkness stays D1. Fly, Surf and Strength stay F2; Softboiled goes to D3.
+       cave darkness stays D1. Fly, Surf and Strength stay F2; Softboiled goes to D3 (moved to F2 by #207).
      - **The field submenu's J2 items move up to checkpoint-01:** CANCEL's exit and the frames of the return to the list.
        The swap's own frames stay J2.
 201. **C3 (Cut + Lt. Surge) is complete** (user, 2026-12-13; note 268 §35). All five checkpoints passed review, and the
@@ -2507,6 +2507,14 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      **Next:** D3 (Celadon). Its plan should confirm the roles with the user.
 206. **D3's roles and player gate** (user, 2026-12-16; note 305). The same as D2's (#204): Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium effort) reviews, with Nemotron when Grok's usage is out.
      One browser check by the user, at the end of D3 (checkpoint-07). Celadon's west edge shows Route 16 as scenery; the Game Corner stays D4's; the diploma is J2's (note 305 §1.4–1.5).
+207. **Field SOFTBOILED moves from D3 to F2** (user, 2026-12-17, on Claude's recommendation; note 305 §18.9). TM41's giver
+     in Celadon can't be reached without SURF and no species learns the move by level, so nobody could use or check it
+     before F2. D3 checkpoint-05 is the elevator alone.
+208. **D3 (Celadon) is complete** (user, 2026-12-17; note 305 §25–§29). All six checkpoints passed review, and the user's
+     closing walkthrough, the one player gate, passed. 114 runtime-wired maps, 116 extracted. The walkthrough found three
+     port bugs, all fixed with tests: channel 1's sweep left on after the elevator (§26), a battle-bag SELECT swap kept on
+     a copy (§27), and SFX duty patterns read only for cries (§28). The Game Corner stays D4's; field SOFTBOILED F2's.
+     **Next:** D4 (the Rocket Hideout). Its plan should confirm the roles with the user.
 
 ## Open — not decided, needs the user
 

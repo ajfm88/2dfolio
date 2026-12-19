@@ -12,11 +12,13 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Luna (max effort) builds D3 checkpoint-04** (the Dept Store): the user gives Luna `notes/312-d3-checkpoint-04-implementer-prompt.md`; the brief is `notes/305-d3-plan.md` §15. **Nothing is started or uncommitted: the last game code is `1ce293a`, reviewed and player-verified.**
-> **After Luna's report, Claude:** (1) checks the work against §15 and the ASM, running the tests rather than trusting the report (checkpoint-03's evidence claimed walks its tests never made); (2) adds "### Claude's check" at the end of §16 and commits docs only; (3) the user gives Grok (medium effort) note 313; (4) Claude fixes findings, reruns the gates, commits everything and briefs checkpoint-05 (the elevator). In that brief, settle with the user whether field SOFTBOILED moves to F2 (Claude's recommendation, note 305 §3).
-> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 314. Next decision number: 207.
+> **⚠ Next: Claude plans D4 (the Rocket Hideout)**: the Game Corner, the Prize Room, Hideout B1F–B4F with spinners, the Lift Key and its elevator, Giovanni and the Silph Scope. D3 is complete (DECISIONS #208). Confirm the roles with the user in the plan.
+> Field SOFTBOILED waits for F2 (the user, DECISIONS #207).
+> **Where to start D4** (Claude, 2026-12-17): write `notes/318-d4-plan.md` the way note 305 was written (scope tables, checkpoint path, "for the briefs"), then brief checkpoint-01 as notes 319/320. Read first under `refs/pokeyellow/`: `data/maps/objects/` and `scripts/` for `GameCorner`, `GameCornerPrizeRoom`, `RocketHideoutB1F`–`B4F` and `RocketHideoutElevator`; `engine/overworld/spinners.asm`; `engine/slots/` (slot machine and the game-corner slots); the Prize Room's prize menu. Already in the port: the elevator (`overworld/elevator.ts`, built for three buildings with data for one, D3 checkpoint-05), the COIN CASE (given in the Diner, does nothing yet), CUT, Celadon's shut Game Corner and Prize Room doors (D3 opens nothing there). The Silph Scope only needs to be obtained: the ghost Marowak's unveiling is D5's, and using the scope there crashes until then.
+> Roles to confirm with the user in the plan: D3's were Claude plans, briefs, checks, commits; Luna (max effort) implements; Grok (medium effort) reviews; one walkthrough by the user at the end (#206).
+> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 318. Next decision number: 209.
 
-**Last updated:** 2026-12-17 (local) · **Phase:** **D2 (Lavender's buildings, Pokémon Tower 1F–6F) is complete** (DECISIONS #205; 19 of 36 milestones). 106 runtime-wired maps, 108 extracted. **D3 (Celadon) is under way** (note 305; checkpoints 01–03 done).
+**Last updated:** 2026-12-17 (local) · **Phase:** **D3 (Celadon) is complete** (DECISIONS #208; 20 of 36 milestones). 114 runtime-wired maps, 116 extracted. **D4 (the Rocket Hideout) is next**, to be planned.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -58,7 +60,7 @@ main game (#172, #174).
 | Item | State |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (409 JSON) + `game/static/` (553 PNG, 8 tilemaps, 409 JSON), 1,379 generated files total as of 2026-12-16; the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (419 JSON) + `game/static/` (553 PNG, 8 tilemaps, 419 JSON), 1,399 generated files total as of 2026-12-17; the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
@@ -66,7 +68,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 339 JSON → `data/`; static 545 PNG + 8 tilemaps + 339 JSON mirror (1,231 generated files, as of move animations checkpoint-01b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **D3 checkpoint-01 (2026-12-16).** ROM 9,883/9,883; no-ROM 9,234 pass / 649 skip, 432 files. Typecheck and build clean. Both suites passed with `--maxWorkers=8`. |
+| Tests | **D3 walkthrough fixes (2026-12-17).** ROM 10,104/10,104; no-ROM 9,429 pass / 675 skip, 447 files. Typecheck and build clean. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -166,7 +168,11 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~D3 checkpoint-01: Routes 7–8, the gates, the Underground Path~~ | Done 2026-12-16 (note 305 §4–§7). Review PASS by a Sonnet 5.5 subagent in Grok's place (the user's request); two low test findings fixed. ROM 9,883/9,883; no-ROM 9,234 / 649, 432 files. |
 | — | ~~D3 checkpoint-02: Celadon City, four buildings, Route 16's strip~~ | Done 2026-12-16 (note 305 §8–§11). Grok FAIL on one defect (the COIN CASE printed nothing in the field), fixed by Claude. ROM 9,916/9,916; no-ROM 9,260 / 656, 435 files. |
 | — | ~~D3 checkpoint-03: the Mansion and Eevee~~ | Done 2026-12-16 (note 305 §12–§14). Grok PASS. Claude's check fixed talking across non-counters on every map. ROM 9,962/9,962; no-ROM 9,299 / 663, 438 files. Player-verified 2026-12-17. |
-| 1 | **D3 checkpoint-04: the Dept Store** | Briefed (note 305 §15). Luna, note 312; then Claude's check; then Grok, note 313. |
+| — | ~~D3 checkpoint-04: the Dept Store~~ | Done 2026-12-17 (note 305 §15–§17). Grok PASS with one low finding (the rattle had no sound id and cut off the A beep), fixed. ROM 10,043/10,043; no-ROM 9,372 / 671, 441 files. The player sees it at the walkthrough (07). |
+| — | ~~D3 checkpoint-05: the elevator~~ | Done 2026-12-17 (note 305 §18–§20). Claude's check fixed the right-hand mat (Luna had read the ASM as writing one mat) and the first bump's frame. Grok PASS, one low test gap, fixed. ROM 10,071/10,071; no-ROM 9,398 / 673, 443 files. The player sees it at the walkthrough (07). |
+| — | ~~D3 checkpoint-06: Erika and the Gym~~ | Done 2026-12-17 (note 305 §21–§24). Claude's check fixed one text id and added the walk from the city tree into the Gym. Grok PASS, two low findings (a doc claim and an exit test that never stood on the Gym tiles), fixed. ROM 10,104/10,104; no-ROM 9,421 / 675, 446 files. |
+| — | ~~D3 checkpoint-07: the user's walkthrough~~ | Passed 2026-12-17 (note 305 §25–§29), after three fixes: the sweep after the elevator, the battle-bag swap, SFX duty patterns. D3 closed, DECISIONS #208. |
+| 1 | **Plan D4: the Rocket Hideout** | Claude. Confirm the roles with the user. |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -252,6 +258,27 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-12-17 - D3 complete
+The user's walkthrough passed (note 305 §29) after three fixes found on the way (§26–§28). D3 closed: DECISIONS #208, milestone lines in CLAUDE, PROJECT, PLAN and STATUS. 20 of 36 milestones. Next: plan D4.
+
+### 2026-12-17 - D3 walkthrough: SFX duty patterns
+Studying Ice Beam's sound (correct) found the SFX engine using `duty_cycle_pattern` only for cries and starting other sounds at duty 2. Now as the cartridge: patterns for every sound, duty 0 at start. About ten move sounds, the shooting star and the Faint Thud change (note 305 §28). ROM 10,104/10,104; no-ROM 9,429 / 675, 447 files.
+
+### 2026-12-17 - D3 walkthrough: battle-bag swap fix
+The user found a SELECT swap in the battle bag forgotten after using the item. The port swapped a decoded copy, and the used item was removed by the copy's index from the real bag, so it could take the wrong item. Now written back to the bag bytes, with a live-battle test (note 305 §27). ROM 10,104/10,104; no-ROM 9,425 / 675.
+
+### 2026-12-17 - D3 walkthrough: elevator music fix
+The user's walkthrough found the music distorted after riding the elevator. The cause was channel 1's pitch sweep, left on by the cut-off collision bumps. The port skipped the cartridge's three `rAUD1SWEEP = $08` writes (StopAllAudio, InitMusicVariables, the CHAN5 InitSFXVariables); they are added, with tests (note 305 §26). ROM 10,104/10,104; no-ROM 9,424 / 675. Walkthrough continues.
+
+### 2026-12-17 - D3 checkpoint-06 done (Erika and the Gym)
+Luna built the Gym; her correction holds (Erika's meeting music plays, the male tune), and two sight-4 trainers really see three squares. Claude's check fixed the badge-info text id (10 to 9) and added a held-input walk from the cut city tree around the Gramps into the Gym. Grok PASS; both low findings fixed: §22 no longer claims an obedience test, and the exit test now steps off both Gym warp tiles. ROM 10,104/10,104; no-ROM 9,429 pass / 675 skip, 446 files. Committed. Checkpoint-07, the user's walkthrough, is in note 305 §25.
+
+### 2026-12-17 - D3 checkpoint-05 done (the elevator)
+Field SOFTBOILED moved to F2 (the user, DECISIONS #207). Luna built the elevator; Claude's check found the right-hand mat always led to 1F (Luna's §19 "correction" misread the ASM's fall-through) and the first bump a frame late, both fixed with tests. Grok PASS, agreeing; its low finding (the old-save case checked one mat) is fixed. ROM 10,071/10,071; no-ROM 9,398 pass / 673 skip, 443 files. Committed. Checkpoint-06 (Erika) is briefed: note 305 §21, prompts 316 and 317.
+
+### 2026-12-17 - D3 checkpoint-04 done (the Dept Store)
+The six Dept Store maps, the vending machines, the thirsty girl, the TM18 clerk, and field use for the drinks, X items and POKé DOLL. Claude fixed two defects (the TM18 clerk's early explanation; the drink box's border on row 12). ROM 10,043/10,043; no-ROM 9,372 pass / 671 skip. Grok PASS; its one low finding was audible, and is fixed. Committed (`42d6752`). Checkpoint-05 (the elevator) is briefed: note 305 §18, prompts 314 and 315.
 
 ### 2026-12-17 - D3 checkpoint-03 player-verified; stopped for the day (Claude)
 The user's check of the Mansion, Eevee and the counter rule: "everything works perfectly". No code changed. Checkpoint-04 (the Dept Store) is briefed and waits for Luna.

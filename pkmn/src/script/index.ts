@@ -6,6 +6,7 @@ export {
   setLastBattleWon, wasLastBattleWon,
   getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
-  renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderMenuSession,
+  getElevatorBackgroundScrollY,
+  renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderScriptMenuOverText, renderMenuSession,
 } from './script_controller';
 export type { ScriptDeps, ScriptAction, ScriptGbFade } from './script_controller';

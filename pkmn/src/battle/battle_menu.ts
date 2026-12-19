@@ -149,13 +149,16 @@ export function* bagWasSelected(ctx: BattleActionContext, host: BattleActionHost
     host.loadScreenTilesFromBuffer1();
     if (ctx.battleType === 0) yield* drawHudsAndHpBars(ctx, host);
     const demo = ctx.battleType === 1 || ctx.battleType === 4;
-    const list = new ListMenu(host.tiles, { kind: 'items', entries: demo ? [{ id: 'POKE_BALL', count: 1 }] : ctx.bag,
+    const entries = demo ? [{ id: 'POKE_BALL', count: 1 }] : ctx.bag;
+    const list = new ListMenu(host.tiles, { kind: 'items', entries,
       item: getBagSavedMenuItem(), offset: getListScrollOffset(), simulatedInput: ctx.battleType !== 0 }, textBgTransfer);
     ctx.joy7 = 1; ctx.menuWatchMovingOutOfBounds = 1; ctx.menuItemToSwap = 0;
     let choice;
     do {
       yield 'serviced';
       choice = list.update(() => host.readJoypad(), () => host.pressSound());
+      // A SELECT swap rearranges the list in place; on the cartridge that list is wBagItems itself.
+      if (!demo && JSON.stringify(entries) !== JSON.stringify(ctx.bag)) ctx.bag = entries;
       setCurrentMenuItem(list.item); setListScrollOffset(list.offset); ctx.currentMenuItem = list.item;
     } while (!choice);
     setBagSavedMenuItem(list.item);

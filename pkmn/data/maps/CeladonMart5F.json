@@ -1,0 +1,139 @@
+{
+  "name": "CeladonMart5F",
+  "width": 10,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    12,
+    13,
+    24,
+    25,
+    1,
+    1,
+    2,
+    37,
+    3,
+    1,
+    11,
+    11,
+    20,
+    23,
+    11,
+    26,
+    26,
+    11,
+    26,
+    26,
+    11,
+    11,
+    21,
+    22,
+    11,
+    30,
+    30,
+    11,
+    30,
+    30,
+    11,
+    11,
+    11,
+    11,
+    11,
+    10,
+    10,
+    11,
+    10,
+    10
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 12,
+      "y": 1,
+      "destMap": "CeladonMartRoof",
+      "destWarpId": 0
+    },
+    {
+      "x": 16,
+      "y": 1,
+      "destMap": "CeladonMart4F",
+      "destWarpId": 1
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "destMap": "CeladonMartElevator",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 5,
+      "x": 14,
+      "y": 1,
+      "text": "5F: DRUG STORE"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 14,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "POKéMON ability\nenhancers can be\nbought only here.\fUse CALCIUM to\nincrease SPECIAL\nabilities.\fUse CARBOS to\nincrease SPEED.",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "sailor",
+      "sprite": "sailor",
+      "x": 2,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "I'm here for\nPOKéMON ability\nenhancers.\fPROTEIN increases\nATTACK power.\fIRON increases\nDEFENSE!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "clerk1",
+      "sprite": "clerk",
+      "x": 5,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down",
+      "shopItems": [
+        "X_ACCURACY",
+        "GUARD_SPEC",
+        "DIRE_HIT",
+        "X_ATTACK",
+        "X_DEFEND",
+        "X_SPEED",
+        "X_SPECIAL"
+      ]
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "clerk2",
+      "sprite": "clerk",
+      "x": 6,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down",
+      "shopItems": [
+        "HP_UP",
+        "PROTEIN",
+        "IRON",
+        "CARBOS",
+        "CALCIUM"
+      ]
+    }
+  ]
+}

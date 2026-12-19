@@ -1031,3 +1031,8 @@ These rows supersede the earlier move-animation gate and object-effect descripti
 | `battle_animations.json` / `rom/extractors/battle_animations.ts` | Extracts the six bank-$1E OAM tables at their sym addresses. `FallingObjects_DeltaXs` contains 128 ROM bytes, preserving the bytes after its nine-byte declaration for the Petal Dance overrun. |
 | `battle_subanimation.ts` | `$E2/$ED/$EC/$E7/$E6` port spiral balls, upward ball pillars, multiple pillars, falling leaves and petals. They reuse `InitMultipleObjectsOAM`, `BattleAnimWriteOAMEntry`, tileset loading, OAM cleanup and flash; source aliases at `$D089/$D08A/$CD3D` remain shared RAM. Spiral palette bits preserve the old high nibble; falling objects use `add 2` then `and 3`, XFLIP, and the Y≥112 clamp. Leaves retain their three OAM entries; petals clear them. |
 | `battle_move_anim.ts:moveAnimation` | The computed ON gate has 199 IDs, adding 16 IDs backed by `$E2/$ED/$EC/$E7/$E6`. Psychic `$5E`, Night Shade `$65`, and Psywave `$95` are the three remaining 30-frame stand-ins. OFF behavior and `TOSS_ANIM` ordering are unchanged. |
+
+
+## Celadon Gym leader battle (D3 checkpoint-06)
+
+Erika starts through the main battle session with trainer class ERIKA, party 0 and `gymLeaderNo: 4`. The session's existing gym-leader path selects `gymleaderbattle` and `defeatedgymleader`, and the existing battle-initialization Pikachu event reads the nonzero Gym leader number. Rainbow Badge flag `BADGE_4` supplies badge bit 3; `battle_obedience.ts` therefore permits level 50 before sampling above the cap. The live Erika test checks battle/victory music and the reward flag; `battle_obedience.test.ts` pins bit 3's level-50 cap.

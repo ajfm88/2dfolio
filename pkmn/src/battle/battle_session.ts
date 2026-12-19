@@ -1,4 +1,5 @@
 // Production session: shared menus, scoped item bodies and catch homes. Live since A5c3f checkpoint-09b.
+import type { ItemStack } from '../items';
 import { getBattleAudioEngines, loadPikachuClip, loadSfx, setMasterVolume, startPikachuClip } from '../audio';
 import { setNoAudioFadeOut } from '../audio/audio_flags';
 import { soundFinished } from '../audio/sound_wait';
@@ -16,7 +17,7 @@ import { BattleHost } from './battle_host';
 import { BattleMenuScreen } from './battle_menu_screen';
 import { BattleRandomState } from './battle_random_state';
 import { RANDOM_CYCLES } from './battle_random_cycles';
-import { writeBattleInputs, readBattleOutputs, readBagEntries, loadBattleBridgeData, battleMapNames, W_STATUS_FLAGS3, type BattleWorld } from './battle_bridge';
+import { writeBattleInputs, readBattleOutputs, readBagEntries, writeBagEntries, loadBattleBridgeData, battleMapNames, W_STATUS_FLAGS3, type BattleWorld } from './battle_bridge';
 import { refreshPartyMirror } from './battle_party_codec';
 import { setupBattleBeforeTransition, INIT } from './battle_init';
 import { initBattleCommon, type BattleStartHost, type BattleCommonExit } from './battle_start';
@@ -190,12 +191,13 @@ export interface BattleSessionDeps {
   vblankCarry?: () => 0 | 1; vblankAudio?: () => void;
 }
 export type BattleForeground = 'battle' | 'party' | 'partyItem' | 'status' | 'naming' | 'pokedex';
-/** DisplayListMenuID reads cartridge bag bytes; every other context cell retains its existing owner. */
+/** DisplayListMenuID reads cartridge bag bytes, and its SELECT swap writes them back; every other context cell
+ * retains its existing owner. */
 export function bagBackedContext(context: ReturnType<typeof battleContext>, state: BattleState): ReturnType<typeof battleContext> {
   return new Proxy(context, {
     get: (target, key) => key === 'bag' ? readBagEntries(state) : Reflect.get(target, key),
     set: (target, key, value) => {
-      if (key === 'bag') throw new Error('battle bag is a read-only view of cartridge bytes');
+      if (key === 'bag') { writeBagEntries(state, value as ItemStack[]); return true; }
       return Reflect.set(target, key, value);
     },
   });

@@ -509,6 +509,53 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   '_CeladonMansion3FWriterText2',
   '_CeladonMansionRoofHouseHikerText',
   '_CeladonMansionRoofHouseSignText',
+  // D3 checkpoint-04: the six Dept Store maps' 93 programs, including their pointer children.
+  '_CeladonMart1FCurrentFloorSignText', '_CeladonMart1FDirectorySignText', '_CeladonMart1FReceptionistText',
+  '_CeladonMart2FCurrentFloorSignText', '_CeladonMart2FGirlText', '_CeladonMart2FMiddleAgedManText',
+  '_CeladonMart3FClerkReceivedTM18Text', '_CeladonMart3FClerkTM18ExplanationText', '_CeladonMart3FClerkTM18NoRoomText',
+  '_CeladonMart3FClerkTM18PreReceiveText', '_CeladonMart3FCurrentFloorSignText', '_CeladonMart3FFightingGameText',
+  '_CeladonMart3FGameBoyKid1Text', '_CeladonMart3FGameBoyKid2Text', '_CeladonMart3FGameBoyKid3Text',
+  '_CeladonMart3FLittleBoyText', '_CeladonMart3FPokemonPosterText', '_CeladonMart3FPuzzleGameText',
+  '_CeladonMart3FRPGText', '_CeladonMart3FSNESText', '_CeladonMart3FSportsGameText',
+  '_CeladonMart4FCurrentFloorSignText', '_CeladonMart4FSuperNerdText', '_CeladonMart4FYoungsterText',
+  '_CeladonMart5FCurrentFloorSignText', '_CeladonMart5FGentlemanText', '_CeladonMart5FSailorText',
+  '_CeladonMartRoofCurrentFloorSignText', '_CeladonMartRoofLittleGirlGiveHerADrinkText',
+  '_CeladonMartRoofLittleGirlGiveHerWhichDrinkText', '_CeladonMartRoofLittleGirlImNotThirstyText',
+  '_CeladonMartRoofLittleGirlImThirstyText', '_CeladonMartRoofLittleGirlNoRoomText',
+  '_CeladonMartRoofLittleGirlReceivedTM13Text', '_CeladonMartRoofLittleGirlReceivedTM48Text',
+  '_CeladonMartRoofLittleGirlReceivedTM49Text', '_CeladonMartRoofLittleGirlTM13ExplanationText',
+  '_CeladonMartRoofLittleGirlTM48ExplanationText', '_CeladonMartRoofLittleGirlTM49ExplanationText',
+  '_CeladonMartRoofLittleGirlYayFreshWaterText', '_CeladonMartRoofLittleGirlYayLemonadeText',
+  '_CeladonMartRoofLittleGirlYaySodaPopText', '_CeladonMartRoofSuperNerdText',
+  '_VendingMachineText1', '_VendingMachineText4', '_VendingMachineText5', '_VendingMachineText6', '_VendingMachineText7',
+  'CeladonMart1FCurrentFloorSignText', 'CeladonMart1FDirectorySignText', 'CeladonMart1FReceptionistText',
+  'CeladonMart2FCurrentFloorSignText', 'CeladonMart2FGirlText', 'CeladonMart2FMiddleAgedManText',
+  'CeladonMart3FCurrentFloorSignText', 'CeladonMart3FFightingGameText', 'CeladonMart3FGameBoyKid1Text',
+  'CeladonMart3FGameBoyKid2Text', 'CeladonMart3FGameBoyKid3Text', 'CeladonMart3FLittleBoyText',
+  'CeladonMart3FPokemonPosterText', 'CeladonMart3FPrintClerkText.ReceivedTM18Text',
+  'CeladonMart3FPrintClerkText.TM18ExplanationText', 'CeladonMart3FPrintClerkText.TM18NoRoomText',
+  'CeladonMart3FPrintClerkText.TM18PreReceiveText', 'CeladonMart3FPuzzleGameText', 'CeladonMart3FRPGText',
+  'CeladonMart3FSNESText', 'CeladonMart3FSportsGameText', 'CeladonMart4FCurrentFloorSignText',
+  'CeladonMart4FSuperNerdText', 'CeladonMart4FYoungsterText', 'CeladonMart5FCurrentFloorSignText',
+  'CeladonMart5FGentlemanText', 'CeladonMart5FSailorText', 'CeladonMartRoofCurrentFloorSignText',
+  'CeladonMartRoofLittleGirlGiveHerWhichDrinkText', 'CeladonMartRoofLittleGirlImNotThirstyText',
+  'CeladonMartRoofLittleGirlNoRoomText', 'CeladonMartRoofLittleGirlReceivedTM13Text',
+  'CeladonMartRoofLittleGirlReceivedTM48Text', 'CeladonMartRoofLittleGirlReceivedTM49Text',
+  'CeladonMartRoofLittleGirlText.GiveHerADrinkText', 'CeladonMartRoofLittleGirlText.ImThirstyText',
+  'CeladonMartRoofLittleGirlYayFreshWaterText', 'CeladonMartRoofLittleGirlYayLemonadeText',
+  'CeladonMartRoofLittleGirlYaySodaPopText', 'CeladonMartRoofSuperNerdText', 'VendingMachineText1',
+  'VendingMachineText4', 'VendingMachineText5', 'VendingMachineText6', 'VendingMachineText7',
+  // D3 checkpoint-05: the elevator floor prompt.
+  '_WhichFloorText',
+  // D3 checkpoint-06: Erika, seven trainers, and her reward text.
+  'CeladonGymErikaText.PreBattleText', '_CeladonGymErikaPreBattleText',
+  'CeladonGymErikaReceivedRainbowBadgeText', '_CeladonGymErikaReceivedRainbowBadgeText',
+  'CeladonGymErikaPostBattleAdviceText', '_CeladonGymErikaPostBattleAdviceText',
+  'CeladonGymRainbowBadgeInfoText', '_CeladonGymRainbowBadgeInfoText',
+  'CeladonGymReceivedTM21Text', '_CeladonGymReceivedTM21Text', '_TM21ExplanationText',
+  'CeladonGymTM21NoRoomText', '_CeladonGymTM21NoRoomText',
+  ...[2, 3, 4, 5, 6, 7, 8].flatMap(n => ['Battle', 'EndBattle', 'AfterBattle']
+    .flatMap(kind => [`CeladonGym${kind}Text${n}`, `_CeladonGym${kind}Text${n}`])),
 ];
 
 /** The same slice's TextPointers tables. */
@@ -536,7 +583,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeladonCity_TextPointers', 'CeladonPokecenter_TextPointers', 'CeladonDiner_TextPointers',
   'CeladonChiefHouse_TextPointers', 'CeladonHotel_TextPointers', 'Route16_TextPointers',
   'CeladonMansion1F_TextPointers', 'CeladonMansion2F_TextPointers', 'CeladonMansion3F_TextPointers',
-  'CeladonMansionRoof_TextPointers', 'CeladonMansionRoofHouse_TextPointers'];
+  'CeladonMansionRoof_TextPointers', 'CeladonMansionRoofHouse_TextPointers',
+  'CeladonMart1F_TextPointers', 'CeladonMart2F_TextPointers', 'CeladonMart3F_TextPointers',
+  'CeladonMart4F_TextPointers', 'CeladonMart5F_TextPointers', 'CeladonMartRoof_TextPointers', 'CeladonMartElevator_TextPointers',
+  'CeladonGym_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

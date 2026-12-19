@@ -87,6 +87,14 @@ function labelBodies(): Map<string, string[]> {
       cur?.push(l);
     }
   }
+  // D3 checkpoint-06: generated root names alias these two local labels in scripts/CeladonGym.asm.
+  for (const [alias, source] of [
+    ['CeladonGymErikaReceivedRainbowBadgeText', 'CeladonGymErikaText.ReceivedRainbowBadgeText'],
+    ['CeladonGymErikaPostBattleAdviceText', 'CeladonGymErikaText.PostBattleAdviceText'],
+  ]) {
+    const body = bodies.get(source);
+    if (body) bodies.set(alias, body);
+  }
   return bodies;
 }
 

@@ -72,6 +72,8 @@ interface SaveFields {
   walkBikeSurfState?: 0 | 1;
   /** wDestinationWarpID; absent in older saves means the initialized value 0. */
   destinationWarpId?: number;
+  /** WarpFound2's last walking source; absent in saves made before the elevator port. */
+  warpOrigin?: { mapName: string; warpId: number };
   /** wMapPalOffset; absent in older saves means a lit map. */
   mapPalOffset?: number;
   /** HideObject keys (Map:npcId), A1b to V5c checkpoint-03a. Read for migration only; never written. */
@@ -166,6 +168,7 @@ export function saveGame(
   destinationWarpId = 0,
   secondLockTrashCanPair: [number, number] = [0, 0],
   mapPalOffset = 0,
+  warpOrigin: { mapName: string; warpId: number } | null = null,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -200,6 +203,7 @@ export function saveGame(
     destinationWarpId,
     secondLockTrashCanPair,
     mapPalOffset,
+    warpOrigin: warpOrigin ?? undefined,
     toggleableObjectFlags,
     options,
     pikachuEmotionModifier,

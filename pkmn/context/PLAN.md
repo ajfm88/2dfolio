@@ -185,7 +185,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 |---|---|---|
 | D1 ✅ | **Routes + Rock Tunnel** (note 287, #202; 01 Routes 9–10 and the Pokémon Center ✅, 02 Rock Tunnel and Lavender outdoors plus the town map's real positions ✅ 2026-12-13, 03 the warp's fade to black and 04 the darkness ✅ 2026-12-14, 05 the walkthrough ✅ 2026-12-14; complete, DECISIONS #203) — Routes 9-10 (Routes 7-8 are D3's), HM Flash (cave darkness), Rock Tunnel 1F + B1F, arrive Lavender | walk east from Cerulean; Flash in cave; exit to Lavender |
 | D2 ✅ | **Pokemon Tower** (**done 2026-12-15**, note 296, #204, #205; the Name Rater moves here from E2; 01 Lavender's buildings, 02 Tower 1F–2F, 03 Tower 3F–4F and 04 Tower 5F–6F ✅ 2026-12-15; closing walkthrough passed 2026-12-15) — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
-| D3 🔨 | **Celadon City + Gym** (plan: note 305; 01 Routes 7–8 and the Underground Path ✅ 2026-12-16, 02 the city ✅ 2026-12-16, 03 the Mansion and Eevee ✅ 2026-12-16, 04 the Dept Store, 05 the elevator and field Softboiled, 06 Erika, 07 the walkthrough) — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
+| D3 ✅ | **Celadon City + Gym** (plan: note 305; 01 Routes 7–8 and the Underground Path ✅ 2026-12-16, 02 the city ✅ 2026-12-16, 03 the Mansion and Eevee ✅ 2026-12-16, 04 the Dept Store ✅ 2026-12-17, 05 the elevator ✅ 2026-12-17, 06 Erika ✅ 2026-12-17, 07 the walkthrough ✅ 2026-12-17; complete, DECISIONS #208) — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
 | D4 ⬜ | **Rocket Hideout** — Game Corner, prize room; Hideout B1F-B4F (spinner tiles, Lift Key, elevator); Giovanni → Silph Scope | navigate spinners; beat Giovanni → Silph Scope |
 | D5 ⬜ | **Tower endgame** — Tower 7F: Silph Scope reveals ghosts, Marowak battle, Rockets, Mr. Fuji rescue → Poke Flute | use Scope; beat Marowak ghost; rescue Fuji → Poke Flute |
 
@@ -201,7 +201,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | F1 ⬜ | **Routes to Fuchsia + Koga** — Routes 11-18 (both east and west paths; Route 11 also opens the Diglett's Cave east exit from V4), Fuchsia City + buildings, Koga (Soul Badge + TM06) | walk both paths to Fuchsia; navigate invisible walls; beat Koga |
-| F2 ⬜ | **Safari Zone + HMs** — Safari mechanics (500¥, 30 balls, 600 steps, Bait/Rock), all 4 areas, Gold Teeth → HM04 Strength, Secret House → HM03 Surf, Route 16 → HM02 Fly | enter Safari; find HMs; Surf on water; push boulder; Fly to city |
+| F2 ⬜ | **Safari Zone + HMs** — Safari mechanics (500¥, 30 balls, 600 steps, Bait/Rock), all 4 areas, Gold Teeth → HM04 Strength, Secret House → HM03 Surf, Route 16 → HM02 Fly; field SOFTBOILED with TM41, behind SURF in Celadon (DECISIONS #207) | enter Safari; find HMs; Surf on water; push boulder; Fly to city |
 
 ## Phase G — Saffron (2 slices)
 

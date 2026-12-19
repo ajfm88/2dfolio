@@ -236,6 +236,17 @@ describe('two SFX at once and SFX priority, through the facade (V5g2)', () => {
     step(); expect(ids()).toEqual([0x90, 0, 0, 0x8f]);
   });
 
+  it('the vending machine: press_ab plays on in CHAN5 while push_boulder restarts in CHAN8 every 2 frames', async () => {
+    await Promise.all(['press_ab', 'push_boulder'].map(name => api.loadSfx(name)));
+    await api.playMusic('pokecenter'); step(3);
+    void api.playSFX('press_ab');
+    for (let start = 0; start < 4; start++) {
+      step(2); void api.playSFX('push_boulder');
+      expect(api.isSfxPlaying('press_ab'), `start ${start}`).toBe(true);
+      expect(api.isSfxPlaying('push_boulder'), `start ${start}`).toBe(true);
+    }
+  });
+
   it('on one channel the lower or equal id wins: collision is refused over press_ab, press_ab replaces collision', async () => {
     const { install } = await engines(); await ready();
     void api.playSFX('press_ab'); step(); void api.playSFX('collision');

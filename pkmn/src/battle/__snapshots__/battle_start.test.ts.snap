@@ -711,7 +711,7 @@ exports[`checkpoint-04b composed first frame through EndOfBattle and restores > 
     },
     {
       "a": [
-        2,
+        0,
       ],
       "m": "duty0",
       "u": 646,
@@ -1512,7 +1512,7 @@ exports[`checkpoint-04b composed first frame through EndOfBattle and restores > 
     },
     {
       "a": [
-        2,
+        0,
       ],
       "m": "duty0",
       "u": 1110,

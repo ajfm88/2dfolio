@@ -266,6 +266,9 @@ export function interactionDisplay(
     case 'VERMILION_GYM_STATUES':
       return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_3') ? 'GymStatueText2' : 'GymStatueText1',
         bindings: { gymCityName: 'VERMILION CITY', gymLeaderName: 'LT.SURGE' } }]);
+    case 'CELADON_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_4') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'CELADON CITY', gymLeaderName: 'ERIKA' } }]);
     case 'OAKS_LAB_RIGHT_POSTER':
       // CountSetBits(wPokedexOwned); cp 2; jr c keeps SaveOptionText.
       return displayTextID([{ type: 'printText', box: 'keep',

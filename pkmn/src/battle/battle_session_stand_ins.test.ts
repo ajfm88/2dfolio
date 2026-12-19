@@ -58,12 +58,13 @@ it('item0: abort mid-item permits attaching the retained random owner to a diffe
  const probe=new BattleState();expect(()=>random.attach(probe)).not.toThrow();random.detach(probe);
  expect(()=>session.tick()).toThrow(/aborted/);
 });
-it('item0: bagBackedContext decodes later bytes, rejects bag writes and forwards all other keys',()=>{
+it('item0: bagBackedContext decodes later bytes, writes a whole-bag assignment (the SELECT swap) to the bytes and forwards all other keys',()=>{
  const state=new BattleState(),raw=battleContext(state),ctx=bagBackedContext(raw,state);
  state.setBag([{id:0x14,quantity:1}]);expect(ctx.bag).toEqual([{id:'POTION',count:1}]);
  state.setBag([{id:0x0b,quantity:2}]);expect(ctx.bag).toEqual([{id:'ANTIDOTE',count:2}]);
  ctx.bag[0].count=99;expect(ctx.bag[0].count).toBe(2);
- expect(()=>{ctx.bag=[];}).toThrow(/read-only/);
+ ctx.bag=[{id:'POTION',count:3},{id:'ANTIDOTE',count:2}];
+ expect([state.mem[A.wNumBagItems],...state.mem.subarray(A.wBagItems,A.wBagItems+5)]).toEqual([2,0x14,3,0x0b,2,0xff]);
  raw.currentMenuItem=2;expect(ctx.currentMenuItem).toBe(2);
  ctx.currentMenuItem=4;expect(raw.currentMenuItem).toBe(4);expect(state.wCurrentMenuItem).toBe(4);
  expect(ctx.cursor).toBe(raw.cursor);

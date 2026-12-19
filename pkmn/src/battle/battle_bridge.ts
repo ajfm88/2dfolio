@@ -177,6 +177,10 @@ export function writeBattleInputs(state: BattleState, world: BattleWorld): void 
   box.forEach((mon, slot) => { const r = boxedPokemonToRecord(mon); encodeBoxMon(state, slot, r); state.mem[I.wBoxSpecies + slot] = r.species; });
   state.mem[I.wBoxSpecies + box.length] = 255;
 }
+/** HandleItemListSwapping (engine/menus/swap_items.asm) rearranges wBagItems in place: a battle swap writes the bytes. */
+export function writeBagEntries(state: BattleState, entries: readonly ItemStack[]): void {
+  state.setBag(entries.map(item => ({ id: itemNumber(item.id), quantity: item.count ?? 1 })));
+}
 /** DisplayListMenuID and the outcome share the same count/pair-byte decoder. */
 export function readBagEntries(state: BattleState): ItemStack[] {
   const count = state.mem[A.wNumBagItems];

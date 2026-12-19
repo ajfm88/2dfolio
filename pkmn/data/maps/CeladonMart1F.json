@@ -1,0 +1,115 @@
+{
+  "name": "CeladonMart1F",
+  "width": 10,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    12,
+    13,
+    1,
+    24,
+    1,
+    25,
+    2,
+    37,
+    7,
+    1,
+    11,
+    11,
+    11,
+    20,
+    11,
+    23,
+    11,
+    11,
+    18,
+    9,
+    11,
+    11,
+    11,
+    21,
+    17,
+    38,
+    11,
+    11,
+    11,
+    9,
+    11,
+    8,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    8,
+    11
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 16,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 1
+    },
+    {
+      "x": 17,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 1
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "destMap": "CeladonMart2F",
+      "destWarpId": 0
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "destMap": "CeladonMartElevator",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 2,
+      "x": 11,
+      "y": 4,
+      "text": "1F: SERVICE\n    COUNTER\f2F: TRAINER'S\n    MARKET\f3F: TV GAME SHOP\f4F: WISEMAN GIFTS\f5F: DRUG STORE\fROOFTOP SQUARE:\nVENDING MACHINES"
+    },
+    {
+      "textId": 3,
+      "x": 14,
+      "y": 1,
+      "text": "1F: SERVICE\n    COUNTER"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "receptionist",
+      "sprite": "link_receptionist",
+      "x": 8,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "Hello! Welcome to\nCELADON DEPT.\nSTORE.\fThe board on the\nright describes\nthe store layout.",
+      "direction": "down"
+    }
+  ]
+}

@@ -1214,7 +1214,8 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
   });
 
   it('SSAnne3F function 1 gates both the no-collision and collision warp paths at the outward edge', async () => {
-    const target = { type: 'warp' as const, destMap: 'SSAnne2F', destWarpId: 7 };
+    const target = { type: 'warp' as const, destMap: 'SSAnne2F', destWarpId: 7,
+      source: { mapName: 'SSAnne3F', warpId: 1 } };
     await world('SSAnne3F', 19, 3, []);
     vi.spyOn(host.gameMap, 'getWarpAt').mockReturnValue({ x: 19, y: 3, destMap: 'SSAnne2F', destWarpId: 7 });
     vi.spyOn(host.gameMap, 'isInstantWarpTile').mockReturnValue(false);

@@ -254,6 +254,8 @@ describe('small handlers from the cartridge branches', () => {
     excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
     for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
     for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
+    // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
+    for (let textId = 2; textId <= 8; textId++) excluded[`CeladonGym:${textId}`] = 'D3 generic Gym trainer header';
     const seen: string[] = [];
     for (const file of readdirSync(resolve(dataDir, 'maps'))) {
       const m = map(file.replace(/\.json$/, '')); const calls = getTextProgramData().textPointers[`${m.name}_TextPointers`];
@@ -277,8 +279,12 @@ describe('small handlers from the cartridge branches', () => {
     // C2 checkpoint-01 adds SSAnneKitchen:7; checkpoint-02 adds trainer/item handlers; checkpoint-03 adds Snorlax's Pokédex handler.
     // D1 checkpoint-01 adds 19 Route 9/10/Center calls; checkpoint-02 adds 15 trainer headers and LavenderTown's girl handler: 200 + 16 = 216.
     // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226. D2 checkpoint-02 adds the 2F rival: 226 + 1 = 227; checkpoint-03 adds six generic headers/four pickups, and checkpoint-04 adds seven headers/five pickups (→ 247). D3 checkpoint-01 adds nine Route 8 trainer-header IDs and two gate-talk IDs (→ 258); checkpoint-02 adds eleven counted calls: the TM41 handler, Center nurse/receptionist/Chansey, Diner gift and six Route 16 trainer headers (→ 269).
-    // D3 checkpoint-03 adds six registered handlers: the granny, four 3F people, and the Eevee object (269 to 275).
-    expect(seen).toHaveLength(275); expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
+    // D3 checkpoint-03 adds six Mansion handlers (269 to 275). Checkpoint-04 adds five clerk scripts, TM18, the roof girl and three vending scripts (275 to 285).
+    // D3 checkpoint-06 adds CeladonGym text IDs 1-8 (286 -> 294).
+    expect(seen).toHaveLength(294);
+    expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
+      'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);
+    expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
       'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
       'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);

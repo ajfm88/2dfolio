@@ -101,7 +101,13 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
     const rows = TEXT_PROGRAM_SYMBOLS.filter(([label]) => !(label in frozen.programs));
     expect(rows).toHaveLength(366 + cut.length + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length);
     expect(rows.filter(([label]) => LATER_MAP_PROGRAMS.includes(label))).toHaveLength(LATER_MAP_PROGRAMS.length);
-    for (const [label, bank, address] of rows) expect([bank, address], label).toEqual(symbols.get(label));
+    // These pointer roots are named from their source text programs; pret exports the local script labels in its sym file.
+    const localSymbolAliases: Record<string, string> = {
+      CeladonGymErikaReceivedRainbowBadgeText: 'CeladonGymErikaText.ReceivedRainbowBadgeText',
+      CeladonGymErikaPostBattleAdviceText: 'CeladonGymErikaText.PostBattleAdviceText',
+    };
+    for (const [label, bank, address] of rows)
+      expect([bank, address], label).toEqual(symbols.get(localSymbolAliases[label] ?? label));
     expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([label]) => label)).size).toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length);
     expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size).toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length);
   });

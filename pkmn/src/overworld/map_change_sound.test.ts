@@ -38,8 +38,8 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // C1 checkpoint-02 adds 13 warps (Route 6 has 4, its gate 4, the Underground Path 3, the tunnel 2): 146 + 13 = 159.
     // C1 checkpoint-03 adds 13 warps; checkpoint-04 adds six house warps; checkpoint-05 adds two Fan Club exits; C2 checkpoint-01 adds 14 ship warps: 180 + 14 = 194.
     // C2 checkpoint-02 adds 22 cabin/B1F warps: 194 + 22 = 216; checkpoint-03 adds 25 upper-deck warps (216 → 241); checkpoint-04 adds the Captain's return warp. C3 checkpoint-04 adds the Gym's two exits (242 → 244). D3 checkpoint-01 adds 26 warps across seven maps (291 → 317); checkpoint-02 adds 30 across Celadon City, its four buildings and Route16 (317 → 347).
-    // D3 checkpoint-03 adds 18 Mansion warps.
-    expect(sounds.size).toBe(365);
+    // D3 checkpoint-03 adds 18 Mansion warps; checkpoint-04 adds 19 across six Dept Store maps.
+    expect(sounds.size).toBe(388); // D3 checkpoint-06 adds CeladonGym's two exit warps.
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.

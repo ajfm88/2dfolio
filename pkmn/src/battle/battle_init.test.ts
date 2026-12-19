@@ -318,7 +318,7 @@ describe('checkpoint-04 battle start, through the instruction before StartBattle
     expect(trace).toMatchSnapshot();
   });
 
-  it.each([0, 1])('gym happiness reads D05B=%i, independent of trainer class', gym => {
+  it.each([0, 1, 4])('gym happiness reads D05B=%i, independent of trainer class', gym => {
     // Bug catcher is not in any gym class list. A nonzero script byte still applies event4.
     const h = harness({ trainer: 2, gym });
     expect(h.state.mem[D.wPikachuHappiness]).toBe(90);

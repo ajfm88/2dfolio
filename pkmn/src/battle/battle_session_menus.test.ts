@@ -44,7 +44,7 @@ function pikachu(level=20,hp?:number){
   const mon=createPokemon(25,level,'PIKACHU',{atk:9,def:8,spd:8,spc:8})!;
   mon.moves=[{id:'TACKLE',pp:35,maxPp:35}];if(hp!==undefined)mon.currentHp=hp;return mon;
 }
-type Plan={menu:('fight'|'item'|'pkmn')[];party:GameButton[][];partyDefault?:GameButton[];bag?:('use'|'cancel')[]};
+type Plan={menu:('fight'|'item'|'pkmn')[];party:GameButton[][];partyDefault?:GameButton[];bag?:('use'|'cancel')[];bagKeys?:GameButton[][]};
 function setup(overrides:Partial<BattleWorld>={},pinnedRandom?:BattleRandomState){
   const r=rig();let time=0;
   const banks=new PlaySound(engineHost(r.synth,r.music,r.sfx,(id,bank)=>{
@@ -84,6 +84,7 @@ function setup(overrides:Partial<BattleWorld>={},pinnedRandom?:BattleRandomState
   };
   const drive=()=>{start();for(let n=0;!session.done&&n<12000;n++)expect(()=>tick(automatic())).not.toThrow();expect(session.done).toBe(true);return session.finish();};
   const runMenus=(plan:Plan,stop?:()=>boolean)=>{
+    let bagKeyStep=0;
     let menuStep=0,partyStep=0,partyFrames=0,statusFrames=0,hold:GameButton[]=[],awaitingMenuExit=false;
     start();
     for(let n=0;!session.done&&n<12000;n++){
@@ -95,7 +96,8 @@ function setup(overrides:Partial<BattleWorld>={},pinnedRandom?:BattleRandomState
         if(fg==='status'){statusFrames++;pressed=statusFrames>20?['b']:[];}
         else if(fg==='party'||fg==='partyItem'){
           partyFrames++;pressed=partyFrames>40?(plan.party[partyStep++]??plan.partyDefault??['b']):[];
-        }else if(session.state.mem[A.hJoy7]===1){pressed=(plan.bag?.[bagOpenings-1]??'use')==='cancel'?['b']:['a'];}
+        }else if(session.state.mem[A.hJoy7]===1&&bagOpenings===1&&bagKeyStep<(plan.bagKeys?.length??0)){pressed=plan.bagKeys![bagKeyStep++]!;}
+        else if(session.state.mem[A.hJoy7]===1){pressed=(plan.bag?.[bagOpenings-1]??'use')==='cancel'?['b']:['a'];}
         else if(menuShown){
           const want=plan.menu[menuStep]??'fight',idx={fight:0,item:1,pkmn:2}[want];
           const right=row(14).indexOf('▶')>=14||row(16).indexOf('▶')>=14,down=row(16).includes('▶');
@@ -150,6 +152,15 @@ it('item0: Misty uses X DEFEND once, decrements its count, and resets AI for eac
   for(const index of labels.flatMap((label,i)=>label==='AIBattleUseItemText'?[i]:[])){
     expect(labels[index+1]).toBe('MonsStatsRoseText');
   }
+});
+it('a SELECT swap in the battle bag rearranges the real bag: the chosen item is the one used, and the order stays',()=>{
+  // HandleItemListSwapping (engine/menus/swap_items.asm) swaps wBagItems in place, and UseItem removes the item
+  // at wWhichPokemon from that same list. The D3 walkthrough found the port swapping a throwaway copy.
+  const h=setup({party:[pikachu(20,20)],bag:[{id:'ANTIDOTE',count:1},{id:'POTION',count:2}]});
+  const wait:GameButton[][]=Array.from({length:8},()=>[]);
+  const out=complete(h,{menu:['item'],party:[['a']],bagKeys:[...wait,['select'],...wait,['down'],...wait,['select'],...wait,['up'],...wait]});
+  expect(h.frames.some(f=>f.hp===40)).toBe(true);
+  expect(out.outcome.bag).toEqual([{id:'POTION',count:1},{id:'ANTIDOTE',count:1}]);
 });
 it('Potion heals20 to40 on partyItem across held and serviced frames, removes its byte slot and ends the battle',()=>{
   const h=setup({party:[pikachu(20,20)],bag:[{id:'POTION',count:1}]});

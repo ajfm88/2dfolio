@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { rig, sfxData } from '../test/audio_rig';
+import { musicData, rig, sfxData } from '../test/audio_rig';
+import { engineHost } from './request_host';
+import type { SfxData } from './sfx_engine';
 import { GBSynthesizer } from './synthesizer';
 import { registerToHz } from './frequency_table';
 
@@ -63,5 +65,41 @@ describe('channel 1 frequency sweep', () => {
     r.run(40);
     expect(r.sfx.isPlaying()).toBe(false);
     expect(r.synth.sweepRegister).toBe(0x08); // the closing pitch_sweep 0, 8
+  });
+});
+
+// D3 walkthrough: after the Celadon elevator the map music slid out of tune. Each collision bump arms
+// `pitch_sweep 5, -2` and only its closing `pitch_sweep 0, 8` disarms it; the next bump (2 frames later) and the
+// final StopAllMusic both cut it off first. The cartridge clears rAUD1SWEEP to AUD1SWEEP_DOWN in all three
+// routines that follow: Audio2_StopAllAudio, Audio2_InitMusicVariables and Audio2_InitSFXVariables on CHAN5
+// (audio/engine_2.asm:260, 354-357, 367).
+describe('the sweep a cut-off SFX leaves armed is switched off', () => {
+  const armed = () => {
+    const r = rig();
+    r.sfx.play(sfxData('collision')); r.update();
+    expect(r.synth.sweepRegister).toBe(0x5a); // pace 5, down, shift 2
+    return r;
+  };
+
+  it('by StopAllAudio', () => {
+    const r = armed();
+    engineHost(r.synth, r.music, r.sfx, () => {}).stopAllAudio();
+    expect(r.synth.sweepRegister).toBe(0x08);
+  });
+
+  it('by starting music (InitMusicVariables)', () => {
+    const r = armed();
+    r.music.play(musicData('pokecenter'));
+    expect(r.synth.sweepRegister).toBe(0x08);
+  });
+
+  it('by a CHAN5 SFX (InitSFXVariables), but not by one on another channel', () => {
+    const r = armed();
+    r.sfx.play(sfxData('safari_zone_pa'));
+    expect(r.synth.sweepRegister).toBe(0x08);
+    const other = armed();
+    const ch6 = { channels: sfxData('safari_zone_pa').channels.map(ch => ({ ...ch, id: 6 })) } as SfxData;
+    other.sfx.play(ch6);
+    expect(other.synth.sweepRegister).toBe(0x5a);
   });
 });

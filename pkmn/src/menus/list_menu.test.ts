@@ -11,6 +11,7 @@ import { isHeld, isPassPressed } from '../input';
 import type { GameButton } from '../core';
 import { LEVEL_GLYPH } from './menu_glyphs';
 import { getNoTextDelay, setNoTextDelay } from '../text/text_flags';
+import { ELEVATORS } from '../overworld/elevator';
 
 vi.mock('../input', () => ({ isPassPressed: vi.fn(() => false), isHeld: vi.fn(() => false) }));
 
@@ -77,6 +78,32 @@ describe('DisplayListMenuID', () => {
     cancel.press('b');
     expect(cancel.frame()).toEqual({ type: 'cancelled' });
   });
+  it('renders the Celadon elevator labels, first cursor, border, and four-row scroll window', () => {
+    const entries = ELEVATORS.CeladonMartElevator!.floors.map(floor => ({ id: floor.label }));
+    const menu = rig({ kind: 'special', entries });
+    menu.frames(15);
+    const borderTop = '\u250c' + '\u2500'.repeat(14) + '\u2510';
+    const borderBottom = '\u2514' + '\u2500'.repeat(14) + '\u2518';
+    expect(row(menu.tiles, 2, 4, 20)).toBe(borderTop);
+    expect(row(menu.tiles, 12, 4, 20)).toBe(borderBottom);
+    expect(menu.tiles.at(5, 4)).toBe('\u25b6');
+    expect([4, 6, 8, 10].map(y => row(menu.tiles, y, 6, 18).trim())).toEqual(['1F', '2F', '3F', '4F']);
+    expect(menu.tiles.at(18, 11)).toBe('\u25bc');
+
+    for (let attempt = 0; attempt < 5 && menu.menu.offset < 1; attempt++) {
+      menu.press('down'); menu.frame(); menu.frames(6);
+    }
+    expect(menu.menu.offset).toBe(1);
+    expect([4, 6, 8, 10].map(y => row(menu.tiles, y, 6, 18).trim())).toEqual(['2F', '3F', '4F', '5F']);
+
+    for (let attempt = 0; attempt < 5 && menu.menu.offset < 2; attempt++) {
+      menu.press('down'); menu.frame(); menu.frames(6);
+    }
+    expect(menu.menu.offset).toBe(2);
+    expect([4, 6, 8, 10].map(y => row(menu.tiles, y, 6, 18).trim())).toEqual(['3F', '4F', '5F', 'CANCEL']);
+    expect(row(menu.tiles, 12, 4, 20)).toBe(borderBottom);
+  });
+
   it.each([1, 9, 10, 99, 100])('prints a mon name and source LV/digits for level %i', level => {
     const menu = rig({ kind: 'mons', entries: [{ name: 'Sparky', level }] });
     expect(getNoTextDelay()).toBe(true);

@@ -1,0 +1,37 @@
+{
+  "name": "CeladonMartElevator",
+  "width": 2,
+  "height": 2,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    42,
+    43,
+    40,
+    41
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 1,
+      "y": 3,
+      "destMap": "CeladonMart1F",
+      "destWarpId": 5
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "destMap": "CeladonMart1F",
+      "destWarpId": 5
+    }
+  ],
+  "signs": [
+    {
+      "textId": 1,
+      "x": 3,
+      "y": 0,
+      "text": "Which floor do\nyou want?"
+    }
+  ],
+  "npcs": []
+}

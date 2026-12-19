@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 108 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(108); // D3 checkpoint-03 adds five maps.
+it('every NPC of all 116 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(116); // D3 checkpoint-06 adds CeladonGym.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 108 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(436); // D3 checkpoint-03 adds ten Mansion objects.
+  expect(npcs).toBe(463); // D3 checkpoint-06 adds CeladonGym's eight objects to 455.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {

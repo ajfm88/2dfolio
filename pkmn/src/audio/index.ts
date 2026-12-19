@@ -317,6 +317,17 @@ export function playSFX(name: string): Promise<void> {
   return startPromise;
 }
 
+/** A field sound requested by PlayMusic, which sets wNewSoundID and selects its bank before PlaySound. */
+export function playMusicSfx(name: string): Promise<void> {
+  if (!engine || !audioReady || !requests) return Promise.resolve();
+  const id = SFX_IDS[name as keyof typeof SFX_IDS];
+  if (id === undefined) throw new Error(`PlayMusic SFX has no id: ${name}`);
+  currentSfx = name;
+  startPromise = Promise.resolve();
+  requests.playMusic({ id, bank: 0x02 });
+  return startPromise;
+}
+
 /** wChannelSoundIDs + `channel` (5–8) for the field: the playing SFX's id, else 0. A music drum's id on CHAN8
  * is left out: field requests are never noise instruments, and a real SFX beats a drum (acceptsSfxChannel). */
 function fieldChannelId(channel: number): number {

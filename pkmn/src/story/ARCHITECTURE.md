@@ -321,3 +321,25 @@ PokemonTower1F's receptionist has the cartridge's `SPRITE_LINK_RECEPTIONIST` pic
 | `../script/mon_sprite_popup.ts` | — | Fossil picture box, seven-frame transfer, screen thirds, new A/B wait and three-frame restore (V3 checkpoint-02c) |
 | `../script/` | 880 | Script types, engine (createScript, advanceScript), controller (updateScript, render helpers); `moneyBox`, `ifEnoughMoney`, `subtractMoney` (V3 checkpoint-02a) |
 | `../overworld/story_state.ts` | 126 | NPC visibility, shop availability and defeated tracking |
+
+## Celadon Dept Store scripts (D3 checkpoint-04)
+
+`celadon_mart.ts` registers the 3F TM18 clerk, the roof girl and the roof vending script. The TM18
+flag is set before receipt text and remains clear on a full bag; his explanation prints only on later
+talks. The girl lists only carried drinks;
+she removes the selected drink before the TM bag check and sets that TM's flag after receipt text.
+The vending menu always checks ¥200, gives the drink before charging, runs sixty two-frame
+`push_boulder` starts, prints the drink name, then clamps the charge at zero and redraws the money box.
+The machine's menu draws over the money box through the script menu overlay path documented in
+`menus/ARCHITECTURE.md`. The existing `GUARD_DRINKS` route accepts Fresh Water bought at the machine.
+
+Checkpoint-05 registers `CeladonMartElevator` text 1 in `celadon_mart.ts`: `_WhichFloorText` is
+printed without delay, then the script yields to the elevator's special list menu. Floor selection
+updates both mats and arms the following map-script shake; CANCEL and B leave the mats unchanged.
+
+
+## Celadon Gym (D3 checkpoint-06)
+
+`celadon_gym.ts` handles Erika's object text. `scripts/CeladonGym.asm:130-133` calls `EngageMapTrainer` before writing `wGymLeaderNo = 4`. `home/trainers.asm:381-423` therefore selects meeting music while Erika is still the engaged class; `OPP_ERIKA` ($25) is in neither list in `data/trainers/encounter_types.asm:1-17`, so the male-trainer meeting tune plays. The port then starts Erika party 0 as a Gym-leader battle. Both battle end labels use the same received-Rainbow-Badge text, as the script does on win and loss. A loss follows the controller's reset path without reward flags.
+
+On a win the handler shows Rainbow Badge info, sets `BEAT_ERIKA`, attempts TM21, shows received or no-room text, sets `GOT_TM21` only after successful receipt, then awards `BADGE_4`, marks all seven object-order trainers beaten, and releases the joypad and Gym script. Re-talking after a full bag repeats the reward script inside the outer dialogue; after `GOT_TM21`, Erika gives advice. Each standard trainer has its own persistent NPC ID so the seven source event bits remain independent across saves. The two statues select text from `BADGE_4` and bind CELADON CITY / ERIKA.

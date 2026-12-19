@@ -26,8 +26,9 @@ const CURRENT_MAPS = [
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
   'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
+  'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
   'Route16', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
-  'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
+  'VermilionGym', 'CeladonGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
@@ -98,6 +99,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   PewterGym: ['super_nerd', 'cooltrainer_m', 'gym_guide'],
   CeruleanGym: ['brunette_girl', 'cooltrainer_f', 'swimmer', 'gym_guide'],
   VermilionGym: ['rocker', 'gentleman', 'super_nerd', 'sailor', 'gym_guide'],
+  CeladonGym: ['silph_worker_f', 'cooltrainer_f', 'beauty', 'cooltrainer_f', 'beauty', 'cooltrainer_f', 'beauty', 'cooltrainer_f'],
   CeladonPokecenter: ['nurse', 'gentleman', 'beauty', 'link_receptionist', 'chansey'],
   CeladonDiner: ['cook', 'middle_aged_woman', 'middle_aged_man', 'fisher', 'gym_guide'],
   CeladonChiefHouse: ['gramps', 'rocket', 'sailor'],
@@ -107,6 +109,15 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   CeladonMansion3F: ['bike_shop_clerk', 'clerk', 'super_nerd', 'silph_worker_m'],
   CeladonMansionRoof: [],
   CeladonMansionRoofHouse: ['hiker', 'poke_ball'],
+  // D3 checkpoint-04: all Dept Store object events, including the repeated clerks and Game Boy kids.
+  CeladonMart1F: ['link_receptionist'],
+  CeladonMart2F: ['clerk', 'clerk', 'middle_aged_man', 'girl'],
+  CeladonMart3F: ['clerk', 'gameboy_kid', 'gameboy_kid', 'gameboy_kid', 'little_boy'],
+  CeladonMart4F: ['clerk', 'super_nerd', 'youngster'],
+  CeladonMart5F: ['gentleman', 'sailor', 'clerk', 'clerk'],
+  CeladonMartRoof: ['super_nerd', 'little_girl'],
+  // The elevator map has no object events.
+  CeladonMartElevator: [],
   PewterPokecenter: ['nurse', 'gentleman', 'jigglypuff', 'link_receptionist', 'cooltrainer_f', 'chansey'],
   MtMoonPokecenter: ['nurse', 'youngster', 'gentleman', 'middle_aged_man', 'clipboard', 'link_receptionist', 'chansey'],
   CeruleanPokecenter: ['nurse', 'super_nerd', 'gentleman', 'link_receptionist', 'chansey'],
@@ -214,9 +225,12 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
   VermilionCity: 9, CeladonCity: 9, Route16: 9,
   CeladonMansion1F: 4, CeladonMansion2F: 1, CeladonMansion3F: 5, CeladonMansionRoof: 1, CeladonMansionRoofHouse: 2,
+  // D3 checkpoint-04: Pikachu plus the distinct walking pictures on each store floor.
+  // D3 checkpoint-05: the empty elevator map has only Pikachu.
+  CeladonMart1F: 2, CeladonMart2F: 4, CeladonMart3F: 4, CeladonMart4F: 4, CeladonMartRoof: 3, CeladonMart5F: 4, CeladonMartElevator: 1,
   CeladonPokecenter: 6, CeladonDiner: 6, CeladonChiefHouse: 4, CeladonHotel: 4,
   VermilionPokecenter: 6, VermilionMart: 4,
-  VermilionGym: 6,
+  VermilionGym: 6, CeladonGym: 4,
   // C2 upper decks: Pikachu plus each distinct walking picture. Cabins share pictures across repeated objects.
   VermilionDock: 1, SSAnne1F: 3, SSAnne2F: 3, SSAnne3F: 2, SSAnneB1F: 1, SSAnneBow: 4,
   SSAnneKitchen: 2, SSAnneCaptainsRoom: 2, SSAnne1FRooms: 8, SSAnne2FRooms: 8, SSAnneB1FRooms: 5,

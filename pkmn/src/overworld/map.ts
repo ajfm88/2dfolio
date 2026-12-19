@@ -1,4 +1,4 @@
-import type { Direction, MapData, MapConnection, Blockset, CollisionData, HiddenEvent } from '../core';
+import type { Direction, MapData, MapConnection, Blockset, CollisionData, HiddenEvent, WarpData } from '../core';
 import { TILE_SIZE, BLOCK_SIZE, BLOCK_PX, GB_WIDTH, GB_HEIGHT } from '../core';
 import { drawTile, getLoadedRawImageData, loadTileset, loadTilesetTransparent, setAnimatedTilePixels } from '../renderer';
 import { loadTileAnimationHeader, resetAnimatedTilePatterns, setFlowerTilePatterns, tileBytesFromGrayscale } from './tile_animation';
@@ -201,6 +201,8 @@ export class GameMap {
   blockset: Blockset | null = null;
   collisionTiles: Set<number> = new Set();
   private activeWarpCount = 0;
+  /** Runtime wWarpEntries overrides. Cached MapData.warps stays immutable across visits. */
+  private warpDestinations = new Map<number, Pick<WarpData, 'destMap' | 'destWarpId'>>();
   private connectedMaps: LoadedConnection[] = [];
   private tilePatternUrl = '';
   private tileAnimationFlags = 0;
@@ -219,6 +221,7 @@ export class GameMap {
       mapDataCache.set(mapName, await fetchJson<MapData>(`maps/${mapName}.json`));
     }
     this.mapData = mapDataCache.get(mapName)!;
+    this.warpDestinations.clear();
     this.replacedBlocks.clear(); // LoadTileBlockMap installs a fresh wOverworldMap.
     this.endViewRedraw();
     this.activeWarpCount = this.mapData.warps?.length ?? 0;
@@ -536,12 +539,37 @@ export class GameMap {
     if (!this.mapData?.warps) return null;
     const bx = Math.floor(tileX / 2);
     const by = Math.floor(tileY / 2);
-    return this.mapData.warps.slice(0, this.activeWarpCount).find(w => w.x === bx && w.y === by) ?? null;
+    const index = this.mapData.warps.slice(0, this.activeWarpCount).findIndex(w => w.x === bx && w.y === by);
+    return index < 0 ? null : this.getWarpByIndex(index);
+  }
+
+  /** Zero-based WarpFound2 source index, or -1 when the tile has no active warp. */
+  getWarpIndexAt(tileX: number, tileY: number): number {
+    if (!this.mapData?.warps) return -1;
+    const bx = Math.floor(tileX / 2);
+    const by = Math.floor(tileY / 2);
+    return this.mapData.warps.slice(0, this.activeWarpCount).findIndex(w => w.x === bx && w.y === by);
   }
 
   /** Get the warp at the given index. */
   getWarpByIndex(index: number) {
-    return index < this.activeWarpCount ? this.mapData?.warps?.[index] ?? null : null;
+    if (index < 0 || index >= this.activeWarpCount) return null;
+    const warp = this.mapData?.warps?.[index];
+    if (!warp) return null;
+    return { ...warp, ...this.warpDestinations.get(index) };
+  }
+
+  /** Set a load-local destination as wWarpEntries does, without editing cached map JSON. */
+  setWarpDestination(index: number, destination: Pick<WarpData, 'destMap' | 'destWarpId'>): void {
+    if (!Number.isInteger(index) || index < 0 || index >= this.activeWarpCount)
+      throw new RangeError(`warp destination index ${index} is outside the active map warps`);
+    this.warpDestinations.set(index, { ...destination });
+  }
+
+  clearWarpDestinations(): void { this.warpDestinations.clear(); }
+
+  getWarpDestinationOverrides(): ReadonlyMap<number, Pick<WarpData, 'destMap' | 'destWarpId'>> {
+    return new Map(this.warpDestinations);
   }
 
   /** wNumberOfWarps is decremented after the Dock ship is erased. */

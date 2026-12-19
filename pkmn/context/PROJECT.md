@@ -43,12 +43,14 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** **D3 (Routes 7–8 and Celadon)**, planned in note 305. D2 (Lavender's buildings and the Pokémon Tower; note 296, DECISIONS #205), D1 (Routes 9–10 and Rock Tunnel; note 287, DECISIONS #203), C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
+**Current priority:** **D4 (the Rocket Hideout)**, to be planned. D3 (Routes 7–8 and Celadon; note 305, DECISIONS #208), D2 (Lavender's buildings and the Pokémon Tower; note 296, DECISIONS #205), D1 (Routes 9–10 and Rock Tunnel; note 287, DECISIONS #203), C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
 **Deferred:** sprite randomizer (X1), Netlify (X2). **Dead last:** deploy.
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-16 — D2 complete (19/36 milestones), D3 being planned
+## State as of 2026-12-17 — D3 complete (20/36 milestones), D4 next
+
+- **D3 (Routes 7–8 and Celadon) is done** (note 305, #206–#208): Routes 7–8 with their gates and the Underground Path, Celadon City and its Pokémon Center, Diner, Chief's house and Hotel, Route 16's strip as scenery, the Mansion and Eevee, the Dept Store with its vending machines, the thirsty girl and the elevator, and Erika's Gym with the Rainbow Badge and TM21; 114 runtime-wired maps. Closing walkthrough passed 2026-12-17, after three fixes (the sweep after the elevator, the battle-bag swap, SFX duty patterns).
 
 - **D2 (Lavender's buildings, Pokémon Tower 1F–6F) is done** (note 296, #204, #205): Lavender's five buildings with the Name Rater, the Tower's rival, Channelers and ghost battles, the purified zone and the ghost Marowak; 89 runtime-wired maps. Closing walkthrough passed 2026-12-15.
 
@@ -105,8 +107,8 @@ Live status: `STATUS.md`. Roadmap: `PLAN.md`.
   their maps (C1, F1, H2), enforced by a tripwire test. **A4 is complete.**
 - **B2 (complete, note 182):** checkpoints 01–07c bring the runtime to 46 maps, Bill's whole event and his PC's Eevee list (Cerulean City, its Pokécenter,
   Mart, Trashed House, Badge House, Bike Shop, Melanie's house and Gym, Routes 24–25 and Bill's house), 295 committed JSON files.
-- **Tests:** last full green ROM **9,962/9,962**, no-ROM **9,299 pass / 663 skip**, 438 files
-  (2026-12-16, `--maxWorkers=8`, D3 checkpoint-03). Typecheck and build pass.
+- **Tests:** last full green ROM **10,104/10,104**, no-ROM **9,429 pass / 675 skip**, 447 files
+  (2026-12-17, `--maxWorkers=8`, D3 walkthrough fixes). Typecheck and build pass.
 - **Opening:** 07b/08b reviews and notes 134–137 are closed. The development preview exercises the reusable
   foreground program with an original geometric cutscene. The game still reaches the title after the shooting star.
   The original 2c3 timing, live unit 3 integration, combined unit 4 audit, and O-59 remain open.

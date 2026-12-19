@@ -196,6 +196,13 @@ Pokédex AREA uses one location per map with a wild encounter table, using the s
 | `menu_input.ts` | 101 | HandleMenuInput_; blackboard, name menu, and the Mart list |
 | `menu_render.ts` | 56 | Shared: drawBox, drawText utilities |
 
+## Elevator panel (D3 checkpoint-05)
+
+The Celadon elevator's `elevatorPanel` script command reuses `ListMenu` with `kind: 'special'`, so
+the list has no prices and gets the standard CANCEL row. It resets the cursor and list offset to the
+first floor while open, then restores the previous list scroll offset when the menu closes. The
+Badge House's `badgeList` flow remains separate.
+
 ## Retained yes/no choices (A5b5c)
 
 `YesNoMenu` with `actualRead` uses HandleMenuInput's Delay3: first Joypad read
@@ -673,3 +680,17 @@ After B or an unbuilt move, the field return retains the submenu through R+6; a 
 (the list prompt after B, or refusal text). R+10..12 has an empty box; R+13..15 shows the normal party prompt;
 R+16 places the filled cursor and resumes the selected icon. The shared list cursor is on each entry's HP line
 (rows 1, 3, 5, 7, 9, 11), including the hollow swap source and all item and battle callers.
+
+## Script-menu overlays (D3 checkpoint-04)
+
+`menuBox` replaces the script's current box unless `overlay` is set; an overlay adds a box while keeping
+the newest box as the active cursor/input target. The retained boxes are drawn in order, by
+`renderScriptMenu` under the message box or by `renderScriptMenuOverText` over it: a `menuBox` is newer
+than the message box until the next `printText` redraws MESSAGE_BOX, so the drink box's bottom border
+owns row 12 while its menu and the delivery sounds run. A `moneyBox` doesn't change that order.
+The vending machine keeps `moneyBox` on screen beside the drink menu; a later `moneyBox` command
+replaces the base box after the charge, leaving the menu visible until text closes. `subtractMoney` keeps
+its checked subtraction by default; `stopAtZero` is an explicit opt-in for the vending machine's BCD
+underflow behavior. `field_medicine.ts` routes Fresh Water, Soda Pop and Lemonade through the party
+medicine flow for 50, 60 and 80 HP. X items and Poké Doll take the field `ItemUseNotTimeText` path;
+their battle routines remain separate.

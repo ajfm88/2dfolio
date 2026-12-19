@@ -2,6 +2,7 @@ import { getPikachuEmotionModifier, setPikachuEmotionModifier } from './pikachu/
 import { loadVitaminStats } from './menus/field_vitamin';
 import type { FieldEvolutionPort } from './menus/field_stone';
 import { mapChangeSound } from './overworld/map_change_sound';
+import { elevatorConfig, renderElevatorScene, selectElevatorFloor } from './overworld/elevator';
 import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse, isOutsideMap } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
@@ -183,7 +184,8 @@ import {
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon,
   getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
-  renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderMenuSession,
+  renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderScriptMenuOverText, renderMenuSession,
+  getElevatorBackgroundScrollY,
 } from "./script";
 import type { ScriptDeps } from "./script";
 import {
@@ -695,6 +697,7 @@ function writeSave(): void {
     ow.destinationWarpId,
     getSecondLockTrashCanPair(),
     getMapPalOffset(),
+    ow.warpOrigin,
   );
 }
 
@@ -727,6 +730,7 @@ async function loadSavedGame(): Promise<void> {
   dismountBikeOnMap(saved.mapName, gameMap.mapData?.tileset ?? '');
   Object.assign(ow, createOverworldState());
   ow.destinationWarpId = saved.destinationWarpId ?? 0; // optional field for saves written before 05a
+  ow.warpOrigin = saved.warpOrigin ?? null;
   player.cancelMovement(); // no stale hop, press or joy lock from the previous game
   await player.loadSprite();
   await pikachuFollower.loadSprite();
@@ -1459,6 +1463,13 @@ const MAP_MUSIC: Record<string, string> = {
   CeladonMansion3F: 'celadon',
   CeladonMansionRoof: 'celadon',
   CeladonMansionRoofHouse: 'celadon',
+  CeladonMart1F: 'pokecenter',
+  CeladonMart2F: 'pokecenter',
+  CeladonMart3F: 'pokecenter',
+  CeladonMart4F: 'pokecenter',
+  CeladonMart5F: 'pokecenter',
+  CeladonMartRoof: 'pokecenter',
+  CeladonMartElevator: 'pokecenter',
   LavenderTown: 'lavender',
   LavenderPokecenter: 'pokecenter',
   LavenderMart: 'pokecenter',
@@ -1569,6 +1580,7 @@ const MAP_MUSIC: Record<string, string> = {
   Museum2F: 'cities1',
   PewterGym: 'gym',
   VermilionGym: 'gym',
+  CeladonGym: 'gym',
 };
 
 /** Get the music track for a map, or null if unknown. */
@@ -2206,6 +2218,7 @@ function restOfPassBody(deps: OverworldDeps): void {
 function runOverworldFrame(isPass: boolean): boolean {
   const debugWarp = consumeDebugWarp();
   if (debugWarp) {
+    ow.warpOrigin = null; // Debug placement does not run WarpFound2.
     warpToMap(debugWarp.map, debugWarp.warpId, false, debugWarp.stepPos);
     return true;
   }
@@ -2886,6 +2899,12 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
     },
     pikachuTile: pikachuFollower.visible ? { x: pikachuFollower.tileX, y: pikachuFollower.tileY } : undefined,
     pikachuFollower,
+    onElevatorFloorSelected: floorIndex => {
+      const config = elevatorConfig(currentMapName);
+      if (!config) throw new Error(`elevator selection outside configured map ${currentMapName}`);
+      selectElevatorFloor(gameMap, config, floorIndex);
+      ow.elevatorShakeArmed = true;
+    },
   };
   const stepsBefore = player.stepsCompleted;
   const displayWasActive = textBox.active;
@@ -3038,7 +3057,7 @@ function drawUiLayer(): void {
     case 'script':
     case 'emotion_bubble':
     case 'walking_poison':
-    case 'textbox': renderScriptMenu(); textBox.render(); renderMenuSession(); renderScriptYesNo(); break;
+    case 'textbox': renderScriptMenu(); textBox.render(); renderScriptMenuOverText(); renderMenuSession(); renderScriptYesNo(); break;
   }
 }
 
@@ -3357,21 +3376,28 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
       return;
     }
   }
-  gameMap.render(camX, camY);
-  if (picture?.beforeBlock && picture.beforeBlock.thirds) {
-    const ctx = getCtx(), scale = getScale();
-    for (let third = 0; third < 3; third++) if (picture.beforeBlock.thirds & (1 << third)) {
-      ctx.save();
-      // The port draws the field 4 px above the cartridge, so its BG thirds meet at y = 44 and 92.
-      const top = third === 0 ? 0 : third * 48 - 4, bottom = third === 2 ? 144 : third * 48 + 44;
-      ctx.beginPath(); ctx.rect(0, top * scale, 160 * scale, (bottom - top) * scale); ctx.clip();
-      gameMap.renderBlockSnapshot(camX, camY, picture.beforeBlock.bx, picture.beforeBlock.by, picture.beforeBlock.id);
-      ctx.restore();
-    }
-  }
-  picture?.beforeActors?.();
-  if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY);
-  else applyOverworldBackgroundPalette(invertBg);
+  renderElevatorScene(
+    (x, y) => {
+      gameMap.render(x, y);
+      if (picture?.beforeBlock && picture.beforeBlock.thirds) {
+        const ctx = getCtx(), scale = getScale();
+        for (let third = 0; third < 3; third++) if (picture.beforeBlock.thirds & (1 << third)) {
+          ctx.save();
+          // The port draws the field 4 px above the cartridge, so its BG thirds meet at y = 44 and 92.
+          const top = third === 0 ? 0 : third * 48 - 4, bottom = third === 2 ? 144 : third * 48 + 44;
+          ctx.beginPath(); ctx.rect(0, top * scale, 160 * scale, (bottom - top) * scale); ctx.clip();
+          gameMap.renderBlockSnapshot(x, y, picture.beforeBlock.bx, picture.beforeBlock.by, picture.beforeBlock.id);
+          ctx.restore();
+        }
+      }
+    },
+    (x, y) => {
+      picture?.beforeActors?.();
+      if (drawActors) renderFieldActors(x, y, invertBg, playerOffsetY);
+      else applyOverworldBackgroundPalette(invertBg);
+    },
+    camX, camY, getElevatorBackgroundScrollY(),
+  );
 }
 
 function applyOverworldBackgroundPalette(invertBg: boolean): void {
@@ -3466,6 +3492,7 @@ function handleOverworldAction(action: OverworldAction): void {
       engageTrainer(action.npc, false);
       break;
     case 'warp':
+      if (action.source) ow.warpOrigin = action.source;
       // PlayMapChangeSound: the tile under the player on the warp square picks the sound (V5g3 checkpoint-01).
       warpToMap(action.destMap, action.destWarpId, false, undefined,
         mapChangeSound(gameMap.mapData?.tileset ?? '', gameMap.getTileAt(player.tileX, player.tileY)));

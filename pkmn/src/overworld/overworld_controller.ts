@@ -42,8 +42,10 @@ import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/celadon_gifts';
 import '../story/celadon_mansion';
+import '../story/celadon_mart';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
+import '../story/celadon_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
 import '../story/bills_house';
@@ -64,6 +66,7 @@ import { PEWTER_CITY, pewterCityScript } from '../story/pewter_city';
 import { MUSEUM_1F, museum1FScript } from '../story/museum_1f';
 import { PEWTER_GYM, pewterGymBrockPostBattle } from '../story/pewter_gym';
 import { CERULEAN_GYM, ceruleanGymMistyPostBattle } from '../story/cerulean_gym';
+import { CELADON_GYM, celadonGymErikaPostBattle } from '../story/celadon_gym';
 import { ROUTE_24, ROUTE24_AFTER_ROCKET, ROUTE24_PLAYER_MOVING, route24RocketText, route24RocketWon } from '../story/route24';
 import { SAFFRON_GATES, SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING, saffronGatePlayerMovingEnd, saffronGateTrigger }
   from '../story/saffron_gate';
@@ -87,6 +90,7 @@ import { setSpriteIndex } from './sprite_index';
 import {
   buildOaksLabRivalBattleScript,
 } from '../story/oaks_lab';
+import { elevatorConfig, initializeElevatorMats, type ElevatorWarpOrigin } from './elevator';
 
 // ── Types ─────────────────────────────────────────────────────────────
 
@@ -100,6 +104,10 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   curMapLoaded2: boolean;
   /** wDestinationWarpID (wram.asm, inside wMainDataStart..wMainDataEnd); connections retain it. */
   destinationWarpId: number;
+  /** WarpFound2's last walking source, zero-based like the ROM warp table. */
+  warpOrigin: ElevatorWarpOrigin | null;
+  /** BIT_CUR_MAP_USED_ELEVATOR, consumed by the next map-script pass. */
+  elevatorShakeArmed: boolean;
   doorExitStep: boolean;
   justWarped: boolean;
   pikachuDeferredSpawn: boolean;
@@ -135,7 +143,7 @@ export type OverworldAction =
 
   | { type: 'startBattle'; pokemon: BattlePokemon }
   | { type: 'talkToTrainer'; npc: Npc }
-  | { type: 'warp'; destMap: string; destWarpId: number }
+  | { type: 'warp'; destMap: string; destWarpId: number; source?: ElevatorWarpOrigin }
   | { type: 'connectToMap'; destMap: string; dir: 'north' | 'south' | 'east' | 'west'; offset: number }
   | ({ type: 'walkingPoison' } & WalkingPoisonPending)
   | TrainerScriptAction
@@ -155,6 +163,8 @@ export function createOverworldState(): OverworldState {
     curMapLoaded1: true,
     curMapLoaded2: true,
     destinationWarpId: 0,
+    warpOrigin: null,
+    elevatorShakeArmed: false,
     doorExitStep: false,
     justWarped: false,
     pikachuDeferredSpawn: false,
@@ -275,7 +285,9 @@ export function updateOverworld(
     if (warp && extraCheck) {
       ow.standingOnWarp = false;
       ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
-      return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
+      const index = gameMap.getWarpIndexAt(player.tileX, player.tileY);
+      return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId,
+        ...(index < 0 ? {} : { source: { mapName: deps.currentMapName, warpId: index } }) };
     }
   }
 
@@ -421,6 +433,17 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
   if (ow.doorExitStep) return null;
+  if (currentMapName === 'CeladonMartElevator') {
+    const config = elevatorConfig(currentMapName)!;
+    if (ow.curMapLoaded1) {
+      ow.curMapLoaded1 = false;
+      initializeElevatorMats(deps.gameMap, config, ow.warpOrigin);
+    }
+    if (ow.elevatorShakeArmed) {
+      ow.elevatorShakeArmed = false;
+      return { type: 'script', commands: [{ type: 'elevatorShake' }] };
+    }
+  }
   if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
     ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.
     const open = hasFlag('EVENT_2ND_LOCK_OPENED');
@@ -459,6 +482,14 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       return null;
     }
     return { type: 'script', commands: vermilionGymSurgeAfterBattle() };
+  }
+  if (currentMapName === CELADON_GYM && getMapScript(CELADON_GYM) === TRAINER_SCRIPT.ERIKA_POST_BATTLE) {
+    if (battleLost) {
+      setJoyIgnore('none');
+      setMapScript(CELADON_GYM, TRAINER_SCRIPT.DEFAULT);
+      return null;
+    }
+    return { type: 'script', commands: celadonGymErikaPostBattle() };
   }
 
   // Route5/6/7/8GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
@@ -680,7 +711,9 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
       if (gameMap.isInstantWarpTile(player.tileX, player.tileY)) {
         ow.standingOnWarp = false;
         ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? gameMap.isDoorTile(player.tileX, player.tileY) : null;
-        return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
+        const index = gameMap.getWarpIndexAt(player.tileX, player.tileY);
+        return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId,
+          ...(index < 0 ? {} : { source: { mapName: deps.currentMapName, warpId: index } }) };
       }
       const function1 = gameMap.usesFunction1WarpCheck();
       const extraCheck = function1
@@ -693,7 +726,9 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
       if (extraCheck && heldOrShipSimulation) {
         ow.standingOnWarp = false;
         ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
-        return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId };
+        const index = gameMap.getWarpIndexAt(player.tileX, player.tileY);
+        return { type: 'warp', destMap: warp.destMap, destWarpId: warp.destWarpId,
+          ...(index < 0 ? {} : { source: { mapName: deps.currentMapName, warpId: index } }) };
       }
       ow.standingOnWarp = true;
     } else {

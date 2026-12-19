@@ -122,15 +122,17 @@ describe('bag paths', () => {
   const unusable = ['THUNDERBADGE', 'RAINBOWBADGE', 'SOULBADGE', 'MARSHBADGE', 'VOLCANOBADGE',
     'EARTHBADGE', 'OLD_AMBER', 'DOME_FOSSIL', 'HELIX_FOSSIL', 'SECRET_KEY', 'ITEM_2C',
     'BIKE_VOUCHER', 'NUGGET', 'ITEM_32', 'COIN', 'S_S_TICKET', 'GOLD_TEETH', 'SILPH_SCOPE',
-    'LIFT_KEY', 'EXP_ALL'];
-  it('maps the twenty known UnusableItem rows, the five vitamins, and Rare Candy', () => {
+    'LIFT_KEY', 'EXP_ALL', 'POKE_DOLL', 'X_ACCURACY', 'GUARD_SPEC', 'DIRE_HIT',
+    'X_ATTACK', 'X_DEFEND', 'X_SPEED', 'X_SPECIAL'];
+  it('maps known UnusableItem rows, the five vitamins, and Rare Candy', () => {
     for (const item of unusable) expect(ITEM_USE_ROUTINE[item]).toBe('UnusableItem');
     for (const item of VITAMINS) { expect(ITEM_USE_ROUTINE[item]).toBe('ItemUseVitamin'); expect(PARTY_MENU_ITEMS.has(item)).toBe(true); }
     expect(PARTY_MENU_ITEMS.has('RARE_CANDY')).toBe(true);
     expect(ITEM_USE_ROUTINE.RARE_CANDY).toBe('ItemUseVitamin');
   });
 
-  it.each(['HELIX_FOSSIL', 'DOME_FOSSIL', 'OLD_AMBER'])('%s prints ItemUseNotTime and keeps the item', item => {
+  it.each(['HELIX_FOSSIL', 'DOME_FOSSIL', 'OLD_AMBER', 'POKE_DOLL', 'X_ACCURACY', 'GUARD_SPEC', 'DIRE_HIT',
+    'X_ATTACK', 'X_DEFEND', 'X_SPEED', 'X_SPECIAL'])('%s prints ItemUseNotTime and keeps the item', item => {
     const menu = rig([{ id: item, count: 1 }]);
     const print = vi.spyOn(menu.textBox, 'printStandalone');
     chooseUse(menu);

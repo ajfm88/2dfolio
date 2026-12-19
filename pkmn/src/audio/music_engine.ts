@@ -148,6 +148,7 @@ export class MusicEngine {
     this.channels = [];
     this.playing = true;
     this.tempo = 256; // Audio2_InitMusicVariables: wMusicTempo = $0100
+    this.synth.writeSweep(0x08); // ...and rAUD1SWEEP = AUD1SWEEP_DOWN, sweep off (audio/engine_2.asm:260)
 
     // Ticked in id order, as Audio1_UpdateMusic runs CHAN1 → CHAN4
     for (const ch of [...data.channels].sort((a, b) => a.id - b.id)) {

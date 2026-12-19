@@ -13,7 +13,7 @@ import type { PcStorage } from '../menus/pc';
 import { captureFieldScreen, type FieldScreenSnapshot } from '../overworld/field_screen';
 import { PokemartSession } from '../menus/pokemart';
 import { ListMenu } from '../menus/list_menu';
-import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
+import { getListScrollOffset, setCurrentMenuItem, setListScrollOffset } from '../list_state';
 import { ScreenTiles } from '../menus/screen_tiles';
 import { MonSpritePopup, MON_POPUP_PICTURE } from './mon_sprite_popup';
 import { drawBox, drawScreenTile, drawText } from '../menus/menu_render';
@@ -65,6 +65,8 @@ import { moneyBoxLayout } from '../menus/pokemart';
 import { givePokemon } from '../field_give_pokemon';
 import { giveCommands } from '../story/give_pokemon';
 import { takeHeldFrame } from '../core/vblank_hold';
+import { ElevatorShake, elevatorConfig } from '../overworld/elevator';
+import { channelSoundId, playMusicSfx } from '../audio';
 
 // ── Dependencies passed by main.ts each frame ──────────────────────────
 
@@ -88,6 +90,7 @@ export interface ScriptDeps {
   resetPassClock?: () => void;
   /** Records a trainer on the current map as beaten (a script's SetEvent on its bit). */
   setTrainerBeaten?: (npcId: string) => void;
+  onElevatorFloorSelected?: (floorIndex: number) => void;
 }
 
 // ── Actions returned to main.ts ────────────────────────────────────────
@@ -140,6 +143,9 @@ let scriptChoice: { yes: ScriptCommand[]; no: ScriptCommand[] } | null = null;
 // PlaceMenuCursor left in it; HandleMenuInput_ while it reads
 type ScriptMenuBox = { layout: MenuBoxLayout; cursor: { x: number; y: number } | null };
 let scriptMenuBox: ScriptMenuBox | null = null;
+let scriptMenuBoxes: ScriptMenuBox[] = [];
+// TextBoxBorder ran after the message box was drawn, so it owns any row they share until the next PrintText.
+let scriptMenuOverText = false;
 let screenBuffer2: ScriptMenuBox | null = null;
 let scriptMenu: { input: MenuInput; then: (keys: GameButton[], item: number) => ScriptCommand[] } | null = null;
 let scriptMenuSession: MenuSession | null = null;
@@ -149,6 +155,10 @@ let scriptMonPopupSheet: HTMLCanvasElement | null = null;
 const scriptBubble = new EmotionBubble<'player' | string>();
 let scriptBubbleKind: 'exclamation' | 'question' = 'exclamation';
 let scriptHealingMusic: { ready: boolean } | null = null;
+let elevatorShakeRunner: ElevatorShake | null = null;
+let elevatorBackgroundScrollY = 0;
+
+export function getElevatorBackgroundScrollY(): number { return elevatorBackgroundScrollY; }
 
 let scriptAwaitInteraction: {
   npcId: string;
@@ -301,6 +311,8 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptChoice = null;
   fieldScreen = undefined;
   scriptMenuBox = null;
+  scriptMenuBoxes = [];
+  scriptMenuOverText = false;
   screenBuffer2 = null;
   scriptMenu = null;
   scriptMenuSession = null;
@@ -320,6 +332,8 @@ export function initScript(commands: ScriptCommand[]): void {
   pikachuDrawingDisabled = false;
   scriptJigglypuffSpin = null;
   scriptAfterHealingMachine = false;
+  elevatorShakeRunner = null;
+  elevatorBackgroundScrollY = 0;
 }
 
 /**
@@ -461,6 +475,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       if (textBox.hidesWindow || !textBox.active) {
         menuSessionTiles = null;
         scriptMenuBox = null; // CloseTextDisplay's map reload also covers a MONEY box (V3 checkpoint-02a)
+        scriptMenuBoxes = [];
       }
       if (textBox.active) return null;
       scriptClosingText = false;
@@ -763,6 +778,27 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       stopAllMusic();
       advanceScript(activeScript);
       break;
+    case 'elevatorShake': {
+      if (!elevatorShakeRunner) {
+        if (!elevatorConfig(deps.gameMap.mapData?.name)) throw new Error('elevatorShake ran outside a configured elevator map');
+        elevatorBackgroundScrollY = 0;
+        elevatorShakeRunner = new ElevatorShake({
+          stopAllMusic,
+          playMusicSfx: name => { void playMusicSfx(name); },
+          channelSoundId,
+          updateSprites: () => updateSprites([...npcs, ...scriptNpcs], deps.gameMap, player, pikachuFollower),
+          playDefaultMusic: () => deps.restoreMapMusic?.(),
+        });
+      }
+      if (elevatorShakeRunner.tick()) {
+        elevatorShakeRunner = null;
+        elevatorBackgroundScrollY = 0;
+        advanceScript(activeScript);
+        return runScript(deps, isPass, displayAdvanced);
+      }
+      elevatorBackgroundScrollY = elevatorShakeRunner.bgScrollY;
+      return null;
+    }
     case 'displayOpen':
       scriptDisplayStarted = true;
       if (cmd.playerFacing) player.direction = cmd.playerFacing;
@@ -777,7 +813,16 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
     case 'menuBox':
       // TextBoxBorder clears the box's interior, the old ▶ with it.
-      scriptMenuBox = cmd.layout ? { layout: cmd.layout, cursor: null } : null;
+      if (!cmd.layout) {
+        scriptMenuBox = null;
+        scriptMenuBoxes = [];
+      } else {
+        const box = { layout: cmd.layout, cursor: null };
+        if (cmd.overlay) scriptMenuBoxes.push(box);
+        else scriptMenuBoxes = [box];
+        scriptMenuBox = box;
+        scriptMenuOverText = true;
+      }
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
 
@@ -800,6 +845,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
     case 'restoreSavedScreen':
       scriptMenuBox = null;
+      scriptMenuBoxes = [];
       textBox.clearInterior();
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
@@ -813,6 +859,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     case 'restoreScreenBuffer2':
       scriptMenuBox = screenBuffer2 ? { layout: screenBuffer2.layout,
         cursor: screenBuffer2.cursor ? { ...screenBuffer2.cursor } : null } : null;
+      scriptMenuBoxes = scriptMenuBox ? [scriptMenuBox] : [];
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
 
@@ -864,6 +911,36 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       return null;
     }
 
+    case 'elevatorPanel': {
+      const config = elevatorConfig(deps.gameMap.mapData?.name);
+      if (!config) throw new Error('elevatorPanel ran outside a configured elevator map');
+      const savedOffset = getListScrollOffset();
+      setCurrentMenuItem(0);
+      setListScrollOffset(0);
+      menuSessionTiles = new ScreenTiles();
+      const tiles = menuSessionTiles;
+      const list = new ListMenu(tiles, { kind: 'special', entries: config.floors.map(floor => ({ id: floor.label })), offset: 0, item: 0 }, textBgTransfer);
+      fontLoadedUpdateSprites(player, deps.gameMap,
+        (x, y) => tiles.at(x, y) ? 0x60 : textBox.uiTileAt(x, y), pikachuFollower);
+      scriptMenuSession = {
+        advanceText: false,
+        enter: () => {},
+        copyThird: third => tiles.copyShownThird(third),
+        renderOverlay: () => {},
+        frame: (read, sound) => {
+          const choice = list.update(read, sound);
+          setCurrentMenuItem(list.item);
+          setListScrollOffset(list.offset);
+          if (!choice) return false;
+          setListScrollOffset(savedOffset);
+          if (choice.type === 'chosen') deps.onElevatorFloorSelected?.(choice.index);
+          menuSessionTiles = null;
+          return true;
+        },
+      };
+      return null;
+    }
+
     case 'pc': {
       if (!deps.pcItems) throw new Error('PC requires item storage');
       menuSessionTiles = new ScreenTiles();
@@ -879,6 +956,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     }
 
     case 'printText':
+      scriptMenuOverText = false; // PrintText redraws MESSAGE_BOX
       textBox.print({ program: cmd.program }, { box: cmd.box, bindings: cmd.bindings, noDelay: cmd.noDelay });
       // PrintText's UpdateSprites (home/window.asm) services a face request the opening
       // deferred; CloseTextDisplay then restores the facing DisplayTextIDInit saved.
@@ -1152,10 +1230,19 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       advanceScript(activeScript);
       break;
 
-    case 'moneyBox':
-      scriptMenuBox = { layout: moneyBoxLayout(deps.getMoney?.() ?? 0), cursor: null };
+    case 'moneyBox': {
+      const money = { layout: moneyBoxLayout(deps.getMoney?.() ?? 0), cursor: null };
+      if (scriptMenuBoxes.length > 1) {
+        const oldBase = scriptMenuBoxes[0]!;
+        scriptMenuBoxes[0] = money;
+        if (scriptMenuBox === oldBase) scriptMenuBox = money;
+      } else {
+        scriptMenuBox = money;
+        scriptMenuBoxes = [money];
+      }
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
+    }
 
     case 'ifEnoughMoney': {
       const chosen = (deps.getMoney?.() ?? 0) >= cmd.amount ? cmd.yes : cmd.no;
@@ -1166,8 +1253,8 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
     case 'subtractMoney': {
       const money = deps.getMoney?.() ?? 0;
-      if (money < cmd.amount) throw new Error('subtractMoney below zero: HasEnoughMoney must branch first');
-      deps.setMoney?.(money - cmd.amount);
+      if (money < cmd.amount && !cmd.stopAtZero) throw new Error('subtractMoney below zero: HasEnoughMoney must branch first');
+      deps.setMoney?.(cmd.stopAtZero ? Math.max(0, money - cmd.amount) : money - cmd.amount);
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
     }
@@ -1690,10 +1777,21 @@ function renderMonSpritePopup(): void {
 /** Render a handler's menu box (the blackboard), its labels and the ▶ PlaceMenuCursor left. */
 export function renderScriptMenu(): void {
   renderMonSpritePopup();
-  if (!scriptMenuBox) return;
-  const { layout, cursor } = scriptMenuBox; const T = TILE_SIZE;
-  drawBox(layout.x * T, layout.y * T, layout.width * T, layout.height * T);
-  // Each glyph is a wTileMap cell: it replaces the border tile under it (MONEY_BOX_TEMPLATE's "MONEY" at (13,0)).
-  for (const label of layout.labels) tokenizeGlyphs(label.text).forEach((glyph, i) => drawScreenTile(glyph, (label.x + i) * T, label.y * T));
-  if (cursor) drawText('▶', cursor.x * T, cursor.y * T);
+  if (!scriptMenuOverText) renderScriptMenuBoxes();
+}
+
+/** The same boxes, after the message box, while the menu is the newer drawing (the vending machine's row 12). */
+export function renderScriptMenuOverText(): void {
+  if (scriptMenuOverText) renderScriptMenuBoxes();
+}
+
+function renderScriptMenuBoxes(): void {
+  const T = TILE_SIZE;
+  for (const box of scriptMenuBoxes) {
+    const { layout, cursor } = box;
+    drawBox(layout.x * T, layout.y * T, layout.width * T, layout.height * T);
+    // Each glyph is a wTileMap cell: it replaces the border tile under it (MONEY_BOX_TEMPLATE's "MONEY" at (13,0)).
+    for (const label of layout.labels) tokenizeGlyphs(label.text).forEach((glyph, i) => drawScreenTile(glyph, (label.x + i) * T, label.y * T));
+    if (cursor) drawText('▶', cursor.x * T, cursor.y * T);
+  }
 }

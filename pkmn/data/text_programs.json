@@ -645,6 +645,176 @@
         "program": "_CeladonDinerGymGuideWinItBackText"
       }
     ],
+    "CeladonGymAfterBattleText2": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText2"
+      }
+    ],
+    "CeladonGymAfterBattleText3": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText3"
+      }
+    ],
+    "CeladonGymAfterBattleText4": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText4"
+      }
+    ],
+    "CeladonGymAfterBattleText5": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText5"
+      }
+    ],
+    "CeladonGymAfterBattleText6": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText6"
+      }
+    ],
+    "CeladonGymAfterBattleText7": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText7"
+      }
+    ],
+    "CeladonGymAfterBattleText8": [
+      {
+        "op": "far",
+        "program": "_CeladonGymAfterBattleText8"
+      }
+    ],
+    "CeladonGymBattleText2": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText2"
+      }
+    ],
+    "CeladonGymBattleText3": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText3"
+      }
+    ],
+    "CeladonGymBattleText4": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText4"
+      }
+    ],
+    "CeladonGymBattleText5": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText5"
+      }
+    ],
+    "CeladonGymBattleText6": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText6"
+      }
+    ],
+    "CeladonGymBattleText7": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText7"
+      }
+    ],
+    "CeladonGymBattleText8": [
+      {
+        "op": "far",
+        "program": "_CeladonGymBattleText8"
+      }
+    ],
+    "CeladonGymEndBattleText2": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText2"
+      }
+    ],
+    "CeladonGymEndBattleText3": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText3"
+      }
+    ],
+    "CeladonGymEndBattleText4": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText4"
+      }
+    ],
+    "CeladonGymEndBattleText5": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText5"
+      }
+    ],
+    "CeladonGymEndBattleText6": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText6"
+      }
+    ],
+    "CeladonGymEndBattleText7": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText7"
+      }
+    ],
+    "CeladonGymEndBattleText8": [
+      {
+        "op": "far",
+        "program": "_CeladonGymEndBattleText8"
+      }
+    ],
+    "CeladonGymErikaPostBattleAdviceText": [
+      {
+        "op": "far",
+        "program": "_CeladonGymErikaPostBattleAdviceText"
+      }
+    ],
+    "CeladonGymErikaReceivedRainbowBadgeText": [
+      {
+        "op": "far",
+        "program": "_CeladonGymErikaReceivedRainbowBadgeText"
+      }
+    ],
+    "CeladonGymErikaText.PreBattleText": [
+      {
+        "op": "far",
+        "program": "_CeladonGymErikaPreBattleText"
+      }
+    ],
+    "CeladonGymRainbowBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_CeladonGymRainbowBadgeInfoText"
+      }
+    ],
+    "CeladonGymReceivedTM21Text": [
+      {
+        "op": "far",
+        "program": "_CeladonGymReceivedTM21Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_TM21ExplanationText"
+      }
+    ],
+    "CeladonGymTM21NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeladonGymTM21NoRoomText"
+      }
+    ],
     "CeladonHotelBeautyText": [
       {
         "op": "far",
@@ -826,6 +996,298 @@
       {
         "op": "far",
         "program": "_CeladonMansionRoofHouseSignText"
+      }
+    ],
+    "CeladonMart1FCurrentFloorSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart1FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart1FDirectorySignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart1FDirectorySignText"
+      }
+    ],
+    "CeladonMart1FReceptionistText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart1FReceptionistText"
+      }
+    ],
+    "CeladonMart2FCurrentFloorSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart2FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart2FGirlText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart2FGirlText"
+      }
+    ],
+    "CeladonMart2FMiddleAgedManText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart2FMiddleAgedManText"
+      }
+    ],
+    "CeladonMart3FCurrentFloorSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart3FFightingGameText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FFightingGameText"
+      }
+    ],
+    "CeladonMart3FGameBoyKid1Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FGameBoyKid1Text"
+      }
+    ],
+    "CeladonMart3FGameBoyKid2Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FGameBoyKid2Text"
+      }
+    ],
+    "CeladonMart3FGameBoyKid3Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FGameBoyKid3Text"
+      }
+    ],
+    "CeladonMart3FLittleBoyText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FLittleBoyText"
+      }
+    ],
+    "CeladonMart3FPokemonPosterText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FPokemonPosterText"
+      }
+    ],
+    "CeladonMart3FPrintClerkText.ReceivedTM18Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FClerkReceivedTM18Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "CeladonMart3FPrintClerkText.TM18ExplanationText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FClerkTM18ExplanationText"
+      }
+    ],
+    "CeladonMart3FPrintClerkText.TM18NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FClerkTM18NoRoomText"
+      }
+    ],
+    "CeladonMart3FPrintClerkText.TM18PreReceiveText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FClerkTM18PreReceiveText"
+      }
+    ],
+    "CeladonMart3FPuzzleGameText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FPuzzleGameText"
+      }
+    ],
+    "CeladonMart3FRPGText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FRPGText"
+      }
+    ],
+    "CeladonMart3FSNESText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FSNESText"
+      }
+    ],
+    "CeladonMart3FSportsGameText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart3FSportsGameText"
+      }
+    ],
+    "CeladonMart4FCurrentFloorSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart4FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart4FSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart4FSuperNerdText"
+      }
+    ],
+    "CeladonMart4FYoungsterText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart4FYoungsterText"
+      }
+    ],
+    "CeladonMart5FCurrentFloorSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart5FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart5FGentlemanText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart5FGentlemanText"
+      }
+    ],
+    "CeladonMart5FSailorText": [
+      {
+        "op": "far",
+        "program": "_CeladonMart5FSailorText"
+      }
+    ],
+    "CeladonMartRoofCurrentFloorSignText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofCurrentFloorSignText"
+      }
+    ],
+    "CeladonMartRoofLittleGirlGiveHerWhichDrinkText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlGiveHerWhichDrinkText"
+      }
+    ],
+    "CeladonMartRoofLittleGirlImNotThirstyText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlImNotThirstyText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlNoRoomText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlNoRoomText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlReceivedTM13Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlReceivedTM13Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlTM13ExplanationText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlReceivedTM48Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlReceivedTM48Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlTM48ExplanationText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlReceivedTM49Text": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlReceivedTM49Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlTM49ExplanationText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlText.GiveHerADrinkText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlGiveHerADrinkText"
+      }
+    ],
+    "CeladonMartRoofLittleGirlText.ImThirstyText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlImThirstyText"
+      }
+    ],
+    "CeladonMartRoofLittleGirlYayFreshWaterText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlYayFreshWaterText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlYayLemonadeText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlYayLemonadeText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofLittleGirlYaySodaPopText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofLittleGirlYaySodaPopText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CeladonMartRoofSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_CeladonMartRoofSuperNerdText"
       }
     ],
     "CeladonPokecenterBeautyText": [
@@ -7638,6 +8100,36 @@
         "op": "asm"
       }
     ],
+    "VendingMachineText1": [
+      {
+        "op": "far",
+        "program": "_VendingMachineText1"
+      }
+    ],
+    "VendingMachineText4": [
+      {
+        "op": "far",
+        "program": "_VendingMachineText4"
+      }
+    ],
+    "VendingMachineText5": [
+      {
+        "op": "far",
+        "program": "_VendingMachineText5"
+      }
+    ],
+    "VendingMachineText6": [
+      {
+        "op": "far",
+        "program": "_VendingMachineText6"
+      }
+    ],
+    "VendingMachineText7": [
+      {
+        "op": "far",
+        "program": "_VendingMachineText7"
+      }
+    ],
     "VermilionCityBeautyText": [
       {
         "op": "far",
@@ -9353,6 +9845,176 @@
         "text": "My POKéMON are\nweak, so I often\nhave to go to the\nDRUG STORE.<DONE>"
       }
     ],
+    "_CeladonGymAfterBattleText2": [
+      {
+        "op": "text",
+        "text": "Bleaah!\nI hope ERIKA\nwipes you out!<DONE>"
+      }
+    ],
+    "_CeladonGymAfterBattleText3": [
+      {
+        "op": "text",
+        "text": "Grass-type POKéMON\nare tough against\nthe water-type!\fThey also have an\nedge on rock and\nground POKéMON!<DONE>"
+      }
+    ],
+    "_CeladonGymAfterBattleText4": [
+      {
+        "op": "text",
+        "text": "Oh, you weren't\npeeping? We get a\nlot of gawkers!<DONE>"
+      }
+    ],
+    "_CeladonGymAfterBattleText5": [
+      {
+        "op": "text",
+        "text": "We only use grass-\ntype POKéMON at\nour GYM!\fWe also use them\nfor making flower\narrangements!<DONE>"
+      }
+    ],
+    "_CeladonGymAfterBattleText6": [
+      {
+        "op": "text",
+        "text": "Our LEADER, ERIKA,\nmight be quiet,\nbut she's also\nvery skilled!<DONE>"
+      }
+    ],
+    "_CeladonGymAfterBattleText7": [
+      {
+        "op": "text",
+        "text": "I have a blind\ndate coming up.\nI have to learn\nto be polite.<DONE>"
+      }
+    ],
+    "_CeladonGymAfterBattleText8": [
+      {
+        "op": "text",
+        "text": "I didn't bring my\nbest POKéMON!\fWait 'til next\ntime!<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText2": [
+      {
+        "op": "text",
+        "text": "Hey!\fYou are not\nallowed in here!<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText3": [
+      {
+        "op": "text",
+        "text": "I was getting\nbored.<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText4": [
+      {
+        "op": "text",
+        "text": "Aren't you the\npeeping Tom?<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText5": [
+      {
+        "op": "text",
+        "text": "Look at my grass\nPOKéMON!\fThey're so easy\nto raise!<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText6": [
+      {
+        "op": "text",
+        "text": "Don't bring any\nbugs or fire\nPOKéMON in here!<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText7": [
+      {
+        "op": "text",
+        "text": "Pleased to meet\nyou. My hobby is\nPOKéMON training.<DONE>"
+      }
+    ],
+    "_CeladonGymBattleText8": [
+      {
+        "op": "text",
+        "text": "Welcome to\nCELADON GYM!\fYou better not\nunderestimate\ngirl power!<DONE>"
+      }
+    ],
+    "_CeladonGymEndBattleText2": [
+      {
+        "op": "text",
+        "text": "You're\ntoo rough!<PROMPT>"
+      }
+    ],
+    "_CeladonGymEndBattleText3": [
+      {
+        "op": "text",
+        "text": "My\nmakeup!<PROMPT>"
+      }
+    ],
+    "_CeladonGymEndBattleText4": [
+      {
+        "op": "text",
+        "text": "I'm\nin shock!<PROMPT>"
+      }
+    ],
+    "_CeladonGymEndBattleText5": [
+      {
+        "op": "text",
+        "text": "No!<PROMPT>"
+      }
+    ],
+    "_CeladonGymEndBattleText6": [
+      {
+        "op": "text",
+        "text": "Oh!\nYou!<PROMPT>"
+      }
+    ],
+    "_CeladonGymEndBattleText7": [
+      {
+        "op": "text",
+        "text": "Oh!\nSplendid!<PROMPT>"
+      }
+    ],
+    "_CeladonGymEndBattleText8": [
+      {
+        "op": "text",
+        "text": "Oh!\nBeaten!<PROMPT>"
+      }
+    ],
+    "_CeladonGymErikaPostBattleAdviceText": [
+      {
+        "op": "text",
+        "text": "You are cataloging\nPOKéMON? I must\nsay I'm impressed.\fI would never\ncollect POKéMON\nif they were\nunattractive.<DONE>"
+      }
+    ],
+    "_CeladonGymErikaPreBattleText": [
+      {
+        "op": "text",
+        "text": "Hello. Lovely\nweather isn't it?\nIt's so pleasant.\f...Oh dear...\nI must have dozed\noff. Welcome.\fMy name is ERIKA.\nI am the LEADER\nof CELADON GYM.\fI teach the art of\nflower arranging.\nMy POKéMON are of\nthe grass-type.\fOh, I'm sorry, I\nhad no idea that\nyou wished to\nchallenge me.\fVery well, but I\nshall not lose.<DONE>"
+      }
+    ],
+    "_CeladonGymErikaReceivedRainbowBadgeText": [
+      {
+        "op": "text",
+        "text": "Oh!\nI concede defeat.\fYou are remarkably\nstrong.\fI must confer you\nthe RAINBOWBADGE.<PROMPT>"
+      }
+    ],
+    "_CeladonGymRainbowBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "The RAINBOWBADGE\nwill make POKéMON\nup to L50 obey.\fIt also allows\nPOKéMON to use\nSTRENGTH in and\nout of battle.\fPlease also take\nthis with you.<DONE>"
+      }
+    ],
+    "_CeladonGymReceivedTM21Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CeladonGymTM21NoRoomText": [
+      {
+        "op": "text",
+        "text": "You should make\nroom for this.<DONE>"
+      }
+    ],
     "_CeladonHotelBeautyText": [
       {
         "op": "text",
@@ -9519,6 +10181,304 @@
       {
         "op": "text",
         "text": "I KNOW EVERYTHING!<DONE>"
+      }
+    ],
+    "_CeladonMart1FCurrentFloorSignText": [
+      {
+        "op": "text",
+        "text": "1F: SERVICE\n    COUNTER<DONE>"
+      }
+    ],
+    "_CeladonMart1FDirectorySignText": [
+      {
+        "op": "text",
+        "text": "1F: SERVICE\n    COUNTER\f2F: TRAINER'S\n    MARKET\f3F: TV GAME SHOP\f4F: WISEMAN GIFTS\f5F: DRUG STORE\fROOFTOP SQUARE:\nVENDING MACHINES<DONE>"
+      }
+    ],
+    "_CeladonMart1FReceptionistText": [
+      {
+        "op": "text",
+        "text": "Hello! Welcome to\nCELADON DEPT.\nSTORE.\fThe board on the\nright describes\nthe store layout.<DONE>"
+      }
+    ],
+    "_CeladonMart2FCurrentFloorSignText": [
+      {
+        "op": "text",
+        "text": "Top Grade Items\nfor Trainers!\f2F: TRAINER'S\n    MARKET<DONE>"
+      }
+    ],
+    "_CeladonMart2FGirlText": [
+      {
+        "op": "text",
+        "text": "For long outings,\nyou should buy\nREVIVE.<DONE>"
+      }
+    ],
+    "_CeladonMart2FMiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "SUPER REPEL keeps\nweak POKéMON at\nbay...\fHmm, it's a more\npowerful REPEL!<DONE>"
+      }
+    ],
+    "_CeladonMart3FClerkReceivedTM18Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CeladonMart3FClerkTM18ExplanationText": [
+      {
+        "op": "text",
+        "text": "TM18 is COUNTER!\nNot like the one\nI'm leaning on,\nmind you!<DONE>"
+      }
+    ],
+    "_CeladonMart3FClerkTM18NoRoomText": [
+      {
+        "op": "text",
+        "text": "Your pack is full\nof items!<DONE>"
+      }
+    ],
+    "_CeladonMart3FClerkTM18PreReceiveText": [
+      {
+        "op": "text",
+        "text": "Oh, hi! I finally\nfinished POKéMON!\fNot done yet?\nThis might be\nuseful!<PROMPT>"
+      }
+    ],
+    "_CeladonMart3FCurrentFloorSignText": [
+      {
+        "op": "text",
+        "text": "3F: TV GAME SHOP<DONE>"
+      }
+    ],
+    "_CeladonMart3FFightingGameText": [
+      {
+        "op": "text",
+        "text": "A fighting game!\nLooks tough!<DONE>"
+      }
+    ],
+    "_CeladonMart3FGameBoyKid1Text": [
+      {
+        "op": "text",
+        "text": "Captured POKéMON\nare registered\nwith an ID No.\nand OT, the name\nof the Original\nTrainer that\ncaught it!<DONE>"
+      }
+    ],
+    "_CeladonMart3FGameBoyKid2Text": [
+      {
+        "op": "text",
+        "text": "All right!\fMy buddy's going\nto trade me his\nKANGASKHAN for my\nGRAVELER!<DONE>"
+      }
+    ],
+    "_CeladonMart3FGameBoyKid3Text": [
+      {
+        "op": "text",
+        "text": "Come on GRAVELER!\fI love GRAVELER!\nI collect them!\fHuh?\fGRAVELER turned\ninto a different\nPOKéMON!<DONE>"
+      }
+    ],
+    "_CeladonMart3FLittleBoyText": [
+      {
+        "op": "text",
+        "text": "You can identify\nPOKéMON you got\nin trades by\ntheir ID Numbers!<DONE>"
+      }
+    ],
+    "_CeladonMart3FPokemonPosterText": [
+      {
+        "op": "text",
+        "text": "Red and Blue!\nBoth are POKéMON!<DONE>"
+      }
+    ],
+    "_CeladonMart3FPuzzleGameText": [
+      {
+        "op": "text",
+        "text": "A puzzle game!\nLooks addictive!<DONE>"
+      }
+    ],
+    "_CeladonMart3FRPGText": [
+      {
+        "op": "text",
+        "text": "An RPG! There's\nno time for that!<DONE>"
+      }
+    ],
+    "_CeladonMart3FSNESText": [
+      {
+        "op": "text",
+        "text": "It's an SNES!<DONE>"
+      }
+    ],
+    "_CeladonMart3FSportsGameText": [
+      {
+        "op": "text",
+        "text": "A sports game!\nDad'll like that!<DONE>"
+      }
+    ],
+    "_CeladonMart4FCurrentFloorSignText": [
+      {
+        "op": "text",
+        "text": "Express yourself\nwith gifts!\f4F: WISEMAN GIFTS\fEvolution Special!\nElement STONEs on\nsale now!<DONE>"
+      }
+    ],
+    "_CeladonMart4FSuperNerdText": [
+      {
+        "op": "text",
+        "text": "I'm getting a\ngift for COPYCAT\nin CERULEAN CITY.\fIt's got to be a\nPOKé DOLL. They\nare trendy!<DONE>"
+      }
+    ],
+    "_CeladonMart4FYoungsterText": [
+      {
+        "op": "text",
+        "text": "I heard something\nuseful.\fYou can run from\nwild POKéMON by\ndistracting them\nwith a POKé DOLL!<DONE>"
+      }
+    ],
+    "_CeladonMart5FCurrentFloorSignText": [
+      {
+        "op": "text",
+        "text": "5F: DRUG STORE<DONE>"
+      }
+    ],
+    "_CeladonMart5FGentlemanText": [
+      {
+        "op": "text",
+        "text": "POKéMON ability\nenhancers can be\nbought only here.\fUse CALCIUM to\nincrease SPECIAL\nabilities.\fUse CARBOS to\nincrease SPEED.<DONE>"
+      }
+    ],
+    "_CeladonMart5FSailorText": [
+      {
+        "op": "text",
+        "text": "I'm here for\nPOKéMON ability\nenhancers.\fPROTEIN increases\nATTACK power.\fIRON increases\nDEFENSE!<DONE>"
+      }
+    ],
+    "_CeladonMartRoofCurrentFloorSignText": [
+      {
+        "op": "text",
+        "text": "ROOFTOP SQUARE:\nVENDING MACHINES<DONE>"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlGiveHerADrinkText": [
+      {
+        "op": "text",
+        "text": "I'm thirsty!\nI want something\nto drink!\fGive her a drink?<DONE>"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlGiveHerWhichDrinkText": [
+      {
+        "op": "text",
+        "text": "Give her which\ndrink?<DONE>"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlImNotThirstyText": [
+      {
+        "op": "text",
+        "text": "No thank you!\nI'm not thirsty\nafter all!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlImThirstyText": [
+      {
+        "op": "text",
+        "text": "I'm thirsty!\nI want something\nto drink!<DONE>"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlNoRoomText": [
+      {
+        "op": "text",
+        "text": "You don't have\nspace for this!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlReceivedTM13Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlReceivedTM48Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlReceivedTM49Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nTM49!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlTM13ExplanationText": [
+      {
+        "op": "text",
+        "text": "\f"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " contains\nICE BEAM!\fIt can freeze the\ntarget sometimes!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlTM48ExplanationText": [
+      {
+        "op": "text",
+        "text": "\f"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " contains\nROCK SLIDE!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlTM49ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM49 contains\nTRI ATTACK!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlYayFreshWaterText": [
+      {
+        "op": "text",
+        "text": "Yay!\fFRESH WATER!\fThank you!\fYou can have this\nfrom me!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlYayLemonadeText": [
+      {
+        "op": "text",
+        "text": "Yay!\fLEMONADE!\fThank you!\fYou can have this\nfrom me!"
+      }
+    ],
+    "_CeladonMartRoofLittleGirlYaySodaPopText": [
+      {
+        "op": "text",
+        "text": "Yay!\fSODA POP!\fThank you!\fYou can have this\nfrom me!"
+      }
+    ],
+    "_CeladonMartRoofSuperNerdText": [
+      {
+        "op": "text",
+        "text": "My sister is a\ntrainer, believe\nit or not.\fBut, she's so\nimmature, she\ndrives me nuts!<DONE>"
       }
     ],
     "_CeladonPokecenterBeautyText": [
@@ -16384,6 +17344,12 @@
         "text": "Switch on!<PROMPT>"
       }
     ],
+    "_TM21ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM21 contains\nMEGA DRAIN.\fHalf the damage\nit inflicts is\ndrained to heal\nyour POKéMON!<DONE>"
+      }
+    ],
     "_TM24ExplanationText": [
       {
         "op": "text",
@@ -16830,6 +17796,40 @@
       {
         "op": "text",
         "text": "\nused "
+      }
+    ],
+    "_VendingMachineText1": [
+      {
+        "op": "text",
+        "text": "A vending machine!\nHere's the menu!<PROMPT>"
+      }
+    ],
+    "_VendingMachineText4": [
+      {
+        "op": "text",
+        "text": "Oops, not enough\nmoney!<DONE>"
+      }
+    ],
+    "_VendingMachineText5": [
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\npopped out!<DONE>"
+      }
+    ],
+    "_VendingMachineText6": [
+      {
+        "op": "text",
+        "text": "There's no more\nroom for stuff!<DONE>"
+      }
+    ],
+    "_VendingMachineText7": [
+      {
+        "op": "text",
+        "text": "Not thirsty!<DONE>"
       }
     ],
     "_VermilionCityBeautyText": [
@@ -17722,6 +18722,12 @@
       {
         "op": "text",
         "text": "When you change a\nPOKéMON BOX, data\nwill be saved.\fIs that okay?<DONE>"
+      }
+    ],
+    "_WhichFloorText": [
+      {
+        "op": "text",
+        "text": "Which floor do\nyou want? <DONE>"
       }
     ],
     "_WhichMoveToForgetText": [
@@ -19180,6 +20186,44 @@
         "program": "VermilionGymLTSurgeTM24NoRoomText"
       }
     ],
+    "CeladonGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeladonGymRainbowBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonGymReceivedTM21Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonGymTM21NoRoomText"
+      }
+    ],
     "VermilionCity_TextPointers": [
       {
         "call": "text",
@@ -20158,6 +21202,181 @@
         "call": "text",
         "program": "CeladonMansionRoofHouseHikerText"
       },
+      {
+        "call": "handler"
+      }
+    ],
+    "CeladonMart1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMart1FReceptionistText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart1FDirectorySignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart1FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart2F_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart2FMiddleAgedManText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart2FGirlText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart2FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FGameBoyKid1Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FGameBoyKid2Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FGameBoyKid3Text"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FLittleBoyText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FSNESText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FRPGText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FSNESText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FSportsGameText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FSNESText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FPuzzleGameText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FSNESText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FFightingGameText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FCurrentFloorSignText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FPokemonPosterText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FPokemonPosterText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart3FPokemonPosterText"
+      }
+    ],
+    "CeladonMart4F_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart4FSuperNerdText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart4FYoungsterText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart4FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMart5F_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMart5FGentlemanText"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart5FSailorText"
+      },
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMart5FCurrentFloorSignText"
+      }
+    ],
+    "CeladonMartRoof_TextPointers": [
+      {
+        "call": "text",
+        "program": "CeladonMartRoofSuperNerdText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "script",
+        "script": "vendingMachine"
+      },
+      {
+        "call": "script",
+        "script": "vendingMachine"
+      },
+      {
+        "call": "script",
+        "script": "vendingMachine"
+      },
+      {
+        "call": "text",
+        "program": "CeladonMartRoofCurrentFloorSignText"
+      }
+    ],
+    "CeladonMartElevator_TextPointers": [
       {
         "call": "handler"
       }

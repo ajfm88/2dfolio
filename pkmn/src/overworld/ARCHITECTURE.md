@@ -769,3 +769,45 @@ OBJ mappings and draws slots 39 to 36 between the BG and the ordinary field acto
 U+41..44 there are no actors. From U+45, `uiTiles` keeps bystanders under the box hidden
 until E+4, even after the box's bottom third has transferred. The old block is redrawn only
 inside the still-old screen thirds, clipped at y=44 and y=92 (the field is drawn 4 px above the cartridge's).
+
+## Celadon Dept Store (D3 checkpoint-04)
+
+`maps.ts` extracts CeladonMart1F–5F and CeladonMartRoof as six LOBBY maps. Their City doors,
+paired floor stairs, roof stair, shop counters, signs and warps come from the ROM headers and object
+tables. All six use Pokecenter music and the Celadon palette, and `resolveLastMap` sends them back to
+Celadon City. Checkpoint-05 extracts the elevator's `$7f` row separately. The City back-door warp at
+(39,19) now names 5F; collision still blocks that warp tile. The approach at (39,20) is reachable from
+(41,10) after the specified tree replacements, so the checkpoint brief's claim that the approach is
+unreachable is corrected by the walking test.
+
+## Celadon Dept Store elevator (D3 checkpoint-05)
+
+`maps.ts` extracts `CeladonMartElevator` as a 2×2 LOBBY map with one panel sign and no people. Its
+first row of `wWarpEntries` is a per-load override in `GameMap`, kept outside the shared cached map
+data and cleared on every `load`. `WarpFound2` supplies the previous walking warp as a zero-based
+source index; a debug placement has no source and uses the extracted 1F destination. CONTINUE saves
+the source as one optional `warpOrigin` value, and the elevator's loaded-map pass restores the return
+destination. Older saves without that value use the 1F fallback.
+
+Both mats change together: `scripts/CeladonMartElevator.asm:17-30` and `engine/events/elevator.asm:40-51`
+each call their write once and then fall through into it again, so both destination pairs in
+`wWarpEntries` are written, on entering and after a panel choice. The panel uses the `special` `ListMenu` with 1F–5F and its built-in CANCEL row, starts at 1F,
+and restores the prior list scroll offset on close. B/CANCEL leave the mats as they were; choosing
+any floor updates both rows and arms the next map-script pass, even when the selected floor is current.
+
+`ElevatorShake` services the nine-frame redraw prelude, then stops music and, on the same frame, starts 100 collision SFX
+requests two frames apart with alternating SCY offsets −1/+1. `renderElevatorScene` applies that
+offset to the background only. It restores SCY, stops music, requests bank-$02 `safari_zone_pa` via
+PlayMusic, waits for channel 5 to release `$b9`, updates sprites, and restarts the current map song.
+`elevator.test.ts` exercises the floor doors, button menu, save/continue path, frame schedule, audio
+request and background-only scroll.
+
+## Celadon Gym (D3 checkpoint-06)
+
+`CeladonGym` is map `$86`: a 5?9 `GYM` map with the CELADON palette and `gym` music. It resolves `LAST_MAP` to Celadon City and joins `TRAINER_MAPS`; the seven standard trainers use the shared header sight and battle path. Erika's object uses the custom story handler documented in `story/ARCHITECTURE.md`. The two up-facing statues use the shared Gym statue handler with Celadon City / Erika name bindings.
+
+The three gym trees are blocks `$3c`, `$3d` and `$3f`, each exposing `$50` at its bottom-left cut tile. On `GYM`, `canCutTile()` accepts `$50` only; the existing OVERWORLD `$3d` and `$52` rules stay scoped to that tileset. Each tree is an independent alternative route to the square in front of Erika: from (4,16), no cut reaches (4,4); replacing any one tree block makes it reachable. None of the individual trees is required if either of the other two is cut. Their overlays clear on the next `GameMap.load`, like other cut trees.
+
+Two headers declare sight 4, but their down-facing sprites occupy screen Y `$fc` when the player is four steps below. `TrainerEngage` measures that as 192 pixels, beyond the 64-pixel header distance, so these two trainers actually spot at three steps. The live gym test pins both this source quirk and the stored sight value 4; the other five trainers spot at their header distance and not one step farther.
+
+Pikachu has no Celadon Gym special warp row. Entering from outside uses the default right-of-player placement; exiting to Celadon City uses the generic delayed/back-outside placement. The Gym warp test checks both placements and the visible follower.

@@ -40,6 +40,10 @@ export type ScriptCommand = (
   // DisplayPokemartDialogue_ (engine/events/pokemart.asm), after the greeting PrintText.
   | { type: 'pokemart'; items: string[] }
   | { type: 'badgeList'; offset?: number; item?: number }
+  /** CeladonMartElevator's extracted special list; the map supplies its floor rows. */
+  | { type: 'elevatorPanel' }
+  /** ShakeElevator's frame-by-frame map-script routine. */
+  | { type: 'elevatorShake' }
   | { type: 'pc'; mode: 'direct' | 'generic' }
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[]; returnScreen?: 'trade' | 'field' }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }
@@ -54,7 +58,7 @@ export type ScriptCommand = (
   | { type: 'restoreTradePartyScreen'; then: () => ScriptCommand[] }
   | { type: 'restoreFieldPartyScreen'; then: () => ScriptCommand[] }
   // TextBoxBorder + PlaceString into wTileMap, kept until redrawn; null: LoadScreenTilesFromBuffer1 removed it
-  | { type: 'menuBox'; layout: MenuBoxLayout | null }
+  | { type: 'menuBox'; layout: MenuBoxLayout | null; overlay?: boolean }
   // HandleMenuInput_ (menus/menu_input.ts); `then` returns the commands for the keys it read
   | { type: 'menuInput'; menu: MenuInputConfig; then: (keys: GameButton[], item: number) => ScriptCommand[] }
   // LoadScreenTilesFromBuffer1 back to the empty box saved after DisplayTextIDInit: no menu box, blank interior
@@ -179,7 +183,7 @@ export type ScriptCommand = (
   // HasEnoughMoney (home/money.asm): `yes` when wPlayerMoney >= amount (no carry), else `no`
   | { type: 'ifEnoughMoney'; amount: number; yes: ScriptCommand[]; no: ScriptCommand[] }
   // SubBCDPredef on wPlayerMoney; callers check HasEnoughMoney first
-  | { type: 'subtractMoney'; amount: number }
+  | { type: 'subtractMoney'; amount: number; stopAtZero?: boolean }
 ) & {
   /** An explicit hSpriteIndex/hTextID write immediately before this command, no frame cost. */
   spriteIndex?: number;

@@ -5,7 +5,7 @@ import { PartyMenu } from './party_menu';
 import { TextBox, initTextSystem, setTextSpeed } from '../text/textbox';
 import { textBgTransfer } from '../text/bg_transfer';
 import { loadTextPrograms } from '../text/program_data';
-import { Bag, type ItemStack } from '../items';
+import { Bag, PARTY_MENU_ITEMS, type ItemStack } from '../items';
 import { createPokemon, loadBattleData } from '../battle/data';
 import { loadBattleMoveData } from '../battle/battle_move_data';
 import { worldPartyRecord } from '../battle/battle_bridge';
@@ -237,6 +237,13 @@ describe('applyFieldMedicine', () => {
     expect(applyFieldMedicine('REVIVE', live).effect).toBe('none');
   });
 
+  it.each([['FRESH_WATER', 50], ['SODA_POP', 60], ['LEMONADE', 80]] as const)
+  ('%s restores %i HP without curing status', (item, amount) => {
+    const target = mon('RATTATA', 40, 150, 'PAR');
+    expect(applyFieldMedicine(item, target)).toMatchObject({ effect: 'hp', newHp: 40 + amount, program: 'PotionText', sound: 'heal_hp' });
+    expect(target.status).toBe('PAR');
+  });
+
   it('revives with floor(max/2) or full, and respawns only the starter', () => {
     const half = mon('RATTATA', 0, 39);
     expect(applyFieldMedicine('REVIVE', half)).toMatchObject({ effect: 'hp', newHp: 19, program: 'ReviveText', respawn: false });
@@ -378,6 +385,16 @@ describe('FieldMedicine frames', () => {
     menu.frame();
     expect(playSFX).toHaveBeenCalledWith('heal_hp');
     expect(getSavedListScrollOffset()).toBe(0);
+  });
+
+  it.each([['FRESH_WATER', 50], ['SODA_POP', 60], ['LEMONADE', 80]] as const)
+  ('uses %s from the bag to restore %i HP', (item, amount) => {
+    const target = mon('RATTATA', 40, 150, 'PAR');
+    const menu = rig([{ id: item, count: 1 }], [target]);
+    expect(PARTY_MENU_ITEMS.has(item)).toBe(true);
+    openToRead(menu);
+    menu.press('a'); menu.frame();
+    expect([target.currentHp, target.status, menu.bag.items]).toEqual([40 + amount, 'PAR', []]);
   });
 
   it('an emptied stack resets the list, and a no-effect potion does not', () => {

@@ -19,6 +19,7 @@ export function engineHost(
     stopAllAudio: () => {
       onStopAll();
       music.stop(); sfx.stop();
+      synth.writeSweep(0x08); // Audio2_StopAllAudio: rAUD1SWEEP = AUD1SWEEP_DOWN, sweep off (audio/engine_2.asm:367)
       // Completion's StopAllMusic and the queued $ff both restore NR50; one write is observable.
       if (synth.masterVolumeRegister !== 0x77) synth.setMasterVolume(7, 7);
     },

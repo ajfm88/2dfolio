@@ -472,13 +472,13 @@
     {
       "x": 8,
       "y": 13,
-      "destMap": "UnknownMap_122",
+      "destMap": "CeladonMart1F",
       "destWarpId": 0
     },
     {
       "x": 10,
       "y": 13,
-      "destMap": "UnknownMap_122",
+      "destMap": "CeladonMart1F",
       "destWarpId": 2
     },
     {
@@ -508,7 +508,7 @@
     {
       "x": 12,
       "y": 27,
-      "destMap": "UnknownMap_134",
+      "destMap": "CeladonGym",
       "destWarpId": 0
     },
     {
@@ -520,7 +520,7 @@
     {
       "x": 39,
       "y": 19,
-      "destMap": "UnknownMap_136",
+      "destMap": "CeladonMart5F",
       "destWarpId": 0
     },
     {

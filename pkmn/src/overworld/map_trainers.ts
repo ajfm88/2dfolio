@@ -15,14 +15,14 @@ import { setSpriteIndex } from './sprite_index';
 /** The maps whose default script is CheckFightingMapTrainers (trainer_tripwires.test.ts
  *  keeps this in step with pret's scripts/*.asm). */
 export const TRAINER_MAPS: ReadonlySet<string> = new Set([
-  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'Route3', 'Route4', 'Route6', 'Route8', 'Route16', 'Route21', 'Route25', 'Route24', 'Route9', 'Route10',
+  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'CeladonGym', 'Route3', 'Route4', 'Route6', 'Route8', 'Route16', 'Route21', 'Route25', 'Route24', 'Route9', 'Route10',
   'MtMoon1F', 'MtMoonB2F', 'RockTunnel1F', 'RockTunnelB1F', 'PokemonTower3F', 'PokemonTower4F',
   'PokemonTower5F', 'PokemonTower6F',
   'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',
 ]);
 
 /** w<Map>CurScript for the generic trio (gyms add their own phases after these, V3). */
-export const TRAINER_SCRIPT = { DEFAULT: 0, START_BATTLE: 1, END_BATTLE: 2, BROCK_POST_BATTLE: 3 } as const;
+export const TRAINER_SCRIPT = { DEFAULT: 0, START_BATTLE: 1, END_BATTLE: 2, BROCK_POST_BATTLE: 3, ERIKA_POST_BATTLE: 4 } as const;
 
 /** BIT_SEEN_BY_TRAINER and wSpriteIndex, kept across passes (OverworldState). */
 export interface TrainerSightState {

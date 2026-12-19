@@ -19,6 +19,9 @@ Opening checkpoint-03 (note 112 §8) extracts clips 1, 4, 11 and 37 as `audio/pi
 
 Opening checkpoint-01 (note 110 §13) extracts Audio 3-only `intro_crash`, `intro_whoosh` and `shooting_star` (IDs $BC, $BD, $C2; channels 8, 8, 5; return updates 20, 34, 77). The title preloads and plays the first two (checkpoint-05); Boot now preloads and plays shooting_star through SFX_IDS and SFX_FILES[$1F] (checkpoint-09).
 
+D3 checkpoint-04 adds `push_boulder`, SFX `$A8`, for the vending machine. **A new sound needs its row in `SFX_IDS` and `SFX_FILES`**:
+without one `playSFX` takes the debug path, which stops every other SFX. `sound_ids.test.ts` checks every preloaded name.
+
 C2 checkpoint-05a adds the S.S. Anne horn, SFX `$A9`. Audio 1's header is at bank `$02:$41FB`; Surfing selects the
 Audio 3 header at `$1F:$41FB`, whose channel pointers differ but decode to the same commands. `SFX_FILES` maps both
 banks to one `ss_anne_horn` asset, so setup writes one JSON and the runtime preload has one name. The departure's
@@ -263,3 +266,25 @@ comparison. The starter uses clip 28 before deposit happiness and transfer, clip
 and clip 40 before the unhappy text while remaining boxed. Each uses the same three-frame cue and
 pending-VBlank yield as battle, without a joypad read during the wait.
 Celadon Mansion's granny uses clip 23 after its own 50-frame wait when Pikachu happiness is at least 251. The field script command waits for the clip asset, then advances `playPikachuSoundClip` one frame at a time through the shared PCM frame model.
+
+## SFX duty cycles and patterns (D3 walkthrough, note 305 §28)
+
+A new SFX channel starts at duty 0 with no pattern (Audio2_InitSFXVariables). `duty_cycle_pattern` applies to every
+sound, not only cries: each note writes the pattern's first duty, and on frames between notes the pattern rotates
+two bits and its top two bits become the duty, carrying on across notes (`engine_1.asm:540-555, 1291-1307`).
+One-frame notes, such as Ice Beam's, never rotate. Until the D3 walkthrough the port used the pattern only for cries
+and started other sounds at duty 2, which changed Psybeam, Aurora/Ice Beam's siblings (`battle_27`–`battle_36`),
+the shooting star and the Faint Thud (`sfx_duty_pattern.test.ts`).
+
+## Celadon Dept Store elevator (D3 checkpoint-05)
+
+`safari_zone_pa` is extracted from the bank-$02 header at 02:422b and has SFX ID `$b9`. The elevator
+requests both this announcement and each collision step through `playMusicSfx`, which issues a
+PlayMusic request in bank `$02` so the field engine clears channels 5–8 before accepting the sound.
+The elevator waits for channel 5 to stop reporting `$b9` before it updates sprites and restarts map
+music. The extracted sound also has its bank-$02 entry in `SFX_FILES` and its ID in `SFX_IDS`.
+
+Each collision bump arms `pitch_sweep 5, -2` and is cut off before its closing `pitch_sweep 0, 8`. As on the
+cartridge, StopAllAudio, starting music (InitMusicVariables) and a CHAN5 SFX (InitSFXVariables) write
+`rAUD1SWEEP = $08`, so the sweep is off again (`engine_2.asm:260, 354-357, 367`). Before the D3 walkthrough the
+port skipped those writes, and the map music after a ride slid out of tune (`pulse_sweep.test.ts`).

@@ -20,12 +20,23 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x05: 'VermilionCity',
   // D3 checkpoint-02: Celadon and its in-scope buildings, plus the scenery strip.
   0x06: 'CeladonCity',
+  // D3 checkpoint-06: Erika's Gym.
+  0x86: 'CeladonGym',
   // D3 checkpoint-03: the five Celadon Mansion floors.
   0x80: 'CeladonMansion1F',
   0x81: 'CeladonMansion2F',
   0x82: 'CeladonMansion3F',
   0x83: 'CeladonMansionRoof',
   0x84: 'CeladonMansionRoofHouse',
+  // D3 checkpoint-04: the five Dept Store floors and roof.
+  0x7A: 'CeladonMart1F',
+  0x7B: 'CeladonMart2F',
+  0x7C: 'CeladonMart3F',
+  0x7D: 'CeladonMart4F',
+  0x7E: 'CeladonMartRoof',
+  // D3 checkpoint-05: the elevator's panel and runtime return mat.
+  0x7F: 'CeladonMartElevator',
+  0x88: 'CeladonMart5F',
   0x1B: 'Route16',
   0x85: 'CeladonPokecenter',
   0x8A: 'CeladonDiner',
@@ -813,6 +824,44 @@ const MAP_METADATA: Record<string, MapMeta> = {
     ],
     npcs: [{ id: 'hiker' }, { id: 'eevee', scripted: true }],
   },
+  // D3 checkpoint-04: six LOBBY floors. Vending machines use the roof's special script call.
+  // D3 checkpoint-05: sign text is WhichFloorText; the panel handler is ported in celadon_mart.ts.
+  CeladonMartElevator: { signTextOffsets: [symToOffset(0x28, 0x4100)], npcs: [] },
+  CeladonMart1F: {
+    signTextOffsets: [symToOffset(0x2b, 0x6044), symToOffset(0x2b, 0x60c9)],
+    npcs: [{ id: 'receptionist' }],
+  },
+  CeladonMart2F: {
+    signTextOffsets: [symToOffset(0x2b, 0x6153)],
+    npcs: [{ id: 'clerk1' }, { id: 'clerk2' }, { id: 'middle_aged_man' }, { id: 'girl' }],
+  },
+  CeladonMart3F: {
+    signTextOffsets: [
+      symToOffset(0x2b, 0x62d7), symToOffset(0x2b, 0x62e5), symToOffset(0x2b, 0x62d7),
+      symToOffset(0x2b, 0x6307), symToOffset(0x2b, 0x62d7), symToOffset(0x2b, 0x6328),
+      symToOffset(0x2b, 0x62d7), symToOffset(0x2b, 0x6349), symToOffset(0x2b, 0x6368),
+      symToOffset(0x2b, 0x637a), symToOffset(0x2b, 0x637a), symToOffset(0x2b, 0x637a),
+    ],
+    npcs: [
+      { id: 'clerk', scripted: true }, { id: 'gameboy_kid1' }, { id: 'gameboy_kid2' },
+      { id: 'gameboy_kid3' }, { id: 'little_boy' },
+    ],
+  },
+  CeladonMart4F: {
+    signTextOffsets: [symToOffset(0x2b, 0x64fe)],
+    npcs: [{ id: 'clerk' }, { id: 'super_nerd' }, { id: 'youngster' }],
+  },
+  CeladonMart5F: {
+    signTextOffsets: [symToOffset(0x2c, 0x40f4)],
+    npcs: [{ id: 'gentleman' }, { id: 'sailor' }, { id: 'clerk1' }, { id: 'clerk2' }],
+  },
+  CeladonMartRoof: {
+    signTextOffsets: [
+      symToOffset(0x2b, 0x67f7), symToOffset(0x2b, 0x67f7),
+      symToOffset(0x2b, 0x67f7), symToOffset(0x2b, 0x67d5),
+    ],
+    npcs: [{ id: 'super_nerd' }, { id: 'little_girl', scripted: true }],
+  },
   Route16: {
     signTextOffsets: [symToOffset(0x29, 0x5946), symToOffset(0x29, 0x5965)],
     npcs: [
@@ -1297,6 +1346,22 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'gym_guide', scripted: true },
     ],
   },
+  // D3 checkpoint-06: Erika and the seven standard trainers. Erika's text_asm has no header;
+  // def_trainers 2 makes the seven headers correspond to objects 2–8.
+  CeladonGym: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 3, y: 15, scriptId: 'CELADON_GYM_STATUES', facing: 'up' },
+      { x: 6, y: 15, scriptId: 'CELADON_GYM_STATUES', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'erika', scripted: true },
+      // Defeated-trainer saves key by id, so each object keeps a distinct key even where
+      // the visible sprite is the same. `sprite` remains the ROM-derived picture class.
+      { id: 'cooltrainer_f1' }, { id: 'beauty1' }, { id: 'cooltrainer_f2' }, { id: 'beauty2' },
+      { id: 'cooltrainer_f3' }, { id: 'beauty3' }, { id: 'cooltrainer_f4' },
+    ],
+  },
   Museum1F: {
     signTextOffsets: [],
     // data/events/hidden_events.asm. The argument SPRITE_FACING_UP isn't read: any facing finds them (V3 checkpoint-02c).
@@ -1479,12 +1544,23 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CeladonMansion3F: 0x82,
   CeladonMansionRoof: 0x83,
   CeladonMansionRoofHouse: 0x84,
+  // D3 checkpoint-04: Celadon Dept Store, 1F through the roof.
+  CeladonMart1F: 0x7A,
+  CeladonMart2F: 0x7B,
+  CeladonMart3F: 0x7C,
+  CeladonMart4F: 0x7D,
+  CeladonMartRoof: 0x7E,
+  CeladonMart5F: 0x88,
+  // D3 checkpoint-05: Celadon Dept Store elevator.
+  CeladonMartElevator: 0x7F,
   Route16: 0x1B,
   CeladonPokecenter: 0x85,
   CeladonDiner: 0x8A,
   CeladonChiefHouse: 0x8B,
   CeladonHotel: 0x8C,
   VermilionGym: 0x5C,
+  // D3 checkpoint-06: Erika's Gym.
+  CeladonGym: 0x86,
   VermilionDock: 0x5E,
   SSAnne1F: 0x5F,
   SSAnne2F: 0x60,
@@ -1720,8 +1796,12 @@ function readMartItems(rom: BinaryReader, mapName: string, textId: number,
     if (p + 2 + length >= rom.length || rom.readByte(p + 2 + length) !== 0xff)
       throw new Error(`${at}: count does not end at the $ff terminator`);
     return Array.from(rom.readBytes(p + 2, length), id => {
-      if (id === 0xff || id === 0 || !itemNames[id]) throw new Error(`${at}: invalid item $${id.toString(16)}`);
-      return id === 0x0f ? 'PARALYZE_HEAL' : itemNames[id];
+      const tmNumber = id >= 0xc9 && id <= 0xfa ? id - 0xc8 : undefined;
+      if (id === 0xff || id === 0 || (!itemNames[id] && tmNumber === undefined))
+        throw new Error(`${at}: invalid item $${id.toString(16)}`);
+      if (id === 0x0f) return 'PARALYZE_HEAL';
+      if (tmNumber !== undefined) return `TM${String(tmNumber).padStart(2, '0')}`;
+      return itemNames[id]!;
     });
   }
   return undefined;
@@ -2084,6 +2164,7 @@ export function resolveLastMap(mapName: string): string {
     PewterGym: 'PewterCity',
     CeruleanGym: 'CeruleanCity',
     VermilionGym: 'VermilionCity',
+    CeladonGym: 'CeladonCity',
     // scripts/Route5Gate.asm has no wLastMap write, but its only doors lead to Route 5 (LAST_MAP warps)
     Route5Gate: 'Route5',
     UndergroundPathRoute5: 'Route5', // scripts/UndergroundPathRoute5.asm sets wLastMap = ROUTE_5 on every pass
@@ -2105,6 +2186,13 @@ export function resolveLastMap(mapName: string): string {
     CeladonMansion3F: 'CeladonCity',
     CeladonMansionRoof: 'CeladonCity',
     CeladonMansionRoofHouse: 'CeladonCity',
+    CeladonMart1F: 'CeladonCity',
+    CeladonMart2F: 'CeladonCity',
+    CeladonMart3F: 'CeladonCity',
+    CeladonMart4F: 'CeladonCity',
+    CeladonMart5F: 'CeladonCity',
+    CeladonMartRoof: 'CeladonCity',
+    CeladonMartElevator: 'CeladonCity',
     Route2Gate: 'Route2',
     Route2TradeHouse: 'Route2',
     DiglettsCaveRoute11: 'Route11', // scripts/DiglettsCaveRoute11.asm forces wLastMap = ROUTE_11

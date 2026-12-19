@@ -1,0 +1,107 @@
+{
+  "name": "CeladonMartRoof",
+  "width": 10,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    54,
+    28,
+    28,
+    28,
+    28,
+    27,
+    59,
+    63,
+    63,
+    65,
+    54,
+    33,
+    29,
+    31,
+    32,
+    32,
+    60,
+    67,
+    42,
+    65,
+    54,
+    32,
+    32,
+    33,
+    29,
+    31,
+    32,
+    32,
+    32,
+    65,
+    54,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    65
+  ],
+  "borderBlock": 66,
+  "warps": [
+    {
+      "x": 15,
+      "y": 2,
+      "destMap": "CeladonMart5F",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 3,
+      "x": 10,
+      "y": 1,
+      "text": "A vending machine!\nHere's the menu!<PROMPT>"
+    },
+    {
+      "textId": 4,
+      "x": 11,
+      "y": 1,
+      "text": "A vending machine!\nHere's the menu!<PROMPT>"
+    },
+    {
+      "textId": 5,
+      "x": 12,
+      "y": 2,
+      "text": "A vending machine!\nHere's the menu!<PROMPT>"
+    },
+    {
+      "textId": 6,
+      "x": 13,
+      "y": 2,
+      "text": "ROOFTOP SQUARE:\nVENDING MACHINES"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "super_nerd",
+      "sprite": "super_nerd",
+      "x": 10,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "My sister is a\ntrainer, believe\nit or not.\fBut, she's so\nimmature, she\ndrives me nuts!",
+      "direction": "left"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "little_girl",
+      "sprite": "little_girl",
+      "x": 5,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": ""
+    }
+  ]
+}

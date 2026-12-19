@@ -1,6 +1,6 @@
-// ItemUseMedicine (engine/items/item_effects.asm) out of battle.
+// ItemUseMedicine (engine/items/item_effects.asm) out of battle, including the three beverage heals.
 // The opening, the effect, the heal animation and the white return to the bag.
-// Vitamins, PP restores and evolution stones share the party opening; drinks and X items stay gaps.
+// Vitamins, PP restores and evolution stones share the party opening through their own handlers.
 
 import { playSFX, isSoundFinished, playPikachuSoundClip } from '../audio';
 import type { BattlePokemon } from '../battle';
@@ -59,6 +59,11 @@ const STATUS_CURE: Record<string, { status: StatusCondition | 'any'; program: st
   FULL_HEAL: { status: 'any', program: 'FullHealText' },
 };
 
+const HP_RESTORE: Record<string, number> = {
+  POTION: 20, SUPER_POTION: 50, HYPER_POTION: 200,
+  FRESH_WATER: 50, SODA_POP: 60, LEMONADE: 80,
+};
+
 export interface MedicineOutcome {
   effect: 'none' | 'hp' | 'status';
   program: string;
@@ -88,7 +93,7 @@ export function applyFieldMedicine(itemId: string, mon: BattlePokemon): Medicine
   }
 
   const revive = itemId === 'REVIVE' || itemId === 'MAX_REVIVE';
-  const hpItem = revive || itemId === 'POTION' || itemId === 'SUPER_POTION' || itemId === 'HYPER_POTION'
+  const hpItem = revive || Object.prototype.hasOwnProperty.call(HP_RESTORE, itemId)
     || itemId === 'MAX_POTION' || itemId === 'FULL_RESTORE';
   if (!hpItem) return none();
 
@@ -105,9 +110,7 @@ export function applyFieldMedicine(itemId: string, mon: BattlePokemon): Medicine
   let newHp = mon.currentHp;
   if (itemId === 'REVIVE') newHp = mon.maxHp >> 1;
   else if (itemId === 'MAX_POTION' || itemId === 'FULL_RESTORE' || itemId === 'MAX_REVIVE') newHp = mon.maxHp;
-  else if (itemId === 'POTION') newHp = Math.min(mon.maxHp, mon.currentHp + 20);
-  else if (itemId === 'SUPER_POTION') newHp = Math.min(mon.maxHp, mon.currentHp + 50);
-  else newHp = Math.min(mon.maxHp, mon.currentHp + 200);
+  else newHp = Math.min(mon.maxHp, mon.currentHp + HP_RESTORE[itemId]!);
   mon.currentHp = newHp;
   if (itemId === 'FULL_RESTORE') mon.status = null;
   const respawn = revive && starterWasFainted(mon, fainted);

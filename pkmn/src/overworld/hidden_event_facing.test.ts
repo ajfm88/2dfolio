@@ -65,6 +65,7 @@ const MAP_CONSTANTS: Record<string, string> = {
   BIKE_SHOP: 'BikeShop',
   // C1 checkpoint-03: Vermilion City's hidden MAX_ETHER and the Pokecenter's two hidden events (hidden_events.asm).
   VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter', VERMILION_GYM: 'VermilionGym',
+  CELADON_GYM: 'CeladonGym',
   // C2 checkpoint-01: both hidden Kitchen trash cans and the Great Ball event (also indexed by hidden_item_coords.asm).
   SS_ANNE_KITCHEN: 'SSAnneKitchen',
   // C2 checkpoint-02: the lower-cabin Hyper Potion uses HiddenItems, which has no facing check.
@@ -209,6 +210,9 @@ describe('CheckForHiddenEvent', () => {
     expect(press(gym, 3, 11, 'up')).toEqual({ scriptId: 'PEWTER_GYM_STATUES' });
     expect(press(gym, 4, 10, 'left')).toBeNull();
     expect(press(gym, 2, 10, 'right')).toBeNull();
+    const celadon = await scene('CeladonGym');
+    expect(press(celadon, 3, 16, 'up')).toEqual({ scriptId: 'CELADON_GYM_STATUES' });
+    expect(pressFacing(celadon, 3, 15, 'left')).toBeNull();
   });
 
   it.each(['ViridianPokecenter', 'PewterPokecenter'])('%s: the bench guy answers from the right; no other side can be stood on', async map => {

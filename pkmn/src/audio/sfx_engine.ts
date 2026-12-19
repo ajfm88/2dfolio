@@ -224,7 +224,7 @@ export class SfxEngine {
         pc: 0,
         noteDelayCounter: modifiers ? 1 : 0,
         noteDelayFractional: 0,
-        dutyCycle: cryActive ? 0 : 2,
+        dutyCycle: 0, // Audio2_InitSFXVariables zeroes wChannelDutyCycles (audio/engine_2.asm:295-296)
         dutyPattern: null,
         volume: 15,
         fade: 0,
@@ -236,6 +236,9 @@ export class SfxEngine {
         cryActive,
         battle,
       };
+      // Audio2_InitSFXVariables ends with rAUD1SWEEP = AUD1SWEEP_DOWN for CHAN5 (audio/engine_2.asm:354-357): a sweep
+      // left armed by a sound cut off before its closing `pitch_sweep 0, 8` is switched off here.
+      if (ch.id === 5) this.synth.writeSweep(0x08);
       this.channels.push(state);
     }
     this._playing = this.channels.some(ch => ch.active);
@@ -399,10 +402,10 @@ export class SfxEngine {
           break;
 
         case 'duty_cycle_pattern':
-          if (ch.cryActive) {
-            ch.dutyPattern = (cmd.d0! << 6) | (cmd.d1! << 4) | (cmd.d2! << 2) | cmd.d3!;
-            ch.dutyCycle = cmd.d0!;
-          }
+          // Audio1_duty_cycle_pattern (audio/engine_1.asm:540-555), for every sound, not only cries: the pattern,
+          // its first duty for each note, and BIT_ROTATE_DUTY_CYCLE, which rotates it on frames between notes.
+          ch.dutyPattern = (cmd.d0! << 6) | (cmd.d1! << 4) | (cmd.d2! << 2) | cmd.d3!;
+          ch.dutyCycle = cmd.d0!;
           break;
 
         case 'pitch_sweep':

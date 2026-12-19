@@ -77,12 +77,20 @@
     "CeladonMansion3F": 130,
     "CeladonMansionRoof": 131,
     "CeladonMansionRoofHouse": 132,
+    "CeladonMart1F": 122,
+    "CeladonMart2F": 123,
+    "CeladonMart3F": 124,
+    "CeladonMart4F": 125,
+    "CeladonMartRoof": 126,
+    "CeladonMart5F": 136,
+    "CeladonMartElevator": 127,
     "Route16": 27,
     "CeladonPokecenter": 133,
     "CeladonDiner": 138,
     "CeladonChiefHouse": 139,
     "CeladonHotel": 140,
     "VermilionGym": 92,
+    "CeladonGym": 134,
     "VermilionDock": 94,
     "SSAnne1F": 95,
     "SSAnne2F": 96,
@@ -543,6 +551,38 @@
       14,
       71
     ],
+    "CeladonMart1F": [
+      42
+    ],
+    "CeladonMart2F": [
+      38,
+      38,
+      10,
+      13
+    ],
+    "CeladonMart3F": [
+      38,
+      55,
+      55,
+      55,
+      53
+    ],
+    "CeladonMart4F": [
+      38,
+      12,
+      4
+    ],
+    "CeladonMartRoof": [
+      12,
+      8
+    ],
+    "CeladonMart5F": [
+      16,
+      19,
+      38,
+      38
+    ],
+    "CeladonMartElevator": [],
     "Route16": [
       18,
       18,
@@ -582,6 +622,16 @@
       12,
       19,
       36
+    ],
+    "CeladonGym": [
+      27,
+      6,
+      15,
+      6,
+      15,
+      6,
+      15,
+      6
     ],
     "VermilionDock": [],
     "SSAnne1F": [

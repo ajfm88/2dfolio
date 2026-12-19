@@ -757,7 +757,7 @@ describe('Audio: the key-item jingle and the PC sounds (A5b3)', () => {
     }
   });
 
-  it('only save, turn_on_pc and enter_pc differ between audio banks $02 and $1f', () => {
+  it('only save, turn_on_pc, enter_pc and safari_zone_pa differ between audio banks $02 and $1f', () => {
     // A5c2 CP2: compare the bank-$02 entries only; RUN exists exclusively in bank $08.
     // heal_hp and heal_ailment (A5b7c2) match across the two banks.
     // The decoder normalizes sound_call/sound_loop pointers to command indices.
@@ -765,7 +765,7 @@ describe('Audio: the key-item jingle and the PC sounds (A5b3)', () => {
       return JSON.stringify(extractSfxAt(rom, 0x02, header.addr)) !==
         JSON.stringify(extractSfxAt(rom, 0x1f, header.addr));
     }).map(([name]) => name).sort();
-    expect(different).toEqual(['enter_pc', 'save', 'turn_on_pc']);
+    expect(different).toEqual(['enter_pc', 'safari_zone_pa', 'save', 'turn_on_pc']);
   });
 
   for (const [bank, endings] of [
@@ -833,8 +833,9 @@ describe('Audio: the Audio 3 copies that differ from Audio 1 (V5g1 checkpoint-01
   it('every bank-$02 sound whose Audio 3 body differs has its copy extracted', () => {
     const different = Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x02).filter(([, header]) =>
       JSON.stringify(extractSfxAt(rom, 0x02, header.addr)) !== JSON.stringify(extractSfxAt(rom, 0x1f, header.addr)),
-    ).map(([name]) => `${name}_3`).sort();
-    // Opening checkpoint-01: Audio 3 also holds three sounds no other bank has; they keep pret's names.
+    ).map(([name]) => name).filter(name => name !== 'safari_zone_pa').map(name => `${name}_3`).sort();
+    // Safari Zone PA has no Audio 3 copy. Opening checkpoint-01: Audio 3 also holds three sounds no other bank has;
+    // they keep pret's names.
     const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star'];
     expect(Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x1f).map(([name]) => name).sort())
       .toEqual([...different, ...audio3Only].sort());
@@ -970,12 +971,17 @@ describe('Audio: the SFX each bank plays for the field\'s ids (V5g1 checkpoint-0
         const body = JSON.parse(JSON.stringify(extractSfxAt(rom, bank, 0x4000 + id * 3)));
         const hits = files.filter(([, data]) => isDeepStrictEqual(data, body)).map(([name]) => name);
         if (hits.length > 1) {
-          // Checkpoint-01b extracts SFX_Battle_22 separately; its body is the same as this field-only intro SFX.
-          expect([bank, id]).toEqual([0x1f, 0xbc]);
-          expect([...hits].sort()).toEqual(['battle_22', 'intro_crash']);
+          // SFX_Battle_22 shares its body with intro_crash in both bank-$08's $b9 slot and bank-$1f's $bc slot.
+          if (bank === 0x08 && id === 0xb9) {
+            expect([...hits].sort()).toEqual(['battle_22', 'intro_crash']);
+          } else {
+            expect([bank, id]).toEqual([0x1f, 0xbc]);
+            expect([...hits].sort()).toEqual(['battle_22', 'intro_crash']);
+          }
         }
         // Move-only files use MOVE_SFX_FILES and must not shadow the field lookup in SFX_FILES.
-        const fieldHits = hits.filter(name => !moveOnlyFiles.has(name));
+        // In bank $08, id $b9 is Battle_22 (from MOVE_SFX_FILES), even though its body is intro_crash too.
+        const fieldHits = hits.filter(name => !moveOnlyFiles.has(name) && !(bank === 0x08 && id === 0xb9 && name === 'intro_crash'));
         expect(fieldHits.length, `$${bank.toString(16)}:$${id.toString(16)}`).toBeLessThanOrEqual(1);
         if (fieldHits.length) computed[bank][id] = fieldHits[0];
       }
@@ -1145,6 +1151,10 @@ describe('Map extraction', () => {
     // D3 checkpoint-02: Celadon City, four buildings, and Route 16 scenery.
     'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
     'Route16', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
+    // D3 checkpoint-06: Celadon Gym.
+    'CeladonGym',
+    // D3 checkpoint-04: the five Dept Store floors and roof.
+    'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMart5F', 'CeladonMartRoof', 'CeladonMartElevator',
     // C2 checkpoint-01/02: the Dock, S.S. Anne decks, cabins and B1F.
     // Checkpoint-03 adds 2F, its cabins, 3F and the Bow; checkpoint-04 adds the Captain's room.
     'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
@@ -1196,7 +1206,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 108 maps', () => {
+  it('should extract all 116 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

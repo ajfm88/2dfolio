@@ -1,0 +1,200 @@
+{
+  "name": "CeladonMart3F",
+  "width": 10,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    12,
+    13,
+    36,
+    36,
+    36,
+    36,
+    2,
+    37,
+    3,
+    14,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    18,
+    11,
+    4,
+    5,
+    6,
+    11,
+    11,
+    16,
+    17,
+    17,
+    17,
+    11,
+    4,
+    5,
+    6,
+    11,
+    11,
+    20,
+    11,
+    10,
+    10
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 12,
+      "y": 1,
+      "destMap": "CeladonMart4F",
+      "destWarpId": 0
+    },
+    {
+      "x": 16,
+      "y": 1,
+      "destMap": "CeladonMart2F",
+      "destWarpId": 1
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "destMap": "CeladonMartElevator",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 6,
+      "x": 2,
+      "y": 4,
+      "text": "It's an SNES!"
+    },
+    {
+      "textId": 7,
+      "x": 3,
+      "y": 4,
+      "text": "An RPG! There's\nno time for that!"
+    },
+    {
+      "textId": 8,
+      "x": 5,
+      "y": 4,
+      "text": "It's an SNES!"
+    },
+    {
+      "textId": 9,
+      "x": 6,
+      "y": 4,
+      "text": "A sports game!\nDad'll like that!"
+    },
+    {
+      "textId": 10,
+      "x": 2,
+      "y": 6,
+      "text": "It's an SNES!"
+    },
+    {
+      "textId": 11,
+      "x": 3,
+      "y": 6,
+      "text": "A puzzle game!\nLooks addictive!"
+    },
+    {
+      "textId": 12,
+      "x": 5,
+      "y": 6,
+      "text": "It's an SNES!"
+    },
+    {
+      "textId": 13,
+      "x": 6,
+      "y": 6,
+      "text": "A fighting game!\nLooks tough!"
+    },
+    {
+      "textId": 14,
+      "x": 14,
+      "y": 1,
+      "text": "3F: TV GAME SHOP"
+    },
+    {
+      "textId": 15,
+      "x": 4,
+      "y": 1,
+      "text": "Red and Blue!\nBoth are POKéMON!"
+    },
+    {
+      "textId": 16,
+      "x": 6,
+      "y": 1,
+      "text": "Red and Blue!\nBoth are POKéMON!"
+    },
+    {
+      "textId": 17,
+      "x": 10,
+      "y": 1,
+      "text": "Red and Blue!\nBoth are POKéMON!"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 16,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gameboy_kid1",
+      "sprite": "gameboy_kid",
+      "x": 11,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "Captured POKéMON\nare registered\nwith an ID No.\nand OT, the name\nof the Original\nTrainer that\ncaught it!",
+      "direction": "right"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "gameboy_kid2",
+      "sprite": "gameboy_kid",
+      "x": 7,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "All right!\fMy buddy's going\nto trade me his\nKANGASKHAN for my\nGRAVELER!",
+      "direction": "down"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "gameboy_kid3",
+      "sprite": "gameboy_kid",
+      "x": 8,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Come on GRAVELER!\fI love GRAVELER!\nI collect them!\fHuh?\fGRAVELER turned\ninto a different\nPOKéMON!",
+      "direction": "down"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "little_boy",
+      "sprite": "little_boy",
+      "x": 2,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "You can identify\nPOKéMON you got\nin trades by\ntheir ID Numbers!",
+      "direction": "up"
+    }
+  ]
+}

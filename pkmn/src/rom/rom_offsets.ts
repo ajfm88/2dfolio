@@ -457,6 +457,17 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeladonMansion3F: { offset: symToOffset(0x12, 0x46cc), bank: 0x12, count: 8 },
   CeladonMansionRoof: { offset: symToOffset(0x12, 0x4871), bank: 0x12, count: 1 },
   CeladonMansionRoofHouse: { offset: symToOffset(0x07, 0x5646), bank: 0x07, count: 2 },
+  // D3 checkpoint-04 (scripts/CeladonMart*.asm).
+  CeladonMart1F: { offset: symToOffset(0x11, 0x42c7), bank: 0x11, count: 3 },
+  CeladonMart2F: { offset: symToOffset(0x15, 0x60e8), bank: 0x15, count: 5 },
+  CeladonMart3F: { offset: symToOffset(0x12, 0x4166), bank: 0x12, count: 17 },
+  CeladonMart4F: { offset: symToOffset(0x12, 0x4260), bank: 0x12, count: 4 },
+  CeladonMart5F: { offset: symToOffset(0x12, 0x508f), bank: 0x12, count: 5 },
+  CeladonMartRoof: { offset: symToOffset(0x12, 0x4466), bank: 0x12, count: 6 },
+  // D3 checkpoint-05 (scripts/CeladonMartElevator.asm).
+  CeladonMartElevator: { offset: symToOffset(0x12, 0x4567), bank: 0x12, count: 1 },
+  // D3 checkpoint-06 (scripts/CeladonGym.asm).
+  CeladonGym: { offset: symToOffset(0x12, 0x49bd), bank: 0x12, count: 11 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
