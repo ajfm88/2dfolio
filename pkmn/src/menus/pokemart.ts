@@ -17,6 +17,31 @@ import { writeBcd } from './tile_surface';
 import type { MenuBoxLayout } from '../script/types';
 
 const MONEY = { bytes: 3, suppressZero: true, leftAlign: false, moneySign: true } as const;
+const GAME_CORNER_MONEY = { bytes: 3, suppressZero: true, leftAlign: false, moneySign: true } as const;
+const GAME_CORNER_COINS = { bytes: 2, suppressZero: true, leftAlign: false, moneySign: false } as const;
+const PRIZE_ROOM_COINS = { bytes: 2, suppressZero: true, leftAlign: false, moneySign: false } as const;
+
+/** GameCornerDrawCoinBox (scripts/GameCorner.asm): border 11,0; five rows by seven columns. */
+export function gameCornerCoinBoxLayout(money: number, coins: number): MenuBoxLayout {
+  const labels: MenuBoxLayout['labels'] = [
+    { x: 12, y: 2, text: 'MONEY' }, { x: 12, y: 4, text: 'COIN' },
+  ];
+  const surface = { at: () => null, put: (x: number, y: number, value: string | number | null) => {
+    if (typeof value === 'string' && value !== ' ') labels.push({ x, y, text: value });
+  } };
+  writeBcd(surface, 12, 3, money, GAME_CORNER_MONEY);
+  writeBcd(surface, 15, 5, coins, GAME_CORNER_COINS);
+  return { x: 11, y: 0, width: 9, height: 7, labels };
+}
+
+/** PrintPrizePrice (engine/events/prize_menu.asm): the Prize Room has only a 1×7 COIN box. */
+export function prizeRoomCoinBoxLayout(coins: number): MenuBoxLayout {
+  const labels: MenuBoxLayout['labels'] = [{ x: 12, y: 0, text: 'COIN' }];
+  writeBcd({ at: () => ' ', put: (x, y, value) => {
+    if (typeof value === 'string' && value !== ' ') labels.push({ x, y, text: value });
+  } }, 13, 1, coins, PRIZE_ROOM_COINS);
+  return { x: 11, y: 0, width: 9, height: 3, labels };
+}
 
 /** DisplayMoneyBox as a script menu box: the Mart's drawMoney geometry (TextBoxBorder 11,0, 1×7; "MONEY" at (13,0);
  *  PrintBCDNumber at (12,1)) with the same digit rule, for scripts outside the Mart (V3 checkpoint-02a). */

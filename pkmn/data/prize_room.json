@@ -1,0 +1,108 @@
+{
+  "windows": [
+    {
+      "kind": "pokemon",
+      "prizes": [
+        {
+          "kind": "pokemon",
+          "id": 148,
+          "name": "ABRA",
+          "price": 230,
+          "level": 15
+        },
+        {
+          "kind": "pokemon",
+          "id": 82,
+          "name": "VULPIX",
+          "price": 1000,
+          "level": 18
+        },
+        {
+          "kind": "pokemon",
+          "id": 101,
+          "name": "WIGGLYTUFF",
+          "price": 2680,
+          "level": 22
+        }
+      ]
+    },
+    {
+      "kind": "pokemon",
+      "prizes": [
+        {
+          "kind": "pokemon",
+          "id": 26,
+          "name": "SCYTHER",
+          "price": 6500,
+          "level": 30
+        },
+        {
+          "kind": "pokemon",
+          "id": 29,
+          "name": "PINSIR",
+          "price": 6500,
+          "level": 30
+        },
+        {
+          "kind": "pokemon",
+          "id": 170,
+          "name": "PORYGON",
+          "price": 9999,
+          "level": 26
+        }
+      ]
+    },
+    {
+      "kind": "tm",
+      "prizes": [
+        {
+          "kind": "tm",
+          "id": 223,
+          "itemId": "TM23",
+          "name": "TM23",
+          "price": 3300
+        },
+        {
+          "kind": "tm",
+          "id": 215,
+          "itemId": "TM15",
+          "name": "TM15",
+          "price": 5500
+        },
+        {
+          "kind": "tm",
+          "id": 250,
+          "itemId": "TM50",
+          "name": "TM50",
+          "price": 7700
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "species": 148,
+      "level": 15
+    },
+    {
+      "species": 82,
+      "level": 18
+    },
+    {
+      "species": 101,
+      "level": 22
+    },
+    {
+      "species": 26,
+      "level": 30
+    },
+    {
+      "species": 29,
+      "level": 30
+    },
+    {
+      "species": 170,
+      "level": 26
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "channels": [
+    {
+      "id": 5,
+      "commands": [
+        {
+          "cmd": "duty_cycle",
+          "value": 2
+        },
+        {
+          "cmd": "square_note",
+          "length": 1,
+          "volume": 15,
+          "fade": 2,
+          "frequency": 1696
+        },
+        {
+          "cmd": "square_note",
+          "length": 1,
+          "volume": 15,
+          "fade": 2,
+          "frequency": 1760
+        },
+        {
+          "cmd": "square_note",
+          "length": 8,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1792
+        },
+        {
+          "cmd": "sound_ret"
+        }
+      ]
+    }
+  ]
+}

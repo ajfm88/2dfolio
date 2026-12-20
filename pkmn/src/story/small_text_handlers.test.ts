@@ -252,6 +252,7 @@ describe('small handlers from the cartridge branches', () => {
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
+    excluded['GameCorner:11'] = 'D4 later checkpoint: Rocket and poster story is deferred with no fallback dialogue';
     for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
     for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
@@ -281,7 +282,9 @@ describe('small handlers from the cartridge branches', () => {
     // D2 checkpoint-01 adds eight registered Lavender building calls and defers the receptionist and Mr Fuji: 216 + 10 = 226. D2 checkpoint-02 adds the 2F rival: 226 + 1 = 227; checkpoint-03 adds six generic headers/four pickups, and checkpoint-04 adds seven headers/five pickups (→ 247). D3 checkpoint-01 adds nine Route 8 trainer-header IDs and two gate-talk IDs (→ 258); checkpoint-02 adds eleven counted calls: the TM41 handler, Center nurse/receptionist/Chansey, Diner gift and six Route 16 trainer headers (→ 269).
     // D3 checkpoint-03 adds six Mansion handlers (269 to 275). Checkpoint-04 adds five clerk scripts, TM18, the roof girl and three vending scripts (275 to 285).
     // D3 checkpoint-06 adds CeladonGym text IDs 1-8 (286 -> 294).
-    expect(seen).toHaveLength(294);
+    // D4 checkpoint-01 adds six Game Corner handler calls at text IDs 2, 5, 7, 9, 10 and 11 (294 -> 300).
+    // D4 checkpoint-02 adds the Prize Room's three prize-list signs at text IDs 3-5 (300 -> 303).
+    expect(seen).toHaveLength(303);
     expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
       'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);
     expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([

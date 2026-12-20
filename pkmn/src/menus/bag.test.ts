@@ -490,8 +490,10 @@ describe('StartMenu_Item', () => {
     expect(key.tiles.at(16, 10)).not.toBe('×');
   });
 
-  function chooseUse(menu: ReturnType<typeof rig>): void {
-    menu.session.open(menu.bag);
+  function chooseUse(menu: ReturnType<typeof rig>, playerCoins?: number): void {
+    menu.session.open(menu.bag, [], playerCoins === undefined ? null : {
+      mapName: 'PalletTown', tileset: 'OVERWORLD', onEscapeRopeStart: () => {}, playerCoins,
+    });
     menu.frames(15);
     menu.press('a');
     menu.frame();
@@ -537,9 +539,9 @@ describe('StartMenu_Item', () => {
     expect(menu.transfer.enabled).toBe(false);
   });
 
-  it('USE on the COIN CASE prints 0 coins, waits, and returns to the list', () => {
+  it.each([0, 1234])('USE on the COIN CASE prints the saved count %i, waits, and returns to the list', playerCoins => {
     const menu = rig([{ id: 'COIN_CASE', count: 1 }]);
-    chooseUse(menu);
+    chooseUse(menu, playerCoins);
     vi.mocked(isHeld).mockReturnValue(false); // release the A that chose USE
     expect(menu.textBox.active).toBe(true);
     for (let frame = 0; frame < 300 && !menu.textBox.isWaitingForInput; frame++) menu.frame();
@@ -548,7 +550,7 @@ describe('StartMenu_Item', () => {
     expect(menu.textBox.isWaitingForInput).toBe(true);
     const shown = menu.textBox.saveScreen().buffer.join('');
     expect(shown).toContain('Coins');
-    expect(shown.match(/\d+/g)).toEqual(['0']);
+    expect(shown.match(/\d+/g)).toEqual([String(playerCoins)]);
     menu.frames(60);
     expect(menu.textBox.isWaitingForInput).toBe(true); // it stays until a button is pressed
     for (let frame = 0; frame < 300 && (menu.textBox.isWaitingForInput || !menu.textBox.isComplete); frame++) {

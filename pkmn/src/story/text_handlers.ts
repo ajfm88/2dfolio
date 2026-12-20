@@ -15,6 +15,14 @@ export interface TextHandlerContext {
   findNpc?: (id: string) => Npc | undefined;
   /** SetLastBlackoutMap belongs to the Pokécenter nurse only; Mom must not call this. */
   onHeal?: () => void;
+  /** DisplayTextID's zero-based ROM-order hidden-event row, where a script uses one. */
+  eventIndex?: number;
+  /** GameCornerSelectLuckySlotMachine's transient wLuckySlotHiddenEventIndex. */
+  luckySlotHiddenEventIndex?: number;
+  /** Current wPlayerCoins for interaction checks that happen before a script opens. */
+  playerCoins?: number;
+  /** DisplayTextID's hTextID, passed to scripts that multiplex one call across table entries. */
+  textId?: number;
   /** The talked-to clerk's inventory. DisplayPokemartDialogue's LoadItemList. */
   shopItems?: string[];
   /** VermilionGym_Script's BIT_CUR_MAP_LOADED_2, set by opening lock two before its text. */

@@ -26,6 +26,7 @@ import { battleMusicFor } from './battle_music';
 import { setLowHealthAlarm, setLowHealthChannel5 } from './low_health_alarm';
 import { cryEntry, getCryData, playCryProgram } from './cries';
 import { isCry, sfxModifiers } from './sfx_modifiers';
+import { musicAudioControl } from './music_audio_control';
 import type { Program } from '../battle/battle_menu_context';
 import { PIKACHU_PCM_HZ, clipFrozenFrames, clipMissedVBlanks, decodePikachuClip } from './pikachu_pcm';
 import type { PikachuClip, PikachuClipFile } from './pikachu_pcm';
@@ -103,6 +104,7 @@ export function initAudio(): void {
   initialized = true;
   synth = new GBSynthesizer();
   engine = new MusicEngine(synth);
+  engine.audioControl = musicAudioControl;
   sfxEngine = new SfxEngine(synth);
   requests = new PlaySound(engineHost(synth, engine, sfxEngine, determineAudioFunction,
     () => soundFinished(sfxEngine, engine, pendingSfx), () => { musicSeq++; }));
@@ -114,6 +116,8 @@ export function initAudio(): void {
     engine?.releaseChannel(hwChannel);
   };
 }
+
+export { getMuteAudioAndPauseMusic, setMuteAudioAndPauseMusic } from './music_audio_control';
 
 /**
  * Resume audio after user interaction (required by browser autoplay policy).

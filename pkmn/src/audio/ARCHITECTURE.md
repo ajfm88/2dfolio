@@ -288,3 +288,9 @@ Each collision bump arms `pitch_sweep 5, -2` and is cut off before its closing `
 cartridge, StopAllAudio, starting music (InitMusicVariables) and a CHAN5 SFX (InitSFXVariables) write
 `rAUD1SWEEP = $08`, so the sweep is off again (`engine_2.asm:260, 354-357, 367`). Before the D3 walkthrough the
 port skipped those writes, and the map music after a ride slid out of tune (`pulse_sweep.test.ts`).
+
+## Game Corner slot sounds (D4 checkpoint-03a)
+
+Audio 3 headers at bank `$1f` are extracted as `slots_stop_wheel` `$be` (`1f:423a`), `slots_reward` `$bf` (`1f:423d`) and `slots_new_spin` `$c0` (`1f:4240`). The slot session requests new-spin after the prior sound finishes and stop-wheel for every accepted A stop; it leaves Game Corner music running. `slots_reward` is extracted and mapped for checkpoint-03b's payout loop, but 03a does not play it. ROM tests compare each header and file; the audio facade test checks that the new-spin and stop-wheel bodies start on the expected channels with their cartridge IDs while Game Corner music continues.
+
+Checkpoint-03b plays `get_key_item` ($94) for BAR and `get_item2` ($89) after the 7's “Yeah!” pause, while Game Corner music keeps the current bank at Audio 3 ($1f). `SFX_FILES[$1f]` maps those bank-sensitive headers to their committed SFX bodies; the slot reward beep is $bf. Payout sets the shared `musicAudioControl` byte to 1 before waiting for the jingle, so the page's MusicEngine pauses while its SFX engine remains active. The battle adapter and overworld music use that same byte; the slot session clears it after payout or refusal.

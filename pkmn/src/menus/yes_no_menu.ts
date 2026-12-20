@@ -21,9 +21,9 @@ export class YesNoMenu {
   private readDelay = 0;
   private answerDelay = 0;
   private answer: 'yes' | 'no' | null = null;
-  private position: 'left' | 'right' = 'right';
+  private position: 'left' | 'right' | 'bottomRight' = 'right';
 
-  show(opts: { pokeCenter?: boolean; actualRead?: boolean; silent?: boolean; position?: 'left' | 'right' } = {}): void {
+  show(opts: { pokeCenter?: boolean; actualRead?: boolean; silent?: boolean; position?: 'left' | 'right' | 'bottomRight' } = {}): void {
     this.cursor = 0;
     this.pokeCenter = opts.pokeCenter ?? false;
     this.actualRead = opts.actualRead ?? false;
@@ -77,7 +77,7 @@ export class YesNoMenu {
   render(): void {
     // YesNoChoicePokeCenter (home/yes_no.asm): HEAL/CANCEL at tile (11,6).
     const x = this.pokeCenter ? 11 * TILE_SIZE : this.position === 'left' ? 0 : MENU_X;
-    const y = this.pokeCenter ? 6 * TILE_SIZE : MENU_Y;
+    const y = this.pokeCenter ? 6 * TILE_SIZE : this.position === 'bottomRight' ? 12 * TILE_SIZE : MENU_Y;
     const width = this.pokeCenter ? 9 * TILE_SIZE : MENU_W;
     drawBox(x, y, width, this.pokeCenter ? 6 * TILE_SIZE : MENU_H);
 

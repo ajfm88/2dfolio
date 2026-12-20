@@ -124,11 +124,12 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('PalletTown')).toEqual([{ object: 1, index: 0 }]);
     expect(toggleableObjectList('ViridianForest')).toEqual([{ object: 7, index: 0x64 }, { object: 8, index: 0x65 }, { object: 9, index: 0x66 }]);
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
+    expect(toggleableObjectList('GameCorner')).toEqual([{ object: 11, index: 0x46 }]);
     const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
-    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
+    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
       'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(67);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(68);
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
@@ -267,6 +268,7 @@ describe('older saves (migration)', () => {
     arrived.push('SSAnne2F:rival', 'SSAnne2FRooms:max_ether', 'SSAnne2FRooms:rare_candy');
     arrived.push('Route16:snorlax'); // Route 16 was not present in saves from before its scenery extraction.
     arrived.push('CeladonMansionRoofHouse:eevee'); // The new Mansion map had no legacy hiddenObjects key.
+    arrived.push('GameCorner:rocket'); // This newly extracted map has no legacy hiddenObjects key.
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

@@ -6,7 +6,7 @@ import { isHeld, syncJoypadRead } from '../input';
 import { charToTile, extraCharToTile } from './charmap';
 import { TextScreen, TEXT_A, TEXT_B, TEXT_BUFFER_SIZE } from './text_printer';
 import { TextProgramRunner } from './text_runner';
-import type { TextBindings, TextReturn, TextRunnerOptions } from './text_runner';
+import type { TextAsmEntry, TextBindings, TextReturn, TextRunnerOptions } from './text_runner';
 import { getTextPrograms } from './program_data';
 import { CloseSequence } from './close_sequence';
 import { setOpeningSpriteUpdates } from '../overworld/ui_entry';
@@ -78,25 +78,26 @@ export function useBorderTiles(canvas: HTMLCanvasElement): void { borderCanvas =
 
 /** Draw a tile-based border box at any position (reusable for battle text, menus, etc.).
  *  widthTiles and heightTiles include the border tiles themselves. */
-export function drawTileBorder(x: number, y: number, widthTiles: number, heightTiles: number): void {
-  if (!borderCanvas) return;
+export function drawTileBorder(x: number, y: number, widthTiles: number, heightTiles: number,
+  paletteCanvas: HTMLCanvasElement | null = borderCanvas): void {
+  if (!paletteCanvas) return;
   // Top row
-  drawTile(borderCanvas, BORDER_TL, x, y);
+  drawTile(paletteCanvas, BORDER_TL, x, y);
   for (let i = 1; i < widthTiles - 1; i++) {
-    drawTile(borderCanvas, BORDER_H, x + i * TILE_SIZE, y);
+    drawTile(paletteCanvas, BORDER_H, x + i * TILE_SIZE, y);
   }
-  drawTile(borderCanvas, BORDER_TR, x + (widthTiles - 1) * TILE_SIZE, y);
+  drawTile(paletteCanvas, BORDER_TR, x + (widthTiles - 1) * TILE_SIZE, y);
   // Middle rows
   for (let row = 1; row < heightTiles - 1; row++) {
-    drawTile(borderCanvas, BORDER_V, x, y + row * TILE_SIZE);
-    drawTile(borderCanvas, BORDER_V, x + (widthTiles - 1) * TILE_SIZE, y + row * TILE_SIZE);
+    drawTile(paletteCanvas, BORDER_V, x, y + row * TILE_SIZE);
+    drawTile(paletteCanvas, BORDER_V, x + (widthTiles - 1) * TILE_SIZE, y + row * TILE_SIZE);
   }
   // Bottom row
-  drawTile(borderCanvas, BORDER_BL, x, y + (heightTiles - 1) * TILE_SIZE);
+  drawTile(paletteCanvas, BORDER_BL, x, y + (heightTiles - 1) * TILE_SIZE);
   for (let i = 1; i < widthTiles - 1; i++) {
-    drawTile(borderCanvas, BORDER_H, x + i * TILE_SIZE, y + (heightTiles - 1) * TILE_SIZE);
+    drawTile(paletteCanvas, BORDER_H, x + i * TILE_SIZE, y + (heightTiles - 1) * TILE_SIZE);
   }
-  drawTile(borderCanvas, BORDER_BR, x + (widthTiles - 1) * TILE_SIZE, y + (heightTiles - 1) * TILE_SIZE);
+  drawTile(paletteCanvas, BORDER_BR, x + (widthTiles - 1) * TILE_SIZE, y + (heightTiles - 1) * TILE_SIZE);
 }
 
 export function getFontCanvas(): HTMLCanvasElement | null {
@@ -206,6 +207,17 @@ export class TextBox {
     this.border = saved.border;
   }
   restoreFacingAtClose(fn: () => void): void { this.closeStart = fn; }
+
+  /** The slot machine's text_asm moves BC past its raw two-by-two BG symbol. */
+  setCursor(column: number, row: number): void {
+    if (!this.active || !this.screen) throw new Error('text cursor requires an open display');
+    this.screen.setBc(column, row);
+  }
+  /** Write one glyph at a cartridge screen coordinate without changing BC. */
+  writeAt(column: number, row: number, glyph: string): void {
+    if (!this.active || !this.screen) throw new Error('text tile write requires an open display');
+    this.screen.writeAt(column, row, glyph);
+  }
   /** Runs `fn` after any restore already queued for this close. */
   alsoAtClose(fn: () => void): void {
     const before = this.closeStart;
@@ -246,7 +258,8 @@ export class TextBox {
     setOpeningSpriteUpdates(opts.spriteUpdate ?? true);
     yield* this.screen!.delay(20);
   }
-  print(source: TextSource, opts: { box?: 'new' | 'keep'; bindings?: TextBindings; noDelay?: boolean } = {}): void {
+  print(source: TextSource, opts: TextRunnerOptions & { box?: 'new' | 'keep'; bindings?: TextBindings;
+    noDelay?: boolean; asmEntry?: TextAsmEntry } = {}): void {
     if (!this.active || !this.screen) throw new Error('PrintText requires an open display');
     this.textComplete = false;
     this.start(this.printing(source, opts));
@@ -258,7 +271,8 @@ export class TextBox {
     this.textComplete = false;
     this.start(this.printing(source, { box: 'new', ...opts }));
   }
-  private *printing(source: TextSource, opts: TextRunnerOptions & { box?: 'new' | 'keep'; bindings?: TextBindings; noDelay?: boolean }): Generator<void> {
+  private *printing(source: TextSource, opts: TextRunnerOptions & { box?: 'new' | 'keep'; bindings?: TextBindings;
+    noDelay?: boolean; asmEntry?: TextAsmEntry }): Generator<void> {
     const screen = this.screen!;
     this._phase = 'printing';
     if ((opts.box ?? 'new') === 'new') {
@@ -271,7 +285,9 @@ export class TextBox {
       const runner = new TextProgramRunner(screen, getTextPrograms(), this.ports());
       runner.setBattleNames(opts.actors);
       for (const [label, handler] of Object.entries(opts.asm ?? {})) runner.registerAsm(label, handler);
-      this.textReturn = yield* runner.run(source.program, opts.bindings, opts.noDelay, opts.asmContinuations);
+      this.textReturn = opts.asmEntry
+        ? yield* runner.runAsmEntry(opts.asmEntry, opts.bindings, opts.noDelay, opts.asmContinuations)
+        : yield* runner.run(source.program, opts.bindings, opts.noDelay, opts.asmContinuations);
     } else {
       yield* screen.placeString(substituteNames(source.text), opts.noDelay);
       this.textReturn = 'returned';
@@ -281,6 +297,15 @@ export class TextBox {
   waitSilent(): void { this.start(this.silentWait()); }
   /** WaitForTextScrollButtonPress, with its blinking arrow and no scroll sound. */
   waitScrollButton(): void { this.start(this.screen!.waitButton(true)); }
+  /** TextCommand_PAUSE: one joypad read, then thirty frames unless A or B is held. */
+  pauseTextCommand(): void {
+    if (!this.active || !this.screen) throw new Error('text pause requires an open display');
+    this.start(this.pauseCommand());
+  }
+  private *pauseCommand(): Generator<void> {
+    this.screen!.read();
+    if (!(this.screen!.held & (TEXT_A | TEXT_B))) yield* this.screen!.delay(30);
+  }
   private *silentWait(): Generator<void> {
     this._phase = 'waiting'; this.finalWait = true;
     yield* this.screen!.waitButton(false);
@@ -350,26 +375,28 @@ export class TextBox {
     this.frame++;
     if (!this.complete) this.advance();
   }
-  render(): void {
+  render(palette: { fontCanvas: HTMLCanvasElement; borderCanvas: HTMLCanvasElement } | null = null): void {
     if (!this._active) return;
-    this.renderRetained();
+    this.renderRetained(palette);
   }
   /** Draw the last PrintText picture after its prompt has released ownership. Cut's VRAM latch uses this. */
-  renderRetained(): void {
-    if (!fontCanvas || !this.border) return;
+  renderRetained(palette: { fontCanvas: HTMLCanvasElement; borderCanvas: HTMLCanvasElement } | null = null): void {
+    const activeFontCanvas = palette?.fontCanvas ?? fontCanvas;
+    const activeBorderCanvas = palette?.borderCanvas ?? borderCanvas;
+    if (!activeFontCanvas || !this.border) return;
     // DisplayTextIDInit's font-loaded UpdateSprites sees the logical border at T,
     // even though the window does not become visible until render T+3 (scanout T+4).
     uiTiles.cover(BOX_X, BOX_Y, GB_WIDTH, BOX_HEIGHT * TILE_SIZE);
     if (this.closing && !this.closeSequence!.firstFrame) return;
     if (this.mode === 'displayTextID' && this.frame < 3 && !this.windowUp) return;
     fillRect(BOX_X, BOX_Y, GB_WIDTH, BOX_HEIGHT * TILE_SIZE, 0);
-    drawTileBorder(BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT);
+    drawTileBorder(BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT, activeBorderCanvas);
     for (let row = 1; row <= 4; row++) {
       for (let col = 1; col <= BOX_TEXT_WIDTH; col++) {
         const glyph = this.visible[row * 20 + col];
         const extra = extraCharToTile(glyph);
         const tile = extra >= 0 ? extra : charToTile(glyph);
-        const canvas = extra >= 0 ? borderCanvas : fontCanvas;
+        const canvas = extra >= 0 ? activeBorderCanvas : activeFontCanvas;
         if (tile >= 0 && canvas) drawTile(canvas, tile, col * TILE_SIZE, BOX_Y + row * TILE_SIZE);
       }
     }

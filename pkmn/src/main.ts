@@ -80,7 +80,7 @@ import { initAudio, resumeAudio, playMusic, stopMusic, tickAudio, playSFX, suspe
   playMusicNew, playDefaultMusic, playDefaultMusicFadeOutCurrent, restoreNurseMusic, updateMusic6Times,
   fadeOutAndStopMusic, isAudioFadingOut, stopAllSounds, isSoundFinished, preloadMusic, playBattleMusic,
   holdAudioClock, playCry, requestCry, startPikachuClip, playPikachuSoundClip, loadPikachuClip,
-  setMasterVolume } from "./audio";
+  setMasterVolume, setMuteAudioAndPauseMusic } from "./audio";
 import { isNoMapMusic, setNoMapMusic, setNoAudioFadeOut } from "./audio/audio_flags";
 import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, initTouchControls } from "./input";
 import { MapDialogue } from './text/map_dialogue';
@@ -166,7 +166,7 @@ import {
 import { NUM_BOXES, isFieldStatusStarter, type BoxedPokemon } from "./pokemon_storage";
 import { ClearSaveDialogue } from "./menus/clear_save_dialogue";
 import { Boot } from "./menus/boot";
-import { setFastTextDelay } from "./text/text_flags";
+import { setFastTextDelay, setNoTextDelay } from "./text/text_flags";
 import { setBattleAndStartSavedMenuItem } from './list_state';
 import type { StartReturn } from './menus/start_menu';
 import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, hasSavedGame, type SaveData } from "./save";
@@ -177,6 +177,11 @@ import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreM
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
+import { loadPrizeRoomData } from './story/prize_room_data';
+import { loadSlotMachineData, getSlotMachineData } from './story/slot_machine_data';
+import { SlotMachineScreen, drawSlotMachineUi, loadSlotMachinePaletteAssets, useSlotMachinePaletteAssets } from './menus/slot_machine';
+import { SlotMachineSession } from './menus/slot_machine_session';
+import { overworldRandom } from './overworld/overworld_random';
 import { markSeen, markOwned, isOwned, getSeenList, getOwnedList, getOwnedCount, restorePokedex } from "./pokedex_state";
 import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
@@ -237,6 +242,7 @@ type GameState =
   | "dex"
   | "field_pokedex"
   | "field_pokedex_return"
+  | "slot_machine"
   | "trade"
   | "evolution"
   | "battle_return"
@@ -318,6 +324,17 @@ let currentPcBox = 0;
 
 // Player's money
 let playerMoney = 3000;
+let playerCoins = 0;
+
+type SlotMachineStage = 'whiteIn' | 'playing' | 'whiteOut' | 'restoring' | 'returnDelay';
+interface SlotMachineRuntime {
+  chance: number;
+  stage: SlotMachineStage;
+  frames: number;
+  screen: SlotMachineScreen | null;
+  session: SlotMachineSession | null;
+}
+let slotMachineRuntime: SlotMachineRuntime | null = null;
 
 // Defeated trainers tracked globally (persisted across map loads)
 const defeatedTrainers = new Set<string>();
@@ -601,6 +618,9 @@ async function init(): Promise<void> {
     fetch('item_names.json').then(r => r.ok ? r.json() : {}).then(names => initItemNames(names)),
     loadGameText(),
     loadTextPrograms(),
+    loadPrizeRoomData(),
+    loadSlotMachineData(),
+    loadSlotMachinePaletteAssets(),
     loadFieldMoveData(),
     loadCutData(),
     loadGymTrashCanData(),
@@ -698,6 +718,7 @@ function writeSave(): void {
     getSecondLockTrashCanPair(),
     getMapPalOffset(),
     ow.warpOrigin,
+    playerCoins,
   );
 }
 
@@ -748,6 +769,7 @@ async function loadSavedGame(): Promise<void> {
 
   playerBag = restoreBag(saved);
   playerMoney = saved.money;
+  playerCoins = saved.playerCoins ?? 0;
 
   // Restore PC item storage
   if (saved.pcItems) {
@@ -843,6 +865,7 @@ async function startNewGame(): Promise<void> {
   playerParty.length = 0;
   playerBag = new Bag();
   playerMoney = 3000;
+  playerCoins = 0;
   pcItems = [{ id: 'POTION', count: 1 }];
   pcBoxes = Array.from({ length: NUM_BOXES }, () => []);
   currentPcBox = 0;
@@ -1458,6 +1481,8 @@ const MAP_MUSIC: Record<string, string> = {
   PewterCity: 'cities1',
   CeruleanCity: 'cities2',
   CeladonCity: 'celadon',
+  GameCorner: 'gamecorner',
+  GameCornerPrizeRoom: 'celadon',
   CeladonMansion1F: 'celadon',
   CeladonMansion2F: 'celadon',
   CeladonMansion3F: 'celadon',
@@ -2147,12 +2172,20 @@ function followerCanDraw(): boolean {
 function overworldDeps(): OverworldDeps {
   return {
     player, gameMap, npcs, pikachuFollower, playerParty, playerBag, currentMapName, findNpc,
+    getPlayerCoins: () => playerCoins,
     onPokecenterHeal: () => {
       // SetLastBlackoutMap: the Pokécenter door points to the town's destination.
       const doorWarp = gameMap.getWarpByIndex(0);
       if (doorWarp) lastBlackoutWarp = { destMap: doorWarp.destMap, destWarpId: doorWarp.destWarpId };
     },
   };
+}
+
+/** ReloadMapData's SetMapSpecificScriptFlagsOnMapReload (specific_script_flags.asm). */
+function reloadMapDataForMenu(): void {
+  gameMap.reloadTilePatterns();
+  if (currentMapName === 'VermilionGym') ow.curMapLoaded2 = true;
+  else if (currentMapName === 'GameCorner') ow.curMapLoaded1 = true;
 }
 
 // Trainer sight (A1c): the bubble over the engaged trainer, and the walk-up to start when
@@ -2264,6 +2297,96 @@ function enterMapAfterBattle(): void {
   updateSprites(npcs, gameMap, player, pikachuFollower);
 }
 
+function beginSlotMachineAction(action: Extract<ScriptAction, { type: 'slotMachine' }>): void {
+  if (slotMachineRuntime) throw new Error('Slot Machine is already active');
+  useSlotMachinePaletteAssets();
+  setNoTextDelay(true);
+  setMapPaletteRegisters([0xff, 0xff, 0xff]);
+  slotMachineRuntime = { chance: action.chance, stage: 'whiteIn', frames: 3, screen: null, session: null };
+  state = 'slot_machine';
+}
+
+function tickSlotMachine(): void {
+  const runtime = slotMachineRuntime;
+  if (!runtime) throw new Error('Slot Machine state has no runtime');
+  if (runtime.stage === 'whiteIn') {
+    if (--runtime.frames === 0) {
+      gbPalNormal();
+      const screen = new SlotMachineScreen(getSlotMachineData(), playerCoins, runtime.chance);
+      const session = new SlotMachineSession(screen, textBox, {
+        random: carryIn => overworldRandom(carryIn),
+        playSfx: sound => playSFX(sound),
+        soundFinished: () => isSoundFinished(),
+        readJoypad,
+        coinsChanged: coins => { playerCoins = coins; },
+        setMuteAudioAndPauseMusic,
+      });
+      runtime.screen = screen;
+      runtime.session = session;
+      runtime.stage = 'playing';
+    }
+    return;
+  }
+  if (runtime.stage === 'playing') {
+    if (!runtime.session || !runtime.screen) throw new Error('Slot Machine screen/session missing');
+    const phase = runtime.session.phase;
+    const textIsPrinting = ['betText', 'notEnoughText', 'startText', 'notThisTimeText', 'yeahText', 'yeahPause',
+      'linedUpText', 'linedUpWait', 'outOfCoinsText', 'oneMoreText'].includes(phase);
+    const textWasComplete = textBox.isComplete;
+    runtime.session.tick();
+    // AutoBgMapTransfer keeps copying the retained text window during the slot loop.
+    // TextBox.update() owns that VBlank while a program is printing; every other
+    // session frame, and the frame after a completed program, still needs one copy.
+    if (!textIsPrinting || textWasComplete) textBox.updateDisplay();
+    if (runtime.session.done) {
+      runtime.screen.allowMatchesCounter = 0;
+      setNoTextDelay(false);
+      setMapPaletteRegisters([0xff, 0xff, 0xff]);
+      runtime.stage = 'whiteOut';
+      runtime.frames = 3;
+    }
+    return;
+  }
+  if (runtime.stage === 'whiteOut') {
+    if (--runtime.frames === 0) {
+      setSpritesUpdateEnabled(true);
+      setActivePalette(getMapPalette(currentMapName));
+      loadMapPalette();
+      gameMap.reloadTilePatterns();
+      player.syncBikeSprite();
+      updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
+      runtime.stage = 'restoring';
+      void reloadBorderTiles().then(() => {
+        if (slotMachineRuntime === runtime) {
+          runtime.stage = 'returnDelay';
+          runtime.frames = 3;
+        }
+      });
+    }
+    return;
+  }
+  if (runtime.stage === 'returnDelay' && --runtime.frames === 0) {
+    gbPalNormal();
+    setNoTextDelay(false);
+    slotMachineRuntime = null;
+    state = 'script';
+    advanceActiveScript();
+  }
+}
+
+function renderSlotMachineState(): void {
+  const runtime = slotMachineRuntime;
+  if (runtime?.stage !== 'playing' || !runtime.screen) {
+    const ctx = getCtx();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 160, 144);
+    return;
+  }
+  const pixels = new Uint8ClampedArray(160 * 144 * 4);
+  pixels.set(runtime.screen.renderPixels());
+  getCtx().putImageData(new ImageData(pixels, 160, 144), 0, 0);
+}
+
 /** One game tick — all update logic (no rendering). */
 function gameTick(): void {
   // Waiting for committed assets costs no cartridge VBlanks, RNG draws or audio updates.
@@ -2321,7 +2444,7 @@ function gameTick(): void {
   const isPass = inPassState && !movementBlocking && passClock.tick();
   if (state === 'overworld' && isPass && landingSpritesSuppressed) landingSpritesSuppressed = false;
   // EmotionBubble's DelayFrames read nothing. item_menu owns its own joypad read.
-  const sessionOwnInput = state === 'dex' || (state === 'party_menu' && partyMenu.ownsInput)
+  const sessionOwnInput = state === 'dex' || state === 'slot_machine' || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
   if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
@@ -2487,6 +2610,7 @@ function gameTick(): void {
       bagMenu.open(playerBag, playerParty, {
         mapName: currentMapName,
         tileset: gameMap.mapData?.tileset ?? '',
+        playerCoins,
         // ItemUseEscapeRope: BIT_NO_BATTLES is reset (item_effects.asm:1655), with the warp flags set
         onEscapeRopeStart: () => { pikachuFollower.visible = false; escapeRopeItemUse(); },
         onBicycleUse: action => beginBicycleUse(action),
@@ -2548,7 +2672,7 @@ function gameTick(): void {
     } else if (wasStatusScreen && !partyMenu.statusScreenActive) {
       // StartMenu_Pokemon .choseStats calls ReloadMapData, then StartMenu_Pokemon's DisplayPartyMenu, which
       // zeroes hTileAnimations again (PartyMenu.updateStats did, on the same frame; no VBlank runs between).
-      gameMap.reloadTilePatterns();
+      reloadMapDataForMenu();
     }
   } else if (state === 'cut') {
     cutSequence!.frame();
@@ -2635,7 +2759,7 @@ function gameTick(): void {
   } else if (state === "trainer_card") {
     if (trainerCard.update()) {
       trainerCard.close();
-      gameMap.reloadTilePatterns();
+      reloadMapDataForMenu();
       trainerCardTileAnimationRestore?.();
       trainerCardTileAnimationRestore = null;
       returnToStart('trainer');
@@ -2654,7 +2778,7 @@ function gameTick(): void {
     }
   } else if (state === "dex") {
     if (pokedexMenu.update() === "closed") {
-      gameMap.reloadTilePatterns();
+      reloadMapDataForMenu();
       returnToStart('dex');
     }
   } else if (state === 'field_pokedex') {
@@ -2674,7 +2798,7 @@ function gameTick(): void {
       setNoAudioFadeOut(false);
       setMasterVolume(7, 7);
       fadeAlpha = 0;
-      gameMap.reloadTilePatterns();
+      reloadMapDataForMenu();
       loadMapPalette();
       page.frames = 10; // ReloadMapData, then DelayFrames 10 before FlagAction(SEEN).
       state = 'field_pokedex_return';
@@ -2710,6 +2834,8 @@ function gameTick(): void {
     }
   } else if (state === "trade") {
     tickTrade();
+  } else if (state === 'slot_machine') {
+    tickSlotMachine();
   } else if (state === "script") {
     updateScriptState(isPass);
   } else if (state === "pikachu_emotion") {
@@ -2880,9 +3006,11 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
     pcItems,
     pcStorage: { party: playerParty, boxes: pcBoxes, getCurrentBox: () => currentPcBox,
       setCurrentBox: index => { currentPcBox = index; }, withdraw: withdrawMon, boxStats: boxStatsMon, hasFlag,
-      saveGame: writeSave, isPikachuFollowingDisabled, reloadMapTilePatterns: () => gameMap.reloadTilePatterns() },
+      saveGame: writeSave, isPikachuFollowingDisabled, reloadMapTilePatterns: reloadMapDataForMenu },
     getMoney: () => playerMoney,
     setMoney: amount => { playerMoney = amount; },
+    getCoins: () => playerCoins,
+    setCoins: amount => { playerCoins = amount; },
     restoreMapMusic: entry => {
       const track = getDefaultMapMusic(currentMapName);
       if (!track) return;
@@ -2992,6 +3120,9 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
       case 'restoreFieldPartyScreen':
         beginTradeAction(scriptAction);
         break;
+      case 'slotMachine':
+        beginSlotMachineAction(scriptAction);
+        break;
       case 'nicknameScreen':
         nicknameFinish = scriptAction.finish;
         namingScreen.show('nickname', { speciesName: scriptAction.speciesName, dex: scriptAction.dex });
@@ -3053,6 +3184,14 @@ function drawUiLayer(): void {
         uiTiles.cover(0, 96, 160, 48);
       break;
     case 'field_move_return': break;
+    case 'slot_machine':
+      if (slotMachineRuntime?.stage === 'playing' && slotMachineRuntime.screen) {
+        textBox.render(slotMachineRuntime.screen.textPalette());
+        drawSlotMachineUi(slotMachineRuntime.screen, slotMachineRuntime.session?.betCursor ?? null);
+        slotMachineRuntime.screen.drawWinningSymbol();
+        slotMachineRuntime.session?.renderMoreGo();
+      }
+      break;
     case 'overworld':
     case 'script':
     case 'emotion_bubble':
@@ -3075,6 +3214,7 @@ function checkUiEntry(): void {
   // START owns both DisplayTextIDInit and RedisplayStartMenu sprite hooks.
   // Still latch the opening so submenu transitions cannot add a second rising edge.
   if (state === 'trade') { uiEntry.opened(true); return; }
+  if (state === 'slot_machine') { uiEntry.opened(true); return; }
   if (state === 'start_menu' || state === 'save_menu' || state === 'menu_closing') return;
   if (!rising && !newDisplay) return;
   // The faint text's DisplayTextIDInit UpdateSprites: ShouldPikachuSpawn's .dont_spawn.
@@ -3205,6 +3345,8 @@ function gameLoop(now = 0): void {
   } else if (state === "trade") {
     if (tradeLinkState && evolutionCurrent) renderEvolution();
     else tradeRender();
+  } else if (state === 'slot_machine') {
+    renderSlotMachineState();
   } else if (state === "evolution") {
     renderEvolution();
   } else if (state === "battle_return") {
@@ -3562,6 +3704,7 @@ function startScript(commands: ScriptCommand[]): void {
         textBox, player, gameMap, npcs, playerParty, playerBag, pikachuFollower,
         pcItems,
         getMoney: () => playerMoney, setMoney: amount => { playerMoney = amount; },
+        getCoins: () => playerCoins, setCoins: amount => { playerCoins = amount; },
         resetPassClock: () => passClock.reset(),
       }, false);
     } while (getActiveScript() && getActiveScript()!.index !== index);

@@ -197,6 +197,25 @@ describe('SFX by the current audio bank, through the facade', () => {
     expect(play.mock.calls.map(call => call[0])).toEqual(expected);
   });
 
+  it('Game Corner slot effects start their Audio 3 bodies on the expected channels while its music continues', async () => {
+    const play = await sfxStarts();
+    await api.playMusic('gamecorner'); step(3);
+    const music = playing();
+
+    await api.playSFX('slots_new_spin');
+    expect(play.mock.calls[0][0]).toEqual(await file('slots_new_spin'));
+    expect([api.channelSoundId(5), api.channelSoundId(6)]).toEqual([0xc0, 0xc0]);
+    expect(playing()).toBe(music);
+    for (let u = 0; u < 300 && api.isSfxPlaying('slots_new_spin'); u++) step();
+    expect(api.isSfxPlaying('slots_new_spin')).toBe(false);
+
+    await api.playSFX('slots_stop_wheel');
+    expect(play.mock.calls[1][0]).toEqual(await file('slots_stop_wheel'));
+    expect(api.channelSoundId(5)).toBe(0xbe);
+    expect(api.channelSoundId(6)).toBe(0);
+    expect(playing()).toBe(music);
+  });
+
   it('an id with no file in the current bank plays nothing and warns once per pair', async () => {
     const play = await sfxStarts(), warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await api.playMusic('wildbattle'); step(3);

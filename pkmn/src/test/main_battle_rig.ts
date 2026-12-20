@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 vi.hoisted(()=>Object.assign(globalThis,{window:{addEventListener(){}},localStorage:{getItem:()=>null}}));
 /** The debug panel's switches as main.ts sees them. The rig's reset turns them off. */
 const switches=vi.hoisted(()=>({noEncounters:false}));
-vi.mock('../debug',()=>({isNoClip:()=>false,isNoEncounters:()=>switches.noEncounters,consumeDebugWarp:()=>null}));
+vi.mock('../debug',()=>({isNoClip:()=>false,isNoEncounters:()=>switches.noEncounters,consumeDebugWarp:()=>null,updateDebugPanel:()=>{}}));
 import * as main from '../main';
 import * as renderer from '../renderer';
 import * as audio from '../audio';
@@ -27,8 +27,11 @@ import type { BattleRandomState } from '../battle/battle_random_state';
 import type { BattlePokemon } from '../battle/types';
 import type { GameMap,Player } from '../overworld';
 import type { OverworldDeps,OverworldState } from '../overworld';
+import type { TextBox } from '../text';
 import { loadPikachuMovementData, type PikachuFollower } from '../pikachu';
 import { loadGymTrashCanData } from '../overworld/gym_trash_cans';
+import { loadSlotMachineData } from '../story/slot_machine_data';
+import { loadSlotMachinePaletteAssets } from '../menus/slot_machine';
 import { enablePikachuFollowing } from '../pikachu/pikachu_following';
 import { restoreFlags,restoreMapScripts } from '../events';
 import { restorePokedex } from '../pokedex_state';
@@ -49,6 +52,7 @@ export type Session=ReturnType<typeof createBattleSession>;
 export const host=(main as unknown as {mainTest:{
   reset():void;writeSave():void;loadSavedGame():Promise<void>;startNewGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
   renderTrade():void; readonly tradeLoading:boolean;
+  textBox:TextBox; mapName:string;
   startBattle(mon:BattlePokemon):void;startTrainerBattle(name:string,index:number,opts?:{endBattleLabels?:{win:string;lose:string}}):void;
   startScript(commands:ScriptCommand[]):void;finishFade():Promise<void>;
   handleWarpLoad(name:string,warp:number,pos?:{x:number;y:number}):Promise<void>;
@@ -77,6 +81,8 @@ export async function loadMainBattleRig(preloadVictories=true){
     injectRawImage('/gfx/'+file.replace(/\\/g,'/'),new ImageData(new Uint8ClampedArray(p.data),p.width,p.height));
   }
   await Promise.all([initTextSystem(),loadGameText(),loadTextPrograms(),loadMapSpriteSets(),loadBattleTransitionData(),
+    loadSlotMachineData(async file=>({ok:true,json:async()=>JSON.parse(readFileSync(resolve(__dirname,'../../static/'+file),'utf8'))})),
+    loadSlotMachinePaletteAssets(),renderer.loadEmoteSprite(),
     loadBattleData(),loadTrainerData(),loadPikachuMovementData(),loadGymTrashCanData(),host.player.loadSprite(),host.pikachuFollower.loadSprite()]);
   await loadBattleSessionData(async file=>{const p=PNG.sync.read(readFileSync('static/'+file));return {width:p.width,height:p.height,data:p.data};});
   await loadBattleStandInData();vi.spyOn(GBSynthesizer.prototype,'resume').mockResolvedValue();

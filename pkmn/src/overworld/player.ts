@@ -45,7 +45,7 @@ const noSprites = (): void => {};
 export type Interaction = { npc: Npc }
   | { text: string; preDialogue?: true; textId?: number }
   | { item: string; flag: string }
-  | { scriptId: string; argument?: number }
+  | { scriptId: string; argument?: number; eventIndex?: number }
   | { program: string; preDialogue: true };
 
 /** PrintBookshelfText's predef, as the interaction the shared display builder runs. */
@@ -199,7 +199,8 @@ export class Player {
   imageIndexOverride: 0 | null = null;
 
   /** Check if player wants to interact (A button) and return the interacted NPC, sign text, or hidden item. */
-  checkInteraction(gameMap: GameMap, npcs: Npc[], hiddenItemFound: (flag: string) => boolean = () => false): Interaction | null {
+  checkInteraction(gameMap: GameMap, npcs: Npc[], hiddenItemFound: (flag: string) => boolean = () => false,
+    hasCoinCase = true): Interaction | null {
     if (!isPassPressed('a') || this.isBusy) return null;
 
     const facing = this.getFacingTile();
@@ -213,7 +214,21 @@ export class Player {
       // The routine's own `cp SPRITE_FACING_*; ret nz` (OpenPokemonCenterPC, GymStatues, DisplayOakLabEmailText,
       // PrintBenchGuyText's table). hItemAlreadyFound stays 0, so OverworldLoop restarts: no bookshelf, sign or sprite.
       if (hiddenEvent.facing && hiddenEvent.facing !== this.direction) return null;
-      if (hiddenEvent.scriptId) return { scriptId: hiddenEvent.scriptId, ...(hiddenEvent.argument === undefined ? {} : { argument: hiddenEvent.argument }) };
+      if (hiddenEvent.scriptId === 'HIDDEN_COINS') {
+        const eventIndex = gameMap.getHiddenEventIndexAt(stepX, stepY);
+        const coinFlag = `HIDDEN_COINS_${eventIndex - 36}`;
+        if (hasCoinCase && eventIndex >= 36 && !hiddenItemFound(coinFlag))
+          return { scriptId: hiddenEvent.scriptId, eventIndex,
+            ...(hiddenEvent.argument === undefined ? {} : { argument: hiddenEvent.argument }) };
+        // HiddenCoins sets hItemAlreadyFound on either failure, so OverworldLoop continues
+        // to IsSpriteOrSignInFrontOfPlayer instead of ending the interaction search.
+      } else if (hiddenEvent.scriptId) {
+        const eventIndex = hiddenEvent.scriptId === 'START_SLOT_MACHINE'
+          ? gameMap.getHiddenEventIndexAt(stepX, stepY) : undefined;
+        return { scriptId: hiddenEvent.scriptId,
+          ...(eventIndex === undefined ? {} : { eventIndex }),
+          ...(hiddenEvent.argument === undefined ? {} : { argument: hiddenEvent.argument }) };
+      }
       if (hiddenEvent.item && hiddenEvent.flag) {
         if (!hiddenItemFound(hiddenEvent.flag)) return { item: hiddenEvent.item, flag: hiddenEvent.flag };
       } else if (hiddenEvent.program) {
@@ -231,11 +246,12 @@ export class Player {
       if (shelf) return shelf;
     }
     setSpriteIndex(0); // IsSpriteOrSignInFrontOfPlayer, after hidden events/bookshelves
-    const signText = gameMap.getSignAt(stepX, stepY);
-    if (signText) {
-      const textId = gameMap.mapData?.signs.find(sign => sign.x === stepX && sign.y === stepY)?.textId;
+    const sign = gameMap.mapData?.signs.find(entry => entry.x === stepX && entry.y === stepY);
+    const signText = sign?.text ?? gameMap.getSignAt(stepX, stepY);
+    if (signText || (sign && sign.textId !== undefined)) {
+      const textId = sign?.textId;
       setSpriteIndex(textId ?? 0);
-      return { text: signText, ...(textId === undefined ? {} : { textId }) };
+      return { text: signText ?? '', ...(textId === undefined ? {} : { textId }) };
     }
 
     // Check NPCs (16x16 sprites occupy 2x2 tiles)

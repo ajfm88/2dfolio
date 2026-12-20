@@ -114,6 +114,10 @@ rules when an animation frame changes; later palette variants receive the curren
 its connected strips use the same active tileset canvas. Battle-transition capture copies the current map pixels
 once, so its capture stays frozen while the source tiles continue until battle init clears the animation flag.
 
+### Slot machine BGP/OBP0 registers (D4 checkpoint-03b)
+
+`SlotMachineScreen` applies the live BGP byte to each BG pixel using the four extracted slot palettes; with $E4→$A4, shade 3 maps to palette entry 2 across every BG palette, including palette 0 used by the message box and winning symbol. Reels use OBP0 independently, so BGP flashing leaves their pixels unchanged. During payout OBP0 toggles every fifth coin and returns to $E4 at the end. The text/font and border canvases have a prebuilt flash variant that remaps shade 3 to shade 2 once at load time; no `getImageData` runs per frame.
+
 ## Dock departure scanout (checkpoint-05b)
 
 `overworld/dock_departure_render.ts` composes the Dock departure from its two 32×32 BG tile maps. BG0 is drawn
@@ -121,3 +125,7 @@ with hSCX outside the scanline band and the live scroll value on lines 80–127;
 The renderer draws the frozen OBJ layer after the window, so the smoke and player retain LCDC OBJ priority. It
 reads the current SHIP_PORT tileset canvas on every frame, keeping VBlank's animated water pixels live. The helper
 is only called while the Dock overlay is active; ordinary overworld rendering is unchanged.
+
+## Slot machine screen (D4 checkpoint-03a)
+
+The slot screen renders both tile copies and the 20×12 map from the ROM extraction, followed by its OAM reels and the live text/menu layer. `gbcPaletteFromBytes` decodes the four extracted `PAL_SLOTS1–4` rows as little-endian RGB555 with the renderer's existing GBC correction; the text border uses palette 0. Reel OAM attribute `$80` means a nonzero BG color hides that pixel, so symbols show through only the screen's BG-color-0 reel windows. The ROM-gated test checks the raw palette rows and `PalPacket_Slots` IDs; the screen test checks the rendered pixels and priority.

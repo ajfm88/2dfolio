@@ -43,6 +43,8 @@ import { extractGymTrashCans3c } from '../src/rom/extractors/gym_trash_cans';
 import { extractItemAttributes } from '../src/rom/extractors/item_attributes';
 import { extractFlowerTilePatterns } from '../src/rom/extractors/graphics';
 import { extractMachineCompatibility } from '../src/rom/extractors/machine_compatibility';
+import { extractPrizeRoom } from '../src/rom/extractors/prize_room';
+import { extractSlotMachine } from '../src/rom/extractors/slot_machine';
 import { extractRom } from '../src/rom/index';
 import { installNodeImageData } from '../src/rom/node_image_data';
 import { writeStatic } from '../src/rom/static_export';
@@ -77,6 +79,8 @@ const SFX_NAMES = [
   'heal_ailment', 'poisoned', 'shrink', 'run', 'faint_fall', 'faint_thud',
   'teleport_exit1', 'teleport_enter1', 'teleport_exit2', 'teleport_enter2',
   'ss_anne_horn', 'trade_machine', 'safari_zone_pa',
+  // D4 checkpoint-03a: Game Corner slots, Audio 3.
+  'slots_stop_wheel', 'slots_reward', 'slots_new_spin',
   'caught_mon', 'dex_page_added',
   'damage', 'trainer_appeared',
   'ball_poof',
@@ -157,6 +161,8 @@ writeJson('item_attributes.json', extractItemAttributes(rom)); count++;
 writeJson('tileset_animations.json', extractTilesetAnimations(rom)); count++;
 writeJson('flower_tiles.json', extractFlowerTilePatterns(rom)); count++;
 writeJson('machine_compatibility.json', extractMachineCompatibility(rom)); count++;
+writeJson('prize_room.json', extractPrizeRoom(rom)); count++;
+writeJson('slot_machine.json', extractSlotMachine(rom)); count++;
 writeJson('move_names.json', readMoveDisplayNames(rom)); count++;
 writeJson('monster_names.json', readMonsterNames(rom)); count++;
 writeJson('game_text.json', extractGameText(rom)); count++;

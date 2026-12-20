@@ -12,13 +12,11 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Claude plans D4 (the Rocket Hideout)**: the Game Corner, the Prize Room, Hideout B1F–B4F with spinners, the Lift Key and its elevator, Giovanni and the Silph Scope. D3 is complete (DECISIONS #208). Confirm the roles with the user in the plan.
-> Field SOFTBOILED waits for F2 (the user, DECISIONS #207).
-> **Where to start D4** (Claude, 2026-12-17): write `notes/318-d4-plan.md` the way note 305 was written (scope tables, checkpoint path, "for the briefs"), then brief checkpoint-01 as notes 319/320. Read first under `refs/pokeyellow/`: `data/maps/objects/` and `scripts/` for `GameCorner`, `GameCornerPrizeRoom`, `RocketHideoutB1F`–`B4F` and `RocketHideoutElevator`; `engine/overworld/spinners.asm`; `engine/slots/` (slot machine and the game-corner slots); the Prize Room's prize menu. Already in the port: the elevator (`overworld/elevator.ts`, built for three buildings with data for one, D3 checkpoint-05), the COIN CASE (given in the Diner, does nothing yet), CUT, Celadon's shut Game Corner and Prize Room doors (D3 opens nothing there). The Silph Scope only needs to be obtained: the ghost Marowak's unveiling is D5's, and using the scope there crashes until then.
-> Roles to confirm with the user in the plan: D3's were Claude plans, briefs, checks, commits; Luna (max effort) implements; Grok (medium effort) reviews; one walkthrough by the user at the end (#206).
-> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 318. Next decision number: 209.
+> **⚠ Next: Claude briefs D4 checkpoint-04 (the Rocket guard, the poster and Hideout B1F)** as note 318 §21, with prompts 327 and 328. Checkpoints 01, 02, 03a and 03b are closed (note 318 §8, §12, §16, §20). The Game Corner, its coins, the Prize Room and the whole slot machine are done. The plan is note 318; roles are DECISIONS #209.
+> Field SOFTBOILED waits for F2 (the user, DECISIONS #207). From D4 on, the Silph Scope plus Tower 6F's Marowak throws until D5 (note 318 §1.3); keep agents and the walkthrough away from it.
+> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 327. Next decision number: 210.
 
-**Last updated:** 2026-12-17 (local) · **Phase:** **D3 (Celadon) is complete** (DECISIONS #208; 20 of 36 milestones). 114 runtime-wired maps, 116 extracted. **D4 (the Rocket Hideout) is next**, to be planned.
+**Last updated:** 2026-12-18 (local) · **Phase:** **D4 (the Rocket Hideout) is in progress**: checkpoints 01–02 closed (note 318, DECISIONS #209); D3 is complete (#208; 20 of 36 milestones). 116 runtime-wired maps, 118 extracted.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -68,7 +66,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 339 JSON → `data/`; static 545 PNG + 8 tilemaps + 339 JSON mirror (1,231 generated files, as of move animations checkpoint-01b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **D3 walkthrough fixes (2026-12-17).** ROM 10,104/10,104; no-ROM 9,429 pass / 675 skip, 447 files. Typecheck and build clean. |
+| Tests | **D4 checkpoint-03b (2026-12-19).** ROM 10,233/10,233; no-ROM 9,549 pass / 684 skip, 454 files. Typecheck and build clean. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -142,7 +140,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is complete** (note 296, #204, #205). **D3 is being planned** (note 305).
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is complete** (note 296, #204, #205). **D3 is complete** (note 305, #208). **D4 is planned** (note 318, #209).
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -172,7 +170,12 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~D3 checkpoint-05: the elevator~~ | Done 2026-12-17 (note 305 §18–§20). Claude's check fixed the right-hand mat (Luna had read the ASM as writing one mat) and the first bump's frame. Grok PASS, one low test gap, fixed. ROM 10,071/10,071; no-ROM 9,398 / 673, 443 files. The player sees it at the walkthrough (07). |
 | — | ~~D3 checkpoint-06: Erika and the Gym~~ | Done 2026-12-17 (note 305 §21–§24). Claude's check fixed one text id and added the walk from the city tree into the Gym. Grok PASS, two low findings (a doc claim and an exit test that never stood on the Gym tiles), fixed. ROM 10,104/10,104; no-ROM 9,421 / 675, 446 files. |
 | — | ~~D3 checkpoint-07: the user's walkthrough~~ | Passed 2026-12-17 (note 305 §25–§29), after three fixes: the sweep after the elevator, the battle-bag swap, SFX duty patterns. D3 closed, DECISIONS #208. |
-| 1 | **Plan D4: the Rocket Hideout** | Claude. Confirm the roles with the user. |
+| — | ~~Plan D4: the Rocket Hideout~~ | Done 2026-12-18: `notes/318-d4-plan.md`. Six checkpoints and the walkthrough, 7 maps. Roles confirmed (DECISIONS #209). |
+| — | ~~D4 checkpoint-01: the Game Corner and coins~~ | Done 2026-12-18 (note 318 §5–§8). Grok PASS with five low test gaps, all closed by Claude. ROM 10,143/10,143; no-ROM 9,466 / 677, 449 files. The player sees it at the walkthrough (07). |
+| — | ~~D4 checkpoint-03a: the slot machine's screen, bet and spin~~ | Done 2026-12-18 (note 318 §13–§16). Grok FAIL on wheel 2's stop rule and a dropped stop sound, both from errors in Claude's brief. Claude fixed both and the four lows. ROM 10,210/10,210; no-ROM 9,526 / 684, 454 files. |
+| — | ~~D4 checkpoint-02: the Prize Room~~ | Done 2026-12-18 (note 318 §9–§12). Grok PASS with four low findings, all closed. Claude's check fixed a missed defect in 02 and 01: `call PrintText` texts didn't clear the message box (`box: 'keep'`). ROM 10,159/10,159; no-ROM 9,480 / 679, 451 files. The player sees it at the walkthrough (07). |
+| — | ~~D4 checkpoint-03b: matches, rewards, payout~~ | Done 2026-12-19 (note 318 §17–§20). Grok FAIL on one defect, which Claude's check had also found: the winning symbol drawn one tile low. Fixed. ROM 10,233/10,233; no-ROM 9,549 / 684, 454 files. |
+| 1 | **D4 checkpoint-04: the Rocket guard, the poster, Hideout B1F** | Next: Claude briefs it (note 318 §21, prompts 327 and 328). |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -258,6 +261,65 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-12-19 - D4 checkpoint-03b closed (Luna, Grok, Claude)
+Luna implemented 03b (note 318 §18). Covered:
+- the match check with each bet's lines;
+- both re-roll rules;
+- the four rewards, and "Yeah!" with its pause;
+- the 300's `Random` (carry 0, traced through `PlaySound`);
+- the BGP and OBP0 flashes;
+- the "lined up!" box;
+- the payout, with the music muted through the count and coins capped at 9999.
+
+Grok's FAIL (§19) was one defect, which my read-only check had also found: the winning symbol was drawn one tile low, and a test pinned it. Fixed, and the old row fails the test (§20). ROM 10,233/10,233. No-ROM 9,549 pass / 684 skip, 454 files. Typecheck and build pass. The slot machine is complete. Next: brief checkpoint-04.
+
+### 2026-12-18 - D4 checkpoint-03b briefed (Claude)
+Note 318 §17, prompts 325 and 326. Covers `SlotMachine_CheckForMatches` through `SlotMachine_PayCoinsToPlayer`. Pinned quirks:
+- Only the first matching line counts.
+- A match the flags don't allow re-rolls wheel 3 with no limit; with no match, the reroll counter is decremented before it is tested, so at most 3 re-rolls.
+- The 300 reward clears the flags only when `Random` is `$80` or above (Luna traces the carry from `PlaySound`).
+- `AddBCD` caps coins at 9999 while the payout keeps counting down.
+- The music is paused during the count.
+- " lined up!" starts at (5,14), after the winning symbol.
+
+Docs only.
+
+### 2026-12-18 - D4 checkpoint-03a closed (Luna, Grok, Claude)
+Luna implemented 03a (note 318 §14). Grok's review (§15) was a FAIL, and both defects came from my brief:
+- Wheel 2 outside 7/BAR mode stopped on the opposite condition from the cartridge (§13.7 had it backwards).
+- After wheel 3 was armed, another A press played no stop sound.
+
+I fixed both, plus Grok's four lows (§16):
+- The bet text waited three frames twice.
+- `slots_1.png` held 11 tiles past `SlotMachineTiles1End` (37 tiles, not 48).
+- A third slip counter the cartridge doesn't have.
+- Three untested details: the palette rows, setting bit 7 without clearing bit 6, and the carry into `Random`.
+
+All seven mutations were caught. ROM 10,210/10,210. No-ROM 9,526 pass / 684 skip, 454 files. Typecheck and build pass. This time Grok reviewed before I checked Luna's work; the brief errors would have reached Grok either way.
+
+### 2026-12-18 - D4 checkpoint-03a briefed (Claude)
+Note 318 §13, prompts 323 and 324. Checkpoint 03 split: 03a is all of `slot_machine.asm` except `SlotMachine_CheckForMatches` and what only it calls (03b); 03a prints `NotThisTimeText` after the spin as the only stand-in, and extracts all slot assets. Pinned quirks: the `$1c` tile over-read, the 20-byte clear that makes the wheels jump on the first spin, wheel 1's bit-7 bug, `+ 1` on the lucky machine, and letter delay from the second round (`DisplayTwoOptionMenu` clears `BIT_NO_TEXT_DELAY`). Docs only.
+
+### 2026-12-18 - D4 checkpoint-02 closed (Luna built, Grok reviewed, Claude closed)
+The Prize Room: map, ROM prize data, both boxes, every refusal, coins taken only after a successful give (note 318 §10). Grok PASS, four low findings (§11), all closed. Claude's check found that `call PrintText` texts in both Game Corner files were drawn without clearing the message box, leaving stale letters; fixed, with exact-text tests (§12). 118 maps extracted, 116 runtime-wired. Gates: typecheck and build pass; no-ROM 9,480 / 679 skip; ROM 10,159/10,159. Committed locally.
+
+### 2026-12-18 - D4 checkpoint-02 briefed (Claude)
+Note 318 §9, prompts 321 and 322: the Prize Room map, the prize data read from the ROM, `CeladonPrizeMenu`'s two boxes (the prize box overwrites the coin box's bottom border on row 2, and the redraw overwrites it back), every refusal, coins taken only after a successful give, a `subtractCoins` command. Found while briefing: the prize vendor is a `dict`, not a `dict2`, so every path closes through `HoldTextDisplayOpen` without a button wait (unlike the vending machine). Docs only.
+
+### 2026-12-18 - D4 checkpoint-01 closed (Grok reviewed, Claude closed)
+
+Grok passed it with five low test gaps (note 318 §7). Claude added a test for each: the givers' `jr nc` at 9991, hidden-coin work before the text box, the clerk checking the cap before money, a failed coin falling through to a sign, and the menu reload re-arming the wall. Each matching mutation now fails (§8). Gates: typecheck and build pass; no-ROM 9,466 / 677 skip; ROM 10,143/10,143. Committed locally.
+
+### 2026-12-18 - D4 checkpoint-01 implemented (Luna) and checked (Claude)
+
+Luna built the Game Corner, saved coins, the clerk, the three coin gifts, the 12 hidden coins, the slot machines' refusals and the lucky draw. Evidence is in note 318 §6. All 10 mutations were caught. Claude checked the work against the ASM and ran the gates again: typecheck passes; no-ROM 9,465 / 677 skip; ROM 10,142/10,142. Luna corrected §5.10: closing START doesn't reload the map, so the reload is wired on the submenus that do. No browser look was done (Luna's browser launch was refused); that is left to the review or the checkpoint-07 walkthrough. Nothing is committed yet; Grok reviews next.
+
+### 2026-12-18 - D4 checkpoint-01 briefed (Claude)
+Note 318 §5, prompts 319 and 320: the Game Corner, coins in the save, the clerk and coin box, the three givers (one with the `jr z` cap bug), 12 hidden coins (the 40-coin spot pays 20), the slot machines' refusals and the lucky draw. Machines that would play do nothing until 03; the guard and poster wait for 04. Docs only.
+
+### 2026-12-18 - D4 planned (Claude)
+`notes/318-d4-plan.md`: 7 maps in six checkpoints, then the walkthrough (01 Game Corner and coins, 02 Prize Room, 03 slots, 04 the guard and B1F, 05 spinners, 06 B4F, the elevator and Giovanni). Roles as D3's, confirmed by the user (DECISIONS #209). Found while planning: three cartridge bugs to keep (the 40-coin spot pays 20, a coin giver's inverted cap test, B1F's door sound on every entry); the slot, spinner and smile-bubble assets and four SFX aren't extracted; the Scope makes Tower 6F's Marowak throw until D5 (`notes/57`). Docs only; no suite run.
 
 ### 2026-12-17 - D3 complete
 The user's walkthrough passed (note 305 §29) after three fixes found on the way (§26–§28). D3 closed: DECISIONS #208, milestone lines in CLAUDE, PROJECT, PLAN and STATUS. 20 of 36 milestones. Next: plan D4.

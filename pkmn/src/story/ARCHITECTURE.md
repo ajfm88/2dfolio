@@ -16,7 +16,7 @@
 
 Commands available in `ScriptCommand` (from `src/script/types.ts`):
 `displayOpen`, `printText`, `displayHide`, `displayClose`, `displayCloseInPlace`,
-`whiteOut`, `townMap`, `monSpritePopup`, `pokemart`, `pc`, `menuBox`, `moneyBox`, `ifEnoughMoney`, `subtractMoney`, `menuInput`, `restoreSavedScreen`,
+`whiteOut`, `townMap`, `monSpritePopup`, `pokemart`, `pc`, `menuBox`, `moneyBox`, `coinBox`, `ifEnoughMoney`, `ifHasItem`, `ifCoins`, `subtractMoney`, `addCoins`, `menuInput`, `restoreSavedScreen`,
 `yesNoChoice`, `emotionBubble`, `healJingle`, `restoreMapMusic`, `sound`, `textButtonWait`,
 `hideObject`, `showObject`, `overworldLoop`, `joyIgnore`, `npcMovementScript`,
 `setSpritePosition1`, `restoreSpritePosition2`, `moveNpc`, `movePlayer`, `pushPlayer`, `tryPikachuMovement`, `faceNpc`,
@@ -25,6 +25,8 @@ Commands available in `ScriptCommand` (from `src/script/types.ts`):
 `startBattle`, `healParty`, `healingMachine`, `pikachuToNurse`, `hidePikachu`, `showPikachu`,
 `pikachuStandDown`, `updateSprites`, `pikachuFacing`, `ifStarterPikachu`, `fadeOut`,
 `fadeIn`, `giveItem`, `removeItem`, `setTrainerBeaten`. `pushPlayer` simulates one joypad step, with collision/ledges. `setTrainerBeaten` sets a trainer's live `defeated` bit and the saved key, and does not turn them (V3 checkpoint-05). `moneyBox` draws `DisplayMoneyBox` through `moneyBoxLayout` (the Mart's box and `PrintBCDNumber` flags). `ifEnoughMoney` takes yes when money is at least the amount (`HasEnoughMoney`: equal is enough). `subtractMoney` subtracts that amount and throws if it was not checked first (`SubBCDPredef`).
+
+`coinBox` draws the Game Corner's money and coin count; `ifCoins` branches on an exact value or a minimum, and `addCoins` clamps `wPlayerCoins` at 9999. Coins are an optional save field so a pre-D4 save restores 0.
 
 Talk interaction queues the shared `BIT_FACE_PLAYER` request on the NPC. `BIT_NO_NPC_FACE_PLAYER` in `events.ts` gates the
 NPC update that services it: while set, the request stays pending and the NPC keeps its current direction. `EnterMap`
@@ -343,3 +345,21 @@ updates both mats and arms the following map-script shake; CANCEL and B leave th
 `celadon_gym.ts` handles Erika's object text. `scripts/CeladonGym.asm:130-133` calls `EngageMapTrainer` before writing `wGymLeaderNo = 4`. `home/trainers.asm:381-423` therefore selects meeting music while Erika is still the engaged class; `OPP_ERIKA` ($25) is in neither list in `data/trainers/encounter_types.asm:1-17`, so the male-trainer meeting tune plays. The port then starts Erika party 0 as a Gym-leader battle. Both battle end labels use the same received-Rainbow-Badge text, as the script does on win and loss. A loss follows the controller's reset path without reward flags.
 
 On a win the handler shows Rainbow Badge info, sets `BEAT_ERIKA`, attempts TM21, shows received or no-room text, sets `GOT_TM21` only after successful receipt, then awards `BADGE_4`, marks all seven object-order trainers beaten, and releases the joypad and Gym script. Re-talking after a full bag repeats the reward script inside the outer dialogue; after `GOT_TM21`, Erika gives advice. Each standard trainer has its own persistent NPC ID so the seven source event bits remain independent across saves. The two statues select text from `BADGE_4` and bind CELADON CITY / ERIKA.
+
+## Game Corner coins (D4 checkpoint-01)
+
+`game_corner.ts` ports GameCorner text IDs 2, 5, 7, 9 and 10. The clerk draws the coin box, asks YES/NO, then checks for COIN CASE, room below 9990, and ¥1000 in that order. A purchase subtracts ¥1000 and adds 50, capped at 9999, before redrawing the box. The three one-time gifts are 10 (`GOT_10_COINS`), 20 (`GOT_20_COINS_2`) and 20 (`GOT_20_COINS`); the second guru deliberately checks equality with 9990, preserving Yellow's bug. The first guru closes its reward text without a second outer button wait. The guide selects its text from `BEAT_ERIKA`.
+
+`HIDDEN_COINS` rows 36–47 use `HIDDEN_COINS_0` through `_11`, based on their original ROM row order. The player must carry COIN CASE; collection adds coins and sets the flag before its text. The (11,7) `COIN+40` event pays 20 because `HiddenCoins` routes its 40 case to `.bcd20`; 9999 selects the dropped-coins text after the addition. Working slot rows expose only the refusal checks in this checkpoint: left/right facing, COIN CASE and a nonzero balance. The three broken-machine texts work from any facing. The lucky index is held in `OverworldState`, drawn from one `Random` result on the map-loaded-2 callback; slot play remains checkpoint 03. The poster/Rocket story and switch remain deferred.
+
+`overworld/game_corner.test.ts` pins the extracted map and entry paths, and `story/game_corner.test.ts` drives visible coin-box/text output and the real text sound IDs. The tests cover all three clerk outcomes, giver branches, ordinary hidden-coin values, the (11,7) typo, the dropped-coins paragraph, and the slot refusals. `debug.ts` includes a front-door Game Corner destination for short play checks.
+
+## Prize Room (D4 checkpoint-02)
+
+`game_corner_prize_room.ts` registers the `$F7` `prizeVendor` script. The bg-event text ID minus 3 selects one of the two Pokémon windows or the TM window. Missing COIN CASE prints its required text and closes without an outer wait. Otherwise the script prints the exchange text, draws the Prize Room COIN box and prize window, then reads A/B at rows 4, 6, 8 and NO THANKS at 10. B and NO THANKS return without a selection; a selected prize asks YES/NO, checks the live balance with `ifCoins(atLeast)`, then uses `giveItem` or `givePokemon`.
+
+TM bag failure prints its no-room text without subtracting coins. Pokémon use the shared GivePokemon generator and its ROM level; anything not added to the party waits on its result text. Only a successful item grant or GivePokemon carry subtracts coins and redraws the smaller coin box. `subtractCoins` rejects negative/non-integer prices or an unchecked underflow. The Prize Room integration test drives visible text and actual inputs for COIN CASE, B, NO THANKS, decline, one coin short, exact-price purchase, full bag, party grant, boxed grant and party-plus-box full; it also checks the Pokedex mark and save/continue result.
+
+## Slot machine entry and session (D4 checkpoint-03a)
+
+`game_corner.ts`'s working-machine path retains the cartridge's facing, COIN CASE and balance refusals. It sets the 7/BAR chance to 250 only when `ctx.eventIndex + 1` matches the loaded-map lucky index, then asks the `main.ts` slot state to run; the other working machines use 253. The session ports the bet, balls, SetFlags and spin/stop logic. After every spin it follows the cartridge `.noMatch` path with “Not this time!”; match checks, wheel-3 rerolls, awards and payout are checkpoint-03b. A completed wager updates the saved `playerCoins` value, and the main integration test saves and continues with the post-round balance.

@@ -85,6 +85,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   UNDERGROUND_PATH_WEST_EAST: 'UndergroundPathWestEast',
   // D3 checkpoint-02: City PP Up and Center/Hotel bench and PC interactions.
   CELADON_CITY: 'CeladonCity', CELADON_POKECENTER: 'CeladonPokecenter', CELADON_HOTEL: 'CeladonHotel',
+  // D4 checkpoint-01: Game Corner slots followed by its hidden-coin spots.
+  GAME_CORNER: 'GameCorner',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};
@@ -100,7 +102,8 @@ function pretEvents(): Record<string, { x: number; y: number; routine: string }[
 /** A routine's body: from its label to the next top-level label. */
 function routineBody(routine: string): string {
   const dir = resolve(REFS, 'engine/events/hidden_events');
-  const sources = [...readdirSync(dir).map(file => resolve(dir, file)), resolve(REFS, 'engine/events/hidden_items.asm')];
+  const sources = [...readdirSync(dir).map(file => resolve(dir, file)), resolve(REFS, 'engine/events/hidden_items.asm'),
+    resolve(REFS, 'engine/slots/game_corner_slots.asm')];
   for (const file of sources) {
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
     const start = lines.findIndex(line => new RegExp(`^${routine}::?$`).test(line));

@@ -91,6 +91,8 @@ import {
   buildOaksLabRivalBattleScript,
 } from '../story/oaks_lab';
 import { elevatorConfig, initializeElevatorMats, type ElevatorWarpOrigin } from './elevator';
+import { selectLuckySlotHiddenEventIndex } from '../story/game_corner';
+import '../story/game_corner_prize_room';
 
 // ── Types ─────────────────────────────────────────────────────────────
 
@@ -102,6 +104,8 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   curMapLoaded1: boolean;
   /** wCurrentMapScriptFlags BIT_CUR_MAP_LOADED_2: EnterMap/battle set; Route 25 and Vermilion City consume it. */
   curMapLoaded2: boolean;
+  /** wLuckySlotHiddenEventIndex, drawn on GameCorner's BIT_CUR_MAP_LOADED_2 callback; not saved. */
+  luckySlotHiddenEventIndex: number;
   /** wDestinationWarpID (wram.asm, inside wMainDataStart..wMainDataEnd); connections retain it. */
   destinationWarpId: number;
   /** WarpFound2's last walking source, zero-based like the ROM warp table. */
@@ -128,6 +132,7 @@ export interface OverworldDeps {
   pikachuFollower: PikachuFollower;
   playerParty: BattlePokemon[];
   playerBag: Bag;
+  getPlayerCoins?: () => number;
   currentMapName: string;
   findNpc: (id: string) => Npc | undefined;
   onPokecenterHeal?: () => void;
@@ -162,6 +167,7 @@ export function createOverworldState(): OverworldState {
   return {
     curMapLoaded1: true,
     curMapLoaded2: true,
+    luckySlotHiddenEventIndex: 0,
     destinationWarpId: 0,
     warpOrigin: null,
     elevatorShakeArmed: false,
@@ -230,7 +236,7 @@ export function updateOverworld(
   }
 
   // Check for NPC/sign/item interaction first (takes priority over Pikachu)
-  const interaction = player.checkInteraction(gameMap, npcs, hasFlag);
+  const interaction = player.checkInteraction(gameMap, npcs, hasFlag, deps.playerBag.getCount('COIN_CASE') > 0);
   if (interaction) {
     // BIT_SEEN_BY_TRAINER closes .displayDialogue (signs, sprites) after its UpdateSprites;
     // hidden events and bookshelves are found before it (A1c, an adjacent trainer only)
@@ -336,10 +342,15 @@ export function finishTrainerEngage(
 
 // ── Interaction handling ──────────────────────────────────────────────
 
-function textContext(deps: OverworldDeps, shopItems?: string[], ow?: OverworldState): TextHandlerContext {
+function textContext(deps: OverworldDeps, shopItems?: string[], ow?: OverworldState, eventIndex?: number,
+  textId?: number): TextHandlerContext {
   return { hasFlag, bag: deps.playerBag, ownedCount: getOwnedCount(),
     party: deps.playerParty, facing: deps.player.direction, findNpc: deps.findNpc,
     step: { x: deps.player.mapStepX, y: deps.player.mapStepY }, onHeal: deps.onPokecenterHeal, shopItems,
+    ...(eventIndex === undefined ? {} : { eventIndex }),
+    ...(textId === undefined ? {} : { textId }),
+    ...(ow ? { luckySlotHiddenEventIndex: ow.luckySlotHiddenEventIndex } : {}),
+    ...(deps.getPlayerCoins ? { playerCoins: deps.getPlayerCoins() } : {}),
     ...(ow ? { onMapLoaded2: () => { ow.curMapLoaded2 = true; } } : {}) };
 }
 
@@ -354,7 +365,7 @@ function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItem
   const handler = call?.call === 'handler' || call?.call === 'printText' || asmTail ? getTextHandler(deps.currentMapName, textId)
     : call?.call === 'script' ? getTextScript(call.script) : undefined;
   if (!handler) return null; // unmigrated/excluded callers retain their existing path
-  return { type: 'script', commands: applyMapAutoTextBox(handler(textContext(deps, shopItems)), deps.currentMapName) };
+  return { type: 'script', commands: applyMapAutoTextBox(handler(textContext(deps, shopItems, undefined, undefined, textId)), deps.currentMapName) };
 }
 
 /** Handle a player interaction (NPC talk, sign read, item pickup, script trigger). */
@@ -362,6 +373,12 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
   const { currentMapName } = deps;
 
   if ('npc' in interaction) {
+    // Checkpoint 01 leaves the Rocket's battle text_asm for 04. Its empty extracted
+    // dialogue intentionally ends here instead of falling back to the ROM text.
+    if (currentMapName === 'GameCorner' && interaction.npc.data.id === 'rocket') {
+      ow.interactedNpc = null;
+      return null;
+    }
     ow.interactedNpc = interaction.npc;
     const npcData = interaction.npc.data;
 
@@ -403,7 +420,9 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
   }
 
   if ('scriptId' in interaction || 'program' in interaction) {
-    const commands = interactionDisplay(interaction, textContext(deps, undefined, ow), bookshelfContext(deps.player, deps.gameMap));
+    const commands = interactionDisplay(interaction,
+      textContext(deps, undefined, ow, 'eventIndex' in interaction ? interaction.eventIndex : undefined),
+      bookshelfContext(deps.player, deps.gameMap));
     return commands ? { type: 'script', commands } : null;
   }
 
@@ -431,6 +450,16 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === 'BluesHouse') setFlag('ENTERED_BLUES_HOUSE');
   if (currentMapName === 'PalletTown') {
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
+  }
+  if (currentMapName === 'GameCorner') {
+    if (ow.curMapLoaded2) {
+      ow.curMapLoaded2 = false;
+      ow.luckySlotHiddenEventIndex = selectLuckySlotHiddenEventIndex(overworldRandom(0));
+    }
+    if (ow.curMapLoaded1) {
+      ow.curMapLoaded1 = false;
+      if (!hasFlag('EVENT_FOUND_ROCKET_HIDEOUT')) deps.gameMap.replaceBlock(8, 2, 0x2a);
+    }
   }
   if (ow.doorExitStep) return null;
   if (currentMapName === 'CeladonMartElevator') {

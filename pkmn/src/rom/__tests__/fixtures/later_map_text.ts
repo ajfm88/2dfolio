@@ -556,6 +556,42 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'CeladonGymTM21NoRoomText', '_CeladonGymTM21NoRoomText',
   ...[2, 3, 4, 5, 6, 7, 8].flatMap(n => ['Battle', 'EndBattle', 'AfterBattle']
     .flatMap(kind => [`CeladonGym${kind}Text${n}`, `_CeladonGym${kind}Text${n}`])),
+  // D4 checkpoint-01: the Game Corner's map and refusal texts (63 programs).
+  'GameCornerBeauty1Text', 'GameCornerBeauty2Text',
+  'GameCornerClerkText', 'GameCornerClerkText.CantAffordTheCoins', 'GameCornerClerkText.CoinCaseIsFull',
+  'GameCornerClerkText.DoYouNeedSomeGameCoins', 'GameCornerClerkText.DontHaveCoinCase',
+  'GameCornerClerkText.PleaseComePlaySometime', 'GameCornerClerkText.ThanksHereAre50Coins',
+  'GameCornerFishingGuru1Text', 'GameCornerFishingGuru1Text.DontNeedMyCoinsText',
+  'GameCornerFishingGuru1Text.Received10CoinsText', 'GameCornerFishingGuru1Text.WantToPlayText',
+  'GameCornerFishingGuru1Text.WinsComeAndGoText',
+  'GameCornerFishingGuru2Text', 'GameCornerFishingGuru2Text.CloselyWatchTheReelsText',
+  'GameCornerFishingGuru2Text.Received20CoinsText', 'GameCornerFishingGuru2Text.ThrowingMeOffText',
+  'GameCornerFishingGuru2Text.YouGotYourOwnCoinsText', 'GameCornerGamblerText', 'GameCornerGymGuideText',
+  'GameCornerMiddleAgedMan1Text', 'GameCornerMiddleAgedMan2Text',
+  'GameCornerMiddleAgedMan2Text.INeedMoreCoinsText', 'GameCornerMiddleAgedMan2Text.Received20CoinsText',
+  'GameCornerMiddleAgedMan2Text.WantSomeCoinsText', 'GameCornerMiddleAgedMan2Text.YouHaveLotsOfCoinsText',
+  'GameCornerMiddleAgedWomanText', 'GameCornerPosterText', 'GameCornerRocketAfterBattleText', 'GameCornerRocketText',
+  '_GameCornerBeauty1Text', '_GameCornerBeauty2Text', '_GameCornerClerkCantAffordTheCoinsText',
+  '_GameCornerClerkCoinCaseIsFullText', '_GameCornerClerkDoYouNeedSomeGameCoinsText',
+  '_GameCornerClerkDontHaveCoinCaseText', '_GameCornerClerkPleaseComePlaySometimeText',
+  '_GameCornerClerkThanksHereAre50CoinsText', '_GameCornerCoinCaseText',
+  '_GameCornerFishingGuru1DontNeedMyCoinsText', '_GameCornerFishingGuru1Received10CoinsText',
+  '_GameCornerFishingGuru1WantToPlayText', '_GameCornerFishingGuru1WinsComeAndGoText',
+  '_GameCornerFishingGuru2CloselyWatchTheReelsText', '_GameCornerFishingGuru2Received20CoinsText',
+  '_GameCornerFishingGuru2ThrowingMeOffText', '_GameCornerFishingGuru2YouGotYourOwnCoinsText',
+  '_GameCornerGamblerText', '_GameCornerGymGuideChampInMakingText', '_GameCornerGymGuideTheyOfferRarePokemonText',
+  '_GameCornerMiddleAgedMan1Text', '_GameCornerMiddleAgedMan2INeedMoreCoinsText',
+  '_GameCornerMiddleAgedMan2Received20CoinsText', '_GameCornerMiddleAgedMan2WantSomeCoinsText',
+  '_GameCornerMiddleAgedMan2YouHaveLotsOfCoinsText', '_GameCornerMiddleAgedWomanText',
+  '_GameCornerNoCoinsText', '_GameCornerOopsForgotCoinCaseText', '_GameCornerOutOfOrderText',
+  '_GameCornerOutToLunchText', '_GameCornerRocketAfterBattleText', '_GameCornerSomeonesKeysText',
+  // D4 checkpoint-02: the Prize Room's two NPC text roots and the exchange flow's shared dialogue (18 programs).
+  'ExchangeCoinsForPrizesText', '_ExchangeCoinsForPrizesText',
+  'GameCornerPrizeRoomBaldingGuyText', '_GameCornerPrizeRoomBaldingGuyText',
+  'GameCornerPrizeRoomGamblerText', '_GameCornerPrizeRoomGamblerText',
+  'OhFineThenText', '_OhFineThenText', 'PrizeRoomBagIsFullText', '_OopsYouDontHaveEnoughRoomText',
+  'RequireCoinCaseText', '_RequireCoinCaseText', 'SoYouWantPrizeText', '_SoYouWantPrizeText',
+  'SorryNeedMoreCoinsText', '_SorryNeedMoreCoinsText', 'WhichPrizeText', '_WhichPrizeText',
 ];
 
 /** The same slice's TextPointers tables. */
@@ -586,7 +622,7 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeladonMansionRoof_TextPointers', 'CeladonMansionRoofHouse_TextPointers',
   'CeladonMart1F_TextPointers', 'CeladonMart2F_TextPointers', 'CeladonMart3F_TextPointers',
   'CeladonMart4F_TextPointers', 'CeladonMart5F_TextPointers', 'CeladonMartRoof_TextPointers', 'CeladonMartElevator_TextPointers',
-  'CeladonGym_TextPointers'];
+  'CeladonGym_TextPointers', 'GameCorner_TextPointers', 'GameCornerPrizeRoom_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

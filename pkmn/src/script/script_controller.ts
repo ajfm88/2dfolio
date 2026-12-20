@@ -34,11 +34,11 @@ import type { PikachuMovementProgramId } from '../rom/extractors/pikachu_movemen
 import type { PikachuSpawnState } from '../pikachu/pikachu_spawn';
 import { createPokemon, initExperience } from '../battle';
 import type { Bag, ItemStack } from '../items';
-import { drawExclamationBubble, drawQuestionBubble, drawTile, loadTileset } from '../renderer';
+import { drawExclamationBubble, drawQuestionBubble, drawHappyBubble, drawTile, loadTileset } from '../renderer';
 import { HealingMachineSession } from '../overworld/healing_machine';
 import { fadeOutAndStopMusic, isAudioFadingOut, preloadMusic, stopAllMusic } from '../audio';
 import { isPassPressed, readJoypad, syncJoypadRead } from '../input';
-import { updateSprites, recordStepForPikachu, spriteTable } from '../overworld/sprites';
+import { updateSprites, setSpritesUpdateEnabled, recordStepForPikachu, spriteTable } from '../overworld/sprites';
 import { fontLoadedUpdateSprites, setOpeningSpriteUpdates } from '../overworld/ui_entry';
 import { setFlag, hasFlag, clearFlag, setMapScript } from '../events';
 import { hideObject, showObject, toggleableObjectList } from '../overworld/toggleable_objects';
@@ -61,7 +61,7 @@ import { mapAutoTextBox, applyMapAutoTextBox } from '../text/auto_text_box';
 import { bookshelfContext, interactionDisplay } from '../story/hidden_events';
 import { getOwnedCount } from '../pokedex_state';
 import { mapTextCall } from '../text/map_text_calls';
-import { moneyBoxLayout } from '../menus/pokemart';
+import { gameCornerCoinBoxLayout, moneyBoxLayout, prizeRoomCoinBoxLayout } from '../menus/pokemart';
 import { givePokemon } from '../field_give_pokemon';
 import { giveCommands } from '../story/give_pokemon';
 import { takeHeldFrame } from '../core/vblank_hold';
@@ -82,6 +82,8 @@ export interface ScriptDeps {
   /** wPlayerMoney. The Mart reads it when it draws the MONEY box and writes it on a sale or purchase. */
   getMoney?: () => number;
   setMoney?: (amount: number) => void;
+  getCoins?: () => number;
+  setCoins?: (amount: number) => void;
   pikachuTile?: { x: number; y: number };
   pikachuFollower?: PikachuFollower;
   /** dm: PlayDefaultMusic (Lab, guide, Jigglypuff); pn: Mom's wNewSoundID write; nurse: pokecenter.asm:53–60. */
@@ -97,6 +99,7 @@ export interface ScriptDeps {
 
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
+  | { type: 'slotMachine'; chance: number }
   | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: FieldScreenSnapshot }
   | { type: 'restoreTradePartyScreen'; saved: FieldScreenSnapshot; finish(): void }
   | { type: 'restoreFieldPartyScreen'; saved: FieldScreenSnapshot; finish(): void }
@@ -141,7 +144,7 @@ const yesNoMenu = new YesNoMenu();
 let scriptChoice: { yes: ScriptCommand[]; no: ScriptCommand[] } | null = null;
 // A menu box a handler drew over the map (TextBoxBorder + PlaceString), and the ▶
 // PlaceMenuCursor left in it; HandleMenuInput_ while it reads
-type ScriptMenuBox = { layout: MenuBoxLayout; cursor: { x: number; y: number } | null };
+type ScriptMenuBox = { layout: MenuBoxLayout; cursor: { x: number; y: number } | null; key?: 'prizeCoinBox' };
 let scriptMenuBox: ScriptMenuBox | null = null;
 let scriptMenuBoxes: ScriptMenuBox[] = [];
 // TextBoxBorder ran after the message box was drawn, so it owns any row they share until the next PrintText.
@@ -153,7 +156,7 @@ let menuSessionTiles: ScreenTiles | null = null;
 let scriptMonPopup: MonSpritePopup | null = null;
 let scriptMonPopupSheet: HTMLCanvasElement | null = null;
 const scriptBubble = new EmotionBubble<'player' | string>();
-let scriptBubbleKind: 'exclamation' | 'question' = 'exclamation';
+let scriptBubbleKind: 'exclamation' | 'question' | 'happy' = 'exclamation';
 let scriptHealingMusic: { ready: boolean } | null = null;
 let elevatorShakeRunner: ElevatorShake | null = null;
 let elevatorBackgroundScrollY = 0;
@@ -415,7 +418,8 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
   if (scriptBubble.showing !== null) {
     if (!scriptBubble.tick()) return null;
     // EmotionBubble returns to UpdateSprites with the display's font still loaded.
-    fontLoadedUpdateSprites(player, deps.gameMap, (x, y) => uiTiles.tileAt(x, y), pikachuFollower);
+    if (scriptBubbleKind !== 'happy')
+      fontLoadedUpdateSprites(player, deps.gameMap, (x, y) => uiTiles.tileAt(x, y), pikachuFollower);
     advanceScript(activeScript);
     return runScript(deps, isPass, displayAdvanced);
   }
@@ -763,6 +767,14 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       scriptBubbleKind = cmd.kind ?? 'exclamation';
       scriptBubble.start(cmd.target);
       return null;
+
+    case 'setSpriteUpdates':
+      setSpritesUpdateEnabled(cmd.enabled);
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+
+    case 'slotMachine':
+      return { type: 'slotMachine', chance: cmd.chance };
 
     case 'pikachuEmotion':
       return { type: 'pikachuEmotion' };
@@ -1244,6 +1256,33 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       return runScript(deps, isPass, displayAdvanced);
     }
 
+    case 'coinBox': {
+      const box = { layout: gameCornerCoinBoxLayout(deps.getMoney?.() ?? 0, deps.getCoins?.() ?? 0), cursor: null };
+      if (scriptMenuBoxes.length > 1) {
+        const oldBase = scriptMenuBoxes[0]!;
+        scriptMenuBoxes[0] = box;
+        if (scriptMenuBox === oldBase) scriptMenuBox = box;
+      } else {
+        scriptMenuBox = box;
+        scriptMenuBoxes = [box];
+      }
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
+    case 'prizeCoinBox': {
+      const box: ScriptMenuBox = { layout: prizeRoomCoinBoxLayout(deps.getCoins?.() ?? 0), cursor: null, key: 'prizeCoinBox' };
+      if (cmd.redraw) {
+        scriptMenuBoxes = scriptMenuBoxes.filter(existing => existing.key !== 'prizeCoinBox');
+        scriptMenuBoxes.push(box);
+      } else {
+        scriptMenuBoxes = [box];
+        scriptMenuBox = box;
+      }
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
     case 'ifEnoughMoney': {
       const chosen = (deps.getMoney?.() ?? 0) >= cmd.amount ? cmd.yes : cmd.no;
       activeScript.commands.splice(activeScript.index + 1, 0, ...chosen);
@@ -1255,6 +1294,38 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       const money = deps.getMoney?.() ?? 0;
       if (money < cmd.amount && !cmd.stopAtZero) throw new Error('subtractMoney below zero: HasEnoughMoney must branch first');
       deps.setMoney?.(cmd.stopAtZero ? Math.max(0, money - cmd.amount) : money - cmd.amount);
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
+    case 'subtractCoins': {
+      const coins = deps.getCoins?.() ?? 0;
+      if (!Number.isInteger(cmd.amount) || cmd.amount < 0 || coins < cmd.amount)
+        throw new Error(`subtractCoins below zero: HasEnoughCoins must branch first (coins=${coins}, amount=${cmd.amount})`);
+      deps.setCoins?.(coins - cmd.amount);
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
+    case 'ifHasItem': {
+      const chosen = playerBag.getCount(cmd.itemId) > 0 ? cmd.yes : cmd.no;
+      activeScript.commands.splice(activeScript.index + 1, 0, ...chosen);
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
+    case 'ifCoins': {
+      const coins = deps.getCoins?.() ?? 0;
+      const matches = cmd.relation === 'equal' ? coins === cmd.amount : coins >= cmd.amount;
+      activeScript.commands.splice(activeScript.index + 1, 0, ...(matches ? cmd.yes : cmd.no));
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+    }
+
+    case 'addCoins': {
+      const coins = deps.getCoins?.() ?? 0;
+      if (!Number.isInteger(cmd.amount) || cmd.amount < 0) throw new Error(`invalid coin addition: ${cmd.amount}`);
+      deps.setCoins?.(Math.min(9999, coins + cmd.amount));
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
     }
@@ -1736,6 +1807,7 @@ export function renderScriptExclamation(
     exScreenY = npc ? npc.y - camY : 0;
   }
   if (scriptBubbleKind === 'question') drawQuestionBubble(exScreenX, exScreenY);
+  else if (scriptBubbleKind === 'happy') drawHappyBubble(exScreenX, exScreenY);
   else drawExclamationBubble(exScreenX, exScreenY);
 }
 

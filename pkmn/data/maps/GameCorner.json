@@ -1,0 +1,534 @@
+{
+  "name": "GameCorner",
+  "width": 10,
+  "height": 9,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10,
+    10,
+    10,
+    10,
+    52,
+    42,
+    42,
+    42,
+    67,
+    42,
+    47,
+    47,
+    47,
+    51,
+    32,
+    32,
+    32,
+    27,
+    27,
+    27,
+    58,
+    32,
+    32,
+    58,
+    32,
+    32,
+    58,
+    32,
+    32,
+    58,
+    57,
+    31,
+    33,
+    57,
+    31,
+    33,
+    57,
+    31,
+    33,
+    57,
+    57,
+    31,
+    33,
+    57,
+    31,
+    33,
+    57,
+    31,
+    33,
+    57,
+    56,
+    31,
+    33,
+    56,
+    31,
+    33,
+    56,
+    31,
+    33,
+    56,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    40,
+    41,
+    32
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 15,
+      "y": 17,
+      "destMap": "CeladonCity",
+      "destWarpId": 7
+    },
+    {
+      "x": 16,
+      "y": 17,
+      "destMap": "CeladonCity",
+      "destWarpId": 7
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "destMap": "UnknownMap_199",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "beauty1",
+      "sprite": "beauty",
+      "x": 2,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "Welcome!\fYou can exchange\nyour coins for\nfabulous prizes\nnext door.",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 5,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "middle_aged_man1",
+      "sprite": "middle_aged_man",
+      "x": 2,
+      "y": 10,
+      "movement": "stay",
+      "dialogue": "Keep this quiet.\fIt's rumored that\nthis place is run\nby TEAM ROCKET.",
+      "direction": "left"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "beauty2",
+      "sprite": "beauty",
+      "x": 2,
+      "y": 13,
+      "movement": "stay",
+      "dialogue": "I think these\nmachines have\ndifferent odds.",
+      "direction": "left"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "fishing_guru1",
+      "sprite": "fishing_guru",
+      "x": 5,
+      "y": 11,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right"
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "middle_aged_woman",
+      "sprite": "middle_aged_woman",
+      "x": 8,
+      "y": 11,
+      "movement": "stay",
+      "dialogue": "I'm having a\nwonderful time!",
+      "direction": "left"
+    },
+    {
+      "textId": 7,
+      "objectId": 7,
+      "id": "gym_guide",
+      "sprite": "gym_guide",
+      "x": 8,
+      "y": 14,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "left"
+    },
+    {
+      "textId": 8,
+      "objectId": 8,
+      "id": "gambler",
+      "sprite": "gambler",
+      "x": 11,
+      "y": 15,
+      "movement": "stay",
+      "dialogue": "Games are scary!\nIt's so easy to\nget hooked!",
+      "direction": "right"
+    },
+    {
+      "textId": 9,
+      "objectId": 9,
+      "id": "middle_aged_man2",
+      "sprite": "middle_aged_man",
+      "x": 14,
+      "y": 11,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "left"
+    },
+    {
+      "textId": 10,
+      "objectId": 10,
+      "id": "fishing_guru2",
+      "sprite": "fishing_guru",
+      "x": 17,
+      "y": 13,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right"
+    },
+    {
+      "textId": 11,
+      "objectId": 11,
+      "id": "rocket",
+      "sprite": "rocket",
+      "x": 9,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 18,
+      "y": 15,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 18,
+      "y": 13,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 18,
+      "y": 12,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 18,
+      "y": 11,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 255
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 13,
+      "y": 12,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 254
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 7,
+      "y": 14,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 253
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 1,
+      "y": 13,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 1,
+      "y": 14,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "scriptId": "START_SLOT_MACHINE",
+      "argument": 208
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 1,
+      "y": 16,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 79
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 79
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 16,
+      "y": 14,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 10,
+      "y": 16,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 99
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 159
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "scriptId": "HIDDEN_COINS",
+      "argument": 69
+    }
+  ]
+}

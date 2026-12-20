@@ -8,7 +8,7 @@ type Palette = [Rgb, Rgb, Rgb, Rgb];
 /** Apply GBC LCD color correction to RGB555 triplet.
  *  Real GBC hardware shifts colors due to LCD response characteristics.
  *  This approximates the color output of actual hardware. */
-function gbcCorrect(r5: number, g5: number, b5: number): Rgb {
+export function gbcCorrect(r5: number, g5: number, b5: number): Rgb {
   // Cross-channel blending (GBC LCD mixes color channels)
   const r = r5 * 26 + g5 * 4 + b5 * 2;
   const g = g5 * 24 + b5 * 8;
@@ -19,6 +19,17 @@ function gbcCorrect(r5: number, g5: number, b5: number): Rgb {
     Math.min(255, Math.round(g * 255 / 992)),
     Math.min(255, Math.round(b * 255 / 992)),
   ];
+}
+
+/** Decode one CGB base-palette row from four little-endian RGB555 words. */
+export function gbcPaletteFromBytes(bytes: readonly number[]): Palette {
+  if (bytes.length !== 8) throw new Error(`CGB palette needs 8 bytes, got ${bytes.length}`);
+  const colors: Rgb[] = [];
+  for (let i = 0; i < 8; i += 2) {
+    const value = (bytes[i] ?? 0) | ((bytes[i + 1] ?? 0) << 8);
+    colors.push(gbcCorrect(value & 31, (value >>> 5) & 31, (value >>> 10) & 31));
+  }
+  return colors as Palette;
 }
 
 /** Build a palette from four RGB555 triplets with GBC LCD correction. */
@@ -66,6 +77,11 @@ export const CGB_PALETTES: Record<string, Palette> = {
   GRAYMON:   pal(31,31,31, 20,23,10, 11,11, 5,  3, 3, 3),
   // PAL_PIKACHU_PORTRAIT, home/palettes.asm LoadOverworldPikachuFrontpicPalettes.
   PIKACHU_PORTRAIT: pal(31,31,31, 31,18,0, 19,7,1, 3,3,3),
+  // D4 checkpoint-03a: SetPal_Slots' slot text uses palette 0.
+  SLOTS1: pal(31,31,31, 25,1,31, 31,0,0, 3,3,3),
+  SLOTS2: pal(31,31,31, 31,4,19, 31,31,0, 3,3,3),
+  SLOTS3: pal(31,31,31, 8,31,0, 31,31,0, 3,3,3),
+  SLOTS4: pal(31,31,31, 0,31,31, 31,31,0, 3,3,3),
 
   // SetPal_BattleBlack (sgb_palettes.asm PAL_BLACK). Not one of the overworld names.
   PAL_BLACK: pal(31,31,31,  3, 3, 3,  3, 3, 3,  3, 3, 3),
@@ -118,6 +134,8 @@ const MAP_PALETTE: Record<string, string> = {
   VermilionGym: 'VERMILION',
   CeruleanCity: 'CERULEAN',
   CeladonCity: 'CELADON',
+  GameCorner: 'CELADON',
+  GameCornerPrizeRoom: 'CELADON',
   CeladonGym: 'CELADON',
   CeladonPokecenter: 'CELADON',
   CeladonDiner: 'CELADON',

@@ -137,10 +137,8 @@ describe('D3 checkpoint-02 Celadon maps and walking', () => {
     }
   });
 
-  it('keeps the three out-of-scope door tiles closed while leaving control on the approach tile', async () => {
-    const shut = [
-      [28, 19, 28, 20, 'up'], [39, 19, 39, 20, 'up'], [33, 19, 33, 20, 'up'],
-    ] as const;
+  it('keeps the Dept Store 5F door closed while leaving control on the approach tile', async () => {
+    const shut = [[39, 19, 39, 20, 'up']] as const;
     for (const [x, y, startX, startY, direction] of shut) {
       if (x === 39) expect(map('CeladonCity').warps.find(warp => warp.x === x && warp.y === y)?.destMap).toBe('CeladonMart5F');
       await world('CeladonCity', startX, startY, []);

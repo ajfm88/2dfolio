@@ -294,7 +294,7 @@ restores 0.
 box, then `IsItOKToTossItemText` and YES/NO. A key item or HM skips the
 quantity box. Balls print `ItemUseNotTimeText`. OAK'S PARCEL prints
 `ItemUseNotYoursToUseText` ("This isn't yours to use!").
-The COIN CASE prints `CoinCaseNumCoinsText` with `playerCoins` (`wPlayerCoins`), a literal 0 until D4.
+The COIN CASE prints `CoinCaseNumCoinsText` with the saved `playerCoins` (`wPlayerCoins`); saves written before D4 load it as 0. D4 adds the 0–9999 counter to the save without a version bump. The Game Corner's `coinBox` uses `gameCornerCoinBoxLayout`: a 9×7 tile box at (11,0), the player's money on row 3 and COIN count on row 5, with the source BCD alignment and suppressed leading zeroes. It is drawn through the same script-menu renderer as `moneyBox`.
 The Town Map returns through `ItemMenuLoop`, which now pays the five-frame palette
 command before the list exists. An ordinary return keeps the old shown tiles through
 R+15 and dismisses retained text on the first real bottom-third copy. Medicine runs `FieldMedicine`:
@@ -694,3 +694,15 @@ its checked subtraction by default; `stopAtZero` is an explicit opt-in for the v
 underflow behavior. `field_medicine.ts` routes Fresh Water, Soda Pop and Lemonade through the party
 medicine flow for 50, 60 and 80 HP. X items and Poké Doll take the field `ItemUseNotTimeText` path;
 their battle routines remain separate.
+
+The Prize Room has its own `prizeRoomCoinBoxLayout`: `TextBoxBorder` at (11,0), COIN on the top border at (12,0), and a two-byte right-aligned BCD count at (13,1) with leading zeroes suppressed. Its prize window is 18×10 at (0,2); names, prices and NO THANKS use the cartridge rows. The initial COIN box is drawn first, then the prize window, so row 2 shows the prize top border at columns 0–17 and retains the COIN box's bottom-right tiles at 18–19. After a purchase, `prizeCoinBox {redraw:true}` removes the old COIN box and appends the updated one, letting its bottom border own columns 11–19. `story/game_corner_prize_room.test.ts` observes the actual draw order and tile positions for both states.
+
+### Checkpoint-03b: slot matches, rewards and payout
+
+`SlotMachineScreen.checkForMatches()` rereads all three reels at the stopped offsets, checks only the bet's paylines in cartridge order, and applies the flags before choosing a win, wheel-3 reroll or refusal. A no-line check with allow flags decrements the counter before branching; a refused matching 7/BAR under bit 6 rerolls without touching it. Each reroll draws wheel 3 at its half-symbol and aligned offsets with one frame at each.
+
+`SlotMachineSession` owns the reward table, including the 300/100/8/15 payouts, the 300's text pause and carry-dependent flag clear, the BGP flash, the line-up text wait and the one-coin payout loop. The code-side `SymbolLinedUpSlotMachineText` entry draws its 2×2 symbol from the extracted BG bytes, puts ▼ at (18,16), then starts the extracted `_LinedUpText` at (5,14). Payout credits are capped at 9999; payout still reaches zero. Main only supplies RNG, sound, coin and shared mute ports. `slot_machine.test.ts` checks line semantics, screen palettes, reward counts and timing; `main_slot_machine.test.ts` checks the real text, rendered symbol, changing credit/payout pixels and saved win balance.
+
+## Slot machine screen, bet and spin (D4 checkpoint-03a)
+
+`SlotMachineScreen` consumes the ROM-extracted `$00–$40` BG tile bytes, `$00–$1b` OBJ copy, 20×12 map, three byte-indexed wheels and four palette rows. Construction draws the initial OAM at offset `$1c`, then models the 20-byte WRAM clear: offsets are zero while those first OAM entries remain visible. The renderer tests the tilemap, OAM coordinates/attributes, BG priority, labels, cursor, number padding and ball rows. `SlotMachineSession` owns the three-item bet menu and `MainSlotMachineLoop`; 20 opening passes take two frames each, followed by one input frame and a two-frame delay per spin pass. Fresh A presses request each stop; a held A does not repeat with the slot caller's `hJoy7 = 0` behavior. The slot state keeps the retained `TextBox` transfer running outside its text phases so messages remain visible while menus and wheels update. The 03a `.noMatch` path is explicit: “Not this time!” is printed, then the out-of-coins delay or “One more go?”; the yes/no menu clears no-text-delay, and a later 03b replaces the stand-in with matches and payouts.

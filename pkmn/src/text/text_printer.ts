@@ -64,6 +64,12 @@ export class TextScreen {
     this.column = column;
     this.row = row - 12;
   }
+  /** A text_asm tile write which does not move BC. */
+  writeAt(column: number, row: number, glyph: string): void {
+    const bufferRow = row - 12;
+    if (bufferRow >= 0 && bufferRow < 6 && column >= 0 && column < 20)
+      this.buffer[bufferRow * 20 + column] = glyph;
+  }
   clearInterior(): void {
     for (let row = 1; row <= 4; row++) this.buffer.fill(' ', row * 20 + 1, row * 20 + 19);
   }

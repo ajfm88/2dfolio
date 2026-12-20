@@ -709,6 +709,16 @@
       "y": 5,
       "name": "CELADON CITY"
     },
+    "GameCorner": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
+    "GameCornerPrizeRoom": {
+      "x": 7,
+      "y": 5,
+      "name": "CELADON CITY"
+    },
     "CeladonMansion1F": {
       "x": 7,
       "y": 5,

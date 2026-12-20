@@ -161,6 +161,8 @@ decimal digits immediately, without letter delays or Joypad reads. Both preserve
 the shared FAR cursor and existing clipping. `TextScreen.moveCursor` and
 `writeGlyph` are the small numeric primitives; no new wrapping or tile-map VM.
 
+The D4 Prize Room screen uses the same `writeBcd` rule for its own 2-byte count and three four-column prices: suppress leading zeroes, right-align the remaining digits, and show one final zero for an empty count. Its tile-level story test pins 50, 0, 230, 1000, 2680, 6500, 9999 and the three TM prices.
+
 Standalone noDelay calls still clear and wait Delay3. Prompts, pauses, manual
 button waits and sound waits remain native operations; the flag bypasses only
 letter delays. Repeated standalone calls retain the same screen and actual-read
@@ -276,3 +278,9 @@ Tests: `text_printer.test.ts` (24), `bg_transfer.test.ts` (4), `textbox.test.ts`
 remain in `script/text_commands.test.ts` (9) and `overworld/item_pickup.test.ts`.
 `text_census.test.ts` adds three no-ROM tripwires for reachable plain calls,
 free-move object resolution and approved `getText` consumers (A5b7g1).
+
+## Slot machine text and numbers (D4 checkpoint-03a)
+
+The seven 03a slot texts and the two 03b match texts are roots in `text_programs.json`, matching their bank `$27` ROM programs. The screen prints the two-byte coin balance at (5,1) with all four digits (`0050`) and payout at (11,1) with four digits (`0000`); 03a keeps payout at zero. The bet and more-go menus use the cartridge rows and cursor positions. `DisplayTwoOptionMenu` clears no-text-delay, so after the first spin the next round's texts use letter delay. During the slot state, `main.ts` keeps AutoBgMapTransfer running between text programs so retained prompt/result text reaches the visible window. `slot_machine.test.ts` checks the displayed text, values and timing; the ROM-gated asset test compares all nine text programs to extracted ROM roots.
+
+Checkpoint-03b calls `TextBox.pauseTextCommand()` after the `_YeahText` root to reproduce the source's trailing `text_pause`: one Joypad read skips 30 frames only when A or B is held. The winning-symbol `text_asm` entry is supplied for that print by the slot session. It writes the raw two-by-two symbol and ▼ at (18,16), advances BC from (1,14) to (5,14), and continues into `_LinedUpText`; the following `WaitForTextScrollButtonPress` blinks the arrow and has no press beep. The no-match text retains its own `PROMPT` and normal text sound behavior.

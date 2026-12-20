@@ -6,20 +6,21 @@ import { extraCharToTile, tokenizeGlyphs } from '../text/charmap';
 import { uiTiles } from '../renderer/ui_tiles';
 import { menuGlyph, TIME_COLON_GLYPH } from './menu_glyphs';
 import type { HpBarColor } from './hp_bar';
+import type { SlotTextPalette } from './slot_machine';
 
-export function drawChar(ch: string, x: number, y: number): void {
+export function drawChar(ch: string, x: number, y: number, palette?: SlotTextPalette): void {
   const extra = extraCharToTile(ch);
-  const fontCanvas = extra >= 0 ? getBorderCanvas() : getFontCanvas();
-  if (!fontCanvas) return;
+  const sheet = extra >= 0 ? palette?.borderCanvas ?? getBorderCanvas() : palette?.fontCanvas ?? getFontCanvas();
+  if (!sheet) return;
   const tileId = extra >= 0 ? extra : charToTile(ch);
   if (tileId < 0) return;
   const s = getScale();
-  const tilesPerRow = Math.floor(fontCanvas.width / TILE_SIZE);
+  const tilesPerRow = Math.floor(sheet.width / TILE_SIZE);
   const srcX = (tileId % tilesPerRow) * TILE_SIZE;
   const srcY = Math.floor(tileId / tilesPerRow) * TILE_SIZE;
   const ctx = getCtx();
   ctx.drawImage(
-    fontCanvas,
+    sheet,
     srcX, srcY, TILE_SIZE, TILE_SIZE,
     x * s, y * s, TILE_SIZE * s, TILE_SIZE * s,
   );
@@ -44,10 +45,10 @@ export function drawScreenTile(glyph: string, x: number, y: number, barColor?: H
   } else drawChar(glyph, x, y);
 }
 
-export function drawText(text: string, x: number, y: number): void {
+export function drawText(text: string, x: number, y: number, palette?: SlotTextPalette): void {
   const glyphs = tokenizeGlyphs(text);
   for (let i = 0; i < glyphs.length; i++) {
-    drawChar(glyphs[i], x + i * TILE_SIZE, y);
+    drawChar(glyphs[i], x + i * TILE_SIZE, y, palette);
   }
 }
 

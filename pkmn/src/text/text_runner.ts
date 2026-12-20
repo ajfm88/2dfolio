@@ -24,6 +24,9 @@ export interface TextAsmState {
   row: number;
 }
 
+/** A code-side text_asm target whose next text program is also supplied by its caller. */
+export interface TextAsmEntry { label: string; next: string }
+
 /** Returns the next program to run on this screen, or nothing to continue after the op. */
 export type TextAsmHandler = (state: TextAsmState) => string | void;
 
@@ -34,6 +37,7 @@ export type TextAsmContinuation = (state: TextAsmState) => Generator<void, strin
 export interface TextRunnerOptions {
   actors?: PlaceActors;
   asm?: Record<string, TextAsmHandler>;
+  asmEntry?: TextAsmEntry;
   /** Overrides a synchronous handler only for this print; never registers on the runner. */
   asmContinuations?: Readonly<Record<string, TextAsmContinuation>>;
 }
@@ -80,6 +84,18 @@ export class TextProgramRunner {
   /** Keyed by the committed program label. Unregistered asm still returns 'asm'. */
   registerAsm(label: string, handler: TextAsmHandler): void {
     this.asmHandlers.set(label, handler);
+  }
+
+  /** Run a cartridge text_asm entry before its following text pointer. */
+  *runAsmEntry(entry: TextAsmEntry, bindings: TextBindings = {}, noDelay = false,
+    continuations?: TextRunnerOptions['asmContinuations']): Generator<void, TextReturn> {
+    const continuation = continuations?.[entry.label];
+    const handler = this.asmHandlers.get(entry.label);
+    if (!continuation && !handler) return 'asm';
+    const bc = this.screen.bc();
+    const state = { label: entry.label, column: bc.column, row: bc.row };
+    const target = continuation ? yield* continuation(state) : handler!(state);
+    return yield* this.run(target ?? entry.next, bindings, noDelay, continuations);
   }
 
   *run(label: string, bindings: TextBindings = {}, noDelay = false,

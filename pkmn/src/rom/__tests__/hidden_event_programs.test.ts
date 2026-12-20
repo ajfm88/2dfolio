@@ -58,8 +58,16 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         if (!m) continue;
         const [x, y, label] = [Number(m[1]), Number(m[2]), m[3]];
         if (['HiddenItems', 'OpenRedsPC', 'OpenPokemonCenterPC'].includes(label)) continue;
-        const event = map.hiddenEvents?.find(e => e.x === x && e.y === y);
+        const scriptId = label === 'HiddenCoins' ? 'HIDDEN_COINS' :
+          label === 'StartSlotMachine' ? 'START_SLOT_MACHINE' : undefined;
+        const event = map.hiddenEvents?.find(e => e.x === x && e.y === y && (!scriptId || e.scriptId === scriptId));
         expect(event, `${map.name} (${x},${y}) ${label}`).toBeDefined();
+        if (label === 'HiddenCoins' || label === 'StartSlotMachine') {
+          // D4 checkpoint-01 dispatches these engine routines through the port's hidden-event scripts.
+          expect(event!.scriptId).toBe(label === 'HiddenCoins' ? 'HIDDEN_COINS' : 'START_SLOT_MACHINE');
+          expect(event!.program).toBeUndefined();
+          continue;
+        }
         const predef = predefOf(label, constant);
         if (label === 'GymStatues') {
           // tx_pre_id branches on the badge: story/pewter_gym.test.ts pins it.

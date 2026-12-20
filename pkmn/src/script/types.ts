@@ -81,7 +81,9 @@ export type ScriptCommand = (
   | { type: 'townMap' }
   | { type: 'displayHide' } // LoadCurrentMapView, retaining the DisplayTextID session.
   | { type: 'yesNoChoice'; yes: ScriptCommand[]; no: ScriptCommand[]; pokeCenter?: boolean }
-  | { type: 'emotionBubble'; target: 'player' | string; kind?: 'exclamation' | 'question' }
+  | { type: 'emotionBubble'; target: 'player' | string; kind?: 'exclamation' | 'question' | 'happy' }
+  | { type: 'setSpriteUpdates'; enabled: boolean }
+  | { type: 'slotMachine'; chance: number }
   | { type: 'pikachuEmotion' }
   | { type: 'applyPikachuMovement'; program: PikachuMovementProgramId }
   | { type: 'stopPlayer' }
@@ -180,10 +182,20 @@ export type ScriptCommand = (
   | { type: 'removeItem'; itemId: string; count?: number }
   // DisplayMoneyBox (engine/menus/text_box.asm): the MONEY box with wPlayerMoney, until the display closes
   | { type: 'moneyBox' }
+  /** GameCornerDrawCoinBox: TextBoxBorder at (11,0), with live MONEY and COIN BCD values. */
+  | { type: 'coinBox' }
+  /** Prize Room's smaller COIN box; redraw appends it after the prize list to match script source order. */
+  | { type: 'prizeCoinBox'; redraw?: boolean }
   // HasEnoughMoney (home/money.asm): `yes` when wPlayerMoney >= amount (no carry), else `no`
   | { type: 'ifEnoughMoney'; amount: number; yes: ScriptCommand[]; no: ScriptCommand[] }
   // SubBCDPredef on wPlayerMoney; callers check HasEnoughMoney first
   | { type: 'subtractMoney'; amount: number; stopAtZero?: boolean }
+  /** SubBCD on wPlayerCoins; callers check HasEnoughCoins first. */
+  | { type: 'subtractCoins'; amount: number }
+  | { type: 'ifHasItem'; itemId: string; yes: ScriptCommand[]; no: ScriptCommand[] }
+  | { type: 'ifCoins'; relation: 'atLeast' | 'equal'; amount: number; yes: ScriptCommand[]; no: ScriptCommand[] }
+  /** AddBCDPredef on wPlayerCoins, saturated at $9999 like the cartridge. */
+  | { type: 'addCoins'; amount: number }
 ) & {
   /** An explicit hSpriteIndex/hTextID write immediately before this command, no frame cost. */
   spriteIndex?: number;

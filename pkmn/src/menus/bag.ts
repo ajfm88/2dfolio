@@ -31,6 +31,7 @@ import { bicycleUseOutcome, getWalkBikeSurfState } from '../overworld/bicycle';
 export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle';
 export interface BagFieldContext extends EscapeRopeLocation {
   onEscapeRopeStart: () => void;
+  playerCoins?: number;
   inBattle?: boolean;
   onBicycleUse?: (action: 'get-on' | 'get-off') => void;
   onBicycleTextComplete?: (action: 'get-on' | 'get-off') => void;
@@ -310,8 +311,7 @@ export class BagSession {
       return 'open';
     }
     if (id === 'COIN_CASE') {
-      // ItemUseCoinCase. wPlayerCoins has no writer before the Game Corner (D4), so it is 0.
-      this.print('CoinCaseNumCoinsText', 'loop', { playerCoins: 0 });
+      this.print('CoinCaseNumCoinsText', 'loop', { playerCoins: this.fieldContext?.playerCoins ?? 0 });
       return 'open';
     }
     if (PARTY_MENU_ITEMS.has(id)) {

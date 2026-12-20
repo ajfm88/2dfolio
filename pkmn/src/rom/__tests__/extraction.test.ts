@@ -19,6 +19,7 @@ import { decompressSprite } from '../sprite_decompress';
 import { extractMusic, extractSfx, extractSfxAt, SFX_HEADERS, extractWaveSamples, extractNoiseInstruments } from '../extractors/audio';
 import { extractMap, extractAllMaps, EXTRACTABLE_MAPS } from '../extractors/maps';
 import { extractToggleableObjects } from '../extractors/toggleable_objects';
+import { extractPrizeRoom } from '../extractors/prize_room';
 import { readMoveNames, readItemNames, readTrainerClassNames, readPokemonInternalNames } from '../extractors/text';
 import { OLD_MAN_PIC_BACK } from '../rom_offsets';
 import { extractGameText } from '../extractors/game_text';
@@ -834,9 +835,9 @@ describe('Audio: the Audio 3 copies that differ from Audio 1 (V5g1 checkpoint-01
     const different = Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x02).filter(([, header]) =>
       JSON.stringify(extractSfxAt(rom, 0x02, header.addr)) !== JSON.stringify(extractSfxAt(rom, 0x1f, header.addr)),
     ).map(([name]) => name).filter(name => name !== 'safari_zone_pa').map(name => `${name}_3`).sort();
-    // Safari Zone PA has no Audio 3 copy. Opening checkpoint-01: Audio 3 also holds three sounds no other bank has;
+    // Safari Zone PA has no Audio 3 copy. Audio 3 also holds the title/star and slot sounds with no other-bank body;
     // they keep pret's names.
-    const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star'];
+    const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
     expect(Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x1f).map(([name]) => name).sort())
       .toEqual([...different, ...audio3Only].sort());
   });
@@ -1168,6 +1169,8 @@ describe('Map extraction', () => {
     'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
     // D2 checkpoint-02: the two open Pokemon Tower floors.
     'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
+    // D4 checkpoint-01/02: the Game Corner lobby and Prize Room.
+    'GameCorner', 'GameCornerPrizeRoom',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1206,9 +1209,48 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 116 maps', () => {
+  it('should extract all 118 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
+  });
+
+  it('D4 checkpoint-01 reads the Game Corner, hidden rows and text pointers from ROM', () => {
+    expect(EXTRACTABLE_MAPS.GameCorner).toBe(0x87);
+    const extracted = extractMap(rom, 'GameCorner', itemNames, trainerClassNames);
+    expect(extracted).not.toBeNull();
+    expect(JSON.parse(JSON.stringify(extracted))).toEqual(loadJson('maps/GameCorner.json'));
+    expect(extracted!.hiddenEvents?.slice(36).map(({ x, y, argument }) => [x, y, argument])).toEqual([
+      [0, 8, 0x45], [1, 16, 0x45], [3, 11, 0x4f], [3, 14, 0x45], [4, 12, 0x45],
+      [9, 12, 0x4f], [9, 15, 0x45], [16, 14, 0x45], [10, 16, 0x45], [11, 7, 0x63],
+      [15, 8, 0x9f], [12, 15, 0x45],
+    ]);
+    expect(extractTextPrograms(rom).textPointers.GameCorner_TextPointers)
+      .toEqual(loadJson<{ textPointers: Record<string, unknown> }>('text_programs.json')
+        .textPointers.GameCorner_TextPointers);
+  });
+
+  it('D4 checkpoint-02 reads the Prize Room menus and level dictionary from ROM', () => {
+    expect(EXTRACTABLE_MAPS.GameCornerPrizeRoom).toBe(0x89);
+    const extracted = extractMap(rom, 'GameCornerPrizeRoom', itemNames, trainerClassNames);
+    expect(JSON.parse(JSON.stringify(extracted))).toEqual(loadJson('maps/GameCornerPrizeRoom.json'));
+    const prizeRoom = extractPrizeRoom(rom);
+    expect(prizeRoom).toEqual(loadJson('prize_room.json'));
+    expect(prizeRoom.windows.map(row => row.prizes.map(prize => [prize.id, prize.price]))).toEqual([
+      [[0x94, 230], [0x52, 1000], [0x65, 2680]],
+      [[0x1a, 6500], [0x1d, 6500], [0xaa, 9999]],
+      [[0xdf, 3300], [0xd7, 5500], [0xfa, 7700]],
+    ]);
+    const levelOffset = 0x14 * 0x4000 + (0x68ea & 0x3fff);
+    expect(Array.from({ length: 6 }, (_, i) => [rom.readByte(levelOffset + i * 2), rom.readByte(levelOffset + i * 2 + 1)]))
+      .toEqual([[0x94, 15], [0x52, 18], [0x65, 22], [0x1a, 30], [0x1d, 30], [0xaa, 26]]);
+    const text = extractTextPrograms(rom).textPointers.GameCornerPrizeRoom_TextPointers;
+    expect(text).toEqual([
+      { call: 'text', program: 'GameCornerPrizeRoomBaldingGuyText' },
+      { call: 'text', program: 'GameCornerPrizeRoomGamblerText' },
+      { call: 'script', script: 'prizeVendor' },
+      { call: 'script', script: 'prizeVendor' },
+      { call: 'script', script: 'prizeVendor' },
+    ]);
   });
 
   it('C3 checkpoint-04: matches the Gym blocks, warps, trainers, parties, sights, texts and can indices to ROM', () => {

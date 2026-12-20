@@ -668,6 +668,7 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 - `getSignAt(stepX, stepY)` — find sign text at step position
 - `getBookshelfPredef(tileX, tileY)` — bookshelf predef label for this tile, or null
 - `getHiddenEventAt(stepX, stepY)` — the first hidden event at that step; facing is not a filter
+- `getHiddenEventIndexAt(stepX, stepY)` — the first hidden-event row's original zero-based index
 - `getWarpAt(tileX, tileY)` — find warp at tile position (converts to step coords internally)
 - `getWarpByIndex(index)` — get warp by its array index
 - `isInBounds(tileX, tileY)` — check if tile coords are within map bounds
@@ -811,3 +812,21 @@ The three gym trees are blocks `$3c`, `$3d` and `$3f`, each exposing `$50` at it
 Two headers declare sight 4, but their down-facing sprites occupy screen Y `$fc` when the player is four steps below. `TrainerEngage` measures that as 192 pixels, beyond the 64-pixel header distance, so these two trainers actually spot at three steps. The live gym test pins both this source quirk and the stored sight value 4; the other five trainers spot at their header distance and not one step farther.
 
 Pikachu has no Celadon Gym special warp row. Entering from outside uses the default right-of-player placement; exiting to Celadon City uses the generic delayed/back-outside placement. The Gym warp test checks both placements and the visible follower.
+
+## Game Corner and coins (D4 checkpoint-01)
+
+`GameCorner` (`$87`) is extracted as a 10×9 LOBBY map with 11 ROM-ordered objects and 48 hidden rows: 36 slot-machine rows followed by 12 hidden-coin rows. Its town-map position and parent are Celadon City; it uses Celadon's palette and `gamecorner` music. The (28,19) City doorway remains `UnknownMap_135` in the immutable extracted City JSON, so `GameMap.load('CeladonCity')` installs a single runtime warp override to GameCorner warp 0. The debug panel's Game Corner destination also lands at warp 0, inside the entrance mat. The two Game Corner mats return through Celadon City warp 7. The stairs warp still names unextracted `UnknownMap_199` and the default map callback replaces its block with `$2a` to keep it shut.
+
+`RunMapScript` consumes Game Corner's loaded-map-2 bit once to call `Random` and hold the lucky slot index; ordinary steps and connections do not draw it. The loaded-map-1 callback replaces block (8,2) with `$2a` unless `EVENT_FOUND_ROCKET_HIDEOUT` is set. The callback runs before the normal door-exit handling. `reloadMapDataForMenu` mirrors `SetMapSpecificScriptFlagsOnMapReload` for this map and the Vermilion Gym.
+
+`Player.checkInteraction` attaches the original hidden-event row index to Game Corner events. The 12 hidden coins use that index for their saved flags and require COIN CASE; a missing case or a found flag falls through to the ordinary sign/sprite checks. Other hidden-item maps retain their existing event behavior. Story handlers implement the clerk, three gifts, guide, hidden-coin text and slot-machine refusals; slot play and the Rocket/poster switch remain later work. The poster is not exposed as an ordinary sign, and Rocket contact has no fallback dialogue while that story is deferred.
+
+## Game Corner slot entry (D4 checkpoint-03a)
+
+`Player.checkInteraction` also returns the zero-based index of the selected working slot row. `StartSlotMachine` compares `wHiddenEventIndex + 1` against the map-load lucky index, so `game_corner.ts` adds one before selecting the 250 threshold; other playable machines use 253. YES stops sprite updates, shows the extracted happy bubble, then enters the full-screen slot state. The slot exit restores map tiles, sprite patterns, palette and updates before advancing the retained Game Corner script. The (12,15) row is still the earlier slot event, so the covered coin row remains unreachable.
+
+## Prize Room (D4 checkpoint-02)
+
+`GameCornerPrizeRoom` (`$89`) is extracted as a 5×4 LOBBY map with its two return warps, three blank bg-event signs (text IDs 3–5), and two plain objects. Its LAST_MAP resolves to Celadon City; the room uses Celadon's palette, town-map entry and `celadon` track. The extracted `CeladonCity.json` remains byte-for-byte unchanged: `GameMap.load` replaces only its (33,19) `UnknownMap_137` destination with Prize Room warp 0. The return mats use Celadon warp 9. The city's (39,19) Dept Store door remains shut. The debug warp lands inside the room.
+
+`Player.checkInteraction` returns a blank sign's text ID, and `overworld_controller.ts` passes that ID through the registered `$F7` `prizeVendor` handler. IDs 3–5 select the first Pokémon, second Pokémon and TM windows. Both maps request `celadon`; the existing audio same-song rule makes an unchanged request a no-op (`audio/index_map_music.test.ts`). The integration test walks through the city door and back through a room mat, checks Pikachu's visibility, and dispatches all three signs.

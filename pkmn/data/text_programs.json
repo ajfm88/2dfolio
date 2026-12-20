@@ -1961,6 +1961,12 @@
         "program": "_EvadedAttackText"
       }
     ],
+    "ExchangeCoinsForPrizesText": [
+      {
+        "op": "far",
+        "program": "_ExchangeCoinsForPrizesText"
+      }
+    ],
     "ExpPointsText": [
       {
         "op": "far",
@@ -2115,6 +2121,209 @@
         "op": "far",
         "program": "_GainedText"
       },
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerBeauty1Text": [
+      {
+        "op": "far",
+        "program": "_GameCornerBeauty1Text"
+      }
+    ],
+    "GameCornerBeauty2Text": [
+      {
+        "op": "far",
+        "program": "_GameCornerBeauty2Text"
+      }
+    ],
+    "GameCornerClerkText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerClerkText.CantAffordTheCoins": [
+      {
+        "op": "far",
+        "program": "_GameCornerClerkCantAffordTheCoinsText"
+      }
+    ],
+    "GameCornerClerkText.CoinCaseIsFull": [
+      {
+        "op": "far",
+        "program": "_GameCornerClerkCoinCaseIsFullText"
+      }
+    ],
+    "GameCornerClerkText.DoYouNeedSomeGameCoins": [
+      {
+        "op": "far",
+        "program": "_GameCornerClerkDoYouNeedSomeGameCoinsText"
+      }
+    ],
+    "GameCornerClerkText.DontHaveCoinCase": [
+      {
+        "op": "far",
+        "program": "_GameCornerClerkDontHaveCoinCaseText"
+      }
+    ],
+    "GameCornerClerkText.PleaseComePlaySometime": [
+      {
+        "op": "far",
+        "program": "_GameCornerClerkPleaseComePlaySometimeText"
+      }
+    ],
+    "GameCornerClerkText.ThanksHereAre50Coins": [
+      {
+        "op": "far",
+        "program": "_GameCornerClerkThanksHereAre50CoinsText"
+      }
+    ],
+    "GameCornerFishingGuru1Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerFishingGuru1Text.DontNeedMyCoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru1DontNeedMyCoinsText"
+      }
+    ],
+    "GameCornerFishingGuru1Text.Received10CoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru1Received10CoinsText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "GameCornerFishingGuru1Text.WantToPlayText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru1WantToPlayText"
+      }
+    ],
+    "GameCornerFishingGuru1Text.WinsComeAndGoText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru1WinsComeAndGoText"
+      }
+    ],
+    "GameCornerFishingGuru2Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerFishingGuru2Text.CloselyWatchTheReelsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru2CloselyWatchTheReelsText"
+      }
+    ],
+    "GameCornerFishingGuru2Text.Received20CoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru2Received20CoinsText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "GameCornerFishingGuru2Text.ThrowingMeOffText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru2ThrowingMeOffText"
+      }
+    ],
+    "GameCornerFishingGuru2Text.YouGotYourOwnCoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerFishingGuru2YouGotYourOwnCoinsText"
+      }
+    ],
+    "GameCornerGamblerText": [
+      {
+        "op": "far",
+        "program": "_GameCornerGamblerText"
+      }
+    ],
+    "GameCornerGymGuideText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerMiddleAgedMan1Text": [
+      {
+        "op": "far",
+        "program": "_GameCornerMiddleAgedMan1Text"
+      }
+    ],
+    "GameCornerMiddleAgedMan2Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerMiddleAgedMan2Text.INeedMoreCoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerMiddleAgedMan2INeedMoreCoinsText"
+      }
+    ],
+    "GameCornerMiddleAgedMan2Text.Received20CoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerMiddleAgedMan2Received20CoinsText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "GameCornerMiddleAgedMan2Text.WantSomeCoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerMiddleAgedMan2WantSomeCoinsText"
+      }
+    ],
+    "GameCornerMiddleAgedMan2Text.YouHaveLotsOfCoinsText": [
+      {
+        "op": "far",
+        "program": "_GameCornerMiddleAgedMan2YouHaveLotsOfCoinsText"
+      }
+    ],
+    "GameCornerMiddleAgedWomanText": [
+      {
+        "op": "far",
+        "program": "_GameCornerMiddleAgedWomanText"
+      }
+    ],
+    "GameCornerPosterText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "GameCornerPrizeRoomBaldingGuyText": [
+      {
+        "op": "far",
+        "program": "_GameCornerPrizeRoomBaldingGuyText"
+      }
+    ],
+    "GameCornerPrizeRoomGamblerText": [
+      {
+        "op": "far",
+        "program": "_GameCornerPrizeRoomGamblerText"
+      }
+    ],
+    "GameCornerRocketAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_GameCornerRocketAfterBattleText"
+      }
+    ],
+    "GameCornerRocketText": [
       {
         "op": "asm"
       }
@@ -4008,6 +4217,15 @@
         "program": "_OfficerJennyText5"
       }
     ],
+    "OhFineThenText": [
+      {
+        "op": "far",
+        "program": "_OhFineThenText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
     "OlderFileWillBeErasedText": [
       {
         "op": "far",
@@ -5066,6 +5284,15 @@
       }
     ],
     "PrintEmptyString.emptyString": [],
+    "PrizeRoomBagIsFullText": [
+      {
+        "op": "far",
+        "program": "_OopsYouDontHaveEnoughRoomText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
     "PushStartText": [
       {
         "op": "far",
@@ -5148,6 +5375,15 @@
       {
         "op": "far",
         "program": "_RepelWoreOffText"
+      }
+    ],
+    "RequireCoinCaseText": [
+      {
+        "op": "far",
+        "program": "_RequireCoinCaseText"
+      },
+      {
+        "op": "waitButton"
       }
     ],
     "RestorePPWhichTechniqueText": [
@@ -7679,6 +7915,21 @@
         "program": "_SleepingPikachuText2"
       }
     ],
+    "SoYouWantPrizeText": [
+      {
+        "op": "far",
+        "program": "_SoYouWantPrizeText"
+      }
+    ],
+    "SorryNeedMoreCoinsText": [
+      {
+        "op": "far",
+        "program": "_SorryNeedMoreCoinsText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
     "StartBattle.outOfSafariBallsText": [
       {
         "op": "far",
@@ -9024,6 +9275,12 @@
         "program": "_WhichMoveToForgetText"
       }
     ],
+    "WhichPrizeText": [
+      {
+        "op": "far",
+        "program": "_WhichPrizeText"
+      }
+    ],
     "WildMonAppearedText": [
       {
         "op": "far",
@@ -9329,6 +9586,12 @@
       {
         "op": "text",
         "text": " began\nto nap!<PROMPT>"
+      }
+    ],
+    "_BetHowManySlotMachineText": [
+      {
+        "op": "text",
+        "text": "Bet how many\ncoins?<DONE>"
       }
     ],
     "_BikeShopBagFullText": [
@@ -11157,6 +11420,12 @@
         "text": "<TARGET>\nevaded attack!<PROMPT>"
       }
     ],
+    "_ExchangeCoinsForPrizesText": [
+      {
+        "op": "text",
+        "text": "We exchange your\ncoins for prizes.<PROMPT>"
+      }
+    ],
     "_ExpPointsText": [
       {
         "op": "decimal",
@@ -11357,6 +11626,210 @@
       {
         "op": "text",
         "text": " gained\n"
+      }
+    ],
+    "_GameCornerBeauty1Text": [
+      {
+        "op": "text",
+        "text": "Welcome!\fYou can exchange\nyour coins for\nfabulous prizes\nnext door.<DONE>"
+      }
+    ],
+    "_GameCornerBeauty2Text": [
+      {
+        "op": "text",
+        "text": "I think these\nmachines have\ndifferent odds.<DONE>"
+      }
+    ],
+    "_GameCornerClerkCantAffordTheCoinsText": [
+      {
+        "op": "text",
+        "text": "You can't afford\nthe coins!<DONE>"
+      }
+    ],
+    "_GameCornerClerkCoinCaseIsFullText": [
+      {
+        "op": "text",
+        "text": "Oops! Your COIN\nCASE is full.<DONE>"
+      }
+    ],
+    "_GameCornerClerkDoYouNeedSomeGameCoinsText": [
+      {
+        "op": "text",
+        "text": "Welcome to ROCKET\nGAME CORNER!\fDo you need some\ngame coins?\fIt's ¥1000 for 50\ncoins. Would you\nlike some?<DONE>"
+      }
+    ],
+    "_GameCornerClerkDontHaveCoinCaseText": [
+      {
+        "op": "text",
+        "text": "You don't have a\nCOIN CASE!<DONE>"
+      }
+    ],
+    "_GameCornerClerkPleaseComePlaySometimeText": [
+      {
+        "op": "text",
+        "text": "No? Please come\nplay sometime!<DONE>"
+      }
+    ],
+    "_GameCornerClerkThanksHereAre50CoinsText": [
+      {
+        "op": "text",
+        "text": "Thanks! Here are\nyour 50 coins!<DONE>"
+      }
+    ],
+    "_GameCornerCoinCaseText": [
+      {
+        "op": "text",
+        "text": "A COIN CASE is\nrequired!<DONE>"
+      }
+    ],
+    "_GameCornerFishingGuru1DontNeedMyCoinsText": [
+      {
+        "op": "text",
+        "text": "You don't need my\ncoins!<DONE>"
+      }
+    ],
+    "_GameCornerFishingGuru1Received10CoinsText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n10 coins!"
+      }
+    ],
+    "_GameCornerFishingGuru1WantToPlayText": [
+      {
+        "op": "text",
+        "text": "Kid, do you want\nto play?<PROMPT>"
+      }
+    ],
+    "_GameCornerFishingGuru1WinsComeAndGoText": [
+      {
+        "op": "text",
+        "text": "Wins seem to come\nand go.<DONE>"
+      }
+    ],
+    "_GameCornerFishingGuru2CloselyWatchTheReelsText": [
+      {
+        "op": "text",
+        "text": "The trick is to\nwatch the reels\nclosely!<DONE>"
+      }
+    ],
+    "_GameCornerFishingGuru2Received20CoinsText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n20 coins!"
+      }
+    ],
+    "_GameCornerFishingGuru2ThrowingMeOffText": [
+      {
+        "op": "text",
+        "text": "Hey, what? You're\nthrowing me off!\nHere are some\ncoins, shoo!<PROMPT>"
+      }
+    ],
+    "_GameCornerFishingGuru2YouGotYourOwnCoinsText": [
+      {
+        "op": "text",
+        "text": "You've got your\nown coins!<DONE>"
+      }
+    ],
+    "_GameCornerGamblerText": [
+      {
+        "op": "text",
+        "text": "Games are scary!\nIt's so easy to\nget hooked!<DONE>"
+      }
+    ],
+    "_GameCornerGymGuideChampInMakingText": [
+      {
+        "op": "text",
+        "text": "Hey!\fYou have better\nthings to do,\nchamp in making!\fCELADON GYM's\nLEADER is ERIKA!\nShe uses grass-\ntype POKéMON!\fShe might appear\ndocile, but don't\nbe fooled!<DONE>"
+      }
+    ],
+    "_GameCornerGymGuideTheyOfferRarePokemonText": [
+      {
+        "op": "text",
+        "text": "They offer rare\nPOKéMON that can\nbe exchanged for\nyour coins.\fBut, I just can't\nseem to win!<DONE>"
+      }
+    ],
+    "_GameCornerMiddleAgedMan1Text": [
+      {
+        "op": "text",
+        "text": "Keep this quiet.\fIt's rumored that\nthis place is run\nby TEAM ROCKET.<DONE>"
+      }
+    ],
+    "_GameCornerMiddleAgedMan2INeedMoreCoinsText": [
+      {
+        "op": "text",
+        "text": "Darn! I need more\ncoins for the\nPOKéMON I want!<DONE>"
+      }
+    ],
+    "_GameCornerMiddleAgedMan2Received20CoinsText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n20 coins!"
+      }
+    ],
+    "_GameCornerMiddleAgedMan2WantSomeCoinsText": [
+      {
+        "op": "text",
+        "text": "What's up? Want\nsome coins?<PROMPT>"
+      }
+    ],
+    "_GameCornerMiddleAgedMan2YouHaveLotsOfCoinsText": [
+      {
+        "op": "text",
+        "text": "You have lots of\ncoins!<DONE>"
+      }
+    ],
+    "_GameCornerMiddleAgedWomanText": [
+      {
+        "op": "text",
+        "text": "I'm having a\nwonderful time!<DONE>"
+      }
+    ],
+    "_GameCornerNoCoinsText": [
+      {
+        "op": "text",
+        "text": "You don't have\nany coins!<DONE>"
+      }
+    ],
+    "_GameCornerOopsForgotCoinCaseText": [
+      {
+        "op": "text",
+        "text": "Oops! Forgot the\nCOIN CASE!<DONE>"
+      }
+    ],
+    "_GameCornerOutOfOrderText": [
+      {
+        "op": "text",
+        "text": "OUT OF ORDER\nThis is broken.<DONE>"
+      }
+    ],
+    "_GameCornerOutToLunchText": [
+      {
+        "op": "text",
+        "text": "OUT TO LUNCH\nThis is reserved.<DONE>"
+      }
+    ],
+    "_GameCornerPrizeRoomBaldingGuyText": [
+      {
+        "op": "text",
+        "text": "I sure do fancy\nthat PORYGON!\fBut, it's hard to\nwin at slots!<DONE>"
+      }
+    ],
+    "_GameCornerPrizeRoomGamblerText": [
+      {
+        "op": "text",
+        "text": "I had a major\nhaul today!<DONE>"
+      }
+    ],
+    "_GameCornerRocketAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Our hideout might\nbe discovered! I\nbetter tell BOSS!<DONE>"
+      }
+    ],
+    "_GameCornerSomeonesKeysText": [
+      {
+        "op": "text",
+        "text": "Someone's keys!\nThey'll be back.<DONE>"
       }
     ],
     "_GameSavedText": [
@@ -11988,6 +12461,20 @@
       {
         "op": "text",
         "text": "<USER>'s\nprotected against\nspecial attacks!<PROMPT>"
+      }
+    ],
+    "_LinedUpText": [
+      {
+        "op": "text",
+        "text": " lined up!\nScored "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " coins!<DONE>"
       }
     ],
     "_LinkCableHelpText1": [
@@ -13028,10 +13515,22 @@
         "text": "There's no will\nto fight!<PROMPT>"
       }
     ],
+    "_NotEnoughCoinsSlotMachineText": [
+      {
+        "op": "text",
+        "text": "Not enough\ncoins!<PROMPT>"
+      }
+    ],
     "_NotHealthyEnoughText": [
       {
         "op": "text",
         "text": "Not healthy\nenough.<PROMPT>"
+      }
+    ],
+    "_NotThisTimeText": [
+      {
+        "op": "text",
+        "text": "Not this time!<PROMPT>"
       }
     ],
     "_NotVeryEffectiveText": [
@@ -13544,6 +14043,12 @@
         "text": "How is SQUIRTLE\ndoing?<DONE>"
       }
     ],
+    "_OhFineThenText": [
+      {
+        "op": "text",
+        "text": "Oh, fine then."
+      }
+    ],
     "_OlderFileWillBeErasedText": [
       {
         "op": "text",
@@ -13564,10 +14069,28 @@
         "text": " is\ngone forever. OK?<DONE>"
       }
     ],
+    "_OneMoreGoSlotMachineText": [
+      {
+        "op": "text",
+        "text": "One more \ngo?<DONE>"
+      }
+    ],
     "_OneTwoAndText": [
       {
         "op": "text",
         "text": "1, 2 and..."
+      }
+    ],
+    "_OopsYouDontHaveEnoughRoomText": [
+      {
+        "op": "text",
+        "text": "Oops! You don't\nhave enough room."
+      }
+    ],
+    "_OutOfCoinsSlotMachineText": [
+      {
+        "op": "text",
+        "text": "Darn!\nRan out of coins!<DONE>"
       }
     ],
     "_OutOfSafariBallsText": [
@@ -13972,6 +14495,12 @@
       {
         "op": "text",
         "text": " looks\nunhappy about it!<PROMPT>"
+      }
+    ],
+    "_PlaySlotMachineText": [
+      {
+        "op": "text",
+        "text": "A slot machine!\nWant to play?<DONE>"
       }
     ],
     "_PlayedFluteHadEffectText": [
@@ -14720,6 +15249,12 @@
       {
         "op": "text",
         "text": "REPEL's effect\nwore off.<DONE>"
+      }
+    ],
+    "_RequireCoinCaseText": [
+      {
+        "op": "text",
+        "text": "A COIN CASE is\nrequired!"
       }
     ],
     "_RestorePPWhichTechniqueText": [
@@ -17290,6 +17825,32 @@
         "text": "There isn't any\nresponse...<PROMPT>"
       }
     ],
+    "_SoYouWantPrizeText": [
+      {
+        "op": "text",
+        "text": "So, you want\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "?<DONE>"
+      }
+    ],
+    "_SorryNeedMoreCoinsText": [
+      {
+        "op": "text",
+        "text": "Sorry, you need\nmore coins."
+      }
+    ],
+    "_StartSlotMachineText": [
+      {
+        "op": "text",
+        "text": "Start!<DONE>"
+      }
+    ],
     "_StartedSleepingEffect": [
       {
         "op": "text",
@@ -18736,6 +19297,12 @@
         "text": "Which move should\nbe forgotten?<DONE>"
       }
     ],
+    "_WhichPrizeText": [
+      {
+        "op": "text",
+        "text": "Which prize do\nyou want?<DONE>"
+      }
+    ],
     "_WildMonAppearedText": [
       {
         "op": "text",
@@ -18852,6 +19419,12 @@
       {
         "op": "text",
         "text": ".\fIf you get one,\ntrade it with me!<DONE>"
+      }
+    ],
+    "_YeahText": [
+      {
+        "op": "text",
+        "text": "Yeah!"
       }
     ],
     "_YourNameIsText": [
@@ -21379,6 +21952,75 @@
     "CeladonMartElevator_TextPointers": [
       {
         "call": "handler"
+      }
+    ],
+    "GameCorner_TextPointers": [
+      {
+        "call": "text",
+        "program": "GameCornerBeauty1Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "GameCornerMiddleAgedMan1Text"
+      },
+      {
+        "call": "text",
+        "program": "GameCornerBeauty2Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "GameCornerMiddleAgedWomanText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "GameCornerGamblerText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "GameCornerRocketAfterBattleText"
+      }
+    ],
+    "GameCornerPrizeRoom_TextPointers": [
+      {
+        "call": "text",
+        "program": "GameCornerPrizeRoomBaldingGuyText"
+      },
+      {
+        "call": "text",
+        "program": "GameCornerPrizeRoomGamblerText"
+      },
+      {
+        "call": "script",
+        "script": "prizeVendor"
+      },
+      {
+        "call": "script",
+        "script": "prizeVendor"
+      },
+      {
+        "call": "script",
+        "script": "prizeVendor"
       }
     ]
   },

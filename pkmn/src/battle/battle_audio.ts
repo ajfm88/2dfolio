@@ -11,6 +11,7 @@ import type { PlaySound } from '../audio/play_sound';
 import { soundFinished } from '../audio/sound_wait';
 import { acceptsSfxChannel } from '../audio/sfx_priority';
 import { isCry, sfxModifiers, sfxModifierState } from '../audio/sfx_modifiers';
+import { getMuteAudioAndPauseMusic, musicAudioControl, setMuteAudioAndPauseMusic } from '../audio/music_audio_control';
 import type { Program } from './battle_menu_context';
 
 export interface BattleSfx {
@@ -24,7 +25,8 @@ export class BattleAudio {
   set audioBank(value: number) { this.banks.audioBank = value & 0xff; }
   get savedAudioBank(): number { return this.banks.savedAudioBank; }
   set savedAudioBank(value: number) { this.banks.savedAudioBank = value & 0xff; }
-  muteAudioAndPauseMusic = 0;
+  get muteAudioAndPauseMusic(): number { return getMuteAudioAndPauseMusic(); }
+  set muteAudioAndPauseMusic(value: number) { setMuteAudioAndPauseMusic(value); }
   get frequencyModifier(): number { return sfxModifierState.frequency; }
   set frequencyModifier(value: number) { sfxModifierState.frequency = value & 0xff; }
   get tempoModifier(): number { return sfxModifierState.tempo; }
@@ -52,8 +54,7 @@ export class BattleAudio {
       return true;
     };
     sfx.onSoundIdsCleared = () => this.clearIds();
-    music.audioControl = { getMute: () => this.muteAudioAndPauseMusic,
-      setMute: value => { this.muteAudioAndPauseMusic = value; } };
+    music.audioControl = musicAudioControl;
   }
 
   /** DoBallTossSpecialEffects writes rAUD1SWEEP directly, outside any sound. */

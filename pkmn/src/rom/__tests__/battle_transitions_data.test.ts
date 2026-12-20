@@ -40,7 +40,7 @@ it('commits one new data file with literal dungeon lists and the 116 extracted m
   for (const mapId of [file.mapIds.SSAnneB1F, file.mapIds.SSAnne1FRooms, file.mapIds.SSAnneB1FRooms])
     expect(file.dungeonRanges.some(([first, last]) => mapId >= first && mapId <= last)).toBe(true);
   expect(file.mapIds).toEqual(EXTRACTABLE_MAPS);
-  expect(Object.keys(file.mapIds)).toHaveLength(116); // D3 checkpoint-06 adds CeladonGym.
+  expect(Object.keys(file.mapIds)).toHaveLength(118); // D4 checkpoint-02 adds GameCornerPrizeRoom.
   for (const name of Object.keys(file.mapIds)) {
     const map = JSON.parse(readFileSync(resolve(DATA, `maps/${name}.json`), 'utf8'));
     expect(map).not.toHaveProperty('mapId'); expect(map).not.toHaveProperty('id');

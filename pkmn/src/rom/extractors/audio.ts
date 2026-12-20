@@ -159,6 +159,10 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   push_boulder:     { bank: 0x02, addr: 0x41f8 }, // SFX_Push_Boulder_1, Celadon roof vending machines
   // D3 checkpoint-05: ShakeElevator's end announcement, requested through PlayMusic.
   safari_zone_pa:   { bank: 0x02, addr: 0x422b },
+  // D4 checkpoint-03a: slot machine effects; Audio 3's SFX_Headers_3.
+  slots_stop_wheel: { bank: 0x1f, addr: 0x423a },
+  slots_reward:     { bank: 0x1f, addr: 0x423d },
+  slots_new_spin:   { bank: 0x1f, addr: 0x4240 },
   // SFX_Run, battle bank only (sfxheaders2.asm), ID $97; note 67 §11.7.
   run:              { bank: 0x08, addr: 0x41c5 },
   // A5c3d checkpoint-03: Audio 2 only; sfxheaders2.asm:308-312,350-353,374-376.

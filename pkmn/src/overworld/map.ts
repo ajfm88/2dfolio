@@ -225,6 +225,15 @@ export class GameMap {
     this.replacedBlocks.clear(); // LoadTileBlockMap installs a fresh wOverworldMap.
     this.endViewRedraw();
     this.activeWarpCount = this.mapData.warps?.length ?? 0;
+    // The D4 extraction must leave CeladonCity.json byte-for-byte intact. Its ROM
+    // destination $87 was previously emitted as UnknownMap_135; resolve that one
+    // front-door warp at load time now that GameCorner is implemented.
+    if (mapName === 'CeladonCity') {
+      const index = this.mapData.warps?.findIndex(w => w.x === 28 && w.y === 19 && w.destMap === 'UnknownMap_135') ?? -1;
+      if (index >= 0) this.setWarpDestination(index, { destMap: 'GameCorner', destWarpId: 0 });
+      const prizeRoom = this.mapData.warps?.findIndex(w => w.x === 33 && w.y === 19 && w.destMap === 'UnknownMap_137') ?? -1;
+      if (prizeRoom >= 0) this.setWarpDestination(prizeRoom, { destMap: 'GameCornerPrizeRoom', destWarpId: 0 });
+    }
 
     const animationAssets = await loadTileAnimationAssets();
     setFlowerTilePatterns(animationAssets.flowers);
@@ -533,6 +542,11 @@ export class GameMap {
   getHiddenEventAt(stepX: number, stepY: number): HiddenEvent | null {
     if (!this.mapData?.hiddenEvents) return null;
     return this.mapData.hiddenEvents.find(e => e.x === stepX && e.y === stepY) ?? null;
+  }
+
+  /** Zero-based position in the map's ROM-order hidden-event table, or -1 when absent. */
+  getHiddenEventIndexAt(stepX: number, stepY: number): number {
+    return this.mapData?.hiddenEvents?.findIndex(e => e.x === stepX && e.y === stepY) ?? -1;
   }
 
   getWarpAt(tileX: number, tileY: number) {

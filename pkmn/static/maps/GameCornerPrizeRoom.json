@@ -1,0 +1,87 @@
+{
+  "name": "GameCornerPrizeRoom",
+  "width": 5,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    63,
+    64,
+    64,
+    64,
+    63,
+    62,
+    62,
+    62,
+    62,
+    62,
+    32,
+    32,
+    32,
+    32,
+    32,
+    27,
+    27,
+    61,
+    27,
+    27
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 9
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "destMap": "CeladonCity",
+      "destWarpId": 9
+    }
+  ],
+  "signs": [
+    {
+      "textId": 3,
+      "x": 2,
+      "y": 2,
+      "text": ""
+    },
+    {
+      "textId": 4,
+      "x": 4,
+      "y": 2,
+      "text": ""
+    },
+    {
+      "textId": 5,
+      "x": 6,
+      "y": 2,
+      "text": ""
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "balding_guy",
+      "sprite": "balding_guy",
+      "x": 1,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gambler",
+      "sprite": "gambler",
+      "x": 7,
+      "y": 3,
+      "movement": "walk",
+      "dialogue": "",
+      "walkDir": "left_right"
+    }
+  ]
+}

@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 116 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(116); // D3 checkpoint-06 adds CeladonGym.
+it('every NPC of all 118 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(118); // D4 checkpoint-02 adds GameCornerPrizeRoom.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 116 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(463); // D3 checkpoint-06 adds CeladonGym's eight objects to 455.
+  expect(npcs).toBe(476); // D4 checkpoint-02 adds the Prize Room's two objects to 474.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -84,7 +84,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ]);
 });
 
-it('each of today\'s 64 named toggle rows finds its NPC by objectId', () => {
+it('each of today\'s 65 named toggle rows finds its NPC by objectId', () => {
   const ids: Record<string, number> = Object.fromEntries(maps.map(m => [m.name, -1]));
   const mapIdOf = (name: string): number => {
     const first = toggles.mapFirst[name];
@@ -106,7 +106,7 @@ it('each of today\'s 64 named toggle rows finds its NPC by objectId', () => {
     'CeladonMansionRoofHouse:2=eevee', 'Museum1F:5=old_amber',
     'CeruleanCity:1=rival', 'CeruleanCity:2=rocket', 'CeruleanCity:6=guard1',
     'CeruleanCity:10=super_nerd3', 'CeruleanCity:11=guard2',
-    'CeruleanMelaniesHouse:2=bulbasaur', 'MrFujisHouse:5=mr_fuji',
+    'CeruleanMelaniesHouse:2=bulbasaur', 'GameCorner:11=rocket', 'MrFujisHouse:5=mr_fuji',
     'OaksLab:1=rival', 'OaksLab:2=item_ball', 'OaksLab:3=prof', 'OaksLab:4=pokedex1', 'OaksLab:5=pokedex2',
     'MtMoon1F:8=potion1', 'MtMoon1F:9=moon_stone', 'MtMoon1F:10=rare_candy',
     'MtMoon1F:11=escape_rope', 'MtMoon1F:12=potion2', 'MtMoon1F:13=tm_water_gun',

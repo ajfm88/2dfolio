@@ -9,8 +9,8 @@ const read = (path: string) => readFileSync(resolve(refs, path), 'utf8');
 const normalize = (name: string) => name.replace(/_/g, '').toLowerCase();
 
 describe('numeric sound identity from cartridge header layout', () => {
-  // A5c2 CP2: RUN adds one ID and has no bank-1-suffixed symbol; 05a adds the S.S. Anne horn.
-  it.skipIf(!existsSync(refs))('all 49 music identities and 34 SFX IDs match independent ASM header counts and banks', () => {
+  // A5c2 CP2: RUN adds one ID and has no bank-1-suffixed symbol; 05a adds the S.S. Anne horn; D4 03a adds three Audio 3 slot sounds.
+  it.skipIf(!existsSync(refs))('all 49 music identities and 40 SFX IDs match independent ASM header counts and banks', () => {
     const layout = new Map<number, number>(); let bank = 0;
     for (const raw of read('layout.link').split('\n')) {
       const line = raw.split(';')[0].trim();
@@ -40,14 +40,14 @@ describe('numeric sound identity from cartridge header layout', () => {
     expect(constants.map(m => normalize(m[1].slice(6))).sort()).toEqual(Object.keys(expectedMusic).sort());
     expect(read('constants/music_constants.asm')).toContain('((\\2 - SFX_Headers_1) / 3)');
     expect(MUSIC_IDS).toEqual(expectedMusic);
-    // The title's two sounds and the star's exist only in Audio 3 (opening checkpoints 05, 09): no engine suffix.
-    const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star'];
+    // These title, star and slot sounds exist only in Audio 3: no engine suffix.
+    const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
     for (const [name, id] of Object.entries(SFX_IDS))
       expect(id, name).toBe(symbols.get(name === 'run' ? 'sfxrun'
         : `sfx${normalize(name)}${audio3Only.includes(name) || name === 'safari_zone_pa' ? '' : '1'}`));
     expect(SFX_IDS.run).toBe(0x97);
     expect([SFX_IDS.intro_crash, SFX_IDS.intro_whoosh, SFX_IDS.shooting_star]).toEqual([0xbc, 0xbd, 0xc2]);
-    expect(Object.keys(SFX_IDS)).toHaveLength(37);
+    expect(Object.keys(SFX_IDS)).toHaveLength(40); // D4 checkpoint-03a adds three Audio 3 slot sounds.
   });
 
   it('covers committed header-backed music and keeps the direct Flute routine separate', () => {
@@ -87,13 +87,14 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     expect(sfxNameForSound(SFX_IDS.enter_pc, 0x1f)).toBe('enter_pc_3');
     expect(sfxNameForSound(SFX_IDS.ss_anne_horn, 0x02)).toBe('ss_anne_horn');
     expect(sfxNameForSound(SFX_IDS.ss_anne_horn, 0x1f)).toBe('ss_anne_horn');
-    // Opening checkpoints 05 and 09: SFX_INTRO_CRASH, SFX_INTRO_WHOOSH and SFX_SHOOTING_STAR are Audio 3's alone.
-    for (const name of ['intro_crash', 'intro_whoosh', 'shooting_star'] as const) {
+    // Opening checkpoints 05 and 09, plus D4 checkpoint-03a: these Audio 3 sounds have no field-bank body.
+    for (const name of ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'] as const) {
       expect(sfxNameForSound(SFX_IDS[name], 0x1f), name).toBe(name);
       for (const bank of [0x02, 0x20]) expect(sfxNameForSound(SFX_IDS[name], bank), `${name} in ${bank}`).toBeUndefined();
       expect(sfxNameForSound(SFX_IDS[name], 0x08), name).not.toBe(name); // Audio 2's slot is a battle sound
     }
-    const field = Object.entries(SFX_IDS).filter(([name]) => !['run', 'intro_crash', 'intro_whoosh', 'shooting_star'].includes(name));
+    const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
+    const field = Object.entries(SFX_IDS).filter(([name]) => name !== 'run' && !audio3Only.includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
     const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc', 'safari_zone_pa'].includes(name));
     expect(shared).toHaveLength(29);

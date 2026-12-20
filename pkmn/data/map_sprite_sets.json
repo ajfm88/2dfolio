@@ -72,6 +72,8 @@
     "DiglettsCaveRoute11": 85,
     "VermilionCity": 5,
     "CeladonCity": 6,
+    "GameCorner": 135,
+    "GameCornerPrizeRoom": 137,
     "CeladonMansion1F": 128,
     "CeladonMansion2F": 129,
     "CeladonMansion3F": 130,
@@ -532,6 +534,23 @@
       5,
       24,
       24
+    ],
+    "GameCorner": [
+      15,
+      38,
+      10,
+      15,
+      39,
+      28,
+      36,
+      11,
+      10,
+      39,
+      24
+    ],
+    "GameCornerPrizeRoom": [
+      52,
+      11
     ],
     "CeladonMansion1F": [
       5,

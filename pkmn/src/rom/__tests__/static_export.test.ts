@@ -48,12 +48,21 @@ describe('static/ export: asset keys', () => {
   // Note 249 adds maps/Route21.json, 355 → 356.
   // C2 checkpoint-01/02 adds six ship and cabin maps, 356 → 362; checkpoints 03/04 add five maps, 362 → 367; checkpoint-05a adds the shared S.S. Anne horn, 367 → 368.
   // C3 checkpoint-04 adds maps/VermilionGym.json → 371; checkpoint-05 adds gym_trash_cans.json → 372. D1 checkpoint-02 adds three maps to 378; D2 checkpoint-01 adds five to 383; checkpoint-02 adds two maps and cry 5 to 386; checkpoint-03 adds two trainer maps to 388; checkpoint-04 adds Tower 5F and 6F to 390; D3 checkpoint-01 adds seven maps to 397; D3 checkpoint-02 adds six maps to 403; D3 checkpoint-03 adds five Mansion maps and clip 23 to 409; checkpoint-04 adds six Dept Store maps and push_boulder SFX to 416; checkpoint-05 adds the elevator map and safari_zone_pa to 418; checkpoint-06 adds maps/CeladonGym.json (418 -> 419).
-  it('includes field moves, item attributes, move sounds and tile-animation data in the JSON mirror (419 JSON total)', () => {
+  // D4 checkpoint-01 adds maps/GameCorner.json (419 -> 420).
+  // D4 checkpoint-02 adds maps/GameCornerPrizeRoom.json and prize_room.json (420 -> 422).
+  // D4 checkpoint-03a adds slot_machine.json and its three Audio 3 SFX files (422 -> 426).
+  it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror (426 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(419);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(426);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/CeladonGym.json');
+    expect(extracted.jsonData).toHaveProperty('maps/GameCorner.json');
+    expect(extracted.jsonData).toHaveProperty('maps/GameCornerPrizeRoom.json');
+    expect(extracted.jsonData).toHaveProperty('prize_room.json');
+    expect(extracted.jsonData).toHaveProperty('slot_machine.json');
+    for (const name of ['slots_new_spin', 'slots_reward', 'slots_stop_wheel'])
+      expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
     for (const name of ['Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'RockTunnelPokecenter', 'VermilionGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnne3F', 'SSAnneBow',
       'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnneB1F', 'SSAnneB1FRooms',
       'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
@@ -112,7 +121,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('flower_tiles.json');
   });
 
-  it('extracts 553 images and the 8 title/movie tilemaps, all under gfx/', () => {
+  it('extracts 556 images and the 9 title/movie tilemaps, all under gfx/', () => {
     // Exact counts are a regression guard — update them deliberately when an
     // extractor starts producing more (or fewer) graphics.
     // (518 → 519 in V1a: oldmanb.png; → 520 in A6d: overworld/shadow.png.)
@@ -124,11 +133,12 @@ describe('static/ export: asset keys', () => {
     // Tile animation checkpoint-01 adds three flower tilesheets → 550.
     // Checkpoint-05b adds overworld/smoke.png → 551.
     // D2 checkpoint-02 adds PikachuScared1GFX and PikachuScared2GFX → 553.
+    // D4 checkpoint-03a adds HappyEmote and the two slot tile sheets → 556.
     const imageKeys = Object.keys(extracted.imageData);
     const binaryKeys = Object.keys(extracted.binaryData).sort();
     // Opening checkpoint-02 adds splash/copyright.png, gamefreak_presents.png, gamefreak_logo.png,
     // falling_star.png, title/nine.png and battle/move_anim_1.png → 533.
-    expect(imageKeys.length).toBe(553);
+    expect(imageKeys.length).toBe(556);
     for (const index of [1, 2, 3]) expect(imageKeys).toContain(`/gfx/tilesets/flower/flower${index}.png`);
     for (const name of ['yellow_intro_1', 'yellow_intro_2', 'clouds']) expect(imageKeys).toContain(`/gfx/intro/${name}.png`);
     for (const key of ['splash/copyright', 'splash/gamefreak_presents', 'splash/gamefreak_logo', 'splash/falling_star',
@@ -138,6 +148,9 @@ describe('static/ export: asset keys', () => {
     expect(imageKeys).toContain('/gfx/battle/ghost.png');
     expect(imageKeys).toContain('/gfx/font/P.png');
     expect(imageKeys).toContain('/gfx/emotes/heart.png');
+    expect(imageKeys).toContain('/gfx/emotes/happy.png');
+    expect(imageKeys).toContain('/gfx/slots/slots_1.png');
+    expect(imageKeys).toContain('/gfx/slots/slots_2_vram.png');
     expect(imageKeys).toContain('/gfx/pikachu/unknown_e6e6f.png');
     expect(imageKeys).toContain('/gfx/pikachu/unknown_e6fff.png');
     expect(imageKeys).toContain('/gfx/sprites/red_bike.png');
@@ -147,6 +160,7 @@ describe('static/ export: asset keys', () => {
       'gfx/intro/cloud_pair.tilemap',
       'gfx/intro/clouds.tilemap',
       'gfx/intro/small_cloud.tilemap',
+      'gfx/slots/slots.tilemap',
       'gfx/title/pika_bubble.tilemap',
       'gfx/title/pikachu.tilemap',
       'gfx/title/pokemon_logo.tilemap',

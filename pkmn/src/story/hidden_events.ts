@@ -12,6 +12,7 @@ import type { MenuBoxLayout, MonPopupPicture } from '../script/types';
 import { copyFrames } from '../overworld/sprite_sets';
 import { displayTextID, getTextHandler } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';
+import { gameCornerHiddenEventScript } from './game_corner';
 import { vermilionGymTrashCanText } from './vermilion_gym_trash';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
@@ -188,6 +189,8 @@ function buildFossilScript(picture: MonPopupPicture, program: string): ScriptCom
 
 /** Build script commands for scripted hidden events. Returns null if no script. */
 export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext, argument?: number): ScriptCommand[] | null {
+  if (scriptId === 'HIDDEN_COINS' || scriptId === 'START_SLOT_MACHINE')
+    return gameCornerHiddenEventScript(scriptId, ctx, argument);
   if (scriptId === 'BILLS_HOUSE_PC') {
     if (!ctx || ctx.facing !== 'up') return null;
     if (ctx.hasFlag('LEFT_BILLS_HOUSE_AFTER_HELPING')) return buildBillsHousePokemonListScript();
@@ -248,7 +251,7 @@ export function bookshelfContext(
  * are text_asm and PrintText into a new box (first glyph +23).
  */
 export function interactionDisplay(
-  interaction: { scriptId: string; argument?: number } | { program: string },
+  interaction: { scriptId: string; argument?: number; eventIndex?: number } | { program: string },
   ctx: TextHandlerContext,
   shelf: BookshelfContext,
 ): ScriptCommand[] | null {

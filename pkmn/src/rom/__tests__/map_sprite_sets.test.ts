@@ -25,7 +25,7 @@ const CURRENT_MAPS = [
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
   'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
-  'VermilionCity', 'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
+  'VermilionCity', 'CeladonCity', 'GameCorner', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
   'Route16', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
   'VermilionGym', 'CeladonGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
@@ -100,6 +100,8 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   CeruleanGym: ['brunette_girl', 'cooltrainer_f', 'swimmer', 'gym_guide'],
   VermilionGym: ['rocker', 'gentleman', 'super_nerd', 'sailor', 'gym_guide'],
   CeladonGym: ['silph_worker_f', 'cooltrainer_f', 'beauty', 'cooltrainer_f', 'beauty', 'cooltrainer_f', 'beauty', 'cooltrainer_f'],
+  GameCorner: ['beauty', 'clerk', 'middle_aged_man', 'beauty', 'fishing_guru', 'middle_aged_woman', 'gym_guide', 'gambler', 'middle_aged_man', 'fishing_guru', 'rocket'],
+  GameCornerPrizeRoom: ['balding_guy', 'gambler'],
   CeladonPokecenter: ['nurse', 'gentleman', 'beauty', 'link_receptionist', 'chansey'],
   CeladonDiner: ['cook', 'middle_aged_woman', 'middle_aged_man', 'fisher', 'gym_guide'],
   CeladonChiefHouse: ['gramps', 'rocket', 'sailor'],
@@ -223,7 +225,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
-  VermilionCity: 9, CeladonCity: 9, Route16: 9,
+  VermilionCity: 9, CeladonCity: 9, GameCorner: 9, GameCornerPrizeRoom: 3, Route16: 9,
   CeladonMansion1F: 4, CeladonMansion2F: 1, CeladonMansion3F: 5, CeladonMansionRoof: 1, CeladonMansionRoofHouse: 2,
   // D3 checkpoint-04: Pikachu plus the distinct walking pictures on each store floor.
   // D3 checkpoint-05: the empty elevator map has only Pikachu.

@@ -14,4 +14,6 @@ export const EXTRACTED_SFX: readonly string[] = [
   'ledge', 'tink',
   // Opening checkpoint-05: the title's two sounds (Audio 3 only); checkpoint 09: the star's.
   'intro_crash', 'intro_whoosh', 'shooting_star', 'switch',
+  // D4 checkpoint-03a: slot wheel/spin sounds (Audio 3 while Game Corner music plays).
+  'slots_new_spin', 'slots_reward', 'slots_stop_wheel',
 ];

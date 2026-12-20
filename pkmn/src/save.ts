@@ -43,6 +43,8 @@ interface SaveFields {
   playerDirection: Direction;
   bag: { id: string; count: number }[];
   money: number;
+  /** wPlayerCoins; optional for saves made before D4 checkpoint-01, with no version bump. */
+  playerCoins?: number;
   defeatedTrainers: string[];
   eventFlags?: string[];
   pcItems?: { id: string; count: number }[];
@@ -169,6 +171,7 @@ export function saveGame(
   secondLockTrashCanPair: [number, number] = [0, 0],
   mapPalOffset = 0,
   warpOrigin: { mapName: string; warpId: number } | null = null,
+  playerCoins = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -179,6 +182,7 @@ export function saveGame(
     party: party.map(serializePokemon),
     bag: bag.items.map(i => ({ id: i.id, count: i.count })),
     money,
+    playerCoins,
     defeatedTrainers: [...defeatedTrainers],
     eventFlags,
     pcItems: pcItems?.map(i => ({ id: i.id, count: i.count })),

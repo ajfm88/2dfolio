@@ -419,6 +419,8 @@ interface MapMeta {
   connectionFilter?: string[];
   connectionOrder?: string[];
   signTextOffsets: number[];  // ROM offsets for each sign's text (from sym file)
+  /** Text IDs whose bg events call an engine text script rather than printing a ROM string. */
+  scriptSignTextIds?: number[];
   npcs: NpcMeta[];
   hiddenEvents?: MapHiddenEvent[];
 }
@@ -746,6 +748,74 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'rocket1', textOffset: symToOffset(0x2d, 0x5ef9) },
       { id: 'rocket2', textOffset: symToOffset(0x2d, 0x5f13) },
     ],
+  },
+  // D4 checkpoint-01: data/events/hidden_events.asm, in its original 36-machine then 12-coin order.
+  // COIN is $3b, so the arguments are COIN + 10/20/40/100. HiddenCoins contains the $40 typo.
+  GameCorner: {
+    // The poster's text_asm is out of scope here; do not decode its switch text as a plain sign.
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 18, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 18, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 18, y: 13, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 18, y: 12, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 18, y: 11, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 18, y: 10, scriptId: 'START_SLOT_MACHINE', argument: 0xff },
+      { x: 13, y: 10, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 13, y: 11, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 13, y: 12, scriptId: 'START_SLOT_MACHINE', argument: 0xfe },
+      { x: 13, y: 13, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 13, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 13, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 12, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 12, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 12, y: 13, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 12, y: 12, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 12, y: 11, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 12, y: 10, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 7, y: 10, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 7, y: 11, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 7, y: 12, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 7, y: 13, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 7, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 7, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 6, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 6, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 6, y: 13, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 6, y: 12, scriptId: 'START_SLOT_MACHINE', argument: 0xfd },
+      { x: 6, y: 11, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 6, y: 10, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 1, y: 10, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 1, y: 11, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 1, y: 12, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 1, y: 13, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 1, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 1, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
+      { x: 0, y: 8, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 1, y: 16, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 3, y: 11, scriptId: 'HIDDEN_COINS', argument: 0x4f },
+      { x: 3, y: 14, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 4, y: 12, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 9, y: 12, scriptId: 'HIDDEN_COINS', argument: 0x4f },
+      { x: 9, y: 15, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 16, y: 14, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 10, y: 16, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+      { x: 11, y: 7, scriptId: 'HIDDEN_COINS', argument: 0x63 },
+      { x: 15, y: 8, scriptId: 'HIDDEN_COINS', argument: 0x9f },
+      { x: 12, y: 15, scriptId: 'HIDDEN_COINS', argument: 0x45 },
+    ],
+    npcs: [
+      { id: 'beauty1' }, { id: 'clerk', scripted: true }, { id: 'middle_aged_man1' },
+      { id: 'beauty2' }, { id: 'fishing_guru1', scripted: true }, { id: 'middle_aged_woman' },
+      { id: 'gym_guide', scripted: true }, { id: 'gambler' }, { id: 'middle_aged_man2', scripted: true },
+      { id: 'fishing_guru2', scripted: true }, { id: 'rocket', scripted: true },
+    ],
+  },
+  // D4 checkpoint-02 (data/maps/objects/GameCornerPrizeRoom.asm).
+  GameCornerPrizeRoom: {
+    signTextOffsets: [],
+    scriptSignTextIds: [3, 4, 5],
+    npcs: [{ id: 'balding_guy', scripted: true }, { id: 'gambler', scripted: true }],
   },
   CeladonPokecenter: {
     signTextOffsets: [],
@@ -1538,6 +1608,11 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   VermilionCity: 0x05,
   // D3 checkpoint-02: five runtime maps plus Route 16 (extracted as scenery only).
   CeladonCity: 0x06,
+  // D4 checkpoint-01.
+  GameCorner: 0x87,
+  // D4 checkpoint-02. Deliberately absent from MAP_ID_TO_NAME so CeladonCity.json keeps
+  // its original UnknownMap_137 warp; GameMap resolves that front door at runtime.
+  GameCornerPrizeRoom: 0x89,
   // D3 checkpoint-03: Celadon Mansion, 1F through the roof house.
   CeladonMansion1F: 0x80,
   CeladonMansion2F: 0x81,
@@ -1987,13 +2062,16 @@ export function extractMap(
 
   // Build signs from ROM coordinates + ROM text (via pre-computed sym-file offsets)
   const signs: MapSign[] = [];
-  for (let i = 0; i < objects.signs.length && i < meta.signTextOffsets.length; i++) {
-    const text = decodeMapText(rom, meta.signTextOffsets[i]);
+  for (let i = 0; i < objects.signs.length; i++) {
+    const sign = objects.signs[i]!;
+    const textOffset = meta.signTextOffsets[i];
+    const scripted = meta.scriptSignTextIds?.includes(sign.textId) ?? false;
+    if (textOffset === undefined && !scripted) continue;
     signs.push({
-      textId: objects.signs[i].textId,
-      x: objects.signs[i].x,
-      y: objects.signs[i].y,
-      text,
+      textId: sign.textId,
+      x: sign.x,
+      y: sign.y,
+      text: textOffset === undefined ? '' : decodeMapText(rom, textOffset),
     });
   }
 
@@ -2165,6 +2243,8 @@ export function resolveLastMap(mapName: string): string {
     CeruleanGym: 'CeruleanCity',
     VermilionGym: 'VermilionCity',
     CeladonGym: 'CeladonCity',
+    GameCorner: 'CeladonCity',
+    GameCornerPrizeRoom: 'CeladonCity',
     // scripts/Route5Gate.asm has no wLastMap write, but its only doors lead to Route 5 (LAST_MAP warps)
     Route5Gate: 'Route5',
     UndergroundPathRoute5: 'Route5', // scripts/UndergroundPathRoute5.asm sets wLastMap = ROUTE_5 on every pass

@@ -16,6 +16,7 @@ import {
   GAMEFREAK_LOGO_GFX,
   TITLE_POKEMON_LOGO_TILEMAP, TITLE_PIKA_BUBBLE_TILEMAP, TITLE_PIKACHU_TILEMAP,
   SHOCK_EMOTE,
+  HAPPY_EMOTE,
   HEART_EMOTE,
   QUESTION_EMOTE,
   ZZZ_EMOTE,
@@ -31,6 +32,7 @@ import {
   PIKACHU_EMOTION_SPRITES,
   RED_BIKE_SPRITE,
   SS_ANNE_SMOKE_PUFF_TILE,
+  SLOT_MACHINE_MAP, SLOT_MACHINE_TILES_1, SLOT_MACHINE_TILES_2,
 } from '../rom_offsets';
 import { decode1bpp, decode2bpp } from '../tile_decoder';
 import { decompressSprite } from '../sprite_decompress';
@@ -492,6 +494,7 @@ export function extractEmotes(rom: BinaryReader): Record<string, ImageData> {
   // Each emote is 4 tiles (2x2) = 64 bytes of 2bpp
   const emotes: { name: string; offset: number }[] = [
     { name: 'shock', offset: SHOCK_EMOTE },
+    { name: 'happy', offset: HAPPY_EMOTE },
     { name: 'question', offset: QUESTION_EMOTE },
     { name: 'heart', offset: HEART_EMOTE },
     { name: 'zzz',   offset: ZZZ_EMOTE },
@@ -501,6 +504,18 @@ export function extractEmotes(rom: BinaryReader): Record<string, ImageData> {
     result[`/gfx/emotes/${e.name}.png`] = decode2bpp(data, 2);
   }
   return result;
+}
+
+/** SlotMachineTiles1 plus the exact 0x1c-tile source span copied from bank $1e. */
+export function extractSlotMachineGraphics(rom: BinaryReader): Record<string, ImageData> {
+  // pret's slots_1.png is 16x3 tiles, built with --trim-whitespace to the 37-tile label span.
+  const tiles1 = new Uint8Array(48 * 16);
+  tiles1.set(rom.readBytes(SLOT_MACHINE_TILES_1, 0x25 * 16));
+  return {
+    '/gfx/slots/slots_1.png': decode2bpp(tiles1, 16),
+    // Four columns keep the 28-tile caller copy whole, including the four tiles past End.
+    '/gfx/slots/slots_2_vram.png': decode2bpp(rom.readBytes(SLOT_MACHINE_TILES_2, 0x1c * 16), 4),
+  };
 }
 
 // ── Compressed Trainer/Player Sprites ─────────────────────────────
@@ -831,6 +846,10 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
   for (const [url, img] of Object.entries(emotes)) {
     images[url] = img;
   }
+
+  const slotGraphics = extractSlotMachineGraphics(rom);
+  for (const [url, img] of Object.entries(slotGraphics)) images[url] = img;
+  binaries['gfx/slots/slots.tilemap'] = rom.readBytes(SLOT_MACHINE_MAP, 20 * 12);
 
   // Compressed player/trainer sprites (backsprites, shrinks)
   const trainerSprites = extractPlayerAndTrainerSprites(rom);

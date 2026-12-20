@@ -11,7 +11,7 @@ export default defineConfig({
       return code.slice(0, code.lastIndexOf('\ninit().catch')) + `
 let directWarpEntryPending = false;
 export const mainTest = {
-  gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderFieldMoveReturn, renderEscapeRopeScene, renderOverworldScene, renderPikachuEmotionScene, openStartMenu, restOfPass, overworldDeps, startScript,
+  gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderFieldMoveReturn, renderEscapeRopeScene, renderOverworldScene, renderPikachuEmotionScene, renderSlotMachineState, openStartMenu, restOfPass, overworldDeps, startScript,
   writeSave, startNewGame, loadSavedGame,
   async handleWarpLoad(map: string, warp: number, stepPos?: { x: number; y: number }, forceStepDown = false) {
     await handleWarpLoad(map, warp, stepPos, forceStepDown);
@@ -34,6 +34,7 @@ export const mainTest = {
   get battleReturnBgp() { return battleReturn ? battleReturn.bgp : undefined; }, renderBattleReturn,
   get mapPalOffset() { return getMapPalOffset(); }, set mapPalOffset(value: number) { setMapPalOffset(value); },
   get mapPaletteRegisters() { return getMapPaletteRegisters(); }, loadMapPalette, captureCurrentUi, renderOptionMenu,
+  get slotMachine() { return slotMachineRuntime; }, get coins() { return playerCoins; }, set coins(value: number) { playerCoins = value; },
   get battleMapPalOffset() { return battleMapPalOffset; }, set battleMapPalOffset(value: 0 | 6) { battleMapPalOffset = value; },
   get walkingPoisonBgp() { return walkingPoison ? walkingPoison.bgp : undefined; }, renderWalkingPoison,
   get blackout() { return blackout; }, renderBlackout,
@@ -85,6 +86,7 @@ export const mainTest = {
     battleEntry = null; pendingTrainer = null; engagedTrainer = null; battleReturn = null; walkingPoison = null;
     blackout = null; blackoutAfterTrainerEngage = false; warpTransition = null; directWarpEntryPending = false;
     clearHalfSecondInputIgnore();
+    slotMachineRuntime = null; setNoTextDelay(false); setSpritesUpdateEnabled(true);
     resetMapPalette();
     battleMapPalOffset = 0; escapeRopeSavedOffset = 0;
     setWalkBikeSurfState(0); player.syncBikeSprite(); player.imageIndexOverride = null;

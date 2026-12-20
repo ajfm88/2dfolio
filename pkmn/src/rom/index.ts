@@ -37,6 +37,8 @@ import { extractCutTreeBlocks } from './extractors/cut_tree_blocks';
 import { extractGymTrashCans3c } from './extractors/gym_trash_cans';
 import { extractItemAttributes } from './extractors/item_attributes';
 import { extractMachineCompatibility } from './extractors/machine_compatibility';
+import { extractPrizeRoom } from './extractors/prize_room';
+import { extractSlotMachine } from './extractors/slot_machine';
 import type { ExtractedData } from './data_provider';
 
 export { installRomData } from './data_provider';
@@ -89,6 +91,8 @@ const SFX_NAMES = [
   'ss_anne_horn',
   // D3 checkpoint-05: the Celadon elevator's end announcement.
   'safari_zone_pa',
+  // D4 checkpoint-03a: Game Corner slots, Audio 3.
+  'slots_stop_wheel', 'slots_reward', 'slots_new_spin',
   'intro_lunge', 'intro_whoosh', 'ledge', 'level_up', 'mon_faint',
   'not_very_effective', 'poke_ball', 'poke_ball_shake', 'pokedex_rating',
   'press_ab', 'push_boulder', 'shrink', 'run', 'faint_fall', 'faint_thud', 'switch', 'super_effective', 'tink', 'trade_machine',
@@ -159,6 +163,8 @@ export async function extractRom(
   data.jsonData['gym_trash_cans.json'] = extractGymTrashCans3c(rom);
   data.jsonData['item_attributes.json'] = extractItemAttributes(rom);
   data.jsonData['machine_compatibility.json'] = extractMachineCompatibility(rom);
+  data.jsonData['prize_room.json'] = extractPrizeRoom(rom);
+  data.jsonData['slot_machine.json'] = extractSlotMachine(rom);
   data.jsonData['move_names.json'] = readMoveDisplayNames(rom);
   data.jsonData['monster_names.json'] = readMonsterNames(rom);
 

@@ -94,6 +94,8 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Route 8 (Lavender end)', map: 'Route8', warpId: 0, stepPos: { x: 58, y: 8 } },
   { label: 'Route 7', map: 'Route7', warpId: 0, stepPos: { x: 10, y: 8 } },
   { label: 'Celadon City', map: 'CeladonCity', warpId: 0, stepPos: { x: 41, y: 10 } },
+  { label: 'Game Corner (front door)', map: 'GameCorner', warpId: 0 },
+  { label: 'Game Corner Prize Room', map: 'GameCornerPrizeRoom', warpId: 0 },
   { label: 'Celadon Gym', map: 'CeladonGym', warpId: 0 },
   { label: 'Route 7 Gate', map: 'Route7Gate', warpId: 0 },
   { label: 'Route 8 Gate', map: 'Route8Gate', warpId: 0 },

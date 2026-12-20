@@ -13,6 +13,13 @@ export const RED_BIKE_SPRITE = symToOffset(0x05, 0x43f1);
 /** SSAnneSmokePuffTile (engine/overworld/dust_smoke.asm; one 2bpp tile). */
 export const SS_ANNE_SMOKE_PUFF_TILE = symToOffset(0x1e, 0x618a);
 
+// D4 checkpoint-03a: slot machine screen, wheel data and CGB palettes.
+export const SLOT_MACHINE_MAP = symToOffset(0x0d, 0x7b25);
+export const SLOT_MACHINE_WHEELS = symToOffset(0x0d, 0x7c15); // three 18-word tables
+export const SLOT_MACHINE_TILES_1 = symToOffset(0x0d, 0x7c81); // 48 tiles
+export const SLOT_MACHINE_TILES_2 = symToOffset(0x1e, 0x4c17); // 24 declared; callers copy 28
+export const SLOT_MACHINE_PALETTES = symToOffset(0x1c, 0x6af9 + 0x1a * 8); // PAL_SLOTS1..4 in CGBBasePalettes
+
 // FieldMoveNames / FieldMoveDisplayData (data/moves/field_move_names.asm,
 // engine/menus/text_box.asm; pokeyellow.sym origin/symbols).
 export const CUT_TREE_BLOCK_SWAPS = symToOffset(0x03, 0x6f80);
@@ -231,6 +238,7 @@ export const TITLE_PIKACHU_TILEMAP      = symToOffset(0x3d, 0x468f);  // 108 byt
 
 // Emote sprites
 export const SHOCK_EMOTE    = symToOffset(0x10, 0x51e5);  // 2bpp, 4 tiles
+export const HAPPY_EMOTE    = symToOffset(0x10, 0x5265);  // HappyEmote, 2bpp, 4 tiles
 export const QUESTION_EMOTE = symToOffset(0x10, 0x5225);  // 2bpp, 4 tiles, QuestionEmote
 export const HEART_EMOTE    = symToOffset(0x10, 0x52e5);  // 2bpp, 4 tiles, HeartEmote
 export const ZZZ_EMOTE      = symToOffset(0x10, 0x5365);  // ZzzEmote — 2bpp, 4 tiles (V2c CP2)
@@ -375,6 +383,9 @@ export const TOWN_MAP_TILES     = symToOffset(0x04, 0x5138);  // WorldMapTileGra
 export const TOWN_MAP_CURSOR    = symToOffset(0x1c, 0x4fc4);  // TownMapCursor — 1bpp, 4 tiles
 export const MON_NEST_ICON      = symToOffset(0x1c, 0x574b);  // MonNestIcon — 1bpp, 1 tile
 export const TOWN_MAP_ORDER     = symToOffset(0x1c, 0x4f95);  // TownMapOrder (engine/items/town_map.asm)
+// Prize Room's PrizeDifferentMenuPtrs and PrizeMonLevels (data/events/prizes.asm, engine/events/prize_menu.asm).
+export const PRIZE_MENU_POINTERS = symToOffset(0x14, 0x67ae);
+export const PRIZE_MON_LEVELS = symToOffset(0x14, 0x68ea);
 export const TOWN_MAP_ORDER_END = symToOffset(0x1c, 0x4fc4);  // TownMapOrderEnd
 export const TOWN_MAP_EXTERNAL_ENTRIES = symToOffset(0x1c, 0x539c); // ExternalMapEntries
 export const TOWN_MAP_INTERNAL_ENTRIES = symToOffset(0x1c, 0x540b); // InternalMapEntries
@@ -447,6 +458,10 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   UndergroundPathRoute8: { offset: symToOffset(0x07, 0x5b9b), bank: 0x07, count: 1 },
   // D3 checkpoint-02 (scripts/CeladonCity.asm, Celadon buildings and Route16.asm).
   CeladonCity: { offset: symToOffset(0x06, 0x5a5f), bank: 0x06, count: 18 },
+  // D4 checkpoint-01 (scripts/GameCorner.asm).
+  GameCorner: { offset: symToOffset(0x12, 0x4cae), bank: 0x12, count: 13 },
+  // D4 checkpoint-02 (scripts/GameCornerPrizeRoom.asm).
+  GameCornerPrizeRoom: { offset: symToOffset(0x12, 0x5116), bank: 0x12, count: 5 },
   CeladonPokecenter: { offset: symToOffset(0x12, 0x48c1), bank: 0x12, count: 5 },
   CeladonDiner: { offset: symToOffset(0x12, 0x5178), bank: 0x12, count: 5 },
   CeladonChiefHouse: { offset: symToOffset(0x12, 0x51f8), bank: 0x12, count: 3 },

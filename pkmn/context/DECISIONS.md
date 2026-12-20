@@ -2515,6 +2515,14 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      port bugs, all fixed with tests: channel 1's sweep left on after the elevator (§26), a battle-bag SELECT swap kept on
      a copy (§27), and SFX duty patterns read only for cries (§28). The Game Corner stays D4's; field SOFTBOILED F2's.
      **Next:** D4 (the Rocket Hideout). Its plan should confirm the roles with the user.
+209. **D4 keeps D3's roles; six checkpoints and the walkthrough** (user and Claude, 2026-12-18; note 318).
+     (1) **Roles (user: "same roles"):** Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium
+     effort) reviews, with Nemotron when Grok's usage is out; the user relays and does one browser check at the end (07).
+     (2) **Bar:** D3's (#206), frame-level (#198). (3) **Path (Claude):** 01 the Game Corner and coins; 02 the Prize Room;
+     03 the slot machine (likely 03a/03b); 04 the Rocket guard, the poster and Hideout B1F; 05 spinners, B2F and B3F; 06 B4F,
+     the elevator, Jessie & James, Giovanni and the Silph Scope (likely 06a/06b); 07 the user's walkthrough.
+     - **The Scope opens a crash until D5 (Claude):** with it in the bag, Tower 6F's Marowak reaches the unported unveiling,
+       which throws. No temporary guard; D5 follows D4, and the D4 walkthrough avoids Tower 6F (note 318 §1.3).
 
 ## Open — not decided, needs the user
 
