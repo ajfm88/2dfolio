@@ -408,6 +408,15 @@ export class PikachuFollower {
     this.facing = dir;
   }
 
+  /** UpdatePikachuWalkingSprite copies the player's facing while BIT_SPINNING is set. */
+  copyPlayerFacingWhileSpinning(dir: Direction): void {
+    this.facing = dir;
+    if (this.imageShown) {
+      this.imageFacing = dir;
+      this.imageFrame = 0;
+    }
+  }
+
   /** SetSpriteImageIndex on Pikachu's slot: its standing image written straight to IMAGEINDEX. */
   showStandingImage(dir: Direction): void {
     this.imageShown = true;

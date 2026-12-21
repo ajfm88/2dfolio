@@ -37,6 +37,7 @@ import {
 import { decode1bpp, decode2bpp } from '../tile_decoder';
 import { decompressSprite } from '../sprite_decompress';
 import { readSpritePictureMetadata } from './map_sprite_sets';
+import { extractSpinnerArrowTileBytes } from './spinners';
 import { YELLOW_INTRO_GRAPHICS_1, YELLOW_INTRO_GRAPHICS_2, YELLOW_INTRO_CLOUD_GFX,
   YELLOW_INTRO_CLOUD_MAPS } from '../rom_offsets';
 
@@ -782,6 +783,7 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
 
   // LoadSmokeTileFourTimes copies this one tile into OBJ tiles $FC–$FF.
   images['/gfx/overworld/smoke.png'] = decode2bpp(rom.readBytes(SS_ANNE_SMOKE_PUFF_TILE, 16), 1);
+  images['/gfx/overworld/spinners.png'] = decode2bpp(extractSpinnerArrowTileBytes(rom), 4);
 
   // Internal trade movie: tile order is preserved for the source tilemaps.
   images['/gfx/trade/game_boy.png'] = decode2bpp(rom.readBytes(TRADE_GAME_BOY_GFX, 34 * 16), 1);

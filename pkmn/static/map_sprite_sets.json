@@ -73,6 +73,11 @@
     "VermilionCity": 5,
     "CeladonCity": 6,
     "GameCorner": 135,
+    "RocketHideoutB1F": 199,
+    "RocketHideoutB2F": 200,
+    "RocketHideoutB3F": 201,
+    "RocketHideoutB4F": 202,
+    "RocketHideoutElevator": 203,
     "GameCornerPrizeRoom": 137,
     "CeladonMansion1F": 128,
     "CeladonMansion2F": 129,
@@ -548,6 +553,40 @@
       39,
       24
     ],
+    "RocketHideoutB1F": [
+      24,
+      24,
+      24,
+      24,
+      24,
+      71,
+      71
+    ],
+    "RocketHideoutB2F": [
+      24,
+      71,
+      71,
+      71,
+      71
+    ],
+    "RocketHideoutB3F": [
+      24,
+      24,
+      71,
+      71
+    ],
+    "RocketHideoutB4F": [
+      23,
+      70,
+      69,
+      24,
+      71,
+      71,
+      71,
+      71,
+      71
+    ],
+    "RocketHideoutElevator": [],
     "GameCornerPrizeRoom": [
       52,
       11

@@ -23,6 +23,7 @@ export const TOGGLE = {
   POKEMON_TOWER_5F_ITEM: 0x3e,
   POKEMON_TOWER_6F_ITEM_1: 0x3f,
   POKEMON_TOWER_6F_ITEM_2: 0x40,
+  GAME_CORNER_ROCKET: 0x46,
   CELADON_MANSION_EEVEE_GIFT: 0x45,
   SS_ANNE_2F_RIVAL: 0x73,
   ROUTE_22_RIVAL_1: 0x23,
@@ -48,6 +49,14 @@ export const TOGGLE = {
   MT_MOON_B2F_JAMES: 0x6e,
   MT_MOON_B2F_FOSSIL_1: 0x6f,
   MT_MOON_B2F_FOSSIL_2: 0x70,
+  ROCKET_HIDEOUT_B4F_GIOVANNI: 0x85,
+  ROCKET_HIDEOUT_B4F_JAMES: 0x86,
+  ROCKET_HIDEOUT_B4F_JESSIE: 0x87,
+  ROCKET_HIDEOUT_B4F_ITEM_1: 0x88,
+  ROCKET_HIDEOUT_B4F_ITEM_2: 0x89,
+  ROCKET_HIDEOUT_B4F_ITEM_3: 0x8a,
+  ROCKET_HIDEOUT_B4F_ITEM_4: 0x8b,
+  ROCKET_HIDEOUT_B4F_ITEM_5: 0x8c,
 } as const;
 
 /** wToggleableObjectFlags: `flag_array $100` (ram/wram.asm), one bit per global toggle index. */
@@ -85,6 +94,11 @@ function initial(): Uint8Array {
   const bytes = new Uint8Array(TOGGLEABLE_OBJECT_FLAG_BYTES);
   table().states.forEach((row, index) => { if (!row.on) write(bytes, index, true); });
   return bytes;
+}
+
+/** NUM_TOGGLEABLE_OBJECTS in the extracted constants table. */
+export function getToggleableObjectCount(): number {
+  return table().states.length;
 }
 
 /** InitializeToggleableObjectsFlags (New Game): clear every flag, then set the flag of each OFF row. */
@@ -137,12 +151,26 @@ export function getToggleableObjectFlags(): number[] {
   return [...flags];
 }
 
-export function restoreToggleableObjectFlags(saved: readonly number[]): void {
+export function restoreToggleableObjectFlags(saved: readonly number[], savedCount?: number): void {
   if (!Array.isArray(saved) || saved.length !== TOGGLEABLE_OBJECT_FLAG_BYTES
     || saved.some(byte => !Number.isInteger(byte) || byte < 0 || byte > 0xff)) {
     throw new Error('saved toggleable-object flags');
   }
-  flags.set(saved);
+  if (savedCount === undefined || savedCount === getToggleableObjectCount()) {
+    flags.set(saved);
+    return;
+  }
+  // B4F's eight rows were inserted at $85, before existing late-map rows. Saves without a
+  // count use the preceding 231-row table; keep those old bits attached to their map objects.
+  const oldCount = getToggleableObjectCount() - 8;
+  if (savedCount !== oldCount) throw new Error('saved toggleable-object count');
+  const migrated = initial();
+  const savedBytes = Uint8Array.from(saved);
+  for (let oldIndex = 0; oldIndex < oldCount; oldIndex++) {
+    const newIndex = oldIndex < TOGGLE.ROCKET_HIDEOUT_B4F_GIOVANNI ? oldIndex : oldIndex + 8;
+    write(migrated, newIndex, test(savedBytes, oldIndex));
+  }
+  flags.set(migrated);
 }
 
 /** Saves made before checkpoint-03b keep hidden objects as `Map:npcId` keys (A1b). Each key's toggle index. */

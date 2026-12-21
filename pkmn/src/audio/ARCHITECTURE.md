@@ -294,3 +294,11 @@ port skipped those writes, and the map music after a ride slid out of tune (`pul
 Audio 3 headers at bank `$1f` are extracted as `slots_stop_wheel` `$be` (`1f:423a`), `slots_reward` `$bf` (`1f:423d`) and `slots_new_spin` `$c0` (`1f:4240`). The slot session requests new-spin after the prior sound finishes and stop-wheel for every accepted A stop; it leaves Game Corner music running. `slots_reward` is extracted and mapped for checkpoint-03b's payout loop, but 03a does not play it. ROM tests compare each header and file; the audio facade test checks that the new-spin and stop-wheel bodies start on the expected channels with their cartridge IDs while Game Corner music continues.
 
 Checkpoint-03b plays `get_key_item` ($94) for BAR and `get_item2` ($89) after the 7's “Yeah!” pause, while Game Corner music keeps the current bank at Audio 3 ($1f). `SFX_FILES[$1f]` maps those bank-sensitive headers to their committed SFX bodies; the slot reward beep is $bf. Payout sets the shared `musicAudioControl` byte to 1 before waiting for the jingle, so the page's MusicEngine pauses while its SFX engine remains active. The battle adapter and overworld music use that same byte; the slot session clears it after payout or refusal.
+
+## Game Corner and Hideout switches (D4 checkpoint-04)
+
+The poster reads Audio 3 `switch_3` (`$9d`) and then `go_inside_3` (`$ad`); the script waits for each sound before starting the next step. Both IDs use the bank-$1f SFX copies. Rocket Hideout B1F requests `go_inside_3` through the door's non-waiting `PlaySound`: map return can start `dungeon1` while the sound is still playing. The Game Corner and B1F integration tests assert the bank, sound IDs and ordering.
+
+## Rocket Hideout spinner sound (D4 checkpoint-05)
+
+`arrow_tiles` has SFX ID `$a7`. Its Audio 3 header is `1f:$41f5`; Audio 1 has the same header address at `02:$41f5`. Both `dungeon1` and the spinner sound use the current music bank through `PlaySound`; the Audio 3 copy is selected when the dungeon track has installed bank `$1f`. The ROM-gated spinner test decodes both headers, checks that their channel bodies match, and compares the Audio 3 copy with the extracted JSON. The real-loop test checks the requested sound ID and bank; its short fixture still has bank `$02` active at spin start.

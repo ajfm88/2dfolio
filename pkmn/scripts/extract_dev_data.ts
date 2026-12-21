@@ -45,6 +45,7 @@ import { extractFlowerTilePatterns } from '../src/rom/extractors/graphics';
 import { extractMachineCompatibility } from '../src/rom/extractors/machine_compatibility';
 import { extractPrizeRoom } from '../src/rom/extractors/prize_room';
 import { extractSlotMachine } from '../src/rom/extractors/slot_machine';
+import { extractSpinnerData } from '../src/rom/extractors/spinners';
 import { extractRom } from '../src/rom/index';
 import { installNodeImageData } from '../src/rom/node_image_data';
 import { writeStatic } from '../src/rom/static_export';
@@ -95,7 +96,7 @@ const SFX_NAMES = [
   'battle_29', 'battle_2a', 'battle_2b', 'battle_2c', 'psybeam', 'battle_2e', 'battle_2f',
   'psychic_m', 'battle_31', 'battle_32', 'battle_33', 'battle_34', 'battle_35', 'battle_36',
   // V5g1 checkpoint-01 (note 101): Audio 3's differing copies.
-  'turn_on_pc_3', 'enter_pc_3', 'save_3',
+  'turn_on_pc_3', 'enter_pc_3', 'save_3', 'switch_3', 'go_inside_3',
   // Opening checkpoint-01 (note 110): Audio 3 only. intro_whoosh was already listed above.
   'intro_crash', 'shooting_star',
   // Cries checkpoint-01 (note 140): bank $02. Unused until checkpoint-02.
@@ -163,6 +164,7 @@ writeJson('flower_tiles.json', extractFlowerTilePatterns(rom)); count++;
 writeJson('machine_compatibility.json', extractMachineCompatibility(rom)); count++;
 writeJson('prize_room.json', extractPrizeRoom(rom)); count++;
 writeJson('slot_machine.json', extractSlotMachine(rom)); count++;
+writeJson('spinner_arrows.json', extractSpinnerData(rom)); count++;
 writeJson('move_names.json', readMoveDisplayNames(rom)); count++;
 writeJson('monster_names.json', readMonsterNames(rom)); count++;
 writeJson('game_text.json', extractGameText(rom)); count++;

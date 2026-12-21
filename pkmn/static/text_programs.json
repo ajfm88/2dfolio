@@ -2305,6 +2305,15 @@
         "op": "asm"
       }
     ],
+    "GameCornerPosterText.SwitchBehindPosterText": [
+      {
+        "op": "far",
+        "program": "_GameCornerPosterSwitchBehindPosterText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
     "GameCornerPrizeRoomBaldingGuyText": [
       {
         "op": "far",
@@ -2326,6 +2335,18 @@
     "GameCornerRocketText": [
       {
         "op": "asm"
+      }
+    ],
+    "GameCornerRocketText.BattleEndText": [
+      {
+        "op": "far",
+        "program": "_GameCornerRocketBattleEndText"
+      }
+    ],
+    "GameCornerRocketText.ImGuardingThisPosterText": [
+      {
+        "op": "far",
+        "program": "_GameCornerRocketImGuardingThisPosterText"
       }
     ],
     "GameSavedText": [
@@ -5696,6 +5717,305 @@
       {
         "op": "far",
         "program": "_RockTunnelPokecenterGentlemanText"
+      }
+    ],
+    "RocketHideoutB1FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket1AfterBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket1BattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket1EndBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket1Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB1FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket2AfterBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket2BattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket2EndBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket2Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB1FRocket3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket3AfterBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket3BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket3BattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket3EndBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket3Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB1FRocket4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket4AfterBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket4BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket4BattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket4EndBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket4Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB1FRocket5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket5AfterBattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket5BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket5BattleText"
+      }
+    ],
+    "RocketHideoutB1FRocket5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB1FRocket5EndBattleText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB1FRocket5EndBattleText.prompt_end": [
+      {
+        "op": "promptButton"
+      }
+    ],
+    "RocketHideoutB1FRocket5Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB2FRocketAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB2FRocketAfterBattleText"
+      }
+    ],
+    "RocketHideoutB2FRocketBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB2FRocketBattleText"
+      }
+    ],
+    "RocketHideoutB2FRocketEndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB2FRocketEndBattleText"
+      }
+    ],
+    "RocketHideoutB2FRocketText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB3FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB3FRocket1AfterBattleText"
+      }
+    ],
+    "RocketHideoutB3FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB3FRocket1BattleText"
+      }
+    ],
+    "RocketHideoutB3FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB3FRocket1EndBattleText"
+      }
+    ],
+    "RocketHideoutB3FRocket1Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB3FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHide3AfterBattleText3"
+      }
+    ],
+    "RocketHideoutB3FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideout3BattleText"
+      }
+    ],
+    "RocketHideoutB3FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideout3EndBattleText3"
+      }
+    ],
+    "RocketHideoutB3FRocket2Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FGiovanniHopeWeMeetAgainText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB4FGiovanniHopeWeMeetAgainText"
+      }
+    ],
+    "RocketHideoutB4FGiovanniText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FGiovanniText.ImpressedYouGotHereText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB4FGiovanniImpressedYouGotHereText"
+      }
+    ],
+    "RocketHideoutB4FGiovanniText.WhatCannotBeText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB4FGiovanniWhatCannotBeText"
+      }
+    ],
+    "RocketHideoutB4FJessieJamesEndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutJessieJamesText3"
+      }
+    ],
+    "RocketHideoutB4FJessieJamesText": [],
+    "RocketHideoutB4FRocketAfterBattleText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FRocketAfterBattleText.Text": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB4FRocketAfterBattleText"
+      }
+    ],
+    "RocketHideoutB4FRocketBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB4FRocketBattleText"
+      }
+    ],
+    "RocketHideoutB4FRocketEndBattleText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutB4FRocketEndBattleText"
+      },
+      {
+        "op": "promptButton"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FRocketEndBattleText.prompt_end": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FRocketText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FText11": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutJessieJamesText1"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutB4FText12": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutJessieJamesText2"
+      }
+    ],
+    "RocketHideoutB4FText13": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutJessieJamesText4"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutElevatorText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "RocketHideoutElevatorText.AppearsToNeedKeyText": [
+      {
+        "op": "far",
+        "program": "_RocketHideoutElevatorAppearsToNeedKeyText"
+      },
+      {
+        "op": "waitButton"
       }
     ],
     "RoseText": [
@@ -11808,6 +12128,12 @@
         "text": "OUT TO LUNCH\nThis is reserved.<DONE>"
       }
     ],
+    "_GameCornerPosterSwitchBehindPosterText": [
+      {
+        "op": "text",
+        "text": "Hey!\fA switch behind\nthe poster!?\nLet's push it!"
+      }
+    ],
     "_GameCornerPrizeRoomBaldingGuyText": [
       {
         "op": "text",
@@ -11824,6 +12150,18 @@
       {
         "op": "text",
         "text": "Our hideout might\nbe discovered! I\nbetter tell BOSS!<DONE>"
+      }
+    ],
+    "_GameCornerRocketBattleEndText": [
+      {
+        "op": "text",
+        "text": "Dang!<PROMPT>"
+      }
+    ],
+    "_GameCornerRocketImGuardingThisPosterText": [
+      {
+        "op": "text",
+        "text": "I'm guarding this\nposter!\nGo away, or else!<DONE>"
       }
     ],
     "_GameCornerSomeonesKeysText": [
@@ -15571,6 +15909,216 @@
       {
         "op": "text",
         "text": "I heard that\nGHOSTs haunt\nLAVENDER TOWN!<DONE>"
+      }
+    ],
+    "_RocketHide3AfterBattleText3": [
+      {
+        "op": "text",
+        "text": "Go ahead and go!\nBut, you need the\nLIFT KEY to run\nthe elevator!<DONE>"
+      }
+    ],
+    "_RocketHideout3BattleText": [
+      {
+        "op": "text",
+        "text": "We got word from\nupstairs that you\nwere coming!<DONE>"
+      }
+    ],
+    "_RocketHideout3EndBattleText3": [
+      {
+        "op": "text",
+        "text": "What?\nI lost? No!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB1FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Are you dissing\nTEAM ROCKET?<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "Who are you? How\ndid you get here?<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oww!\nBeaten!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB1FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You're not going\nto get away with\nthis, brat!<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "You broke into\nour operation?<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Burnt!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB1FRocket3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "SILPH SCOPE?\nI don't know\nwhere it is!<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket3BattleText": [
+      {
+        "op": "text",
+        "text": "Intruder alert!<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\ncan't do it!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB1FRocket4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "OK, I'll talk!\nTake the elevator\nto see my BOSS!<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket4BattleText": [
+      {
+        "op": "text",
+        "text": "Why did you come\nhere?<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket4EndBattleText": [
+      {
+        "op": "text",
+        "text": "This\nwon't do!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB1FRocket5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Uh-oh, that fight\nopened the door!<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket5BattleText": [
+      {
+        "op": "text",
+        "text": "Are you lost, you\nlittle rat?<DONE>"
+      }
+    ],
+    "_RocketHideoutB1FRocket5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Why...?"
+      }
+    ],
+    "_RocketHideoutB2FRocketAfterBattleText": [
+      {
+        "op": "text",
+        "text": "The TEAM ROCKET\nHQ has 4 basement\nfloors. Can you\nreach the BOSS?<DONE>"
+      }
+    ],
+    "_RocketHideoutB2FRocketBattleText": [
+      {
+        "op": "text",
+        "text": "BOSS said you can\nsee GHOSTs with\nthe SILPH SCOPE!<DONE>"
+      }
+    ],
+    "_RocketHideoutB2FRocketEndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nsurrender!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB3FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "SILPH SCOPE?\nThe machine the\nBOSS stole. It's\nhere somewhere.<DONE>"
+      }
+    ],
+    "_RocketHideoutB3FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "Stop meddling in\nTEAM ROCKET's\naffairs!<DONE>"
+      }
+    ],
+    "_RocketHideoutB3FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oof!\nTaken down!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB4FGiovanniHopeWeMeetAgainText": [
+      {
+        "op": "text",
+        "text": "I see that you\nraise POKéMON\nwith utmost care.\fA child like you\nwould never\nunderstand what I\nhope to achieve.\fI shall step\naside this time!\fI hope we meet\nagain...<DONE>"
+      }
+    ],
+    "_RocketHideoutB4FGiovanniImpressedYouGotHereText": [
+      {
+        "op": "text",
+        "text": "So! I must say, I\nam impressed you\ngot here!<DONE>"
+      }
+    ],
+    "_RocketHideoutB4FGiovanniWhatCannotBeText": [
+      {
+        "op": "text",
+        "text": "WHAT!\nThis cannot be!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutB4FRocketAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Oh no! I dropped\nthe LIFT KEY!<DONE>"
+      }
+    ],
+    "_RocketHideoutB4FRocketBattleText": [
+      {
+        "op": "text",
+        "text": "The elevator\ndoesn't work? Who\nhas the LIFT KEY?<DONE>"
+      }
+    ],
+    "_RocketHideoutB4FRocketEndBattleText": [
+      {
+        "op": "text",
+        "text": "No!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutElevatorAppearsToNeedKeyText": [
+      {
+        "op": "text",
+        "text": "It appears to\nneed a key."
+      }
+    ],
+    "_RocketHideoutJessieJamesText1": [
+      {
+        "op": "text",
+        "text": "Not another step,\nbrat!"
+      }
+    ],
+    "_RocketHideoutJessieJamesText2": [
+      {
+        "op": "text",
+        "text": "How dare you\nhumiliate us at\nMT.MOON!\fIt's payback time,\nyou brat!<DONE>"
+      }
+    ],
+    "_RocketHideoutJessieJamesText3": [
+      {
+        "op": "text",
+        "text": "Such\na dreadful twerp!<PROMPT>"
+      }
+    ],
+    "_RocketHideoutJessieJamesText4": [
+      {
+        "op": "text",
+        "text": "Looks like TEAM\nROCKET's blasting\noff again!"
       }
     ],
     "_RoseText": [
@@ -21999,6 +22547,112 @@
       {
         "call": "text",
         "program": "GameCornerRocketAfterBattleText"
+      }
+    ],
+    "RocketHideoutB1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "RocketHideoutB2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "RocketHideoutB3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "RocketHideoutB4F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "RocketHideoutB4FJessieJamesText"
+      },
+      {
+        "call": "text",
+        "program": "RocketHideoutB4FJessieJamesText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "RocketHideoutB4FGiovanniHopeWeMeetAgainText"
+      },
+      {
+        "call": "text",
+        "program": "RocketHideoutB4FText11"
+      },
+      {
+        "call": "text",
+        "program": "RocketHideoutB4FText12"
+      },
+      {
+        "call": "text",
+        "program": "RocketHideoutB4FText13"
+      }
+    ],
+    "RocketHideoutElevator_TextPointers": [
+      {
+        "call": "handler"
       }
     ],
     "GameCornerPrizeRoom_TextPointers": [

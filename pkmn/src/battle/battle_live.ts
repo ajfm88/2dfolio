@@ -16,11 +16,12 @@ import type { BoxedPokemon } from '../pokemon_storage';
 import type { Bag } from '../items';
 
 export interface LiveBattleSources extends Omit<BattleWorld,
-  'opponent' | 'enemyLevel' | 'partyIndex' | 'gymLeaderNo' | 'endBattleText'> {}
+  'opponent' | 'enemyLevel' | 'partyIndex' | 'gymLeaderNo' | 'endBattleText' | 'endBattleTextAsm'> {}
 export type LiveBattleEncounter = { kind: 'wild'; species: string | number; level: number }
   /** ViridianCity.asm:97-106 (BATTLE_TYPE_OLD_MAN) and PalletTown.asm:138-148 (BATTLE_TYPE_PIKACHU). */
   | { kind: 'demo'; battleType: 1 | 4; species: string | number; level: number }
-  | { kind: 'trainer'; trainerClass: string; partyIndex: number; endBattleText?: BattleWorld['endBattleText']; gymLeaderNo: number };
+  | { kind: 'trainer'; trainerClass: string; partyIndex: number; endBattleText?: BattleWorld['endBattleText'];
+      endBattleTextAsm?: BattleWorld['endBattleTextAsm']; gymLeaderNo: number };
 
 export function liveBattleWorld(sources: LiveBattleSources, encounter: LiveBattleEncounter): BattleWorld {
   if (encounter.kind === 'wild' || encounter.kind === 'demo') {
@@ -33,7 +34,8 @@ export function liveBattleWorld(sources: LiveBattleSources, encounter: LiveBattl
   const trainer = getTrainerSpeciesData().trainers[encounter.trainerClass];
   if (!trainer) throw new BattleUnsupportedState(`live trainer class ${encounter.trainerClass}`);
   return { ...sources, opponent:trainer.id+200, partyIndex:encounter.partyIndex,
-    enemyLevel:0, gymLeaderNo:encounter.gymLeaderNo, endBattleText:encounter.endBattleText };
+    enemyLevel:0, gymLeaderNo:encounter.gymLeaderNo, endBattleText:encounter.endBattleText,
+    endBattleTextAsm:encounter.endBattleTextAsm };
 }
 
 export interface LiveBattleOwners {

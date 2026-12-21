@@ -83,6 +83,8 @@ interface SaveFields {
   /** wToggleableObjectFlags, 32 bytes, since V5c checkpoint-03b. A save without it is migrated from
    *  `hiddenObjects` and `eventFlags` (overworld/toggleable_objects.ts legacyToggleableObjectFlags). */
   toggleableObjectFlags?: number[];
+  /** Number of map rows represented in toggleableObjectFlags; absent on saves before D4 checkpoint-06a. */
+  toggleableObjectCount?: number;
 }
 
 type LegacyBoxedPokemon = Omit<BoxedPokemon, 'sleepTurns'> & { sleepTurns?: number };
@@ -172,6 +174,7 @@ export function saveGame(
   mapPalOffset = 0,
   warpOrigin: { mapName: string; warpId: number } | null = null,
   playerCoins = 0,
+  toggleableObjectCount?: number,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -183,6 +186,7 @@ export function saveGame(
     bag: bag.items.map(i => ({ id: i.id, count: i.count })),
     money,
     playerCoins,
+    toggleableObjectCount,
     defeatedTrainers: [...defeatedTrainers],
     eventFlags,
     pcItems: pcItems?.map(i => ({ id: i.id, count: i.count })),

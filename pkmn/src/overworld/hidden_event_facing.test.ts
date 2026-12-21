@@ -87,6 +87,10 @@ const MAP_CONSTANTS: Record<string, string> = {
   CELADON_CITY: 'CeladonCity', CELADON_POKECENTER: 'CeladonPokecenter', CELADON_HOTEL: 'CeladonHotel',
   // D4 checkpoint-01: Game Corner slots followed by its hidden-coin spots.
   GAME_CORNER: 'GameCorner',
+  // D4 checkpoint-05: the hidden Nugget on B3F.
+  ROCKET_HIDEOUT_B3F: 'RocketHideoutB3F',
+  // D4 checkpoint-06a: the hidden Super Potion on B4F.
+  ROCKET_HIDEOUT_B4F: 'RocketHideoutB4F',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};
@@ -125,6 +129,14 @@ describe('hidden-event data', () => {
       const ours = rows.map(e => `${e.x},${e.y}`);
       if (map === 'RedsHouse1F') continue; // the TV: a bg_event the port keeps as two hidden-event rows (below)
       if (map === 'CeladonMansion2F' || map === 'CeladonMansionRoofHouse') continue; // bg_events from objects/*.asm, not hidden_events.asm.
+      if (map === 'RocketHideoutB1F') {
+        expect(ours).toEqual(['21,15']); // hidden PP UP at data/events/hidden_events.asm's row.
+        continue;
+      }
+      if (map === 'RocketHideoutB4F') {
+        expect(ours).toEqual(['25,1']); // hidden Super Potion at data/events/hidden_events.asm's row.
+        continue;
+      }
       expect([map, ours]).toEqual([map, constant ? pret[constant].map(e => `${e.x},${e.y}`) : []]);
     }
     expect(Object.keys(MAP_CONSTANTS).every(constant => constant in pret)).toBe(true);

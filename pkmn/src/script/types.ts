@@ -44,6 +44,8 @@ export type ScriptCommand = (
   | { type: 'elevatorPanel' }
   /** ShakeElevator's frame-by-frame map-script routine. */
   | { type: 'elevatorShake' }
+  /** ReplaceTileBlock followed by the cartridge's visible-view redraw. */
+  | { type: 'redrawBlock'; x: number; y: number; block: number; sound?: string }
   | { type: 'pc'; mode: 'direct' | 'generic' }
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[]; returnScreen?: 'trade' | 'field' }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }
@@ -107,7 +109,7 @@ export type ScriptCommand = (
   | { type: 'restoreSpritePosition2'; npcId: string; saved: { x: number; y: number } }
   // MoveSprite: each step normal (1 px a pass) or fast (Yellow's $04–$07, 2 px a pass);
   // `modes` gives each step's mode, missing entries are normal (walk_pace.ts)
-  | { type: 'moveNpc'; npcId: string; path: Direction[]; modes?: NpcWalkMode[]; options?: NpcScriptOptions; inPass?: boolean }
+  | { type: 'moveNpc'; npcId: string; path: Direction[]; modes?: NpcWalkMode[]; options?: NpcScriptOptions; inPass?: boolean; waitForMovement?: boolean }
   | { type: 'movePlayer'; path: Direction[] }
   | { type: 'faceNpc'; npcId: string; direction: Direction; write?: 'live' | 'image'; restoreAtClose?: boolean }
   | { type: 'facePlayer'; direction: Direction }
@@ -132,7 +134,7 @@ export type ScriptCommand = (
   // picks its program and side by the player's Y (OaksLabPikachuMovementScript).
   // Mt. Moon B2F's helpers (MtMoonB2F_2.asm) run the same guard and call, but do not refresh: the
   // Dome expects RIGHT (mtMoonAvoidDomeFossil), the Helix LEFT (mtMoonAvoidHelixFossil). B1 checkpoint-05c.
-  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' | 'pokemonTower2F' }
+  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' | 'pokemonTower2F' | 'gameCornerRocketExit' }
   | { type: 'addPokemon'; species: string | number; level: number }
   | { type: 'showNpc'; npcId: string; x: number; y: number; sprite: string; direction?: Direction; textId?: number }
   | { type: 'hideNpc'; npcId: string }

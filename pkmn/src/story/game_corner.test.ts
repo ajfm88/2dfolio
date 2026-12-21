@@ -1,16 +1,24 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as audio from '../audio';
-import { textSoundId } from '../audio/sound_ids';
+import { SFX_IDS, sfxNameForSound, textSoundId } from '../audio/sound_ids';
 import { Bag } from '../items';
 import * as menuRender from '../menus/menu_render';
+import { getTrainerClass } from '../battle';
+import { W_TRAINER_NO } from '../battle/battle_trainer_party';
 import { gameCornerCoinBoxLayout } from '../menus/pokemart';
 import { renderScriptMenu, getActiveScript } from '../script/script_controller';
-import { clearFlag, hasFlag, setFlag } from '../events';
+import { clearFlag, getMapScript, hasFlag, setFlag, setMapScript } from '../events';
 import { getTextProgramData } from '../text/program_data';
+import { TextBox } from '../text';
+import { hideObject, isObjectHidden, TOGGLE } from '../overworld/toggleable_objects';
+import { joyIgnore } from '../input/joy_ignore';
 import type { TextHandlerContext } from './text_handlers';
 import { getTextHandler } from './text_handlers';
 import { gameCornerHiddenEventScript, slotMachineAccess } from './game_corner';
-import { frameNow, host, loadMainBattleRig, resetMainBattleRig, tick, until, world } from '../test/main_battle_rig';
+import { frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, until, world } from '../test/main_battle_rig';
+import { runMapScript } from '../overworld/overworld_controller';
+import { landTilePairCollision } from '../overworld/tile_pair_collision';
+import { step } from '../test/route7_route8_test_helpers';
 
 const saveStore = vi.hoisted(() => {
   const values = new Map<string, string>();
@@ -103,6 +111,42 @@ function chooseNo(): void {
 
 function finishScript(): void {
   until(() => !getActiveScript() && host.state === 'overworld', pulseA, 12000);
+}
+
+/** Hold A across an overworld standing pass, then release before the opened text reads input. */
+function startMapInteraction(): void {
+  for (let i = 0; i < 80; i++) {
+    if (host.state === 'script') break;
+    if (host.state === 'map_block_redraw') { tick(); continue; }
+    if (host.state !== 'overworld') break;
+    tick(['a']);
+  }
+  if (host.state !== 'script') throw new Error(`map interaction did not start: ${host.state} at ${host.player.mapStepX},${host.player.mapStepY}`);
+  tick();
+}
+
+function canWalkToGameCorner(target: readonly [number, number], guardBlocks: boolean): boolean {
+  const width = host.gameMap.width * 2, height = host.gameMap.height * 2;
+  const key = (x: number, y: number) => `${x},${y}`;
+  const queue: [number, number][] = [[15, 16]];
+  const seen = new Set([key(15, 16)]);
+  const moves = [[0, -1], [0, 1], [-1, 0], [1, 0]] as const;
+  for (let index = 0; index < queue.length; index++) {
+    const [x, y] = queue[index];
+    if (x === target[0] && y === target[1]) return true;
+    for (const [dx, dy] of moves) {
+      const nx = x + dx, ny = y + dy, next = key(nx, ny);
+      if (nx < 0 || nx >= width || ny < 0 || ny >= height || seen.has(next)) continue;
+      if (guardBlocks && nx === 9 && ny === 5) continue;
+      if (!host.gameMap.isWalkable(nx * 2, ny * 2)) continue;
+      const standing = host.gameMap.getTileAt(x * 2, y * 2 + 1);
+      const front = host.gameMap.getTileAt(nx * 2, ny * 2 + 1);
+      if (landTilePairCollision(host.gameMap.mapData?.tileset, standing, front)) continue;
+      if (host.gameMap.getWarpAt(nx * 2, ny * 2)) continue;
+      seen.add(next); queue.push([nx, ny]);
+    }
+  }
+  return false;
 }
 
 beforeAll(() => loadMainBattleRig());
@@ -449,5 +493,323 @@ describe('D4 checkpoint-01 hidden coins and slot entry checks', () => {
     expect(slotAction(gameCornerHiddenEventScript('START_SLOT_MACHINE', context({
       facing: 'right', playerCoins: 1, eventIndex: 12, luckySlotHiddenEventIndex: 13,
     }), 0xd0))).toEqual({ type: 'slotMachine', chance: 250 }); // wHiddenEventIndex is compared after INC A.
+  });
+});
+
+describe('D4 checkpoint-04 Game Corner guard and poster', () => {
+  it('blocks each poster approach with the guard, then leaves only its former square open', async () => {
+    await world('GameCorner', 15, 16, []);
+    const approaches = [[8, 4], [10, 4], [9, 3], [9, 5]] as const;
+    expect(approaches.map(point => canWalkToGameCorner(point, true))).toEqual([false, false, false, false]);
+    expect(approaches.map(point => host.gameMap.isWalkable(point[0] * 2, point[1] * 2)))
+      .toEqual([false, false, false, true]); // The three sides are tile-blocked; only (9,5) is walkable.
+    const rocket = host.overworldDeps().npcs.find(npc => npc.data.id === 'rocket')!;
+    expect([rocket.mapStepX, rocket.mapStepY]).toEqual([9, 5]);
+    expect(host.gameMap.mapData?.signs).toContainEqual({ textId: 12, x: 9, y: 4, text: '' });
+
+    await world('GameCorner', 9, 6, []);
+    host.player.direction = 'up';
+    await step('up');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([9, 6]); // Rocket blocks the only open approach.
+    startMapInteraction();
+    driveUntilVisible('poster!');
+    expect(currentScreenText()).toContain("I'm guarding this poster!");
+    expect(hasFlag('EVENT_FOUND_ROCKET_HIDEOUT')).toBe(false);
+  });
+
+  it('talks through the guard text, plays meet evil music, battles Rocket party 7, prints Dang, and walks around Pikachu', async () => {
+    const prints = vi.spyOn(TextBox.prototype, 'print');
+    const music = vi.spyOn(audio, 'playMusic');
+    const { banks } = audio.getBattleAudioEngines();
+    const musicIds: { id: number; bank: number; frame: number }[] = [];
+    const playRequestedMusic = banks.playMusic.bind(banks);
+    vi.spyOn(banks, 'playMusic').mockImplementation(sound => {
+      musicIds.push({ ...sound, frame: frameNow() });
+      return playRequestedMusic(sound);
+    });
+    const random = vi.spyOn(host.random, 'random').mockReturnValue(56);
+    await world('GameCorner', 10, 5, [mon(150, 100), mon(25, 100)]);
+    until(() => host.state === 'overworld' && !host.ow.curMapLoaded1 && !host.ow.curMapLoaded2, pulseA, 1000);
+    setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+    host.pikachuFollower.spawn(host.player.x, host.player.y, 'up'); // below the player, by map position
+    host.pikachuFollower.visible = true;
+    host.player.direction = 'left'; // the guard is west; GetPikachuFacingDirection ignores its sprite facing
+    startMapInteraction();
+    driveUntilVisible('poster!');
+    expect(currentScreenText()).toContain("I'm guarding this poster!");
+    driveUntilVisible('or else!', () => live.textBox.isWaitingForInput && frameNow() % 4 === 0 ? ['a'] : []);
+    expect(currentScreenText()).toContain('Go away, or else!');
+    until(() => host.state === 'battle', pulseA, 10000);
+
+    const session = host.session!;
+    expect(prints.mock.calls.map(call => (call[0] as { program: string }).program))
+      .toContain('_GameCornerRocketImGuardingThisPosterText');
+    expect(music.mock.calls.map(call => call[0])).toContain('meeteviltrainer');
+    expect(music.mock.invocationCallOrder[0]).toBeGreaterThan(prints.mock.invocationCallOrder[0]);
+    expect(musicIds).toContainEqual({ id: 0xf5, bank: 0x1f, frame: expect.any(Number) });
+    expect(session.state.wCurOpponent).toBe(getTrainerClass('ROCKET')!.id + 200);
+    expect(session.state.mem[W_TRAINER_NO]).toBe(7); // OPP_ROCKET, party 7.
+
+    let dangPage = '';
+    for (let i = 0; i < 20000 && host.state === 'battle'; i++) {
+      tick(pulseA());
+      const page = [14, 16].map(y => session.screen.cells.slice(y * 20 + 1, y * 20 + 19)
+        .map(cell => typeof cell === 'string' ? cell : ' ').join('')).join(' ');
+      if (page.includes('Dang!')) dangPage = page;
+    }
+    expect(host.state).not.toBe('battle');
+    expect(session.textLog).toContainEqual({ label: 'TrainerEndBattleText', complete: true });
+    expect(musicIds.some(request => request.id === 0xed && request.bank === 0x08
+      && request.frame >= musicIds.find(entry => entry.id === 0xf5 && entry.bank === 0x1f)!.frame!)).toBe(true);
+    expect(dangPage).toContain('Dang!');
+    expect([host.player.mapStepX, host.player.mapStepY, host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY,
+      host.pikachuFollower.visible]).toEqual([10, 5, 10, 6, true]);
+
+    driveUntilVisible('Our hideout might be discovered');
+    expect(currentScreenText()).toContain('Our hideout might be discovered');
+    const wallRedrawRows: [number, number][] = [];
+    const copyWallRows = host.gameMap.copyViewRedrawRows.bind(host.gameMap);
+    vi.spyOn(host.gameMap, 'copyViewRedrawRows').mockImplementation((first = 0, count = 2) => {
+      wallRedrawRows.push([first, count]); copyWallRows(first, count);
+    });
+    tick(['a']);
+    const rocket = host.overworldDeps().npcs.find(npc => npc.data.id === 'rocket')!;
+    const path = [[rocket.mapStepX, rocket.mapStepY]];
+    const pikachuMovementFrames: number[] = [];
+    let previous = `${rocket.mapStepX},${rocket.mapStepY}`;
+    for (let i = 0; i < 10000 && !isObjectHidden('GameCorner', rocket.data.objectId!); i++) {
+      tick(pulseA());
+      if (!isObjectHidden('GameCorner', rocket.data.objectId!)) expect(joyIgnore()).toBe('dpad');
+      if (host.pikachuFollower.movementActive) pikachuMovementFrames.push(frameNow());
+      const key = `${rocket.mapStepX},${rocket.mapStepY}`;
+      if (key !== previous) { path.push([rocket.mapStepX, rocket.mapStepY]); previous = key; }
+    }
+    expect(isObjectHidden('GameCorner', rocket.data.objectId!)).toBe(true);
+    expect(path).toEqual([[9, 5], [9, 6], [10, 6], [11, 6], [12, 6], [12, 5], [13, 5], [14, 5], [15, 5]]);
+    expect(pikachuMovementFrames.length).toBeGreaterThan(0);
+    expect([host.pikachuFollower.tileX, host.pikachuFollower.tileY]).toEqual([22, 10]);
+    expect(host.pikachuFollower.direction).toBe('down');
+    expect(prints.mock.calls.map(call => (call[0] as { program: string }).program))
+      .toContain('GameCornerRocketAfterBattleText');
+    expect([getMapScript('GameCorner'), host.ow.curMapLoaded1, host.ow.curMapLoaded2]).toEqual([0, true, true]);
+    const beforeReentryDraw = random.mock.calls.length;
+    until(() => host.state === 'map_block_redraw', pulseA, 1000);
+    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2, host.gameMap.getBlock(8, 2)]).toEqual([false, false, 0x2a]);
+    expect(random).toHaveBeenCalledTimes(beforeReentryDraw + 1); // Lucky Slot runs before the wall redraw.
+    const playerAtWall = [host.player.mapStepX, host.player.mapStepY];
+    const wallRedrawStartedAt = frameNow();
+    for (let frame = 1; frame <= 14; frame++) {
+      tick();
+      expect(host.state).toBe(frame < 14 ? 'map_block_redraw' : 'overworld');
+      expect([host.player.mapStepX, host.player.mapStepY]).toEqual(playerAtWall);
+    }
+    expect(wallRedrawRows).toEqual(Array.from({ length: 9 }, (_, band) => [band * 2, 2]));
+    expect(frameNow() - wallRedrawStartedAt).toBe(14);
+    expect(joyIgnore()).toBe('none');
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(random).toHaveBeenCalledTimes(beforeReentryDraw + 1); // consumed loaded bits do not rerun the callbacks.
+    await step('left'); // ordinary player input resumes after the callback returns.
+    expect([host.player.mapStepX, host.player.mapStepY]).not.toEqual(playerAtWall);
+  });
+
+  it('lets the guard walk through Pikachu when the cartridge facing guard fails', async () => {
+    await world('GameCorner', 10, 5, [mon(25, 100), mon(25, 100)]);
+    setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+    host.pikachuFollower.spawn(host.player.x + 16, host.player.y, 'left'); // (12,5): same row as the player.
+    host.pikachuFollower.visible = true;
+    const pikaStart = [host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY];
+    expect(pikaStart).toEqual([12, 5]);
+    host.player.direction = 'left';
+    startMapInteraction();
+    until(() => host.state === 'battle', pulseA, 10000);
+    until(() => host.state !== 'battle', pulseA, 20000);
+    driveUntilVisible('Our hideout might be discovered');
+
+    const rocket = host.overworldDeps().npcs.find(npc => npc.data.id === 'rocket')!;
+    const path = [[rocket.mapStepX, rocket.mapStepY]];
+    let previous = `${rocket.mapStepX},${rocket.mapStepY}`;
+    for (let i = 0; i < 10000 && !isObjectHidden('GameCorner', rocket.data.objectId!); i++) {
+      const press = live.textBox.isWaitingForInput && frameNow() % 4 === 0 ? ['a' as const] : pulseA();
+      tick(press);
+      const key = `${rocket.mapStepX},${rocket.mapStepY}`;
+      if (key !== previous) { path.push([rocket.mapStepX, rocket.mapStepY]); previous = key; }
+    }
+    expect(isObjectHidden('GameCorner', rocket.data.objectId!)).toBe(true);
+    expect(path).toContainEqual([12, 5]); // The scripted NPC passes the follower's square.
+    expect([host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY]).toEqual(pikaStart);
+    expect(host.pikachuFollower.movementActive).toBe(false);
+  });
+
+  it('continues saved guard script states 1 and 2 without restoring a guard step', async () => {
+    await world('GameCorner', 10, 5, [mon(25, 100)]);
+    setMapScript('GameCorner', 1);
+    host.writeSave(); host.reset(); await host.loadSavedGame();
+    expect([getMapScript('GameCorner'), isObjectHidden('GameCorner', 11)]).toEqual([1, false]);
+    for (let i = 0; i < 20000 && !isObjectHidden('GameCorner', 11); i++) {
+      const press = live.textBox.isWaitingForInput && frameNow() % 4 === 0 ? ['a' as const] : pulseA();
+      tick(press);
+    }
+    for (let i = 0; i < 1000 && (host.state !== 'overworld' || getActiveScript()); i++) tick(pulseA());
+    expect([host.state, getMapScript('GameCorner'), isObjectHidden('GameCorner', 11)])
+      .toEqual(['overworld', 0, true]);
+
+    await host.startNewGame();
+    await world('GameCorner', 10, 5, [mon(25, 100)]);
+    setMapScript('GameCorner', 2);
+    host.writeSave(); host.reset(); await host.loadSavedGame();
+    expect([getMapScript('GameCorner'), isObjectHidden('GameCorner', 11)]).toEqual([2, false]);
+    for (let i = 0; i < 1000 && getMapScript('GameCorner') !== 0; i++) tick();
+    for (let i = 0; i < 1000 && (host.state !== 'overworld' || getActiveScript()); i++) tick();
+    expect([host.state, getMapScript('GameCorner'), isObjectHidden('GameCorner', 11)])
+      .toEqual(['overworld', 0, true]);
+  });
+
+  it.each([
+    { x: 9, y: 6, direction: 'up' as const },
+    { x: 8, y: 5, direction: 'right' as const },
+  ])('takes the direct five-step route from player ($x,$y)', async ({ x, y, direction }) => {
+    await world('GameCorner', x, y, [mon(25, 100)]);
+    until(() => host.state === 'overworld' && !host.ow.curMapLoaded1 && !host.ow.curMapLoaded2, pulseA, 1000);
+    setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+    host.pikachuFollower.spawn(host.player.x, host.player.y, 'up');
+    host.pikachuFollower.visible = true;
+    host.player.direction = direction;
+    startMapInteraction();
+    until(() => host.state === 'battle', pulseA, 10000);
+    const start = [host.pikachuFollower.tileX, host.pikachuFollower.tileY];
+    until(() => host.state !== 'battle', pulseA, 20000);
+    driveUntilVisible('Our hideout might be discovered');
+    const wallRedrawRows: [number, number][] = [];
+    const copyWallRows = host.gameMap.copyViewRedrawRows.bind(host.gameMap);
+    vi.spyOn(host.gameMap, 'copyViewRedrawRows').mockImplementation((first = 0, count = 2) => {
+      wallRedrawRows.push([first, count]); copyWallRows(first, count);
+    });
+    tick(['a']);
+    const rocket = host.overworldDeps().npcs.find(npc => npc.data.id === 'rocket')!;
+    const path = [[rocket.mapStepX, rocket.mapStepY]];
+    let previous = `${rocket.mapStepX},${rocket.mapStepY}`;
+    for (let i = 0; i < 10000 && !isObjectHidden('GameCorner', rocket.data.objectId!); i++) {
+      tick(pulseA());
+      if (!isObjectHidden('GameCorner', rocket.data.objectId!)) expect(joyIgnore()).toBe('dpad');
+      const key = `${rocket.mapStepX},${rocket.mapStepY}`;
+      if (key !== previous) { path.push([rocket.mapStepX, rocket.mapStepY]); previous = key; }
+    }
+    expect(path).toEqual([[9, 5], [10, 5], [11, 5], [12, 5], [13, 5], [14, 5]]);
+    expect([host.pikachuFollower.tileX, host.pikachuFollower.tileY]).toEqual(start);
+    expect(isObjectHidden('GameCorner', rocket.data.objectId!)).toBe(true);
+    until(() => host.state === 'map_block_redraw', pulseA, 1000);
+    expect(host.gameMap.getBlock(8, 2)).toBe(0x2a);
+    const playerAtWall = [host.player.mapStepX, host.player.mapStepY];
+    const wallRedrawStartedAt = frameNow();
+    for (let frame = 1; frame <= 14; frame++) {
+      tick();
+      expect(host.state).toBe(frame < 14 ? 'map_block_redraw' : 'overworld');
+      expect([host.player.mapStepX, host.player.mapStepY]).toEqual(playerAtWall);
+    }
+    expect(wallRedrawRows).toEqual(Array.from({ length: 9 }, (_, band) => [band * 2, 2]));
+    expect(frameNow() - wallRedrawStartedAt).toBe(14);
+    expect(joyIgnore()).toBe('none');
+    await step(direction);
+    expect([host.player.mapStepX, host.player.mapStepY]).not.toEqual(playerAtWall);
+  });
+
+  it('resets the guard script after a loss and leaves the Rocket present', async () => {
+    await world('GameCorner', 9, 6, [mon(25, 1)]);
+    host.player.direction = 'up';
+    startMapInteraction();
+    until(() => host.state === 'battle', pulseA, 10000);
+    until(() => host.state !== 'battle', pulseA, 16000);
+    until(() => getMapScript('GameCorner') === 0, pulseA, 5000);
+    expect(isObjectHidden('GameCorner', 11)).toBe(false);
+  });
+
+  it.each([
+    { x: 8, y: 4, direction: 'right' as const },
+    { x: 10, y: 4, direction: 'left' as const },
+    { x: 9, y: 3, direction: 'down' as const },
+    { x: 9, y: 5, direction: 'up' as const },
+  ])('reads the poster from ($x,$y), waits for SWITCH before GO_INSIDE, and updates the stairs block', async ({ x, y, direction }) => {
+    const prints = vi.spyOn(TextBox.prototype, 'print');
+    const soundIds: number[] = [];
+    const soundFrames: number[] = [];
+    const soundBanks: number[] = [];
+    let finishedBeforeGoInside: boolean | undefined;
+    const isFinished = audio.isSoundFinished.bind(audio);
+    vi.spyOn(audio, 'isSoundFinished').mockImplementation(() => isFinished());
+    const { banks } = audio.getBattleAudioEngines();
+    const play = banks.playSound.bind(banks);
+    vi.spyOn(banks, 'playSound').mockImplementation(id => {
+      if (id === SFX_IDS.switch || id === SFX_IDS.go_inside) {
+        soundIds.push(id); soundFrames.push(frameNow()); soundBanks.push(banks.audioBank);
+        if (id === SFX_IDS.go_inside) finishedBeforeGoInside = isFinished();
+      }
+      return play(id);
+    });
+    await world('GameCorner', x, y, []);
+    until(() => host.state === 'overworld' && !host.ow.curMapLoaded1 && !host.ow.curMapLoaded2, pulseA, 1000);
+    const copiedFrames: number[] = [];
+    const boxActiveAtCopy: boolean[] = [];
+    const copyRows = host.gameMap.copyViewRedrawRows.bind(host.gameMap);
+    const redraw = vi.spyOn(host.gameMap, 'copyViewRedrawRows');
+    redraw.mockImplementation((firstRow, rowCount) => {
+      copiedFrames.push(frameNow());
+      boxActiveAtCopy.push(live.textBox.active);
+      return copyRows(firstRow, rowCount);
+    });
+    let stairsReplacedAt = -1;
+    const replaceBlock = host.gameMap.replaceBlock.bind(host.gameMap);
+    const replace = vi.spyOn(host.gameMap, 'replaceBlock');
+    replace.mockImplementation((bx, by, block) => {
+      if (bx === 8 && by === 2 && block === 0x43) stairsReplacedAt = frameNow();
+      return replaceBlock(bx, by, block);
+    });
+    const rocket = host.overworldDeps().npcs.find(npc => npc.data.id === 'rocket')!;
+    hideObject(TOGGLE.GAME_CORNER_ROCKET); rocket.hidden = true;
+    host.player.direction = direction;
+    startMapInteraction();
+    until(() => host.state === 'map_block_redraw', pulseA, 10000);
+    const posterRedrawStartedAt = frameNow();
+    expect(stairsReplacedAt).toBe(posterRedrawStartedAt);
+    expect(live.textBox.active).toBe(true);
+    for (let frame = 1; frame <= 14; frame++) {
+      tick();
+      expect(live.textBox.active, `poster box during redraw frame ${frame}`).toBe(true);
+      expect(host.state).toBe(frame < 14 ? 'map_block_redraw' : 'script');
+    }
+    expect(hasFlag('EVENT_FOUND_ROCKET_HIDEOUT')).toBe(true);
+    until(() => !getActiveScript() && host.state === 'overworld', () => [], 10000);
+    expect(prints.mock.calls.map(call => (call[0] as { program: string }).program))
+      .toContain('_GameCornerPosterSwitchBehindPosterText');
+    expect(soundIds).toEqual([0x9d, 0xad]);
+    expect(soundFrames[1]).toBeGreaterThan(soundFrames[0]);
+    expect(finishedBeforeGoInside).toBe(true);
+    expect(soundBanks).toEqual([0x1f, 0x1f]);
+    expect(soundIds.map(id => sfxNameForSound(id, 0x1f))).toEqual(['switch_3', 'go_inside_3']);
+    expect(host.gameMap.getBlock(8, 2)).toBe(0x43);
+    expect(stairsReplacedAt).toBeGreaterThanOrEqual(0);
+    expect(Math.floor(host.player.getCameraX() / 8) + 20).toBeLessThanOrEqual(32);
+    expect(redraw.mock.calls).toHaveLength(9);
+    expect(redraw.mock.calls.map(([, count]) => count)).toEqual(Array(9).fill(2));
+    expect(copiedFrames).toEqual(Array.from({ length: 9 }, (_, band) => posterRedrawStartedAt + band + 6));
+    expect(boxActiveAtCopy).toEqual(Array(9).fill(true));
+    expect(host.textBox.isWaitingForInput).toBe(false); // DoNotWaitForButtonPressAfterDisplayingText.
+  });
+
+  it('repeats both poster sounds on a later read', async () => {
+    const soundIds: number[] = [];
+    const { banks } = audio.getBattleAudioEngines();
+    const play = banks.playSound.bind(banks);
+    vi.spyOn(banks, 'playSound').mockImplementation(id => {
+      if (id === SFX_IDS.switch || id === SFX_IDS.go_inside) soundIds.push(id);
+      return play(id);
+    });
+    await world('GameCorner', 8, 4, []);
+    host.player.direction = 'right';
+    startMapInteraction();
+    until(() => hasFlag('EVENT_FOUND_ROCKET_HIDEOUT') && !getActiveScript() && host.state === 'overworld', pulseA, 10000);
+    for (let i = 0; i < 8; i++) tick();
+    startMapInteraction();
+    until(() => soundIds.length === 4, pulseA, 10000);
+    expect(soundIds).toEqual([0x9d, 0xad, 0x9d, 0xad]);
   });
 });

@@ -714,6 +714,31 @@
       "y": 5,
       "name": "CELADON CITY"
     },
+    "RocketHideoutB1F": {
+      "x": 7,
+      "y": 5,
+      "name": "ROCKET HQ"
+    },
+    "RocketHideoutB2F": {
+      "x": 7,
+      "y": 5,
+      "name": "ROCKET HQ"
+    },
+    "RocketHideoutB3F": {
+      "x": 7,
+      "y": 5,
+      "name": "ROCKET HQ"
+    },
+    "RocketHideoutB4F": {
+      "x": 7,
+      "y": 5,
+      "name": "ROCKET HQ"
+    },
+    "RocketHideoutElevator": {
+      "x": 7,
+      "y": 5,
+      "name": "ROCKET HQ"
+    },
     "GameCornerPrizeRoom": {
       "x": 7,
       "y": 5,

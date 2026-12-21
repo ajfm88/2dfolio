@@ -163,6 +163,8 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   slots_stop_wheel: { bank: 0x1f, addr: 0x423a },
   slots_reward:     { bank: 0x1f, addr: 0x423d },
   slots_new_spin:   { bank: 0x1f, addr: 0x4240 },
+  // D4 checkpoint-05: Dungeon 1 uses Audio 3; this is SFX_Arrow_Tiles_3.
+  arrow_tiles:      { bank: 0x1f, addr: 0x41f5 },
   // SFX_Run, battle bank only (sfxheaders2.asm), ID $97; note 67 §11.7.
   run:              { bank: 0x08, addr: 0x41c5 },
   // A5c3d checkpoint-03: Audio 2 only; sfxheaders2.asm:308-312,350-353,374-376.
@@ -234,6 +236,9 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   turn_on_pc_3:        { bank: 0x1f, addr: 0x41cb },
   enter_pc_3:          { bank: 0x1f, addr: 0x41d1 },
   save_3:              { bank: 0x1f, addr: 0x4222 },
+  // D4 checkpoint-04: bank-$1f versions are played while Game Corner music is active.
+  switch_3:            { bank: 0x1f, addr: 0x41d7 },
+  go_inside_3:         { bank: 0x1f, addr: 0x4207 },
   // V5g3 checkpoint-02 (note 107): SFX_Ledge_1 ($A2, channel 5), the ledge hop (engine/overworld/ledges.asm:53).
   // SFX_Ledge_3 decodes identically, so Audio 3 needs no copy. Data only until checkpoint-03 plays it.
   ledge:               { bank: 0x02, addr: 0x41e6 },

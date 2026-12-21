@@ -47,7 +47,7 @@ describe('numeric sound identity from cartridge header layout', () => {
         : `sfx${normalize(name)}${audio3Only.includes(name) || name === 'safari_zone_pa' ? '' : '1'}`));
     expect(SFX_IDS.run).toBe(0x97);
     expect([SFX_IDS.intro_crash, SFX_IDS.intro_whoosh, SFX_IDS.shooting_star]).toEqual([0xbc, 0xbd, 0xc2]);
-    expect(Object.keys(SFX_IDS)).toHaveLength(40); // D4 checkpoint-03a adds three Audio 3 slot sounds.
+    expect(Object.keys(SFX_IDS)).toHaveLength(41); // D4 checkpoint-05 adds SFX_ARROW_TILES ($a7).
   });
 
   it('covers committed header-backed music and keeps the direct Flute routine separate', () => {
@@ -85,6 +85,8 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     expect(sfxNameForSound(SFX_IDS.save, 0x1f)).toBe('save_3');
     expect(sfxNameForSound(SFX_IDS.turn_on_pc, 0x1f)).toBe('turn_on_pc_3');
     expect(sfxNameForSound(SFX_IDS.enter_pc, 0x1f)).toBe('enter_pc_3');
+    expect(sfxNameForSound(SFX_IDS.switch, 0x1f)).toBe('switch_3');
+    expect(sfxNameForSound(SFX_IDS.go_inside, 0x1f)).toBe('go_inside_3');
     expect(sfxNameForSound(SFX_IDS.ss_anne_horn, 0x02)).toBe('ss_anne_horn');
     expect(sfxNameForSound(SFX_IDS.ss_anne_horn, 0x1f)).toBe('ss_anne_horn');
     // Opening checkpoints 05 and 09, plus D4 checkpoint-03a: these Audio 3 sounds have no field-bank body.
@@ -96,8 +98,8 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
     const field = Object.entries(SFX_IDS).filter(([name]) => name !== 'run' && !audio3Only.includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
-    const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc', 'safari_zone_pa'].includes(name));
-    expect(shared).toHaveLength(29);
+    const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc', 'safari_zone_pa', 'switch', 'go_inside'].includes(name));
+    expect(shared).toHaveLength(28);
     for (const [name, id] of shared) expect(sfxNameForSound(id, 0x1f), name).toBe(name);
   });
 
@@ -127,7 +129,9 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
   it('every preloaded sound has a PlaySound id, its own or the one whose Audio 3 body it is', () => {
     const named = new Set(Object.values(SFX_FILES).flatMap(row => Object.values(row)));
     expect(EXTRACTED_SFX.filter(name => !named.has(name))).toEqual([]);
-    expect(EXTRACTED_SFX.filter(name => !(name in SFX_IDS))).toEqual(['enter_pc_3', 'save_3', 'turn_on_pc_3']);
+    expect(EXTRACTED_SFX.filter(name => !(name in SFX_IDS))).toEqual([
+      'enter_pc_3', 'save_3', 'turn_on_pc_3', 'switch_3', 'go_inside_3',
+    ]);
   });
 
   it('every file the table names is committed, and every bank row covers only SFX_IDS and TEXT_SOUND_IDS ids', () => {

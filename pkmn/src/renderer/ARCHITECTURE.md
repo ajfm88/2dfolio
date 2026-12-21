@@ -129,3 +129,7 @@ is only called while the Dock overlay is active; ordinary overworld rendering is
 ## Slot machine screen (D4 checkpoint-03a)
 
 The slot screen renders both tile copies and the 20×12 map from the ROM extraction, followed by its OAM reels and the live text/menu layer. `gbcPaletteFromBytes` decodes the four extracted `PAL_SLOTS1–4` rows as little-endian RGB555 with the renderer's existing GBC correction; the text border uses palette 0. Reel OAM attribute `$80` means a nonzero BG color hides that pixel, so symbols show through only the screen's BG-color-0 reel windows. The ROM-gated test checks the raw palette rows and `PalPacket_Slots` IDs; the screen test checks the rendered pixels and priority.
+
+## Rocket Hideout spinner tiles (D4 checkpoint-05)
+
+`GameMap` loads the four animated spinner patterns and the FACILITY transfer table on B2F and B3F only. `setSpinnerTilePixels` caches the current four 2bpp overrides by tileset URL. The renderer writes only those 8×8 destination regions when the spinner state changes and reapplies cached overrides after rebuilding a palette variant from its raw tileset image. An empty override restores the unmodified facility tiles; the even final loader state already selects those base tiles. No per-frame `getImageData` is used. The spinner integration test checks all four destination-tile pixel arrays on both odd and even states, plus the rendered screen tile.

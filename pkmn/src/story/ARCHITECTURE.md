@@ -74,6 +74,8 @@ event at (3,1) routes to this handler, which reads the player's facing.
 builders contain no legacy text commands or hand-written game text.
 `museum2FHikerText` (V3 checkpoint-02b) is Museum 2F text 5: no living starter is text 1; happiness under 101 is text 2; 101 or more is text 3.
 
+D4 checkpoint-06a registers the Hideout elevator's panel handler only. `RocketHideoutElevator` checks `LIFT_KEY`; without it the extracted “It appears to need a key” program owns its button wait, and with it `_WhichFloorText` opens the three-row B1F/B2F/B4F menu. Jessie & James and Giovanni remain unwired for checkpoint-06b.
+
 `displayOpen` opens in the dispatch tick, `printText` runs a named program with
 bindings, and `displayClose` owns outer wait/Hold/the exact close. Every PrintText
 clears and adds three frames; direct prints use `box: 'keep'`. `yesNoChoice` opens
@@ -363,3 +365,9 @@ TM bag failure prints its no-room text without subtracting coins. Pokémon use t
 ## Slot machine entry and session (D4 checkpoint-03a)
 
 `game_corner.ts`'s working-machine path retains the cartridge's facing, COIN CASE and balance refusals. It sets the 7/BAR chance to 250 only when `ctx.eventIndex + 1` matches the loaded-map lucky index, then asks the `main.ts` slot state to run; the other working machines use 253. The session ports the bet, balls, SetFlags and spin/stop logic. After every spin it follows the cartridge `.noMatch` path with “Not this time!”; match checks, wheel-3 rerolls, awards and payout are checkpoint-03b. A completed wager updates the saved `playerCoins` value, and the main integration test saves and continues with the post-round balance.
+
+## Game Corner guard and poster switch (D4 checkpoint-04)
+
+`game_corner.ts` runs the guard's `PrintText`, then the Rocket meet tune, party-7 battle and end text. A loss resets the map script. On a win it prints the after-battle line, selects the direct five-step exit at player Y=6 or X=8, otherwise tries Pikachu's byte program before the eight-step walk-around, then waits for the Rocket to leave and saves its hidden toggle. The exit sets both loaded-map bits, so the next map pass redraws the closed wall and rolls the next lucky-slot index. A CONTINUE in script state 1 resumes the win route; state 2 completes the exit and hides the guard. Neither state has a recovery guard in the cartridge.
+
+`GameCornerPosterText` is a blank bg-event sign whose text handler displays the two paragraphs, waits for SWITCH `$9d` to finish, then requests GO_INSIDE `$ad` and waits before setting `EVENT_FOUND_ROCKET_HIDEOUT` and replacing block (8,2). The handler intentionally does not test the flag, so later reads replay both sounds. The four adjacent squares are tested against map collision: the three above and beside the poster are tile-blocked; (9,5) is the only walkable approach, held by the Rocket until he is hidden. This block lies just beyond the camera edge at all four nominal approaches, so it is updated immediately without `RedrawMapView`; visible block replacements use the shared frame-level redraw path.

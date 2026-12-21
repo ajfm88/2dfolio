@@ -1,8 +1,10 @@
 import type { Direction, MapData, MapConnection, Blockset, CollisionData, HiddenEvent, WarpData } from '../core';
 import { TILE_SIZE, BLOCK_SIZE, BLOCK_PX, GB_WIDTH, GB_HEIGHT } from '../core';
-import { drawTile, getLoadedRawImageData, loadTileset, loadTilesetTransparent, setAnimatedTilePixels } from '../renderer';
+import { drawTile, getLoadedRawImageData, getRawImageData, loadTileset, loadTilesetTransparent,
+  setAnimatedTilePixels, setSpinnerTilePixels } from '../renderer';
 import { loadTileAnimationHeader, resetAnimatedTilePatterns, setFlowerTilePatterns, tileBytesFromGrayscale } from './tile_animation';
 import { preloadHealingMachineGraphics } from './healing_machine';
+import type { SpinnerData, SpinnerMapData } from '../rom/extractors/spinners';
 const TILESET_FILES: Record<string, string> = {
   OVERWORLD: 'overworld', REDS_HOUSE_1: 'reds_house', REDS_HOUSE_2: 'reds_house',
   HOUSE: 'house', LAB: 'lab', MART: 'pokecenter', POKECENTER: 'pokecenter',
@@ -164,6 +166,7 @@ const blocksetCache = new Map<string, Blockset>();
 const mapDataCache = new Map<string, MapData>();
 let collisionData: CollisionData | null = null;
 let tileAnimationAssets: Promise<{ flags: Record<string, number>; flowers: number[][] }> | null = null;
+let spinnerAssets: Promise<SpinnerData> | null = null;
 
 function loadTileAnimationAssets(): Promise<{ flags: Record<string, number>; flowers: number[][] }> {
   tileAnimationAssets ??= Promise.all([
@@ -171,6 +174,11 @@ function loadTileAnimationAssets(): Promise<{ flags: Record<string, number>; flo
     fetchJson<number[][]>('flower_tiles.json'),
   ]).then(([flags, flowers]) => ({ flags, flowers }));
   return tileAnimationAssets;
+}
+
+function loadSpinnerAssets(): Promise<SpinnerData> {
+  spinnerAssets ??= fetchJson<SpinnerData>('spinner_arrows.json');
+  return spinnerAssets;
 }
 
 // Loaded connection data for rendering adjacent maps at edges
@@ -205,12 +213,27 @@ export class GameMap {
   private warpDestinations = new Map<number, Pick<WarpData, 'destMap' | 'destWarpId'>>();
   private connectedMaps: LoadedConnection[] = [];
   private tilePatternUrl = '';
+  private spinnerMap: SpinnerMapData | null = null;
+  private spinnerFacilityTransfers: SpinnerData['facility'] | null = null;
+  private spinnerFacingDirections: number[] = [];
+  private spinnerAnimationTiles: Uint8Array[] = [];
+  private spinnerFacilityTiles = new Map<number, Uint8Array>();
   private tileAnimationFlags = 0;
   /** wOverworldMap replacements for this load, including connected-edge coordinates. */
   private replacedBlocks = new Map<string, number>();
   private viewRedraw: { left: number; top: number; cells: number[] } | null = null;
 
   async load(mapName: string): Promise<void> {
+    // Only spinner maps can leave cached facility overrides behind. Keep this
+    // outside the ordinary map path so callers that stub the renderer for
+    // unrelated maps do not need spinner-specific exports.
+    if (this.spinnerFacilityTransfers && this.tilePatternUrl) setSpinnerTilePixels(this.tilePatternUrl, []);
+    this.spinnerMap = null;
+    this.spinnerFacilityTransfers = null;
+    this.spinnerFacingDirections = [];
+    this.spinnerAnimationTiles = [];
+    this.spinnerFacilityTiles.clear();
+
     // Load collision data (once)
     if (!collisionData) {
       collisionData = await fetchJson<CollisionData>('collision_tiles.json');
@@ -247,6 +270,19 @@ export class GameMap {
     this.tileset = await loadTileset(this.tilePatternUrl);
     this.tilesetTransparent = await loadTilesetTransparent(this.tilePatternUrl);
     this.resetTilePatternPixels();
+    if (mapName === 'RocketHideoutB2F' || mapName === 'RocketHideoutB3F') {
+      const data = await loadSpinnerAssets();
+      const [animated, facility] = await Promise.all([
+        getRawImageData('/gfx/overworld/spinners.png'),
+        getRawImageData(this.tilePatternUrl),
+      ]);
+      this.spinnerMap = data.maps[mapName];
+      this.spinnerFacilityTransfers = data.facility;
+      this.spinnerFacingDirections = data.facingDirections;
+      this.spinnerAnimationTiles = Array.from({ length: 4 }, (_, tile) => tileBytesFromGrayscale(animated, tile));
+      this.spinnerFacilityTiles = new Map(data.facility.slice(4).map(transfer =>
+        [transfer.destinationTile, tileBytesFromGrayscale(facility, transfer.destinationTile)]));
+    }
     if (tilesetId === 'POKECENTER') await preloadHealingMachineGraphics();
 
     // Load blockset
@@ -278,11 +314,36 @@ export class GameMap {
   }
 
   private resetTilePatternPixels(): void {
+    if (this.spinnerFacilityTransfers) setSpinnerTilePixels(this.tilePatternUrl, []);
     const raw = getLoadedRawImageData(this.tilePatternUrl);
     const flower = tileBytesFromGrayscale(raw, 0x03);
     const water = tileBytesFromGrayscale(raw, 0x14);
     resetAnimatedTilePatterns(flower, water);
     setAnimatedTilePixels(flower, water);
+  }
+
+  /** Find an arrow row at the player's map-step coordinate (the ASM table stores y,x). */
+  getSpinnerMovementAt(x: number, y: number): number[] | null {
+    const row = this.spinnerMap?.arrows.find(arrow => arrow.x === x && arrow.y === y);
+    if (!row || !this.spinnerMap) return null;
+    return this.spinnerMap.movementLists[row.movementPointer.toString(16).toUpperCase().padStart(4, '0')] ?? null;
+  }
+
+  getSpinnerFacingDirections(): readonly number[] { return this.spinnerFacingDirections; }
+
+  /** LoadSpinnerArrowTiles: transfer one of the ROM's four-tile facility tables. */
+  loadSpinnerArrowTiles(index: number): void {
+    const transfers = this.spinnerFacilityTransfers;
+    if (!transfers) return;
+    const tableStart = index & 1 ? 0 : 4;
+    const tiles = transfers.slice(tableStart, tableStart + 4).map(transfer => {
+      const bytes = transfer.animatedTile === null
+        ? this.spinnerFacilityTiles.get(transfer.destinationTile)
+        : this.spinnerAnimationTiles[transfer.animatedTile];
+      if (!bytes) throw new Error(`missing facility spinner tile ${transfer.destinationTile}`);
+      return { tileId: transfer.destinationTile, bytes };
+    });
+    setSpinnerTilePixels(this.tilePatternUrl, tiles);
   }
 
   /** Load map data for all connections so we can render them at edges. */
@@ -703,6 +764,13 @@ export class GameMap {
       || (!FUNCTION_2_WARP_TILESETS.has(this.mapData.tileset) && !FUNCTION_2_WARP_MAPS.has(this.mapData.name));
   }
 
+  /** Whether this runtime applies the function 2 carpet predicate on this map. */
+  usesFunction2CarpetCheck(): boolean {
+    return !!this.mapData && (EXTRA_WARP_TILESETS.has(this.mapData.tileset)
+      || this.mapData.name === 'RocketHideoutB1F' || this.mapData.name === 'RocketHideoutB2F'
+      || this.mapData.name === 'RocketHideoutB4F');
+  }
+
   /** IsPlayerFacingEdgeOfMap; player coordinates are the sprite's top-left 8 px tile. */
   isFacingOutOfMap(tileX: number, tileY: number, direction: Direction): boolean {
     if (!this.mapData) return false;
@@ -718,7 +786,7 @@ export class GameMap {
 
   /** ExtraWarpCheck tile/facing predicate; player coordinates are the sprite's top-left tile. */
   isExtraWarpTileInFrontOfPlayer(tileX: number, tileY: number, direction: Direction): boolean {
-    if (!this.usesExtraWarpCheck()) return false;
+    if (!this.usesFunction2CarpetCheck()) return false;
     // SSAnne3F is the assembly's only SHIP function-1 exception. It warps at the edge
     // only when facing out of the map (IsPlayerFacingEdgeOfMap).
     if (this.mapData?.name === 'SSAnne3F') {

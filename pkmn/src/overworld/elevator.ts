@@ -9,21 +9,34 @@ export interface ElevatorConfig {
   mapName: string;
   matWarpIndices: readonly number[];
   floors: readonly ElevatorFloor[];
+  shakePreludeFrames: number;
 }
 
-/** The data shape is shared by later elevators; this checkpoint supplies only Celadon. */
+/** Each live elevator supplies its own mats, floor rows and shake prelude. */
 export const ELEVATORS: Readonly<Record<string, ElevatorConfig>> = {
   CeladonMartElevator: {
     mapName: 'CeladonMartElevator',
     // Both routines call their write once and then fall through into it again
     // (scripts/CeladonMartElevator.asm:17-30, engine/events/elevator.asm:40-51), so both mats change.
     matWarpIndices: [0, 1],
+    shakePreludeFrames: 9,
     floors: [
       { label: '1F', destination: { destMap: 'CeladonMart1F', destWarpId: 5 } },
       { label: '2F', destination: { destMap: 'CeladonMart2F', destWarpId: 2 } },
       { label: '3F', destination: { destMap: 'CeladonMart3F', destWarpId: 2 } },
       { label: '4F', destination: { destMap: 'CeladonMart4F', destWarpId: 2 } },
       { label: '5F', destination: { destMap: 'CeladonMart5F', destWarpId: 2 } },
+    ],
+  },
+  RocketHideoutElevator: {
+    mapName: 'RocketHideoutElevator',
+    // RocketHideoutElevatorStoreWarpEntriesScript writes the source warp into both mats.
+    matWarpIndices: [0, 1],
+    shakePreludeFrames: 12,
+    floors: [
+      { label: 'B1F', destination: { destMap: 'RocketHideoutB1F', destWarpId: 4 } },
+      { label: 'B2F', destination: { destMap: 'RocketHideoutB2F', destWarpId: 4 } },
+      { label: 'B4F', destination: { destMap: 'RocketHideoutB4F', destWarpId: 2 } },
     ],
   },
 };
@@ -68,13 +81,15 @@ export class ElevatorShake {
   private stepIndex = 0;
   bgScrollY = 0;
 
-  constructor(private readonly ops: ElevatorShakeOps) {}
+  constructor(private readonly ops: ElevatorShakeOps, private readonly preludeFrameCount = 9) {
+    if (!Number.isInteger(preludeFrameCount) || preludeFrameCount < 1) throw new RangeError('elevator shake prelude');
+  }
 
   /** Returns true after the announcement ends, sprites update and map music restarts. */
   tick(): boolean {
     if (this.phase === 'done') return true;
     if (this.phase === 'prelude') {
-      if (++this.preludeFrames < 9) return false;
+      if (++this.preludeFrames < this.preludeFrameCount) return false;
       // StopAllMusic and the first step run on the same frame, after the third Delay3.
       this.ops.stopAllMusic();
       this.phase = 'shake';

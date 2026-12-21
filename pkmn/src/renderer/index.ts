@@ -11,3 +11,4 @@ export { dmgShadeMapping, remapBgShades, applyBgShades } from './palette_shades'
 export { captureNative, captureSpriteDraws, getRawImageData } from './renderer';
 export { getLoadedRawImageData, overworldObjectPalettes } from './renderer';
 export { setAnimatedTilePixels } from './renderer';
+export { setSpinnerTilePixels } from './renderer';

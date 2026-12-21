@@ -3,6 +3,11 @@
 import type { ScriptCommand } from '../script/types';
 import { displayTextID, registerTextHandler } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';
+import { playMusic, stopMusic } from '../audio';
+import { meetMusicFor } from '../battle/trainer_flow';
+
+export const GAME_CORNER_ROCKET_BATTLE = 1;
+export const GAME_CORNER_ROCKET_EXIT = 2;
 
 /** PrintPredefTextID's text: DisplayTextID's own box, no MESSAGE_BOX redraw (hidden coins, slot refusals). */
 const print = (program: string, bindings?: Extract<ScriptCommand, { type: 'printText' }>['bindings']): ScriptCommand =>
@@ -116,6 +121,51 @@ function gymGuideText(ctx: TextHandlerContext): ScriptCommand[] {
     : '_GameCornerGymGuideChampInMakingText')]);
 }
 
+function gameCornerRocketText(): ScriptCommand[] {
+  const [open, close] = displayTextID([], { textId: 11 });
+  const music = meetMusicFor('ROCKET');
+  return [open, printText('_GameCornerRocketImGuardingThisPosterText'), close,
+    { type: 'callback', fn: () => { stopMusic(); if (music) void playMusic(music); } },
+    { type: 'setMapScript', map: 'GameCorner', state: GAME_CORNER_ROCKET_BATTLE },
+    { type: 'startBattle', trainerClass: 'ROCKET', partyIndex: 6,
+      endBattleLabels: { win: 'GameCornerRocketText.BattleEndText', lose: 'GameCornerRocketText.BattleEndText' } },
+  ];
+}
+
+function gameCornerPosterText(): ScriptCommand[] {
+  const commands = displayTextID([], { textId: 12, outerWait: false });
+  const open = commands[0];
+  const close = commands[commands.length - 1];
+  if (!open || open.type !== 'displayOpen' || !close || close.type !== 'displayClose') {
+    throw new Error('Game Corner poster text needs a DisplayTextID open/close pair');
+  }
+  return [open, printText('_GameCornerPosterSwitchBehindPosterText'),
+    { type: 'sound', name: 'switch', waitForFinish: true },
+    { type: 'sound', name: 'go_inside', waitForFinish: true },
+    { type: 'setFlag', flag: 'EVENT_FOUND_ROCKET_HIDEOUT' },
+    { type: 'redrawBlock', x: 8, y: 2, block: 0x43 },
+    close,
+  ];
+}
+
+/** GameCornerRocketExitScript, after the battle's text has returned. */
+export function gameCornerRocketWonScript(mapStepX: number, mapStepY: number): ScriptCommand[] {
+  const direct = mapStepY === 6 || mapStepX === 8;
+  const path = direct
+    ? Array.from({ length: 5 }, () => 'right' as const)
+    : ['down', 'right', 'right', 'right', 'up', 'right', 'right', 'right'] as const;
+  const [open, close] = displayTextID([], { textId: 13 });
+  return [{ type: 'joyIgnore', mask: 'dpad' }, open,
+    printText('GameCornerRocketAfterBattleText'), close,
+    ...(direct ? [] : [{ type: 'tryPikachuMovement', caller: 'gameCornerRocketExit' } as ScriptCommand]),
+    { type: 'moveNpc', npcId: 'rocket', path: [...path], waitForMovement: false },
+    { type: 'setMapScript', map: 'GameCorner', state: GAME_CORNER_ROCKET_EXIT },
+  ];
+}
+
+/** GameCornerPosterText's text_asm owns the PrintText and sound sequence. */
+export function gameCornerPosterScript(): ScriptCommand[] { return gameCornerPosterText(); }
+
 export function gameCornerHiddenEventScript(
   scriptId: string,
   ctx?: TextHandlerContext,
@@ -174,3 +224,5 @@ registerTextHandler('GameCorner', 5, fishingGuru1Text);
 registerTextHandler('GameCorner', 7, gymGuideText);
 registerTextHandler('GameCorner', 9, middleAgedMan2Text);
 registerTextHandler('GameCorner', 10, fishingGuru2Text);
+registerTextHandler('GameCorner', 11, gameCornerRocketText);
+registerTextHandler('GameCorner', 12, gameCornerPosterText);

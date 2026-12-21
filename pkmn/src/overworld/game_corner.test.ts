@@ -5,7 +5,7 @@ import { getMapMusic } from '../main';
 import { getMapPalette } from '../renderer/palettes';
 import { runMapScript, updateOverworld } from './overworld_controller';
 import { resolveLastMap, EXTRACTABLE_MAPS } from '../rom/extractors/maps';
-import { hasFlag, setFlag } from '../events';
+import { setFlag } from '../events';
 import { selectLuckySlotHiddenEventIndex } from '../story/game_corner';
 import { host, loadMainBattleRig, mon, resetMainBattleRig, tick, world } from '../test/main_battle_rig';
 import { step } from '../test/route7_route8_test_helpers';
@@ -28,6 +28,23 @@ beforeEach(() => { vi.stubGlobal('localStorage', saveStore); saveStore.clear(); 
 afterEach(() => vi.restoreAllMocks());
 
 describe('D4 checkpoint-01 Game Corner map', () => {
+  it('walks onto the instant stair warp from all four sides after the poster switch', async () => {
+    setFlag('EVENT_FOUND_ROCKET_HIDEOUT');
+    const cases = [
+      [17, 5, 'up'], [17, 3, 'down'], [16, 4, 'right'], [18, 4, 'left'],
+    ] as const;
+    for (const [x, y, direction] of cases) {
+      await world('GameCorner', x, y, [mon()]);
+      for (let i = 0; i < 40; i++) tick();
+      expect(host.gameMap.getBlock(8, 2)).toBe(0x43);
+      expect(host.gameMap.isInstantWarpTile(34, 8)).toBe(true);
+      host.player.direction = direction;
+      await step(direction);
+      expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+        .toEqual(['RocketHideoutB1F', 21, 2]);
+    }
+  });
+
   it('extracts the lobby, its original warp/object order and all 48 hidden rows', () => {
     const corner = map('GameCorner');
     expect(EXTRACTABLE_MAPS.GameCorner).toBe(0x87);
@@ -35,9 +52,9 @@ describe('D4 checkpoint-01 Game Corner map', () => {
     expect(corner.warps).toEqual([
       { x: 15, y: 17, destMap: 'CeladonCity', destWarpId: 7 },
       { x: 16, y: 17, destMap: 'CeladonCity', destWarpId: 7 },
-      { x: 17, y: 4, destMap: 'UnknownMap_199', destWarpId: 1 },
+      { x: 17, y: 4, destMap: 'RocketHideoutB1F', destWarpId: 1 },
     ]);
-    expect(corner.signs).toEqual([]); // poster text is deferred with the Rocket story.
+    expect(corner.signs).toEqual([{ textId: 12, x: 9, y: 4, text: '' }]); // text_asm owns the poster interaction.
     expect(corner.npcs.map(npc => [npc.id, npc.x, npc.y, npc.textId])).toEqual([
       ['beauty1', 2, 6, 1], ['clerk', 5, 6, 2], ['middle_aged_man1', 2, 10, 3],
       ['beauty2', 2, 13, 4], ['fishing_guru1', 5, 11, 5], ['middle_aged_woman', 8, 11, 6],
@@ -84,14 +101,22 @@ describe('D4 checkpoint-01 Game Corner map', () => {
     host.ow.curMapLoaded2 = true;
     const random = vi.spyOn(host.random, 'random').mockReturnValue(7);
 
-    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toMatchObject({
+      type: 'mapBlockRedraw', x: 8, y: 2, block: 0x2a, resume: 'mapScript',
+    });
     expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2, host.ow.luckySlotHiddenEventIndex]).toEqual([false, false, 0]);
+    expect(random).toHaveBeenCalledExactlyOnceWith(0);
+    expect(runMapScript(host.overworldDeps(), host.ow, true)).toBeNull();
+    expect(random).toHaveBeenCalledTimes(1); // ordinary passes and connections do not redraw the lucky slot.
+
+    host.startScript([{ type: 'redrawBlock', x: 8, y: 2, block: 0x2a }]);
+    for (let frame = 0; frame < 20 && host.state !== 'map_block_redraw'; frame++) tick();
+    expect(host.state).toBe('map_block_redraw');
     expect(host.gameMap.getBlock(8, 2)).toBe(0x2a);
     expect(host.gameMap.isWalkable(34, 9)).toBe(false);
-    expect(random).toHaveBeenCalledExactlyOnceWith(0);
-
-    runMapScript(host.overworldDeps(), host.ow, true);
-    expect(random).toHaveBeenCalledTimes(1); // ordinary passes and connections do not redraw the lucky slot.
+    for (let frame = 0; frame < 14; frame++) tick();
+    for (let frame = 0; frame < 10 && host.state !== 'overworld'; frame++) tick();
+    expect(host.state).toBe('overworld');
   });
 
   it('does not draw the Game Corner random byte on a Celadon pass or connection', async () => {
@@ -112,18 +137,28 @@ describe('D4 checkpoint-01 Game Corner map', () => {
     expect(host.ow.luckySlotHiddenEventIndex).toBe(22);
   });
 
-  it('leaves the guard and poster silent while their story is deferred', async () => {
+  it('dispatches the poster and guard into their text_asm handlers', async () => {
     const input = await import('../input');
     const a = vi.spyOn(input, 'isPassPressed').mockImplementation(button => button === 'a');
     await world('GameCorner', 8, 4, []); // poster at (9,4), facing right
     host.player.direction = 'right';
-    expect(host.gameMap.mapData?.signs).toEqual([]);
-    expect(updateOverworld(host.overworldDeps(), host.ow)).toBeNull();
+    expect(host.gameMap.mapData?.signs).toEqual([{ textId: 12, x: 9, y: 4, text: '' }]);
+    const poster = updateOverworld(host.overworldDeps(), host.ow);
+    expect(poster?.type).toBe('script');
+    if (poster?.type !== 'script') throw new Error('poster did not start its text script');
+    expect(poster.commands.slice(0, 2)).toMatchObject([
+      { type: 'displayOpen', spriteIndex: 12 }, { type: 'printText', program: '_GameCornerPosterSwitchBehindPosterText' },
+    ]);
 
     await world('GameCorner', 9, 6, []); // Rocket at (9,5), facing up
     host.player.direction = 'up';
-    expect(updateOverworld(host.overworldDeps(), host.ow)).toBeNull();
-    expect(host.ow.interactedNpc).toBeNull();
+    const guard = updateOverworld(host.overworldDeps(), host.ow);
+    expect(guard?.type).toBe('script');
+    if (guard?.type !== 'script') throw new Error('guard did not start its text script');
+    expect(guard.commands.slice(0, 2)).toMatchObject([
+      { type: 'displayOpen', spriteIndex: 11 }, { type: 'printText', program: '_GameCornerRocketImGuardingThisPosterText' },
+    ]);
+    expect(host.ow.interactedNpc?.data.id).toBe('rocket');
     a.mockRestore();
   });
 
@@ -136,7 +171,11 @@ describe('D4 checkpoint-01 Game Corner map', () => {
     tick();
     expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2]).toEqual([true, false]);
     host.gameMap.replaceBlock(8, 2, 0x43);
-    runMapScript(host.overworldDeps(), host.ow, true);
+    host.state = 'overworld';
+    for (let frame = 0; frame < 20 && host.state !== 'map_block_redraw'; frame++) tick();
+    expect(host.state).toBe('map_block_redraw');
+    for (let frame = 0; frame < 14; frame++) tick();
+    expect(host.state).toBe('overworld');
     expect(host.gameMap.getBlock(8, 2)).toBe(0x2a);
 
     await world('CeladonCity', 28, 20, []);
@@ -151,20 +190,23 @@ describe('D4 checkpoint-01 Game Corner map', () => {
       expect(selectLuckySlotHiddenEventIndex(randomAdd)).toBe(index);
     });
 
-  it('leaves the stair art intact after the Rocket flag while the unextracted warp remains safe', async () => {
-    await world('GameCorner', 8, 2, []);
-    setFlag('EVENT_FOUND_ROCKET_HIDEOUT');
-    host.ow.curMapLoaded1 = true;
-    runMapScript(host.overworldDeps(), host.ow, true);
-    expect(host.gameMap.getBlock(8, 2)).toBe(map('GameCorner').blocks[2 * 10 + 8]);
-    expect(host.gameMap.getBlock(8, 2)).toBe(0x43);
-    expect(host.gameMap.isWalkable(34, 9)).toBe(false);
-    expect(hasFlag('EVENT_FOUND_ROCKET_HIDEOUT')).toBe(true);
-    expect(host.gameMap.getWarpAt(34, 8)).toMatchObject({ destMap: 'UnknownMap_199', destWarpId: 1 });
-
+  it('keeps the stairs blocked before the poster switch and enters B1F after it is found', async () => {
     await world('GameCorner', 17, 5, []);
+    host.ow.curMapLoaded1 = true;
+    for (let frame = 0; frame < 20 && host.state !== 'map_block_redraw'; frame++) tick();
+    expect(host.state).toBe('map_block_redraw');
+    expect(host.gameMap.getBlock(8, 2)).toBe(0x2a);
+    expect(host.gameMap.isWalkable(34, 9)).toBe(false);
+    expect(host.gameMap.getWarpAt(34, 8)).toMatchObject({ destMap: 'RocketHideoutB1F', destWarpId: 1 });
+    for (let frame = 0; frame < 14; frame++) tick();
+    await step('up');
+    expect(host.gameMap.mapData?.name).toBe('GameCorner');
+
+    setFlag('EVENT_FOUND_ROCKET_HIDEOUT');
+    await world('GameCorner', 17, 5, []);
+    expect(host.gameMap.getBlock(8, 2)).toBe(0x43);
     host.player.direction = 'up';
     await step('up');
-    expect(host.gameMap.mapData?.name).toBe('GameCorner'); // the unextracted stair destination fails safely.
+    expect(host.gameMap.mapData?.name).toBe('RocketHideoutB1F');
   });
 });

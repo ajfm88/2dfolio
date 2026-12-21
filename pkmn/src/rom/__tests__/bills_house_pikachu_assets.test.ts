@@ -46,12 +46,13 @@ describe('Bill house generated Pikachu assets', () => {
     }
   });
 
-  it('maps switch to Audio 1 and Audio 3 only, and Bill house music uses the Audio 1 copy', () => {
+  it('maps switch to Audio 1 and Audio 3 copies, and Bill house music uses the Audio 1 copy', () => {
     expect(SFX_HEADERS.switch).toEqual({ bank: 0x02, addr: 0x41d7 });
+    expect(SFX_HEADERS.switch_3).toEqual({ bank: 0x1f, addr: 0x41d7 });
     expect(sfxNameForSound(0x9d, 0x02)).toBe('switch');
-    expect(sfxNameForSound(0x9d, 0x1f)).toBe('switch');
+    expect(sfxNameForSound(0x9d, 0x1f)).toBe('switch_3');
     expect(sfxNameForSound(0x9d, 0x08)).toBe('peck'); // Audio 2's $9d is a battle sound
-    for (const name of ['switch'])
+    for (const name of ['switch', 'switch_3'])
       expect(readFileSync(resolve(GAME, `static/audio/sfx/${name}.json`), 'utf8'))
         .toBe(readFileSync(resolve(GAME, `data/audio/sfx/${name}.json`), 'utf8'));
   });

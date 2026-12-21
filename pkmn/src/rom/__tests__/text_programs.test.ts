@@ -95,6 +95,8 @@ function labelBodies(): Map<string, string[]> {
     const body = bodies.get(source);
     if (body) bodies.set(alias, body);
   }
+  // B4F's suffix pointer starts at the inline text_asm immediately after the prompt.
+  bodies.set('RocketHideoutB4FRocketEndBattleText.prompt_end', ['text_asm']);
   return bodies;
 }
 

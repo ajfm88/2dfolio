@@ -20,6 +20,14 @@ export const SLOT_MACHINE_TILES_1 = symToOffset(0x0d, 0x7c81); // 48 tiles
 export const SLOT_MACHINE_TILES_2 = symToOffset(0x1e, 0x4c17); // 24 declared; callers copy 28
 export const SLOT_MACHINE_PALETTES = symToOffset(0x1c, 0x6af9 + 0x1a * 8); // PAL_SLOTS1..4 in CGBBasePalettes
 
+// D4 checkpoint-05: Rocket Hideout spinner scripts and arrow graphics (bank $11).
+export const ROCKET_HIDEOUT_B2F_SPINNER_ROWS = symToOffset(0x11, 0x4f0d);
+export const ROCKET_HIDEOUT_B3F_SPINNER_ROWS = symToOffset(0x11, 0x530b);
+export const FACILITY_SPINNER_ARROWS = symToOffset(0x11, 0x50c3);
+export const GYM_SPINNER_ARROWS = symToOffset(0x11, 0x50f3);
+export const SPINNER_PLAYER_FACING_DIRECTIONS = symToOffset(0x11, 0x5123);
+export const SPINNER_ARROW_ANIM_TILES = symToOffset(0x11, 0x5127);
+
 // FieldMoveNames / FieldMoveDisplayData (data/moves/field_move_names.asm,
 // engine/menus/text_box.asm; pokeyellow.sym origin/symbols).
 export const CUT_TREE_BLOCK_SWAPS = symToOffset(0x03, 0x6f80);
@@ -460,6 +468,14 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeladonCity: { offset: symToOffset(0x06, 0x5a5f), bank: 0x06, count: 18 },
   // D4 checkpoint-01 (scripts/GameCorner.asm).
   GameCorner: { offset: symToOffset(0x12, 0x4cae), bank: 0x12, count: 13 },
+  // D4 checkpoint-04 (scripts/RocketHideoutB1F.asm).
+  RocketHideoutB1F: { offset: symToOffset(0x11, 0x4cb4), bank: 0x11, count: 7 },
+  // D4 checkpoint-05 (scripts/RocketHideoutB{2,3}F.asm).
+  RocketHideoutB2F: { offset: symToOffset(0x11, 0x5167), bank: 0x11, count: 5 },
+  RocketHideoutB3F: { offset: symToOffset(0x11, 0x539a), bank: 0x11, count: 4 },
+  // D4 checkpoint-06a (scripts/RocketHideoutB4F.asm, scripts/RocketHideoutElevator.asm).
+  RocketHideoutB4F: { offset: symToOffset(0x11, 0x575f), bank: 0x11, count: 13 },
+  RocketHideoutElevator: { offset: symToOffset(0x11, 0x59bf), bank: 0x11, count: 1 },
   // D4 checkpoint-02 (scripts/GameCornerPrizeRoom.asm).
   GameCornerPrizeRoom: { offset: symToOffset(0x12, 0x5116), bank: 0x12, count: 5 },
   CeladonPokecenter: { offset: symToOffset(0x12, 0x48c1), bank: 0x12, count: 5 },
@@ -604,6 +620,8 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   pokemonFanClubPikachuRunsToClefairy: { offset: symToOffset(0x16, 0x5a8c), length: 7 },
   // scripts/PokemonTower2F_2.asm loads this address; the identical Viridian program is at a different address.
   pokemonTower2F: { offset: symToOffset(0x3c, 0x5e2b), length: 5 },
+  // D4 checkpoint-04 (scripts/GameCorner_2.asm): TryApplyPikachuMovementData's guard step.
+  gameCornerRocketExit: { offset: symToOffset(0x3c, 0x5f2c), length: 5 },
 } as const;
 
 // Internal trade movie graphics and tilemaps (pret symbols).

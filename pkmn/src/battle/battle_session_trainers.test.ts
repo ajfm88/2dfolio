@@ -119,6 +119,18 @@ it('Oak lab rival loss returns without end text, carry or money loss, retaining 
   expect(labels).toContain('Rival1WinText'); expect(labels).not.toContain('TrainerEndBattleText');
   expect(h.session.state.mem[W_STATUS_FLAGS3]&0x80).toBe(0x80); expect(h.session.handoffs.other).toBe(0);
 });
+it('a trainer loss does not run the B4F Rocket victory continuation', () => {
+  const mon = pikachu(5); mon.currentHp = 1;
+  mon.moves = [{id:'GROWL',pp:40,maxPp:40}];
+  const effects: string[] = [];
+  const h = setup({opponent:225,mapName:'OaksLab',party:[mon],
+    endBattleText:{win:'RocketHideoutB4FRocketEndBattleText',lose:'OaksLabRivalAmIGreatOrWhatText'},
+    endBattleTextAsm:{label:'RocketHideoutB4FRocketEndBattleText',run:()=>{effects.push('drop-key');return 'RocketHideoutB4FRocketEndBattleText.prompt_end';}}});
+  const result = h.drive();
+  expect(result.outcome.battleResult).toBe(1);
+  expect(h.session.textLog.map(row => row.label)).not.toContain('TrainerEndBattleText');
+  expect(effects).toEqual([]);
+});
 it('a trainer world without end text clears a stale bit on input and prints no end text', () => {
   const h = setup({endBattleText:undefined}), s = h.session.state;
   s.mem[W_STATUS_FLAGS3] = 0xd5; writeBattleInputs(s,h.world); expect(s.mem[W_STATUS_FLAGS3]).toBe(0x55);

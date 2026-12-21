@@ -99,6 +99,7 @@ export interface ScriptDeps {
 
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
+  | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string }
   | { type: 'slotMachine'; chance: number }
   | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: FieldScreenSnapshot }
   | { type: 'restoreTradePartyScreen'; saved: FieldScreenSnapshot; finish(): void }
@@ -792,7 +793,8 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       break;
     case 'elevatorShake': {
       if (!elevatorShakeRunner) {
-        if (!elevatorConfig(deps.gameMap.mapData?.name)) throw new Error('elevatorShake ran outside a configured elevator map');
+        const config = elevatorConfig(deps.gameMap.mapData?.name);
+        if (!config) throw new Error('elevatorShake ran outside a configured elevator map');
         elevatorBackgroundScrollY = 0;
         elevatorShakeRunner = new ElevatorShake({
           stopAllMusic,
@@ -800,7 +802,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
           channelSoundId,
           updateSprites: () => updateSprites([...npcs, ...scriptNpcs], deps.gameMap, player, pikachuFollower),
           playDefaultMusic: () => deps.restoreMapMusic?.(),
-        });
+        }, config.shakePreludeFrames);
       }
       if (elevatorShakeRunner.tick()) {
         elevatorShakeRunner = null;
@@ -1102,6 +1104,10 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       const npc = lookupNpc(cmd.npcId, npcs);
       if (npc) {
         npc.startScriptedMove(cmd.path, cmd.modes, cmd.options);
+        if (cmd.waitForMovement === false) {
+          advanceScript(activeScript);
+          return runScript(deps, isPass, displayAdvanced);
+        }
         scriptMoveTarget = 'npc';
         scriptMoveNpcId = cmd.npcId;
         scriptMoveInPass = cmd.inPass ?? false;
@@ -1182,6 +1188,11 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       setMapScript(cmd.map, cmd.state);
       advanceScript(activeScript);
       break;
+
+    case 'redrawBlock':
+      advanceScript(activeScript);
+      return { type: 'mapBlockRedraw', x: cmd.x, y: cmd.y, block: cmd.block,
+        ...(cmd.sound ? { sound: cmd.sound } : {}) };
 
     case 'pushPlayer':
       player.cancelMovement();
@@ -1657,6 +1668,11 @@ function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMo
   } else if (caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2') {
     program = caller;
     side = caller === 'billsHouseWatchPlayer1' ? 'up' : 'right';
+  } else if (caller === 'gameCornerRocketExit') {
+    // GameCornerPikachuMovementScript (scripts/GameCorner_2.asm): b = SPRITE_FACING_DOWN.
+    // GetPikachuFacingDirection compares map position, Y first; this means below the player.
+    program = 'gameCornerRocketExit';
+    side = 'down';
   } else {
     // OaksLabPikachuMovementScript: wYCoord = 3 → MovementData2 (LEFT), else 1 (DOWN)
     const atY3 = player.mapStepY === 3;
@@ -1667,7 +1683,8 @@ function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMo
   pikachuFollower.startMovement(getPikachuMovementData(), pikachuMovementProgram(program),
     gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY), player);
   return { refresh: caller === 'viridianStepAside' || caller === 'oaksLab'
-    || caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2' || caller === 'pokemonTower2F' };
+    || caller === 'billsHouseWatchPlayer1' || caller === 'billsHouseWatchPlayer2' || caller === 'pokemonTower2F'
+    || caller === 'gameCornerRocketExit' };
 }
 
 /** PikachuWalksToNurseJoy.GetMovementData: null when Pikachu is above the player. */

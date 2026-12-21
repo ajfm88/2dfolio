@@ -540,34 +540,36 @@ export function resumeAudioOutput(): void {
   synth?.getContext()?.resume();
 }
 
-// Expose for browser console debugging
-const _win = window as unknown as Record<string, unknown>;
-_win._audioEngine = () => engine;
-_win._audioSynth = () => synth;
-_win._sfxEngine = () => sfxEngine;
+// Expose for browser console debugging when the game runs in a browser.
+if (typeof window !== 'undefined') {
+  const _win = window as unknown as Record<string, unknown>;
+  _win._audioEngine = () => engine;
+  _win._audioSynth = () => synth;
+  _win._sfxEngine = () => sfxEngine;
 // A1a (DECISIONS #40): hear an SFX before anything in the game plays it, e.g.
 // _playSFX('get_item1'). J2 decides this with the rest of the debug tooling.
-_win._playSFX = (name: string) => playSFX(name);
+  _win._playSFX = (name: string) => playSFX(name);
 // Opening checkpoint-04 (note 113): hear one of Pikachu's clips before the title plays it, e.g.
 // _playPikachuClip(1). It runs the clip's body without the three frames a caller waits first.
-_win._playPikachuClip = async (number = 1) => { await loadPikachuClip(number); startPikachuClip(number); };
-_win._playCry = async (species: string | number) => {
-  await resumeAudio();
-  let index: number;
-  if (typeof species === 'number') {
-    index = species;
-  } else {
-    const [{ speciesInternalId }, { loadTrainerSpeciesData }] = await Promise.all([
-      import('../battle/battle_trainer_party'), import('../battle/battle_trainer_data'),
-    ]);
-    await loadTrainerSpeciesData();
-    index = speciesInternalId(species);
-  }
-  await preloadCry(index);
-  if (consoleCry) throw new Error('A console cry is already waiting for sound to finish');
-  const program = playCry(index);
-  if (!program.next().done) consoleCry = program;
-};
+  _win._playPikachuClip = async (number = 1) => { await loadPikachuClip(number); startPikachuClip(number); };
+  _win._playCry = async (species: string | number) => {
+    await resumeAudio();
+    let index: number;
+    if (typeof species === 'number') {
+      index = species;
+    } else {
+      const [{ speciesInternalId }, { loadTrainerSpeciesData }] = await Promise.all([
+        import('../battle/battle_trainer_party'), import('../battle/battle_trainer_data'),
+      ]);
+      await loadTrainerSpeciesData();
+      index = speciesInternalId(species);
+    }
+    await preloadCry(index);
+    if (consoleCry) throw new Error('A console cry is already waiting for sound to finish');
+    const program = playCry(index);
+    if (!program.next().done) consoleCry = program;
+  };
+}
 
 // ─── Internal ────────────────────────────────────────────────────────────────
 

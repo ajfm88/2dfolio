@@ -18,6 +18,8 @@ import type { CollisionSprite } from './sprite_collision';
 import { setSpriteIndex } from './sprite_index';
 import { landTilePairCollision } from './tile_pair_collision';
 import { isBikeRiding } from './bicycle';
+import { decodeRle, SimulatedJoypad } from './simulated_joypad';
+import { rotateSpinnerFacing } from './spinners';
 
 // Sprite frame layout in red.png (16x96):
 // y=0:  Standing Down    y=48: Walking Down
@@ -99,6 +101,11 @@ export class Player {
 
   private readonly walk = new PlayerWalk();
   private frameDelay = 0;
+  private spinnerJoypad: SimulatedJoypad | null = null;
+  private spinnerCompletionPass = false;
+  private spinnerImageFacing: Direction | null = null;
+  private spinnerMovementPassReady = false;
+  private spinnerCopyDelayRequested = false;
 
   // Scripted movement state
   private scriptedPath: Direction[] = [];
@@ -108,6 +115,8 @@ export class Player {
   /** The facing the sprite shows (wSpritePlayerStateData1FacingDirection). */
   get direction(): Direction { return this.walk.facing; }
   set direction(dir: Direction) { this.walk.turnTo(dir); }
+  /** The independently rotating IMAGEINDEX while BIT_SPINNING is set. */
+  get spinnerImageDirection(): Direction { return this.spinnerImageFacing ?? this.direction; }
 
   async loadSprite(): Promise<void> {
     [this.walkingSheet, this.bikeSheet] = await Promise.all([
@@ -139,15 +148,85 @@ export class Player {
   preparePass(): void { this.walk.preparePass(); }
   /** The prepared pass was taken over by a script: give its jump tick back. */
   cancelPrepared(): void { this.walk.cancelPrepared(); }
-  /** The ledge's simulated presses are outstanding: the pass's joypad read is masked. */
-  get simulating(): boolean { return this.walk.simulating; }
+  /** The ledge or spinner's simulated presses mask the physical joypad read. */
+  get simulating(): boolean { return this.walk.simulating || this.spinnerJoypad !== null || this.spinnerCompletionPass; }
+  get isSpinning(): boolean { return this.spinnerJoypad !== null; }
+  get spinnerIndex(): number { return this.spinnerJoypad?.index ?? 0; }
+  get spinnerDone(): boolean { return this.spinnerJoypad?.done ?? false; }
+  get isSpinnerCompletionPass(): boolean { return this.spinnerCompletionPass; }
+  get isSpinnerFlagSet(): boolean { return this.walk.spinning; }
+  get walkingAnimationFrame(): number { return this.walk.anim.frame; }
+
+  /** StartSimulatingJoypadStates: DecodeRLEList counts its sentinel; the index excludes it. */
+  startSpinner(list: readonly number[]): void {
+    const decoded = decodeRle(list);
+    this.spinnerJoypad = new SimulatedJoypad({ entries: decoded.entries, index: decoded.count - 1 });
+    this.spinnerCompletionPass = false;
+    this.spinnerImageFacing = this.direction;
+    this.spinnerMovementPassReady = false;
+    this.spinnerCopyDelayRequested = false;
+    this.walk.spinning = true;
+    setJoyIgnore('all');
+  }
+
+  /** AreInputsSimulated / GetSimulatedInput reads the expanded list from its end. */
+  nextSpinnerInput(): { entry: Direction | null; collide: boolean } | null {
+    return this.spinnerJoypad?.next() ?? null;
+  }
+
+  /** The floor's script 3 sees index 0 and schedules AreInputsSimulated's empty pass. */
+  beginSpinnerCompletionPass(): void {
+    if (!this.spinnerJoypad?.done) throw new Error('cannot finish a spinner before its simulated path ends');
+    this.spinnerCompletionPass = true;
+  }
+
+  /** Script 3 clears BIT_SPINNING before the final zero-input pass updates sprites. */
+  finishSpinner(): void {
+    if (!this.spinnerJoypad?.done || !this.spinnerCompletionPass)
+      throw new Error('cannot finish a spinner before script 3 schedules its completion pass');
+    this.spinnerJoypad = null;
+    this.walk.spinning = false;
+    this.spinnerImageFacing = null;
+    this.spinnerMovementPassReady = false;
+  }
+
+  /** IsSpinning calls LoadSpinnerArrowTiles before UpdateSprites on every moving pass.
+   *  The picture's facing is a separate IMAGEINDEX and survives movement-facing updates. */
+  spinnerArrowTick(gameMap: GameMap, movementPass = false): void {
+    if (!this.spinnerJoypad) return;
+    this.spinnerImageFacing = rotateSpinnerFacing(this.spinnerImageDirection, gameMap.getSpinnerFacingDirections());
+    gameMap.loadSpinnerArrowTiles(this.spinnerJoypad.index);
+    this.spinnerCopyDelayRequested = true;
+    if (movementPass) this.spinnerMovementPassReady = true;
+  }
+
+  /** Consume the four CopyVideoData DelayFrames requested by the last arrow-tile load. */
+  takeSpinnerCopyDelayRequest(): boolean {
+    const requested = this.spinnerCopyDelayRequested;
+    this.spinnerCopyDelayRequested = false;
+    return requested;
+  }
+
+  /** The movement pass resumes after its four tile-copy frames without loading the tiles twice. */
+  consumeSpinnerMovementPassReady(): boolean {
+    const ready = this.spinnerMovementPassReady;
+    this.spinnerMovementPassReady = false;
+    return ready;
+  }
+
+  /** AreInputsSimulated's doneSimulating path clears hJoyHeld on one zero-input pass. */
+  runSpinnerCompletionPass(updateSprites: () => void): void {
+    if (!this.spinnerCompletionPass) return;
+    this.runPass(null, true, () => 'walk', updateSprites);
+    this.spinnerCompletionPass = false;
+  }
   /** MoveSprite_ (a trainer's walk-up) zeroes the pending simulated press. */
   zeroPendingSimulatedPress(): void { this.walk.zeroPendingSimulatedPress(); }
   get ledgeHopFlag(): boolean { return this.walk.ledge; }
   get startedFollowStep(): boolean { return this.walk.startedFollowStep; }
   finishLanding(): void { this.walk.finishLanding(); }
-  /** Moving, an armed ledge hop, or awaiting its landing pass. */
-  get isBusy(): boolean { return this.walk.busy; }
+  /** Moving, a ledge hop, or an active/completing spinner simulation. */
+  get isBusy(): boolean { return this.walk.busy || this.spinnerJoypad !== null || this.spinnerCompletionPass; }
   get tileX(): number { return Math.round(this.x / TILE_SIZE); }
   get tileY(): number { return Math.round(this.y / TILE_SIZE); }
   /** wXCoord/wYCoord change at step end, never as the pixels interpolate. */
@@ -294,7 +373,13 @@ export class Player {
   /** Cancel any in-progress movement (used when repositioning player on map transitions). */
   cancelMovement(): void {
     // A warp while the ledge's presses or a trainer's mask are outstanding leaves no joy lock
-    if (this.walk.simulating || this.walk.ledge) setJoyIgnore('none');
+    if (this.walk.simulating || this.walk.ledge || this.spinnerJoypad || this.spinnerCompletionPass) setJoyIgnore('none');
+    this.spinnerJoypad = null;
+    this.spinnerCompletionPass = false;
+    this.spinnerImageFacing = null;
+    this.spinnerMovementPassReady = false;
+    this.spinnerCopyDelayRequested = false;
+    this.walk.spinning = false;
     this.walk.cancel();
     this.frameDelay = 0;
   }
@@ -460,11 +545,12 @@ export class Player {
     const screenX = this.x - cameraX;
     // -4px offset matches original GB sprite positioning; a hop adds the jump table's Y
     const screenY = this.y - cameraY - 4 + this.walk.hopOffset;
-    const frame = FRAMES[this.direction];
-    const { walking, mirrored } = walkFrame(this.direction, this.walk.anim.frame);
+    const imageDirection = this.spinnerImageDirection;
+    const frame = FRAMES[imageDirection];
+    const { walking, mirrored } = walkFrame(imageDirection, this.walk.anim.frame);
     const frameY = this.imageIndexOverride === 0 ? 0
-      : this.imageIndexOverride === null && walking ? frame.walk : frame.stand;
-    const flipX = this.imageIndexOverride === 0 ? false : (this.direction === 'right') !== mirrored;
+      : this.imageIndexOverride === null && walking && !this.walk.spinning ? frame.walk : frame.stand;
+    const flipX = this.imageIndexOverride === 0 ? false : (imageDirection === 'right') !== mirrored;
 
     drawSprite(this.spriteSheet, 0, frameY, screenX, screenY, flipX);
   }

@@ -113,11 +113,18 @@
     {
       "x": 17,
       "y": 4,
-      "destMap": "UnknownMap_199",
+      "destMap": "RocketHideoutB1F",
       "destWarpId": 1
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "textId": 12,
+      "x": 9,
+      "y": 4,
+      "text": ""
+    }
+  ],
   "npcs": [
     {
       "textId": 1,

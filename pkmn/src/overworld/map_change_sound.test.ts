@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 vi.mock('../renderer', async original => ({ ...await original<typeof import('../renderer')>(),
   getActivePalette: () => 'PALLET', loadTileset: async () => ({ width: 128 }), loadTilesetTransparent: async () => ({ width: 128 }),
+  getRawImageData: async () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
   getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
   setAnimatedTilePixels: vi.fn(),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }) }));
@@ -40,8 +41,9 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // C2 checkpoint-02 adds 22 cabin/B1F warps: 194 + 22 = 216; checkpoint-03 adds 25 upper-deck warps (216 → 241); checkpoint-04 adds the Captain's return warp. C3 checkpoint-04 adds the Gym's two exits (242 → 244). D3 checkpoint-01 adds 26 warps across seven maps (291 → 317); checkpoint-02 adds 30 across Celadon City, its four buildings and Route16 (317 → 347).
     // D3 checkpoint-03 adds 18 Mansion warps; checkpoint-04 adds 19 across six Dept Store maps.
     // D3 checkpoint-06 adds CeladonGym's two exit warps; D4 checkpoint-01 adds GameCorner's three warps;
-    // D4 checkpoint-02 adds the Prize Room's two warps.
-    expect(sounds.size).toBe(393);
+    // D4 checkpoint-02 adds the Prize Room's two warps; checkpoint-04 adds B1F's five; checkpoint-05 adds seven B2F/B3F warps;
+    // checkpoint-06a adds three B4F and two elevator warps.
+    expect(sounds.size).toBe(410);
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.

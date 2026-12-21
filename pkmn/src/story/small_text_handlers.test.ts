@@ -249,10 +249,21 @@ describe('small handlers from the cartridge branches', () => {
       'PokemonTower5F:6': 'A5b4 pickup',
       ...Object.fromEntries(Array.from({ length: 3 }, (_, n) => [`PokemonTower6F:${n + 1}`, 'D2 generic Channeler trainer header'])),
       'PokemonTower6F:4': 'A5b4 pickup', 'PokemonTower6F:5': 'A5b4 pickup',
+      // D4 checkpoint-04: B1F's five trainers use its custom header table, and its two balls use PickUpItemText.
+      ...Object.fromEntries(Array.from({ length: 5 }, (_, n) => [`RocketHideoutB1F:${n + 1}`, 'D4 trainer header'])),
+      'RocketHideoutB1F:6': 'D4 item pickup', 'RocketHideoutB1F:7': 'D4 item pickup',
+      // D4 checkpoint-05: the three B2F/B3F Rockets use the same generic trainer header path.
+      'RocketHideoutB2F:1': 'D4 trainer header', 'RocketHideoutB3F:1': 'D4 trainer header',
+      'RocketHideoutB3F:2': 'D4 trainer header',
+      'RocketHideoutB2F:2': 'D4 item pickup', 'RocketHideoutB2F:3': 'D4 item pickup',
+      'RocketHideoutB2F:4': 'D4 item pickup', 'RocketHideoutB2F:5': 'D4 item pickup',
+      'RocketHideoutB3F:3': 'D4 item pickup', 'RocketHideoutB3F:4': 'D4 item pickup',
+      // D4 checkpoint-06a: Giovanni stays unwired; the Rocket is a generic header; all five balls use PickUpItemText.
+      'RocketHideoutB4F:1': 'D4 checkpoint-06b Giovanni handler', 'RocketHideoutB4F:4': 'D4 trainer header',
+      ...Object.fromEntries(Array.from({ length: 5 }, (_, n) => [`RocketHideoutB4F:${n + 5}`, 'D4 item pickup'])),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
-    excluded['GameCorner:11'] = 'D4 later checkpoint: Rocket and poster story is deferred with no fallback dialogue';
     for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
     for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
@@ -284,7 +295,10 @@ describe('small handlers from the cartridge branches', () => {
     // D3 checkpoint-06 adds CeladonGym text IDs 1-8 (286 -> 294).
     // D4 checkpoint-01 adds six Game Corner handler calls at text IDs 2, 5, 7, 9, 10 and 11 (294 -> 300).
     // D4 checkpoint-02 adds the Prize Room's three prize-list signs at text IDs 3-5 (300 -> 303).
-    expect(seen).toHaveLength(303);
+    // D4 checkpoint-04 registers Game Corner's poster sign and counts B1F's seven generic trainer/pickup entries (303 -> 311).
+    // D4 checkpoint-05 adds three generic Rocket trainer entries and six item-pickup entries (311 -> 320).
+    // D4 checkpoint-06a adds Giovanni/Rocket calls, five B4F item calls and the registered elevator panel (320 -> 328).
+    expect(seen).toHaveLength(328);
     expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
       'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);
     expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([

@@ -395,7 +395,12 @@ export function createBattleSession(world: BattleWorld, deps: BattleSessionDeps)
       if (!enabled) return;
       saveTrainerName(s);
       yield* host.printText('TrainerEndBattleText', { nameBuffer: trainerEndNameBuffer(s) }, {
-        asmContinuations: { TrainerEndBattleText: function* () { return getSavedEndBattleTextPointer(s, world.endBattleText!); } },
+        asmContinuations: {
+          TrainerEndBattleText: function* () { return getSavedEndBattleTextPointer(s, world.endBattleText!); },
+          ...(world.endBattleTextAsm ? {
+            [world.endBattleTextAsm.label]: function* () { return world.endBattleTextAsm!.run(); },
+          } : {}),
+        },
       });
       // SetEnemyTrainerToStayAndFaceAnyDirection: live map sprite, checkpoint-09's owner.
       yield* host.waitForSound();

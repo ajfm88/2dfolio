@@ -39,6 +39,7 @@ import { extractItemAttributes } from './extractors/item_attributes';
 import { extractMachineCompatibility } from './extractors/machine_compatibility';
 import { extractPrizeRoom } from './extractors/prize_room';
 import { extractSlotMachine } from './extractors/slot_machine';
+import { extractSpinnerData } from './extractors/spinners';
 import type { ExtractedData } from './data_provider';
 
 export { installRomData } from './data_provider';
@@ -114,7 +115,7 @@ const SFX_NAMES = [
   'battle_29', 'battle_2a', 'battle_2b', 'battle_2c', 'psybeam', 'battle_2e', 'battle_2f',
   'psychic_m', 'battle_31', 'battle_32', 'battle_33', 'battle_34', 'battle_35', 'battle_36',
   // V5g1 checkpoint-01 (note 101): Audio 3's differing copies.
-  'turn_on_pc_3', 'enter_pc_3', 'save_3',
+  'turn_on_pc_3', 'enter_pc_3', 'save_3', 'switch_3', 'go_inside_3',
   // Opening checkpoint-01 (note 110): Audio 3 only. intro_whoosh was already listed above.
   'intro_crash', 'shooting_star',
   // Cries checkpoint-01 (note 140): bank $02. Unused until checkpoint-02.
@@ -165,6 +166,7 @@ export async function extractRom(
   data.jsonData['machine_compatibility.json'] = extractMachineCompatibility(rom);
   data.jsonData['prize_room.json'] = extractPrizeRoom(rom);
   data.jsonData['slot_machine.json'] = extractSlotMachine(rom);
+  data.jsonData['spinner_arrows.json'] = extractSpinnerData(rom);
   data.jsonData['move_names.json'] = readMoveDisplayNames(rom);
   data.jsonData['monster_names.json'] = readMonsterNames(rom);
 

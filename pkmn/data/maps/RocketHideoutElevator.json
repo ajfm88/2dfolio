@@ -1,0 +1,45 @@
+{
+  "name": "RocketHideoutElevator",
+  "width": 3,
+  "height": 4,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    68,
+    77,
+    71,
+    74,
+    76,
+    75,
+    74,
+    32,
+    75,
+    72,
+    70,
+    73
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 2,
+      "y": 1,
+      "destMap": "RocketHideoutB1F",
+      "destWarpId": 2
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "destMap": "RocketHideoutB1F",
+      "destWarpId": 4
+    }
+  ],
+  "signs": [
+    {
+      "textId": 1,
+      "x": 1,
+      "y": 1,
+      "text": ""
+    }
+  ],
+  "npcs": []
+}

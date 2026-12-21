@@ -212,10 +212,11 @@ function cloneImageData(src: ImageData): ImageData {
 
 // Colorized asset cache: key = url + palette name
 const colorizedCache = new Map<string, HTMLCanvasElement>();
-interface TilesetCanvasInfo { palette: string; transparent0: boolean; }
+interface TilesetCanvasInfo { url: string; palette: string; transparent0: boolean; }
 const tilesetCanvasInfo = new WeakMap<HTMLCanvasElement, TilesetCanvasInfo>();
 const tilesetCanvases = new Set<HTMLCanvasElement>();
 let animatedTiles: { flower: Uint8Array; water: Uint8Array } | null = null;
+const spinnerTilePixels = new Map<string, Map<number, Uint8Array>>();
 
 function isTilesetImage(url: string): boolean {
   const key = normalizeUrl(url);
@@ -252,21 +253,82 @@ function applyAnimatedTiles(canvas: HTMLCanvasElement, info: TilesetCanvasInfo):
   }
 }
 
+function applySpinnerTiles(canvas: HTMLCanvasElement, info: TilesetCanvasInfo): void {
+  const patterns = spinnerTilePixels.get(info.url);
+  if (!patterns?.size) return;
+  const context = canvas.getContext('2d')!;
+  for (const [tileId, bytes] of patterns) putTilePixels(context, canvas.width, tileId, bytes, info);
+}
+
+function tileBytesFromRawImage(image: ImageData, tileId: number): Uint8Array {
+  const tilesPerRow = Math.floor(image.width / TILE_SIZE);
+  const tileX = tileId % tilesPerRow, tileY = Math.floor(tileId / tilesPerRow);
+  if (tilesPerRow === 0 || tileId < 0 || (tileY + 1) * TILE_SIZE > image.height)
+    throw new Error(`tileset tile ${tileId} is outside ${image.width}x${image.height} image`);
+  const bytes = new Uint8Array(16);
+  for (let y = 0; y < TILE_SIZE; y++) {
+    let low = 0, high = 0;
+    for (let x = 0; x < TILE_SIZE; x++) {
+      const shade = image.data[((tileY * TILE_SIZE + y) * image.width + tileX * TILE_SIZE + x) * 4];
+      const color = shade >= 192 ? 0 : shade >= 128 ? 1 : shade >= 64 ? 2 : 3;
+      low |= (color & 1) << (7 - x);
+      high |= ((color >> 1) & 1) << (7 - x);
+    }
+    bytes[y * 2] = low;
+    bytes[y * 2 + 1] = high;
+  }
+  return bytes;
+}
+
+function putTilePixels(
+  context: CanvasRenderingContext2D, width: number, tileId: number, bytes: Uint8Array, info: TilesetCanvasInfo,
+): void {
+  const tilesPerRow = Math.floor(width / TILE_SIZE);
+  const x = tileId % tilesPerRow * TILE_SIZE, y = Math.floor(tileId / tilesPerRow) * TILE_SIZE;
+  context.putImageData(animatedTileImage(bytes, info.palette, info.transparent0), x, y);
+}
+
 /** Update only BG tiles $03/$14 in every loaded tileset/palette variant. */
 export function setAnimatedTilePixels(flower: Uint8Array, water: Uint8Array): void {
   animatedTiles = { flower: flower.slice(), water: water.slice() };
   for (const canvas of tilesetCanvases) {
     const info = tilesetCanvasInfo.get(canvas);
-    if (info) applyAnimatedTiles(canvas, info);
+    if (info) {
+      applyAnimatedTiles(canvas, info);
+      applySpinnerTiles(canvas, info);
+    }
+  }
+}
+
+/** Copy the spinner animation's four 2bpp tiles to the requested tileset tile IDs. */
+export function setSpinnerTilePixels(
+  url: string,
+  tiles: readonly { tileId: number; bytes: Uint8Array }[],
+): void {
+  const key = normalizeUrl(url);
+  const previous = spinnerTilePixels.get(key) ?? new Map<number, Uint8Array>();
+  const next = new Map(tiles.map(tile => [tile.tileId, tile.bytes.slice()] as const));
+  const changed = new Set([...previous.keys(), ...next.keys()]);
+  if (next.size === 0) spinnerTilePixels.delete(key);
+  else spinnerTilePixels.set(key, next);
+  if (changed.size === 0) return;
+  const raw = getLoadedRawImageData(key);
+  for (const canvas of tilesetCanvases) {
+    const info = tilesetCanvasInfo.get(canvas);
+    if (info?.url !== key) continue;
+    const context = canvas.getContext('2d')!;
+    for (const tileId of changed) putTilePixels(context, canvas.width, tileId,
+      next.get(tileId) ?? tileBytesFromRawImage(raw, tileId), info);
   }
 }
 
 function registerTilesetCanvas(canvas: HTMLCanvasElement, url: string, palette: string, transparent0: boolean): void {
   if (!isTilesetImage(url)) return;
-  const info = { palette, transparent0 };
+  const info = { url: normalizeUrl(url), palette, transparent0 };
   tilesetCanvasInfo.set(canvas, info);
   tilesetCanvases.add(canvas);
   applyAnimatedTiles(canvas, info);
+  applySpinnerTiles(canvas, info);
 }
 
 function cacheKey(url: string, palette: string): string {

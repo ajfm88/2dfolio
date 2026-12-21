@@ -55,6 +55,8 @@ export function unpackOptions(byte: number): GameOptions {
 /** Snapshot only: no reference to a live owner is retained or changed by the encoder. */
 export interface BattleWorld {
   readonly endBattleText?: { readonly win: string; readonly lose: string };
+  /** Map-specific tail after a trainer's retained end-text pointer (e.g. Rocket 5's SetEvent/text_promptbutton). */
+  readonly endBattleTextAsm?: { readonly label: string; readonly run: () => string | void };
   readonly options: Readonly<GameOptions>;
   readonly badges: readonly string[];
   readonly mapName: string;

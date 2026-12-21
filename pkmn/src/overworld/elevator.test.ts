@@ -351,3 +351,161 @@ describe('D3 checkpoint-05 Celadon Dept Store elevator', () => {
     }
   });
 });
+
+describe('D4 checkpoint-06a Rocket Hideout elevator', () => {
+  it('enters the Hideout elevator from B1F at the actual arrival square', async () => {
+    await world('RocketHideoutB1F', 24, 20, [mon()]);
+    host.player.direction = 'up';
+    await step('up');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+      .toEqual(['RocketHideoutElevator', 2, 2]);
+  });
+
+  it('rides from B1F to B4F, then from B4F back to B2F through the live elevator', async () => {
+    const enter = async (map: string, x: number, y: number, direction: 'up' | 'down') => {
+      await world(map, x, y, [mon()]);
+      host.player.direction = direction;
+      await step(direction);
+      expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+        .toEqual(['RocketHideoutElevator', 2, 2]);
+      await step('left');
+      expect([host.player.mapStepX, host.player.mapStepY]).toEqual([1, 2]);
+    };
+    const choose = async (row: number) => {
+      host.player.direction = 'up';
+      await tapUntil('a', () => getActiveScript() !== null);
+      await frames(60);
+      for (let current = 0; current < row; current++)
+        await tapUntil('down', () => getCurrentMenuItem() === current + 1);
+      await tapUntil('a', () => host.ow.elevatorShakeArmed);
+      await finishElevatorShake();
+      await step('right');
+      await step('up');
+      await frames(20);
+    };
+
+    expect(host.bag.add('LIFT_KEY')).toBe(true);
+    await enter('RocketHideoutB1F', 24, 20, 'up');
+    await choose(2);
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+      .toEqual(['RocketHideoutB4F', 25, 15]);
+
+    await enter('RocketHideoutB4F', 24, 14, 'down');
+    await choose(1);
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+      .toEqual(['RocketHideoutB2F', 25, 19]);
+  });
+
+  it.each([
+    ['RocketHideoutB1F', 24, 20, 'up', 2],
+    ['RocketHideoutB2F', 24, 20, 'up', 2],
+    ['RocketHideoutB4F', 24, 14, 'down', 1],
+    ['RocketHideoutB4F', 24, 16, 'up', 1],
+    ['RocketHideoutB4F', 25, 14, 'down', 2],
+    ['RocketHideoutB4F', 25, 16, 'up', 2],
+  ] as const)('rewrites both mats to the exact %s source warp on entry', async (source, x, y, direction, warpId) => {
+    await world(source, x, y, [mon()]);
+    host.player.direction = direction;
+    await step(direction);
+    expect(host.gameMap.mapData?.name).toBe('RocketHideoutElevator');
+    await frames(4);
+    expect(host.ow.warpOrigin).toEqual({ mapName: source, warpId });
+    expect([host.gameMap.getWarpByIndex(0), host.gameMap.getWarpByIndex(1)]).toEqual([
+      { x: 2, y: 1, destMap: source, destWarpId: warpId },
+      { x: 3, y: 1, destMap: source, destWarpId: warpId },
+    ]);
+    await step('up');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual([
+      source, x, source === 'RocketHideoutB4F' ? 15 : 19,
+    ]);
+  });
+
+  it('prints and waits on the no-key line without opening the floor panel', async () => {
+    host.bag.items = [];
+    await world('RocketHideoutElevator', 1, 2, [mon()]);
+    host.player.direction = 'up';
+    await tapUntil('a', () => getActiveScript() !== null);
+    await frames(50);
+    expect(host.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ')).toContain('It appears to need a key.');
+    expect(host.textBox.active).toBe(true); // The extracted program ends in text_waitbutton.
+    expect(host.ow.elevatorShakeArmed).toBe(false);
+    await frames(20);
+    expect(host.textBox.active).toBe(true);
+    await tapUntil('a', () => !host.textBox.active);
+    await frames(8);
+    expect(getActiveScript()).toBeNull();
+    expect(host.state).toBe('overworld');
+    expect(host.ow.elevatorShakeArmed).toBe(false);
+  });
+
+  it('waits twelve full prelude frames before the Hideout sound and shake start', () => {
+    const events: { frame: number; kind: string; name?: string }[] = [];
+    let frame = 0;
+    const shake = new ElevatorShake({
+      stopAllMusic: () => events.push({ frame, kind: 'stop' }),
+      playMusicSfx: name => events.push({ frame, kind: 'sound', name }),
+      channelSoundId: () => 0,
+      updateSprites: () => events.push({ frame, kind: 'sprites' }),
+      playDefaultMusic: () => events.push({ frame, kind: 'defaultMusic' }),
+    }, ELEVATORS.RocketHideoutElevator!.shakePreludeFrames);
+    for (frame = 1; frame < 12; frame++) {
+      expect(shake.tick()).toBe(false);
+      expect(events).toEqual([]);
+    }
+    frame = 12;
+    expect(shake.tick()).toBe(false);
+    expect(events).toEqual([
+      { frame: 12, kind: 'stop' }, { frame: 12, kind: 'sound', name: 'collision' },
+    ]);
+  });
+
+  it.each([
+    { row: 0, label: 'B1F', destination: { destMap: 'RocketHideoutB1F', destWarpId: 4 } },
+    { row: 1, label: 'B2F', destination: { destMap: 'RocketHideoutB2F', destWarpId: 4 } },
+    { row: 2, label: 'B4F', destination: { destMap: 'RocketHideoutB4F', destWarpId: 2 } },
+  ])('shows and selects the $label floor row through the live panel', async ({ row, destination }) => {
+    await world('RocketHideoutElevator', 1, 2, [mon()]);
+    expect(host.bag.add('LIFT_KEY')).toBe(true);
+    host.player.direction = 'up';
+    await tapUntil('a', () => getActiveScript() !== null);
+    await frames(60);
+    expect(host.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ')).toContain('Which floor do you want?');
+    await frames(20);
+    expect(ELEVATORS.RocketHideoutElevator!.floors.map(floor => floor.label)).toEqual(['B1F', 'B2F', 'B4F']);
+    expect([getCurrentMenuItem(), getListScrollOffset()]).toEqual([0, 0]);
+    for (let current = 0; current < row; current++) {
+      await tapUntil('down', () => getCurrentMenuItem() === current + 1);
+    }
+
+    const { banks } = audio.getBattleAudioEngines();
+    const sounds: { id: number; bank: number; frame: number }[] = [];
+    const playSound = banks.playSound.bind(banks);
+    vi.spyOn(banks, 'playSound').mockImplementation(id => {
+      sounds.push({ id, bank: banks.audioBank, frame: frameNow() });
+      return playSound(id);
+    });
+    let selectedAt = -1;
+    for (let frame = 0; frame < 80 && !host.ow.elevatorShakeArmed; frame++) {
+      tick(frame % 5 === 0 ? ['a'] : []);
+      await Promise.resolve();
+    }
+    selectedAt = frameNow();
+    expect(host.ow.elevatorShakeArmed).toBe(true);
+    expect([host.gameMap.getWarpByIndex(0), host.gameMap.getWarpByIndex(1)]).toEqual([
+      { x: 2, y: 1, ...destination }, { x: 3, y: 1, ...destination },
+    ]);
+    await finishElevatorShake();
+    expect(sounds.filter(sound => sound.id === 0xb4).every(sound => sound.bank === 0x02)).toBe(true);
+    expect(sounds.filter(sound => sound.id === 0xb4)).toHaveLength(100);
+    expect(sounds.filter(sound => sound.id === 0xb9).map(sound => sound.bank)).toEqual([0x02]);
+    expect([21, 22]).toContain(sounds.find(sound => sound.id === 0xb4)!.frame - selectedAt);
+
+    await step('right');
+    await step('up');
+    expect(host.gameMap.mapData?.name).toBe(destination.destMap);
+    await frames(20);
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([
+      25, destination.destMap === 'RocketHideoutB4F' ? 15 : 19,
+    ]);
+  });
+});

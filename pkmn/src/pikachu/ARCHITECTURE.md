@@ -132,6 +132,12 @@ result reconciliation, parent returns and final close.
 - Callers own the rest: `tryPikachuMovement` (Viridian, Oak's Lab) is TryApply — starter
   out, Pikachu on the expected side by map position, refresh after the return frame; the
   nurse and the emotion preludes call Apply directly, with no refresh.
+- Game Corner's walk-around exit uses `gameCornerRocketExit` from `scripts/GameCorner_2.asm:75-83`;
+  its bytes are `$00,$20,$1e,$35,$3f` (delay, RIGHT, UP, LOOK DOWN, terminator). The caller
+  requests `SPRITE_FACING_DOWN`. `GetPikachuFacingDirectionAndReturnToE` compares map Y
+  before X (`engine/events/try_pikachu_movement.asm:1-25`), so Pikachu must be below the
+  player. A failed check skips the movement program; the Rocket's `MoveSprite` path can
+  still pass through Pikachu's square. The live Game Corner tests cover both outcomes.
 - During a call: the pass clock is held (main.ts), Pikachu is drawn above NPCs and the
   player (slot 0), its grass priority is the one latched at the call (zero under the
   shadow), and the shadow sits at the base position under every sprite pixel.
@@ -238,6 +244,10 @@ A port of Yellow's `wPikachuSpawnState` (`engine/pikachu/pikachu_follow.asm`).
 - **The per-map lists** are ported whole, including maps not extracted yet. Examples:
   Oak's Lab → left; the Forest gates and Route2Gate depend on the player's facing.
   Tests: `pikachu_spawn.test.ts`.
+
+## Spinner facing (D4 checkpoint-05)
+
+Pikachu keeps following each simulated player step on Rocket Hideout B2F and B3F. During the spinner animation, `sprites.ts` copies the player's spinner image direction to Pikachu before its image update, and `copyPlayerFacingWhileSpinning` forces frame 0, matching `UpdatePikachuWalkingSprite`'s low IMAGEINDEX bits (`engine/pikachu/pikachu_follow.asm:982-1000,1025-1029`). The real-loop integration test checks the exact visible frame row and horizontal flip while the player is still spinning; the direct frame-row check catches a walk frame.
 
 ## Assembly References
 

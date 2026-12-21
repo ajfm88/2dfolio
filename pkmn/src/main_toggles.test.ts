@@ -5,7 +5,7 @@ import { host, loadMainBattleRig, resetMainBattleRig, world } from './test/main_
 import { loadGame } from './save';
 import { hasFlag, restoreFlags, setFlag } from './events';
 import {
-  TOGGLE, getToggleableObjectFlags, restoreToggleableObjectFlags, initializeToggleableObjectFlags,
+  TOGGLE, getToggleableObjectFlags, getToggleableObjectCount, restoreToggleableObjectFlags, initializeToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject, isToggledOff,
 } from './overworld/toggleable_objects';
 import { toggleChanges } from './test/toggle_state';
@@ -45,11 +45,27 @@ it('a save holds the 32 flag bytes and no hiddenObjects; CONTINUE restores them 
   const saved = loadGame()!;
   expect(saved.toggleableObjectFlags).toEqual(flags);
   expect(saved.toggleableObjectFlags).toHaveLength(32);
+  expect(saved.toggleableObjectCount).toBe(getToggleableObjectCount());
   expect('hiddenObjects' in saved).toBe(false);
   initializeToggleableObjectFlags();
   await main.loadSavedGame();
   expect(getToggleableObjectFlags()).toEqual(flags);
   expect([npc('potion1').hidden, npc('potion2').hidden]).toEqual([true, false]);
+});
+
+it('CONTINUE migrates a pre-06a 231-row save, retaining later map bits and the B4F ROM defaults', async () => {
+  await world('RocketHideoutB4F', 10, 10);
+  main.writeSave();
+  const old = JSON.parse(store.get('p151-s')!) as Record<string, unknown>;
+  const oldFlags = new Array<number>(32).fill(0);
+  oldFlags[230 >> 3] |= 1 << (230 & 7); // index 230 moves to index 238 after the eight new rows
+  old.toggleableObjectFlags = oldFlags;
+  delete old.toggleableObjectCount;
+  store.set('p151-s', JSON.stringify(old));
+  await main.loadSavedGame();
+  expect([getToggleableObjectCount(), isToggledOff(0x85), isToggledOff(0x86), isToggledOff(0x87),
+    isToggledOff(0x88), isToggledOff(0x89), isToggledOff(0x8a), isToggledOff(0x8b),
+    isToggledOff(0x8c), isToggledOff(238)]).toEqual([239, false, true, true, false, false, false, true, true, true]);
 });
 
 it('a save from before 03b: its keys and events become the flags, and the next save is in the new form', async () => {

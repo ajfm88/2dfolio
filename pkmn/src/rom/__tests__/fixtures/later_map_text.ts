@@ -585,6 +585,9 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   '_GameCornerMiddleAgedMan2YouHaveLotsOfCoinsText', '_GameCornerMiddleAgedWomanText',
   '_GameCornerNoCoinsText', '_GameCornerOopsForgotCoinCaseText', '_GameCornerOutOfOrderText',
   '_GameCornerOutToLunchText', '_GameCornerRocketAfterBattleText', '_GameCornerSomeonesKeysText',
+  'GameCornerPosterText.SwitchBehindPosterText', '_GameCornerPosterSwitchBehindPosterText',
+  'GameCornerRocketText.BattleEndText', '_GameCornerRocketBattleEndText',
+  'GameCornerRocketText.ImGuardingThisPosterText', '_GameCornerRocketImGuardingThisPosterText',
   // D4 checkpoint-02: the Prize Room's two NPC text roots and the exchange flow's shared dialogue (18 programs).
   'ExchangeCoinsForPrizesText', '_ExchangeCoinsForPrizesText',
   'GameCornerPrizeRoomBaldingGuyText', '_GameCornerPrizeRoomBaldingGuyText',
@@ -592,6 +595,40 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   'OhFineThenText', '_OhFineThenText', 'PrizeRoomBagIsFullText', '_OopsYouDontHaveEnoughRoomText',
   'RequireCoinCaseText', '_RequireCoinCaseText', 'SoYouWantPrizeText', '_SoYouWantPrizeText',
   'SorryNeedMoreCoinsText', '_SorryNeedMoreCoinsText', 'WhichPrizeText', '_WhichPrizeText',
+  // D4 checkpoint-04: five Hideout B1F Rockets' talk and trainer text roots, children, and Rocket 5's prompt child.
+  ...Array.from({ length: 5 }, (_, i) => {
+    const rocket = `RocketHideoutB1FRocket${i + 1}`;
+    return [
+      `${rocket}Text`,
+      ...['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(kind => [`${rocket}${kind}`, `_${rocket}${kind}`]),
+      ...(i === 4 ? [`${rocket}EndBattleText.prompt_end`] : []),
+    ];
+  }).flat(),
+  // D4 checkpoint-05: B2F's Rocket and both B3F Rockets use generic trainer text.
+  ...['RocketHideoutB2FRocket', 'RocketHideoutB3FRocket1'].flatMap(rocket => [
+    `${rocket}Text`,
+    ...['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(kind => [`${rocket}${kind}`, `_${rocket}${kind}`]),
+  ]),
+  'RocketHideoutB3FRocket2Text',
+  'RocketHideoutB3FRocket2BattleText', '_RocketHideout3BattleText',
+  'RocketHideoutB3FRocket2EndBattleText', '_RocketHideout3EndBattleText3',
+  'RocketHideoutB3FRocket2AfterBattleText', '_RocketHide3AfterBattleText3',
+  // D4 checkpoint-06a: B4F's 13 pointer targets and their far children, plus the elevator key prompt.
+  ...[
+    'RocketHideoutB4FGiovanniText', 'RocketHideoutB4FGiovanniText.ImpressedYouGotHereText',
+    'RocketHideoutB4FGiovanniText.WhatCannotBeText', 'RocketHideoutB4FGiovanniHopeWeMeetAgainText',
+    'RocketHideoutB4FJessieJamesText', 'RocketHideoutB4FText11', 'RocketHideoutB4FText12',
+    'RocketHideoutB4FJessieJamesEndBattleText', 'RocketHideoutB4FText13', 'RocketHideoutB4FRocketText',
+    'RocketHideoutB4FRocketBattleText', 'RocketHideoutB4FRocketEndBattleText',
+    'RocketHideoutB4FRocketEndBattleText.prompt_end', 'RocketHideoutB4FRocketAfterBattleText',
+    'RocketHideoutB4FRocketAfterBattleText.Text', '_RocketHideoutB4FGiovanniImpressedYouGotHereText',
+    '_RocketHideoutB4FGiovanniWhatCannotBeText', '_RocketHideoutB4FGiovanniHopeWeMeetAgainText',
+    '_RocketHideoutJessieJamesText1', '_RocketHideoutJessieJamesText2', '_RocketHideoutJessieJamesText3',
+    '_RocketHideoutJessieJamesText4', '_RocketHideoutB4FRocketBattleText',
+    '_RocketHideoutB4FRocketEndBattleText', '_RocketHideoutB4FRocketAfterBattleText',
+    'RocketHideoutElevatorText', 'RocketHideoutElevatorText.AppearsToNeedKeyText',
+    '_RocketHideoutElevatorAppearsToNeedKeyText',
+  ],
 ];
 
 /** The same slice's TextPointers tables. */
@@ -622,7 +659,9 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeladonMansionRoof_TextPointers', 'CeladonMansionRoofHouse_TextPointers',
   'CeladonMart1F_TextPointers', 'CeladonMart2F_TextPointers', 'CeladonMart3F_TextPointers',
   'CeladonMart4F_TextPointers', 'CeladonMart5F_TextPointers', 'CeladonMartRoof_TextPointers', 'CeladonMartElevator_TextPointers',
-  'CeladonGym_TextPointers', 'GameCorner_TextPointers', 'GameCornerPrizeRoom_TextPointers'];
+  'CeladonGym_TextPointers', 'GameCorner_TextPointers', 'GameCornerPrizeRoom_TextPointers', 'RocketHideoutB1F_TextPointers',
+  'RocketHideoutB2F_TextPointers', 'RocketHideoutB3F_TextPointers',
+  'RocketHideoutB4F_TextPointers', 'RocketHideoutElevator_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

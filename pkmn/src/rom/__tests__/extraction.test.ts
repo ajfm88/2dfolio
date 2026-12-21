@@ -835,9 +835,9 @@ describe('Audio: the Audio 3 copies that differ from Audio 1 (V5g1 checkpoint-01
     const different = Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x02).filter(([, header]) =>
       JSON.stringify(extractSfxAt(rom, 0x02, header.addr)) !== JSON.stringify(extractSfxAt(rom, 0x1f, header.addr)),
     ).map(([name]) => name).filter(name => name !== 'safari_zone_pa').map(name => `${name}_3`).sort();
-    // Safari Zone PA has no Audio 3 copy. Audio 3 also holds the title/star and slot sounds with no other-bank body;
-    // they keep pret's names.
-    const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
+    // Safari Zone PA has no Audio 3 copy. Arrow tiles has the same body in Audio 1 and Audio 3;
+    // Audio 3 also holds the title/star and slot sounds with no other-bank body, which keep pret's names.
+    const audio3Only = ['arrow_tiles', 'go_inside_3', 'intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin', 'switch_3'];
     expect(Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x1f).map(([name]) => name).sort())
       .toEqual([...different, ...audio3Only].sort());
   });
@@ -975,6 +975,14 @@ describe('Audio: the SFX each bank plays for the field\'s ids (V5g1 checkpoint-0
           // SFX_Battle_22 shares its body with intro_crash in both bank-$08's $b9 slot and bank-$1f's $bc slot.
           if (bank === 0x08 && id === 0xb9) {
             expect([...hits].sort()).toEqual(['battle_22', 'intro_crash']);
+          } else if (bank === 0x02 && id === SFX_IDS.go_inside) {
+            expect([...hits].sort()).toEqual(['go_inside', 'go_inside_3']);
+          } else if (bank === 0x02 && id === SFX_IDS.switch) {
+            expect([...hits].sort()).toEqual(['switch', 'switch_3']);
+          } else if (bank === 0x1f && id === SFX_IDS.switch) {
+            expect([...hits].sort()).toEqual(['switch', 'switch_3']);
+          } else if (bank === 0x1f && id === SFX_IDS.go_inside) {
+            expect([...hits].sort()).toEqual(['go_inside', 'go_inside_3']);
           } else {
             expect([bank, id]).toEqual([0x1f, 0xbc]);
             expect([...hits].sort()).toEqual(['battle_22', 'intro_crash']);
@@ -982,7 +990,13 @@ describe('Audio: the SFX each bank plays for the field\'s ids (V5g1 checkpoint-0
         }
         // Move-only files use MOVE_SFX_FILES and must not shadow the field lookup in SFX_FILES.
         // In bank $08, id $b9 is Battle_22 (from MOVE_SFX_FILES), even though its body is intro_crash too.
-        const fieldHits = hits.filter(name => !moveOnlyFiles.has(name) && !(bank === 0x08 && id === 0xb9 && name === 'intro_crash'));
+        const fieldHits = hits.filter(name => !moveOnlyFiles.has(name)
+          && !(bank === 0x08 && id === 0xb9 && name === 'intro_crash')
+          && !(bank === 0x08 && id === SFX_IDS.arrow_tiles && name === 'not_very_effective')
+          && !(bank === 0x02 && id === SFX_IDS.go_inside && name === 'go_inside_3')
+          && !(bank === 0x1f && id === SFX_IDS.go_inside && name === 'go_inside')
+          && !(bank === 0x02 && id === SFX_IDS.switch && name === 'switch_3')
+          && !(bank === 0x1f && id === SFX_IDS.switch && name === 'switch'));
         expect(fieldHits.length, `$${bank.toString(16)}:$${id.toString(16)}`).toBeLessThanOrEqual(1);
         if (fieldHits.length) computed[bank][id] = fieldHits[0];
       }
@@ -1169,8 +1183,8 @@ describe('Map extraction', () => {
     'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
     // D2 checkpoint-02: the two open Pokemon Tower floors.
     'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
-    // D4 checkpoint-01/02: the Game Corner lobby and Prize Room.
-    'GameCorner', 'GameCornerPrizeRoom',
+    // D4 checkpoint-01/02/04: the Game Corner lobby, Prize Room and Hideout B1F.
+    'GameCorner', 'GameCornerPrizeRoom', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1209,7 +1223,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 118 maps', () => {
+  it('should extract all 123 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

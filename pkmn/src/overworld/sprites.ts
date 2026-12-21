@@ -65,6 +65,7 @@ export function updateSprites(
       ...(ui ? { ui } : {}),
       inGrass: gameMap.isGrassTile(pikachuFollower.tileX, pikachuFollower.tileY),
     });
+    if (player.isSpinning) pikachuFollower.copyPlayerFacingWhileSpinning(player.spinnerImageDirection);
   }
 }
 

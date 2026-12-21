@@ -6,7 +6,7 @@ import type { ToggleableObjectsData } from '../rom/extractors/toggleable_objects
 import { hasFlag, restoreFlags } from '../events';
 import {
   TOGGLE, TOGGLEABLE_OBJECT_FLAG_BYTES, LEGACY_HIDDEN_OBJECT_TOGGLES, loadToggleableObjects,
-  initializeToggleableObjectFlags, toggleableObjectList, toggleableObjectIndex, isObjectHidden, isToggledOff,
+  initializeToggleableObjectFlags, getToggleableObjectCount, toggleableObjectList, toggleableObjectIndex, isObjectHidden, isToggledOff,
   hideObject, showObject, getToggleableObjectFlags, restoreToggleableObjectFlags, legacyToggleableObjectFlags,
 } from './toggleable_objects';
 
@@ -44,6 +44,7 @@ describe('TOGGLE constants', () => {
       ROUTE_22_RIVAL_1: ['Route22', 1], ROUTE_22_RIVAL_2: ['Route22', 2], DAISY_SITTING: ['BluesHouse', 1],
       NUGGET_BRIDGE_GUY: ['Route24', 1], ROUTE_24_ITEM: ['Route24', 8],
       ROUTE_25_ITEM: ['Route25', 10],
+      GAME_CORNER_ROCKET: ['GameCorner', 11],
       BILL_POKEMON: ['BillsHouse', 1], BILL_1: ['BillsHouse', 2], BILL_2: ['BillsHouse', 3],
       DAISY_WALKING: ['BluesHouse', 2], TOWN_MAP: ['BluesHouse', 3], OAKS_LAB_RIVAL: ['OaksLab', 1],
       STARTER_BALL_1: ['OaksLab', 2], OAKS_LAB_OAK_1: ['OaksLab', 3], POKEDEX_1: ['OaksLab', 4],
@@ -51,6 +52,14 @@ describe('TOGGLE constants', () => {
       CERULEAN_BULBASAUR: ['CeruleanMelaniesHouse', 2],
       MT_MOON_B2F_JESSIE: ['MtMoonB2F', 2], MT_MOON_B2F_JAMES: ['MtMoonB2F', 6],
       MT_MOON_B2F_FOSSIL_1: ['MtMoonB2F', 7], MT_MOON_B2F_FOSSIL_2: ['MtMoonB2F', 8],
+      ROCKET_HIDEOUT_B4F_GIOVANNI: ['RocketHideoutB4F', 1],
+      ROCKET_HIDEOUT_B4F_JAMES: ['RocketHideoutB4F', 2],
+      ROCKET_HIDEOUT_B4F_JESSIE: ['RocketHideoutB4F', 3],
+      ROCKET_HIDEOUT_B4F_ITEM_1: ['RocketHideoutB4F', 5],
+      ROCKET_HIDEOUT_B4F_ITEM_2: ['RocketHideoutB4F', 6],
+      ROCKET_HIDEOUT_B4F_ITEM_3: ['RocketHideoutB4F', 7],
+      ROCKET_HIDEOUT_B4F_ITEM_4: ['RocketHideoutB4F', 8],
+      ROCKET_HIDEOUT_B4F_ITEM_5: ['RocketHideoutB4F', 9],
       POKEMON_TOWER_2F_RIVAL: ['PokemonTower2F', 1],
       POKEMON_TOWER_3F_ITEM: ['PokemonTower3F', 4],
       POKEMON_TOWER_4F_ITEM_1: ['PokemonTower4F', 4],
@@ -113,6 +122,17 @@ describe('wToggleableObjectFlags', () => {
     }
     expect(hex(getToggleableObjectFlags())).toBe(before);
   });
+
+  it('migrates pre-B4F bits across the inserted rows and uses B4F ROM defaults', () => {
+    const old = new Array<number>(TOGGLEABLE_OBJECT_FLAG_BYTES).fill(0);
+    old[230 >> 3] |= 1 << (230 & 7); // old final row moves from 230 to current row 238
+    restoreToggleableObjectFlags(old, 231);
+    expect(getToggleableObjectCount()).toBe(239);
+    expect([isToggledOff(0x85), isToggledOff(0x86), isToggledOff(0x87), isToggledOff(0x88),
+      isToggledOff(0x89), isToggledOff(0x8a), isToggledOff(0x8b), isToggledOff(0x8c), isToggledOff(238)])
+      .toEqual([false, true, true, false, false, false, true, true, true]);
+    expect(() => restoreToggleableObjectFlags(old, 230)).toThrow('saved toggleable-object count');
+  });
 });
 
 describe('wToggleableObjectList and IsObjectHidden', () => {
@@ -125,11 +145,21 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('ViridianForest')).toEqual([{ object: 7, index: 0x64 }, { object: 8, index: 0x65 }, { object: 9, index: 0x66 }]);
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
     expect(toggleableObjectList('GameCorner')).toEqual([{ object: 11, index: 0x46 }]);
+    expect(toggleableObjectList('RocketHideoutB1F')).toEqual([{ object: 6, index: 0x7d }, { object: 7, index: 0x7e }]);
+    expect(toggleableObjectList('RocketHideoutB2F')).toEqual([
+      { object: 2, index: 0x7f }, { object: 3, index: 0x80 }, { object: 4, index: 0x81 }, { object: 5, index: 0x82 },
+    ]);
+    expect(toggleableObjectList('RocketHideoutB3F')).toEqual([{ object: 3, index: 0x83 }, { object: 4, index: 0x84 }]);
+    expect(toggleableObjectList('RocketHideoutB4F')).toEqual([
+      { object: 1, index: 0x85 }, { object: 2, index: 0x86 }, { object: 3, index: 0x87 },
+      { object: 5, index: 0x88 }, { object: 6, index: 0x89 }, { object: 7, index: 0x8a },
+      { object: 8, index: 0x8b }, { object: 9, index: 0x8c },
+    ]);
     const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
+      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(68);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(84);
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
@@ -191,6 +221,8 @@ describe('older saves (migration)', () => {
     if (map === 'CeruleanMelaniesHouse') return false;
     // Lavender maps were absent from legacy saves; Mr Fuji's source row starts OFF until D5 owns the rescue flow.
     if (map === 'MrFujisHouse' && id === 'mr_fuji') return true;
+    // Checkpoint-06a's floor was absent from old saves, so its OFF rows keep ROM defaults.
+    if (map === 'RocketHideoutB4F' && ['james', 'jessie', 'silph_scope', 'lift_key'].includes(id)) return true;
     // Checkpoint-03's 2F rival did not exist in older saves and starts hidden in ROM.
     if (map === 'SSAnne2F' && id === 'rival') return true;
     // Checkpoint-04's four objects did not exist in a pre-03b save. The cartridge starts them OFF,
@@ -269,6 +301,11 @@ describe('older saves (migration)', () => {
     arrived.push('Route16:snorlax'); // Route 16 was not present in saves from before its scenery extraction.
     arrived.push('CeladonMansionRoofHouse:eevee'); // The new Mansion map had no legacy hiddenObjects key.
     arrived.push('GameCorner:rocket'); // This newly extracted map has no legacy hiddenObjects key.
+    arrived.push('RocketHideoutB1F:escape_rope', 'RocketHideoutB1F:hyper_potion'); // The new B1F map has no legacy keys.
+    arrived.push('RocketHideoutB2F:moon_stone', 'RocketHideoutB2F:nugget', 'RocketHideoutB2F:tm_horn_drill', 'RocketHideoutB2F:super_potion',
+      'RocketHideoutB3F:tm_double_edge', 'RocketHideoutB3F:rare_candy'); // The new B2F/B3F item rows have no legacy keys.
+    arrived.push('RocketHideoutB4F:giovanni', 'RocketHideoutB4F:james', 'RocketHideoutB4F:jessie', 'RocketHideoutB4F:hp_up',
+      'RocketHideoutB4F:tm_razor_wind', 'RocketHideoutB4F:iron', 'RocketHideoutB4F:silph_scope', 'RocketHideoutB4F:lift_key');
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

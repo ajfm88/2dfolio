@@ -12,11 +12,11 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Claude briefs D4 checkpoint-04 (the Rocket guard, the poster and Hideout B1F)** as note 318 §21, with prompts 327 and 328. Checkpoints 01, 02, 03a and 03b are closed (note 318 §8, §12, §16, §20). The Game Corner, its coins, the Prize Room and the whole slot machine are done. The plan is note 318; roles are DECISIONS #209.
+> **⚠ Next: Claude checks and closes D4 checkpoint-06a**: note 318 §34 has the to-do list (Claude's ASM check, Grok's five lows from §33, the gates). Then Claude briefs 06b (Jessie & James, Giovanni, the SILPH SCOPE) as §35, with prompts 334 and 335. 06a is committed as reviewed (Grok PASS) but not yet closed. After 06b comes one muted browser look covering 05–06b (the user's plan), then the walkthrough (07). Prompts use `tools/browser-driver.mjs`, a 30-minute browser cap, a fixed work order and a three-attempt stop rule. Checkpoints 01–05 are closed (note 318 §8, §12, §16, §20, §25, §30). The Game Corner, coins, Prize Room, slot machine, the guard, the poster, Hideout B1F, the spinners and B2F–B3F are done. The plan is note 318; roles are DECISIONS #209.
 > Field SOFTBOILED waits for F2 (the user, DECISIONS #207). From D4 on, the Silph Scope plus Tower 6F's Marowak throws until D5 (note 318 §1.3); keep agents and the walkthrough away from it.
-> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 327. Next decision number: 210.
+> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 334. Next decision number: 210.
 
-**Last updated:** 2026-12-18 (local) · **Phase:** **D4 (the Rocket Hideout) is in progress**: checkpoints 01–02 closed (note 318, DECISIONS #209); D3 is complete (#208; 20 of 36 milestones). 116 runtime-wired maps, 118 extracted.
+**Last updated:** 2026-12-19 (local) · **Phase:** **D4 (the Rocket Hideout) is in progress**: checkpoints 01–05 closed (note 318, DECISIONS #209); D3 is complete (#208; 20 of 36 milestones). 119 runtime-wired maps, 121 extracted.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -62,11 +62,11 @@ main game (#172, #174).
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
-| `refs/` | All 5 on pinned branches, refreshed **2026-11-17** with `./pull-refs.sh`: `pokeyellow` master `b452f2ab` (unchanged since 2026-11-03; pret's names, R-SYNC note 78), `gen1recomp` dev `53ad85ca` (was `d85a6176`, +39: Android storage, launcher config, CI), `oldamber` main `268d571f` (unchanged), `engine` main `248eaad2` (was `1986dd93`, +6: Zig compatibility, lint), `dmg` main `5e3b785a` (unchanged). No test reads `gen1recomp` or `engine`. `file:line` citations written before note 78 refer to pret `e89ead15` |
+| `refs/` | All 5 on pinned branches, refreshed **2026-12-19** with `./pull-refs.sh`: `pokeyellow` master `b452f2ab` (unchanged since 2026-11-03; pret's names, R-SYNC note 78), `gen1recomp` dev `4d38056b` (was `53ad85ca`, +41: mods, iOS launcher, Gen 2/3 field work), `oldamber` main `a031863` (was `268d571f`, +4: README only, now titled IndigoPorteau), `engine` main `1945d7b2` (was `248eaad2`, +189: cartridge desync mode, a cartridge test harness, Gen 1 stat-rollover and Mirror Move PP fixes; our `scaleStats` in `battle_damage_asm.ts` already tests for zero before truncating, so 1024–1027 wrap to 0 there too), `dmg` main `5e3b785a` (unchanged). No test reads `gen1recomp` or `engine`. `file:line` citations written before note 78 refer to pret `e89ead15` |
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 339 JSON → `data/`; static 545 PNG + 8 tilemaps + 339 JSON mirror (1,231 generated files, as of move animations checkpoint-01b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **D4 checkpoint-03b (2026-12-19).** ROM 10,233/10,233; no-ROM 9,549 pass / 684 skip, 454 files. Typecheck and build clean. |
+| Tests | **D4 checkpoint-05 (2026-12-19).** ROM 10,302/10,302; no-ROM 9,612 pass / 690 skip, 460 files. Typecheck and build clean. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -175,7 +175,10 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~D4 checkpoint-03a: the slot machine's screen, bet and spin~~ | Done 2026-12-18 (note 318 §13–§16). Grok FAIL on wheel 2's stop rule and a dropped stop sound, both from errors in Claude's brief. Claude fixed both and the four lows. ROM 10,210/10,210; no-ROM 9,526 / 684, 454 files. |
 | — | ~~D4 checkpoint-02: the Prize Room~~ | Done 2026-12-18 (note 318 §9–§12). Grok PASS with four low findings, all closed. Claude's check fixed a missed defect in 02 and 01: `call PrintText` texts didn't clear the message box (`box: 'keep'`). ROM 10,159/10,159; no-ROM 9,480 / 679, 451 files. The player sees it at the walkthrough (07). |
 | — | ~~D4 checkpoint-03b: matches, rewards, payout~~ | Done 2026-12-19 (note 318 §17–§20). Grok FAIL on one defect, which Claude's check had also found: the winning symbol drawn one tile low. Fixed. ROM 10,233/10,233; no-ROM 9,549 / 684, 454 files. |
-| 1 | **D4 checkpoint-04: the Rocket guard, the poster, Hideout B1F** | Next: Claude briefs it (note 318 §21, prompts 327 and 328). |
+| — | ~~D4 checkpoint-04: the Rocket guard, the poster, Hideout B1F~~ | Done 2026-12-19 (note 318 §21–§25). Claude's check and Grok's FAIL found the same defect: `ReplaceTileBlock`'s redraw test is linear by address, not a screen rectangle. Grok also found the wall callback after the guard's exit. Luna fixed both (prompt 329). ROM 10,275/10,275; no-ROM 9,588 / 687, 457 files. 117 runtime-wired maps. |
+| — | ~~D4 checkpoint-05: spinners, B2F and B3F~~ | Done 2026-12-19 (note 318 §26–§30). Grok FAIL on three defects: the spin picture rotated from the step's facing, the four tile-copy frames came after the move, and Pikachu kept its walk frame. Luna fixed all three (§29); Claude checked them against the ASM. ROM 10,302/10,302; no-ROM 9,612 / 690, 460 files. No browser look after the fixes (the user's call); the player sees it at the walkthrough (07). |
+| 1 | **D4 checkpoint-06a: B4F, the LIFT KEY, the elevator** | Implemented (§32, no browser look) and reviewed: Grok PASS with five lows (§33). Committed, but not closed. Next: Claude's check, the lows and the gates (§34). |
+| 2 | D4 checkpoint-06b: Jessie & James, Giovanni, the SILPH SCOPE | Briefed after 06a is committed. |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -261,6 +264,39 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-12-20 - D4 checkpoint-06a reviewed; stopped for the day (Luna, Grok, Claude)
+Luna implemented 06a (note 318 §32). The user skipped the browser look; one look after 06b will cover 05–06b. Grok PASS (§33), with five lows: two brief errors (the shake's sounds are Audio 1's bank `$02`; IRON is in the elevator part, and its test stands on walls), a `prompt_end` label at the after-battle text, a loss test staged on Oak's Lab, and the beaten-Rocket return where 06b's trigger must go. Grok's gates: ROM 10,336/10,336; no-ROM 9,642 / 694. Committed as reviewed, so the work isn't left uncommitted overnight. Claude hasn't checked it or rerun the gates. Next: §34's list.
+
+### 2026-12-19 - D4 checkpoint-06a briefed (Claude)
+Split 06 as the plan expected. 06a (note 318 §31, prompts 332 and 333) covers B4F and the elevator: the Rocket whose end text drops the LIFT KEY, the elevator's key check, its ROM rows and its extra `Delay3` (a 12-frame prelude where Celadon's is 9), the four elevator doors now resolving, and B4F's two unconnected parts. Giovanni's talk and Jessie & James's trigger stay inert until 06b. Prompt 332 now says to append the evidence at the very end of the file. Docs only.
+
+### 2026-12-19 - D4 checkpoint-05 closed (Luna, Grok, Claude)
+Luna implemented 05 (note 318 §27): the spinner engine, its extracted rows and tiles, `SFX_ARROW_TILES`, and B2F and B3F with their Rockets, items and hidden NUGGET. Grok's FAIL (§28) found three defects. The spin picture has its own IMAGEINDEX, separate from the step's facing; the four `CopyVideoData` frames come before the move, not after; and Pikachu copies the standing frame. Luna fixed all three (§29). My check (§30) agrees with the ASM, and Grok's escaped Pikachu mutation now fails. I also moved Grok's *Mutations* and *Gates* back under §28.
+Gates, run by Claude: ROM 10,302/10,302; no-ROM 9,612 / 690, 460 files; typecheck and build pass. 119 runtime-wired maps, 121 extracted. No browser look after the fixes (the user's call).
+Next: brief 06.
+
+### 2026-12-19 - D4 checkpoint-05 briefed (Claude)
+Briefed 05 as note 318 §26, with prompts 330 (Luna) and 331 (Grok). It covers:
+- the spinner engine: arrow rows from the ROM, read backwards; the facing rotation; the arrow tiles by parity; no walk animation; Pikachu copying the player's facing;
+- B2F and B3F with their Rockets, items and hidden NUGGET.
+Correction to the plan: each spinning pass costs 4 extra frames, because each of `LoadSpinnerArrowTiles`' four copies waits a frame. So spinning is slower than walking; §3 is fixed in place. The prompts now carry a fixed work order (gates before the browser), a three-attempt stop rule and the new browser driver.
+
+### 2026-12-19 - D4 checkpoint-04 closed (Luna, Grok, Claude)
+Luna implemented 04 (note 318 §22): the guard, his walk-offs and Pikachu's step, the poster and stairs, and Hideout B1F with its door bug kept. Its browser look overran badly (most of a 3-hour session, no target pictures). From now on the cap is 30 minutes, 45 at most, then a hard stop, and no harness workarounds.
+My check and Grok's FAIL (§23) found the same defect: `ReplaceTileBlock` redraws by a linear address window, not a screen rectangle, so the poster and the post-exit wall callback skipped a 14-frame redraw. Luna fixed it from prompt 329 (§24), with no browser.
+Gates, run by Claude: ROM 10,275/10,275; no-ROM 9,588 / 687, 457 files; typecheck and build pass. 117 runtime-wired maps, 119 extracted.
+Next: brief 05. A Sonnet subagent built `tools/browser-driver.mjs` (see `tools/README.md`): it boots the game muted on 5179, skips the intro, turns Encounters off, warps by debug label, presses keys and takes screenshots. Its Playwright lives in `%TEMP%\pkmn-d4-playwright` (`PLAYWRIGHT_PATH` overrides it; the README has the reinstall line). Every Luna/Grok prompt points to it instead of a hand-built harness.
+
+### 2026-12-19 - D4 checkpoint-04 briefed (Claude)
+Refreshed `refs/` first: engine +189, gen1recomp +41, oldamber +4 (README only), pokeyellow and dmg unchanged. Our `scaleStats` already matches the engine's new stat-rollover fix.
+Briefed 04 as note 318 §21, with prompts 327 (Luna) and 328 (Grok). It covers:
+- the guard's talk, meet music, battle and three walk-offs, with Pikachu's step;
+- the poster switch, with its two sounds and redraw;
+- the stairs, and B1F with its five Rockets, items and hidden PP UP;
+- the door and its kept `CheckEventHL` bug;
+- B1F's menu-reload row.
+B2F and the elevator stay unextracted, and their four warps must fail safely.
 
 ### 2026-12-19 - D4 checkpoint-03b closed (Luna, Grok, Claude)
 Luna implemented 03b (note 318 §18). Covered:

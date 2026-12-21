@@ -1036,3 +1036,7 @@ These rows supersede the earlier move-animation gate and object-effect descripti
 ## Celadon Gym leader battle (D3 checkpoint-06)
 
 Erika starts through the main battle session with trainer class ERIKA, party 0 and `gymLeaderNo: 4`. The session's existing gym-leader path selects `gymleaderbattle` and `defeatedgymleader`, and the existing battle-initialization Pikachu event reads the nonzero Gym leader number. Rainbow Badge flag `BADGE_4` supplies badge bit 3; `battle_obedience.ts` therefore permits level 50 before sampling above the cap. The live Erika test checks battle/victory music and the reward flag; `battle_obedience.test.ts` pins bit 3's level-50 cap.
+
+## Rocket Hideout B1F end text (D4 checkpoint-04)
+
+The normal trainer-map path handles all five B1F Rockets. Rocket 5's end text has a `text_asm` continuation that sets `EVENT_BEAT_ROCKET_HIDEOUT_1_TRAINER_4` before the end prompt completes and before `EndTrainerBattle` returns to the map. The live battle test checks the flag while the battle state and unfinished end-text entry are still active, then checks the door callback and its non-dungeon trainer transition.

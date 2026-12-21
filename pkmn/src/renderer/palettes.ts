@@ -135,6 +135,12 @@ const MAP_PALETTE: Record<string, string> = {
   CeruleanCity: 'CERULEAN',
   CeladonCity: 'CELADON',
   GameCorner: 'CELADON',
+  // Rocket Hideout B1F–B3F retain Celadon as wLastMap (WarpFound2 between indoor maps).
+  RocketHideoutB1F: 'CELADON',
+  RocketHideoutB4F: 'CELADON',
+  RocketHideoutElevator: 'CELADON',
+  RocketHideoutB2F: 'CELADON',
+  RocketHideoutB3F: 'CELADON',
   GameCornerPrizeRoom: 'CELADON',
   CeladonGym: 'CELADON',
   CeladonPokecenter: 'CELADON',

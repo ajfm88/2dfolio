@@ -54,10 +54,63 @@ describe('ExtraWarpCheck function 1 (IsPlayerFacingEdgeOfMap)', () => {
     const original = map.mapData!;
     for (const name of ['RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB4F', 'RockTunnel1F']) {
       map.mapData = { ...original, name, tileset: 'CAVERN' };
-      expect(map.usesFunction1WarpCheck(), name).toBe(false);
+      expect([map.usesFunction1WarpCheck(), map.usesFunction2CarpetCheck(), map.usesExtraWarpCheck()], name)
+        .toEqual([false, name === 'RocketHideoutB1F' || name === 'RocketHideoutB2F' || name === 'RocketHideoutB4F', false]);
     }
     map.mapData = { ...original, name: 'SSAnne3F', tileset: 'SHIP' };
-    expect([map.usesFunction1WarpCheck(), map.usesExtraWarpCheck()]).toEqual([true, true]);
+    expect([map.usesFunction1WarpCheck(), map.usesFunction2CarpetCheck(), map.usesExtraWarpCheck()]).toEqual([true, true, true]);
+  });
+
+  it('keeps function 2 separate from the ship standing-warp bit and checks B1F carpet tiles', async () => {
+    await host.gameMap.load('RocketHideoutB1F');
+    expect([host.gameMap.usesFunction1WarpCheck(), host.gameMap.usesFunction2CarpetCheck(), host.gameMap.usesExtraWarpCheck()])
+      .toEqual([false, true, false]);
+    const warps = host.gameMap.mapData!.warps;
+    const directions = ['down', 'up', 'left', 'right'] as const;
+    const expectedOpenSides = warps.map(() => [true, true, false, false]);
+    const actualOpenSides = warps.map(warp => directions.map(direction =>
+      host.gameMap.isExtraWarpTileInFrontOfPlayer(warp.x * 2, warp.y * 2, direction)));
+    expect(actualOpenSides).toEqual(expectedOpenSides); // WarpTileListPointers: down/up include tile $01; left/right do not.
+
+    // The tile inspected by _GetTileAndCoordsInFrontOfPlayer differs by facing.
+    // Pin the ROM tile and the resulting carry for every facing at all five warp entries.
+    const expectedFrontTiles = [
+      [0x01, 0x01, 0x01, 0x01], [0x01, 0x01, 0x01, 0x01],
+      [0x33, 0x01, 0x2b, 0x52], [0x01, 0x01, 0x01, 0x01],
+      [0x33, 0x01, 0x42, 0x3b],
+    ];
+    for (const [index, warp] of warps.entries()) {
+      const x = warp.x * 2, y = warp.y * 2;
+      const frontTiles = directions.map(direction => {
+        const [frontX, frontY] = direction === 'down' ? [x, y + 3] : direction === 'up' ? [x, y - 1]
+          : direction === 'left' ? [x - 2, y + 1] : [x + 2, y + 1];
+        return host.gameMap.getTileAt(frontX, frontY);
+      });
+      expect(frontTiles, `B1F warp ${index + 1}`).toEqual(expectedFrontTiles[index]);
+    }
+  });
+
+  it('uses B4F function 2 on every stair and elevator warp, with the ROM open carpet sides', async () => {
+    await host.gameMap.load('RocketHideoutB4F');
+    expect([host.gameMap.usesFunction1WarpCheck(), host.gameMap.usesFunction2CarpetCheck(), host.gameMap.usesExtraWarpCheck()])
+      .toEqual([false, true, false]);
+    const warps = host.gameMap.mapData!.warps;
+    expect(warps.map(warp => [warp.x, warp.y])).toEqual([[19, 10], [24, 15], [25, 15]]);
+    const directions = ['down', 'up', 'left', 'right'] as const;
+    const actualOpenSides = warps.map(warp => directions.map(direction =>
+      host.gameMap.isExtraWarpTileInFrontOfPlayer(warp.x * 2, warp.y * 2, direction)));
+    expect(actualOpenSides).toEqual(Array.from({ length: 3 }, () => [true, true, false, false]));
+    expect(warps.map(warp => directions.map(direction => {
+      const [x, y] = direction === 'down' ? [warp.x * 2, warp.y * 2 + 3]
+        : direction === 'up' ? [warp.x * 2, warp.y * 2 - 1]
+          : direction === 'left' ? [warp.x * 2 - 2, warp.y * 2 + 1]
+            : [warp.x * 2 + 2, warp.y * 2 + 1];
+      return host.gameMap.getTileAt(x, y);
+    }))).toEqual([
+      [0x01, 0x01, 0x01, 0x01],
+      [0x33, 0x01, 0x2b, 0x52],
+      [0x33, 0x01, 0x42, 0x3b],
+    ]);
   });
 
   it('matches the four outward edge checks in step coordinates', async () => {

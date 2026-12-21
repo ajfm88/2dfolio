@@ -51,14 +51,23 @@ describe('static/ export: asset keys', () => {
   // D4 checkpoint-01 adds maps/GameCorner.json (419 -> 420).
   // D4 checkpoint-02 adds maps/GameCornerPrizeRoom.json and prize_room.json (420 -> 422).
   // D4 checkpoint-03a adds slot_machine.json and its three Audio 3 SFX files (422 -> 426).
-  it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror (426 JSON total)', () => {
+  // D4 checkpoint-04 adds maps/RocketHideoutB1F.json and the Audio 3 switch/go_inside copies (426 -> 429).
+  // D4 checkpoint-05 adds both lower floors, spinner_arrows.json and arrow_tiles.json (429 -> 433).
+  // D4 checkpoint-06a adds B4F and its elevator (433 -> 435).
+  it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror (435 JSON total)', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(426);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(435);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/CeladonGym.json');
     expect(extracted.jsonData).toHaveProperty('maps/GameCorner.json');
     expect(extracted.jsonData).toHaveProperty('maps/GameCornerPrizeRoom.json');
+    expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutB2F.json');
+    expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutB3F.json');
+    expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutB4F.json');
+    expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutElevator.json');
+    expect(extracted.jsonData).toHaveProperty('spinner_arrows.json');
+    expect(extracted.jsonData).toHaveProperty('audio/sfx/arrow_tiles.json');
     expect(extracted.jsonData).toHaveProperty('prize_room.json');
     expect(extracted.jsonData).toHaveProperty('slot_machine.json');
     for (const name of ['slots_new_spin', 'slots_reward', 'slots_stop_wheel'])
@@ -134,11 +143,12 @@ describe('static/ export: asset keys', () => {
     // Checkpoint-05b adds overworld/smoke.png → 551.
     // D2 checkpoint-02 adds PikachuScared1GFX and PikachuScared2GFX → 553.
     // D4 checkpoint-03a adds HappyEmote and the two slot tile sheets → 556.
+    // D4 checkpoint-05 adds the four spinner arrow tiles → 557.
     const imageKeys = Object.keys(extracted.imageData);
     const binaryKeys = Object.keys(extracted.binaryData).sort();
     // Opening checkpoint-02 adds splash/copyright.png, gamefreak_presents.png, gamefreak_logo.png,
     // falling_star.png, title/nine.png and battle/move_anim_1.png → 533.
-    expect(imageKeys.length).toBe(556);
+    expect(imageKeys.length).toBe(557);
     for (const index of [1, 2, 3]) expect(imageKeys).toContain(`/gfx/tilesets/flower/flower${index}.png`);
     for (const name of ['yellow_intro_1', 'yellow_intro_2', 'clouds']) expect(imageKeys).toContain(`/gfx/intro/${name}.png`);
     for (const key of ['splash/copyright', 'splash/gamefreak_presents', 'splash/gamefreak_logo', 'splash/falling_star',
@@ -155,6 +165,7 @@ describe('static/ export: asset keys', () => {
     expect(imageKeys).toContain('/gfx/pikachu/unknown_e6fff.png');
     expect(imageKeys).toContain('/gfx/sprites/red_bike.png');
     expect(imageKeys).toContain('/gfx/overworld/smoke.png');
+    expect(imageKeys).toContain('/gfx/overworld/spinners.png');
     expect(extracted.imageData['/gfx/sprites/red_bike.png']).toMatchObject({ width: 16, height: 96 });
     expect(binaryKeys).toEqual([
       'gfx/intro/cloud_pair.tilemap',

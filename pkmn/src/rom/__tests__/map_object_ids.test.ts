@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 118 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(118); // D4 checkpoint-02 adds GameCornerPrizeRoom.
+it('every NPC of all 123 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(123); // D4 checkpoint-06a adds B4F's nine objects and the empty elevator.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 118 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(476); // D4 checkpoint-02 adds the Prize Room's two objects to 474.
+  expect(npcs).toBe(501); // D4 checkpoint-06a adds B4F's nine objects.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -84,7 +84,7 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ]);
 });
 
-it('each of today\'s 65 named toggle rows finds its NPC by objectId', () => {
+it('each current-map toggle row finds its object by objectId', () => {
   const ids: Record<string, number> = Object.fromEntries(maps.map(m => [m.name, -1]));
   const mapIdOf = (name: string): number => {
     const first = toggles.mapFirst[name];
@@ -116,6 +116,13 @@ it('each of today\'s 65 named toggle rows finds its NPC by objectId', () => {
     'PokemonTower2F:1=rival',
     'PokemonTower3F:4=escape_rope', 'PokemonTower4F:4=elixer', 'PokemonTower4F:5=awakening', 'PokemonTower4F:6=hp_up',
     'PokemonTower5F:6=nugget', 'PokemonTower6F:4=rare_candy', 'PokemonTower6F:5=x_accuracy', 'Route16:7=snorlax',
+    'RocketHideoutB1F:6=escape_rope', 'RocketHideoutB1F:7=hyper_potion',
+    'RocketHideoutB2F:2=moon_stone', 'RocketHideoutB2F:3=nugget',
+    'RocketHideoutB2F:4=tm_horn_drill', 'RocketHideoutB2F:5=super_potion',
+    'RocketHideoutB3F:3=tm_double_edge', 'RocketHideoutB3F:4=rare_candy',
+    'RocketHideoutB4F:1=giovanni', 'RocketHideoutB4F:2=james', 'RocketHideoutB4F:3=jessie',
+    'RocketHideoutB4F:5=hp_up', 'RocketHideoutB4F:6=tm_razor_wind', 'RocketHideoutB4F:7=iron',
+    'RocketHideoutB4F:8=silph_scope', 'RocketHideoutB4F:9=lift_key',
     'Route22:1=rival1', 'Route22:2=rival2', 'Route24:1=cooltrainer_m1', 'Route24:8=tm_thunder_wave',
     'Route25:10=tm_seismic_toss',
     'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind', 'Route9:10=tm_teleport',

@@ -20,6 +20,12 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x05: 'VermilionCity',
   // D3 checkpoint-02: Celadon and its in-scope buildings, plus the scenery strip.
   0x06: 'CeladonCity',
+  // Keep $87 absent: CeladonCity's original UnknownMap_135 doorway is resolved at runtime.
+  0xC7: 'RocketHideoutB1F',
+  0xC8: 'RocketHideoutB2F',
+  0xC9: 'RocketHideoutB3F',
+  0xCA: 'RocketHideoutB4F',
+  0xCB: 'RocketHideoutElevator',
   // D3 checkpoint-06: Erika's Gym.
   0x86: 'CeladonGym',
   // D3 checkpoint-03: the five Celadon Mansion floors.
@@ -754,6 +760,7 @@ const MAP_METADATA: Record<string, MapMeta> = {
   GameCorner: {
     // The poster's text_asm is out of scope here; do not decode its switch text as a plain sign.
     signTextOffsets: [],
+    scriptSignTextIds: [12],
     hiddenEvents: [
       { x: 18, y: 15, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
       { x: 18, y: 14, scriptId: 'START_SLOT_MACHINE', argument: 0xd0 },
@@ -811,6 +818,44 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'fishing_guru2', scripted: true }, { id: 'rocket', scripted: true },
     ],
   },
+  // D4 checkpoint-04 (data/maps/objects/RocketHideoutB1F.asm).
+  RocketHideoutB1F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 21, y: 15, item: 'PP_UP', flag: 'HIDDEN_ITEM_ROCKET_HIDEOUT_B1F_PP_UP' }],
+    npcs: [
+      { id: 'rocket1' }, { id: 'rocket2' }, { id: 'rocket3' }, { id: 'rocket4' }, { id: 'rocket5' },
+      { id: 'escape_rope', scripted: true }, { id: 'hyper_potion', scripted: true },
+    ],
+  },
+  // D4 checkpoint-05 (data/maps/objects/RocketHideoutB{2,3}F.asm).
+  RocketHideoutB2F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'rocket' },
+      { id: 'moon_stone', scripted: true }, { id: 'nugget', scripted: true },
+      { id: 'tm_horn_drill', scripted: true }, { id: 'super_potion', scripted: true },
+    ],
+  },
+  RocketHideoutB3F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 27, y: 17, item: 'NUGGET', flag: 'HIDDEN_ITEM_ROCKET_HIDEOUT_B3F_NUGGET' }],
+    npcs: [
+      { id: 'rocket1' }, { id: 'rocket2' },
+      { id: 'tm_double_edge', scripted: true }, { id: 'rare_candy', scripted: true },
+    ],
+  },
+  // D4 checkpoint-06a (data/maps/objects/RocketHideoutB4F.asm).
+  RocketHideoutB4F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 25, y: 1, item: 'SUPER_POTION', flag: 'HIDDEN_ITEM_ROCKET_HIDEOUT_B4F_SUPER_POTION' }],
+    npcs: [
+      { id: 'giovanni', scripted: true }, { id: 'james', scripted: true }, { id: 'jessie', scripted: true },
+      { id: 'rocket' },
+      { id: 'hp_up', scripted: true }, { id: 'tm_razor_wind', scripted: true }, { id: 'iron', scripted: true },
+      { id: 'silph_scope', scripted: true }, { id: 'lift_key', scripted: true },
+    ],
+  },
+  RocketHideoutElevator: { signTextOffsets: [], scriptSignTextIds: [1], npcs: [] },
   // D4 checkpoint-02 (data/maps/objects/GameCornerPrizeRoom.asm).
   GameCornerPrizeRoom: {
     signTextOffsets: [],
@@ -1610,6 +1655,14 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CeladonCity: 0x06,
   // D4 checkpoint-01.
   GameCorner: 0x87,
+  // D4 checkpoint-04.
+  RocketHideoutB1F: 0xC7,
+  // D4 checkpoint-05.
+  RocketHideoutB2F: 0xC8,
+  RocketHideoutB3F: 0xC9,
+  // D4 checkpoint-06a.
+  RocketHideoutB4F: 0xCA,
+  RocketHideoutElevator: 0xCB,
   // D4 checkpoint-02. Deliberately absent from MAP_ID_TO_NAME so CeladonCity.json keeps
   // its original UnknownMap_137 warp; GameMap resolves that front door at runtime.
   GameCornerPrizeRoom: 0x89,
@@ -1920,7 +1973,14 @@ function readTrainerHeader(rom: BinaryReader, mapName: string, textId: number): 
 
   const text = (field: number): string | null => {
     const h = inBank(rom.readWord(header + field));
-    return h === null ? null : readFarText(rom, h);
+    if (h === null) return null;
+    const direct = readFarText(rom, h);
+    if (direct !== null) return direct;
+    // RocketHideoutB4FRocketAfterBattleText is text_asm; ld hl, .Text; call PrintText;
+    // jp TextScriptEnd (scripts/RocketHideoutB4F.asm). Resolve that one-level wrapper like TX_FAR.
+    if (rom.readByte(h) !== TX_ASM || rom.readByte(h + 1) !== LD_HL_NN) return null;
+    const child = inBank(rom.readWord(h + 2));
+    return child === null ? null : readFarText(rom, child);
   };
   const label = (field: number): string => {
     const addr = rom.readWord(header + field);
@@ -2050,7 +2110,9 @@ export function extractMap(
     if (w.destMapId === 0xFF) {
       destMap = resolveLastMap(mapName);
     } else {
-      destMap = MAP_ID_TO_NAME[w.destMapId] || `UnknownMap_${w.destMapId}`;
+      // B1F's return warp names map $87; preserve CeladonCity's separate $87 door as UnknownMap_135.
+      destMap = mapName === 'RocketHideoutB1F' && w.destMapId === 0x87
+        ? 'GameCorner' : MAP_ID_TO_NAME[w.destMapId] || `UnknownMap_${w.destMapId}`;
     }
     return {
       x: w.x,
@@ -2244,6 +2306,9 @@ export function resolveLastMap(mapName: string): string {
     VermilionGym: 'VermilionCity',
     CeladonGym: 'CeladonCity',
     GameCorner: 'CeladonCity',
+    RocketHideoutB1F: 'CeladonCity',
+    RocketHideoutB4F: 'CeladonCity',
+    RocketHideoutElevator: 'CeladonCity',
     GameCornerPrizeRoom: 'CeladonCity',
     // scripts/Route5Gate.asm has no wLastMap write, but its only doors lead to Route 5 (LAST_MAP warps)
     Route5Gate: 'Route5',

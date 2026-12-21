@@ -20,8 +20,9 @@ import { updateSprites, recordStepForPikachu, spriteTable } from './sprites';
 import { hasFlag, setFlag, getMapScript, setMapScript, isPikachuMapScriptActive,
   setPikachuMapScriptActive } from '../events';
 import { setJoyIgnore } from '../input/joy_ignore';
+import { playSFX } from '../audio';
 import { itemBallScript, hiddenItemScript } from './item_pickup';
-import { toggleableObjectIndex } from './toggleable_objects';
+import { TOGGLE, toggleableObjectIndex } from './toggleable_objects';
 import { encounterStep } from '../battle/encounter';
 import { isNoEncounters } from '../debug';
 import { shouldPikachuFollow } from '../pikachu';
@@ -43,6 +44,7 @@ import '../story/machine_gifts';
 import '../story/celadon_gifts';
 import '../story/celadon_mansion';
 import '../story/celadon_mart';
+import '../story/rocket_hideout_b4f';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
 import '../story/celadon_gym';
@@ -91,7 +93,8 @@ import {
   buildOaksLabRivalBattleScript,
 } from '../story/oaks_lab';
 import { elevatorConfig, initializeElevatorMats, type ElevatorWarpOrigin } from './elevator';
-import { selectLuckySlotHiddenEventIndex } from '../story/game_corner';
+import { GAME_CORNER_ROCKET_BATTLE, GAME_CORNER_ROCKET_EXIT, gameCornerRocketWonScript,
+  selectLuckySlotHiddenEventIndex } from '../story/game_corner';
 import '../story/game_corner_prize_room';
 
 // ── Types ─────────────────────────────────────────────────────────────
@@ -142,6 +145,7 @@ export interface OverworldDeps {
 export type OverworldAction =
   | { type: 'repelExpired' }
   | { type: 'vermilionGymDoorRedraw'; open: boolean }
+  | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; resume: 'mapScript' }
   | { type: 'pikachuEmotion' }
   | { type: 'textbox'; text: string; call?: 'text' | 'printText'; autoBox?: boolean; program?: string }
   | { type: 'script'; commands: ScriptCommand[] }
@@ -161,6 +165,7 @@ const DIR_TO_CONN = {
   left: 'west',
   right: 'east',
 } as const;
+const ROCKET_HIDEOUT_PLAYER_SPINNING = 3;
 
 /** Create a fresh OverworldState. */
 export function createOverworldState(): OverworldState {
@@ -264,7 +269,22 @@ export function updateOverworld(
     }
   }
 
-  player.update(gameMap, npcs, undefined, sprites, () => spriteTable(player, npcs, pikachuFollower));
+  if (player.isSpinnerCompletionPass) {
+    player.finishSpinner();
+    player.runSpinnerCompletionPass(sprites);
+    setMapScript(deps.currentMapName, TRAINER_SCRIPT.DEFAULT);
+  } else if (player.isSpinning && !player.isMoving) {
+    const input = player.nextSpinnerInput();
+    if (!input) throw new Error('spinner script reached input with no simulated direction remaining');
+    player.simulatedPass(input.entry, input.collide, sprites, gameMap, npcs,
+      () => spriteTable(player, npcs, pikachuFollower));
+  } else {
+    if (player.isSpinning && player.isMoving && !player.consumeSpinnerMovementPassReady()) {
+      player.spinnerArrowTick(gameMap, true);
+      return null; // CopyVideoData's four DelayFrames finish before this movement pass resumes.
+    }
+    player.update(gameMap, npcs, undefined, sprites, () => spriteTable(player, npcs, pikachuFollower));
+  }
 
   // Deferred Pikachu spawn: show Pikachu on the player's first step after a blackout warp
   // (doorExitStep handles this for normal door exits, but blackout skips that system)
@@ -280,14 +300,15 @@ export function updateOverworld(
   }
 
   // Collision-based warp: player is on a non-instant warp tile and pressed into
-  // a wall/edge. CheckWarpsCollision applies ExtraWarpCheck on both function 1
-  // and function 2 maps (home/overworld.asm:211-221).
+  // a wall/edge. Apply the function 2 carpet test to the supported ship path and B1F.
   if (ow.standingOnWarp && player.justCollided) {
     const warp = gameMap.getWarpAt(player.tileX, player.tileY);
     const extraCheck = gameMap.usesFunction1WarpCheck()
       ? gameMap.isFacingOutOfMap(player.tileX, player.tileY, player.direction)
-      : !gameMap.usesExtraWarpCheck()
-        || gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
+      : gameMap.usesFunction2CarpetCheck()
+        ? gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction)
+        : !gameMap.usesExtraWarpCheck()
+          || gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
     if (warp && extraCheck) {
       ow.standingOnWarp = false;
       ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
@@ -373,12 +394,6 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
   const { currentMapName } = deps;
 
   if ('npc' in interaction) {
-    // Checkpoint 01 leaves the Rocket's battle text_asm for 04. Its empty extracted
-    // dialogue intentionally ends here instead of falling back to the ROM text.
-    if (currentMapName === 'GameCorner' && interaction.npc.data.id === 'rocket') {
-      ow.interactedNpc = null;
-      return null;
-    }
     ow.interactedNpc = interaction.npc;
     const npcData = interaction.npc.data;
 
@@ -458,21 +473,75 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     }
     if (ow.curMapLoaded1) {
       ow.curMapLoaded1 = false;
-      if (!hasFlag('EVENT_FOUND_ROCKET_HIDEOUT')) deps.gameMap.replaceBlock(8, 2, 0x2a);
+      if (!hasFlag('EVENT_FOUND_ROCKET_HIDEOUT'))
+        return { type: 'mapBlockRedraw', x: 8, y: 2, block: 0x2a, resume: 'mapScript' };
+    }
+    const mapScript = getMapScript('GameCorner');
+    if (mapScript === GAME_CORNER_ROCKET_BATTLE) {
+      if (battleLost) {
+        setJoyIgnore('none');
+        setMapScript('GameCorner', 0);
+        return null;
+      }
+      return { type: 'script', commands: gameCornerRocketWonScript(player.mapStepX, player.mapStepY) };
+    }
+    if (mapScript === GAME_CORNER_ROCKET_EXIT) {
+      const rocket = npcs.find(npc => npc.data.id === 'rocket');
+      if (rocket?.movement.scripted) return null;
+      return { type: 'script', commands: [
+        { type: 'joyIgnore', mask: 'none' },
+        { type: 'hideObject', toggle: TOGGLE.GAME_CORNER_ROCKET },
+        { type: 'callback', fn: () => {
+          ow.curMapLoaded1 = true;
+          ow.curMapLoaded2 = true;
+          setMapScript('GameCorner', 0);
+        } },
+      ] };
+    }
+  }
+  if (currentMapName === 'RocketHideoutB1F' && ow.curMapLoaded1) {
+    ow.curMapLoaded1 = false;
+    const entered = hasFlag('EVENT_ENTERED_ROCKET_HIDEOUT');
+    const defeatedRocket5 = hasFlag('EVENT_BEAT_ROCKET_HIDEOUT_1_TRAINER_4');
+    return { type: 'mapBlockRedraw', x: 12, y: 8, block: entered || defeatedRocket5 ? 0x0e : 0x54,
+      ...(defeatedRocket5 && !entered ? { sound: 'go_inside' } : {}), resume: 'mapScript' };
+  }
+  if (currentMapName === 'RocketHideoutB2F' || currentMapName === 'RocketHideoutB3F') {
+    const script = getMapScript(currentMapName);
+    if (script === ROCKET_HIDEOUT_PLAYER_SPINNING) {
+      if (player.spinnerDone) {
+        setJoyIgnore('none');
+        player.beginSpinnerCompletionPass();
+      } else {
+        player.spinnerArrowTick(deps.gameMap);
+      }
+      return null;
+    }
+    if (script === TRAINER_SCRIPT.DEFAULT) {
+      const movement = deps.gameMap.getSpinnerMovementAt(player.mapStepX, player.mapStepY);
+      if (movement) {
+        player.startSpinner(movement);
+        playSFX('arrow_tiles');
+        setMapScript(currentMapName, ROCKET_HIDEOUT_PLAYER_SPINNING);
+        return null;
+      }
     }
   }
   if (ow.doorExitStep) return null;
-  if (currentMapName === 'CeladonMartElevator') {
-    const config = elevatorConfig(currentMapName)!;
+  const elevator = elevatorConfig(currentMapName);
+  if (elevator) {
     if (ow.curMapLoaded1) {
       ow.curMapLoaded1 = false;
-      initializeElevatorMats(deps.gameMap, config, ow.warpOrigin);
+      initializeElevatorMats(deps.gameMap, elevator, ow.warpOrigin);
     }
     if (ow.elevatorShakeArmed) {
       ow.elevatorShakeArmed = false;
       return { type: 'script', commands: [{ type: 'elevatorShake' }] };
     }
   }
+  if (currentMapName === 'RocketHideoutB4F'
+    && hasFlag('EVENT_BEAT_ROCKET_HIDEOUT_4_TRAINER_2')
+    && getMapScript(currentMapName) === TRAINER_SCRIPT.DEFAULT) return null;
   if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
     ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.
     const open = hasFlag('EVENT_2ND_LOCK_OPENED');

@@ -1,0 +1,769 @@
+{
+  "maps": {
+    "RocketHideoutB2F": {
+      "arrows": [
+        {
+          "x": 4,
+          "y": 9,
+          "movementPointer": 20410
+        },
+        {
+          "x": 4,
+          "y": 11,
+          "movementPointer": 20413
+        },
+        {
+          "x": 4,
+          "y": 15,
+          "movementPointer": 20416
+        },
+        {
+          "x": 4,
+          "y": 16,
+          "movementPointer": 20421
+        },
+        {
+          "x": 4,
+          "y": 19,
+          "movementPointer": 20410
+        },
+        {
+          "x": 4,
+          "y": 22,
+          "movementPointer": 20428
+        },
+        {
+          "x": 5,
+          "y": 14,
+          "movementPointer": 20433
+        },
+        {
+          "x": 6,
+          "y": 22,
+          "movementPointer": 20438
+        },
+        {
+          "x": 6,
+          "y": 24,
+          "movementPointer": 20441
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "movementPointer": 20444
+        },
+        {
+          "x": 8,
+          "y": 12,
+          "movementPointer": 20447
+        },
+        {
+          "x": 8,
+          "y": 15,
+          "movementPointer": 20441
+        },
+        {
+          "x": 8,
+          "y": 19,
+          "movementPointer": 20444
+        },
+        {
+          "x": 8,
+          "y": 23,
+          "movementPointer": 20450
+        },
+        {
+          "x": 9,
+          "y": 14,
+          "movementPointer": 20455
+        },
+        {
+          "x": 9,
+          "y": 22,
+          "movementPointer": 20455
+        },
+        {
+          "x": 10,
+          "y": 9,
+          "movementPointer": 20458
+        },
+        {
+          "x": 10,
+          "y": 10,
+          "movementPointer": 20461
+        },
+        {
+          "x": 10,
+          "y": 15,
+          "movementPointer": 20466
+        },
+        {
+          "x": 10,
+          "y": 17,
+          "movementPointer": 20471
+        },
+        {
+          "x": 10,
+          "y": 19,
+          "movementPointer": 20476
+        },
+        {
+          "x": 10,
+          "y": 25,
+          "movementPointer": 20413
+        },
+        {
+          "x": 11,
+          "y": 14,
+          "movementPointer": 20483
+        },
+        {
+          "x": 11,
+          "y": 16,
+          "movementPointer": 20490
+        },
+        {
+          "x": 11,
+          "y": 18,
+          "movementPointer": 20455
+        },
+        {
+          "x": 12,
+          "y": 9,
+          "movementPointer": 20495
+        },
+        {
+          "x": 12,
+          "y": 11,
+          "movementPointer": 20498
+        },
+        {
+          "x": 12,
+          "y": 13,
+          "movementPointer": 20503
+        },
+        {
+          "x": 12,
+          "y": 17,
+          "movementPointer": 20508
+        },
+        {
+          "x": 13,
+          "y": 10,
+          "movementPointer": 20513
+        },
+        {
+          "x": 13,
+          "y": 12,
+          "movementPointer": 20518
+        },
+        {
+          "x": 13,
+          "y": 16,
+          "movementPointer": 20521
+        },
+        {
+          "x": 13,
+          "y": 18,
+          "movementPointer": 20526
+        },
+        {
+          "x": 13,
+          "y": 19,
+          "movementPointer": 20531
+        },
+        {
+          "x": 13,
+          "y": 22,
+          "movementPointer": 20540
+        },
+        {
+          "x": 13,
+          "y": 23,
+          "movementPointer": 20545
+        },
+        {
+          "x": 14,
+          "y": 17,
+          "movementPointer": 20552
+        },
+        {
+          "x": 15,
+          "y": 16,
+          "movementPointer": 20455
+        },
+        {
+          "x": 16,
+          "y": 14,
+          "movementPointer": 20555
+        },
+        {
+          "x": 16,
+          "y": 16,
+          "movementPointer": 20558
+        },
+        {
+          "x": 16,
+          "y": 18,
+          "movementPointer": 20561
+        },
+        {
+          "x": 17,
+          "y": 10,
+          "movementPointer": 20564
+        },
+        {
+          "x": 17,
+          "y": 11,
+          "movementPointer": 20571
+        }
+      ],
+      "movementLists": {
+        "5003": [
+          128,
+          2,
+          16,
+          4,
+          128,
+          2,
+          255
+        ],
+        "5012": [
+          32,
+          10,
+          64,
+          2,
+          255
+        ],
+        "5017": [
+          32,
+          10,
+          64,
+          4,
+          255
+        ],
+        "5021": [
+          16,
+          1,
+          128,
+          2,
+          255
+        ],
+        "5026": [
+          16,
+          1,
+          255
+        ],
+        "5029": [
+          128,
+          2,
+          16,
+          2,
+          255
+        ],
+        "5033": [
+          64,
+          2,
+          16,
+          4,
+          64,
+          2,
+          32,
+          3,
+          255
+        ],
+        "5041": [
+          32,
+          6,
+          64,
+          4,
+          32,
+          5,
+          255
+        ],
+        "5048": [
+          64,
+          2,
+          255
+        ],
+        "5051": [
+          64,
+          5,
+          255
+        ],
+        "5054": [
+          16,
+          1,
+          128,
+          2,
+          32,
+          4,
+          255
+        ],
+        "4FBA": [
+          32,
+          2,
+          255
+        ],
+        "4FBD": [
+          16,
+          4,
+          255
+        ],
+        "4FC0": [
+          64,
+          4,
+          16,
+          4,
+          255
+        ],
+        "4FC5": [
+          64,
+          4,
+          16,
+          4,
+          64,
+          1,
+          255
+        ],
+        "4FCC": [
+          32,
+          2,
+          64,
+          3,
+          255
+        ],
+        "4FD1": [
+          128,
+          2,
+          16,
+          4,
+          255
+        ],
+        "4FD6": [
+          64,
+          2,
+          255
+        ],
+        "4FD9": [
+          64,
+          4,
+          255
+        ],
+        "4FDC": [
+          32,
+          6,
+          255
+        ],
+        "4FDF": [
+          64,
+          1,
+          255
+        ],
+        "4FE2": [
+          32,
+          6,
+          64,
+          4,
+          255
+        ],
+        "4FE7": [
+          128,
+          2,
+          255
+        ],
+        "4FEA": [
+          32,
+          8,
+          255
+        ],
+        "4FED": [
+          32,
+          8,
+          64,
+          1,
+          255
+        ],
+        "4FF2": [
+          32,
+          8,
+          64,
+          6,
+          255
+        ],
+        "4FF7": [
+          64,
+          2,
+          16,
+          4,
+          255
+        ],
+        "4FFC": [
+          64,
+          2,
+          16,
+          4,
+          64,
+          2,
+          255
+        ],
+        "500A": [
+          128,
+          2,
+          16,
+          4,
+          255
+        ],
+        "500F": [
+          32,
+          10,
+          255
+        ],
+        "501C": [
+          64,
+          2,
+          16,
+          2,
+          255
+        ],
+        "502E": [
+          128,
+          2,
+          32,
+          2,
+          255
+        ],
+        "503C": [
+          128,
+          2,
+          32,
+          4,
+          255
+        ],
+        "504B": [
+          64,
+          1,
+          255
+        ],
+        "504E": [
+          64,
+          3,
+          255
+        ],
+        "505B": [
+          32,
+          10,
+          64,
+          2,
+          32,
+          5,
+          255
+        ]
+      }
+    },
+    "RocketHideoutB3F": {
+      "arrows": [
+        {
+          "x": 10,
+          "y": 13,
+          "movementPointer": 21355
+        },
+        {
+          "x": 10,
+          "y": 19,
+          "movementPointer": 21324
+        },
+        {
+          "x": 11,
+          "y": 18,
+          "movementPointer": 21331
+        },
+        {
+          "x": 12,
+          "y": 11,
+          "movementPointer": 21336
+        },
+        {
+          "x": 12,
+          "y": 17,
+          "movementPointer": 21339
+        },
+        {
+          "x": 12,
+          "y": 20,
+          "movementPointer": 21346
+        },
+        {
+          "x": 13,
+          "y": 16,
+          "movementPointer": 21355
+        },
+        {
+          "x": 14,
+          "y": 11,
+          "movementPointer": 21358
+        },
+        {
+          "x": 14,
+          "y": 15,
+          "movementPointer": 21355
+        },
+        {
+          "x": 14,
+          "y": 17,
+          "movementPointer": 21361
+        },
+        {
+          "x": 14,
+          "y": 19,
+          "movementPointer": 21366
+        },
+        {
+          "x": 15,
+          "y": 16,
+          "movementPointer": 21358
+        },
+        {
+          "x": 15,
+          "y": 18,
+          "movementPointer": 21371
+        },
+        {
+          "x": 16,
+          "y": 13,
+          "movementPointer": 21374
+        },
+        {
+          "x": 17,
+          "y": 12,
+          "movementPointer": 21371
+        },
+        {
+          "x": 18,
+          "y": 16,
+          "movementPointer": 21377
+        }
+      ],
+      "movementLists": {
+        "5353": [
+          128,
+          4,
+          16,
+          4,
+          255
+        ],
+        "5358": [
+          32,
+          2,
+          255
+        ],
+        "5362": [
+          16,
+          4,
+          64,
+          2,
+          16,
+          2,
+          64,
+          3,
+          255
+        ],
+        "5371": [
+          16,
+          4,
+          64,
+          2,
+          255
+        ],
+        "5376": [
+          16,
+          4,
+          64,
+          4,
+          255
+        ],
+        "5381": [
+          64,
+          1,
+          255
+        ],
+        "536B": [
+          16,
+          4,
+          255
+        ],
+        "534C": [
+          16,
+          4,
+          64,
+          4,
+          16,
+          4,
+          255
+        ],
+        "535B": [
+          16,
+          4,
+          64,
+          2,
+          16,
+          2,
+          255
+        ],
+        "536E": [
+          16,
+          2,
+          255
+        ],
+        "537B": [
+          128,
+          4,
+          255
+        ],
+        "537E": [
+          64,
+          2,
+          255
+        ]
+      }
+    }
+  },
+  "facility": [
+    {
+      "sourceAddress": 20775,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 37376,
+      "destinationTile": 32,
+      "animatedTile": 0
+    },
+    {
+      "sourceAddress": 20791,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 37392,
+      "destinationTile": 33,
+      "animatedTile": 1
+    },
+    {
+      "sourceAddress": 20807,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 37632,
+      "destinationTile": 48,
+      "animatedTile": 2
+    },
+    {
+      "sourceAddress": 20823,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 37648,
+      "destinationTile": 49,
+      "animatedTile": 3
+    },
+    {
+      "sourceAddress": 29680,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 37376,
+      "destinationTile": 32,
+      "animatedTile": null
+    },
+    {
+      "sourceAddress": 29696,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 37392,
+      "destinationTile": 33,
+      "animatedTile": null
+    },
+    {
+      "sourceAddress": 29936,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 37632,
+      "destinationTile": 48,
+      "animatedTile": null
+    },
+    {
+      "sourceAddress": 29952,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 37648,
+      "destinationTile": 49,
+      "animatedTile": null
+    }
+  ],
+  "gym": [
+    {
+      "sourceAddress": 20791,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 37824,
+      "destinationTile": 60,
+      "animatedTile": 1
+    },
+    {
+      "sourceAddress": 20823,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 37840,
+      "destinationTile": 61,
+      "animatedTile": 3
+    },
+    {
+      "sourceAddress": 20775,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 38080,
+      "destinationTile": 76,
+      "animatedTile": 0
+    },
+    {
+      "sourceAddress": 20807,
+      "count": 1,
+      "sourceBank": 17,
+      "destinationAddress": 38096,
+      "destinationTile": 77,
+      "animatedTile": 2
+    },
+    {
+      "sourceAddress": 17408,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 37824,
+      "destinationTile": 60,
+      "animatedTile": null
+    },
+    {
+      "sourceAddress": 17424,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 37840,
+      "destinationTile": 61,
+      "animatedTile": null
+    },
+    {
+      "sourceAddress": 17664,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 38080,
+      "destinationTile": 76,
+      "animatedTile": null
+    },
+    {
+      "sourceAddress": 17680,
+      "count": 1,
+      "sourceBank": 26,
+      "destinationAddress": 38096,
+      "destinationTile": 77,
+      "animatedTile": null
+    }
+  ],
+  "facingDirections": [
+    8,
+    12,
+    4,
+    0
+  ]
+}

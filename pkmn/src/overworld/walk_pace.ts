@@ -26,6 +26,8 @@ export class PassClock {
   private frame = 0;
   private held = 0;
 
+  get delayRemaining(): number { return this.held; }
+
   /** One frame. True when a pass runs on it: the second frame of each pair. */
   tick(): boolean {
     if (this.held > 0) {
@@ -204,6 +206,8 @@ export class PlayerWalk {
   hopPass = -1;
   /** The direction of the current movement. */
   stepDir: Direction = 'down';
+  /** BIT_SPINNING suppresses the player's walk-frame counter and standing/walking image. */
+  spinning = false;
 
   // Set by the pass just run
   startedStep = false;
@@ -542,12 +546,12 @@ export class PlayerWalk {
    *  the walk animation runs whenever a direction is pressed or a step is under way. */
   private spriteUpdate(): void {
     if (this.moving) {
-      this.anim.tick();
+      if (!this.spinning) this.anim.tick();
       return;
     }
     if (this.movingDir) {
       this.facing = this.movingDir;
-      this.anim.tick();
+      if (!this.spinning) this.anim.tick();
     } else {
       this.anim.reset();
     }

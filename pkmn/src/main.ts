@@ -6,6 +6,7 @@ import { elevatorConfig, renderElevatorScene, selectElevatorFloor } from './over
 import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse, isOutsideMap } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
+import { MapBlockRedraw } from './overworld/map_block_redraw';
 import { FieldMoveReturn } from './overworld/field_move_return';
 import { CutSequence } from './overworld/cut_sequence';
 import { loadCutData, getCutData, getCutTileInFront } from './overworld/cut';
@@ -174,7 +175,7 @@ import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreM
   getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
   getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, getSecondLockTrashCanPair,
   restoreSecondLockTrashCanPair, setNoNpcFacePlayer } from "./events";
-import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, restoreToggleableObjectFlags,
+import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, getToggleableObjectCount, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
 import { loadPrizeRoomData } from './story/prize_room_data';
@@ -250,7 +251,8 @@ type GameState =
   | "field_move_return"
   | "escape_rope"
   | "cut"
-  | "gym_door_redraw";
+  | "gym_door_redraw"
+  | "map_block_redraw";
 let state: GameState = "title_screen";
 let pikachuEmotionFromScript = false;
 let stateBeforeMenu: GameState = "overworld"; // where to return after start_menu/textbox
@@ -268,6 +270,8 @@ let cutSequence: CutSequence | null = null;
 let escapeRopeLoading = false;
 let vermilionGymDoorRedraw: VermilionGymDoorRedraw | null = null;
 let vermilionGymDoorPassPending = false;
+let mapBlockRedraw: MapBlockRedraw | null = null;
+let mapBlockRedrawResume: 'script' | 'mapScript' | null = null;
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "p") {
@@ -670,6 +674,7 @@ async function init(): Promise<void> {
  * picture on screen when Init begins.
  */
 function cartridgeInit(previous: (() => void) | null): void {
+  spinnerPassContinuation = null;
   resetTileAnimationForCartridge();
   setAnimatedTilePixels(new Uint8Array(16), new Uint8Array(16));
   sessionRandom.hRandomAdd = 0; sessionRandom.hRandomSub = 0;
@@ -719,6 +724,7 @@ function writeSave(): void {
     getMapPalOffset(),
     ow.warpOrigin,
     playerCoins,
+    getToggleableObjectCount(),
   );
 }
 
@@ -804,7 +810,14 @@ async function loadSavedGame(): Promise<void> {
   restoreFirstLockTrashCanIndex(saved.firstLockTrashCanIndex ?? 0); // C1 checkpoint-03; absent in older saves means 0
   restoreSecondLockTrashCanPair(saved.secondLockTrashCanPair ?? [0, 0]); // C3 checkpoint-05; absent in older saves means [0, 0]
   // A save from before V5c checkpoint-03b has no flags: derive them from its keys and events (restored above).
-  restoreToggleableObjectFlags(saved.toggleableObjectFlags ?? legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
+  if (saved.toggleableObjectFlags) {
+    // D4 checkpoint-06a adds eight B4F rows before later maps in the global index table.
+    // Older V2 saves have 231 rows with no count; keep their existing later-map bits in place.
+    restoreToggleableObjectFlags(saved.toggleableObjectFlags,
+      saved.toggleableObjectCount ?? getToggleableObjectCount() - 8);
+  } else {
+    restoreToggleableObjectFlags(legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
+  }
   restorePikachuHappiness(saved.pikachuHappiness ?? 90, saved.pikachuMood ?? 128);
   restoreNames(saved.playerName, saved.rivalName);
   restorePlayerId(saved.playerId);
@@ -941,8 +954,21 @@ function startTrainerBattle(
   if (!trainerClass || partyIndex >= trainerClass.parties.length) throw new Error(`Invalid trainer: ${trainerClassName}[${partyIndex}]`);
   const partyMembers = trainerClass.parties[partyIndex] as TrainerPartyMember[];
   engagedTrainer = opts.engaged ?? null;
+  const endBattleTextAsm = opts.endBattleLabels?.win === 'RocketHideoutB1FRocket5EndBattleText'
+    ? { label: 'RocketHideoutB1FRocket5EndBattleText',
+        run: () => { setFlag('EVENT_BEAT_ROCKET_HIDEOUT_1_TRAINER_4'); return 'RocketHideoutB1FRocket5EndBattleText.prompt_end'; } }
+    : opts.endBattleLabels?.win === 'RocketHideoutB4FRocketEndBattleText'
+      ? { label: 'RocketHideoutB4FRocketEndBattleText', run: () => {
+          setFlag('EVENT_BEAT_ROCKET_HIDEOUT_4_TRAINER_2');
+          setFlag('EVENT_ROCKET_DROPPED_LIFT_KEY');
+          showObject(TOGGLE.ROCKET_HIDEOUT_B4F_ITEM_5);
+          const liftKey = npcs.find(npc => npc.data.id === 'lift_key');
+          if (liftKey) liftKey.hidden = false;
+          return 'RocketHideoutB4FRocketEndBattleText.prompt_end';
+        } }
+      : undefined;
   const encounter: LiveBattleEncounter = {kind:'trainer',trainerClass:trainerClassName,partyIndex,
-    endBattleText:opts.endBattleLabels,gymLeaderNo:opts.gymLeaderNo ?? 0};
+    endBattleText:opts.endBattleLabels, ...(endBattleTextAsm ? { endBattleTextAsm } : {}), gymLeaderNo:opts.gymLeaderNo ?? 0};
   beginBattleEntry(true, partyMembers, trainerClass.id+200, opts.gymLeaderNo ?? 0, () => {
     startBattleEngine();
   }, encounter);
@@ -1482,6 +1508,11 @@ const MAP_MUSIC: Record<string, string> = {
   CeruleanCity: 'cities2',
   CeladonCity: 'celadon',
   GameCorner: 'gamecorner',
+  RocketHideoutB1F: 'dungeon1',
+  RocketHideoutB2F: 'dungeon1',
+  RocketHideoutB3F: 'dungeon1',
+  RocketHideoutB4F: 'dungeon1',
+  RocketHideoutElevator: 'dungeon1',
   GameCornerPrizeRoom: 'celadon',
   CeladonMansion1F: 'celadon',
   CeladonMansion2F: 'celadon',
@@ -2143,7 +2174,14 @@ const tickClock = new TickClock(targetFps);
 // ASM's OverworldLoop does (overworld/walk_pace.ts, DECISIONS #36). Text, waits, fades,
 // audio and battles keep counting frames.
 const passClock = new PassClock();
+let spinnerPassContinuation: (() => void) | null = null;
 const PASS_STATES: ReadonlySet<GameState> = new Set<GameState>(["overworld", "script"]);
+
+function deferSpinnerPass(frames: number, continuation: () => void): void {
+  if (spinnerPassContinuation) throw new Error('spinner pass is already waiting on tile copies');
+  spinnerPassContinuation = continuation;
+  passClock.delay(frames);
+}
 let prevTickInPassState = false;
 
 let fpsDisplayTimer = 0;
@@ -2185,7 +2223,7 @@ function overworldDeps(): OverworldDeps {
 function reloadMapDataForMenu(): void {
   gameMap.reloadTilePatterns();
   if (currentMapName === 'VermilionGym') ow.curMapLoaded2 = true;
-  else if (currentMapName === 'GameCorner') ow.curMapLoaded1 = true;
+  else if (currentMapName === 'GameCorner' || currentMapName === 'RocketHideoutB1F' || currentMapName === 'RocketHideoutB4F') ow.curMapLoaded1 = true;
 }
 
 // Trainer sight (A1c): the bubble over the engaged trainer, and the walk-up to start when
@@ -2242,6 +2280,10 @@ function restOfPassBody(deps: OverworldDeps): void {
     openStartMenu();
   } else {
     const action = runOverworld(deps, ow);
+    if (player.takeSpinnerCopyDelayRequest()) {
+      deferSpinnerPass(4, () => restOfPass(deps));
+      return;
+    }
     if (action) handleOverworldAction(action);
     passClock.delay(player.takeFrameDelay()); // Delay3 after a ledge hop lands
   }
@@ -2265,7 +2307,14 @@ function runOverworldFrame(isPass: boolean): boolean {
     const mapAction = runMapScript(deps, ow);
     if (mapAction) {
       handleOverworldAction(mapAction);
-      if (mapAction.type !== 'vermilionGymDoorRedraw' && !pendingEngage) player.cancelPrepared();
+      if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage) player.cancelPrepared();
+      return true;
+    }
+    if (player.takeSpinnerCopyDelayRequest()) {
+      deferSpinnerPass(4, () => {
+        readJoypad(player.simulating);
+        restOfPass(deps);
+      });
       return true;
     }
     readJoypad(player.simulating);
@@ -2280,7 +2329,22 @@ function finishVermilionGymDoorPass(): void {
   const mapAction = player.mapScriptBoundary ? runMapScript(deps, ow) : null;
   if (mapAction) {
     handleOverworldAction(mapAction);
-    if (mapAction.type !== 'vermilionGymDoorRedraw' && !pendingEngage) player.cancelPrepared();
+    if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage) player.cancelPrepared();
+    return;
+  }
+  readJoypad(player.simulating);
+  restOfPass(deps);
+}
+
+/** Continue the map-script pass after ReplaceTileBlock's final RedrawMapView delay. */
+function finishMapBlockRedrawPass(): void {
+  state = 'overworld';
+  const deps = overworldDeps();
+  const mapAction = runMapScript(deps, ow, true);
+  if (mapAction) {
+    handleOverworldAction(mapAction);
+    if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage)
+      player.cancelPrepared();
     return;
   }
   readJoypad(player.simulating);
@@ -2447,7 +2511,14 @@ function gameTick(): void {
   const sessionOwnInput = state === 'dex' || state === 'slot_machine' || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
-  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
+  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'map_block_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
+
+  if (spinnerPassContinuation && passClock.delayRemaining === 0) {
+    const resume = spinnerPassContinuation;
+    spinnerPassContinuation = null;
+    resume();
+    return;
+  }
 
   if (state === "splash") {
     // Waiting for mouse click — no game logic
@@ -2727,6 +2798,16 @@ function gameTick(): void {
         vermilionGymDoorPassPending = false;
         finishVermilionGymDoorPass();
       }
+    }
+  } else if (state === 'map_block_redraw') {
+    const redraw = mapBlockRedraw;
+    if (!redraw) throw new Error('map block redraw state is missing');
+    if (redraw.tick()) {
+      mapBlockRedraw = null;
+      const resume = mapBlockRedrawResume;
+      mapBlockRedrawResume = null;
+      if (resume === 'script') state = 'script';
+      else finishMapBlockRedrawPass();
     }
   } else if (state === 'escape_rope') {
     const animation = escapeRope;
@@ -3048,6 +3129,9 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
   }
   if (scriptAction) {
     switch (scriptAction.type) {
+      case 'mapBlockRedraw':
+        beginMapBlockRedraw(scriptAction.x, scriptAction.y, scriptAction.block, scriptAction.sound, 'script');
+        break;
       case 'overworldStep': {
         const action = handleStepComplete(overworldDeps(), ow, true);
         if (action) handleOverworldAction(action);
@@ -3362,6 +3446,8 @@ function gameLoop(now = 0): void {
     renderFieldMoveReturn();
   } else if (state === 'gym_door_redraw') {
     renderOverworldScene(player.getCameraX(), player.getCameraY());
+  } else if (state === 'map_block_redraw') {
+    renderOverworldScene(player.getCameraX(), player.getCameraY());
   } else if (state === 'escape_rope') {
     renderEscapeRopeScene();
   } else if (state === "party_menu") {
@@ -3606,6 +3692,13 @@ function renderPikachuEmotionScene(): void {
 }
 
 /** Handle an action returned by the overworld controller. */
+function beginMapBlockRedraw(x: number, y: number, block: number, sound: string | undefined,
+  resume: 'script' | 'mapScript'): void {
+  mapBlockRedraw = new MapBlockRedraw(gameMap, player, { x, y, block, ...(sound ? { sound } : {}) });
+  mapBlockRedrawResume = resume;
+  state = 'map_block_redraw';
+}
+
 function handleOverworldAction(action: OverworldAction): void {
   switch (action.type) {
     case 'vermilionGymDoorRedraw':
@@ -3613,6 +3706,9 @@ function handleOverworldAction(action: OverworldAction): void {
       if (vermilionGymDoorRedraw.done) throw new Error('visible Vermilion Gym door redraw completed before it started');
       vermilionGymDoorPassPending = true;
       state = 'gym_door_redraw';
+      break;
+    case 'mapBlockRedraw':
+      beginMapBlockRedraw(action.x, action.y, action.block, action.sound, action.resume === 'mapScript' ? 'mapScript' : 'script');
       break;
     case 'pikachuEmotion':
       startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction,
