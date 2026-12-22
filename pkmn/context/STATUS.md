@@ -12,11 +12,11 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Claude checks and closes D4 checkpoint-06a**: note 318 §34 has the to-do list (Claude's ASM check, Grok's five lows from §33, the gates). Then Claude briefs 06b (Jessie & James, Giovanni, the SILPH SCOPE) as §35, with prompts 334 and 335. 06a is committed as reviewed (Grok PASS) but not yet closed. After 06b comes one muted browser look covering 05–06b (the user's plan), then the walkthrough (07). Prompts use `tools/browser-driver.mjs`, a 30-minute browser cap, a fixed work order and a three-attempt stop rule. Checkpoints 01–05 are closed (note 318 §8, §12, §16, §20, §25, §30). The Game Corner, coins, Prize Room, slot machine, the guard, the poster, Hideout B1F, the spinners and B2F–B3F are done. The plan is note 318; roles are DECISIONS #209.
-> Field SOFTBOILED waits for F2 (the user, DECISIONS #207). From D4 on, the Silph Scope plus Tower 6F's Marowak throws until D5 (note 318 §1.3); keep agents and the walkthrough away from it.
-> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 334. Next decision number: 210.
+> **⚠ Next: close D5 checkpoint-02** (note 337 §11, committed `fa60d48` as reviewed). Claude closes Grok's four low test gaps and fixes B4F's missing opening joypad mask, then briefs 03 (Mr. Fuji and the POKé FLUTE). Checkpoint-01 is closed (note 337 §6–§8): the Scope's Tower 6F crash is gone. D5 is planned (note 337, DECISIONS #211): 01 the unveiling on 6F, which closes the Scope's crash (#209); 02 Tower 7F; 03 Mr. Fuji and the POKé FLUTE; 04 the walkthrough. Browser looks use `tools/browser-driver.mjs` with a 30-minute cap.
+> Field SOFTBOILED waits for F2 (the user, DECISIONS #207). Talking to Mr. Fuji in his house does nothing until 03.
+> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 342. Next decision number: 212.
 
-**Last updated:** 2026-12-19 (local) · **Phase:** **D4 (the Rocket Hideout) is in progress**: checkpoints 01–05 closed (note 318, DECISIONS #209); D3 is complete (#208; 20 of 36 milestones). 119 runtime-wired maps, 121 extracted.
+**Last updated:** 2026-12-20 (local) · **Phase:** **D4 (the Rocket Hideout) is complete** (DECISIONS #210; 21 of 36 milestones); D5 is planned (note 337, #211), checkpoint-01 closed, 02 reviewed. 124 runtime-wired maps, 124 extracted.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -66,7 +66,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 339 JSON → `data/`; static 545 PNG + 8 tilemaps + 339 JSON mirror (1,231 generated files, as of move animations checkpoint-01b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **D4 checkpoint-05 (2026-12-19).** ROM 10,302/10,302; no-ROM 9,612 pass / 690 skip, 460 files. Typecheck and build clean. |
+| Tests | **D4 walkthrough fix 2 (2026-12-20).** ROM 10,351/10,351; no-ROM 9,657 pass / 694 skip, 464 files. Typecheck and build clean. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -140,7 +140,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is complete** (note 296, #204, #205). **D3 is complete** (note 305, #208). **D4 is planned** (note 318, #209).
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is complete** (note 296, #204, #205). **D3 is complete** (note 305, #208). **D4 is complete** (note 318, #209, #210). **D5 is planned** (note 337, #211).
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -177,8 +177,15 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~D4 checkpoint-03b: matches, rewards, payout~~ | Done 2026-12-19 (note 318 §17–§20). Grok FAIL on one defect, which Claude's check had also found: the winning symbol drawn one tile low. Fixed. ROM 10,233/10,233; no-ROM 9,549 / 684, 454 files. |
 | — | ~~D4 checkpoint-04: the Rocket guard, the poster, Hideout B1F~~ | Done 2026-12-19 (note 318 §21–§25). Claude's check and Grok's FAIL found the same defect: `ReplaceTileBlock`'s redraw test is linear by address, not a screen rectangle. Grok also found the wall callback after the guard's exit. Luna fixed both (prompt 329). ROM 10,275/10,275; no-ROM 9,588 / 687, 457 files. 117 runtime-wired maps. |
 | — | ~~D4 checkpoint-05: spinners, B2F and B3F~~ | Done 2026-12-19 (note 318 §26–§30). Grok FAIL on three defects: the spin picture rotated from the step's facing, the four tile-copy frames came after the move, and Pikachu kept its walk frame. Luna fixed all three (§29); Claude checked them against the ASM. ROM 10,302/10,302; no-ROM 9,612 / 690, 460 files. No browser look after the fixes (the user's call); the player sees it at the walkthrough (07). |
-| 1 | **D4 checkpoint-06a: B4F, the LIFT KEY, the elevator** | Implemented (§32, no browser look) and reviewed: Grok PASS with five lows (§33). Committed, but not closed. Next: Claude's check, the lows and the gates (§34). |
-| 2 | D4 checkpoint-06b: Jessie & James, Giovanni, the SILPH SCOPE | Briefed after 06a is committed. |
+| — | ~~D4 checkpoint-06a: B4F, the LIFT KEY, the elevator~~ | Done 2026-12-20 (note 318 §31–§35). Grok PASS with five lows; Claude's check agreed and closed all five: two brief errors corrected in place, item tests moved onto open squares, the dead `prompt_end` label removed, a real loss test on B4F. ROM 10,337/10,337; no-ROM 9,643 / 694, 462 files. 123 runtime-wired maps. |
+| — | ~~D4 checkpoint-06b: Jessie & James, Giovanni, the SILPH SCOPE~~ | Done 2026-12-20 (note 318 §36–§39). Luna's block, which came from the brief, was cleared by Claude. Grok PASS with five lows; Claude closed all five: the stale ON_LEFT and bubble-target tests, Giovanni from (26,3), the items test off the wall square, and §37's overclaims. |
+| — | ~~One muted browser look covering D4 checkpoints 05–06b~~ | Done 2026-12-20 (note 318 §40). Grok PASS; 9 of 11 shots landed. Not reached: the TM02 and HP UP balls, and Giovanni's battle picture. Tests cover them. |
+| — | ~~D4 walkthrough (07)~~ | Passed 2026-12-20 after two fixes: the Prize Room's silent NPCs and Hyper Beam's long sound. D4 complete (#210). |
+| — | ~~Plan D5: the Tower endgame~~ | Done 2026-12-20: `notes/337-d5-plan.md`. Three checkpoints and the walkthrough (DECISIONS #211). |
+| — | ~~D5 checkpoint-01: the Marowak unveiled~~ | Done 2026-12-20 (note 337 §5–§8). Grok PASS with three low test gaps on the unveiling's frames; Claude closed all three. ROM 10,358/10,358; no-ROM 9,664 / 694, 464 files. The player sees it at the walkthrough (04). |
+| 1 | **D5 checkpoint-02: Tower 7F (reviewed, not closed)** | Note 337 §9–§11, `fa60d48`. Claude's check fixed five joypad masks. Grok PASS with four lows, all test gaps: (1) text 4's 10- and 20-frame waits; (2) the hides ordered after the fade-out; (3) the second `StopAllMusic`; (4) the masks checked only from the command list, not live. Plus Grok's side note: `rocket_hideout_b4f.ts`'s trigger omits the `controls` mask that `RocketHideoutB4F.asm:98-99` sets before the music. **To do:** close all five, then gates and commit. ROM 10,370/10,370; no-ROM 9,675 / 695, 465 files. |
+| 2 | D5 checkpoint-03: Mr. Fuji and the POKé FLUTE | His text 5, the gift, the field flute. |
+| 3 | D5 walkthrough (04) | The user: 6F with the Scope, 7F, Mr. Fuji, the flute. |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -264,6 +271,74 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-12-20 - D5 checkpoint-02 implemented, checked, reviewed; stopped for the day (Luna, Claude, Grok)
+
+- Luna wired Tower 7F, Jessie & James and Mr. Fuji's rescue (note 337 §10). Claude's check set five joypad masks to the ASM's and restored two CRLF test files to LF. Grok PASS with four low test gaps and one B4F side note (§11). Committed `fa60d48` as reviewed, not closed. The user stopped for the day. Next session: close the five items in queue row 1, then brief 03.
+
+### 2026-12-20 - D5 checkpoint-02 briefed (Claude)
+
+- Wrote note 337 §9 (Tower 7F, Jessie & James, Mr. Fuji's rescue and the warp) and the prompts 340 (Luna) and 341 (Grok). §9.3 lists the seven ways 7F's Jessie & James differ from B4F's. No code changed. Next: Luna runs prompt 340.
+
+### 2026-12-20 - D5 checkpoint-01 closed (Luna, Grok, Claude)
+
+- Luna ported `MarowakAnim` (`battle/battle_marowak_anim.ts`) and the scoped 6F tests (note 337 §6); Grok PASS with three lows (§7); committed `cc7079c`. Claude's check agreed. It closed the lows in `battle_init.test.ts`: the fade-in holds frame by frame, the OAM column skip, and the final `ClearSprites`. Grok's three surviving mutations are now caught (§8). Gates: typecheck; no-ROM 9,664 / 694, 464 files; ROM 10,358/10,358; build; diff check. Next: brief 02.
+
+### 2026-12-20 - D5 planned; checkpoint-01 briefed (Claude)
+
+- Read the Tower 6F/7F, Mr. Fuji's house, `MarowakAnim`, `ItemUseBall` and `ItemUsePokeFlute` ASM, and what D2 and D4 left behind. Wrote `notes/337-d5-plan.md` (scope, path, notes for 02/03, symbols, §5 the checkpoint-01 brief) and the prompts 338 (Luna) and 339 (Grok). DECISIONS #211. Found that Tower 7F has wild Pokemon (rate 20), so 02 wires them. No code changed. Next: Luna runs prompt 338.
+
+### 2026-12-20 - D4 complete: the walkthrough passed (user, Claude)
+
+- The user's closing walkthrough passed, with every browser check: the Game Corner, coins and slots, the Prize Room, the Hideout, Jessie & James, Giovanni and the SILPH SCOPE. It found two bugs, both fixed (the entries below). D4 is complete (DECISIONS #210, note 318 §41). PLAN, PROJECT and CLAUDE.md are updated. Next: plan D5.
+
+### 2026-12-20 - D4 walkthrough fix 2: Hyper Beam's sound ran about 6 s too long (Claude)
+
+- The user heard Hyper Beam's warble run too long, and the battle waited for it. A throwaway measurement found the cause: `SFX_Battle_36_Ch6` played 485 frames instead of about 121. Its `sound_loop 12, SFX_Battle_36_Ch5.loop1` points backwards into Ch5's data. The decoder in `src/rom/extractors/audio.ts` reads forward only, so the jump fell back to index 0 and Ch6 replayed its own 13-note opening 12 times.
+- Fix: a reachable jump to an address outside the channel's own stream now decodes that code as its own block, appends it to the channel and points the jump there. The channel keeps its own loop counter and execute-music state. Unreachable dead jumps keep the old index-0 placeholder. Ten music files also had such dead jumps in junk decoded past a song's end; a reachability check showed none can run, so they don't change. Only `battle_36.json` changed, in `data/` and `static/`.
+- All 396 SFX were scanned; this is the only one that jumps into another channel. `Music_FinalBattle_Ch1` calls into Ch2 forwards, and that was already resolved.
+- New test `audio/hyper_beam_sfx.test.ts`: Ch5 121, Ch6 121, Ch8 104 frames, as computed from the ASM, and the appended loop. It fails on the old data.
+- Gates: typecheck clean; no-ROM 9,657 / 694 (464 files); ROM 10,351/10,351; build passed; `git diff --check` clean.
+
+### 2026-12-20 - D4 walkthrough fix 1: the Prize Room NPCs were silent (Claude)
+
+- During the walkthrough, the user found that the balding guy and the gambler in the Prize Room said nothing. The cause: checkpoint 02's extractor marked both `scripted: true`, but no handler was ever registered, and both are plain `text_far` texts. Fixed in `src/rom/extractors/maps.ts`, then re-extracted; only `GameCornerPrizeRoom.json` changed, in `data/` and `static/`. A new test checks both lines and the balding guy's line in a live talk. Gates: typecheck clean; no-ROM 9,655 / 694; ROM 10,349/10,349.
+
+### 2026-12-20 - D4 browser look 05–06b (Grok, Claude)
+
+- Grok PASS from prompt 336 (note 318 §40): the B2F spin, B3F, the elevator's no-key line, both Jessie & James triggers with their positions and facings, the pair's battle intro, the Lift Key Rocket, and Giovanni's opener. Not reached: the TM02 and HP UP balls, and Giovanni's battle picture. About 35 minutes. Claude confirmed the six-circle party row against `SetupPokeballs`. Shots are committed in `notes/336-d4-browser-look/`.
+
+### 2026-12-20 - D4 browser look 05–06b briefed (Claude)
+
+- Wrote prompt 336 for Grok at medium effort: a 30-minute cap, three attempts per shot, a fixed shot list with expectations, and no Tower 6F. Added two debug warps (`Rocket Hideout B4F (elevator lobby)` at (25,15), `Rocket Hideout B4F (Giovanni)` at (24,3)) so the look can reach 06b without the LIFT KEY. Claude tried both with the driver: from (25,14), text 11 shows with the bubble over the player, then James is at (25,13) facing down and Jessie at (24,14) facing right; Giovanni's opener prints from (24,3). Driver quirks went into the prompt: shot paths must be relative (`:` splits keys), and headless needs about 9 s for the pair to settle. Typecheck and `debug_panel.test.ts` pass.
+
+### 2026-12-20 - D4 checkpoint-06b closed (Claude)
+
+- Closed Grok's five lows (note 318 §39) with test-only changes: a stale ON_LEFT case, the bubble target pinned to the player, Giovanni talked to from (26,3), the items test moved off the wall (25,4) onto (24,3), and the Jessie & James win test now asserting that neither James nor Jessie is in `defeatedTrainers`. Both of Grok's uncaught mutants are now caught (1 and 6 failures). §37's two overclaims are corrected in place.
+- Gates: typecheck clean; no-ROM 9,654 pass / 694 skip, 437 passed / 26 skipped (463 files); ROM 10,348/10,348; build passed (352 modules); `git diff --check` clean.
+
+### 2026-12-20 - D4 checkpoint-06b reviewed (Grok)
+
+- Grok PASS (note 318 §38). No production defect; 4 of 6 mutations caught. Five low findings: the ON_LEFT clear and the bubble target are untested; Giovanni is never talked to from (26,3); the items test stands on the wall square (25,4); and §37 overclaims in two places. Claude's two lows drop. Gates matched Claude's. Committed as reviewed, not closed.
+
+### 2026-12-20 - D4 checkpoint-06b implemented; block cleared (Luna, Claude)
+
+- Luna implemented note 318 §36 from prompt 334: a new B4F dispatcher in `overworld/rocket_hideout_b4f.ts`, the Jessie & James and Giovanni events in `story/rocket_hideout_b4f.ts`, nine integration cases, ten mutations caught. Her evidence is §37. She stopped BLOCKED because 7 of the 06a elevator tests in `overworld/elevator.test.ts` crossed row 14, which now (correctly) starts the pair.
+- Claude cleared the block. The cause was the brief's error. The 06a elevator block now stages `EVENT_BEAT_ROCKET_HIDEOUT_4_JESSIE_JAMES` in a `beforeEach`; no assertion changed. Claude also converted two of Luna's files back to LF, did the ASM check (it passed, with two lows for Grok) and clarified prompt 335 on Tower 6F and this test change.
+- Gates: typecheck pass; no-ROM 9,652 pass / 694 skip (463 files); ROM 10,346/10,346. Still uncommitted, as in 06a: the slice is committed after Grok's review (§38).
+
+### 2026-12-20 - D4 checkpoint-06b briefed (Claude)
+Note 318 §36, prompts 334 and 335. It covers B4F's dispatch, with the trigger ahead of the trainer test, Jessie & James on Mt. Moon's pattern, Giovanni and the SCOPE.
+Differences from Mt. Moon:
+- James and Jessie appear after text 11 and walk down, James first.
+- The walk lengths and facings depend on the side, under pret's inverted `ON_LEFT` name.
+- The party is `$2b` (index 42).
+- `EVENT_6A0` is never reset on a win, so a later loss to Giovanni clears it.
+
+Giovanni's evil meet music starts before the text's button wait. The trigger can't be avoided: every way out of the elevator lobby crosses (24,14) or (25,14). Docs only.
+
+### 2026-12-20 - D4 checkpoint-06a closed (Claude)
+My ASM check agreed with Luna's §32 and Grok's §33. I closed Grok's five lows (note 318 §35). I corrected my brief's bank and IRON lines in place. The item tests now stand on open squares, with a flood fill proving B4F's two parts never meet. I removed the `prompt_end` label: the end text ends in `jp TextScriptEnd`, and only that entry left `text_programs.json`. A real loss on B4F leaves no key. 06b must put Jessie & James's trigger above the beaten-Rocket return. Gates: ROM 10,337/10,337; no-ROM 9,643 / 694; typecheck, build and `git diff --check` clean. Next: brief 06b as §36.
 
 ### 2026-12-20 - D4 checkpoint-06a reviewed; stopped for the day (Luna, Grok, Claude)
 Luna implemented 06a (note 318 §32). The user skipped the browser look; one look after 06b will cover 05–06b. Grok PASS (§33), with five lows: two brief errors (the shake's sounds are Audio 1's bank `$02`; IRON is in the elevator part, and its test stands on walls), a `prompt_end` label at the after-battle text, a loss test staged on Oak's Lab, and the beaten-Rocket return where 06b's trigger must go. Grok's gates: ROM 10,336/10,336; no-ROM 9,642 / 694. Committed as reviewed, so the work isn't left uncommitted overnight. Claude hasn't checked it or rerun the gates. Next: §34's list.

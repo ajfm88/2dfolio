@@ -125,7 +125,7 @@ it('a trainer loss does not run the B4F Rocket victory continuation', () => {
   const effects: string[] = [];
   const h = setup({opponent:225,mapName:'OaksLab',party:[mon],
     endBattleText:{win:'RocketHideoutB4FRocketEndBattleText',lose:'OaksLabRivalAmIGreatOrWhatText'},
-    endBattleTextAsm:{label:'RocketHideoutB4FRocketEndBattleText',run:()=>{effects.push('drop-key');return 'RocketHideoutB4FRocketEndBattleText.prompt_end';}}});
+    endBattleTextAsm:{label:'RocketHideoutB4FRocketEndBattleText',run:()=>{effects.push('drop-key');}}});
   const result = h.drive();
   expect(result.outcome.battleResult).toBe(1);
   expect(h.session.textLog.map(row => row.label)).not.toContain('TrainerEndBattleText');

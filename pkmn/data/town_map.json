@@ -979,6 +979,11 @@
       "y": 5,
       "name": "POKéMON TOWER"
     },
+    "PokemonTower7F": {
+      "x": 15,
+      "y": 5,
+      "name": "POKéMON TOWER"
+    },
     "Route11": {
       "x": 12,
       "y": 9,
@@ -1038,11 +1043,6 @@
       "x": 0,
       "y": 4,
       "name": "VICTORY ROAD"
-    },
-    "PokemonTower7F": {
-      "x": 15,
-      "y": 5,
-      "name": "POKéMON TOWER"
     },
     "SeafoamIslandsB1F": {
       "x": 5,

@@ -5285,6 +5285,42 @@
         "program": "_PokemonTower6FSoulWasCalmedText"
       }
     ],
+    "PokemonTower7FJessieJamesEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonTowerJessieJamesText3"
+      }
+    ],
+    "PokemonTower7FJessieJamesText": [],
+    "PokemonTower7FMrFujiText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "PokemonTower7FText4": [
+      {
+        "op": "far",
+        "program": "_PokemonTowerJessieJamesText1"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "PokemonTower7FText5": [
+      {
+        "op": "far",
+        "program": "_PokemonTowerJessieJamesText2"
+      }
+    ],
+    "PokemonTower7FText6": [
+      {
+        "op": "far",
+        "program": "_PokemonTowerJessieJamesText4"
+      },
+      {
+        "op": "asm"
+      }
+    ],
     "PoofText": [
       {
         "op": "far",
@@ -5966,11 +6002,6 @@
       {
         "op": "promptButton"
       },
-      {
-        "op": "asm"
-      }
-    ],
-    "RocketHideoutB4FRocketEndBattleText.prompt_end": [
       {
         "op": "asm"
       }
@@ -15475,6 +15506,36 @@
         "text": "The mother's soul\nwas calmed.\fIt departed to\nthe afterlife!<DONE>"
       }
     ],
+    "_PokemonTower7FMrFujiRescueText": [
+      {
+        "op": "text",
+        "text": "MR.FUJI: Heh? You\ncame to save me?\fThank you. But, I\ncame here of my\nown free will.\fI came to calm\nthe soul of\nCUBONE's mother.\fI think MAROWAK's\nspirit has gone\nto the afterlife.\fI must thank you\nfor your kind\nconcern!\fFollow me to my\nhome, POKéMON\nHOUSE at the foot\nof this tower.<DONE>"
+      }
+    ],
+    "_PokemonTowerJessieJamesText1": [
+      {
+        "op": "text",
+        "text": "Stop right there!"
+      }
+    ],
+    "_PokemonTowerJessieJamesText2": [
+      {
+        "op": "text",
+        "text": "Grampa here wanted\nto complain, so\nwe're setting him\nstraight.\fSo render yourself\ninvisible, or\nprepare to fight!<DONE>"
+      }
+    ],
+    "_PokemonTowerJessieJamesText3": [
+      {
+        "op": "text",
+        "text": "You\nwill regret this!<PROMPT>"
+      }
+    ],
+    "_PokemonTowerJessieJamesText4": [
+      {
+        "op": "text",
+        "text": "Looks like TEAM\nROCKET's blasting\noff again!"
+      }
+    ],
     "_PoofText": [
       {
         "op": "text",
@@ -22070,6 +22131,31 @@
       },
       {
         "call": "handler"
+      }
+    ],
+    "PokemonTower7F_TextPointers": [
+      {
+        "call": "text",
+        "program": "PokemonTower7FJessieJamesText"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower7FJessieJamesText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower7FText4"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower7FText5"
+      },
+      {
+        "call": "text",
+        "program": "PokemonTower7FText6"
       }
     ],
     "CeladonCity_TextPointers": [

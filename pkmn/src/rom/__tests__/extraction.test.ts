@@ -1182,7 +1182,7 @@ describe('Map extraction', () => {
     // D2 checkpoint-01: Lavender's Pokecenter, Mart, two houses, and Name Rater.
     'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
     // D2 checkpoint-02: the two open Pokemon Tower floors.
-    'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
+    'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F',
     // D4 checkpoint-01/02/04: the Game Corner lobby, Prize Room and Hideout B1F.
     'GameCorner', 'GameCornerPrizeRoom', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator',
   ];
@@ -1223,7 +1223,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 123 maps', () => {
+  it('should extract all 124 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

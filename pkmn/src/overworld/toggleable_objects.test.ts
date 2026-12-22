@@ -68,6 +68,10 @@ describe('TOGGLE constants', () => {
       POKEMON_TOWER_5F_ITEM: ['PokemonTower5F', 6],
       POKEMON_TOWER_6F_ITEM_1: ['PokemonTower6F', 4],
       POKEMON_TOWER_6F_ITEM_2: ['PokemonTower6F', 5],
+      POKEMON_TOWER_7F_JESSIE: ['PokemonTower7F', 1],
+      POKEMON_TOWER_7F_JAMES: ['PokemonTower7F', 2],
+      POKEMON_TOWER_7F_MR_FUJI: ['PokemonTower7F', 3],
+      MR_FUJIS_HOUSE_MR_FUJI: ['MrFujisHouse', 5],
       CELADON_MANSION_EEVEE_GIFT: ['CeladonMansionRoofHouse', 2],
     };
     for (const [name, [map, object]] of Object.entries(rows)) {
@@ -155,11 +159,12 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
       { object: 5, index: 0x88 }, { object: 6, index: 0x89 }, { object: 7, index: 0x8a },
       { object: 8, index: 0x8b }, { object: 9, index: 0x8c },
     ]);
-    const owners = Object.keys(file.mapFirst).filter(map => toggleableObjectList(map).length > 0).sort();
+    const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
       'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'ViridianCity', 'ViridianForest']);
-    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)).toBe(84);
+    expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
+      + toggleableObjectList('PokemonTower7F').length).toBe(87);
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
@@ -179,6 +184,9 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     ]);
     expect(toggleableObjectList('PokemonTower5F')).toEqual([{ object: 6, index: 0x3e }]);
     expect(toggleableObjectList('PokemonTower6F')).toEqual([{ object: 4, index: 0x3f }, { object: 5, index: 0x40 }]);
+    expect(toggleableObjectList('PokemonTower7F')).toEqual([
+      { object: 1, index: 0x41 }, { object: 2, index: 0x42 }, { object: 3, index: 0x43 },
+    ]);
   });
 
   it('finds an object by its place, and an object without an entry is never hidden', () => {
@@ -223,6 +231,7 @@ describe('older saves (migration)', () => {
     if (map === 'MrFujisHouse' && id === 'mr_fuji') return true;
     // Checkpoint-06a's floor was absent from old saves, so its OFF rows keep ROM defaults.
     if (map === 'RocketHideoutB4F' && ['james', 'jessie', 'silph_scope', 'lift_key'].includes(id)) return true;
+    if (map === 'PokemonTower7F' && ['jessie', 'james'].includes(id)) return true;
     // Checkpoint-03's 2F rival did not exist in older saves and starts hidden in ROM.
     if (map === 'SSAnne2F' && id === 'rival') return true;
     // Checkpoint-04's four objects did not exist in a pre-03b save. The cartridge starts them OFF,
@@ -296,6 +305,7 @@ describe('older saves (migration)', () => {
     arrived.push('PokemonTower2F:rival', 'PokemonTower3F:escape_rope', 'PokemonTower4F:elixer',
       'PokemonTower4F:awakening', 'PokemonTower4F:hp_up', 'PokemonTower5F:nugget',
       'PokemonTower6F:rare_candy', 'PokemonTower6F:x_accuracy'); // The new Tower maps had no keys in older saves.
+    arrived.push('PokemonTower7F:jessie', 'PokemonTower7F:james', 'PokemonTower7F:mr_fuji');
     arrived.push('SSAnne1FRooms:tm_body_slam', 'SSAnneB1FRooms:ether', 'SSAnneB1FRooms:tm_rest', 'SSAnneB1FRooms:max_potion');
     arrived.push('SSAnne2F:rival', 'SSAnne2FRooms:max_ether', 'SSAnne2FRooms:rare_candy');
     arrived.push('Route16:snorlax'); // Route 16 was not present in saves from before its scenery extraction.

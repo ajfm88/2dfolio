@@ -42,8 +42,8 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // D3 checkpoint-03 adds 18 Mansion warps; checkpoint-04 adds 19 across six Dept Store maps.
     // D3 checkpoint-06 adds CeladonGym's two exit warps; D4 checkpoint-01 adds GameCorner's three warps;
     // D4 checkpoint-02 adds the Prize Room's two warps; checkpoint-04 adds B1F's five; checkpoint-05 adds seven B2F/B3F warps;
-    // checkpoint-06a adds three B4F and two elevator warps.
-    expect(sounds.size).toBe(410);
+    // checkpoint-06a adds three B4F and two elevator warps; D5 checkpoint-02 adds 7F's reciprocal stair.
+    expect(sounds.size).toBe(411);
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.

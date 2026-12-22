@@ -43,12 +43,14 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** **D4 (the Rocket Hideout)**, planned in note 318 (DECISIONS #209). D3 (Routes 7–8 and Celadon; note 305, DECISIONS #208), D2 (Lavender's buildings and the Pokémon Tower; note 296, DECISIONS #205), D1 (Routes 9–10 and Rock Tunnel; note 287, DECISIONS #203), C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
+**Current priority:** **D5 (the Tower endgame)**, not yet planned. D4 (the Rocket Hideout; note 318, DECISIONS #210), D3 (Routes 7–8 and Celadon; note 305, DECISIONS #208), D2 (Lavender's buildings and the Pokémon Tower; note 296, DECISIONS #205), D1 (Routes 9–10 and Rock Tunnel; note 287, DECISIONS #203), C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
 **Deferred:** sprite randomizer (X1), Netlify (X2). **Dead last:** deploy.
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-17 — D3 complete (20/36 milestones), D4 next
+## State as of 2026-12-20 — D4 complete (21/36 milestones), D5 next
+
+- **D4 (the Rocket Hideout) is done** (note 318, #209, #210): the Game Corner with coins, the clerk, the coin gifts, the hidden coins and the slot machines; the Prize Room; the Rocket guard, the poster and the hidden stairs; Hideout B1F–B4F with the spinners, the LIFT KEY, the elevator, Jessie & James and Giovanni with the SILPH SCOPE; 123 runtime-wired maps. Closing walkthrough passed 2026-12-20, after two fixes (the Prize Room's silent NPCs, Hyper Beam's sound running about 6 s long). The Scope's Tower 6F crash is D5's.
 
 - **D3 (Routes 7–8 and Celadon) is done** (note 305, #206–#208): Routes 7–8 with their gates and the Underground Path, Celadon City and its Pokémon Center, Diner, Chief's house and Hotel, Route 16's strip as scenery, the Mansion and Eevee, the Dept Store with its vending machines, the thirsty girl and the elevator, and Erika's Gym with the Rainbow Badge and TM21; 114 runtime-wired maps. Closing walkthrough passed 2026-12-17, after three fixes (the sweep after the elevator, the battle-bag swap, SFX duty patterns).
 

@@ -16,6 +16,7 @@ import { getTextHandler } from '../story/text_handlers';
 import '../story/pokemon_tower_2f';
 import { frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, until, world } from '../test/main_battle_rig';
 import { getMapPalette } from '../renderer/palettes';
+import { getMapMusic } from '../main';
 import { mapChangeSound } from './map_change_sound';
 import { mapTextKind } from '../text/map_text_calls';
 import { resolveLastMap, EXTRACTABLE_MAPS } from '../rom/extractors/maps';
@@ -168,13 +169,13 @@ describe('Pokemon Tower 6F Marowak script', () => {
 });
 
 describe('D2 extracted Tower floors', () => {
-  it('maps the four source headers, keeps only the 4F stair unresolved, and preserves the exact warps', () => {
+  it('maps all seven source headers, resolves 6F up to 7F, and preserves the exact warps', () => {
     const one = map('PokemonTower1F'), two = map('PokemonTower2F'), three = map('PokemonTower3F'), four = map('PokemonTower4F');
-    const five = map('PokemonTower5F'), six = map('PokemonTower6F');
+    const five = map('PokemonTower5F'), six = map('PokemonTower6F'), seven = map('PokemonTower7F');
     expect([EXTRACTABLE_MAPS.PokemonTower1F, EXTRACTABLE_MAPS.PokemonTower2F]).toEqual([0x8e, 0x8f]);
     expect([EXTRACTABLE_MAPS.PokemonTower3F, EXTRACTABLE_MAPS.PokemonTower4F,
-      EXTRACTABLE_MAPS.PokemonTower5F, EXTRACTABLE_MAPS.PokemonTower6F]).toEqual([0x90, 0x91, 0x92, 0x93]);
-    for (const floor of [one, two, three, four, five, six]) expect([floor.width, floor.height, floor.tileset]).toEqual([10, 9, 'CEMETERY']);
+      EXTRACTABLE_MAPS.PokemonTower5F, EXTRACTABLE_MAPS.PokemonTower6F, EXTRACTABLE_MAPS.PokemonTower7F]).toEqual([0x90, 0x91, 0x92, 0x93, 0x94]);
+    for (const floor of [one, two, three, four, five, six, seven]) expect([floor.width, floor.height, floor.tileset]).toEqual([10, 9, 'CEMETERY']);
     expect(one.warps).toEqual([
       { x: 10, y: 17, destMap: 'LavenderTown', destWarpId: 1 },
       { x: 11, y: 17, destMap: 'LavenderTown', destWarpId: 1 },
@@ -198,9 +199,13 @@ describe('D2 extracted Tower floors', () => {
     ]);
     expect(six.warps).toEqual([
       { x: 18, y: 9, destMap: 'PokemonTower5F', destWarpId: 1 },
-      { x: 9, y: 16, destMap: 'UnknownMap_148', destWarpId: 0 },
+      { x: 9, y: 16, destMap: 'PokemonTower7F', destWarpId: 0 },
     ]);
-    for (const floor of ['PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F'])
+    expect(seven.warps).toEqual([{ x: 9, y: 16, destMap: 'PokemonTower6F', destWarpId: 1 }]);
+    expect(seven.npcs.map(npc => [npc.id, npc.x, npc.y, npc.direction, npc.textId, npc.objectId])).toEqual([
+      ['jessie', 10, 8, 'down', 1, 1], ['james', 11, 8, 'down', 2, 2], ['mr_fuji', 10, 3, 'down', 3, 3],
+    ]);
+    for (const floor of ['PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F'])
       expect(resolveLastMap(floor)).toBe('LavenderTown');
     expect(map('LavenderTown').warps[1]).toMatchObject({ x: 14, y: 5, destMap: 'PokemonTower1F', destWarpId: 0 });
     expect(three.signs).toEqual([]); expect(four.signs).toEqual([]);
@@ -264,6 +269,9 @@ describe('D2 extracted Tower floors', () => {
     ]);
     expect(toggleableObjectList('PokemonTower5F')).toEqual([{ object: 6, index: 0x3e }]);
     expect(toggleableObjectList('PokemonTower6F')).toEqual([{ object: 4, index: 0x3f }, { object: 5, index: 0x40 }]);
+    expect(toggleableObjectList('PokemonTower7F')).toEqual([
+      { object: 1, index: 0x41 }, { object: 2, index: 0x42 }, { object: 3, index: 0x43 },
+    ]);
     expect(TOGGLE.POKEMON_TOWER_2F_RIVAL).toBe(0x39);
     expect(isObjectHidden('PokemonTower2F', 1)).toBe(false);
   });
@@ -275,6 +283,7 @@ describe('D2 extracted Tower floors', () => {
     expect(getMapPalette('PokemonTower4F')).toBe('GRAYMON');
     expect(getMapPalette('PokemonTower5F')).toBe('GRAYMON');
     expect(getMapPalette('PokemonTower6F')).toBe('GRAYMON');
+    expect(getMapPalette('PokemonTower7F')).toBe('GRAYMON');
     expect(mapChangeSound('CEMETERY', 0x0b)).toBe('go_outside');
     expect(mapChangeSound('OVERWORLD', 0x0b)).toBe('go_inside');
     expect(map('LavenderTown').warps[1]?.destMap).toBe('PokemonTower1F');
@@ -341,7 +350,7 @@ describe('Pokemon Tower through the real main map loader', () => {
     host.state = 'overworld';
   });
 
-  it('keeps music running across 2F–6F and connects the 4F and 5F stairs', async () => {
+  it('keeps Tower music running across floors and connects the stairs through 7F', async () => {
     await audio.preloadMusic('pokemontower');
     audio.stopAllMusic();
     const starts = vi.spyOn(MusicEngine.prototype, 'play');
@@ -380,6 +389,22 @@ describe('Pokemon Tower through the real main map loader', () => {
     expect(host.gameMap.mapData?.name).toBe('PokemonTower6F');
     expect(sound).toHaveBeenCalledWith('go_outside');
     expect(getMapPalette('PokemonTower6F')).toBe('GRAYMON');
+    for (let frame = 0; frame < 24; frame++) { tick(); await Promise.resolve(); }
+    expect(starts.mock.calls.length).toBe(startsOn3F);
+
+    setFlag(BEAT_GHOST_MAROWAK);
+    await world('PokemonTower6F', 10, 16, []);
+    expect(host.gameMap.isWalkable(20, 32)).toBe(true);
+    await moveOne('left');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY, getMapPalette('PokemonTower7F'),
+      getMapMusic('PokemonTower7F')]).toEqual(['PokemonTower7F', 9, 16, 'GRAYMON', 'pokemontower']);
+    for (let frame = 0; frame < 24; frame++) { tick(); await Promise.resolve(); }
+    expect(starts.mock.calls.length).toBe(startsOn3F);
+
+    await world('PokemonTower7F', 10, 16, []);
+    expect(host.gameMap.isWalkable(20, 32)).toBe(true);
+    await moveOne('left');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['PokemonTower6F', 9, 16]);
     for (let frame = 0; frame < 24; frame++) { tick(); await Promise.resolve(); }
     expect(starts.mock.calls.length).toBe(startsOn3F);
     expect(host.state).toBe('overworld');

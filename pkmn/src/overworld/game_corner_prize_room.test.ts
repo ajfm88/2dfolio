@@ -86,4 +86,17 @@ describe('D4 checkpoint-02 Prize Room map', () => {
     }
     a.mockRestore();
   });
+
+  it('gives both NPCs their plain ROM text and prints the balding guy\'s line when talked to', async () => {
+    // scripts/GameCornerPrizeRoom.asm: both texts are text_far + text_end (text/GameCornerPrizeRoom.asm).
+    expect(map('GameCornerPrizeRoom').npcs.map(npc => npc.dialogue)).toEqual([
+      "I sure do fancy\nthat PORYGON!\fBut, it's hard to\nwin at slots!",
+      'I had a major\nhaul today!',
+    ]);
+    await world('GameCornerPrizeRoom', 2, 4, [mon()]);
+    host.player.direction = 'left';
+    for (let i = 0; i < 400 && !live.textBox.isWaitingForInput; i++) { tick(['a']); await Promise.resolve(); }
+    expect(live.textBox.isWaitingForInput).toBe(true);
+    expect(host.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ')).toContain('I sure do fancy');
+  });
 });

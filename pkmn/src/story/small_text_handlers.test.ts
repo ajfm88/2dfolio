@@ -258,8 +258,8 @@ describe('small handlers from the cartridge branches', () => {
       'RocketHideoutB2F:2': 'D4 item pickup', 'RocketHideoutB2F:3': 'D4 item pickup',
       'RocketHideoutB2F:4': 'D4 item pickup', 'RocketHideoutB2F:5': 'D4 item pickup',
       'RocketHideoutB3F:3': 'D4 item pickup', 'RocketHideoutB3F:4': 'D4 item pickup',
-      // D4 checkpoint-06a: Giovanni stays unwired; the Rocket is a generic header; all five balls use PickUpItemText.
-      'RocketHideoutB4F:1': 'D4 checkpoint-06b Giovanni handler', 'RocketHideoutB4F:4': 'D4 trainer header',
+      // D4 checkpoint-06b registers Giovanni; the Rocket is a generic header; all five balls use PickUpItemText.
+      'RocketHideoutB4F:4': 'D4 trainer header',
       ...Object.fromEntries(Array.from({ length: 5 }, (_, n) => [`RocketHideoutB4F:${n + 5}`, 'D4 item pickup'])),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
@@ -298,7 +298,8 @@ describe('small handlers from the cartridge branches', () => {
     // D4 checkpoint-04 registers Game Corner's poster sign and counts B1F's seven generic trainer/pickup entries (303 -> 311).
     // D4 checkpoint-05 adds three generic Rocket trainer entries and six item-pickup entries (311 -> 320).
     // D4 checkpoint-06a adds Giovanni/Rocket calls, five B4F item calls and the registered elevator panel (320 -> 328).
-    expect(seen).toHaveLength(328);
+    // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
+    expect(seen).toHaveLength(329);
     expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
       'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);
     expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
@@ -327,7 +328,8 @@ describe('small handlers from the cartridge branches', () => {
       'PokemonTower2F:1', 'PokemonTower3F:1', 'PokemonTower3F:2', 'PokemonTower3F:3', 'PokemonTower3F:4',
       'PokemonTower4F:1', 'PokemonTower4F:2', 'PokemonTower4F:3', 'PokemonTower4F:4', 'PokemonTower4F:5', 'PokemonTower4F:6',
       'PokemonTower5F:2', 'PokemonTower5F:3', 'PokemonTower5F:4', 'PokemonTower5F:5', 'PokemonTower5F:6',
-      'PokemonTower6F:1', 'PokemonTower6F:2', 'PokemonTower6F:3', 'PokemonTower6F:4', 'PokemonTower6F:5']);
+      'PokemonTower6F:1', 'PokemonTower6F:2', 'PokemonTower6F:3', 'PokemonTower6F:4', 'PokemonTower6F:5',
+      'PokemonTower7F:3']);
     expect(seen.filter(key => key.startsWith('Route8:')).sort()).toEqual(
       Array.from({ length: 9 }, (_, i) => `Route8:${i + 1}`));
     expect(Object.keys(excluded).every(k => seen.includes(k))).toBe(true);

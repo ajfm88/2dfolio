@@ -53,7 +53,7 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
     OaksLab: 43, Museum1F: 51, CeruleanMelaniesHouse: 52, ViridianForest: 100, Route4: 28, MtMoon1F: 103, MtMoonB2F: 109,
     GameCorner: 70,
     Route16: 34, CeladonMansionRoofHouse: 69,
-    PokemonTower2F: 57, PokemonTower3F: 58, PokemonTower4F: 59, PokemonTower5F: 62, PokemonTower6F: 63,
+    PokemonTower2F: 57, PokemonTower3F: 58, PokemonTower4F: 59, PokemonTower5F: 62, PokemonTower6F: 63, PokemonTower7F: 65,
     RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133,
     SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68 });
   const rows = (name: string) => {
@@ -80,6 +80,7 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   expect(rows('PokemonTower4F')).toEqual([[4, true], [5, true], [6, true]]);
   expect(rows('PokemonTower5F')).toEqual([[6, true]]);
   expect(rows('PokemonTower6F')).toEqual([[4, true], [5, true]]);
+  expect(rows('PokemonTower7F')).toEqual([[1, false], [2, false], [3, true]]);
   expect(rows('SSAnne1FRooms')).toEqual([[10, true]]);
   expect(rows('SSAnne2F')).toEqual([[2, false]]);
   expect(rows('SSAnne2FRooms')).toEqual([[6, true], [9, true]]);

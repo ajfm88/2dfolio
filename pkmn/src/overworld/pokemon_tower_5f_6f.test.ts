@@ -1,9 +1,13 @@
 // D2 checkpoint-04's scenes played through main.ts: 5F's purified zone and 6F's ghost Marowak (scripts/PokemonTower{5,6}F.asm).
+import { createHash } from 'node:crypto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} }, localStorage: { getItem: () => null } }));
 import { A, isGhostBattle, POKEDEX_ORDER } from '../battle/battle_state';
 import { createPokemon } from '../battle/data';
 import { BattleAudio } from '../battle/battle_audio';
+import { BattleMenuScreen } from '../battle/battle_menu_screen';
+import { decodeBattleText } from '../battle/battle_text_codec';
+import { renderBattleScreen } from '../battle/battle_screen_render';
 import * as audio from '../audio';
 import { getMapScript, hasFlag } from '../events';
 import { joyIgnore } from '../input/joy_ignore';
@@ -17,13 +21,23 @@ import { setRepelSteps } from './repel';
 import type { Direction, GameButton } from '../core';
 import type { TextBox } from '../text';
 
-const live = host as typeof host & { renderScriptGbFade(): boolean; textBox: TextBox };
+const live = host as typeof host & {
+  renderScriptGbFade(): boolean;
+  textBox: TextBox;
+  lastBlackoutWarp: { destMap: string; destWarpId: number };
+};
 const FLOOR5 = 'PokemonTower5F', FLOOR6 = 'PokemonTower6F';
 const RESTLESS_SOUL = 0x91, MAROWAK_DEX = 105;
 const pressA = (): GameButton[] => frameNow() % 4 === 0 ? ['a'] : [];
 const holdA = (): GameButton[] => frameNow() % 8 < 4 ? ['a'] : [];
 const at = () => [host.player.mapStepX, host.player.mapStepY];
 const idle = () => host.state === 'overworld' && !getActiveScript() && !host.player.isBusy;
+function regionHash(pixels: Uint8ClampedArray, x: number, y: number, width: number, height: number): string {
+  const region = new Uint8ClampedArray(width * height * 4);
+  for (let row = 0; row < height; row++)
+    region.set(pixels.subarray(((y + row) * 160 + x) * 4, ((y + row) * 160 + x + width) * 4), row * width * 4);
+  return createHash('sha256').update(region).digest('hex').slice(0, 16);
+}
 
 /** Walk one square and let the pass after it run. Stops early if a battle or a script takes over. */
 function step(dir: Direction): void {
@@ -71,6 +85,7 @@ function stepIntoBattle(dir: Direction): void {
 async function meetMarowak(party = [mon(25, 60)], from: readonly [number, number, Direction] = [11, 16, 'left']): Promise<void> {
   pinOverworldRandom(255);
   await world(FLOOR6, from[0], from[1], party);
+  expect(host.gameMap.isWalkable(2 * from[0], 2 * from[1]), `Tower 6F standing square ${from[0]},${from[1]}`).toBe(true);
   host.player.direction = from[2];
   until(() => at().join() === '10,16', () => [from[2]], 100);
   until(() => host.state === 'battle', pressA, 2000);
@@ -245,6 +260,136 @@ describe("Pokémon Tower 6F's ghost Marowak", () => {
     expect(host.session!.state.wCurOpponent).toBe(RESTLESS_SOUL);
   });
 
+  it('with the Scope, starts from the walkable 6F square and shows GHOST, the unveiling, Marowak, and the battle sound', async () => {
+    host.bag.add('SILPH_SCOPE');
+    const names: [string, string][] = [];
+    const samples: { hash: string; obp1: number; sprite: string | null; spriteX: number; spriteY: number; spriteAttributes: number }[] = [];
+    let unveiling = false;
+    const originalPrint = BattleMenuScreen.prototype.printText;
+    vi.spyOn(BattleMenuScreen.prototype, 'printText').mockImplementation(function* (this: BattleMenuScreen, program, bindings, options) {
+      const session = host.session;
+      if (session?.video === this) names.push([program, decodeBattleText(session.state.mem, A.wEnemyMonNick)]);
+      if (program === 'WildMonAppearedText') unveiling = false;
+      yield* originalPrint.call(this, program, bindings, options);
+      if (program === 'UnveiledGhostText') unveiling = true;
+    });
+    const sounds = vi.spyOn(BattleAudio.prototype, 'play');
+    await meetMarowak([mon(25, 60)]);
+    const session = host.session!;
+    for (let frame = 0; frame < 10000 && !atMenu(); frame++) {
+      tick(pressA());
+      if (unveiling) {
+        const pixels = renderBattleScreen(session.screen, session.renderTiles);
+        const oam = Array.from({ length: 40 }, (_, slot) => session.screen.oam(slot))
+          .map(entry => ({ ...entry, picture: session.screen.spriteSlot(entry.tile)?.picture ?? null }))
+          .find(entry => entry.x >= 0x68 && entry.x < 0xa0 && entry.y >= 16 && entry.y < 0x80
+            && (entry.picture === 'ghost' || entry.picture === 'front/105'));
+        samples.push({ hash: regionHash(pixels, 96, 0, 64, 72), obp1: session.screen.obp1,
+          sprite: oam?.picture ?? null, spriteX: oam?.x ?? 0, spriteY: oam?.y ?? 0,
+          spriteAttributes: oam?.attributes ?? 0 });
+      }
+    }
+    expect(atMenu()).toBe(true);
+    expect(names.filter(([program]) => ['EnemyAppearedText', 'UnveiledGhostText', 'WildMonAppearedText'].includes(program)))
+      .toEqual([['EnemyAppearedText', 'GHOST'], ['UnveiledGhostText', 'GHOST'], ['WildMonAppearedText', 'MAROWAK']]);
+    expect(session.textLog.map(entry => entry.label)).toEqual(expect.arrayContaining([
+      'EnemyAppearedText', 'UnveiledGhostText', 'WildMonAppearedText',
+    ]));
+    expect(samples.length).toBe(182);
+    expect(new Set(samples.map(sample => sample.hash)).size).toBeGreaterThan(4);
+    expect(samples.some(sample => sample.sprite === 'ghost')).toBe(true);
+    expect(samples.some(sample => sample.sprite === 'front/105' && sample.obp1 === 0)).toBe(true);
+    expect(samples.find(sample => sample.sprite === 'ghost')).toMatchObject({ spriteX: 0x70, spriteY: 24, spriteAttributes: 0x14 });
+    expect(samples.find(sample => sample.sprite === 'front/105' && sample.obp1 === 0))
+      .toMatchObject({ spriteX: 0x70, spriteY: 24, spriteAttributes: 0x14 });
+    expect(sounds.mock.calls.map(([sound]) => sound.id)).toContain(0xe9);
+    expect(sounds.mock.calls.some(([sound]) => sound.id >= 0x14 && sound.id < 0x41)).toBe(false);
+  });
+
+  it('with the Scope, a Master Ball shows the missed ghost result, is spent, and leaves Marowak in battle', async () => {
+    host.bag.items = [{ id: 'MASTER_BALL', count: 1 }, { id: 'SILPH_SCOPE', count: 1 }];
+    await meetMarowak();
+    const session = host.session!;
+    until(atMenu, pressA, 10000);
+    expect([isGhostBattle(session.state), session.state.quantityInBag(0x48)]).toEqual([false, 1]);
+    useOnlyItem();
+    until(() => session.textLog.some(text => text.label === 'ItemUseBallText00'), pressA, 10000);
+    until(atMenu, pressA, 10000);
+    expect([session.state.quantityInBag(1), session.state.quantityInBag(0x48), host.playerParty.length,
+      session.textLog.map(text => text.label).filter(label => label.startsWith('ItemUseBallText'))])
+      .toEqual([0, 1, 1, ['ItemUseBallText00']]);
+  });
+
+  it('with the Scope, RUN exits from 6F to the square on the right without setting the win flag', async () => {
+    host.bag.add('SILPH_SCOPE');
+    await meetMarowak([mon(25, 100)]);
+    const session = host.session!;
+    until(atMenu, pressA, 10000);
+    expect(isGhostBattle(session.state)).toBe(false);
+    choose('run');
+    finishBattle(pressA);
+    until(() => at()[0] === 11 && idle(), pressA, 5000);
+    expect([host.state, at(), host.player.direction, hasFlag('BEAT_GHOST_MAROWAK'), getMapScript(FLOOR6)])
+      .toEqual(['overworld', [11, 16], 'right', false, 0]);
+  });
+
+  it('with the Scope, a win plays the departed cry, waits 30 frames, sets the flag, and survives CONTINUE', async () => {
+    host.bag.add('SILPH_SCOPE');
+    const printTimes: { program: string; at: number }[] = [];
+    const print = live.textBox.print.bind(live.textBox);
+    vi.spyOn(live.textBox, 'print').mockImplementation((source, options) => {
+      if ('program' in source) printTimes.push({ program: source.program, at: frameNow() });
+      print(source, options);
+    });
+    let cryFinishedAt = -1, cried: number | null = null;
+    const playCry = audio.playCry;
+    vi.spyOn(audio, 'playCry').mockImplementation(species => {
+      cried = species;
+      return (function* () { yield* playCry(species); cryFinishedAt = frameNow(); })();
+    });
+    await meetMarowak([mon(25, 100)]);
+    until(atMenu, pressA, 10000);
+    choose('fight');
+    finishBattle(pressA);
+    until(() => printTimes.some(entry => entry.program === 'PokemonTower6FGhostWasCubonesMotherText'), pressA, 10000);
+    until(() => cryFinishedAt >= 0, pressA, 10000);
+    until(() => printTimes.some(entry => entry.program === 'PokemonTower6FSoulWasCalmedText'), pressA, 10000);
+    const first = printTimes.find(entry => entry.program === 'PokemonTower6FGhostWasCubonesMotherText')!;
+    const second = printTimes.find(entry => entry.program === 'PokemonTower6FSoulWasCalmedText')!;
+    expect([cried, second.at - cryFinishedAt]).toEqual([RESTLESS_SOUL, 30]);
+    expect([first.program, second.program]).toEqual([
+      'PokemonTower6FGhostWasCubonesMotherText', 'PokemonTower6FSoulWasCalmedText',
+    ]);
+    until(idle, pressA, 5000);
+    expect([host.state, at(), hasFlag('BEAT_GHOST_MAROWAK'), getMapScript(FLOOR6), joyIgnore()])
+      .toEqual(['overworld', [10, 16], true, 0, 'none']);
+    await saveAndContinue();
+    expect([host.gameMap.mapData?.name, at(), host.state, hasFlag('BEAT_GHOST_MAROWAK')])
+      .toEqual([FLOOR6, [10, 16], 'overworld', true]);
+    step('right');
+    expect([at(), host.state, hasFlag('BEAT_GHOST_MAROWAK')]).toEqual([[11, 16], 'overworld', true]);
+  });
+
+  it('with the Scope, a loss resets 6F and blacks out at the configured Pokémon Center', async () => {
+    const weak = mon(); weak.currentHp = 1; weak.status = 'PSN';
+    live.lastBlackoutWarp = { destMap: 'LavenderTown', destWarpId: 0 };
+    vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
+    host.bag.add('SILPH_SCOPE');
+    await meetMarowak([weak]);
+    until(atMenu, pressA, 10000);
+    choose('fight');
+    finishBattle(pressA);
+    expect([host.state, at(), getMapScript(FLOOR6), joyIgnore(), hasFlag('BEAT_GHOST_MAROWAK')])
+      .toEqual(['transition', [10, 16], 0, 'none', false]);
+    for (let frame = 0; frame < 3000 && host.state !== 'overworld'; frame++) {
+      tick(pressA());
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    expect(host.state).toBe('overworld');
+    expect([host.gameMap.mapData?.name, at(), host.playerParty[0]!.currentHp === host.playerParty[0]!.maxHp])
+      .toEqual(['LavenderTown', [3, 6], true]);
+  });
+
   it('dodges a ball and stays', async () => {
     await meetMarowak();
     host.bag.items = [];
@@ -257,7 +402,7 @@ describe("Pokémon Tower 6F's ghost Marowak", () => {
     expect([host.state, host.playerParty.length, session.state.mem[A.wNumBagItems]]).toEqual(['battle', 1, 0]);
   });
 
-  it('a POKé DOLL counts as beating it: both texts around its cry, and it is gone after a reload; the stairs stay shut', async () => {
+  it('a POKé DOLL counts as beating it: both texts around its cry, and the trigger stays off after reload', async () => {
     const texts = printed();
     const events: string[] = [];
     const cry = audio.playCry;
@@ -275,11 +420,10 @@ describe("Pokémon Tower 6F's ghost Marowak", () => {
     await saveAndContinue();
     for (let i = 0; i < 120; i++) tick();
     expect([hasFlag('BEAT_GHOST_MAROWAK'), host.state, at(), texts.length]).toEqual([true, 'overworld', [10, 16], 3]);
-    step('left'); // (9,16): the stairs to 7F, not built until D5
-    for (let i = 0; i < 60; i++) { tick(); await Promise.resolve(); }
-    expect([host.gameMap.mapData?.name, at(), host.state]).toEqual([FLOOR6, [9, 16], 'overworld']);
     step('right');
-    expect([at(), host.state]).toEqual([[10, 16], 'overworld']);
+    expect([host.gameMap.mapData?.name, at(), host.state]).toEqual([FLOOR6, [11, 16], 'overworld']);
+    step('left');
+    expect([at(), host.state, hasFlag('BEAT_GHOST_MAROWAK')]).toEqual([[10, 16], 'overworld', true]);
   });
 
   it('a POKé DOLL after one of the party fainted does not count: wBattleResult is still 1', async () => {

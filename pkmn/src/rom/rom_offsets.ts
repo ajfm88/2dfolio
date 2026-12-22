@@ -451,6 +451,7 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   // D2 checkpoint-04 (scripts/PokemonTower{5F,6F}.asm).
   PokemonTower5F: { offset: symToOffset(0x18, 0x498a), bank: 0x18, count: 7 },
   PokemonTower6F: { offset: symToOffset(0x18, 0x4ba0), bank: 0x18, count: 7 },
+  PokemonTower7F: { offset: symToOffset(0x18, 0x4ef4), bank: 0x18, count: 6 },
   Route5: { offset: symToOffset(0x15, 0x56c9), bank: 0x15, count: 1 },
   Route5Gate: { offset: symToOffset(0x07, 0x58ae), bank: 0x07, count: 3 },
   UndergroundPathRoute5: { offset: symToOffset(0x17, 0x55bb), bank: 0x17, count: 1 },

@@ -19,6 +19,7 @@ import { rig as audioRig, sfxData } from '../test/audio_rig';
 import { soundFinished } from '../audio/sound_wait';
 import { setLowHealthAlarm, setLowHealthAlarmDisabled } from '../audio/low_health_alarm';
 import { getCryData } from '../audio/cries';
+import { getMonsterPalette } from '../renderer/palettes';
 import { A, BattleState, encodeText, POKEDEX_ORDER, W_SPRITE_FLIPPED } from './battle_state';
 import { decodeBattleText } from './battle_text_codec';
 import { D } from './battle_end_state';
@@ -31,6 +32,8 @@ import { partySlotFromPokemon, writePartySlot } from '../test/party_slot_fixture
 import { installTrainerSpecies, W_RIVAL_NAME, W_TRAINER_NO } from './battle_trainer_party';
 import { loadBattleMoveData, getMoveRecord } from './battle_move_data';
 import { INIT, initBattleVariables, setupBattleBeforeTransition, initBattleAfterTransition, type BattleInitHost } from './battle_init';
+import { marowakAnimation as runMarowakAnimation } from './battle_marowak_anim';
+import type { PicVariantHost } from './battle_pic_variants';
 import { IntroRasterCapture } from './battle_intro_raster';
 import type { Frame } from './battle_menu_context';
 import type { BattleCell, BattleOam } from './battle_screen';
@@ -51,7 +54,7 @@ function digest(value: unknown): string { return createHash('sha256').update(JSO
 function nonzero(bytes: Uint8Array): Record<string, number> {
   return Object.fromEntries([...bytes].flatMap((value, at) => value ? [[at.toString(16).padStart(4, '0'), value]] : []));
 }
-interface Options { trainer?: number; map?: number; type?: number; hooked?: boolean; scope?: boolean; marowak?: boolean;
+interface Options { trainer?: number; map?: number; type?: number; hooked?: boolean; scope?: boolean; marowak?: boolean; realMarowak?: boolean;
   asleep?: boolean; gym?: number; daycare?: number; staleTrainerClass?: number; flipped?: boolean }
 
 function harness(options: Options = {}) {
@@ -95,6 +98,9 @@ function harness(options: Options = {}) {
   const events: { at: number; name: string; data: unknown }[] = [];
   const mark = (name: string, data: unknown = null) => events.push({ at: time, name, data });
   const frameRecords: string[] = [], kinds: Frame[] = [];
+  const marowakFrames: { at: number; kind: Frame; obp1: number; palettes: string[]; bgPictures: (string | null)[][];
+    spritePicture: string | null; bgTransfer: boolean; oamTiles: number[]; }[] = [];
+  let insideMarowak = false;
   const printRecords: { at: number; program: string; end: number; rows: string[]; oam: BattleOam[]; cells: readonly BattleCell[] }[] = [];
   const headFrames: BattleOam[][] = [], holes: { x: number; y: number; at: number }[] = [];
   let bodyPlaced = false, openingPrinted = false;
@@ -110,6 +116,13 @@ function harness(options: Options = {}) {
   });
   const originalPal = screen.setPalBattle.bind(screen);
   vi.spyOn(screen, 'setPalBattle').mockImplementation(function* (input) { mark('palette', input); yield* originalPal(input); });
+  const marowakHost: PicVariantHost = {
+    screen, renderTiles: { pictures: new Map<string, RawImage>() },
+    monsterSprite: { width: 16, height: 8, data: new Uint8ClampedArray(16 * 8 * 4) },
+    minimizedMonSprite: [], tileIdLists: [],
+    frontPicture: s => `front/${POKEDEX_ORDER[s.wCurPartySpecies - 1]}`,
+    backPicture: s => `back/${POKEDEX_ORDER[s.wBattleMonSpecies2 - 1]}`,
+  };
   const host: BattleInitHost = {
     screen, audio: bridge, trainerAppeared: { id: 0xe9, data: sfxData('trainer_appeared') },
     introScanout: new IntroRasterCapture(null), bindRaster: timing => driver.bindRaster(timing),
@@ -130,7 +143,16 @@ function harness(options: Options = {}) {
     },
     voice: {
       *cry(species) { mark('cry', species); }, clip(id) { mark('clip', id); return false; } },
-    marowakAnimation: function* () { mark('MarowakAnim.cue'); },
+    marowakAnimation: function* (s) {
+      mark('MarowakAnim.cue');
+      if (!options.realMarowak) return;
+      insideMarowak = true;
+      try {
+        yield* runMarowakAnimation(s, marowakHost);
+        mark('MarowakAnim.end', Array.from({ length: 40 }, (_, i) => screen.shadowOam(i)).filter(o => o.y !== 0).length);
+      }
+      finally { insideMarowak = false; }
+    },
     waitForSound: function* () {
       mark('sound.wait');
       while (!soundFinished(audio.sfx, audio.music, 0)) yield 'serviced';
@@ -154,6 +176,19 @@ function harness(options: Options = {}) {
       vi.mocked(isHeld).mockImplementation(key => down && key === 'b');
       const head = Array.from({ length: 21 }, (_, i) => screen.shadowOam(i));
       if (head[0].y === 0x38) headFrames.push(head);
+      if (insideMarowak) {
+        const bgPictures = Array.from({ length: 7 }, (_, y) => Array.from({ length: 7 }, (_, x) => {
+          const cell = screen.visibleAt(12 + x, y);
+          return typeof cell === 'number' ? screen.frontSlot(cell)?.picture ?? null : null;
+        }));
+        const shownOam = screen.oam(0);
+        marowakFrames.push({ at: time + 1, kind: driver.pendingFrame!, obp1: screen.obp1,
+          palettes: [0, 1, 2, 3].map(slot => screen.paletteName(slot)),
+          bgPictures,
+          spritePicture: shownOam.y === 0 ? null : screen.spriteSlot(shownOam.tile)?.picture ?? null,
+          bgTransfer: textBgTransfer.enabled,
+          oamTiles: Array.from({ length: 36 }, (_, i) => screen.oam(i)).map(o => (o.y === 0 ? -1 : o.tile)) });
+      }
       time++;
       const kind = driver.step()!; kinds.push(kind);
       const changes = [...state.mem].flatMap((value, at) => value !== previous[at] ? [`${at.toString(16)}=${value.toString(16)}`] : []);
@@ -166,7 +201,7 @@ function harness(options: Options = {}) {
       final: { ram: nonzero(state.mem), cells: screen.cells, oam: Array.from({ length: 40 }, (_, i) => screen.shadowOam(i)),
         front: Array.from({ length: 49 }, (_, i) => screen.frontSlot(i)), back: Array.from({ length: 49 }, (_, i) => screen.backSlot(i + 0x31)) } };
   };
-  return { state, screen, host, driver, random, draws, events, printRecords, holes, headFrames,
+  return { state, screen, host, driver, random, draws, events, printRecords, holes, headFrames, marowakFrames,
     setup, ramAfterSetup, drive, frameRecords, kinds, audio, get divReads() { return divReads; } };
 }
 
@@ -298,7 +333,7 @@ describe('checkpoint-04 battle start, through the instruction before StartBattle
   });
 
   it('unveiled Marowak: three prints, reload and animation cue, then the fall-through sound with its wait', () => {
-    const h = harness({ map: 0x95 - 1, scope: true, marowak: true }); const trace = h.drive(); assertCommon(h);
+    const h = harness({ map: 0x93, scope: true, marowak: true }); const trace = h.drive(); assertCommon(h);
     expect(h.printRecords.map(e => e.program)).toEqual(['EnemyAppearedText', 'UnveiledGhostText', 'WildMonAppearedText', '_InitBattleCommon.emptyString']);
     const third = h.printRecords[2], sound = h.events.find(e => e.name === 'sound')!;
     expect(sound, 'Marowak falls through into the trainer-appeared sound').toBeDefined();
@@ -309,6 +344,58 @@ describe('checkpoint-04 battle start, through the instruction before StartBattle
     expect(h.draws.map(d => d.phase)).toEqual(['setup', 'setup', 'after-transition', 'after-transition']);
     expect(h.printRecords.slice(0, 3).every(p => p.oam.every(o => o.y === 0xa0))).toBe(true);
     expect(trace).toMatchSnapshot();
+  });
+
+  it('the scoped 6F unveiling keeps the ghost sprite up through the palette swap, then reveals Marowak on its ASM frames', () => {
+    const h = harness({ map: 0x93, scope: true, marowak: true, realMarowak: true });
+    h.drive(); assertCommon(h);
+    expect(h.printRecords.map(p => p.program)).toEqual([
+      'EnemyAppearedText', 'UnveiledGhostText', 'WildMonAppearedText', '_InitBattleCommon.emptyString',
+    ]);
+    expect(h.printRecords[0]!.rows.join(' ')).toContain('GHOST');
+    expect(h.printRecords[0]!.rows.join(' ')).not.toContain('MAROWAK');
+    expect(h.printRecords[2]!.rows.join(' ')).toContain('MAROWAK');
+
+    const frames = h.marowakFrames;
+    expect(frames).toHaveLength(182); // CopyVideoData 7 + Delay3 3 + ChangeMonPic 7+5 + 80+30+7+40+3.
+    expect(frames.filter(frame => frame.kind === 'held')).toHaveLength(2);
+    expect(frames.filter(frame => frame.kind === 'serviced')).toHaveLength(180);
+    expect(frames.slice(17, 22).map(frame => frame.kind)).toEqual(['held', 'held', 'serviced', 'serviced', 'serviced']);
+    const phases = frames.map(frame => frame.obp1).filter((value, at, values) => at === 0 || value !== values[at - 1]);
+    expect(phases).toEqual([0xe4, 0x64, 0xe4, 0x64, 0xe4, 0x64, 0xe4, 0x64, 0xe4,
+      0x90, 0x40, 0x00, 0x40, 0x90, 0xe4]);
+    expect(frames.slice(22, 102).map(frame => frame.obp1)).toEqual(
+      [0x64, 0xe4, 0x64, 0xe4, 0x64, 0xe4, 0x64, 0xe4].flatMap(value => Array(10).fill(value)));
+    expect(frames.slice(102, 132).map(frame => frame.obp1)).toEqual([
+      ...Array(10).fill(0xe4), ...Array(10).fill(0x90), ...Array(10).fill(0x40),
+    ]);
+    // ghost_marowak_anim.asm .fadeInMarowakLoop waits 10 frames before each pair of srl b / rra, so the
+    // second copy's 7 frames and the four waits hold $00, $00, $00, $40, $90; $e4 lands as b hits 0 and
+    // is held through the closing Delay3.
+    expect(frames.slice(132, 182).map(frame => frame.obp1)).toEqual([
+      ...Array(7).fill(0x00), ...Array(10).fill(0x00), ...Array(10).fill(0x00),
+      ...Array(10).fill(0x40), ...Array(10).fill(0x90), ...Array(3).fill(0xe4),
+    ]);
+    // CopyMonPicFromBGToSpriteVRAM: d starts at $08, inc d per entry and one extra inc d after each
+    // 6-entry column, so column c row r shows tile $08 + 7c + r.
+    const asmTiles = Array.from({ length: 36 }, (_, i) => 8 + 7 * Math.floor(i / 6) + (i % 6));
+    expect(frames[10]!.oamTiles).toEqual(asmTiles);
+    expect(frames[181]!.oamTiles).toEqual(asmTiles);
+    // MarowakAnim ends in ClearSprites: nothing is left in OAM when it returns, before WildMonAppearedText.
+    expect(h.events.find(e => e.name === 'MarowakAnim.end')!.data).toBe(0);
+
+    const setBattlePalette = frames[17]!;
+    const marowakDex = POKEDEX_ORDER[0x91 - 1]!;
+    expect([setBattlePalette.bgTransfer, setBattlePalette.palettes]).toEqual([false,
+      ['GREENBAR', 'GREENBAR', 'MEWMON', getMonsterPalette(marowakDex)]]);
+    expect(frames.some(frame => frame.bgPictures.every(row => row.every(picture => picture === 'ghost'))))
+      .toBe(true);
+    expect(frames.some(frame => frame.bgPictures.every(row => row.every(picture => picture === null))
+      && frame.spritePicture === 'ghost' && frame.obp1 === 0xe4 && !frame.bgTransfer)).toBe(true);
+    expect(frames.some(frame => frame.bgPictures.every(row => row.every(picture => picture === null))
+      && frame.spritePicture === 'front/105' && frame.obp1 === 0 && !frame.bgTransfer)).toBe(true);
+    expect(frames.some(frame => frame.bgPictures.every(row => row.every(picture => picture === 'front/105'))
+      && frame.spritePicture === 'front/105' && frame.bgTransfer)).toBe(true);
   });
 
   it('Safari range sets battle type before transition; the nonzero type suppresses balls', () => {

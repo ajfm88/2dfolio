@@ -2,11 +2,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} }, localStorage: { getItem: () => null } }));
 import { readFileSync } from 'node:fs';
 import { A, POKEDEX_ORDER, isGhostBattle } from '../battle/battle_state';
+import { decodeBattleText } from '../battle/battle_text_codec';
 import { BattleAudio } from '../battle/battle_audio';
 import { getTrainerClass } from '../battle';
 import { W_TRAINER_NO } from '../battle/battle_trainer_party';
 import { getMove, getSpecies } from '../battle/data';
-import { isSeen } from '../pokedex_state';
+import { isOwned, isSeen } from '../pokedex_state';
 import { isCry } from '../audio/sfx_modifiers';
 import { getActiveScript, getScriptGbFade, isScriptGbFadeWhiteHeld } from '../script/script_controller';
 import { hasFlag } from '../events';
@@ -496,6 +497,30 @@ describe('D2 Tower main-loop coverage', () => {
     expect(isGhostBattle(session.state)).toBe(false);
     expect(session.state.frontPic).toBe('mon');
     expect(session.textLog.map(text => text.label)).not.toContain('GhostCantBeIDdText');
+  });
+
+  it('a scoped Tower Gastly keeps its real identity and can be caught through main', async () => {
+    pinOverworldRandom(0);
+    await world('PokemonTower3F', 4, 8, [mon()]);
+    host.bag.items = [{ id: 'MASTER_BALL', count: 1 }, { id: 'SILPH_SCOPE', count: 1 }];
+    host.player.direction = 'down';
+    until(() => host.state === 'battle', () => ['down'], 10000);
+    const session = host.session!;
+    until(() => session.textLog.some(text => text.label === 'WildMonAppearedText' && text.complete), pressA, 10000);
+    expect([isGhostBattle(session.state), POKEDEX_ORDER[session.state.wEnemyMonSpecies - 1],
+      decodeBattleText(session.state.mem, A.wEnemyMonNick), session.screen.frontSlot(0)?.picture,
+      session.textLog.map(text => text.label).includes('GhostCantBeIDdText')])
+      .toEqual([false, 92, 'GASTLY', 'front/92', false]);
+
+    selectBattleMenuOption('item');
+    until(() => session.state.mem[A.hJoy7] === 1, () => [], 1000);
+    for (let frame = 0; frame < 24; frame++) tick();
+    tap('a');
+    until(() => session.textLog.some(text => text.label === 'ItemUseBallText05' && text.complete), pressA, 10000);
+    until(() => isOwned(92), pressA, 10000);
+    expect([isOwned(92), session.state.quantityInBag(1), session.state.quantityInBag(0x48)])
+      .toEqual([true, 0, 1]);
+    expect(session.textLog.map(text => text.label)).toContain('ItemUseBallText05');
   });
 
   it.each([

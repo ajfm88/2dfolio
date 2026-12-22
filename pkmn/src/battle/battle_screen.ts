@@ -218,6 +218,14 @@ export class BattleScreen {
       this.spriteFlips[index] = this.backFlips[index];
     });
   }
+  /** pret engine/battle/ghost_marowak_anim.asm: CopyMonPicFromBGToSpriteVRAM. */
+  *copyFrontPictureToSprites(): Generator<void> {
+    yield* this.copyTiles(49, index => {
+      const slot = this.front[index];
+      this.spritePictures[index] = slot && { ...slot };
+      this.spriteFlips[index] = this.frontFlips[index];
+    });
+  }
   /** pret core.asm:6692-6693. Extra font (30), then the HUD-only entry (3 + 6). */
   *loadHudAndHpBarAndStatusTilePatterns(): Generator<void> {
     yield* this.copyTiles(30, index => { this.hud[index] = { sheet: 'extra', tile: index }; });

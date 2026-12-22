@@ -145,6 +145,9 @@ result reconciliation, parent returns and final close.
   (Delay3, covered UpdateSprites, Delay3) → portrait. Emotion 26 skips the entry turn while
   asleep, then uses A1c's 61-frame `EmotionBubble` for ZZZ, suppressing sprite updates
   including the bubble's trailing update. Main draws the bubble above the follower.
+  Rocket Hideout B4F's Jessie & James text 11 also uses the 61-frame bubble, targeted at
+  the player after a 10-frame wait and face-up turn, then waits 20 frames; it does not
+  invoke a Pikachu movement command, so the follower keeps its current path.
 - Emotion 26's portrait uses e5000/e50af/e7b83/e7d13, 100 animation ticks at three
   game frames each. Its exit removes the portrait UI, runs a still-asleep font-loaded
   update, waits three frames, enables following and writes player-facing xor 4 live.
@@ -244,6 +247,8 @@ A port of Yellow's `wPikachuSpawnState` (`engine/pikachu/pikachu_follow.asm`).
 - **The per-map lists** are ported whole, including maps not extracted yet. Examples:
   Oak's Lab → left; the Forest gates and Route2Gate depend on the player's facing.
   Tests: `pikachu_spawn.test.ts`.
+
+PokemonTower7F is already in the Tower emotion-22 selection; `overworld/pokemon_tower.test.ts` runs the seven-floor mood matrix. The rescue warp from 7F to MrFujisHouse is indoor-to-indoor. The house is not in `WARP_PAD_RIGHT_OF_PLAYER`, so its default warp-pad state 0 places following Pikachu on the player at the (3,7) landing, facing up with the player. The house's LAST_MAP exits resolve to LavenderTown; leaving an indoor map for that outside map selects the back-outside state from the source (`pikachu_spawn.ts`). `overworld/pokemon_tower_7f.test.ts` checks Pikachu's rescue-warp landing.
 
 ## Spinner facing (D4 checkpoint-05)
 

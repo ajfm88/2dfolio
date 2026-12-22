@@ -2524,6 +2524,20 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      - **The Scope opens a crash until D5 (Claude):** with it in the bag, Tower 6F's Marowak reaches the unported unveiling,
        which throws. No temporary guard; D5 follows D4, and the D4 walkthrough avoids Tower 6F (note 318 §1.3).
 
+210. **D4 (the Rocket Hideout) is complete** (user, 2026-12-20; note 318 §41). All checkpoints, 01 through 06b, passed review.
+     The muted browser look covering 05–06b passed (§40), and so did the user's closing walkthrough, the one player gate.
+     123 runtime-wired maps, 123 extracted. The walkthrough found two port bugs, both fixed with tests: the Prize Room's
+     balding guy and gambler were extracted as scripted with no handler, so they were silent; and Hyper Beam's
+     `SFX_Battle_36_Ch6` loop into Ch5's data, which the forward-only audio decoder sent to index 0, ran about 6 s long.
+     The Silph Scope's Tower 6F crash (#209) is D5's to close; D5 is next.
+211. **D5 keeps D4's roles; three checkpoints and the walkthrough** (Claude, 2026-12-20; note 337).
+     (1) **Roles:** as #209: Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium effort)
+     reviews, with Nemotron when Grok's usage is out; the user relays and does the closing walkthrough. (2) **Bar:** #206,
+     frame-level (#198). (3) **Path (Claude):** 01 the Marowak unveiled with the Scope on Tower 6F, which closes #209's
+     crash; 02 Tower 7F with its wild Pokemon, Jessie & James and Mr. Fuji's rescue; 03 Mr. Fuji's house, the POKé FLUTE
+     and its field use; 04 the user's walkthrough. (4) **Out of D5:** the flute's Route 12/16 Snorlax branches are written
+     but unreachable until those routes are wired; the rescue still writes the Saffron toggles `$18`/`$19`.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

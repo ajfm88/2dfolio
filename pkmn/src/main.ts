@@ -959,12 +959,14 @@ function startTrainerBattle(
         run: () => { setFlag('EVENT_BEAT_ROCKET_HIDEOUT_1_TRAINER_4'); return 'RocketHideoutB1FRocket5EndBattleText.prompt_end'; } }
     : opts.endBattleLabels?.win === 'RocketHideoutB4FRocketEndBattleText'
       ? { label: 'RocketHideoutB4FRocketEndBattleText', run: () => {
+          // The port keys beaten trainers by object, not by the header's event flag, so the flag the
+          // B4F map script reads (EndTrainerBattle's write) is set here; this callback runs only on a win.
           setFlag('EVENT_BEAT_ROCKET_HIDEOUT_4_TRAINER_2');
           setFlag('EVENT_ROCKET_DROPPED_LIFT_KEY');
           showObject(TOGGLE.ROCKET_HIDEOUT_B4F_ITEM_5);
           const liftKey = npcs.find(npc => npc.data.id === 'lift_key');
           if (liftKey) liftKey.hidden = false;
-          return 'RocketHideoutB4FRocketEndBattleText.prompt_end';
+          // jp TextScriptEnd (scripts/RocketHideoutB4F.asm): the program ends after the text_asm.
         } }
       : undefined;
   const encounter: LiveBattleEncounter = {kind:'trainer',trainerClass:trainerClassName,partyIndex,
@@ -1538,6 +1540,7 @@ const MAP_MUSIC: Record<string, string> = {
   PokemonTower4F: 'pokemontower',
   PokemonTower5F: 'pokemontower',
   PokemonTower6F: 'pokemontower',
+  PokemonTower7F: 'pokemontower',
   // Routes
   Route1: 'routes1',
   Route22: 'routes1',

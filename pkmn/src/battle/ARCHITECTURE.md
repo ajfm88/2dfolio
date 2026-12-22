@@ -319,10 +319,16 @@ including the accented POKé BALL glyph. Shared scratch such as `$D11D` and `$CD
 
 On wild maps `$8E`–`$94`, `IsGhostBattle` checks the map and the Silph Scope bag entry. For a Tower wild
 battle without the Scope, `LoadEnemyMonData` still records and sees the species before `InitWildBattle`
-substitutes GHOST's picture/name; the intro skips the cry. Player and enemy move handling prints ScaredText
-and GetOutText before damage or PP updates, except player sleep/freeze status handling. RUN is automatic.
-Channeler battles use trainer battle kind, so their Gastly/Haunter appear as themselves and take normal type
-matchups (`engine/battle/init_battle.asm:61-95`, `engine/battle/core.asm:1535,3452-3497`).
+substitutes GHOST's picture/name; the intro skips the cry. With the Scope, ordinary Tower encounters retain
+their species name, front picture and cry. Scoped 6F's `RESTLESS_SOUL` instead prints GHOST, the unveiled
+message and MAROWAK around `marowakAnimation`; the animation copies the ghost and Marowak through OBJ VRAM,
+holds BG transfer off for the 8-flash and OBP1 fades, then restores it after 182 serviced/held frames. Its
+`SET_PAL_BATTLE` wait installs GREENBAR and GRAYMON before that BG handoff. `ItemUseBall` separately rejects
+`RESTLESS_SOUL` on map `$93` with animation result `$10`, even when `IsGhostBattle` is false. Player and enemy
+move handling prints ScaredText and GetOutText before damage or PP updates, except player sleep/freeze status
+handling. RUN is automatic. Channeler battles use trainer battle kind, so their Gastly/Haunter appear as
+themselves and take normal type matchups (`engine/battle/init_battle.asm:61-95`,
+`engine/battle/core.asm:1535,3452-3497`).
 
 D2 checkpoint-03 ports the wild-ghost throw effect in `DoBallTossSpecialEffects`: at counters 3, 2 and 1,
 copy rows 0–6 from columns 17…11 into 18…12 and write `$08` to the channel-1 sweep register. It adds no

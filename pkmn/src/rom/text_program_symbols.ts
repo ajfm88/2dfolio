@@ -2446,6 +2446,13 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["PokemonTower6FBeGoneText", 0x18, 0x4c45, true], ["_PokemonTower6FBeGoneText", 0x2b, 0x48d7, false],
   ["PokemonTower6FGhostWasCubonesMotherText", 0x18, 0x4c0e, true], ["_PokemonTower6FGhostWasCubonesMotherText", 0x2b, 0x479e, false],
   ["PokemonTower6FSoulWasCalmedText", 0x18, 0x4c13, true], ["_PokemonTower6FSoulWasCalmedText", 0x2b, 0x47d2, false],
+  // D5 checkpoint-02: Tower 7F and Mr. Fuji's rescue text.
+  ["PokemonTower7FJessieJamesText", 0x18, 0x4f00, true],
+  ["PokemonTower7FText4", 0x18, 0x4f01, true], ["_PokemonTowerJessieJamesText1", 0x2b, 0x48f0, false],
+  ["PokemonTower7FText5", 0x18, 0x4f27, true], ["_PokemonTowerJessieJamesText2", 0x2b, 0x4904, false],
+  ["PokemonTower7FJessieJamesEndBattleText", 0x18, 0x4f2c, true], ["_PokemonTowerJessieJamesText3", 0x2b, 0x4976, false],
+  ["PokemonTower7FText6", 0x18, 0x4f31, true], ["_PokemonTowerJessieJamesText4", 0x2b, 0x498d, false],
+  ["PokemonTower7FMrFujiText", 0x18, 0x4f3e, true], ["_PokemonTower7FMrFujiRescueText", 0x2b, 0x49bb, true],
   // LavenderTownLittleGirlText is text_asm; these are its three ROM text_far helpers.
   ["LavenderTownLittleGirlText.DoYouBelieveInGhostsText", 0x11, 0x413c, true],
   ["_LavenderTownLittleGirlDoYouBelieveInGhostsText", 0x2d, 0x55ca, false],
@@ -2765,7 +2772,6 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["RocketHideoutB4FRocketText", 0x11, 0x5813, true],
   ["RocketHideoutB4FRocketBattleText", 0x11, 0x581d, true],
   ["RocketHideoutB4FRocketEndBattleText", 0x11, 0x5822, true],
-  ["RocketHideoutB4FRocketEndBattleText.prompt_end", 0x11, 0x583a, true],
   ["RocketHideoutB4FRocketAfterBattleText", 0x11, 0x583a, true],
   ["RocketHideoutB4FRocketAfterBattleText.Text", 0x11, 0x5844, true],
   ["_RocketHideoutB4FGiovanniImpressedYouGotHereText", 0x26, 0x63e0, false],
@@ -2909,6 +2915,8 @@ export const TEXT_POINTER_TABLES: readonly (readonly [string, number, number, nu
   // D2 checkpoint-04 (scripts/PokemonTower{5F,6F}.asm).
   ["PokemonTower5F_TextPointers", 0x18, 0x498a, 7],
   ["PokemonTower6F_TextPointers", 0x18, 0x4ba0, 7],
+  // D5 checkpoint-02 (scripts/PokemonTower7F.asm).
+  ["PokemonTower7F_TextPointers", 0x18, 0x4ef4, 6],
   // D3 checkpoint-02 (scripts/Celadon*.asm and Route16.asm).
   ["CeladonCity_TextPointers", 0x06, 0x5a5f, 18],
   ["CeladonPokecenter_TextPointers", 0x12, 0x48c1, 5],

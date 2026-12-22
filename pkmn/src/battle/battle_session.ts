@@ -35,6 +35,7 @@ import { moveAnimation, shakeHorizontallyFast } from './battle_move_anim';
 import { playAnimation, type SubanimationHost } from './battle_subanimation';
 import { animationSubstitute, animationMinimizeMon, animationTransformMon, hideSubstituteShowMonAnim,
   reshowSubstituteAnim, animateSubstituteBreaking, type PicVariantHost } from './battle_pic_variants';
+import { marowakAnimation as playMarowakAnimation } from './battle_marowak_anim';
 import { tossBallAnimation } from './battle_ball_animation';
 import { battleRunOdds } from './battle_menu';
 import { loadBattleRenderTiles, type PictureDecoder } from './battle_pictures';
@@ -368,7 +369,7 @@ export function createBattleSession(world: BattleWorld, deps: BattleSessionDeps)
     updateSprites() { /* UpdateSprites returns: init sets wUpdateSpritesEnabled=$FF (home/update_sprites.asm:1-4). */ },
     sendingOutMon: (s, x, y) => sendingOutMon(s, host, x, y), pikachuEntrance: s => pikachuEntrance(s, host),
     slidePlayerOff: s => animationSlideMonOff(s, screen), enemySlideOff: s => animationSlideEnemyMonOff(s, screen),
-    marowakAnimation: function* () { throw new BattleUnsupportedState('unreachable Marowak'); },
+    marowakAnimation: s => playMarowakAnimation(s, pictures),
     animation: s => {
       // A5f checkpoint-03: one PlayAnimation host for the send-out poof and TossBallAnimation's sub-animations.
       const subanimation: SubanimationHost = { screen, pictures, audio, renderTiles, moveAnimationTiles: assets.moveAnimationTiles,

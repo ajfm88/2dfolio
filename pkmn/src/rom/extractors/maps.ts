@@ -65,6 +65,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x91: 'PokemonTower4F',
   0x92: 'PokemonTower5F',
   0x93: 'PokemonTower6F',
+  0x94: 'PokemonTower7F',
   0x0C: 'Route1',
   0x0E: 'Route3',
   0x0F: 'Route4',
@@ -860,7 +861,8 @@ const MAP_METADATA: Record<string, MapMeta> = {
   GameCornerPrizeRoom: {
     signTextOffsets: [],
     scriptSignTextIds: [3, 4, 5],
-    npcs: [{ id: 'balding_guy', scripted: true }, { id: 'gambler', scripted: true }],
+    // Both are plain text_far texts (scripts/GameCornerPrizeRoom.asm), read through the TextPointers.
+    npcs: [{ id: 'balding_guy' }, { id: 'gambler' }],
   },
   CeladonPokecenter: {
     signTextOffsets: [],
@@ -1204,6 +1206,12 @@ const MAP_METADATA: Record<string, MapMeta> = {
     npcs: [
       { id: 'channeler1' }, { id: 'channeler2' }, { id: 'channeler3' },
       { id: 'rare_candy', object: true }, { id: 'x_accuracy', object: true },
+    ],
+  },
+  PokemonTower7F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'jessie', scripted: true }, { id: 'james', scripted: true }, { id: 'mr_fuji', scripted: true },
     ],
   },
   Route24: {
@@ -1721,6 +1729,8 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   // D2 checkpoint-04.
   PokemonTower5F: 0x92,
   PokemonTower6F: 0x93,
+  // D5 checkpoint-02.
+  PokemonTower7F: 0x94,
 };
 
 // ── ROM parsing ────────────────────────────────────────────────
@@ -2289,6 +2299,7 @@ export function resolveLastMap(mapName: string): string {
     PokemonTower4F: 'LavenderTown',
     PokemonTower5F: 'LavenderTown',
     PokemonTower6F: 'LavenderTown',
+    PokemonTower7F: 'LavenderTown',
     CeruleanPokecenter: 'CeruleanCity',
     CeruleanMart: 'CeruleanCity',
     CeruleanTrashedHouse: 'CeruleanCity',

@@ -7,6 +7,7 @@ import { step } from '../test/route7_route8_test_helpers';
 import { getListScrollOffset, getCurrentMenuItem, setListScrollOffset, setCurrentMenuItem } from '../list_state';
 import { getNoTextDelay } from '../text/text_flags';
 import { getActiveScript } from '../script/script_controller';
+import { setFlag } from '../events';
 import * as audio from '../audio';
 import * as renderer from '../renderer';
 import { MusicEngine } from '../audio/music_engine';
@@ -353,6 +354,10 @@ describe('D3 checkpoint-05 Celadon Dept Store elevator', () => {
 });
 
 describe('D4 checkpoint-06a Rocket Hideout elevator', () => {
+  // B4F row 14 starts Jessie & James (06b), and every route to the lobby crosses it.
+  // These rides stage that event as won, as in play once the lobby is reachable.
+  beforeEach(() => { setFlag('EVENT_BEAT_ROCKET_HIDEOUT_4_JESSIE_JAMES'); });
+
   it('enters the Hideout elevator from B1F at the actual arrival square', async () => {
     await world('RocketHideoutB1F', 24, 20, [mon()]);
     host.player.direction = 'up';

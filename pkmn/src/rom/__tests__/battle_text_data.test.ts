@@ -109,18 +109,10 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
       CeladonGymErikaReceivedRainbowBadgeText: 'CeladonGymErikaText.ReceivedRainbowBadgeText',
       CeladonGymErikaPostBattleAdviceText: 'CeladonGymErikaText.PostBattleAdviceText',
     };
-    for (const [label, bank, address] of rows) {
-      // This is the inline text_asm instruction at the end of B4F's end-battle program;
-      // pret exports its owning root, not this inferred suffix as a separate label.
-      const expected = label === 'RocketHideoutB4FRocketEndBattleText.prompt_end'
-        ? [0x11, symbols.get('RocketHideoutB4FRocketEndBattleText')![1] + 0x18]
-        : symbols.get(localSymbolAliases[label] ?? label);
-      expect([bank, address], label).toEqual(expected);
-    }
+    for (const [label, bank, address] of rows)
+      expect([bank, address], label).toEqual(symbols.get(localSymbolAliases[label] ?? label));
     expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([label]) => label)).size).toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
-    // The B4F end-text prompt suffix and its following after-battle ASM wrapper begin at one byte address.
-    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size)
-      .toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length - 1);
+    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size).toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
   });
   it.each([
     ['GreatlyRoseText', ['_GreatlyRoseText', '_RoseText']],

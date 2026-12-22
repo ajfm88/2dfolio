@@ -146,7 +146,8 @@
     "PokemonTower3F": 144,
     "PokemonTower4F": 145,
     "PokemonTower5F": 146,
-    "PokemonTower6F": 147
+    "PokemonTower6F": 147,
+    "PokemonTower7F": 148
   },
   "mapObjectCounts": {
     "PalletTown": 3,
@@ -271,6 +272,7 @@
     "PokemonTower3F": 4,
     "PokemonTower4F": 6,
     "PokemonTower5F": 6,
-    "PokemonTower6F": 5
+    "PokemonTower6F": 5,
+    "PokemonTower7F": 3
   }
 }

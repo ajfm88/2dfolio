@@ -229,6 +229,7 @@ const MAP_PALETTE: Record<string, string> = {
   PokemonTower4F: 'GRAYMON',
   PokemonTower5F: 'GRAYMON',
   PokemonTower6F: 'GRAYMON',
+  PokemonTower7F: 'GRAYMON',
   RockTunnel1F: 'CAVE',
   RockTunnelB1F: 'CAVE',
   Route24: 'ROUTE',

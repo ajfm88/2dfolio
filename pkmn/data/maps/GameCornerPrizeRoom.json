@@ -70,7 +70,7 @@
       "x": 1,
       "y": 4,
       "movement": "stay",
-      "dialogue": ""
+      "dialogue": "I sure do fancy\nthat PORYGON!\fBut, it's hard to\nwin at slots!"
     },
     {
       "textId": 2,
@@ -80,7 +80,7 @@
       "x": 7,
       "y": 3,
       "movement": "walk",
-      "dialogue": "",
+      "dialogue": "I had a major\nhaul today!",
       "walkDir": "left_right"
     }
   ]

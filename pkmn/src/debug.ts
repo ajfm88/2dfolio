@@ -73,6 +73,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Pokémon Tower 4F', map: 'PokemonTower4F', warpId: 1 },
   { label: 'Pokémon Tower 5F', map: 'PokemonTower5F', warpId: 0 },
   { label: 'Pokémon Tower 6F', map: 'PokemonTower6F', warpId: 0 },
+  { label: 'Pokémon Tower 7F', map: 'PokemonTower7F', warpId: 0 },
   // Routes
   { label: 'Route 1',        map: 'Route1',        warpId: 0, stepPos: { x: 5, y: 17 } },
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },
@@ -98,6 +99,9 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Rocket Hideout B1F', map: 'RocketHideoutB1F', warpId: 1 },
   { label: 'Rocket Hideout B4F', map: 'RocketHideoutB4F', warpId: 0 },
   { label: 'Rocket Hideout Elevator', map: 'RocketHideoutElevator', warpId: 0 },
+  // Elevator lobby arrival (25,15): one step up starts Jessie & James. Giovanni's left side (24,3).
+  { label: 'Rocket Hideout B4F (elevator lobby)', map: 'RocketHideoutB4F', warpId: 2 },
+  { label: 'Rocket Hideout B4F (Giovanni)', map: 'RocketHideoutB4F', warpId: 2, stepPos: { x: 24, y: 3 } },
   { label: 'Rocket Hideout B2F', map: 'RocketHideoutB2F', warpId: 1, stepPos: { x: 11, y: 24 } },
   { label: 'Rocket Hideout B3F', map: 'RocketHideoutB3F', warpId: 0, stepPos: { x: 6, y: 12 } },
   { label: 'Game Corner Prize Room', map: 'GameCornerPrizeRoom', warpId: 0 },

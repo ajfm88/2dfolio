@@ -424,6 +424,7 @@ function decodeChannelCommands(
   startAddr: number,
   isNoiseChannel: boolean,
   isSfx: boolean = false,
+  startsInMusicMode: boolean = false,
 ): AudioCommand[] {
   // Two-pass approach:
   // Pass 1: Decode sequentially from startAddr, collecting all commands and
@@ -440,7 +441,7 @@ function decodeChannelCommands(
   // (furthest sound_call/sound_loop target + its code)
   let maxTargetRomPos = pos; // At minimum, decode the start
   // BIT_EXECUTE_MUSIC: set by execute_music, never cleared before the channel ends
-  let musicMode = false;
+  let musicMode = startsInMusicMode;
 
   while (true) {
     const bankAddr = (pos & 0x3FFF) | 0x4000;
@@ -667,16 +668,44 @@ function decodeChannelCommands(
     addrToIdx.set(cmdAddrs[i], i);
   }
 
+  // A target outside this channel's own stream points into another channel's data: SFX_Battle_36_Ch6 loops
+  // into SFX_Battle_36_Ch5.loop1, Music_FinalBattle_Ch1 calls Music_FinalBattle_Ch2.sub2. The engine just moves
+  // this channel's command pointer there, so decode that code as its own stream and append it to this channel.
+  // The channel keeps its own loop counter and BIT_EXECUTE_MUSIC state, as in audio/engine_*.asm.
+  // Only reachable jumps count: the sequential decode also reads past a song's end into data that never runs,
+  // and such dead jumps keep their old index-0 placeholder.
+  const reachable = new Set<number>();
+  const pending = [0];
+  while (pending.length > 0) {
+    for (let i = pending.pop()!; i < commands.length && !reachable.has(i); i++) {
+      reachable.add(i);
+      const cmd = commands[i];
+      if (cmd.cmd === 'sound_ret') break;
+      if (cmd.cmd !== 'sound_loop' && cmd.cmd !== 'sound_call') continue;
+      const known = addrToIdx.get(cmd._targetAddr as number);
+      if (known !== undefined) pending.push(known);
+      if (cmd.cmd === 'sound_loop' && cmd.count === 0) break; // an infinite loop never falls through
+    }
+  }
+  const ownCount = commands.length;
+  for (let i = 0; i < ownCount; i++) {
+    const targetAddr = commands[i]._targetAddr as number | undefined;
+    if (targetAddr === undefined || addrToIdx.has(targetAddr) || !reachable.has(i)) continue;
+    const offset = commands.length;
+    const foreign = decodeChannelCommands(rom, bank, targetAddr, isNoiseChannel, isSfx, musicMode);
+    for (const cmd of foreign) {
+      if (typeof cmd.target === "number" && (cmd.cmd === "sound_loop" || cmd.cmd === "sound_call")) cmd.target += offset;
+      commands.push(cmd);
+    }
+    addrToIdx.set(targetAddr, offset);
+  }
+
   // Resolve sound_call and sound_loop targets
   for (const cmd of commands) {
     if (cmd._targetAddr !== undefined) {
       const targetAddr = cmd._targetAddr as number;
-      const targetIdx = addrToIdx.get(targetAddr);
-      if (targetIdx !== undefined) {
-        cmd.target = targetIdx;
-      } else {
-        cmd.target = 0;
-      }
+      // Every reachable target was decoded above; an unresolved one here sits in dead data.
+      cmd.target = addrToIdx.get(targetAddr) ?? 0;
       delete cmd._targetAddr;
     }
   }

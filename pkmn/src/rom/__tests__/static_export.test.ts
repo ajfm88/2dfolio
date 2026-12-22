@@ -54,9 +54,9 @@ describe('static/ export: asset keys', () => {
   // D4 checkpoint-04 adds maps/RocketHideoutB1F.json and the Audio 3 switch/go_inside copies (426 -> 429).
   // D4 checkpoint-05 adds both lower floors, spinner_arrows.json and arrow_tiles.json (429 -> 433).
   // D4 checkpoint-06a adds B4F and its elevator (433 -> 435).
-  it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror (435 JSON total)', () => {
+  it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(435);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 436 : 435);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/CeladonGym.json');
@@ -66,6 +66,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutB3F.json');
     expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutB4F.json');
     expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutElevator.json');
+    if (process.env.ROM_PATH) expect(extracted.jsonData).toHaveProperty('maps/PokemonTower7F.json');
     expect(extracted.jsonData).toHaveProperty('spinner_arrows.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/arrow_tiles.json');
     expect(extracted.jsonData).toHaveProperty('prize_room.json');

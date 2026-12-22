@@ -45,6 +45,7 @@ import '../story/celadon_gifts';
 import '../story/celadon_mansion';
 import '../story/celadon_mart';
 import '../story/rocket_hideout_b4f';
+import '../story/pokemon_tower_7f';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
 import '../story/celadon_gym';
@@ -79,12 +80,14 @@ import {
 import { TRAINER_MAPS, TRAINER_SCRIPT, trainerMapScript, trainerTalkedTo, startTrainerWalkUp } from './map_trainers';
 import { replaceVermilionGymDoorBlock } from './vermilion_gym_door';
 import { mtMoonB2FScript } from './mt_moon_b2f';
+import { rocketHideoutB4FScript } from './rocket_hideout_b4f';
 import { ceruleanCityScript } from './cerulean_city';
 import { vermilionCityScript } from './vermilion_city';
 import { canRunVermilionDockMapScript, vermilionDockMapScript, ssAnne2FScript, ssAnneCaptainRoomMapScript } from './ss_anne';
 import { POKEMON_TOWER_2F, pokemonTower2FScript } from './pokemon_tower_2f';
 import { pokemonTower5FScript } from './pokemon_tower_5f';
 import { pokemonTower6FScript } from './pokemon_tower_6f';
+import { pokemonTower7FScript } from './pokemon_tower_7f';
 import { VERMILION_CITY } from '../story/vermilion_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
@@ -424,9 +427,14 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
       currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2') : currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL'));
     const noAuto = !mapAutoTextBox(currentMapName);
     const programCall = noAuto || currentMapName === 'DiglettsCaveRoute11' ? mapTextCall(currentMapName, npcData.textId) : undefined;
+    // Rocket Hideout B4F's James/Jessie pointers 2 and 3 and Tower 7F's pointers 1 and 2 are bare text_end calls.
+    // They still run DisplayTextID and close the empty box, even though the extracted dialogue strings are empty.
+    const emptyJessieJamesText =
+      (currentMapName === 'RocketHideoutB4F' && (npcData.textId === 2 || npcData.textId === 3)) ||
+      (currentMapName === 'PokemonTower7F' && (npcData.textId === 1 || npcData.textId === 2));
     // Unhandled empty NPC entries have no display program. The Route 2 trade kid
     // returns above through its registered text handler.
-    if (!text && !(programCall?.call === 'text' || programCall?.call === 'printText')) {
+    if (!text && !(programCall?.call === 'text' || programCall?.call === 'printText') && !emptyJessieJamesText) {
       ow.interactedNpc = null;
       return null;
     }
@@ -539,9 +547,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       return { type: 'script', commands: [{ type: 'elevatorShake' }] };
     }
   }
-  if (currentMapName === 'RocketHideoutB4F'
-    && hasFlag('EVENT_BEAT_ROCKET_HIDEOUT_4_TRAINER_2')
-    && getMapScript(currentMapName) === TRAINER_SCRIPT.DEFAULT) return null;
+  if (currentMapName === 'RocketHideoutB4F') return rocketHideoutB4FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
     ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.
     const open = hasFlag('EVENT_2ND_LOCK_OPENED');
@@ -629,6 +635,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === POKEMON_TOWER_2F) return pokemonTower2FScript(player, npcs, textContext(deps), battleLost);
   if (currentMapName === 'PokemonTower5F') return pokemonTower5FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'PokemonTower6F') return pokemonTower6FScript(player, npcs, ow, battleLost);
+  if (currentMapName === 'PokemonTower7F') return pokemonTower7FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'SSAnneCaptainsRoom') {
     ssAnneCaptainRoomMapScript(hasFlag('GOT_HM01'));
     return null;

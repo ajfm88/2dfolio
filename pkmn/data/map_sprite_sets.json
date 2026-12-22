@@ -125,7 +125,8 @@
     "PokemonTower3F": 144,
     "PokemonTower4F": 145,
     "PokemonTower5F": 146,
-    "PokemonTower6F": 147
+    "PokemonTower6F": 147,
+    "PokemonTower7F": 148
   },
   "mapObjects": {
     "PalletTown": [
@@ -861,6 +862,11 @@
       25,
       71,
       71
+    ],
+    "PokemonTower7F": [
+      69,
+      70,
+      22
     ]
   },
   "pictureIdsBySprite": {

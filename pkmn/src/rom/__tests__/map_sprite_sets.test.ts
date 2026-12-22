@@ -34,7 +34,7 @@ const CURRENT_MAPS = [
   'VermilionPidgeyHouse', 'VermilionOldRodHouse', 'VermilionTradeHouse',
   'PokemonFanClub',
   'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse', 'NameRatersHouse',
-  'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F',
+  'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F',
 ] as const;
 
 /** Engine asset name → pret picture constant. Aliases without a canonical name are absent. */
@@ -166,6 +166,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   PokemonTower4F: ['channeler', 'channeler', 'channeler', 'poke_ball', 'poke_ball', 'poke_ball'],
   PokemonTower5F: ['channeler', 'channeler', 'channeler', 'channeler', 'channeler', 'poke_ball'],
   PokemonTower6F: ['channeler', 'channeler', 'channeler', 'poke_ball', 'poke_ball'],
+  PokemonTower7F: ['jessie', 'james', 'mr_fuji'],
   RedsHouse1F: ['mom'],
   RedsHouse2F: [],
   BluesHouse: ['daisy', 'daisy', 'pokedex'],
@@ -247,6 +248,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   PokemonFanClub: 7,
   // D2 checkpoint-02: Pikachu plus each distinct walking picture on the two indoor Tower floors.
   PokemonTower1F: 6, PokemonTower2F: 3, PokemonTower3F: 2, PokemonTower4F: 2, PokemonTower5F: 2, PokemonTower6F: 2,
+  PokemonTower7F: 4,
 };
 
 function fileOff(bank: number, addr: number): number {

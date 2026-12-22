@@ -219,7 +219,7 @@
         {
           "cmd": "sound_loop",
           "count": 12,
-          "target": 0
+          "target": 17
         },
         {
           "cmd": "square_note",
@@ -227,6 +227,35 @@
           "volume": 15,
           "fade": 1,
           "frequency": 1793
+        },
+        {
+          "cmd": "sound_ret"
+        },
+        {
+          "cmd": "square_note",
+          "length": 2,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1792
+        },
+        {
+          "cmd": "square_note",
+          "length": 2,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 2016
+        },
+        {
+          "cmd": "sound_loop",
+          "count": 12,
+          "target": 17
+        },
+        {
+          "cmd": "square_note",
+          "length": 15,
+          "volume": 15,
+          "fade": 1,
+          "frequency": 1792
         },
         {
           "cmd": "sound_ret"
