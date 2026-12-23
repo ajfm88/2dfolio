@@ -758,7 +758,7 @@ describe('Audio: the key-item jingle and the PC sounds (A5b3)', () => {
     }
   });
 
-  it('only save, turn_on_pc, enter_pc and safari_zone_pa differ between audio banks $02 and $1f', () => {
+  it('only save, turn_on_pc, enter_pc, safari_zone_pa and pokeflute differ between audio banks $02 and $1f', () => {
     // A5c2 CP2: compare the bank-$02 entries only; RUN exists exclusively in bank $08.
     // heal_hp and heal_ailment (A5b7c2) match across the two banks.
     // The decoder normalizes sound_call/sound_loop pointers to command indices.
@@ -766,7 +766,7 @@ describe('Audio: the key-item jingle and the PC sounds (A5b3)', () => {
       return JSON.stringify(extractSfxAt(rom, 0x02, header.addr)) !==
         JSON.stringify(extractSfxAt(rom, 0x1f, header.addr));
     }).map(([name]) => name).sort();
-    expect(different).toEqual(['enter_pc', 'safari_zone_pa', 'save', 'turn_on_pc']);
+    expect(different).toEqual(['enter_pc', 'pokeflute', 'safari_zone_pa', 'save', 'turn_on_pc']);
   });
 
   for (const [bank, endings] of [
@@ -834,8 +834,9 @@ describe('Audio: the Audio 3 copies that differ from Audio 1 (V5g1 checkpoint-01
   it('every bank-$02 sound whose Audio 3 body differs has its copy extracted', () => {
     const different = Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x02).filter(([, header]) =>
       JSON.stringify(extractSfxAt(rom, 0x02, header.addr)) !== JSON.stringify(extractSfxAt(rom, 0x1f, header.addr)),
-    ).map(([name]) => name).filter(name => name !== 'safari_zone_pa').map(name => `${name}_3`).sort();
-    // Safari Zone PA has no Audio 3 copy. Arrow tiles has the same body in Audio 1 and Audio 3;
+    ).map(([name]) => name).filter(name => name !== 'safari_zone_pa' && name !== 'pokeflute').map(name => `${name}_3`).sort();
+    // Safari Zone PA and POKÉ FLUTE have no Audio 3 copy. POKÉ FLUTE explicitly selects Audio 1 with PlayMusic.
+    // Arrow tiles has the same body in Audio 1 and Audio 3;
     // Audio 3 also holds the title/star and slot sounds with no other-bank body, which keep pret's names.
     const audio3Only = ['arrow_tiles', 'go_inside_3', 'intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin', 'switch_3'];
     expect(Object.entries(SFX_HEADERS).filter(([, header]) => header.bank === 0x1f).map(([name]) => name).sort())
@@ -1165,7 +1166,7 @@ describe('Map extraction', () => {
     'VermilionCity',
     // D3 checkpoint-02: Celadon City, four buildings, and Route 16 scenery.
     'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
-    'Route16', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
+    'Route16', 'Route16Gate1F', 'Route16Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
     // D3 checkpoint-06: Celadon Gym.
     'CeladonGym',
     // D3 checkpoint-04: the five Dept Store floors and roof.
@@ -1223,7 +1224,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 124 maps', () => {
+  it('should extract all 130 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

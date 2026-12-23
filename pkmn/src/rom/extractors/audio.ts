@@ -159,6 +159,8 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   push_boulder:     { bank: 0x02, addr: 0x41f8 }, // SFX_Push_Boulder_1, Celadon roof vending machines
   // D3 checkpoint-05: ShakeElevator's end announcement, requested through PlayMusic.
   safari_zone_pa:   { bank: 0x02, addr: 0x422b },
+  // Field ItemUsePokeFlute: SFX_Pokeflute is Audio 1's channel-3 music-mode sound ($B8).
+  pokeflute:        { bank: 0x02, addr: 0x4228 },
   // D4 checkpoint-03a: slot machine effects; Audio 3's SFX_Headers_3.
   slots_stop_wheel: { bank: 0x1f, addr: 0x423a },
   slots_reward:     { bank: 0x1f, addr: 0x423d },
@@ -753,7 +755,10 @@ export function extractSfxAt(rom: BinaryReader, bank: number, addr: number): Mus
   for (const info of channelInfos) {
     // SFX channels are 5-8. Channel 8 = noise
     const isNoiseChannel = info.id === 8;
-    const commands = decodeChannelCommands(rom, bank, info.dataAddr, isNoiseChannel, true);
+    // SFX_Pokeflute is the exceptional Audio 1 header on CHAN3. PlayMusic starts
+    // that channel in music mode; its note bytes overlap SFX-only opcodes otherwise.
+    const pokefluteMusicMode = bank === 0x02 && addr === 0x4228 && info.id === 3;
+    const commands = decodeChannelCommands(rom, bank, info.dataAddr, isNoiseChannel, true, pokefluteMusicMode);
     channels.push({ id: info.id, commands });
   }
 

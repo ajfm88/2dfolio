@@ -6,6 +6,8 @@ import { getTrainerClass } from '../battle';
 import { trainerPictureFile } from '../battle/battle_pictures';
 import { W_TRAINER_NO } from '../battle/battle_trainer_party';
 import { getMapScript, hasFlag, setFlag } from '../events';
+import { joyHeld } from '../input/input';
+import { joyIgnore } from '../input/joy_ignore';
 import { getMapMusic } from '../main';
 import { getActiveScript, getScriptGbFade } from '../script';
 import { TextBox } from '../text';
@@ -238,6 +240,58 @@ async function finishGiovanniWin(): Promise<{ fades: string[]; mutations: string
 }
 
 describe('D4 checkpoint-06b Rocket Hideout B4F events', () => {
+  it('masks START and the D-pad from the trigger through text 11 on the live main loop', async () => {
+    const samples: { frame: number; mask: string; active: boolean; state: string }[] = [];
+    const originalGameTick = host.gameTick;
+    vi.spyOn(host, 'gameTick').mockImplementation(function (this: typeof host) {
+      originalGameTick.call(this);
+      samples.push({ frame: frameNow(), mask: joyIgnore(), active: host.textBox.active, state: host.state });
+    });
+    const printed = vi.spyOn(TextBox.prototype, 'print');
+    await enterTrigger(24);
+    for (let i = 0; i < 10 && joyIgnore() !== 'controls'; i++) { tick(); await Promise.resolve(); }
+    expect(joyIgnore()).toBe('controls');
+    const triggerFrame = samples.find(sample => sample.mask === 'controls')?.frame ?? -1;
+    expect(triggerFrame).toBeGreaterThanOrEqual(0);
+    host.player.direction = 'down';
+
+    for (let i = 0; i < 100 && !printedPrograms(printed).includes('_RocketHideoutJessieJamesText1'); i++) {
+      tick(['start']); await Promise.resolve();
+    }
+    expect(printedPrograms(printed)).toContain('_RocketHideoutJessieJamesText1');
+    expect(joyIgnore()).toBe('controls');
+    const text11Frame = frameNow();
+    const startPosition = [host.player.mapStepX, host.player.mapStepY];
+    for (let i = 0; i < 4; i++) {
+      tick(['start']); await Promise.resolve();
+      expect(joyHeld()).toBe(0);
+    }
+    expect([host.player.mapStepX, host.player.mapStepY, host.state, host.textBox.active])
+      .toEqual([...startPosition, 'script', true]);
+
+    for (let i = 0; i < 60 && (host.player.direction as string) !== 'up'; i++) {
+      tick(['down']); await Promise.resolve();
+    }
+    expect(host.player.direction).toBe('up'); // Text 11's own DelayFrames turns the player up.
+    for (let i = 0; i < 4; i++) {
+      tick(['down']); await Promise.resolve();
+      expect(joyHeld()).toBe(0);
+    }
+    expect([host.player.mapStepX, host.player.mapStepY, host.player.direction, host.state])
+      .toEqual([...startPosition, 'up', 'script']);
+    expect(host.textBox.active).toBe(true);
+
+    for (let i = 0; i < 1000 && !samples.some(sample => sample.frame > text11Frame && sample.mask === 'all'); i++) {
+      tick(); await Promise.resolve();
+    }
+    const allFrame = samples.find(sample => sample.frame > text11Frame && sample.mask === 'all')?.frame;
+    expect(allFrame).toBeDefined(); // The mask changes only after text 11 returns.
+    expect(samples.filter(sample => sample.frame >= triggerFrame && sample.frame < allFrame!)
+      .every(sample => sample.mask === 'controls')).toBe(true);
+    expect(samples.some(sample => sample.frame >= text11Frame && sample.frame < allFrame! && sample.active)).toBe(true);
+    expect(host.state).not.toBe('start_menu');
+  });
+
   it.each([24, 25] as const)('the Jessie & James event from x=%i shows and moves James before Jessie, then starts party $2b', async x => {
     await startJessieJamesBattle(x);
   });

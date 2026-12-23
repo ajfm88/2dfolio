@@ -7,7 +7,7 @@ import * as audio from './audio';
 import * as sessions from './battle/battle_session';
 import {restoreFlags} from './events';
 import {restorePokedex,getSeenList,getOwnedList} from './pokedex_state';
-import {wasLastBattleWon,setLastBattleWon} from './script/script_controller';
+import {getLastBattleResult,wasLastBattleWon,setLastBattleWon} from './script/script_controller';
 import type {BattlePokemon} from './battle/types';
 
 beforeAll(()=>loadMainBattleRig());
@@ -52,6 +52,7 @@ it('Oak\'s Pikachu demo: wBattleType 4 with an empty party, caught, nothing kept
   expect(host.bag.items).toEqual([{id:'POTION',count:2}]);
   expect(getSeenList()).toEqual([25]);expect(getOwnedList()).toEqual([]); // LoadEnemyMonData's seen flag only
   expect(wasLastBattleWon()).toBe(false); // .returnAfterCapturingMon: wBattleResult = 2
+  expect(getLastBattleResult()).toBe(2); // catch demo uses the same battle outcome write as map battles
   expect(resumed()).toBe(1);
 });
 

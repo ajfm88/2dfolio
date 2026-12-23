@@ -27,14 +27,16 @@ import { playSFX } from '../audio';
 import { setRepelSteps } from '../overworld/repel';
 import { canUseEscapeRope, type EscapeRopeLocation } from '../overworld/escape_rope';
 import { bicycleUseOutcome, getWalkBikeSurfState } from '../overworld/bicycle';
+import { decideFieldPokeFlute, finishFieldPokeFlute, type FieldPokeFluteOutcome, type FieldPokeFlutePort } from './field_poke_flute';
 
-export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle';
+export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle' | 'poke_flute' | 'poke_flute_wake';
 export interface BagFieldContext extends EscapeRopeLocation {
   onEscapeRopeStart: () => void;
   playerCoins?: number;
   inBattle?: boolean;
   onBicycleUse?: (action: 'get-on' | 'get-off') => void;
   onBicycleTextComplete?: (action: 'get-on' | 'get-off') => void;
+  pokeFlute?: FieldPokeFlutePort;
 }
 
 /** How HandleMenuInput left the USE/TOSS menu. B is tested before A. */
@@ -47,7 +49,7 @@ export class BagSession {
   private useCursor: { x: number; y: number } | null = null;
   private printing = false;
   private linger = false;
-  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | null = null;
+  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | 'poke-flute' | null = null;
   private quantity: QuantityMenu | null = null;
   private yesNo: YesNoMenu | null = null;
   private selected: { index: number; name: string; count: number } | null = null;
@@ -65,6 +67,9 @@ export class BagSession {
   private escapeRopeWait = 0;
   private bicycleAction: 'get-on' | 'get-off' | null = null;
   private bicycleClosePending = false;
+  private fluteOutcome: FieldPokeFluteOutcome | null = null;
+  private fluteSoundWaiting = false;
+  private fluteClosePending = false;
 
   get medicineOpen(): boolean { return this.medicine !== null; }
   get stoneEvolutionVisible(): boolean { return this.medicine?.stoneEvolutionVisible ?? false; }
@@ -83,6 +88,9 @@ export class BagSession {
     this.escapeRopeWait = 0;
     this.bicycleAction = null;
     this.bicycleClosePending = false;
+    this.fluteOutcome = null;
+    this.fluteSoundWaiting = false;
+    this.fluteClosePending = false;
     this.bag = bag;
     this.party = party;
     this.medicine = null;
@@ -117,6 +125,22 @@ export class BagSession {
     if (this.bicycleClosePending) {
       this.bicycleClosePending = false;
       return 'bicycle';
+    }
+    if (this.fluteClosePending) {
+      this.fluteClosePending = false;
+      this.fluteOutcome = null;
+      return 'poke_flute';
+    }
+    if (this.fluteSoundWaiting) {
+      const port = this.fieldContext?.pokeFlute;
+      const outcome = this.fluteOutcome;
+      if (!port || !outcome || outcome.kind === 'none') throw new Error('Poké Flute field sound lost its outcome');
+      if (port.isChannelActive(3)) return 'open';
+      port.playDefaultMusic();
+      finishFieldPokeFlute(outcome, port);
+      this.fluteSoundWaiting = false;
+      this.fluteOutcome = null;
+      return outcome.kind === 'pewter_pikachu' ? 'poke_flute_wake' : 'poke_flute';
     }
     if (this.escapeRopeWait > 0) {
       if (--this.escapeRopeWait === 0 && this.bag && this.selected) {
@@ -283,6 +307,14 @@ export class BagSession {
     const id = selected && this.bag ? this.bag.items[selected.index]?.id : undefined;
     if (!selected || !id || !this.bag) { this.itemMenuLoop(); return 'open'; }
     if (id === 'TOWN_MAP') return 'town_map';
+    if (id === 'POKE_FLUTE') {
+      const port = this.fieldContext?.pokeFlute;
+      if (!port) { this.itemMenuLoop(); return 'open'; }
+      port.reloadMapData();
+      this.fluteOutcome = decideFieldPokeFlute(port.getState());
+      this.print(this.fluteOutcome.kind === 'none' ? 'PlayedFluteNoEffectText' : 'PlayedFluteHadEffectText', 'poke-flute');
+      return 'open';
+    }
     if (id === 'ESCAPE_ROPE') {
       if (!this.fieldContext || !canUseEscapeRope(this.fieldContext)) {
         this.print('ItemUseNotTimeText', 'loop');
@@ -412,10 +444,22 @@ export class BagSession {
       this.bicycleClosePending = true;
       return;
     }
+    if (next === 'poke-flute') {
+      const outcome = this.fluteOutcome;
+      const port = this.fieldContext?.pokeFlute;
+      if (!outcome || !port) throw new Error('Poké Flute field text lost its outcome');
+      if (outcome.kind === 'none') this.fluteClosePending = true;
+      else {
+        port.stopAllMusic();
+        port.playFlute();
+        this.fluteSoundWaiting = true;
+      }
+      return;
+    }
     this.itemMenuLoop();
   }
 
-  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle', bindings?: TextBindings): void {
+  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle' | 'poke-flute', bindings?: TextBindings): void {
     this.tiles.release(0, 12, 6, 20);
     this.textBox.printStandalone({ program }, { bindings });
     this.printing = true;

@@ -187,13 +187,13 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | D2 ✅ | **Pokemon Tower** (**done 2026-12-15**, note 296, #204, #205; the Name Rater moves here from E2; 01 Lavender's buildings, 02 Tower 1F–2F, 03 Tower 3F–4F and 04 Tower 5F–6F ✅ 2026-12-15; closing walkthrough passed 2026-12-15) — Lavender Town + buildings, Tower 1F-6F: Rival on 2F, ghost floors, channelers | enter Tower; beat Rival; ghosts unbeatable without Silph Scope |
 | D3 ✅ | **Celadon City + Gym** (plan: note 305; 01 Routes 7–8 and the Underground Path ✅ 2026-12-16, 02 the city ✅ 2026-12-16, 03 the Mansion and Eevee ✅ 2026-12-16, 04 the Dept Store ✅ 2026-12-17, 05 the elevator ✅ 2026-12-17, 06 Erika ✅ 2026-12-17, 07 the walkthrough ✅ 2026-12-17; complete, DECISIONS #208) — Routes 7-8, city + buildings, Dept Store (6 floors), Mansion + Eevee, Erika (Rainbow Badge + TM21) | buy Fresh Water; get Eevee; cut tree to gym; beat Erika |
 | D4 ✅ | **Rocket Hideout** (plan: note 318, DECISIONS #209; 01 the Game Corner and coins ✅, 02 the Prize Room ✅, 03 the slots ✅, 04 the guard and B1F ✅, 05 spinners and B2F–B3F ✅, 06a B4F and the elevator ✅, 06b Jessie & James and Giovanni ✅, 07 the walkthrough ✅ 2026-12-20; complete, DECISIONS #210) — Game Corner, prize room; Hideout B1F-B4F (spinner tiles, Lift Key, elevator); Giovanni → Silph Scope | navigate spinners; beat Giovanni → Silph Scope |
-| D5 ⬜ | **Tower endgame** — Tower 7F: Silph Scope reveals ghosts, Marowak battle, Rockets, Mr. Fuji rescue → Poke Flute | use Scope; beat Marowak ghost; rescue Fuji → Poke Flute |
+| D5 ✅ | **Tower endgame** (plan: note 337, DECISIONS #211; 01 the Scope and Marowak ✅, 02 Tower 7F and the rescue ✅, 03 the POKé FLUTE ✅, 04 the walkthrough ✅ 2026-12-21; complete, DECISIONS #212) — Tower 7F: Silph Scope reveals ghosts, Marowak battle, Rockets, Mr. Fuji rescue → Poke Flute | use Scope; beat Marowak ghost; rescue Fuji → Poke Flute |
 
 ## Phase E — Systems Catch-Up (2 slices)
 
 | ID | Slice | Verify |
 |---|---|---|
-| E1 ⬜ | **Key items + Snorlax** — Silph Scope ghost reveal, Poke Flute wakes Snorlax on Routes 12 and 16. The in-battle flute (`audio/poke_flute.asm`) is code, not a track: today's `pokefluteinbattle.json` is garbage (`STATUS.md` → *Found during the 2026-10-06 code read*) | use Flute on Snorlax → battle; road clears |
+| E1 ✅ | **Key items + Snorlax** (done 2026-12-22, DECISIONS #214; plan: note 346, DECISIONS #213; 01 Route 16 and its Snorlax, 02 Route 16's gate, 03 Route 12 and its Snorlax, 04 the Super Rod house, 05 the walkthrough) — Poke Flute wakes Snorlax on Routes 12 and 16. (The Silph Scope's reveal was done in D5; the in-battle flute and the garbage `pokefluteinbattle.json` were handled in A5c.) | use Flute on Snorlax → battle; road clears |
 | E2 ⬜ | **Fishing + evolution + misc** — fishing rods (Old/Good/Super), stone + trade evolution (level-up evolution already works), Daycare. (The Name Rater moved to D2, note 296.) (Bill's PC and DEPOSITED happiness moved to A5b7e, DECISIONS #58.) | fish on water; evolve Eevee with Water Stone |
 
 ## Phase F — Fuchsia + Safari Zone (2 slices)

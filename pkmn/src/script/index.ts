@@ -3,7 +3,7 @@ export { createScript, currentCommand, advanceScript } from './engine';
 export {
   initScript, updateScript, getActiveScript,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript,
-  setLastBattleWon, wasLastBattleWon,
+  setLastBattleWon, wasLastBattleWon, setLastBattleResult, getLastBattleResult,
   getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
   getElevatorBackgroundScrollY,

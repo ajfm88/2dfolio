@@ -508,6 +508,11 @@ export function isMusicChannelActive(id: number): boolean {
   return engine?.getChannel(id)?.active ?? false;
 }
 
+/** Whether software channel `id` (CHAN1–8) is active in the music or SFX interpreter. */
+export function isAudioChannelActive(id: number): boolean {
+  return (engine?.getChannel(id)?.active ?? false) || (sfxEngine?.observeChannel(id)?.active ?? false);
+}
+
 /**
  * Check if an SFX is currently playing: any, or the one named. The named form is CollisionCheckOnLand's
  * `wChannelSoundIDs + CHAN5 == SFX_COLLISION`: a channel still holds that sound. A named SFX still loading

@@ -12,7 +12,7 @@ const offset = (bank: number, address: number) => bank * 0x4000 + (address & 0x3
 
 describe('B1 checkpoint-07b1 committed RefusingText', () => {
   it('adds exactly the far root and the nameBuffer child with a prompt', () => {
-    expect(Object.keys(committed.programs)).toHaveLength(3051); // D4 checkpoint-06a adds B4F/elevator; D5 adds 11 Tower 7F programs.
+    expect(Object.keys(committed.programs)).toHaveLength(3147); // E1 checkpoint-04 adds 11 Super Rod house text roots/children.
     expect(committed.programs.RefusingText).toEqual([{ op: 'far', program: '_RefusingText' }]);
     expect(committed.programs._RefusingText).toEqual([
       { op: 'ram', binding: 'nameBuffer' }, { op: 'text', text: '\nis refusing!<PROMPT>' },

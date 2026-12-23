@@ -55,7 +55,7 @@ describe('ExtraWarpCheck function 1 (IsPlayerFacingEdgeOfMap)', () => {
     for (const name of ['RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB4F', 'RockTunnel1F']) {
       map.mapData = { ...original, name, tileset: 'CAVERN' };
       expect([map.usesFunction1WarpCheck(), map.usesFunction2CarpetCheck(), map.usesExtraWarpCheck()], name)
-        .toEqual([false, name === 'RocketHideoutB1F' || name === 'RocketHideoutB2F' || name === 'RocketHideoutB4F', false]);
+        .toEqual([false, ['RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB4F', 'RockTunnel1F'].includes(name), false]);
     }
     map.mapData = { ...original, name: 'SSAnne3F', tileset: 'SHIP' };
     expect([map.usesFunction1WarpCheck(), map.usesFunction2CarpetCheck(), map.usesExtraWarpCheck()]).toEqual([true, true, true]);

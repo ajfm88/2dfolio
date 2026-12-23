@@ -1,0 +1,118 @@
+{
+  "name": "Route16Gate1F",
+  "width": 4,
+  "height": 7,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    104,
+    104,
+    104,
+    104,
+    102,
+    0,
+    0,
+    103,
+    28,
+    31,
+    31,
+    29,
+    50,
+    33,
+    33,
+    49,
+    102,
+    0,
+    0,
+    103,
+    41,
+    37,
+    38,
+    30,
+    24,
+    30,
+    48,
+    35
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 0,
+      "y": 8,
+      "destMap": "Route16",
+      "destWarpId": 0
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "destMap": "Route16",
+      "destWarpId": 1
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "destMap": "Route16",
+      "destWarpId": 2
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "destMap": "Route16",
+      "destWarpId": 2
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "destMap": "Route16",
+      "destWarpId": 4
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "destMap": "Route16",
+      "destWarpId": 5
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "destMap": "Route16",
+      "destWarpId": 6
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "destMap": "Route16",
+      "destWarpId": 7
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "destMap": "Route16Gate2F",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "guard",
+      "sprite": "guard",
+      "x": 4,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gambler",
+      "sprite": "gambler",
+      "x": 4,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "How'd you get in?\nGood effort!"
+    }
+  ]
+}

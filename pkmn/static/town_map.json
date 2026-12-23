@@ -809,6 +809,36 @@
       "y": 5,
       "name": "ROUTE 16"
     },
+    "Route12": {
+      "x": 14,
+      "y": 9,
+      "name": "ROUTE 12"
+    },
+    "Route12Gate1F": {
+      "x": 14,
+      "y": 7,
+      "name": "ROUTE 12"
+    },
+    "Route12Gate2F": {
+      "x": 14,
+      "y": 7,
+      "name": "ROUTE 12"
+    },
+    "Route12SuperRodHouse": {
+      "x": 14,
+      "y": 10,
+      "name": "ROUTE 12"
+    },
+    "Route16Gate1F": {
+      "x": 4,
+      "y": 5,
+      "name": "ROUTE 16"
+    },
+    "Route16Gate2F": {
+      "x": 4,
+      "y": 5,
+      "name": "ROUTE 16"
+    },
     "CeladonPokecenter": {
       "x": 7,
       "y": 5,
@@ -988,11 +1018,6 @@
       "x": 12,
       "y": 9,
       "name": "ROUTE 11"
-    },
-    "Route12": {
-      "x": 14,
-      "y": 9,
-      "name": "ROUTE 12"
     },
     "Route13": {
       "x": 13,

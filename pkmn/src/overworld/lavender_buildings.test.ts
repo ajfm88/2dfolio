@@ -114,7 +114,7 @@ describe('D2 checkpoint-01 Lavender buildings', () => {
     expect(printProgram('LavenderMart', 3, true)).toEqual(['LavenderMartCooltrainerMText.NuggetText']);
     expect(printProgram('LavenderCuboneHouse', 2)).toEqual(['LavenderCuboneHouseBrunetteGirlText.PoorCubonesMotherText']);
     expect(printProgram('LavenderCuboneHouse', 2, true)).toEqual(['LavenderCuboneHouseBrunetteGirlText.TheGhostIsGoneText']);
-    expect(getTextHandler('MrFujisHouse', 5)).toBeUndefined(); // D5 owns the Poké Flute handler.
+    expect(getTextHandler('MrFujisHouse', 5)).toBeDefined(); // D5 checkpoint-03 registers the Poké Flute gift.
     expect(printProgram('MrFujisHouse', 6)).toEqual(['MrFujisHouseMrFujiPokedexText']);
     // playCry takes the cartridge's internal index (constants/pokemon_constants.asm), checked here by its Pokédex number.
     // Chansey's text_asm calls PrintText (a new box); the other three are text_far then text_asm, which keeps it.

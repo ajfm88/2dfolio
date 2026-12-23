@@ -44,6 +44,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x7F: 'CeladonMartElevator',
   0x88: 'CeladonMart5F',
   0x1B: 'Route16',
+  0x17: 'Route12',
   0x85: 'CeladonPokecenter',
   0x8A: 'CeladonDiner',
   0x8B: 'CeladonChiefHouse',
@@ -149,6 +150,14 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x4F: 'Route8Gate',
   0x50: 'UndergroundPathRoute8',
   0x79: 'UndergroundPathWestEast',
+  // E1 checkpoint-02 (scripts/Route16Gate1F.asm and Route16Gate2F.asm).
+  0xBA: 'Route16Gate1F',
+  0xBB: 'Route16Gate2F',
+  // E1 checkpoint-03 (scripts/Route12.asm and Route12Gate{1,2}F.asm).
+  0x57: 'Route12Gate1F',
+  0xC3: 'Route12Gate2F',
+  // E1 checkpoint-04 (scripts/Route12SuperRodHouse.asm).
+  0xBD: 'Route12SuperRodHouse',
   // Additional maps referenced by connections but not extracted
   0x20: 'Route21',
 };
@@ -986,6 +995,36 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'biker5' }, { id: 'biker6' }, { id: 'snorlax', scripted: true },
     ],
   },
+  Route12: {
+    signTextOffsets: [symToOffset(0x29, 0x49f3), symToOffset(0x29, 0x4a10)],
+    hiddenEvents: [{ x: 2, y: 63, item: 'HYPER_POTION', flag: 'HIDDEN_ITEM_ROUTE_12_HYPER_POTION' }],
+    npcs: [
+      { id: 'snorlax', scripted: true },
+      { id: 'fisher1' }, { id: 'fisher2' }, { id: 'cooltrainer_m' }, { id: 'super_nerd' },
+      { id: 'fisher3' }, { id: 'fisher4' }, { id: 'fisher5' },
+      { id: 'tm_pay_day', object: true }, { id: 'iron', object: true },
+    ],
+  },
+  Route12Gate1F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard' }],
+  },
+  Route12Gate2F: {
+    signTextOffsets: [symToOffset(0x28, 0x5c5e), symToOffset(0x28, 0x5c8a)],
+    npcs: [{ id: 'brunette_girl' }],
+  },
+  Route12SuperRodHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'fishing_guru', scripted: true }],
+  },
+  Route16Gate1F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard', scripted: true }, { id: 'gambler' }],
+  },
+  Route16Gate2F: {
+    signTextOffsets: [symToOffset(0x28, 0x6094), symToOffset(0x28, 0x60ca)],
+    npcs: [{ id: 'little_boy' }, { id: 'little_girl' }],
+  },
   Route8: {
     signTextOffsets: [symToOffset(0x28, 0x78c1)], // _Route8UndergroundSignText (text/Route8.asm)
     npcs: [
@@ -1690,6 +1729,12 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   // D3 checkpoint-05: Celadon Dept Store elevator.
   CeladonMartElevator: 0x7F,
   Route16: 0x1B,
+  Route12: 0x17,
+  Route12Gate1F: 0x57,
+  Route12Gate2F: 0xC3,
+  Route12SuperRodHouse: 0xBD,
+  Route16Gate1F: 0xBA,
+  Route16Gate2F: 0xBB,
   CeladonPokecenter: 0x85,
   CeladonDiner: 0x8A,
   CeladonChiefHouse: 0x8B,
@@ -2316,6 +2361,11 @@ export function resolveLastMap(mapName: string): string {
     CeruleanGym: 'CeruleanCity',
     VermilionGym: 'VermilionCity',
     CeladonGym: 'CeladonCity',
+    // Route16Gate1F's eight LAST_MAP doors return to Route 16's matching warps.
+    Route16Gate1F: 'Route16',
+    Route16Gate2F: 'Route16',
+    Route12Gate1F: 'Route12',
+    Route12SuperRodHouse: 'Route12',
     GameCorner: 'CeladonCity',
     RocketHideoutB1F: 'CeladonCity',
     RocketHideoutB4F: 'CeladonCity',

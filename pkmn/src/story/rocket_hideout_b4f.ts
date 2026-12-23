@@ -52,6 +52,7 @@ export function rocketHideoutB4FJessieJamesTrigger(playerX: number): ScriptComma
   const onRight = playerX === 25;
   return [
     ...(onRight ? [{ type: 'setFlag', flag: ON_LEFT } as const] : []),
+    ignore('controls'), // RocketHideoutB4F.asm:96-99 sets wJoyIgnore before StopAllMusic.
     { type: 'stopAllMusic' },
     { type: 'callback', fn: () => { void playMusic('meetjessiejames'); } },
     { type: 'updateSprites' },

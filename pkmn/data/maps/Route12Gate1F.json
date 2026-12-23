@@ -1,0 +1,75 @@
+{
+  "name": "Route12Gate1F",
+  "width": 5,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    22,
+    39,
+    113,
+    43,
+    23,
+    2,
+    9,
+    0,
+    76,
+    1,
+    2,
+    9,
+    0,
+    20,
+    29,
+    24,
+    42,
+    114,
+    1,
+    35
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "Route12",
+      "destWarpId": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "destMap": "Route12",
+      "destWarpId": 1
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "Route12",
+      "destWarpId": 2
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "destMap": "Route12",
+      "destWarpId": 2
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "destMap": "Route12Gate2F",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "guard",
+      "sprite": "guard",
+      "x": 1,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "There's a lookout\nspot upstairs."
+    }
+  ]
+}

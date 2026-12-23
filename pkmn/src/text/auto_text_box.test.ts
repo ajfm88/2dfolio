@@ -92,6 +92,7 @@ describe('Pewter runtime tables (V2a CP3)', () => {
   it('debug warps: Pewter City at (13,26) plus the Pokécenter, Mart and both houses', () => {
     const debug = source('src/debug.ts');
     expect(debug).toMatch(/map: 'PewterCity',\s+warpId: 0, stepPos: \{ x: 13, y: 26 \}/);
+    expect(debug).toMatch(/map: 'Route16',\s+warpId: 0, stepPos: \{ x: 27, y: 10 \}/);
     for (const m of maps.slice(1)) expect(debug).toMatch(new RegExp(`map: '${m}',[ ]*warpId: 0`));
   });
   it('main.ts passes the map default to START', () => {

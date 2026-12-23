@@ -72,6 +72,7 @@ describe('D3 checkpoint-01 extracted data and wiring', () => {
     expect(map('Route8').connections).toEqual([{ direction: 'east', mapName: 'LavenderTown', offset: 0 }]);
     expect(map('LavenderTown').connections).toEqual([
       { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'south', mapName: 'Route12', offset: 0 },
       { direction: 'west', mapName: 'Route8', offset: 0 },
     ]);
     for (const name of MAP_NAMES.filter(name => name !== 'Route8' && name !== 'Route7')) expect(map(name).connections, name).toEqual([]);
@@ -466,16 +467,16 @@ describe('D3 checkpoint-01 on foot (Claude\'s check, note 305)', () => {
     await go('URU2', 'UndergroundPathWestEast', 47, 2);
     await go('D3L45', 'UndergroundPathRoute7', 4, 4);
     await go('D4', 'Route7', 5, 15);
-    await go('R3U5R3', 'Route7', 11, 10);
-    await go('R6', 'Route7', 18, 10);
+    await go('R3U5R3', 'Route7Gate', 0, 3);
+    await go('R6', 'Route7', 19, 10);
     await go('L6', 'Route7', 11, 10);
     // Back, then both ways through Route 8's gate.
     await go('L3D5L3U2', 'UndergroundPathRoute7', 3, 7);
     await go('URU2', 'UndergroundPathWestEast', 2, 5);
     await go('R45U3', 'UndergroundPathRoute8', 4, 4);
     await go('D3', 'Route8', 13, 4);
-    await go('DLD4L4', 'Route8', 8, 9);
-    await go('L6', 'Route8', 1, 10);
+    await go('DLD5L4', 'Route8Gate', 5, 3);
+    await go('L6', 'Route8', 0, 10);
     await go('R6', 'Route8', 8, 10);
   });
 });

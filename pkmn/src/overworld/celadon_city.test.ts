@@ -72,7 +72,8 @@ describe('D3 checkpoint-02 Celadon maps and walking', () => {
     }
     for (const name of ['CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel'])
       expect(resolveLastMap(name)).toBe('CeladonCity');
-    expect(map('Route16')).toMatchObject({ width: 20, height: 9, tileset: 'OVERWORLD' });
+    expect(map('Route16')).toMatchObject({ width: 20, height: 9, tileset: 'OVERWORLD',
+      connections: [{ direction: 'east', mapName: 'CeladonCity', offset: -4 }] });
     const town = JSON.parse(readFileSync('data/town_map.json', 'utf8')) as { entries: Record<string, { x: number; y: number; name: string }> };
     expect(town.entries).toMatchObject({
       CeladonCity: { x: 7, y: 5, name: 'CELADON CITY' }, Route16: { x: 5, y: 5, name: 'ROUTE 16' },
@@ -154,7 +155,7 @@ describe('D3 checkpoint-02 Celadon maps and walking', () => {
     }
   });
 
-  it('draws the Route 16 road but blocks every open west-edge row on foot, bike, held and simulated movement', async () => {
+  it('walks and bikes across the Celadon Route 16 connection and reaches the east-side Snorlax square', async () => {
     await world('CeladonCity', 0, 18, []);
     const route16 = map('Route16');
     const blockset = JSON.parse(readFileSync('data/blockset_overworld.json', 'utf8')) as number[][];
@@ -166,33 +167,53 @@ describe('D3 checkpoint-02 Celadon maps and walking', () => {
     const connectedOpenRows = Array.from({ length: 36 }, (_, y) => y)
       .filter(y => host.gameMap.collisionTiles.has(host.gameMap.getTileAt(-2, 2 * y + 1)));
     expect(connectedOpenRows).toEqual([18]);
-    for (let y = 0; y < 36; y++) expect(host.gameMap.isWalkable(-2, y * 2)).toBe(false);
-    const routeObjects = new Set(route16.npcs.map(n => n.id));
-    expect(host.overworldDeps().npcs.some(npc => routeObjects.has(npc.data.id))).toBe(false);
+    await step('left');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY, host.state])
+      .toEqual(['Route16', 39, 10, 'overworld']);
+    const routeObjects = new Set(route16.npcs.map(npc => npc.id));
+    expect(host.overworldDeps().npcs.some(npc => routeObjects.has(npc.data.id))).toBe(true);
 
-    for (const y of connectedOpenRows) {
-      await world('CeladonCity', 0, y, []);
-      await step('left');
-      expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY, host.state])
-        .toEqual(['CeladonCity', 0, y, 'overworld']);
-      await step('right');
-      expect(host.player.mapStepX).toBe(1);
+    // Snorlax at (26,10) blocks the only road row. The open squares on this side
+    // are exactly (27,10) through (39,10); the upper doors cannot be reached.
+    const blocked = new Set([...route16.warps.map(w => `${w.x},${w.y}`), ...route16.npcs.map(n => `${n.x},${n.y}`)]);
+    const queue: [number, number][] = [[39, 10]], seen = new Set(['39,10']);
+    for (let i = 0; i < queue.length; i++) {
+      const [x, y] = queue[i]!;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+        const nx = x + dx, ny = y + dy, key = `${nx},${ny}`;
+        if (nx < 0 || nx >= host.gameMap.width * 2 || ny < 0 || ny >= host.gameMap.height * 2
+          || seen.has(key) || blocked.has(key) || !host.gameMap.isWalkable(nx * 2, ny * 2)) continue;
+        seen.add(key); queue.push([nx, ny]);
+      }
     }
+    expect([...seen].sort()).toEqual(Array.from({ length: 13 }, (_, i) => `${i + 27},10`).sort());
+    expect(seen.has('27,10')).toBe(true);
+    expect(seen.has('24,4')).toBe(false);
+    expect(seen.has('24,5')).toBe(false);
 
-    await world('CeladonCity', 0, 18, []);
-    for (let i = 0; i < 180; i++) { tick(['left']); await Promise.resolve(); }
-    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.state]).toEqual(['CeladonCity', 0, 'overworld']);
+    await step('right');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['CeladonCity', 0, 18]);
 
     await world('CeladonCity', 0, 18, []);
     setWalkBikeSurfState(1); host.player.syncBikeSprite();
     for (let i = 0; i < 80; i++) { tick(['left']); await Promise.resolve(); }
-    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.state]).toEqual(['CeladonCity', 0, 'overworld']);
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY, host.state])
+      .toEqual(['Route16', 35, 10, 'overworld']);
+
+    await world('CeladonCity', 0, 18, []);
+    setWalkBikeSurfState(1); host.player.syncBikeSprite();
+    await step('left');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['Route16', 39, 10]);
+    await step('right');
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['CeladonCity', 0, 18]);
     setWalkBikeSurfState(0); host.player.syncBikeSprite();
 
     await world('CeladonCity', 0, 18, []);
     host.startScript([{ type: 'pushPlayer', direction: 'left' }]);
-    until(() => !getActiveScript() && host.state === 'overworld', pulseA, 3000);
-    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['CeladonCity', 0, 18]);
+    for (let i = 0; i < 3000 && getActiveScript(); i++) { tick(pulseA()); await Promise.resolve(); }
+    if (host.state === 'transition') await host.finishFade();
+    expect([host.state, host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY])
+      .toEqual(['overworld', 'Route16', 39, 10]);
   });
 
   it('keeps the shortcut and PP Up reachable without Cut, while the gym approach needs the south tree', async () => {

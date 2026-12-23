@@ -10,6 +10,11 @@
       "offset": 0
     },
     {
+      "direction": "south",
+      "mapName": "Route12",
+      "offset": 0
+    },
+    {
       "direction": "west",
       "mapName": "Route8",
       "offset": 0

@@ -1,8 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { momText, tvText, daisyText, gamblerText, caterpillarText, girlText, pewterSuperNerdText, lavenderTownLittleGirlText } from './small_text_handlers';
+import { momText, tvText, daisyText, mrFujiPokeFluteText, gamblerText, caterpillarText, girlText, pewterSuperNerdText, lavenderTownLittleGirlText } from './small_text_handlers';
 import { getTextHandler, getTextScript } from './text_handlers';
+import './route12_gate';
 import type { TextHandlerContext } from './text_handlers';
 import { buildViridianMartParcelScript } from './viridian_mart';
 import { buildSleepingOldManScript, buildGymLockedScript, buildOldMan1Script, buildOldMan2Script } from './viridian_city';
@@ -98,6 +99,31 @@ describe('small handlers from the cartridge branches', () => {
       { type: 'hideObject', toggle: 0x2a },
       { type: 'printText', program: 'GotMapText', bindings: { stringBuffer: 'TOWN MAP' } },
       { type: 'setFlag', flag: 'GOT_TOWN_MAP' }], failCommands: [{ type: 'printText', program: 'BluesHouseDaisyBagFullText' }] });
+  });
+  it('Mr Fuji gives once, keeps the jingle between received text and explanation, then sets the flag', () => {
+    const commands = mrFujiPokeFluteText(ctx());
+    expect(commands.map(command => command.type)).toEqual(['displayOpen', 'printText', 'giveItem', 'displayClose']);
+    expect(commands[1]).toEqual({ type: 'printText', program: 'MrFujisHouseMrFujiText.IThinkThisMayHelpYourQuestText' });
+    const gift = commands[2];
+    if (gift.type !== 'giveItem') throw new Error('Expected the Poké Flute gift');
+    expect(gift).toEqual({ type: 'giveItem', itemId: 'POKE_FLUTE', count: 1, successCommands: [
+      { type: 'printText', program: 'MrFujisHouseMrFujiText.ReceivedPokeFluteText', bindings: { stringBuffer: 'POKE FLUTE' } },
+      { type: 'setFlag', flag: 'EVENT_GOT_POKE_FLUTE' }],
+      failCommands: [{ type: 'printText', program: 'MrFujisHouseMrFujiText.PokeFluteNoRoomText' }] });
+    const received = getTextProgramData().programs['MrFujisHouseMrFujiText.ReceivedPokeFluteText'];
+    expect(received).toEqual([
+      { op: 'far', program: '_MrFujisHouseMrFujiReceivedPokeFluteText' },
+      { op: 'sound', sound: 'get_key_item' },
+      { op: 'far', program: '_MrFujisHouseMrFujiPokeFluteExplanationText' },
+    ]);
+    const intro = getTextProgramData().programs._MrFujisHouseMrFujiIThinkThisMayHelpYourQuestText;
+    expect(intro.some(op => op.op === 'text' && op.text.endsWith('<PROMPT>'))).toBe(true);
+    expect(getTextHandler('MrFujisHouse', 5)).toBe(mrFujiPokeFluteText);
+    expect(mrFujiPokeFluteText(ctx('EVENT_GOT_POKE_FLUTE'))).toEqual([
+      { type: 'displayOpen', autoBox: true, spriteIndex: 5 },
+      { type: 'printText', program: 'MrFujisHouseMrFujiText.HasMyFluteHelpedYouText' },
+      { type: 'displayClose', outerWait: true },
+    ]);
   });
   it('the 2F cabins restore the map view before opening Snorlax and suppress the initial text border', () => {
     const commands = getTextHandler('SSAnne2FRooms', 5)!(ctx());
@@ -263,9 +289,10 @@ describe('small handlers from the cartridge branches', () => {
       ...Object.fromEntries(Array.from({ length: 5 }, (_, n) => [`RocketHideoutB4F:${n + 5}`, 'D4 item pickup'])),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
-    excluded['MrFujisHouse:5'] = 'D5 Mr Fuji handler and rescued-flag item flow';
     for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
     for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
+    for (let textId = 2; textId <= 8; textId++) excluded[`Route12:${textId}`] = 'E1 checkpoint-03 Route 12 trainer header is handled by trainer battle state';
+    for (const textId of [9, 10]) excluded[`Route12:${textId}`] = 'E1 checkpoint-03 Route 12 item object uses the shared pickup path';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
     for (let textId = 2; textId <= 8; textId++) excluded[`CeladonGym:${textId}`] = 'D3 generic Gym trainer header';
     const seen: string[] = [];
@@ -299,7 +326,9 @@ describe('small handlers from the cartridge branches', () => {
     // D4 checkpoint-05 adds three generic Rocket trainer entries and six item-pickup entries (311 -> 320).
     // D4 checkpoint-06a adds Giovanni/Rocket calls, five B4F item calls and the registered elevator panel (320 -> 328).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
-    expect(seen).toHaveLength(329);
+    // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
+    expect(seen).toHaveLength(345); // E1 checkpoint-04 adds Route12SuperRodHouse:1.
+    expect(seen.filter(key => key.startsWith('Route12Gate2F')).sort()).toEqual(['Route12Gate2F:1', 'Route12Gate2F:2', 'Route12Gate2F:3']);
     expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
       'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);
     expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([

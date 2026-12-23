@@ -92,6 +92,12 @@
     "CeladonMart5F": 136,
     "CeladonMartElevator": 127,
     "Route16": 27,
+    "Route12": 23,
+    "Route12Gate1F": 87,
+    "Route12Gate2F": 195,
+    "Route12SuperRodHouse": 189,
+    "Route16Gate1F": 186,
+    "Route16Gate2F": 187,
     "CeladonPokecenter": 133,
     "CeladonDiner": 138,
     "CeladonChiefHouse": 139,
@@ -650,6 +656,35 @@
       18,
       18,
       77
+    ],
+    "Route12": [
+      77,
+      47,
+      47,
+      7,
+      12,
+      47,
+      47,
+      47,
+      71,
+      71
+    ],
+    "Route12Gate1F": [
+      49
+    ],
+    "Route12Gate2F": [
+      29
+    ],
+    "Route12SuperRodHouse": [
+      39
+    ],
+    "Route16Gate1F": [
+      49,
+      11
+    ],
+    "Route16Gate2F": [
+      53,
+      8
     ],
     "CeladonPokecenter": [
       41,

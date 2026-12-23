@@ -69,7 +69,7 @@ Without the adapter the existing engine behavior is unchanged. The production im
 
 | File | Purpose |
 |---|---|
-| `index.ts` | `initAudio()`, `resumeAudio()`, `playMusic(name)`, `playSFX(name)`, `stopMusic()`, `tickAudio()`, `isSoundFinished()` (A1a), `fadeOutAndStopMusic(control)` / `isAudioFadingOut()` (healing CP2), the SFX preload, the `_playSFX(name)` console helper |
+| `index.ts` | `initAudio()`, `resumeAudio()`, `playMusic(name)`, `playSFX(name)`, `stopMusic()`, `tickAudio()`, `isSoundFinished()` (A1a), `isAudioChannelActive(id)` across both interpreters, `fadeOutAndStopMusic(control)` / `isAudioFadingOut()` (healing CP2), the SFX preload, the `_playSFX(name)` console helper |
 | `play_sound.ts` | Pure numeric WRAM/request state: distinct PM/PS/PN/PW/SA/DM/DF, banks, queued sound and FadeOutAudio; map-music CP2 |
 | `sound_ids.ts` | All 49 header-backed music IDs/banks and 20 extracted SFX IDs; refs-checked; the direct PokeFluteInBattle routine has no header ID |
 | `request_host.ts` | `engineHost`: the one `PlaySoundHost` over the synth and engines (volume, ID clear + `cancelDrum`, StopAllAudio, DetermineAudioFunction, sound-finished) |
@@ -78,7 +78,7 @@ Without the adapter the existing engine behavior is unchanged. The production im
 | `rival_start.ts` | A5b5b's `playMusic('meetrival', 'rivalAlternate')` adapter: selects the committed alternate channel entries without changing the engine or cached data |
 | `sound_channel.ts` | **(A1a)** `SoundChannel`: one software channel of `Audio1_UpdateMusic`, the interpreter the music and music-mode SFX share (DECISIONS #40) |
 | `music_engine.ts` | The track's channels (CHAN1–4) and `wMusicTempo`; suppression while SFX play; `releaseChannel`; channel 8's drum occupancy |
-| `sfx_engine.ts` | SFX on channels 5–8 overriding music channels 1–4: SFX-mode `square_note` / `noise_note` / `pitch_sweep`, or, after `execute_music`, a `SoundChannel` at tempo $0100 |
+| `sfx_engine.ts` | SFX on channels 5–8 overriding music channels 1–4: SFX-mode `square_note` / `noise_note` / `pitch_sweep`, or, after `execute_music`, a `SoundChannel` at tempo $0100; Audio 1's POKÉ FLUTE directly installs a music-mode CHAN3 |
 | `low_health_alarm.ts` | **(A5c1 CP5)** `wLowHealthAlarm`, the CHAN5 id and the disabled flag; pulse 1's `$E2` envelope. Not saved. Bit 7 is unset until A5c3 |
 | `sound_wait.ts` | **(A1a)** `audioUpdate()` (fade, alarm, music, then SFX), `soundFinished()` (bit 7 returns at once, else channels 5, 6, 8); `updateMusic6Times()` advances music/SFX only. Opening checkpoint-12a adds `updateMusicCTimes(music, sfx, count)`: music then SFX, nullable owners, no fade, alarm or wall-clock tick. A byte count of 0 runs 256 passes. The six-pass function delegates with 6. The facade `updateMusicCTimes(count)` has no production caller yet |
 | `sfx_names.ts` | **(A1a)** the extracted SFX, preloaded |
@@ -89,10 +89,11 @@ Without the adapter the existing engine behavior is unchanged. The production im
 - **Music JSON** (`audio/music/*.json`): `channels[].commands[]` — `tempo`,
   `volume`, `note_type`, `octave`, `note`, `rest`, `duty_cycle`, `vibrato`,
   `pitch_slide`, `drum_speed`, `drum_note`, `sound_call` / `sound_loop` / `sound_ret`.
-- **SFX JSON** (`audio/sfx/*.json`): channels 5–8 — `square_note`, `noise_note`,
+- **SFX JSON** (`audio/sfx/*.json`): ordinary channels 5–8 — `square_note`, `noise_note`,
   `pitch_sweep`, `duty_cycle`, `sound_loop`, `sound_ret`; a music-mode channel starts with
   `execute_music` and then uses the music commands (the item jingles `get_item1` /
-  `get_item2`, A1a).
+  `get_item2`, A1a). Audio 1's POKÉ FLUTE is the direct-channel exception: its header
+  starts a music-mode command stream on CHAN3 without `execute_music`.
 - **Channel 1's sweep (A3 checkpoint-03, 2026-11-25).** `pitch_sweep` is only an NR10 write
   (`Audio1_pitch_sweep`); `GBSynthesizer` runs the sweep on the frame sequencer's free-running 128 Hz
   sample clock, with a shadow register, a pace-0-as-8 timer, and overflow past 2047 turning channel 1 off
@@ -298,6 +299,10 @@ Checkpoint-03b plays `get_key_item` ($94) for BAR and `get_item2` ($89) after th
 ## Game Corner and Hideout switches (D4 checkpoint-04)
 
 The poster reads Audio 3 `switch_3` (`$9d`) and then `go_inside_3` (`$ad`); the script waits for each sound before starting the next step. Both IDs use the bank-$1f SFX copies. Rocket Hideout B1F requests `go_inside_3` through the door's non-waiting `PlaySound`: map return can start `dungeon1` while the sound is still playing. The Game Corner and B1F integration tests assert the bank, sound IDs and ordering.
+
+## POKé Flute field tune (D5 checkpoint-03)
+
+`SFX_Pokeflute` is extracted from Audio 1 bank `$02`, header `$4228`, as ID `$b8`; its one channel is CHAN3 and starts in music mode without `execute_music`. The SFX engine installs it as a `SoundChannel`, which owns the wave hardware channel. Field item use polls `isAudioChannelActive(3)` across the music and SFX interpreters before `PlayDefaultMusic`; the live facade test observes the channel through 576 note/rest updates and its `sound_ret` on update 577. The extractor and ROM tests pin the full command stream, and `npm run setup pokeyellow.gbc` generates `data/audio/sfx/pokeflute.json` and its `static/` mirror.
 
 ## Rocket Hideout spinner sound (D4 checkpoint-05)
 

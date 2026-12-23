@@ -32,6 +32,14 @@ const slots = ['_PlaySlotMachineText', '_OutOfCoinsSlotMachineText', '_BetHowMan
   '_StartSlotMachineText', '_NotEnoughCoinsSlotMachineText', '_OneMoreGoSlotMachineText',
   '_LinedUpText', '_NotThisTimeText', '_YeahText'];
 const fieldRepel = ['RepelWoreOffText', '_RepelWoreOffText'];
+const route12SuperRodHouse = [
+  'Route12SuperRodHouseFishingGuruText.DoYouLikeToFishText', '_Route12SuperRodHouseFishingGuruDoYouLikeToFishText',
+  'Route12SuperRodHouseFishingGuruText.ReceivedSuperRodText', '_Route12SuperRodHouseFishingGuruReceivedSuperRodText',
+  '_Route12SuperRodHouseFishingGuruFishingWayOfLifeText',
+  'Route12SuperRodHouseFishingGuruText.ThatsDisappointingText', '_Route12SuperRodHouseFishingGuruThatsDisappointingText',
+  'Route12SuperRodHouseFishingGuruText.TryFishingText', '_Route12SuperRodHouseFishingGuruTryFishingText',
+  'Route12SuperRodHouseFishingGuruText.NoRoomText', '_Route12SuperRodHouseFishingGuruNoRoomText',
+];
 const aide = ['Hi', 'UhOh', 'ComeBack', 'HereYouGo', 'GotItem', 'NoRoom'].flatMap(label =>
   [`OaksAide${label}Text`, `_OaksAide${label}Text`]);
 const digest = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -41,7 +49,7 @@ function preservesA5b(file: TextProgramsFile): void {
     expect(file.programs[label], label).toBeDefined();
     expect(digest(file.programs[label]), label).toBe(hash);
   }
-  expect(digest(without(file.textPointers, LATER_MAP_TABLES))).toBe(frozen.textPointers);
+  expect(digest(without(file.textPointers, [...LATER_MAP_TABLES, 'Route12SuperRodHouse_TextPointers']))).toBe(frozen.textPointers);
 }
 
 it('keeps all 633 committed A5b programs and every map text pointer byte-identical', () => preservesA5b(committed));
@@ -51,8 +59,8 @@ it('adds exactly 370 non-map programs, leaving link-only and evolution texts out
   // DoYouWantToNicknameText and DontHavePokemonText with their two FAR children.
   // V3 checkpoint-01's 25 map programs are later map text (fixtures/later_map_text.ts), not battle programs.
   // C3 checkpoint-04 adds 17 Vermilion Gym map programs; D2 checkpoint-02 adds 20 Tower programs and checkpoint-03 adds 36 Channeler programs.
-  expect(Object.keys(committed.programs)).toHaveLength(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
-  expect(Object.keys(committed.programs).filter(label => !(label in frozen.programs) && !LATER_MAP_PROGRAMS.includes(label) && !machine.includes(label) && !aide.includes(label) && !fieldPoison.includes(label) && !fieldRepel.includes(label) && !trades.includes(label) && !tradeMovie.includes(label) && !vitamin.includes(label) && !refusing.includes(label) && !bicycleText.includes(label) && !coinCase.includes(label) && !slots.includes(label))).toHaveLength(370);
+  expect(Object.keys(committed.programs)).toHaveLength(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
+  expect(Object.keys(committed.programs).filter(label => !(label in frozen.programs) && !LATER_MAP_PROGRAMS.includes(label) && !route12SuperRodHouse.includes(label) && !machine.includes(label) && !aide.includes(label) && !fieldPoison.includes(label) && !fieldRepel.includes(label) && !trades.includes(label) && !tradeMovie.includes(label) && !vitamin.includes(label) && !refusing.includes(label) && !bicycleText.includes(label) && !coinCase.includes(label) && !slots.includes(label))).toHaveLength(370);
   for (const label of ['LinkBattleLostText', '_LinkBattleLostText', 'YouWinText', 'YouLoseText', 'DrawText',
     'EvolvedText', '_EvolvedText', 'IntoText', '_IntoText', 'StoppedEvolvingText', 'IsEvolvingText']) {
     expect(committed.programs).not.toHaveProperty(label);
@@ -102,7 +110,7 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
     const symbols = new Map([...sym.matchAll(/^([\da-f]+):([\da-f]+) (\S+)$/gmi)]
       .map(m => [m[3], [parseInt(m[1], 16), parseInt(m[2], 16)]]));
     const rows = TEXT_PROGRAM_SYMBOLS.filter(([label]) => !(label in frozen.programs));
-    expect(rows).toHaveLength(366 + cut.length + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + slots.length);
+    expect(rows).toHaveLength(366 + cut.length + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + slots.length);
     expect(rows.filter(([label]) => LATER_MAP_PROGRAMS.includes(label))).toHaveLength(LATER_MAP_PROGRAMS.length);
     // These pointer roots are named from their source text programs; pret exports the local script labels in its sym file.
     const localSymbolAliases: Record<string, string> = {
@@ -111,8 +119,8 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
     };
     for (const [label, bank, address] of rows)
       expect([bank, address], label).toEqual(symbols.get(localSymbolAliases[label] ?? label));
-    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([label]) => label)).size).toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
-    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size).toBe(999 + LATER_MAP_PROGRAMS.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
+    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([label]) => label)).size).toBe(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
+    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size).toBe(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length);
   });
   it.each([
     ['GreatlyRoseText', ['_GreatlyRoseText', '_RoseText']],

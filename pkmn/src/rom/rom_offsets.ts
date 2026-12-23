@@ -501,6 +501,14 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   // D3 checkpoint-06 (scripts/CeladonGym.asm).
   CeladonGym: { offset: symToOffset(0x12, 0x49bd), bank: 0x12, count: 11 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
+  // E1 checkpoint-02 (scripts/Route16Gate{1,2}F.asm).
+  Route16Gate1F: { offset: symToOffset(0x12, 0x56f1), bank: 0x12, count: 3 },
+  Route16Gate2F: { offset: symToOffset(0x12, 0x57a5), bank: 0x12, count: 4 },
+  // E1 checkpoint-03 (scripts/Route12.asm and Route12Gate{1,2}F.asm).
+  Route12: { offset: symToOffset(0x16, 0x5511), bank: 0x16, count: 14 },
+  Route12Gate1F: { offset: symToOffset(0x12, 0x549e), bank: 0x12, count: 1 },
+  Route12Gate2F: { offset: symToOffset(0x12, 0x54fa), bank: 0x12, count: 3 },
+  Route12SuperRodHouse: { offset: symToOffset(0x15, 0x64b4), bank: 0x15, count: 1 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },

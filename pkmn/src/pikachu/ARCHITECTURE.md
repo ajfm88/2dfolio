@@ -260,3 +260,7 @@ Pikachu keeps following each simulated player step on Rocket Hideout B2F and B3F
 - `data/pikachu/pikachu_pic_animation.asm` — animation script data
 - `data/pikachu/pikachu_pic_objects.asm` — overlay object definitions
 - `engine/pikachu/pikachu_follow.asm` — follower movement
+
+## POKé Flute wake-up (D5 checkpoint-03)
+
+Pewter Pokécenter's sleeping state is `followingDisabled`. When the field POKé Flute decision finds Pikachu on the player's square or a cardinally adjacent square, main runs the existing emotion-26 presentation. Its `CHECKPEWTERCENTER` path restores following after the tune and the second map-view reload. Diagonals, two-square gaps and following-enabled states take the no-effect path. The main-loop flute tests cover each side and the resulting emotion, restored following and START close.

@@ -1070,13 +1070,17 @@ describe('C2 S.S. Anne warp checks and map rules', () => {
     expect(gameMap.isExtraWarpTileInFrontOfPlayer(12, 12, direction as Direction)).toBe(false);
   });
 
-  it('SHIP_PORT uses the same carpet lists; other tilesets skip function 2', () => {
+  it('SHIP_PORT and OVERWORLD use function 2; indoor tilesets skip it', () => {
     const gameMap = new GameMap();
     gameMap.mapData = map('VermilionDock');
     vi.spyOn(gameMap, 'getTileAt').mockReturnValue(0x5c);
     expect(gameMap.isExtraWarpTileInFrontOfPlayer(28, 0, 'up')).toBe(true);
     gameMap.mapData = map('VermilionCity');
     expect(gameMap.usesExtraWarpCheck()).toBe(false);
+    expect(gameMap.usesFunction2CarpetCheck()).toBe(true);
+    expect(gameMap.isExtraWarpTileInFrontOfPlayer(28, 0, 'up')).toBe(true);
+    gameMap.mapData = map('VermilionGym');
+    expect(gameMap.usesFunction2CarpetCheck()).toBe(false);
     expect(gameMap.isExtraWarpTileInFrontOfPlayer(28, 0, 'up')).toBe(false);
   });
 

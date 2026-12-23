@@ -49,7 +49,8 @@ describe('TOGGLE constants', () => {
       DAISY_WALKING: ['BluesHouse', 2], TOWN_MAP: ['BluesHouse', 3], OAKS_LAB_RIVAL: ['OaksLab', 1],
       STARTER_BALL_1: ['OaksLab', 2], OAKS_LAB_OAK_1: ['OaksLab', 3], POKEDEX_1: ['OaksLab', 4],
       POKEDEX_2: ['OaksLab', 5], OAKS_LAB_OAK_2: ['OaksLab', 6], OLD_AMBER: ['Museum1F', 5],
-      CERULEAN_BULBASAUR: ['CeruleanMelaniesHouse', 2],
+      CERULEAN_BULBASAUR: ['CeruleanMelaniesHouse', 2], ROUTE_16_SNORLAX: ['Route16', 7],
+      ROUTE_12_SNORLAX: ['Route12', 1],
       MT_MOON_B2F_JESSIE: ['MtMoonB2F', 2], MT_MOON_B2F_JAMES: ['MtMoonB2F', 6],
       MT_MOON_B2F_FOSSIL_1: ['MtMoonB2F', 7], MT_MOON_B2F_FOSSIL_2: ['MtMoonB2F', 8],
       ROCKET_HIDEOUT_B4F_GIOVANNI: ['RocketHideoutB4F', 1],
@@ -161,12 +162,15 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     ]);
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
+      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'ViridianCity', 'ViridianForest']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(87);
+      + toggleableObjectList('PokemonTower7F').length).toBe(90);
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
+    expect(toggleableObjectList('Route12')).toEqual([
+      { object: 1, index: 0x1e }, { object: 9, index: 0x1f }, { object: 10, index: 0x20 },
+    ]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
     expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
       ({ object: n + 8, index: 0x67 + n })));
@@ -309,6 +313,7 @@ describe('older saves (migration)', () => {
     arrived.push('SSAnne1FRooms:tm_body_slam', 'SSAnneB1FRooms:ether', 'SSAnneB1FRooms:tm_rest', 'SSAnneB1FRooms:max_potion');
     arrived.push('SSAnne2F:rival', 'SSAnne2FRooms:max_ether', 'SSAnne2FRooms:rare_candy');
     arrived.push('Route16:snorlax'); // Route 16 was not present in saves from before its scenery extraction.
+    arrived.push('Route12:snorlax', 'Route12:tm_pay_day', 'Route12:iron'); // Route 12's three pre-existing rows had no old save keys.
     arrived.push('CeladonMansionRoofHouse:eevee'); // The new Mansion map had no legacy hiddenObjects key.
     arrived.push('GameCorner:rocket'); // This newly extracted map has no legacy hiddenObjects key.
     arrived.push('RocketHideoutB1F:escape_rope', 'RocketHideoutB1F:hyper_potion'); // The new B1F map has no legacy keys.

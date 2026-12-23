@@ -9,8 +9,9 @@ vi.hoisted(() => {
 // Map-music CP3: main's map-music entries (DF, six passes, restores, blackout stop) are facade calls.
 vi.mock('./audio', () => ({ loadSfx: async (name:string) => sfxData(name), setMasterVolume: vi.fn(), tickAudio: vi.fn(() => menuAudio.update()), getBattleAudioEngines: () => ({sfx:menuAudio.sfx,music:menuAudio.music,banks:menuAudio.fade.requests}), playSFX: vi.fn(), playMusic: vi.fn(), stopMusic: vi.fn(), isSoundFinished: vi.fn(() => true), isSfxPlaying: () => false,
   playMusicNew: vi.fn(), playDefaultMusic: vi.fn(), playDefaultMusicFadeOutCurrent: vi.fn(), restoreNurseMusic: vi.fn(), updateMusic6Times: vi.fn(),
+  stopAllMusic: vi.fn(), playMusicSfx: vi.fn(),
   fadeOutAndStopMusic: vi.fn(), isAudioFadingOut: vi.fn(() => false), stopAllSounds: vi.fn(),
-  isMusicChannelActive: vi.fn(() => false), preloadMusic: vi.fn(async () => {}),
+  isMusicChannelActive: vi.fn(() => false), isAudioChannelActive: vi.fn(() => false), preloadMusic: vi.fn(async () => {}),
   loadPikachuClip: vi.fn(async () => {}), startPikachuClip: vi.fn(() => false),
   playPikachuSoundClip: vi.fn(function* () { yield; }),
   playCry: function* () {}, requestCry: vi.fn() }));
@@ -47,7 +48,7 @@ import { PNG } from 'pngjs';
 const menuAudio = rig();
 import * as main from './main';
 import * as input from './input';
-import { getFirstLockTrashCanIndex, isNoNpcFacePlayer, restoreFlags, setFirstLockTrashCanIndex, setFlag, setNoNpcFacePlayer } from './events';
+import { getFirstLockTrashCanIndex, hasFlag, isNoNpcFacePlayer, restoreFlags, setFirstLockTrashCanIndex, setFlag, setNoNpcFacePlayer } from './events';
 import { currentMapCloseFrames, loadMapSpriteSets } from './overworld/sprite_sets';
 import { noBattles, setNoBattles } from './overworld/no_battles';
 import { initTextSystem, loadGameText } from './text';
@@ -60,9 +61,10 @@ import type { CutSequence } from './overworld/cut_sequence';
 import { textBgTransfer } from './text/bg_transfer';
 import { createPokemon, loadBattleData } from './battle';
 import { playSFX, isSoundFinished, playDefaultMusicFadeOutCurrent, playDefaultMusic, playMusicNew, restoreNurseMusic, updateMusic6Times,
-  stopMusic, stopAllSounds, fadeOutAndStopMusic, isAudioFadingOut } from './audio';
+  stopMusic, stopAllSounds, fadeOutAndStopMusic, isAudioFadingOut, playMusicSfx, stopAllMusic, isAudioChannelActive } from './audio';
 import { isNoMapMusic, setNoMapMusic } from './audio/audio_flags';
-import { Bag } from './items';
+import { BAG_ITEM_CAPACITY, Bag } from './items';
+import { TOGGLE, showObject } from './overworld/toggleable_objects';
 import { uiTiles } from './renderer/ui_tiles';
 import { drawTile, fillRect, drawFadeOverlay, drawSprite } from './renderer';
 import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem, setBagSavedMenuItem, setCurrentMenuItem, setListScrollOffset, setSavedListScrollOffset } from './list_state';
@@ -131,6 +133,9 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   vi.restoreAllMocks(); vi.clearAllMocks(); host.reset(); restoreFlags(['GOT_POKEDEX']);
+  vi.mocked(isSoundFinished).mockReturnValue(true);
+  vi.mocked(isAudioChannelActive).mockReturnValue(false);
+  vi.mocked(playMusicSfx).mockImplementation(() => Promise.resolve());
   enablePikachuFollowing();
   clearPikachuEmotion(); setPartyAndBillsSavedMenuItem(0);
   const stored = new Map<string, string>();
@@ -625,6 +630,68 @@ function driver() {
   return { step, wait, read, sync, transfer };
 }
 
+function visibleBoxText(): string {
+  return host.textBox.active ? host.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ') : '';
+}
+
+function waitForTextPrompt(r: ReturnType<typeof driver>, visible: string, limit = 2000): void {
+  for (let frame = 0; frame < limit; frame++) {
+    if (host.textBox.isWaitingForInput) {
+      r.wait(3); // TextCommand_PROMPT has a protected three-frame delay before it reads.
+      if (visibleBoxText().toLowerCase().includes(visible.toLowerCase())) return;
+      r.step('a');
+    } else r.step();
+  }
+  throw new Error(`text prompt did not show ${visible}: ${visibleBoxText()}`);
+}
+
+function finishTextDisplay(r: ReturnType<typeof driver>, limit = 4000): void {
+  for (let frame = 0; frame < limit && host.state !== 'overworld'; frame++) {
+    if (host.textBox.active && host.textBox.isWaitingForInput) {
+      r.wait(3);
+      r.step('a');
+    } else r.step();
+  }
+  expect(host.state).toBe('overworld');
+}
+
+async function prepareFluteWorld(mapName: string, offset: readonly [number, number] = [0, 0], followingDisabled = false): Promise<void> {
+  await host.startNewGame();
+  restoreFlags(['BATTLED_RIVAL_IN_OAKS_LAB', 'GOT_POKEDEX', 'RESCUED_MR_FUJI', 'RESCUED_MR_FUJI_2']);
+  await host.handleWarpLoad(mapName, 0); await host.finishFade();
+  host.playerParty.push(createPokemon('PIKACHU', 5)!);
+  // Pewter: Pikachu sleeps at step (8,4); that square and its four neighbours are open floor.
+  const [baseX, baseY] = mapName === 'PewterPokecenter' ? [16, 8] : [20, 16];
+  host.player.setTilePosition(baseX, baseY); host.player.direction = 'up';
+  host.pikachuFollower.visible = true;
+  host.pikachuFollower.spawnAtState(host.player.x, host.player.y, 'up', 0);
+  host.player.setTilePosition(baseX + offset[0] * 2, baseY + offset[1] * 2);
+  if (mapName === 'PewterPokecenter') expect(host.gameMap.isWalkable(baseX + offset[0] * 2, baseY + offset[1] * 2)).toBe(true);
+  if (followingDisabled) disablePikachuFollowing(); else enablePikachuFollowing();
+}
+
+function beginFieldFluteUse(r: ReturnType<typeof driver>): void {
+  host.bag.items = [{ id: 'POKE_FLUTE', count: 1 }];
+  setBattleAndStartSavedMenuItem(2);
+  host.openStartMenu(); r.wait(23); r.step('a'); r.wait(16); r.step('a'); r.wait(3); r.step('a');
+  expect(host.state).toBe('item_menu');
+}
+
+async function prepareFujiHouse(): Promise<void> {
+  await host.startNewGame();
+  restoreFlags(['BATTLED_RIVAL_IN_OAKS_LAB', 'GOT_POKEDEX', 'RESCUED_MR_FUJI', 'RESCUED_MR_FUJI_2']);
+  showObject(TOGGLE.MR_FUJIS_HOUSE_MR_FUJI);
+  await host.handleWarpLoad('MrFujisHouse', 0); await host.finishFade();
+  host.player.setTilePosition(6, 4); host.player.direction = 'up';
+}
+
+function talkToFuji(r: ReturnType<typeof driver>): void {
+  r.step(); // The previous DisplayTextID may have closed on a held A pass.
+  r.step('a');
+  expect(host.overworldDeps().npcs.find(npc => npc.data.id === 'mr_fuji')?.hidden).toBe(false);
+  expect(host.state).toBe('script');
+}
+
 function sessionParty(r:ReturnType<typeof driver>,forced:boolean):PartyMenu {
   if(forced) host.playerParty[0].currentHp=1;
   const session=createBattleSession(battleWorld({party:host.playerParty,enemyLevel:forced?20:3,
@@ -902,22 +969,113 @@ describe('V2c CP4 through main', () => {
     expect(playDefaultMusic).toHaveBeenCalled();
   });
 
-  it('POKE_FLUTE tripwire: any future overworld use in Pewter must route through emotion 26', async () => {
-    await host.startNewGame(); restoreFlags(['BATTLED_RIVAL_IN_OAKS_LAB', 'GOT_POKEDEX']);
-    await host.handleWarpLoad('PewterPokecenter', 0); await host.finishFade();
-    host.player.setTilePosition(10, 8); host.player.direction = 'up';
-    host.pikachuFollower.visible = true; host.pikachuFollower.spawn(host.player.x, host.player.y, 'down');
-    party(); host.bag.items = [{ id: 'POKE_FLUTE', count: 1 }]; setBattleAndStartSavedMenuItem(2);
-    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a'); r.wait(16); r.step('a'); r.wait(3);
-    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone'); r.step('a');
-    let woke = false;
-    for (let frame = 0; frame < 600; frame++) {
-      if (pikachuEmotionNumber() === 26) { woke = true; break; }
-      r.step(...(host.textBox.isWaitingForInput && frame % 4 === 0 ? ['a'] as const : []));
-    }
-    const used = print.mock.calls.length > 0 || host.state !== 'item_menu' || !isPikachuFollowingDisabled()
-      || host.bag.items[0]?.count !== 1 || host.bagMenu.medicineOpen;
-    expect(!used || woke, 'POKE_FLUTE gained a field use without the Pewter sleeping-Pikachu branch').toBe(true);
+  it.each([
+    ['same square', [0, 0] as const], ['left', [-1, 0] as const], ['right', [1, 0] as const],
+    ['above', [0, -1] as const], ['below', [0, 1] as const],
+  ])('field flute wakes Pewter Pikachu from the %s through main', async (_side, offset) => {
+    vi.stubGlobal('document', { createElement: () => ({ width: 40, height: 40,
+      getContext: () => ({ clearRect: vi.fn(), drawImage: vi.fn() }) }) });
+    await prepareFluteWorld('PewterPokecenter', offset, true);
+    const reload = vi.spyOn(host.gameMap, 'reloadTilePatterns');
+    let fluteActive = false;
+    vi.mocked(playMusicSfx).mockImplementation(() => { fluteActive = true; return Promise.resolve(); });
+    vi.mocked(isAudioChannelActive).mockImplementation(channel => channel === 3 && fluteActive);
+    const r = driver(); beginFieldFluteUse(r);
+    waitForTextPrompt(r, 'played the');
+    expect(visibleBoxText().toLowerCase()).toContain('played the poké flute');
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(playMusicSfx).not.toHaveBeenCalled();
+    r.step('a');
+    expect(stopAllMusic).toHaveBeenCalledOnce();
+    expect(playMusicSfx).toHaveBeenCalledExactlyOnceWith('pokeflute');
+    r.wait(4);
+    expect(isAudioChannelActive).toHaveBeenCalledWith(3);
+    expect(playDefaultMusic).not.toHaveBeenCalled();
+    expect(reload).toHaveBeenCalledTimes(1);
+    fluteActive = false;
+    for (let frame = 0; frame < 40 && host.state !== 'pikachu_emotion'; frame++) r.step();
+    expect(playDefaultMusic).toHaveBeenCalledOnce();
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(host.state).toBe('pikachu_emotion');
+    expect(pikachuEmotionNumber()).toBe(26);
+    expect(isPikachuFollowingDisabled()).toBe(true);
+    for (let frame = 0; frame < 400 && host.state === 'pikachu_emotion'; frame++) r.step();
+    expect(isPikachuFollowingDisabled()).toBe(false);
+    expect(host.state).toBe('start_menu');
+    for (let frame = 0; frame < 80 && host.state !== 'overworld'; frame++) r.step();
+    expect(host.state).toBe('overworld');
+    expect(host.bag.items).toEqual([{ id: 'POKE_FLUTE', count: 1 }]);
+  });
+
+  it.each([
+    ['Mr Fuji house', 'MrFujisHouse', [0, 0] as const, false],
+    ['outdoors', 'LavenderTown', [0, 0] as const, false],
+    ['Pewter with following enabled', 'PewterPokecenter', [0, 0] as const, false],
+    ['Pewter diagonal', 'PewterPokecenter', [1, 1] as const, true],
+    ['Pewter two squares away', 'PewterPokecenter', [2, 0] as const, true],
+  ])('field flute gives its no-effect text and closes START in %s', async (_case, mapName, offset, followingDisabled) => {
+    await prepareFluteWorld(mapName, offset, followingDisabled);
+    const reload = vi.spyOn(host.gameMap, 'reloadTilePatterns');
+    const r = driver(); beginFieldFluteUse(r);
+    waitForTextPrompt(r, "catchy tune!");
+    expect(visibleBoxText().toLowerCase()).toContain("now, that's a catchy tune!");
+    expect(host.textBox.isWaitingForInput).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(playMusicSfx).not.toHaveBeenCalled();
+    r.step('a');
+    for (let frame = 0; frame < 80 && host.state === 'item_menu'; frame++) r.step();
+    expect(host.state).toBe('start_menu');
+    finishTextDisplay(r);
+    expect(host.state).toBe('overworld');
+    expect(host.bag.items).toEqual([{ id: 'POKE_FLUTE', count: 1 }]);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('Mr Fuji retries a full bag, gives the flute and jingle, saves the flag, and asks Has my FLUTE on return', async () => {
+    await prepareFujiHouse();
+    host.bag.items = Array.from({ length: BAG_ITEM_CAPACITY }, (_, i) => ({ id: `FILL_${i}`, count: 1 }));
+    const r = driver();
+    talkToFuji(r); waitForTextPrompt(r, 'I think this may help your quest');
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(false);
+    expect(host.bag.getCount('POKE_FLUTE')).toBe(0);
+    r.step('a'); finishTextDisplay(r);
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(false);
+    expect(host.bag.getCount('POKE_FLUTE')).toBe(0);
+
+    host.bag.items.pop();
+    talkToFuji(r); waitForTextPrompt(r, 'I think this may help your quest');
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(false);
+    let keyItemSoundActive = false;
+    vi.mocked(playSFX).mockImplementation(name => {
+      if (name === 'get_key_item') keyItemSoundActive = true;
+      return Promise.resolve();
+    });
+    vi.mocked(isSoundFinished).mockImplementation(() => !keyItemSoundActive);
+    r.step('a');
+    for (let frame = 0; frame < 1200 && !vi.mocked(playSFX).mock.calls.some(([name]) => name === 'get_key_item'); frame++) r.step();
+    expect(playSFX).toHaveBeenCalledWith('get_key_item');
+    expect(host.bag.getCount('POKE_FLUTE')).toBe(1);
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(false);
+    keyItemSoundActive = false;
+    // The explanation's opening <PARA> waits with the received line still in the box.
+    for (let frame = 0; frame < 600 && !host.textBox.isWaitingForInput; frame++) r.step();
+    expect(host.textBox.isWaitingForInput).toBe(true);
+    expect(visibleBoxText().toLowerCase()).toContain('received');
+    expect(visibleBoxText().toLowerCase()).toContain('flute!');
+    waitForTextPrompt(r, 'spring awake');
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(false);
+    expect(visibleBoxText().toLowerCase()).toContain('spring awake');
+    finishTextDisplay(r);
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(true);
+
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade(); host.state = 'overworld';
+    expect(host.bag.getCount('POKE_FLUTE')).toBe(1);
+    expect(hasFlag('EVENT_GOT_POKE_FLUTE')).toBe(true);
+    host.player.setTilePosition(6, 4); host.player.direction = 'up';
+    const continued = driver(); talkToFuji(continued);
+    waitForTextPrompt(continued, 'has my flute helped you');
+    expect(visibleBoxText().toLowerCase()).toContain('has my flute helped you');
+    expect(host.bag.getCount('POKE_FLUTE')).toBe(1);
   });
 });
 

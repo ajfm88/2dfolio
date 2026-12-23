@@ -92,6 +92,8 @@ const SFX_NAMES = [
   'ss_anne_horn',
   // D3 checkpoint-05: the Celadon elevator's end announcement.
   'safari_zone_pa',
+  // D5 checkpoint-03: Audio 1's channel-3 field POKé FLUTE.
+  'pokeflute',
   // D4 checkpoint-03a: Game Corner slots, Audio 3.
   'slots_stop_wheel', 'slots_reward', 'slots_new_spin',
   'intro_lunge', 'intro_whoosh', 'ledge', 'level_up', 'mon_faint',

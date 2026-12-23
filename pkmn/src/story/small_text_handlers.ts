@@ -13,7 +13,8 @@ import { currentOverworldRandom } from '../overworld/overworld_random';
 import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
 import { nameRaterText } from './name_rater';
 
-const print = (program: string): ScriptCommand => ({ type: 'printText', program });
+const print = (program: string, bindings?: Extract<ScriptCommand, { type: 'printText' }>['bindings']): ScriptCommand =>
+  ({ type: 'printText', program, ...(bindings ? { bindings } : {}) });
 const monText = (program: string, species: number, box: 'new' | 'keep' = 'new') => () =>
   displayTextID([{ type: 'printText', program, box }, { type: 'playCry', species }]);
 registerTextHandler('PewterNidoranHouse', 1, monText('_PewterNidoranHouseNidoranText', 0x03, 'keep'));
@@ -32,6 +33,7 @@ registerTextHandler('MrFujisHouse', 2, ctx => displayTextID([print(
   `MrFujisHouseLittleGirlText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'PokemonAreNiceToHugText' : 'ThisIsMrFujisHouseText'}`)]));
 registerTextHandler('MrFujisHouse', 3, monText('_MrFujisHousePsyduckText', 0x2f, 'keep'));
 registerTextHandler('MrFujisHouse', 4, monText('_MrFujisHouseNidorinoText', 0xa7, 'keep'));
+registerTextHandler('MrFujisHouse', 5, mrFujiPokeFluteText);
 registerTextHandler('MrFujisHouse', 6, () => displayTextID([print('MrFujisHouseMrFujiPokedexText')]));
 registerTextHandler('LavenderMart', 3, ctx => displayTextID([print(
   `LavenderMartCooltrainerMText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'NuggetText' : 'ReviveText'}`)]));
@@ -91,6 +93,26 @@ export function daisyText(ctx: TextHandlerContext): ScriptCommand[] {
       { type: 'setFlag', flag: 'GOT_TOWN_MAP' }],
     failCommands: [print('BluesHouseDaisyBagFullText')] }]);
 }
+
+/** MrFujisHouseMrFujiText: GiveItem succeeds before its two-part text, and the event follows the explanation. */
+export function mrFujiPokeFluteText(ctx: TextHandlerContext): ScriptCommand[] {
+  if (ctx.hasFlag('EVENT_GOT_POKE_FLUTE'))
+    return displayTextID([print('MrFujisHouseMrFujiText.HasMyFluteHelpedYouText')], { textId: 5 });
+
+  return displayTextID([
+    print('MrFujisHouseMrFujiText.IThinkThisMayHelpYourQuestText'),
+    { type: 'giveItem', itemId: 'POKE_FLUTE', count: 1,
+      successCommands: [
+        // One PrintText (MrFujisHouse.asm:96-101): the received line stays up through
+        // sound_get_key_item and the explanation's opening <PARA> button.
+        print('MrFujisHouseMrFujiText.ReceivedPokeFluteText', { stringBuffer: getItemName('POKE_FLUTE') }),
+        { type: 'setFlag', flag: 'EVENT_GOT_POKE_FLUTE' },
+      ],
+      failCommands: [print('MrFujisHouseMrFujiText.PokeFluteNoRoomText')],
+    },
+  ], { textId: 5 });
+}
+
 export function gamblerText(ctx: TextHandlerContext): ScriptCommand[] {
   // cp ~EARTHBADGE is exactly $7f, not an "at least seven" condition.
   const seven = Array.from({ length: 8 }, (_, i) => ctx.hasFlag(`BADGE_${i + 1}`)).every((got, i) => got === (i < 7));

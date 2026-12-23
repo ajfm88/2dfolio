@@ -43,12 +43,17 @@ During development the ROM (`pokeyellow.gbc`, from the user's own cartridge) is
 used to extract game data via `npm run setup pokeyellow.gbc`. The extracted JSON +
 PNG output is committed to the repo so the final product needs no ROM at all.
 
-**Current priority:** **D5 (the Tower endgame)**, not yet planned. D4 (the Rocket Hideout; note 318, DECISIONS #210), D3 (Routes 7–8 and Celadon; note 305, DECISIONS #208), D2 (Lavender's buildings and the Pokémon Tower; note 296, DECISIONS #205), D1 (Routes 9–10 and Rock Tunnel; note 287, DECISIONS #203), C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
+**Current priority:** **E2 (fishing, evolution, the Daycare)**, to be planned. **E1 (key items + Snorlax) is complete** (note 346, DECISIONS #214). **Phase D is complete:** D5 (the Tower endgame; note 337, DECISIONS #212), D4 (the Rocket Hideout; note 318, DECISIONS #210), D3 (Routes 7–8 and Celadon; note 305, DECISIONS #208), D2 (Lavender's buildings and the Pokémon Tower; note 296, DECISIONS #205), D1 (Routes 9–10 and Rock Tunnel; note 287, DECISIONS #203), C3 (Cut + Lt. Surge), C2 (the S.S. Anne), C1 (Vermilion), B2 (Cerulean), B1 (Mt. Moon), the attack move animations, A2–A4, the battle-mechanics audit and Phases R and V are complete. The remaining opening timing work is parked until after the main game (DECISIONS #171/#174). The live queue is in `STATUS.md`.
 **Deferred:** sprite randomizer (X1), Netlify (X2). **Dead last:** deploy.
 
 Live status: `STATUS.md`. Roadmap: `PLAN.md`.
 
-## State as of 2026-12-20 — D4 complete (21/36 milestones), D5 next
+## State as of 2026-12-22 — E1 complete (23/36 milestones), E2 next
+
+- **E1 (key items + Snorlax) is done** (note 346, #213, #214): Routes 16 and 12 with both sleeping Snorlax woken by the POKé FLUTE (win, run, catch and the loss quirk); Route 16's gate with CUT, the bicycle guard and the shared upstairs binoculars; Route 12's gate with TM39, Lavender's south edge, and the Super Rod house; the warp carpet check now follows `ExtraWarpCheck` for every OVERWORLD map; cut trees regrow after battles, as on the cartridge. 130 runtime-wired maps. Closing walkthrough passed 2026-12-22.
+
+
+- **D5 (the Tower endgame) is done** (note 337, #211, #212): the SILPH SCOPE unveils Tower 6F's ghost Marowak; Tower 7F with its wild Pokémon, Jessie & James and Mr. Fuji's rescue; Mr. Fuji's house and the POKé FLUTE, its field use with the extracted tune, and Pewter's sleeping Pikachu woken by it; 124 runtime-wired maps. Route 12/16's Snorlax branches are written but unreachable (E1). Closing walkthrough passed 2026-12-21.
 
 - **D4 (the Rocket Hideout) is done** (note 318, #209, #210): the Game Corner with coins, the clerk, the coin gifts, the hidden coins and the slot machines; the Prize Room; the Rocket guard, the poster and the hidden stairs; Hideout B1F–B4F with the spinners, the LIFT KEY, the elevator, Jessie & James and Giovanni with the SILPH SCOPE; 123 runtime-wired maps. Closing walkthrough passed 2026-12-20, after two fixes (the Prize Room's silent NPCs, Hyper Beam's sound running about 6 s long). The Scope's Tower 6F crash is D5's.
 

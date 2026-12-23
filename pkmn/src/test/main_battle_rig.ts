@@ -54,7 +54,7 @@ export const host=(main as unknown as {mainTest:{
   renderTrade():void; readonly tradeLoading:boolean;
   textBox:TextBox; mapName:string;
   startBattle(mon:BattlePokemon):void;startTrainerBattle(name:string,index:number,opts?:{endBattleLabels?:{win:string;lose:string}}):void;
-  startScript(commands:ScriptCommand[]):void;finishFade():Promise<void>;
+  startScript(commands:ScriptCommand[]):void;openStartMenu():void;finishFade():Promise<void>;
   handleWarpLoad(name:string,warp:number,pos?:{x:number;y:number}):Promise<void>;
   overworldDeps():OverworldDeps;ow:OverworldState;state:string;session:Session|null;
   player:Player;gameMap:GameMap;pikachuFollower:PikachuFollower;playerParty:BattlePokemon[];

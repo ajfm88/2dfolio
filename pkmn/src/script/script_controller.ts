@@ -140,6 +140,7 @@ let scriptGbFadeWhiteHold = false;
 let scriptAsyncPending = false;
 let scriptBattlePending = false;
 let lastBattleWon = true; // wBattleResult == 0 for the most recent battle
+let lastBattleResult = 0;
 
 const yesNoMenu = new YesNoMenu();
 let scriptChoice: { yes: ScriptCommand[]; no: ScriptCommand[] } | null = null;
@@ -235,6 +236,15 @@ export function setLastBattleWon(won: boolean): void {
 /** wBattleResult as story scripts read it: did the player win the last battle? */
 export function wasLastBattleWon(): boolean {
   return lastBattleWon;
+}
+
+/** The cartridge's last wBattleResult byte: 0 won or blackout-reset, 1 lost, 2 ran or caught. */
+export function setLastBattleResult(result: number): void {
+  lastBattleResult = result & 0xff;
+}
+
+export function getLastBattleResult(): number {
+  return lastBattleResult;
 }
 
 export function advanceActiveScript(): void {

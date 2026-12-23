@@ -53,7 +53,7 @@ export interface SfxCommand {
 }
 
 export interface SfxChannel {
-  id: number; // 5-8
+  id: number; // ordinary SFX channels 5-8; POKÉ FLUTE directly uses CHAN3
   commands: SfxCommand[];
 }
 
@@ -79,8 +79,8 @@ export interface SfxChannelObservation {
 
 interface SfxChannelState {
   active: boolean;
-  id: number;             // software channel 5-8
-  hwChannel: number;      // hardware channel 0-3 (id - 5)
+  id: number;             // software channel 1-8
+  hwChannel: number;      // hardware channel 0-3 (CHAN1–4 map id-1; CHAN5–8 map id-5)
   /** Music mode (execute_music): the shared interpreter runs this channel. */
   music: SoundChannel | null;
   commands: SfxCommand[];
@@ -214,7 +214,9 @@ export class SfxEngine {
     // Audio1_UpdateMusic runs CHAN5 → CHAN8 in order, whatever the header's order
     for (const ch of [...data.channels].sort((a, b) => a.id - b.id)) {
       const hwCh = ch.id <= 4 ? ch.id - 1 : ch.id - 5; // ch5->0, ch6->1, ch7->2, ch8->3
-      const musicMode = ch.commands[0]?.cmd === 'execute_music';
+      // Audio 1 SFX normally occupy CHAN5–8. The POKÉ FLUTE header is an exception:
+      // PlayMusic starts its channel-3 command stream directly in music mode.
+      const musicMode = ch.id <= 4 || ch.commands[0]?.cmd === 'execute_music';
       const state: SfxChannelState = {
         active: true,
         id: ch.id,
@@ -278,7 +280,7 @@ export class SfxEngine {
   }
 
   /**
-   * A read-only copy of software channel `id` (5–8) as the next update will find it, for timing owners;
+   * A read-only copy of software channel `id` (1–8) as the next update will find it, for timing owners;
    * undefined when no SFX channel with that id is installed. Reading it changes nothing.
    */
   observeChannel(id: number): SfxChannelObservation | undefined {

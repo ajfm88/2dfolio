@@ -76,6 +76,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   ROCK_TUNNEL_POKECENTER: 'RockTunnelPokecenter',
   ROUTE_9: 'Route9',
   ROUTE_10: 'Route10',
+  // E1 checkpoint-03: Route 12's hidden Hyper Potion at (2,63).
+  ROUTE_12: 'Route12',
   // D2 checkpoint-01: Lavender's Center bench/PC and Mr. Fuji's three magazine shelves.
   LAVENDER_POKECENTER: 'LavenderPokecenter',
   MR_FUJIS_HOUSE: 'MrFujisHouse',

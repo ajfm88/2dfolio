@@ -12,11 +12,11 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: close D5 checkpoint-02** (note 337 §11, committed `fa60d48` as reviewed). Claude closes Grok's four low test gaps and fixes B4F's missing opening joypad mask, then briefs 03 (Mr. Fuji and the POKé FLUTE). Checkpoint-01 is closed (note 337 §6–§8): the Scope's Tower 6F crash is gone. D5 is planned (note 337, DECISIONS #211): 01 the unveiling on 6F, which closes the Scope's crash (#209); 02 Tower 7F; 03 Mr. Fuji and the POKé FLUTE; 04 the walkthrough. Browser looks use `tools/browser-driver.mjs` with a 30-minute cap.
-> Field SOFTBOILED waits for F2 (the user, DECISIONS #207). Talking to Mr. Fuji in his house does nothing until 03.
-> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 342. Next decision number: 212.
+> **⚠ Next: Claude plans E2 (fishing, evolution, the Daycare).** **E1 is complete** (note 346 §21, DECISIONS #214): the walkthrough passed 2026-12-22. **D5 is complete, and with it Phase D** (note 337 §20, DECISIONS #212). Browser looks use `tools/browser-driver.mjs` with a 30-minute cap.
+> Field SOFTBOILED waits for F2 (the user, DECISIONS #207). Talking to Mr. Fuji in his house opens no text box until 03.
+> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 355. Next decision number: 215.
 
-**Last updated:** 2026-12-20 (local) · **Phase:** **D4 (the Rocket Hideout) is complete** (DECISIONS #210; 21 of 36 milestones); D5 is planned (note 337, #211), checkpoint-01 closed, 02 reviewed. 124 runtime-wired maps, 124 extracted.
+**Last updated:** 2026-12-22 (local) · **Phase:** **E1 (key items + Snorlax) is complete** (DECISIONS #214; 23 of 36 milestones); E2 is next, not yet planned. 130 runtime-wired maps, 130 extracted.
 **Notes 134-137 and reviews 07b/08b are closed.** The permanent note 137 pacing regression passed all gates.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged. 12b2c2's reviewed timing code stays
 committed and unused. The queue moves to the core game.
@@ -66,7 +66,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | 339 JSON → `data/`; static 545 PNG + 8 tilemaps + 339 JSON mirror (1,231 generated files, as of move animations checkpoint-01b). A4 checkpoints 05a–b added the trade-movie data. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **D4 walkthrough fix 2 (2026-12-20).** ROM 10,351/10,351; no-ROM 9,657 pass / 694 skip, 464 files. Typecheck and build clean. |
+| Tests | **E1 checkpoint-04 closed (2026-12-22).** ROM 10,490/10,490; no-ROM 9,788 pass / 702 skip, 472 files. Typecheck and build clean. |
 
 ### What the game has today (upstream audited 2026-09-22, plus every slice since)
 
@@ -140,7 +140,7 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 C1 and B2 detail paragraphs moved to `HISTORY.md` → *Archived STATUS In-progress paragraphs (moved 2026-12-09)*.
 
-**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is complete** (note 296, #204, #205). **D3 is complete** (note 305, #208). **D4 is complete** (note 318, #209, #210). **D5 is planned** (note 337, #211).
+**C2 (the S.S. Anne) is complete** (note 251, DECISIONS #197, #199). Checkpoints 01–03, 04, 05a and 05b all passed review; the 01–03 player gates passed 2026-12-09, and the closing walkthrough with the 04/05a/05b gate passed 2026-12-10 (§34). Its per-checkpoint detail is in note 251 and the queue rows below. **C3 (Cut + Lt. Surge) is complete** (note 268, #200, #201); its detail is in note 268 and the queue rows below. **D1 is complete** (note 287, #202, #203). **D2 is complete** (note 296, #204, #205). **D3 is complete** (note 305, #208). **D4 is complete** (note 318, #209, #210). **D5 is complete** (note 337, #212). **E1 is complete** (note 346, #213, #214).
 
 The tile animation (note 245) and Pallet's south edge (note 249) are complete and player-verified (2026-12-09).
 
@@ -150,7 +150,7 @@ Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - PP Up in the field;
 - Safari Ball's field USE (F2).
 
-Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-13 from Chrome's storage after C3's closing walkthrough (VermilionCity (19,10), 3.60 h, ¥51,524, three badges; SHA-256 `74af5e08…`). On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
+Roles for B1 were (DECISIONS #180): Claude briefs and closes out; Sol implements; Grok reviews; the user does the browser gate. The user kept them for B2 (#183). The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-22 from Chrome's storage after E1's closing walkthrough (Route16, 6.03 h, ¥96,693, 104 trainers; SHA-256 `4d1a69c4…`). On 2026-12-08 the user had the older backups deleted. Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -183,9 +183,16 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | ~~D4 walkthrough (07)~~ | Passed 2026-12-20 after two fixes: the Prize Room's silent NPCs and Hyper Beam's long sound. D4 complete (#210). |
 | — | ~~Plan D5: the Tower endgame~~ | Done 2026-12-20: `notes/337-d5-plan.md`. Three checkpoints and the walkthrough (DECISIONS #211). |
 | — | ~~D5 checkpoint-01: the Marowak unveiled~~ | Done 2026-12-20 (note 337 §5–§8). Grok PASS with three low test gaps on the unveiling's frames; Claude closed all three. ROM 10,358/10,358; no-ROM 9,664 / 694, 464 files. The player sees it at the walkthrough (04). |
-| 1 | **D5 checkpoint-02: Tower 7F (reviewed, not closed)** | Note 337 §9–§11, `fa60d48`. Claude's check fixed five joypad masks. Grok PASS with four lows, all test gaps: (1) text 4's 10- and 20-frame waits; (2) the hides ordered after the fade-out; (3) the second `StopAllMusic`; (4) the masks checked only from the command list, not live. Plus Grok's side note: `rocket_hideout_b4f.ts`'s trigger omits the `controls` mask that `RocketHideoutB4F.asm:98-99` sets before the music. **To do:** close all five, then gates and commit. ROM 10,370/10,370; no-ROM 9,675 / 695, 465 files. |
-| 2 | D5 checkpoint-03: Mr. Fuji and the POKé FLUTE | His text 5, the gift, the field flute. |
-| 3 | D5 walkthrough (04) | The user: 6F with the Scope, 7F, Mr. Fuji, the flute. |
+| — | ~~D5 checkpoint-02: Tower 7F, Jessie & James, Mr. Fuji's rescue~~ | Done 2026-12-21 (note 337 §9–§15). Grok PASS with four low test gaps (§11), closed by Luna from prompt 342 (§13) with B4F's missing opening `controls` mask; Grok PASS (§14), one low on §13's wording, corrected by Claude (§15). ROM 10,373/10,373; no-ROM 9,678 / 695, 465 files. The player sees it at the walkthrough (04). |
+| — | ~~D5 checkpoint-03: Mr. Fuji and the POKé FLUTE~~ | Done 2026-12-21 (note 337 §16–§19). Grok FAIL (§18) on one defect Claude's check had also found: Fuji's received line erased before the explanation's paragraph button. Fixed by Claude with Grok's low (Pewter tests off the map) (§19). ROM 10,413/10,413; no-ROM 9,717 / 696, 467 files. Was: Text 5 and the gift; the field flute with `CloseStartMenu`; `SFX_Pokeflute` extracted; Pewter's Pikachu wake-up (replaces V2c checkpoint-04's tripwire); Route 12/16 Snorlax branches as a pure decision, unreachable live. |
+| — | ~~D5 walkthrough (04)~~ | Passed 2026-12-21: every browser check (note 337 §20). D5 complete (#212). |
+| — | ~~Plan E1: key items + Snorlax~~ | Done 2026-12-21: `notes/346-e1-plan.md`. Four checkpoints and the walkthrough; roles as D5 (DECISIONS #213). |
+| — | ~~E1 checkpoint-01: Route 16 and its Snorlax~~ | Done 2026-12-21 (note 346 §5–§8). Grok PASS with five lows; Claude closed them with tests. Three brief errors corrected (a RUN writes result 2, `HideObject` updates sprites, `text_end`). ROM 10,428/10,428; no-ROM 9,732 / 696, 468 files. 124 runtime-wired maps (Route 16 was already wired). |
+| — | ~~E1 checkpoint-02: Route 16's gate and west half~~ | Done 2026-12-21 (note 346 §9–§12). Luna PASS, Grok PASS with four lows (two closed with tests, two closed by reading). Cut opens the upper corridor; the guard, the binoculars helper, the bikers, the flute from (25,10). The warp carpet check now follows `ExtraWarpCheck` for every OVERWORLD map, which also fixed Route 7's gate warp. ROM 10,449/10,449; no-ROM 9,751 / 698, 469 files. 126 runtime-wired maps. |
+| — | ~~E1 checkpoint-03: Route 12, its gate and its Snorlax~~ | Done 2026-12-21 (note 346 §13–§16). Luna BLOCKED only on a live CUT south of the house, moved to 04 by Claude; Grok PASS with five low test gaps, closed. Lavender's south edge, the gate and its stairs, TM39, four fishers, the Snorlax. TM PAY DAY needs SURF (brief corrected). ROM 10,479/10,479; no-ROM 9,778 / 701, 471 files. 129 runtime-wired maps. |
+| — | ~~E1 checkpoint-04: the Super Rod house, Route 12's south half~~ | Done 2026-12-22 (note 346 §17–§20). Luna BLOCKED once on a test expecting cut trees to survive a battle; Claude ruled that they regrow (LoadTileBlockMap after every battle). Luna then PASS; Grok PASS with one low, closed. The SUPER ROD, the live cuts (550-square set), three south trainers, the IRON, reachable grass. ROM 10,490/10,490; no-ROM 9,788 / 702, 472 files. 130 runtime-wired maps. |
+| — | ~~E1 walkthrough (05)~~ | Passed 2026-12-22 (note 346 §21), with a Route 5–8 gate on foot. E1 closed, DECISIONS #214. |
+| 1 | **Plan E2: fishing, evolution, the Daycare** | Next: Claude writes the plan note (PLAN.md's E2 row; search `notes/57-findings-backlog.md` for E2). |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -271,6 +278,62 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Cable club receptionist (`ViridianPokecenter:4`): link features need a user decision; no slice is invented for it.
 
 ## Session log
+
+### 2026-12-22 - E1 walkthrough passed; E1 complete (user, Claude)
+
+- The user's closing walkthrough passed: both Snorlax, Route 16's gate, Route 12 to the Super Rod house, and a Route 5–8 gate on foot. E1 closed (note 346 §21, DECISIONS #214); 23 of 36 milestones, 130 runtime-wired maps. Also: the splash reads "Click/Tap to Start" on every device (`main.ts`, the user's call, after two device-detection attempts were dropped). Save backed up to root `pkmn-save.txt` (Route16, 6.03 h). Next: plan E2.
+
+### 2026-12-22 - E1 checkpoint-04 closed (Luna, Grok, Claude)
+
+- Luna extracted Route12SuperRodHouse (`story/route12_super_rod_house.ts`, `BIT_GOT_SUPER_ROD`), cut Route 12's trees live and proved the south half (note 346 §18). Her first run was BLOCKED by a test expecting a cut tree to survive Fisher 5's battle. Claude ruled from `EnterMap` → `LoadMapData` → `LoadTileBlockMap` that every battle regrows cut trees (Gen 1), and she pinned the quirk. Grok PASS, one low (§19). Claude closed it, asserting the house's indoor landing (§20). Gates: typecheck; no-ROM 9,788 / 702, 446 files; ROM 10,490/10,490; build; diff check. Next: the user's walkthrough.
+
+### 2026-12-21 - E1 checkpoint-04 briefed (Claude)
+
+- Wrote note 346 §17 and prompts 353 (Luna) and 354 (Grok), after reading the Super Rod house's script, objects and texts and Route 12's south objects and cut blocks. The guru's brother follows C1's OLD ROD handler with bit 5 of `wStatusFlags1`. The brief maps the winding road and the Super Nerd's sight, so the walk doesn't stall as 03's did, and it carries the live CUT and a reachable grass test. Docs only. Next: Luna runs prompt 353.
+
+### 2026-12-21 - E1 checkpoint-03 closed (Luna, Grok, Claude)
+
+- Luna extracted Route 12 and both gate floors (`story/route12.ts`, `story/route12_gate.ts`), opened Lavender's south edge, and put Route 12's Snorlax on 01's shared event (note 346 §14). She came back BLOCKED on a live CUT whose trees are all south of the Super Rod house; Claude ruled it 04's (end of §14). Grok PASS with five low test gaps (§15). Claude's close-out (§16) corrected the brief (TM PAY DAY's ball is on a SURF island), explained Luna's stopped walks (dead ends on a winding road, and the Super Nerd's sight), and closed all five lows in `main_route12.test.ts`. Gates: typecheck; no-ROM 9,778 / 701, 471 files; ROM 10,479/10,479; build; diff check. Next: brief 04.
+
+### 2026-12-21 - E1 checkpoint-03 briefed (Claude)
+
+- Wrote note 346 §13 and prompts 351 (Luna) and 352 (Grok) after reading `scripts/Route12.asm`, both gate floors, Lavender's header, the toggles, the hidden item and the wild table. Split with 04 restated: Route 12 is one map, so 03 extracts all of it and registers everything generic, but proves only the north half live; 04 adds the Super Rod house and proves the south. The gate's 1F has no stop script (just the guard's line), and its doors rely on 02's carpet check. Docs only. Next: Luna runs prompt 351.
+
+### 2026-12-21 - E1 checkpoint-02 closed (Luna, Grok, Claude)
+
+- Luna added Route16Gate1F/2F (`story/route16_gate.ts`, the shared `story/gate_upstairs.ts`), proved one live CUT opens the upper corridor, and made the warp carpet check follow `ExtraWarpCheck` for every OVERWORLD map (note 346 §10). That fixed a D3 bug: Route 7's (11,10) gate warp was being walked past. Grok PASS with four lows (§11). Claude's check (§12) confirmed the carpet change against `home/overworld.asm`, corrected the brief's map count (124 → 126), added tests for the Biker 6 fifth tile (it's off-screen there, so the test pins the screen limit, not the range; a mutation showed it) and the stairs, and closed the wDoNotWait and PC-bicycle lows by reading the ASM and code. Gates: typecheck; no-ROM 9,751 / 698, 469 files; ROM 10,449/10,449; build; diff check. Next: brief 03.
+
+### 2026-12-21 - E1 checkpoint-02 briefed (Claude)
+
+- Wrote note 346 §9 and prompts 349 (Luna) and 350 (Grok), after reading `Route16Gate1F.asm`, `Route16Gate2F.asm`, their texts and objects, and `GateUpstairsScript_PrintIfFacingUp`. Found while briefing: Route 16 has Cut-tree blocks (`$60` at block (17,4), right above the road 01 called the only reachable one, and `$0b` in the north-east grass), so 02 starts with CUT; the binoculars helper isn't ported yet (§3's note for 03 said it was; corrected); the guard's (4,7) case reaches the guard with no joypad mask. Docs only. Next: Luna runs prompt 349.
+
+### 2026-12-21 - E1 checkpoint-01 closed (Luna, Grok, Claude)
+
+- Luna made Route 16 playable and wrote the shared Snorlax event (`story/snorlax.ts`, `story/route16.ts`) with a story reader for `wBattleResult`; the flute works live from (27,10) (note 346 §6). Grok PASS with five lows (§7). Both found that Claude's brief was wrong: a wild RUN writes result 2, as a catch does, so running clears Snorlax silently. Claude's check agreed (§8), corrected the brief in place and DECISIONS #213, and closed the lows with tests: Delay3, the grass rate and slot, both signs, the returned text exactly once. Gates: typecheck; no-ROM 9,732 / 696, 468 files; ROM 10,428/10,428; build; diff check. Next: brief 02.
+
+### 2026-12-21 - E1 planned; checkpoint-01 briefed (Claude)
+
+- Read `Route12.asm`, `Route16.asm`, their objects and headers, `Route16Gate1F.asm`, `Route12Gate2F.asm`, `ItemUsePokeFlute` and `PlayedFluteHadEffectText`, and what D3 and D5 left behind. Wrote `notes/346-e1-plan.md` (scope, path, notes for 02–04, symbols, §5 the checkpoint-01 brief) and prompts 347 (Luna) and 348 (Grok). DECISIONS #213; PLAN's E1 row updated. Found: the Scope and the battle flute are already done, so E1 is the Snorlax half; the script layer keeps only "won", so a Snorlax catch can't be told from a win until 01 adds a `wBattleResult` reader. Docs only. Next: Luna runs prompt 347.
+
+### 2026-12-21 - D5 walkthrough passed; D5 and Phase D complete (user, Claude)
+
+- The user's closing walkthrough passed every browser check: Tower 6F with the Scope, 7F, Mr. Fuji's rescue and gift, the field POKé FLUTE and Pewter's sleeping Pikachu. D5 is complete (#212, note 337 §20), and with it Phase D (22 of 36 milestones). Claude backed up the save into root `pkmn-save.txt` (Lavender Town, 5 h 52 min, 99 trainers, with the flute; untracked); the old Vermilion copy went to the scratchpad. Docs only. Next: plan E1.
+
+### 2026-12-21 - D5 checkpoint-03 closed (Luna, Grok, Claude)
+
+- Luna implemented prompt 344 (note 337 §17): Mr. Fuji's text 5 and the POKé FLUTE gift; the field flute (`menus/field_poke_flute.ts`, `bag.ts`, `main.ts`) with its reload, branch order, tune, default music and START close; `SFX_Pokeflute` extracted (Audio 1, channel 3, music mode; `data/audio/sfx/pokeflute.json`); Pewter's sleeping Pikachu woken with emotion 26; Route 12/16 Snorlax as a pure decision. Grok FAIL (§18): the explanation's separate print opened a new box and erased the received line before its `<PARA>` button; one low, the Pewter cases stood off the map. Claude's read-only check had found the same defect. Claude fixed both (§19): one combined print; Pikachu at step (8,4) with walkability asserted; a live assertion that the received line is up at the paragraph button (mutation caught). Grok also corrected Claude's brief: `CloseStartMenu` waits for a new A press, which the port already does. Gates: typecheck; no-ROM 9,717 / 696, 467 files; ROM 10,413/10,413; build; diff check. Next: the user's walkthrough (04).
+
+### 2026-12-21 - D5 checkpoint-03 briefed (Claude)
+
+- Wrote note 337 §16 and prompts 344 (Luna) and 345 (Grok), after reading `MrFujisHouse.asm`, `ItemUsePokeFlute`, `PlayedFluteHadEffectText`, `StartMenu_Item`'s close-menu path, `IsPikachuRightNextToPlayer` and `SFX_Pokeflute`. Found while briefing: every flute text and Fuji's gift is already in `text_programs.json`; `SFX_Pokeflute` (channel 3, Audio 1) isn't extracted; emotion 26 already plays when talking to Pewter's sleeping Pikachu, so the flute reuses it. Docs only. Next: Luna runs prompt 344.
+
+### 2026-12-21 - D5 checkpoint-02 closed (Luna, Grok, Claude)
+
+- Luna closed Grok's four test gaps from prompt 342 (note 337 §13): text 4's 10 and 20 frames as equalities, the hides between black and the fade-in, both `StopAllMusic` calls in order, and the masks sampled live with held input inert. She also added B4F's missing `controls` mask before `StopAllMusic` (`story/rocket_hideout_b4f.ts:55`). Grok PASS (§14), seven mutations caught. Its one low: §13's `hJoyHeld` finding isn't a cartridge difference (`PrintLetterDelay` calls `Joypad`, which restores `hJoyHeld`). Claude's check agreed, and Claude corrected §13 in place (§15). Gates: typecheck; no-ROM 9,678 / 695, 465 files; ROM 10,373/10,373; build; diff check. Next: brief 03.
+
+### 2026-12-21 - D5 checkpoint-02 close-out briefed (Claude)
+
+- Wrote note 337 §12 and prompts 342 (Luna) and 343 (Grok). It covers Grok's four test gaps: text 4's waits measured between the events, the hides between the fades, both `StopAllMusic` calls in order, and the masks observed live with held input proven inert. It also adds B4F's missing `controls` mask before `StopAllMusic` (`RocketHideoutB4F.asm:96-99`). Luna also reports on the `hJoyHeld` clear both triggers do, without fixing it. 7F's production code must not change. Docs only. Next: Luna runs prompt 342.
 
 ### 2026-12-20 - D5 checkpoint-02 implemented, checked, reviewed; stopped for the day (Luna, Claude, Grok)
 

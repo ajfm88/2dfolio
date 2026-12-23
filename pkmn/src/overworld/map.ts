@@ -65,10 +65,6 @@ export const COUNTER_TILES: Record<string, number[]> = {
   FACILITY:     [0x12],
 };
 
-// D3 checkpoint-02: Route 16 is loaded as a block-only scenery strip at Celadon's west edge.
-// Its road must render, while walking or biking must not enter the unplayable map.
-const SCENERY_CONNECTION_MAPS: ReadonlySet<string> = new Set(['Route16']);
-
 // Tiles that trigger an immediate warp when stepped on (no second press needed).
 // Union of door_tile_ids.asm + warp_tile_ids.asm per tileset.
 // Tiles NOT in this list at warp positions require pressing a direction again to warp
@@ -530,20 +526,16 @@ export class GameMap {
    *  Works for both in-bounds and out-of-bounds tiles (via connected maps). */
   isWalkable(tileX: number, tileY: number): boolean {
     if (tileX < 0) {
-      const connection = this.getConnection('west');
-      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+      if (!this.getConnection('west')) return false;
     }
     if (tileX >= this.widthTiles) {
-      const connection = this.getConnection('east');
-      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+      if (!this.getConnection('east')) return false;
     }
     if (tileY < 0) {
-      const connection = this.getConnection('north');
-      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+      if (!this.getConnection('north')) return false;
     }
     if (tileY >= this.heightTiles) {
-      const connection = this.getConnection('south');
-      if (!connection || SCENERY_CONNECTION_MAPS.has(connection.mapName)) return false;
+      if (!this.getConnection('south')) return false;
     }
     return this.collisionTiles.has(this.getTileAt(tileX, tileY + 1));
   }
@@ -764,11 +756,10 @@ export class GameMap {
       || (!FUNCTION_2_WARP_TILESETS.has(this.mapData.tileset) && !FUNCTION_2_WARP_MAPS.has(this.mapData.name));
   }
 
-  /** Whether this runtime applies the function 2 carpet predicate on this map. */
+  /** Whether ExtraWarpCheck uses its function-2 tile predicate on this map. */
   usesFunction2CarpetCheck(): boolean {
-    return !!this.mapData && (EXTRA_WARP_TILESETS.has(this.mapData.tileset)
-      || this.mapData.name === 'RocketHideoutB1F' || this.mapData.name === 'RocketHideoutB2F'
-      || this.mapData.name === 'RocketHideoutB4F');
+    return !!this.mapData && (FUNCTION_2_WARP_TILESETS.has(this.mapData.tileset)
+      || FUNCTION_2_WARP_MAPS.has(this.mapData.name));
   }
 
   /** IsPlayerFacingEdgeOfMap; player coordinates are the sprite's top-left 8 px tile. */

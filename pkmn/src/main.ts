@@ -81,6 +81,7 @@ import { initAudio, resumeAudio, playMusic, stopMusic, tickAudio, playSFX, suspe
   playMusicNew, playDefaultMusic, playDefaultMusicFadeOutCurrent, restoreNurseMusic, updateMusic6Times,
   fadeOutAndStopMusic, isAudioFadingOut, stopAllSounds, isSoundFinished, preloadMusic, playBattleMusic,
   holdAudioClock, playCry, requestCry, startPikachuClip, playPikachuSoundClip, loadPikachuClip,
+  stopAllMusic, playMusicSfx, isAudioChannelActive,
   setMasterVolume, setMuteAudioAndPauseMusic } from "./audio";
 import { isNoMapMusic, setNoMapMusic, setNoAudioFadeOut } from "./audio/audio_flags";
 import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, initTouchControls } from "./input";
@@ -187,7 +188,7 @@ import { markSeen, markOwned, isOwned, getSeenList, getOwnedList, getOwnedCount,
 import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
   initScript, updateScript as runScript, getActiveScript,
-  isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon,
+  isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon, setLastBattleResult,
   getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderScriptMenuOverText, renderMenuSession,
@@ -255,6 +256,7 @@ type GameState =
   | "map_block_redraw";
 let state: GameState = "title_screen";
 let pikachuEmotionFromScript = false;
+let closeStartMenuAfterFluteEmotion = false;
 let stateBeforeMenu: GameState = "overworld"; // where to return after start_menu/textbox
 let paused = false;
 let menuClose: CloseSequence | null = null;
@@ -580,7 +582,7 @@ function markDefeated(npcId: string): void {
   recordDefeated(getMapName(), npcId, defeatedTrainers);
 }
 
-/** Render the splash screen — black with centered "Click to start" text. */
+/** Render the splash screen — black with centered "Click/Tap to Start" text. */
 function renderSplash(): void {
   const ctx = getCtx();
   const scale = getScale();
@@ -592,7 +594,7 @@ function renderSplash(): void {
   ctx.font = `${8 * scale}px monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Click to start', w / 2, h / 2);
+  ctx.fillText('Click/Tap to Start', w / 2, h / 2);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }
@@ -1549,6 +1551,13 @@ const MAP_MUSIC: Record<string, string> = {
   Route9: 'routes3',
   Route10: 'routes3',
   Route16: 'routes3',
+  Route12: 'routes4',
+  Route12SuperRodHouse: 'celadon',
+  // data/maps/songs.asm: both Route 16 Gate floors use MUSIC_CITIES1.
+  Route16Gate1F: 'cities1',
+  Route16Gate2F: 'cities1',
+  Route12Gate1F: 'cities1',
+  Route12Gate2F: 'cities1',
   // Note 249 (data/maps/songs.asm:35): Route 21, the strip Pallet's south edge shows, is MUSIC_ROUTES3.
   Route21: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
@@ -2229,6 +2238,12 @@ function reloadMapDataForMenu(): void {
   else if (currentMapName === 'GameCorner' || currentMapName === 'RocketHideoutB1F' || currentMapName === 'RocketHideoutB4F') ow.curMapLoaded1 = true;
 }
 
+/** ItemUseReloadOverworldData: keep the current map view, then run UpdateSprites. */
+function reloadFieldItemOverworldData(): void {
+  reloadMapDataForMenu();
+  updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
+}
+
 // Trainer sight (A1c): the bubble over the engaged trainer, and the walk-up to start when
 // it ends (CheckFightingMapTrainers after EmotionBubble).
 const emotionBubble = new EmotionBubble();
@@ -2689,6 +2704,19 @@ function gameTick(): void {
         onEscapeRopeStart: () => { pikachuFollower.visible = false; escapeRopeItemUse(); },
         onBicycleUse: action => beginBicycleUse(action),
         onBicycleTextComplete: completeBicycleUseText,
+        pokeFlute: {
+          getState: () => ({ mapName: currentMapName, playerX: player.mapStepX, playerY: player.mapStepY,
+            beatRoute12Snorlax: hasFlag('EVENT_BEAT_ROUTE12_SNORLAX'),
+            beatRoute16Snorlax: hasFlag('EVENT_BEAT_ROUTE16_SNORLAX'),
+            followingDisabled: isPikachuFollowingDisabled(),
+            pikachuX: pikachuFollower.mapStepX, pikachuY: pikachuFollower.mapStepY }),
+          reloadMapData: reloadFieldItemOverworldData,
+          setFlag,
+          stopAllMusic,
+          playFlute: () => { void playMusicSfx('pokeflute'); },
+          isChannelActive: isAudioChannelActive,
+          playDefaultMusic: () => playDefaultMapMusic(currentMapName),
+        },
       });
       state = "item_menu";
     } else if (action === "trainer") {
@@ -2790,6 +2818,16 @@ function gameTick(): void {
       startMenu.tiles.restoreVisibleTiles(bagShown);
       startMenu.closeAfterItemUse();
       state = 'start_menu';
+    } else if (itemResult === 'poke_flute') {
+      startMenu.tiles.restoreVisibleTiles(bagShown);
+      startMenu.closeAfterItemUse();
+      state = 'start_menu';
+    } else if (itemResult === 'poke_flute_wake') {
+      startMenu.tiles.restoreVisibleTiles(bagShown);
+      closeStartMenuAfterFluteEmotion = true;
+      pikachuEmotionFromScript = false;
+      startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction);
+      state = 'pikachu_emotion';
     }
   } else if (state === 'gym_door_redraw') {
     const redraw = vermilionGymDoorRedraw;
@@ -2931,6 +2969,10 @@ function gameTick(): void {
             pikachuEmotionFromScript = false;
             state = 'script';
             advanceActiveScript();
+          } else if (closeStartMenuAfterFluteEmotion) {
+            closeStartMenuAfterFluteEmotion = false;
+            startMenu.closeAfterItemUse();
+            state = 'start_menu';
           } else state = 'overworld';
         }
       } else if (pikachuEmotionPhase() !== 'portrait') {
@@ -2999,7 +3041,8 @@ function gameTick(): void {
         const result = currentSession.finish();
         restoreBattleTileAnimations();
         const plan = applyBattleOutcome(result.outcome, {party:playerParty,boxes:pcBoxes,bag:playerBag,
-          setMoney:value => {playerMoney=value;}, restorePokedex, restorePikachuHappiness, setPikachuEmotionModifier, setLastBattleWon},
+          setMoney:value => {playerMoney=value;}, restorePokedex, restorePikachuHappiness, setPikachuEmotionModifier,
+          setLastBattleWon, setLastBattleResult},
           {...battleInput!,blackoutCarry:result.blackoutCarry});
         ow.encounterCooldown = 3; // EndOfBattle sets BIT_WILD_ENCOUNTER_COOLDOWN
         Object.assign(ow, enterMapCounters(ow));
@@ -3017,6 +3060,8 @@ function gameTick(): void {
         battleInput = null;
 
         if (plan.blackout) {
+          // ResetStatusAndHalveMoneyOnBlackout stores 0 in wBattleResult (black_out.asm:6).
+          setLastBattleResult(0);
           cancelPendingMapMusic();
           // .battleOccurred sets BIT_CUR_MAP_LOADED_2 before AllPokemonFainted runs the map script (there is no EnterMap on
           // this path), so VermilionGym_Script swaps the door block once more, without a redraw.

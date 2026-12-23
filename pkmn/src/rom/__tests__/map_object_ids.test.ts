@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 124 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(124); // D4 checkpoint-06a adds B4F's nine objects and the empty elevator.
+it('every NPC of all 130 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(130); // E1 checkpoint-04 adds the Fishing Guru's brother.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 124 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(504); // D4 checkpoint-06a adds B4F's nine objects.
+  expect(npcs).toBe(521); // E1 checkpoint-04 adds the Fishing Guru's brother.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -116,7 +116,7 @@ it('each current-map toggle row finds its object by objectId', () => {
     'PokemonTower2F:1=rival',
     'PokemonTower3F:4=escape_rope', 'PokemonTower4F:4=elixer', 'PokemonTower4F:5=awakening', 'PokemonTower4F:6=hp_up',
     'PokemonTower5F:6=nugget', 'PokemonTower6F:4=rare_candy', 'PokemonTower6F:5=x_accuracy',
-    'PokemonTower7F:1=jessie', 'PokemonTower7F:2=james', 'PokemonTower7F:3=mr_fuji', 'Route16:7=snorlax',
+    'PokemonTower7F:1=jessie', 'PokemonTower7F:2=james', 'PokemonTower7F:3=mr_fuji', 'Route12:1=snorlax', 'Route12:9=tm_pay_day', 'Route12:10=iron', 'Route16:7=snorlax',
     'RocketHideoutB1F:6=escape_rope', 'RocketHideoutB1F:7=hyper_potion',
     'RocketHideoutB2F:2=moon_stone', 'RocketHideoutB2F:3=nugget',
     'RocketHideoutB2F:4=tm_horn_drill', 'RocketHideoutB2F:5=super_potion',

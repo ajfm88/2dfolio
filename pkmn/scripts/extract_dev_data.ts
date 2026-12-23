@@ -79,7 +79,7 @@ const SFX_NAMES = [
   'turn_off_pc', 'turn_on_pc', '59', 'arrow_tiles',
   'heal_ailment', 'poisoned', 'shrink', 'run', 'faint_fall', 'faint_thud',
   'teleport_exit1', 'teleport_enter1', 'teleport_exit2', 'teleport_enter2',
-  'ss_anne_horn', 'trade_machine', 'safari_zone_pa',
+  'ss_anne_horn', 'trade_machine', 'safari_zone_pa', 'pokeflute',
   // D4 checkpoint-03a: Game Corner slots, Audio 3.
   'slots_stop_wheel', 'slots_reward', 'slots_new_spin',
   'caught_mon', 'dex_page_added',

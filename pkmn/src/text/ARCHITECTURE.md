@@ -197,7 +197,7 @@ menu reads; migrated DelayFrames and the healing-music wait do not read input.
 `TextBoxOptions` and `MapDialogue.show` accept `program` and `autoBox`, so ordinary
 Lab wrappers execute source programs with the automatic border disabled.
 `text/auto_text_box.ts` holds the map-level `BIT_NO_AUTO_TEXT_BOX` default (OaksLab, PewterMart and Museum1F
-store the bit; CeruleanBadgeHouse and SSAnne2FRooms call `DisableAutoTextBoxDrawing`, each cited to its map script).
+store the bit; CeruleanBadgeHouse, SSAnne2FRooms and Route16Gate2F call `DisableAutoTextBoxDrawing`, each cited to its map script).
 `applyMapAutoTextBox` gives it to the first `displayOpen` of a registered
 handler/TX_SCRIPT (overworld and Lab free-move paths), the plain/`printText` NPC fallback sends `autoBox:false`
 with the program, the script controller resolves a bare `displayOpen` by the current map, and `StartMenuSession.open`
@@ -261,6 +261,10 @@ Bindings are keyed by opcode and address (`$CF4A`: RAM stringBuffer, decimal exp
 outgoing rows per label/incoming row and rejects contexts producing different ops for one label. Frozen hashes
 preserve all 633 pre-CP2 programs and map pointers. No runtime consumer changes; the new `low` ops remain
 unsupported by the runner, and its exact data-op census currently fails pending Claude's check.
+
+## Route 12 Gate text (E1 checkpoint-03)
+
+The Gate 2F `text_asm` entries for the brunette and binocular signs remain handler calls in the extracted pointer table. Its map is in the disabled-auto-box set: handlers own the display session and call the extracted wrapped programs directly. The gift intro keeps its trailing `<PROMPT>` so the player chooses before `GiveItem(TM39)` runs. The received program owns `get_item1`; the story handler sets `GOT_TM39` only on the successful grant branch. Both binocular handlers go through `gate_upstairs.ts`, which prints only when the player faces up. Gate 1F's guard is a direct text pointer and uses the ordinary map text path.
 
 ## Utilities and files
 

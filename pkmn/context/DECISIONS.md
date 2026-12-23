@@ -2537,6 +2537,27 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      crash; 02 Tower 7F with its wild Pokemon, Jessie & James and Mr. Fuji's rescue; 03 Mr. Fuji's house, the POKé FLUTE
      and its field use; 04 the user's walkthrough. (4) **Out of D5:** the flute's Route 12/16 Snorlax branches are written
      but unreachable until those routes are wired; the rescue still writes the Saffron toggles `$18`/`$19`.
+212. **D5 (the Tower endgame) is complete, and with it Phase D** (user, 2026-12-21; note 337 §20). All three checkpoints
+     passed review: 01 the Scope unveils Tower 6F's Marowak (closing #209's crash), 02 Tower 7F with Jessie & James and
+     Mr. Fuji's rescue, 03 Mr. Fuji's POKé FLUTE, its field use and Pewter's sleeping Pikachu. The user's browser
+     walkthrough, the one player gate, passed. 124 runtime-wired maps. Still out (#211 (4)): Route 12/16's Snorlax, now E1's.
+213. **E1 keeps D5's roles; four checkpoints and the walkthrough** (Claude, 2026-12-21; note 346).
+     (1) **Roles:** as #211: Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium effort)
+     reviews, with Nemotron when Grok's usage is out; the user relays and does the closing walkthrough. (2) **Bar:** #206,
+     frame-level (#198). (3) **Scope:** E1 is the Snorlax half only; the Scope (D5) and the battle flute (A5c) are done.
+     It wires Routes 12 and 16 and the buildings on them (both gates, Route 12's Super Rod house), not the rest of
+     Routes 11–18 (F1). The Fly House and HM02 wait for F2, because FLY would show in the field-move menu before it works;
+     the SUPER ROD is given now, as C1 gave the OLD ROD, and fishing stays E2's. (4) **Path (Claude):** 01 Route 16 and
+     its Snorlax, with the shared Snorlax pieces (a story reader for `wBattleResult`); 02 Route 16's gate and west half;
+     03 Route 12, its gate and its Snorlax; 04 Route 12 south of Snorlax and the Super Rod house; 05 the user's walkthrough.
+     (5) **Kept Gen 1 behavior:** running from Snorlax clears it silently (a wild escape writes result 2, as a catch does); after a loss the Snorlax stays hidden with BEAT clear.
+214. **E1 (key items + Snorlax) is complete** (user, 2026-12-22; note 346 §21). All four checkpoints passed review:
+     01 Route 16 and its Snorlax with the shared event, 02 Route 16's gate (CUT, the bicycle guard, the binoculars
+     helper) and west half, 03 Route 12, its gate, TM39 and its Snorlax, 04 the Super Rod house and Route 12's south
+     half. The user's browser walkthrough passed, with a Route 5–8 gate on foot as a regression look for 02's
+     tileset-wide warp carpet check. 130 runtime-wired maps. Kept Gen 1 behavior added in 04: every battle regrows cut
+     trees (`EnterMap` → `LoadTileBlockMap`). Still out: the Fly House and HM02 (F2), fishing and the rods' USE (E2),
+     TM PAY DAY's SURF island, Routes 11, 13 and 17 (F1). The splash now reads "Click/Tap to Start" on every device (the user's call).
 
 ## Open — not decided, needs the user
 

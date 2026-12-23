@@ -13,6 +13,7 @@ import type { GameButton } from '../core';
 import { isVBlankHeld } from '../core/vblank_hold';
 import { getRepelSteps, setRepelSteps } from '../overworld/repel';
 import { playSFX } from '../audio';
+import type { FieldPokeFlutePort, FieldPokeFluteState } from './field_poke_flute';
 
 vi.mock('../input', () => ({
   isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false),
@@ -52,6 +53,38 @@ function rig(items: ItemStack[], item = 0, offset = 0) {
   };
 }
 
+function flutePort(state: FieldPokeFluteState) {
+  let active = false;
+  const events: string[] = [];
+  const port: FieldPokeFlutePort = {
+    getState: () => state,
+    reloadMapData: () => { events.push('reload'); },
+    setFlag: flag => { events.push(`flag:${flag}`); },
+    stopAllMusic: () => { events.push('stop-music'); },
+    playFlute: () => { events.push('play-flute'); active = true; },
+    isChannelActive: channel => { events.push(`channel:${channel}`); return active; },
+    playDefaultMusic: () => { events.push('default-music'); },
+  };
+  return { port, events, finishSound: () => { active = false; } };
+}
+
+function useFlute(menu: ReturnType<typeof rig>, port: FieldPokeFlutePort): void {
+  menu.session.open(menu.bag, [], { mapName: 'PalletTown', tileset: 'OVERWORLD', onEscapeRopeStart: () => {}, pokeFlute: port });
+  menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
+}
+
+function waitForTextPrompt(menu: ReturnType<typeof rig>): void {
+  for (let frame = 0; frame < 900 && !menu.textBox.isWaitingForInput; frame++) menu.frame();
+  expect(menu.textBox.isWaitingForInput).toBe(true);
+  vi.mocked(isHeld).mockReturnValue(false);
+  menu.frames(3); // TextCommand_PROMPT protects the first three frames before reading A/B.
+}
+
+function pressTextPrompt(menu: ReturnType<typeof rig>): void {
+  waitForTextPrompt(menu);
+  vi.mocked(isHeld).mockReturnValue(true); menu.frame(); vi.mocked(isHeld).mockReturnValue(false);
+}
+
 beforeAll(async () => { await initTextSystem(); await loadTextPrograms(); });
 
 beforeEach(() => {
@@ -64,6 +97,55 @@ beforeEach(() => {
 });
 
 describe('StartMenu_Item', () => {
+  it('field flute no-effect text waits for its prompt, reloads first, and closes without consuming the key item', () => {
+    const menu = rig([{ id: 'POKE_FLUTE', count: 1 }]);
+    const field = flutePort({ mapName: 'MrFujisHouse', playerX: 3, playerY: 7, beatRoute12Snorlax: false,
+      beatRoute16Snorlax: false, followingDisabled: false, pikachuX: 3, pikachuY: 7 });
+    useFlute(menu, field.port);
+    expect(field.events).toEqual(['reload']);
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('')).toContain('Played the');
+    expect(menu.textBox.isWaitingForInput).toBe(true);
+    pressTextPrompt(menu);
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('')).toContain('catchy tune');
+    pressTextPrompt(menu);
+    expect(menu.frame()).toBe('poke_flute');
+    expect(field.events).toEqual(['reload']);
+    expect(menu.bag.items).toEqual([{ id: 'POKE_FLUTE', count: 1 }]);
+  });
+
+  it('had-effect text waits before the Audio 1 flute; its channel ends before default music and the Snorlax flag', () => {
+    const menu = rig([{ id: 'POKE_FLUTE', count: 1 }]);
+    const field = flutePort({ mapName: 'Route12', playerX: 9, playerY: 62, beatRoute12Snorlax: false,
+      beatRoute16Snorlax: false, followingDisabled: false, pikachuX: 0, pikachuY: 0 });
+    useFlute(menu, field.port);
+    expect(field.events).toEqual(['reload']);
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('')).toContain('played the');
+    pressTextPrompt(menu);
+    expect(field.events).toEqual(['reload', 'stop-music', 'play-flute']);
+    expect(menu.frame()).toBe('open');
+    expect(field.events.slice(-1)).toEqual(['channel:3']);
+    field.finishSound();
+    expect(menu.frame()).toBe('poke_flute');
+    expect(field.events).toEqual(['reload', 'stop-music', 'play-flute', 'channel:3', 'channel:3',
+      'default-music', 'flag:EVENT_FIGHT_ROUTE12_SNORLAX']);
+    expect(menu.bag.items).toEqual([{ id: 'POKE_FLUTE', count: 1 }]);
+  });
+
+  it('Pewter flute reloads the map again after the sound and hands off to the wake emotion', () => {
+    const menu = rig([{ id: 'POKE_FLUTE', count: 1 }]);
+    const field = flutePort({ mapName: 'PewterPokecenter', playerX: 5, playerY: 5, beatRoute12Snorlax: false,
+      beatRoute16Snorlax: false, followingDisabled: true, pikachuX: 5, pikachuY: 5 });
+    useFlute(menu, field.port); pressTextPrompt(menu);
+    expect(field.events).toEqual(['reload', 'stop-music', 'play-flute']);
+    field.finishSound();
+    expect(menu.frame()).toBe('poke_flute_wake');
+    expect(field.events).toEqual(['reload', 'stop-music', 'play-flute', 'channel:3', 'default-music', 'reload']);
+    expect(menu.bag.items).toEqual([{ id: 'POKE_FLUTE', count: 1 }]);
+  });
+
   it('rejects Escape Rope with the source text and retains its stack', () => {
     const menu = rig([{ id: 'ESCAPE_ROPE', count: 2 }]);
     const start = vi.fn();
@@ -120,6 +202,15 @@ describe('StartMenu_Item', () => {
     menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
     menu.frames(200);
     expect(menu.bag.items).toEqual([{ id: 'OLD_ROD', count: 1 }]);
+    expect(menu.textBox.active).toBe(false);
+    expect(menu.frame()).toBe('open');
+  });
+  it('USE on the Super Rod keeps the same E2 fishing gap and leaves the bag open', () => {
+    const menu = rig([{ id: 'SUPER_ROD', count: 1 }]);
+    menu.session.open(menu.bag);
+    menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
+    menu.frames(200);
+    expect(menu.bag.items).toEqual([{ id: 'SUPER_ROD', count: 1 }]);
     expect(menu.textBox.active).toBe(false);
     expect(menu.frame()).toBe('open');
   });

@@ -6175,6 +6175,246 @@
         "program": "_Route10SuperNerd2EndBattleText"
       }
     ],
+    "Route12CooltrainerMAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12CooltrainerMAfterBattleText"
+      }
+    ],
+    "Route12CooltrainerMBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12CooltrainerMBattleText"
+      }
+    ],
+    "Route12CooltrainerMEndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12CooltrainerMEndBattleText"
+      }
+    ],
+    "Route12Fisher1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher1AfterBattleText"
+      }
+    ],
+    "Route12Fisher1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher1BattleText"
+      }
+    ],
+    "Route12Fisher1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher1EndBattleText"
+      }
+    ],
+    "Route12Fisher2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher2AfterBattleText"
+      }
+    ],
+    "Route12Fisher2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher2BattleText"
+      }
+    ],
+    "Route12Fisher2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher2EndBattleText"
+      }
+    ],
+    "Route12Fisher3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher3AfterBattleText"
+      }
+    ],
+    "Route12Fisher3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher3BattleText"
+      }
+    ],
+    "Route12Fisher3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher3EndBattleText"
+      }
+    ],
+    "Route12Fisher4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher4AfterBattleText"
+      }
+    ],
+    "Route12Fisher4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher4BattleText"
+      }
+    ],
+    "Route12Fisher4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher4EndBattleText"
+      }
+    ],
+    "Route12Fisher5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher5AfterBattleText"
+      }
+    ],
+    "Route12Fisher5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher5BattleText"
+      }
+    ],
+    "Route12Fisher5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12Fisher5EndBattleText"
+      }
+    ],
+    "Route12Gate1FGuardText": [
+      {
+        "op": "far",
+        "program": "_Route12Gate1FGuardText"
+      }
+    ],
+    "Route12Gate2FBrunetteGirlText.ReceivedTM39Text": [
+      {
+        "op": "far",
+        "program": "_Route12Gate2FBrunetteGirlReceivedTM39Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "Route12Gate2FBrunetteGirlText.TM39ExplanationText": [
+      {
+        "op": "far",
+        "program": "_Route12Gate2FBrunetteGirlTM39ExplanationText"
+      }
+    ],
+    "Route12Gate2FBrunetteGirlText.TM39NoRoomText": [
+      {
+        "op": "far",
+        "program": "_Route12Gate2FBrunetteGirlTM39NoRoomText"
+      }
+    ],
+    "Route12Gate2FBrunetteGirlText.YouCanHaveThisText": [
+      {
+        "op": "far",
+        "program": "_Route12Gate2FBrunetteGirlYouCanHaveThisText"
+      }
+    ],
+    "Route12Gate2FLeftBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route12Gate2FLeftBinocularsText"
+      }
+    ],
+    "Route12Gate2FRightBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route12Gate2FRightBinocularsText"
+      }
+    ],
+    "Route12SignText": [
+      {
+        "op": "far",
+        "program": "_Route12SignText"
+      }
+    ],
+    "Route12SnorlaxCalmedDownText": [
+      {
+        "op": "far",
+        "program": "_Route12SnorlaxCalmedDownText"
+      }
+    ],
+    "Route12SnorlaxText": [
+      {
+        "op": "far",
+        "program": "_Route12SnorlaxText"
+      }
+    ],
+    "Route12SnorlaxWokeUpText": [
+      {
+        "op": "far",
+        "program": "_Route12SnorlaxWokeUpText"
+      }
+    ],
+    "Route12SportFishingSignText": [
+      {
+        "op": "far",
+        "program": "_Route12SportFishingSignText"
+      }
+    ],
+    "Route12SuperNerdAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperNerdAfterBattleText"
+      }
+    ],
+    "Route12SuperNerdBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperNerdBattleText"
+      }
+    ],
+    "Route12SuperNerdEndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperNerdEndBattleText"
+      }
+    ],
+    "Route12SuperRodHouseFishingGuruText.DoYouLikeToFishText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperRodHouseFishingGuruDoYouLikeToFishText"
+      }
+    ],
+    "Route12SuperRodHouseFishingGuruText.NoRoomText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperRodHouseFishingGuruNoRoomText"
+      }
+    ],
+    "Route12SuperRodHouseFishingGuruText.ReceivedSuperRodText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperRodHouseFishingGuruReceivedSuperRodText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_Route12SuperRodHouseFishingGuruFishingWayOfLifeText"
+      }
+    ],
+    "Route12SuperRodHouseFishingGuruText.ThatsDisappointingText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperRodHouseFishingGuruThatsDisappointingText"
+      }
+    ],
+    "Route12SuperRodHouseFishingGuruText.TryFishingText": [
+      {
+        "op": "far",
+        "program": "_Route12SuperRodHouseFishingGuruTryFishingText"
+      }
+    ],
     "Route16Biker1AfterBattleText": [
       {
         "op": "far",
@@ -6281,6 +6521,67 @@
       {
         "op": "far",
         "program": "_Route16CyclingRoadSignText"
+      }
+    ],
+    "Route16Gate1FGamblerText": [
+      {
+        "op": "far",
+        "program": "_Route16Gate1FGamblerText"
+      }
+    ],
+    "Route16Gate1FGuardText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route16Gate1FGuardWaitUpText": [
+      {
+        "op": "far",
+        "program": "_Route16Gate1FGuardWaitUpText"
+      }
+    ],
+    "Route16Gate2FLeftBinocularsText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route16Gate2FLeftBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route16Gate2FLeftBinocularsText"
+      }
+    ],
+    "Route16Gate2FLittleBoyText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route16Gate2FLittleBoyText.Text": [
+      {
+        "op": "far",
+        "program": "_Route16Gate2FLittleBoyText"
+      }
+    ],
+    "Route16Gate2FLittleGirlText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route16Gate2FLittleGirlText.Text": [
+      {
+        "op": "far",
+        "program": "_Route16Gate2FLittleGirlText"
+      }
+    ],
+    "Route16Gate2FRightBinocularsText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route16Gate2FRightBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route16Gate2FRightBinocularsText"
       }
     ],
     "Route16SignText": [
@@ -16308,6 +16609,248 @@
         "text": "Oh no!\nMy POKéMON!<PROMPT>"
       }
     ],
+    "_Route12CooltrainerMAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I could have made\nmy POKéMON evolve\nwith MOON STONE!<DONE>"
+      }
+    ],
+    "_Route12CooltrainerMBattleText": [
+      {
+        "op": "text",
+        "text": "Have you found a\nMOON STONE?<DONE>"
+      }
+    ],
+    "_Route12CooltrainerMEndBattleText": [
+      {
+        "op": "text",
+        "text": "Oww!<PROMPT>"
+      }
+    ],
+    "_Route12Fisher1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Hang on! My line's\nsnagged!<DONE>"
+      }
+    ],
+    "_Route12Fisher1BattleText": [
+      {
+        "op": "text",
+        "text": "Yeah! I got a\nbite, here!<DONE>"
+      }
+    ],
+    "_Route12Fisher1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Tch!\nJust a small fry!<PROMPT>"
+      }
+    ],
+    "_Route12Fisher2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "With a better ROD,\nI could catch\nbetter POKéMON!<DONE>"
+      }
+    ],
+    "_Route12Fisher2BattleText": [
+      {
+        "op": "text",
+        "text": "Be patient!\nFishing is a\nwaiting game!<DONE>"
+      }
+    ],
+    "_Route12Fisher2EndBattleText": [
+      {
+        "op": "text",
+        "text": "That\none got away!<PROMPT>"
+      }
+    ],
+    "_Route12Fisher3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You beat me at\nPOKéMON, but I'm\ngood at fishing!<DONE>"
+      }
+    ],
+    "_Route12Fisher3BattleText": [
+      {
+        "op": "text",
+        "text": "The FISHING FOOL\nvs. POKéMON KID!<DONE>"
+      }
+    ],
+    "_Route12Fisher3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Too\nmuch!<PROMPT>"
+      }
+    ],
+    "_Route12Fisher4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "It's all right.\nLosing doesn't\nbug me anymore.<DONE>"
+      }
+    ],
+    "_Route12Fisher4BattleText": [
+      {
+        "op": "text",
+        "text": "I'd rather be\nworking!<DONE>"
+      }
+    ],
+    "_Route12Fisher4EndBattleText": [
+      {
+        "op": "text",
+        "text": "It's\nnot easy...<PROMPT>"
+      }
+    ],
+    "_Route12Fisher5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I catch MAGIKARP\nall the time, but\nthey're so weak!<DONE>"
+      }
+    ],
+    "_Route12Fisher5BattleText": [
+      {
+        "op": "text",
+        "text": "You never know\nwhat you could\ncatch!<DONE>"
+      }
+    ],
+    "_Route12Fisher5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Lost\nit!<PROMPT>"
+      }
+    ],
+    "_Route12Gate1FGuardText": [
+      {
+        "op": "text",
+        "text": "There's a lookout\nspot upstairs.<DONE>"
+      }
+    ],
+    "_Route12Gate2FBrunetteGirlReceivedTM39Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nTM39!"
+      }
+    ],
+    "_Route12Gate2FBrunetteGirlTM39ExplanationText": [
+      {
+        "op": "text",
+        "text": "TM39 is a move\ncalled SWIFT.\fIt's very accurate,\nso use it during\nbattles you can't\nafford to lose.<DONE>"
+      }
+    ],
+    "_Route12Gate2FBrunetteGirlTM39NoRoomText": [
+      {
+        "op": "text",
+        "text": "You don't have\nroom for this.<DONE>"
+      }
+    ],
+    "_Route12Gate2FBrunetteGirlYouCanHaveThisText": [
+      {
+        "op": "text",
+        "text": "My POKéMON's\nashes are stored\nin POKéMON TOWER.\fYou can have this\nTM. I don't need\nit anymore...<PROMPT>"
+      }
+    ],
+    "_Route12Gate2FLeftBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fA man fishing!<DONE>"
+      }
+    ],
+    "_Route12Gate2FRightBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fIt's POKéMON TOWER!<DONE>"
+      }
+    ],
+    "_Route12SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 12 \nNorth to LAVENDER<DONE>"
+      }
+    ],
+    "_Route12SnorlaxCalmedDownText": [
+      {
+        "op": "text",
+        "text": "SNORLAX calmed\ndown! With a big\nyawn, it returned\nto the mountains!<DONE>"
+      }
+    ],
+    "_Route12SnorlaxText": [
+      {
+        "op": "text",
+        "text": "A sleeping POKéMON\nblocks the way!<DONE>"
+      }
+    ],
+    "_Route12SnorlaxWokeUpText": [
+      {
+        "op": "text",
+        "text": "SNORLAX woke up!\fIt attacked in a\ngrumpy rage!<DONE>"
+      }
+    ],
+    "_Route12SportFishingSignText": [
+      {
+        "op": "text",
+        "text": "SPORT FISHING AREA<DONE>"
+      }
+    ],
+    "_Route12SuperNerdAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Water conducts\nelectricity, so\nyou should zap\nsea POKéMON!<DONE>"
+      }
+    ],
+    "_Route12SuperNerdBattleText": [
+      {
+        "op": "text",
+        "text": "Electricity is my\nspecialty!<DONE>"
+      }
+    ],
+    "_Route12SuperNerdEndBattleText": [
+      {
+        "op": "text",
+        "text": "Unplugged!<PROMPT>"
+      }
+    ],
+    "_Route12SuperRodHouseFishingGuruDoYouLikeToFishText": [
+      {
+        "op": "text",
+        "text": "I'm the FISHING\nGURU's brother!\fI simply Looove\nfishing!\fDo you like to\nfish?<DONE>"
+      }
+    ],
+    "_Route12SuperRodHouseFishingGuruFishingWayOfLifeText": [
+      {
+        "op": "text",
+        "text": "\fFishing is a way\nof life!\fFrom the seas to\nrivers, go out\nand land the big\none!<DONE>"
+      }
+    ],
+    "_Route12SuperRodHouseFishingGuruNoRoomText": [
+      {
+        "op": "text",
+        "text": "Oh no!\fI had a gift for\nyou, but you have\nno room for it!<DONE>"
+      }
+    ],
+    "_Route12SuperRodHouseFishingGuruReceivedSuperRodText": [
+      {
+        "op": "text",
+        "text": "Grand! I like\nyour style!\fTake this and\nfish, young one!\f<PLAYER> received\na "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_Route12SuperRodHouseFishingGuruThatsDisappointingText": [
+      {
+        "op": "text",
+        "text": "Oh... That's so\ndisappointing...<DONE>"
+      }
+    ],
+    "_Route12SuperRodHouseFishingGuruTryFishingText": [
+      {
+        "op": "text",
+        "text": "Hello there,\n<PLAYER>!\fUse the SUPER ROD\nin any water!\nYou can catch\ndifferent kinds\nof POKéMON.\fTry fishing\nwherever you can!<DONE>"
+      }
+    ],
     "_Route16Biker1AfterBattleText": [
       {
         "op": "text",
@@ -16414,6 +16957,54 @@
       {
         "op": "text",
         "text": "Enjoy the slope!\nCYCLING ROAD<DONE>"
+      }
+    ],
+    "_Route16Gate1FGamblerText": [
+      {
+        "op": "text",
+        "text": "How'd you get in?\nGood effort!<DONE>"
+      }
+    ],
+    "_Route16Gate1FGuardCyclingRoadExplanationText": [
+      {
+        "op": "text",
+        "text": "CYCLING ROAD is a\ndownhill course\nby the sea. It's\na great ride.<DONE>"
+      }
+    ],
+    "_Route16Gate1FGuardNoPedestriansAllowedText": [
+      {
+        "op": "text",
+        "text": "No pedestrians\nare allowed on\nCYCLING ROAD!<DONE>"
+      }
+    ],
+    "_Route16Gate1FGuardWaitUpText": [
+      {
+        "op": "text",
+        "text": "Excuse me! Wait\nup please!<DONE>"
+      }
+    ],
+    "_Route16Gate2FLeftBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fIt's CELADON DEPT.\nSTORE!<DONE>"
+      }
+    ],
+    "_Route16Gate2FLittleBoyText": [
+      {
+        "op": "text",
+        "text": "I'm going for a\nride with my girl\nfriend!<DONE>"
+      }
+    ],
+    "_Route16Gate2FLittleGirlText": [
+      {
+        "op": "text",
+        "text": "We're going\nriding together!<DONE>"
+      }
+    ],
+    "_Route16Gate2FRightBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fThere's a long\npath over water!<DONE>"
       }
     ],
     "_Route16SignText": [
@@ -22339,6 +22930,106 @@
       {
         "call": "text",
         "program": "Route16SnorlaxReturnedToMountainsText"
+      }
+    ],
+    "Route16Gate1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route16Gate1FGamblerText"
+      },
+      {
+        "call": "text",
+        "program": "Route16Gate1FGuardWaitUpText"
+      }
+    ],
+    "Route16Gate2F_TextPointers": [
+      {
+        "call": "printText",
+        "program": "Route16Gate2FLittleBoyText.Text"
+      },
+      {
+        "call": "printText",
+        "program": "Route16Gate2FLittleGirlText.Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "Route12_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route12SnorlaxText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route12SignText"
+      },
+      {
+        "call": "text",
+        "program": "Route12SportFishingSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route12SnorlaxWokeUpText"
+      },
+      {
+        "call": "text",
+        "program": "Route12SnorlaxCalmedDownText"
+      }
+    ],
+    "Route12Gate1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route12Gate1FGuardText"
+      }
+    ],
+    "Route12Gate2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "Route12SuperRodHouse_TextPointers": [
+      {
+        "call": "handler"
       }
     ],
     "CeladonMansion1F_TextPointers": [

@@ -340,3 +340,25 @@ describe('the field textbox\'s sound commands by the current bank (V5g3 checkpoi
     expect(api.channelSoundId(5)).toBe(0x98);
   });
 });
+
+// D5 checkpoint-03: Audio 1's POKÉ FLUTE header directly hijacks CHAN3 in music mode.
+describe('the field POKÉ FLUTE tune through the audio facade', () => {
+  it('plays on CHAN3 as music and stays active through all 576 note/rest updates', async () => {
+    const { SfxEngine } = await import('./sfx_engine');
+    const install = vi.spyOn(SfxEngine.prototype, 'installSfx');
+    const file = (await (await fetch('audio/sfx/pokeflute.json')).json()) as unknown;
+    await api.playMusicSfx('pokeflute');
+
+    expect(install).toHaveBeenCalledExactlyOnceWith(file);
+    expect(api.isAudioChannelActive(3)).toBe(true);
+    expect(api.isMusicChannelActive(3)).toBe(false);
+    expect(api.getBattleAudioEngines().sfx.observeChannel(3)).toMatchObject({ id: 3, active: true, musicMode: true });
+
+    let endedOn = -1;
+    for (let update = 1; update <= 600; update++) {
+      step();
+      if (!api.isAudioChannelActive(3)) { endedOn = update; break; }
+    }
+    expect(endedOn).toBe(577); // 576 note/rest updates, then the channel reads sound_ret.
+  });
+});

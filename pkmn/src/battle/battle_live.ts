@@ -47,6 +47,7 @@ export interface LiveBattleOwners {
   restorePikachuHappiness(happiness: number, mood: number): void;
   setPikachuEmotionModifier(value: number): void;
   setLastBattleWon(won: boolean): void;
+  setLastBattleResult?(result: number): void;
 }
 export interface LiveBattleInput {
   world: BattleWorld;
@@ -130,6 +131,8 @@ export function applyBattleOutcome(outcome: BattleOutcome, live: LiveBattleOwner
   live.bag.items = bag;
   live.setMoney(outcome.money); live.restorePokedex(seen,owned);
   live.restorePikachuHappiness(outcome.pikachuHappiness,outcome.pikachuMood);
-  live.setLastBattleWon(outcome.battleResult === 0); live.setPikachuEmotionModifier(outcome.pikachuEmotionModifier);
+  live.setLastBattleWon(outcome.battleResult === 0);
+  live.setLastBattleResult?.(outcome.battleResult);
+  live.setPikachuEmotionModifier(outcome.pikachuEmotionModifier);
   return {lost,blackout:blackoutCarry,trainerDefeated:encounter.kind === 'trainer' && !lost,evolutions,battleResult:outcome.battleResult};
 }

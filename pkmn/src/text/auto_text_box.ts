@@ -9,6 +9,8 @@ const NO_AUTO_TEXT_BOX_MAPS: ReadonlySet<string> = new Set([
   'Museum1F',   // scripts/Museum1F.asm Museum1F_Script
   'CeruleanBadgeHouse', // scripts/CeruleanBadgeHouse.asm
   'SSAnne2FRooms', // scripts/SSAnne2FRooms.asm disables the automatic initial border
+  'Route16Gate2F', // scripts/Route16Gate2F.asm calls DisableAutoTextBoxDrawing
+  'Route12Gate2F', // scripts/Route12Gate2F.asm calls DisableAutoTextBoxDrawing
 ]);
 
 /** The map's default for DisplayTextIDInit's initial border (true = drawn). */

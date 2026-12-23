@@ -39,6 +39,7 @@ import '../story/vermilion_city';
 import '../story/ss_anne_kitchen';
 import '../story/ss_anne';
 import '../story/vermilion_small_houses';
+import '../story/route12_super_rod_house';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/celadon_gifts';
@@ -51,6 +52,7 @@ import '../story/cerulean_gym';
 import '../story/celadon_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
+import '../story/route16_gate';
 import '../story/bills_house';
 import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
 import '../story/pokemon_fan_club';
@@ -99,6 +101,10 @@ import { elevatorConfig, initializeElevatorMats, type ElevatorWarpOrigin } from 
 import { GAME_CORNER_ROCKET_BATTLE, GAME_CORNER_ROCKET_EXIT, gameCornerRocketWonScript,
   selectLuckySlotHiddenEventIndex } from '../story/game_corner';
 import '../story/game_corner_prize_room';
+import { route16Script, ROUTE_16 } from '../story/route16';
+import { ROUTE16_GATE_1F, route16Gate1FScript } from '../story/route16_gate';
+import { route12Script, ROUTE_12 } from '../story/route12';
+import '../story/route12_gate';
 
 // ── Types ─────────────────────────────────────────────────────────────
 
@@ -426,7 +432,8 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
     const call = mapTextKind(currentMapName, npcData.textId, undefined,
       currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2') : currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL'));
     const noAuto = !mapAutoTextBox(currentMapName);
-    const programCall = noAuto || currentMapName === 'DiglettsCaveRoute11' ? mapTextCall(currentMapName, npcData.textId) : undefined;
+    const programCall = noAuto || currentMapName === 'DiglettsCaveRoute11' || currentMapName === 'Route16'
+      ? mapTextCall(currentMapName, npcData.textId) : undefined;
     // Rocket Hideout B4F's James/Jessie pointers 2 and 3 and Tower 7F's pointers 1 and 2 are bare text_end calls.
     // They still run DisplayTextID and close the empty box, even though the extracted dialogue strings are empty.
     const emptyJessieJamesText =
@@ -623,6 +630,16 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       && player.mapStepX === 10 && player.mapStepY === 15) {
       return { type: 'script', commands: route24RocketText(textContext(deps)) };
     }
+  }
+
+  if (currentMapName === ROUTE_16) return route16Script(player, npcs, ow, battleLost);
+
+  if (currentMapName === ROUTE_12) return route12Script(player, npcs, ow, battleLost);
+
+  if (currentMapName === ROUTE16_GATE_1F) {
+    const commands = route16Gate1FScript(getMapScript(ROUTE16_GATE_1F), deps.playerBag,
+      player.mapStepX, player.mapStepY, textContext(deps));
+    return commands ? { type: 'script', commands } : null;
   }
 
   // The trainer trio: CheckFightingMapTrainers / DisplayEnemyTrainerTextAndStartBattle /

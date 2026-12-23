@@ -44,10 +44,10 @@ describe('numeric sound identity from cartridge header layout', () => {
     const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
     for (const [name, id] of Object.entries(SFX_IDS))
       expect(id, name).toBe(symbols.get(name === 'run' ? 'sfxrun'
-        : `sfx${normalize(name)}${audio3Only.includes(name) || name === 'safari_zone_pa' ? '' : '1'}`));
+        : `sfx${normalize(name)}${audio3Only.includes(name) || name === 'safari_zone_pa' || name === 'pokeflute' ? '' : '1'}`));
     expect(SFX_IDS.run).toBe(0x97);
     expect([SFX_IDS.intro_crash, SFX_IDS.intro_whoosh, SFX_IDS.shooting_star]).toEqual([0xbc, 0xbd, 0xc2]);
-    expect(Object.keys(SFX_IDS)).toHaveLength(41); // D4 checkpoint-05 adds SFX_ARROW_TILES ($a7).
+    expect(Object.keys(SFX_IDS)).toHaveLength(42); // D5 checkpoint-03 adds Audio 1 SFX_Pokeflute ($b8).
   });
 
   it('covers committed header-backed music and keeps the direct Flute routine separate', () => {
@@ -76,6 +76,9 @@ describe('numeric sound identity from cartridge header layout', () => {
     expect(musicNameForSound(0x9c, 0x02)).toBeUndefined();
     // SFX_Poisoned and SFX_Run are both id $97; the bank table picks the body.
     expect(SFX_IDS.poisoned).toBe(SFX_IDS.run);
+    expect(SFX_IDS.pokeflute).toBe(0xb8);
+    expect(sfxNameForSound(SFX_IDS.pokeflute, 0x02)).toBe('pokeflute');
+    expect(sfxNameForSound(SFX_IDS.pokeflute, 0x1f)).toBeUndefined(); // Audio 1's header only.
     expect(new Set(Object.values(SFX_IDS)).size).toBe(Object.keys(SFX_IDS).length - 1);
   });
 });
@@ -98,7 +101,7 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     const audio3Only = ['intro_crash', 'intro_whoosh', 'shooting_star', 'slots_stop_wheel', 'slots_reward', 'slots_new_spin'];
     const field = Object.entries(SFX_IDS).filter(([name]) => name !== 'run' && !audio3Only.includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
-    const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc', 'safari_zone_pa', 'switch', 'go_inside'].includes(name));
+    const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc', 'safari_zone_pa', 'pokeflute', 'switch', 'go_inside'].includes(name));
     expect(shared).toHaveLength(28);
     for (const [name, id] of shared) expect(sfxNameForSound(id, 0x1f), name).toBe(name);
   });

@@ -138,6 +138,7 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
     ]);
     expect(map('LavenderTown').connections).toEqual([
       { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'south', mapName: 'Route12', offset: 0 },
       { direction: 'west', mapName: 'Route8', offset: 0 },
     ]);
     expect(map('Route10').warps).toEqual([
@@ -248,6 +249,7 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
     expect([lavender.width, lavender.height, lavender.tileset, lavender.borderBlock]).toEqual([10, 9, 'OVERWORLD', 0x2c]);
     expect(lavender.connections).toEqual([
       { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'south', mapName: 'Route12', offset: 0 },
       { direction: 'west', mapName: 'Route8', offset: 0 },
     ]);
     expect(lavender.warps.map(w => [w.x, w.y])).toEqual([[3, 5], [14, 5], [7, 9], [15, 13], [3, 13], [7, 13]]);
@@ -656,15 +658,16 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
     expect(host.pikachuFollower.visible).toBe(true);
   });
 
-  it('keeps Lavender Town’s south and the closed rows of its west edge shut', async () => {
+  it('opens Lavender Town’s south to Route 12 and keeps closed rows of its west edge shut', async () => {
     expect(map('LavenderTown').connections).toEqual([
       { direction: 'north', mapName: 'Route10', offset: 0 },
+      { direction: 'south', mapName: 'Route12', offset: 0 },
       { direction: 'west', mapName: 'Route8', offset: 0 },
     ]);
     await world('LavenderTown', 8, 14, []);
     host.player.direction = 'down'; await walk('down', 100);
-    expect(host.gameMap.mapData?.name).toBe('LavenderTown');
-    expect(host.player.mapStepY).toBe(17);
+    expect(host.gameMap.mapData?.name).toBe('Route12');
+    expect(host.player.mapStepY).toBe(0);
     await world('LavenderTown', 2, 7, []);
     host.player.direction = 'left'; await walk('left', 100);
     expect(host.gameMap.mapData?.name).toBe('LavenderTown');
