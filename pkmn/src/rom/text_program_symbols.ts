@@ -62,6 +62,23 @@ const ROCK_TUNNEL_TRAINER_TEXTS = [
 
 
 export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, boolean])[] = [
+  // E2 checkpoint-03: every direct PrintText target in DaycareGentlemanText and its far strings.
+  ["DaycareGentlemanAllRightThenText", 0x15, 0x6469, true], // both text_far calls in one PrintText box
+  ["_DaycareGentlemanIntroText", 0x28, 0x51a1, true],
+  ["_DaycareGentlemanWhichMonText", 0x28, 0x51e0, true],
+  ["_DaycareGentlemanWillLookAfterMonText", 0x28, 0x51fc, true],
+  ["_DaycareGentlemanComeSeeMeInAWhileText", 0x28, 0x5225, true],
+  ["_DaycareGentlemanMonHasGrownText", 0x28, 0x523e, true],
+  ["_DaycareGentlemanOweMoneyText", 0x28, 0x5289, true],
+  ["_DaycareGentlemanGotMonBackText", 0x28, 0x52ba, true],
+  ["_DaycareGentlemanMonNeedsMoreTimeText", 0x28, 0x52cd, true],
+  ["_DaycareGentlemanAllRightThenText", 0x28, 0x5305, true],
+  ["_DaycareGentlemanComeAgainText", 0x28, 0x5318, true],
+  ["_DaycareGentlemanNoRoomForMonText", 0x28, 0x5325, true],
+  ["_DaycareGentlemanOnlyHaveOneMonText", 0x28, 0x5346, true],
+  ["_DaycareGentlemanCantAcceptMonWithHMText", 0x28, 0x5368, true],
+  ["_DaycareGentlemanHeresYourMonText", 0x28, 0x5395, true],
+  ["_DaycareGentlemanNotEnoughMoneyText", 0x28, 0x53b2, true],
   // D4 checkpoint-03a: slot play, bet and spin texts; 03b's match/reward texts are extracted now too.
   ["_PlaySlotMachineText", 0x27, 0x5f58, true], ["_OutOfCoinsSlotMachineText", 0x27, 0x5f77, true],
   ["_BetHowManySlotMachineText", 0x27, 0x5f90, true], ["_StartSlotMachineText", 0x27, 0x5fa5, true],
@@ -1855,7 +1872,10 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_PlayedFluteNoEffectText", 0x2D, 0x6B9F, false], // data/text/text_9.asm
   ["_FluteWokeUpText", 0x2D, 0x6BCE, false], // data/text/text_9.asm
   ["_PlayedFluteHadEffectText", 0x2D, 0x6BEA, false], // data/text/text_9.asm
+  ["_RaisePPWhichTechniqueText", 0x2D, 0x6C66, false], // data/text/text_9.asm
   ["_RestorePPWhichTechniqueText", 0x2D, 0x6C84, false], // data/text/text_9.asm
+  ["_PPMaxedOutText", 0x2D, 0x6CA4, false], // data/text/text_9.asm
+  ["_PPIncreasedText", 0x2D, 0x6CBB, false], // data/text/text_9.asm
   ["_PPRestoredText", 0x2D, 0x6CCF, false], // data/text/text_9.asm
   ["_ThrowBallAtTrainerMonText1", 0x2D, 0x6DC5, false], // data/text/text_9.asm
   ["_ThrowBallAtTrainerMonText2", 0x2D, 0x6DE4, false], // data/text/text_9.asm
@@ -2028,6 +2048,7 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["PlayedFluteNoEffectText", 0x03, 0x60BA, true], // engine/items/item_effects.asm
   ["FluteWokeUpText", 0x03, 0x60BF, true], // engine/items/item_effects.asm
   ["PlayedFluteHadEffectText", 0x03, 0x60C4, true], // engine/items/item_effects.asm
+  ["RaisePPWhichTechniqueText", 0x03, 0x6358, true], // engine/items/item_effects.asm
   ["RestorePPWhichTechniqueText", 0x03, 0x635D, true], // engine/items/item_effects.asm
   ["RefusingText", 0x03, 0x58A2, true], // engine/items/item_effects.asm
   ["_RefusingText", 0x2D, 0x6B3C, false], // data/text/text_9.asm
@@ -2035,6 +2056,8 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["VitaminNoEffectText", 0x03, 0x5D49, true], // engine/items/item_effects.asm
   ["_VitaminStatRoseText", 0x2D, 0x6B4E, false], // data/text/text_9.asm
   ["_VitaminNoEffectText", 0x2D, 0x6B60, false], // data/text/text_9.asm
+  ["PPMaxedOutText", 0x03, 0x6362, true], // engine/items/item_effects.asm
+  ["PPIncreasedText", 0x03, 0x6367, true], // engine/items/item_effects.asm
   ["PPRestoredText", 0x03, 0x636C, true], // engine/items/item_effects.asm
   ["ThrowBallAtTrainerMonText1", 0x03, 0x650E, true], // engine/items/item_effects.asm
   ["ThrowBallAtTrainerMonText2", 0x03, 0x6513, true], // engine/items/item_effects.asm
@@ -2867,6 +2890,22 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["_SorryNeedMoreCoinsText", 0x28, 0x46b2, false],
   ["_OopsYouDontHaveEnoughRoomText", 0x28, 0x46d0, false],
   ["_OhFineThenText", 0x28, 0x46f3, false],
+  // E2 checkpoint-01 (engine/overworld/player_animations.asm).
+  ["NoNibbleText", 0x1c, 0x48a8, true],
+  ["NothingHereText", 0x1c, 0x48ad, true],
+  ["ItsABiteText", 0x1c, 0x48b2, true],
+  ["_NoNibbleText", 0x26, 0x404d, false],
+  ["_NothingHereText", 0x26, 0x4061, false],
+  ["_ItsABiteText", 0x26, 0x4082, false],
+  // E2 checkpoint-02a (engine/pokemon/evos_moves.asm and data/text/text_{4,5}.asm).
+  ["EvolvedText", 0x0e, 0x6fef, true],
+  ["IntoText", 0x0e, 0x6ff4, true],
+  ["StoppedEvolvingText", 0x0e, 0x6ff9, true],
+  ["IsEvolvingText", 0x0e, 0x6ffe, true],
+  ["_EvolvedText", 0x29, 0x76ef, false],
+  ["_IntoText", 0x29, 0x76fc, false],
+  ["_StoppedEvolvingText", 0x29, 0x770a, false],
+  ["_IsEvolvingText", 0x2a, 0x4000, false],
 ];
 // Every TextPointers table of the in-scope maps: [label, bank, address, entries], the count
 // read from the ASM (`dw`/`dw_const` lines, `const_def` included). OaksLab and ViridianMart
@@ -2909,6 +2948,7 @@ export const TEXT_POINTER_TABLES: readonly (readonly [string, number, number, nu
   ["PewterPokecenter_TextPointers", 0x17, 0x4486, 6],
   ["PewterMart_TextPointers", 0x1D, 0x44F3, 3],
   ["Route5_TextPointers", 0x15, 0x56C9, 1],
+  ["Daycare_TextPointers", 0x15, 0x6242, 1],
   ["Route5Gate_TextPointers", 0x07, 0x58AE, 3],
   ["UndergroundPathRoute5_TextPointers", 0x17, 0x55BB, 1],
   ["Route6_TextPointers", 0x16, 0x4F60, 7],

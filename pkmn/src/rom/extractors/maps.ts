@@ -134,6 +134,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x97: 'LavenderCuboneHouse',
   0xE5: 'NameRatersHouse',
   // C1 checkpoint-01: Route 5, the Saffron guard's gate and the Underground Path entrance (constants/map_constants.asm)
+  0x48: 'Daycare',
   0x10: 'Route5',
   0x46: 'Route5Gate',
   0x47: 'UndergroundPathRoute5',
@@ -701,6 +702,10 @@ const MAP_METADATA: Record<string, MapMeta> = {
   Route5: {
     signTextOffsets: [symToOffset(0x28, 0x721a)], // _Route5UndergroundPathSignText (text/Route5.asm)
     npcs: [],
+  },
+  Daycare: {
+    signTextOffsets: [],
+    npcs: [{ id: 'gentleman', scripted: true }],
   },
   Route5Gate: {
     signTextOffsets: [],
@@ -1675,6 +1680,8 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   RockTunnelB1F: 0xE8,
   Route21: 0x20,
   Route5: 0x10,
+  // E2 checkpoint-03 (scripts/Daycare.asm).
+  Daycare: 0x48,
   Route5Gate: 0x46,
   UndergroundPathRoute5: 0x47,
   Route6: 0x11,
@@ -2372,6 +2379,7 @@ export function resolveLastMap(mapName: string): string {
     RocketHideoutElevator: 'CeladonCity',
     GameCornerPrizeRoom: 'CeladonCity',
     // scripts/Route5Gate.asm has no wLastMap write, but its only doors lead to Route 5 (LAST_MAP warps)
+    Daycare: 'Route5',
     Route5Gate: 'Route5',
     UndergroundPathRoute5: 'Route5', // scripts/UndergroundPathRoute5.asm sets wLastMap = ROUTE_5 on every pass
     // scripts/Route6Gate.asm has no wLastMap write; the player came from Route 6 (its LAST_MAP warps). The Route 6

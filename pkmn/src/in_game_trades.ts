@@ -6,8 +6,7 @@ import { addFieldPartyMon } from './battle/battle_add_mon';
 import { I } from './battle/battle_item_state';
 import { decodePartyMon, nameBytes, originalTrainerBytes, partyRecordToPokemon } from './battle/battle_party_codec';
 import { installTrainerSpecies } from './battle/battle_trainer_party';
-import { getMonsterNames, getSpecies } from './battle/data';
-import { applyEvolution, type EvolutionCandidate } from './battle/evolution';
+import { getMonsterNames } from './battle/data';
 import type { BattlePokemon } from './battle/types';
 import { getPlayerId, getPlayerName } from './core/player_state';
 import { currentOverworldRandom } from './overworld/overworld_random';
@@ -56,7 +55,7 @@ interface AnimationMon {
 export type TradeStep =
   | { kind: 'ConnectCable' }
   | { kind: 'TradeAnimation'; given: AnimationMon; received: AnimationMon; linkEnemyTrainerName: Uint8Array }
-  | { kind: 'TradeEvolution'; candidate: EvolutionCandidate };
+  | { kind: 'TradeEvolution'; slot: number };
 export type TradeResult = 'NoTrade' | 'WrongMon' | 'AfterTrade' | 'Thanks';
 
 type TradeIteratorPhase = 'unstarted' | 'connect' | 'movie' | 'transaction' | 'evolution' | 'done';
@@ -172,15 +171,9 @@ function* runInGameTrade(
   if (tradeEvolutionSpecies.includes(row.receiveSpecies)) {
     const entry = received.species.evolutions.find(e => e.method === 'trade' && level >= e.param);
     if (entry) {
-      const targetSpecies = getSpecies(entry.to);
-      if (!targetSpecies) throw new Error(`Missing trade evolution species ${entry.to}`);
       iteratorState.phase = 'evolution';
-      yield { kind: 'TradeEvolution', candidate: { pokemon: received, partyIndex: slot, targetSpecies } };
+      yield { kind: 'TradeEvolution', slot };
       iteratorState.phase = 'transaction';
-      // wForceEvolution prevents B from canceling. The four evolved learnsets match
-      // their predecessors, so LearnMoveFromLevelUp finds the move already known.
-      applyEvolution(received, targetSpecies);
-      markOwned(targetSpecies.id);
     }
   }
   iteratorState.phase = 'done';

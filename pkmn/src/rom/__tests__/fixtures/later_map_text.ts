@@ -5,6 +5,14 @@
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
 export const LATER_MAP_PROGRAMS: readonly string[] = [
+  // E2 checkpoint-03: the Daycare gentleman's far wrapper and 15 text programs.
+  'DaycareGentlemanAllRightThenText', '_DaycareGentlemanIntroText', '_DaycareGentlemanWhichMonText',
+  '_DaycareGentlemanWillLookAfterMonText', '_DaycareGentlemanComeSeeMeInAWhileText',
+  '_DaycareGentlemanMonHasGrownText', '_DaycareGentlemanOweMoneyText', '_DaycareGentlemanGotMonBackText',
+  '_DaycareGentlemanMonNeedsMoreTimeText', '_DaycareGentlemanAllRightThenText',
+  '_DaycareGentlemanComeAgainText', '_DaycareGentlemanNoRoomForMonText', '_DaycareGentlemanOnlyHaveOneMonText',
+  '_DaycareGentlemanCantAcceptMonWithHMText', '_DaycareGentlemanHeresYourMonText',
+  '_DaycareGentlemanNotEnoughMoneyText',
   // C1 checkpoint-01: Route 5's and the Underground Path's signs, and the Saffron gate guard's three talks with their children.
   'Route5UndergroundPathSignText', '_Route5UndergroundPathSignText',
   'SaffronGateGuardGeeImThirstyText', '_SaffronGateGuardGeeImThirstyText', '_SaffronGateGuardImParchedText',
@@ -666,7 +674,7 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeruleanCity_TextPointers', 'CeruleanPokecenter_TextPointers', 'CeruleanMart_TextPointers',
   'CeruleanTrashedHouse_TextPointers', 'CeruleanBadgeHouse_TextPointers',
   'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers',
-  'Route5_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
+  'Route5_TextPointers', 'Daycare_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
   'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers', 'Route21_TextPointers',
   'VermilionCity_TextPointers', 'VermilionGym_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
   'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',

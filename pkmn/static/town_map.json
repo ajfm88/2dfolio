@@ -589,6 +589,11 @@
       "y": 3,
       "name": "ROUTE 5"
     },
+    "Daycare": {
+      "x": 10,
+      "y": 4,
+      "name": "ROUTE 5"
+    },
     "Route5Gate": {
       "x": 10,
       "y": 4,

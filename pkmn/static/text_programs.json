@@ -1776,6 +1776,16 @@
         "program": "_CriticalHitText"
       }
     ],
+    "DaycareGentlemanAllRightThenText": [
+      {
+        "op": "far",
+        "program": "_DaycareGentlemanAllRightThenText"
+      },
+      {
+        "op": "far",
+        "program": "_DaycareGentlemanComeAgainText"
+      }
+    ],
     "DepositHowManyText": [
       {
         "op": "far",
@@ -1959,6 +1969,12 @@
       {
         "op": "far",
         "program": "_EvadedAttackText"
+      }
+    ],
+    "EvolvedText": [
+      {
+        "op": "far",
+        "program": "_EvolvedText"
       }
     ],
     "ExchangeCoinsForPrizesText": [
@@ -2605,6 +2621,12 @@
         "program": "_IndigoPlateauStatuesText3"
       }
     ],
+    "IntoText": [
+      {
+        "op": "far",
+        "program": "_IntoText"
+      }
+    ],
     "IntroducePlayerText": [
       {
         "op": "far",
@@ -2621,6 +2643,12 @@
       {
         "op": "far",
         "program": "_IsConfusedText"
+      }
+    ],
+    "IsEvolvingText": [
+      {
+        "op": "far",
+        "program": "_IsEvolvingText"
       }
     ],
     "IsFrozenText": [
@@ -2751,6 +2779,12 @@
       {
         "op": "far",
         "program": "_ItemsCantBeUsedHereText"
+      }
+    ],
+    "ItsABiteText": [
+      {
+        "op": "far",
+        "program": "_ItsABiteText"
       }
     ],
     "JustAMomentText": [
@@ -3772,6 +3806,12 @@
         "program": "_NoMovesLeftText"
       }
     ],
+    "NoNibbleText": [
+      {
+        "op": "far",
+        "program": "_NoNibbleText"
+      }
+    ],
     "NoPokemonText": [
       {
         "op": "far",
@@ -3824,6 +3864,12 @@
       {
         "op": "far",
         "program": "_NothingHappenedText"
+      }
+    ],
+    "NothingHereText": [
+      {
+        "op": "far",
+        "program": "_NothingHereText"
       }
     ],
     "NothingStoredText": [
@@ -4269,6 +4315,18 @@
       },
       {
         "op": "asm"
+      }
+    ],
+    "PPIncreasedText": [
+      {
+        "op": "far",
+        "program": "_PPIncreasedText"
+      }
+    ],
+    "PPMaxedOutText": [
+      {
+        "op": "far",
+        "program": "_PPMaxedOutText"
       }
     ],
     "PPRestoredText": [
@@ -5354,6 +5412,12 @@
       {
         "op": "far",
         "program": "_PushStartText"
+      }
+    ],
+    "RaisePPWhichTechniqueText": [
+      {
+        "op": "far",
+        "program": "_RaisePPWhichTechniqueText"
       }
     ],
     "RanAwayScaredText": [
@@ -8636,6 +8700,12 @@
         "program": "_StatusChangesEliminatedText"
       }
     ],
+    "StoppedEvolvingText": [
+      {
+        "op": "far",
+        "program": "_StoppedEvolvingText"
+      }
+    ],
     "StrengthsAndWeaknessesText": [
       {
         "op": "far",
@@ -11870,6 +11940,150 @@
         "text": "Critical hit!<PROMPT>"
       }
     ],
+    "_DaycareGentlemanAllRightThenText": [
+      {
+        "op": "text",
+        "text": "All right then,\n"
+      }
+    ],
+    "_DaycareGentlemanCantAcceptMonWithHMText": [
+      {
+        "op": "text",
+        "text": "I can't accept a\nPOKéMON that\nknows an HM move.<DONE>"
+      }
+    ],
+    "_DaycareGentlemanComeAgainText": [
+      {
+        "op": "text",
+        "text": "Come again.<DONE>"
+      }
+    ],
+    "_DaycareGentlemanComeSeeMeInAWhileText": [
+      {
+        "op": "text",
+        "text": "Come see me in\na while.<DONE>"
+      }
+    ],
+    "_DaycareGentlemanGotMonBackText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got\n"
+      },
+      {
+        "op": "ram",
+        "binding": "dayCareMonName"
+      },
+      {
+        "op": "text",
+        "text": " back!<DONE>"
+      }
+    ],
+    "_DaycareGentlemanHeresYourMonText": [
+      {
+        "op": "text",
+        "text": "Thank you! Here's\nyour POKéMON!<PROMPT>"
+      }
+    ],
+    "_DaycareGentlemanIntroText": [
+      {
+        "op": "text",
+        "text": "I run a DAYCARE.\nWould you like me\nto raise one of\nyour POKéMON?<DONE>"
+      }
+    ],
+    "_DaycareGentlemanMonHasGrownText": [
+      {
+        "op": "text",
+        "text": "Your "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nhas grown a lot!\fBy level, it's\ngrown by "
+      },
+      {
+        "op": "decimal",
+        "binding": "dayCareNumLevelsGrown",
+        "bytes": 1,
+        "digits": 3
+      },
+      {
+        "op": "text",
+        "text": "!\fAren't I great?<PROMPT>"
+      }
+    ],
+    "_DaycareGentlemanMonNeedsMoreTimeText": [
+      {
+        "op": "text",
+        "text": "Back already?\nYour "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nneeds some more\ntime with me.<PROMPT>"
+      }
+    ],
+    "_DaycareGentlemanNoRoomForMonText": [
+      {
+        "op": "text",
+        "text": "You have no room\nfor this POKéMON!<DONE>"
+      }
+    ],
+    "_DaycareGentlemanNotEnoughMoneyText": [
+      {
+        "op": "text",
+        "text": "Hey, you don't\nhave enough ¥!<DONE>"
+      }
+    ],
+    "_DaycareGentlemanOnlyHaveOneMonText": [
+      {
+        "op": "text",
+        "text": "You only have one\nPOKéMON with you.<DONE>"
+      }
+    ],
+    "_DaycareGentlemanOweMoneyText": [
+      {
+        "op": "text",
+        "text": "You owe me ¥"
+      },
+      {
+        "op": "bcd",
+        "binding": "dayCareTotalCost",
+        "bytes": 2,
+        "leadingZeroes": true,
+        "leftAlign": true,
+        "moneySign": false
+      },
+      {
+        "op": "text",
+        "text": "\nfor the return\nof this POKéMON.<DONE>"
+      }
+    ],
+    "_DaycareGentlemanWhichMonText": [
+      {
+        "op": "text",
+        "text": "Which POKéMON\nshould I raise?<PROMPT>"
+      }
+    ],
+    "_DaycareGentlemanWillLookAfterMonText": [
+      {
+        "op": "text",
+        "text": "Fine, I'll look\nafter "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nfor a while.<PROMPT>"
+      }
+    ],
     "_DepositHowManyText": [
       {
         "op": "text",
@@ -12070,6 +12284,16 @@
       {
         "op": "text",
         "text": "<TARGET>\nevaded attack!<PROMPT>"
+      }
+    ],
+    "_EvolvedText": [
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": " evolved<DONE>"
       }
     ],
     "_ExchangeCoinsForPrizesText": [
@@ -12811,6 +13035,20 @@
       }
     ],
     "_InitBattleCommon.emptyString": [],
+    "_IntoText": [
+      {
+        "op": "text",
+        "text": "\ninto "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!<DONE>"
+      }
+    ],
     "_IntroducePlayerText": [
       {
         "op": "text",
@@ -12827,6 +13065,20 @@
       {
         "op": "text",
         "text": "<USER>\nis confused!<PROMPT>"
+      }
+    ],
+    "_IsEvolvingText": [
+      {
+        "op": "text",
+        "text": "What? "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nis evolving!<DONE>"
       }
     ],
     "_IsFrozenText": [
@@ -12981,6 +13233,12 @@
       {
         "op": "text",
         "text": "Items can't be\nused here.<PROMPT>"
+      }
+    ],
+    "_ItsABiteText": [
+      {
+        "op": "text",
+        "text": "Oh!\nIt's a bite!<PROMPT>"
       }
     ],
     "_JustAMomentText": [
@@ -14143,6 +14401,12 @@
         "text": " has no\nmoves left!<DONE>"
       }
     ],
+    "_NoNibbleText": [
+      {
+        "op": "text",
+        "text": "Not even a nibble!<PROMPT>"
+      }
+    ],
     "_NoPokemonText": [
       {
         "op": "text",
@@ -14213,6 +14477,12 @@
       {
         "op": "text",
         "text": "Nothing happened!<PROMPT>"
+      }
+    ],
+    "_NothingHereText": [
+      {
+        "op": "text",
+        "text": "Looks like there's\nnothing here.<PROMPT>"
       }
     ],
     "_NothingStoredText": [
@@ -14767,6 +15037,26 @@
       {
         "op": "text",
         "text": "PA: Ding-dong!\fYou are out of\nSAFARI BALLs!<PROMPT>"
+      }
+    ],
+    "_PPIncreasedText": [
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "'s PP\nincreased.<PROMPT>"
+      }
+    ],
+    "_PPMaxedOutText": [
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "'s PP\nis maxed out.<PROMPT>"
       }
     ],
     "_PPRestoredText": [
@@ -15867,6 +16157,12 @@
       {
         "op": "text",
         "text": "Push START to\nopen the MENU!<DONE>"
+      }
+    ],
+    "_RaisePPWhichTechniqueText": [
+      {
+        "op": "text",
+        "text": "Raise PP of which\ntechnique?<DONE>"
       }
     ],
     "_RanAwayScaredText": [
@@ -19063,6 +19359,20 @@
         "text": "All STATUS changes\nare eliminated!<PROMPT>"
       }
     ],
+    "_StoppedEvolvingText": [
+      {
+        "op": "text",
+        "text": "Huh? "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nstopped evolving!<PROMPT>"
+      }
+    ],
     "_StrengthsAndWeaknessesText": [
       {
         "op": "text",
@@ -21491,6 +21801,11 @@
       {
         "call": "text",
         "program": "Route5UndergroundPathSignText"
+      }
+    ],
+    "Daycare_TextPointers": [
+      {
+        "call": "handler"
       }
     ],
     "Route5Gate_TextPointers": [

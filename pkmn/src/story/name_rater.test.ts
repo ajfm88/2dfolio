@@ -12,8 +12,6 @@ import { Bag } from '../items';
 import { frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, world } from '../test/main_battle_rig';
 import { getPlayerId, getPlayerName } from '../core/player_state';
 import { nameBytes, originalTrainerBytes } from '../battle/battle_party_codec';
-import { applyEvolution, checkEvolutions } from '../battle/evolution';
-import { speciesDisplayName } from '../battle/data';
 import { setPlayerName } from '../core/player_state';
 import type { BattlePokemon } from '../battle/types';
 import type { ScriptCommand } from '../script/types';
@@ -164,7 +162,7 @@ describe('Name Rater handler (scripts/NameRatersHouse.asm)', () => {
     expect(expanded.build()).toEqual([{ type: 'printText', program: COME }]);
   });
 
-  it('allows the species name and keeps the cartridge evolution auto-rename', () => {
+  it('allows a nickname that matches the species name', () => {
     const charmander = mon(4); charmander.otName = getPlayerName(); charmander.otId = getPlayerId();
     const commands = selectedBranch([charmander], 0);
     const give = find(commands, 'yesNoChoice');
@@ -173,9 +171,6 @@ describe('Name Rater handler (scripts/NameRatersHouse.asm)', () => {
     if (naming.type !== 'nameRaterNamingScreen') throw new Error('expected Name Rater screen');
     naming.finish('CHARMANDER');
     expect(charmander.nickname).toBe('CHARMANDER');
-    const target = checkEvolutions([charmander])[0]!.targetSpecies;
-    applyEvolution(charmander, target);
-    expect(charmander.nickname).toBe(speciesDisplayName(target));
   });
 
   it('reads the renamed text from wBuffer, not wNameBuffer', () => {

@@ -48,7 +48,7 @@ describe('extracted data and wiring', () => {
     for (const name of ['Route5', 'Route5Gate', 'UndergroundPathRoute5']) expect(map(name).borderBlock, name).toBe(10);
     const warps = (name: string) => map(name).warps.map(w => [w.x, w.y, w.destMap, w.destWarpId]);
     expect(warps('Route5')).toEqual([[10, 29, 'Route5Gate', 2], [9, 29, 'Route5Gate', 2], [10, 33, 'Route5Gate', 0],
-      [17, 27, 'UndergroundPathRoute5', 0], [10, 21, 'UnknownMap_72', 0]]);
+      [17, 27, 'UndergroundPathRoute5', 0], [10, 21, 'Daycare', 0]]);
     expect(warps('Route5Gate')).toEqual([[3, 5, 'Route5', 2], [4, 5, 'Route5', 2], [3, 0, 'Route5', 1], [4, 0, 'Route5', 0]]);
     // C1 checkpoint-02: the tunnel (UndergroundPathNorthSouth, 0x77) is extracted, so this door names it.
     expect(warps('UndergroundPathRoute5')).toEqual([[3, 7, 'Route5', 3], [4, 7, 'Route5', 3], [4, 4, 'UndergroundPathNorthSouth', 0]]);
@@ -57,8 +57,8 @@ describe('extracted data and wiring', () => {
       .toEqual([expect.objectContaining({ id: 'little_girl', x: 2, y: 3, sprite: 'little_girl', textId: 1 })]);
   });
 
-  it('keeps the unextracted doors as UnknownMap warps and places the guard, the little girl and the sign', () => {
-    expect(map('Route5').warps.filter(w => w.destMap.startsWith('UnknownMap_')).map(w => w.destMap)).toEqual(['UnknownMap_72']);
+  it('extracts the Daycare door and places the guard, the little girl and the sign', () => {
+    expect(map('Route5').warps.filter(w => w.destMap.startsWith('UnknownMap_')).map(w => w.destMap)).toEqual([]);
     // C1 checkpoint-02: no unextracted door is left in the Underground Path (the tunnel is extracted).
     expect(map('UndergroundPathRoute5').warps.filter(w => w.destMap.startsWith('UnknownMap_')).map(w => w.destMap)).toEqual([]);
     expect(map('Route5Gate').npcs).toEqual([expect.objectContaining({ id: 'guard', textId: 1 })]);
@@ -66,10 +66,10 @@ describe('extracted data and wiring', () => {
     expect(map('Route5').signs).toEqual([expect.objectContaining({ textId: 1, x: 17, y: 29 })]);
   });
 
-  it('uses the route palette and the music table for the three maps', async () => {
-    for (const name of ['Route5', 'Route5Gate', 'UndergroundPathRoute5']) expect(getMapPalette(name)).toBe('ROUTE');
+  it('uses the route palette and the music table for the four maps', async () => {
+    for (const name of ['Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5']) expect(getMapPalette(name)).toBe('ROUTE');
     const music = vi.spyOn(audio, 'playDefaultMusicFadeOutCurrent');
-    for (const [name, track] of [['Route5', 'routes3'], ['Route5Gate', 'cities1'], ['UndergroundPathRoute5', 'cities1']] as const) {
+    for (const [name, track] of [['Route5', 'routes3'], ['Daycare', 'cities1'], ['Route5Gate', 'cities1'], ['UndergroundPathRoute5', 'cities1']] as const) {
       await world(name, 1, 1, []); tick();
       expect(music.mock.calls.map(c => c[0])).toContain(track);
       resetMainBattleRig();

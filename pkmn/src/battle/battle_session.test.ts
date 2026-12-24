@@ -340,7 +340,7 @@ it('the session loader is once-only and the second call decodes and fetches noth
  const expected=['battle_transitions.json','move_names.json','stat_mod_text.json','item_names.json','trainers.json',
   ...Object.keys(import.meta.glob('../../data/maps/*.json')).map(path=>'maps/'+path.split('/').pop()),
   ...['trainer_appeared','faint_fall','faint_thud','run','swap','press_ab','damage','super_effective','not_very_effective',
-  'level_up','get_item1','caught_mon','dex_page_added','heal_hp','heal_ailment','pokeflute_in_battle','ball_poof',
+  'level_up','get_item1','get_item2','caught_mon','dex_page_added','heal_hp','heal_ailment','pokeflute_in_battle','ball_poof',
   'ball_toss','tink'].map(name=>`audio/sfx/${name}.json`), // A5f checkpoint-03
   ...Array.from(new Set(Object.values(MOVE_SFX_FILES))).filter(name=>!['trainer_appeared','faint_fall','damage','super_effective','not_very_effective'].includes(name))
     .map(name=>`audio/sfx/${name}.json`),

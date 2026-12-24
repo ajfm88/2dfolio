@@ -2558,6 +2558,27 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      tileset-wide warp carpet check. 130 runtime-wired maps. Kept Gen 1 behavior added in 04: every battle regrows cut
      trees (`EnterMap` → `LoadTileBlockMap`). Still out: the Fly House and HM02 (F2), fishing and the rods' USE (E2),
      TM PAY DAY's SURF island, Routes 11, 13 and 17 (F1). The splash now reads "Click/Tap to Start" on every device (the user's call).
+215. **E2 keeps E1's roles; five checkpoints and the walkthrough** (Claude, 2026-12-22; note 355).
+     (1) **Roles:** as #213: Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium effort)
+     reviews, with Nemotron when Grok's usage is out; the user relays and does the closing walkthrough. (2) **Bar:** #206,
+     frame-level (#198). (3) **Scope:** the three rods' USE (the GOOD ROD proved from a staged bag; its giver is F1's);
+     one ported evolution screen (`EvolveMon` + `EvolutionAfterBattle`) for all four callers, replacing upstream's
+     `main.ts` stand-in and its hardcoded strings; the Daycare with the starter Pikachu's cases; and field PP UP, which is
+     reachable today (hidden in Celadon City and Rocket Hideout B1F); the user kept it in E2 (2026-12-22). Stone and
+     trade evolution already work as logic (B1, A4); E2 gives them the real screen. (4) **Path (Claude):** 01 fishing;
+     02a the evolution screen after a battle; 02b stones, Rare Candy and trades through it; 03 the Daycare; 04 field
+     PP UP; 05 the user's walkthrough. (5) **Out of E2:** the GOOD ROD's gift (F1), SURF (fishing while surfing is only
+     the refusal), link-cable trade evolution.
+
+216. **E2 (fishing, evolution, the Daycare, field PP UP) is complete, and with it Phase E** (user, 2026-12-23;
+     note 355 §26). All four checkpoints passed review after Claude's close-outs: 01 the three rods' USE, `FishingAnim`
+     and the Super Rod tables; 02a and 02b one ported evolution screen (`EvolveMon`, `EvolutionAfterBattle`) for battle,
+     stones, Rare Candy and in-game trades, with upstream's `main.ts` stand-in deleted; 03 the Daycare (map `$48`, the
+     gentleman, 1 EXP per step, the starter Pikachu's clips and his spawn one step left on return); 04 field PP UP.
+     The user's walkthrough passed with one finding, fixed the same session (§25): `ItemUseReloadOverworldData`'s
+     `LoadCurrentMapView` now clears the start menu and bag for fishing, the bicycle, the Escape Rope and the POKé
+     FLUTE. Also fixed in E2: the field PP prompts (PP UP and, since B1, Ether) stay drawn under the move menu.
+     Still out: the GOOD ROD's gift (F1), SURF and fishing while surfing (F2/H), link-cable trade evolution.
 
 ## Open — not decided, needs the user
 

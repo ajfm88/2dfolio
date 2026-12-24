@@ -635,7 +635,7 @@ When a Pokemon levels up with a full moveset (4 moves), the move waits in `pendi
 
 ## Evolution
 
-Post-battle evolution is handled by `evolution.ts`. `checkEvolutions()` finds level-based candidates (item evolutions are skipped post-battle, naturally excluding Pikachu). `applyEvolution()` changes species, recalculates stats, preserves HP delta, applies `RenameEvolvedMon`, and updates the Pokédex. The rename changes only a nickname exactly equal to the old species' `MonsterNames` entry to the new species' entry; every other nickname stays. The `'evolution'` game state in `main.ts` handles the animation (the 8-cycle accelerating sprite alternation of `engine/movie/evolution.asm`) and B-button cancel.
+`evolution_after_battle.ts` owns `TryEvolvingMon` and `EvolutionAfterBattle` for battle, item and trade entries. `tryEvolvingMon()` clears `wCanEvolveFlags`, sets only `wWhichPokemon`'s bit, then runs the cartridge walk. The program owns party bytes, CalcStats, HP delta, default-name rename, post-evolution move learning and Pokédex flags. `field_evolution.ts` seeds the field WRAM bridge and retains live party references; its host mirrors `hTileAnimations`, presentation, text, sound and the one-frame field reload. `main.ts` has no separate evolution state machine.
 
 ## Whiteout/Blackout
 
@@ -743,7 +743,8 @@ were removed on 2026-11-02. They went in A5c3f 11c.)
 | `trainer_flow.ts` | 45 | Meet/victory music choice, the pic-scroll delay, the rival-starter byte (shrunk in 11d; `battleTextPages` retired in A5f checkpoint-05) |
 | `catch_demo.ts` | — | Deleted in A5f checkpoint-05; only `CatchDemoBattleType` moved to `script/types.ts` |
 | `catch_demo_screen.ts` | — | Deleted in A5f checkpoint-05 |
-| `evolution.ts` | 94 | Post-battle evolution check & apply |
+| `evolution_after_battle.ts` | 320 | `TryEvolvingMon` / `EvolutionAfterBattle` cartridge walk |
+| `field_evolution.ts` | 64 | Field WRAM bridge to the live party and map |
 | `battle_menu.ts` (`battleRunOdds`) | — | State-backed RUN odds on shared HRAM and BattleRandom; run.ts retired in checkpoint-11a |
 | `encounter.ts` | 73 | Wild encounter selection: reads `hRandomAdd` / `hRandomSub` (note 74) |
 | `battle_screen.ts` | 328 | `BattleScreen`: 32 × 32 BG0 and BG1 maps with separate attributes; `$9800`, `$9B20` (rows 0–6 to BG0 25–31, rows 7–17 to BG1 0–10) and `$9C00` destinations; serviced VBlank latches `hSCX`/`hWY`; LY 64–95 split; 2-held-frame BG-attribute packet load; picture slots, OAM, BGP/OBP and palette holds. |
@@ -945,7 +946,7 @@ until 10b.
 Evolution computes the new species' stored stats through the same checked CalcStats
 b=1 port, then adds the max-HP difference to old HP in 16-bit arithmetic, without a
 clamp. A flagged fainted mon can return with positive HP; a zero difference leaves
-HP0. `checkEvolutions` and upstream's evolution presentation are otherwise unchanged.
+HP 0. `tryEvolvingMon()` now routes field stones, Rare Candy and trades through this same program.
 
 Catches into a full party prepend the new boxed object. The old-slot invariant is
 still live slot i = outcome slot i+added; live order matches the bytes and the next
@@ -1046,3 +1047,52 @@ Erika starts through the main battle session with trainer class ERIKA, party 0 a
 ## Rocket Hideout B1F end text (D4 checkpoint-04)
 
 The normal trainer-map path handles all five B1F Rockets. Rocket 5's end text has a `text_asm` continuation that sets `EVENT_BEAT_ROCKET_HIDEOUT_1_TRAINER_4` before the end prompt completes and before `EndTrainerBattle` returns to the map. The live battle test checks the flag while the battle state and unfinished end-text entry are still active, then checks the door callback and its non-dungeon trainer transition.
+
+## Post-battle evolution (E2 checkpoint-02a)
+
+`battle_session.ts` runs `evolutionAfterBattle.ts` inside `EndOfBattle`, while the
+battle WRAM still has `wIsInBattle` set. The program walks `wCanEvolveFlags` in
+party order and each species' evolution entries in ROM order. After a success it
+continues through the old species' remaining entries. `battle_live.ts` no longer
+precomputes evolution candidates; it accepts the final species bytes only when
+they match the session's flagged, level-eligible old-list walk.
+
+The movie reuses `BattleScreen`: the retained battle text box remains below a
+12-row clear; the old palette, flipped picture buffers, Safari Zone music,
+low-sensitivity B reads, tile swaps and cancel path all stay in the session.
+`loadFrontPictureImmediate` models the ROM's synchronous front-picture load;
+the single 49-tile `CopyVideoData` to the back buffer costs seven serviced
+frames. Whole-screen CGB palette commands cost `Delay3`'s three serviced frames.
+The post-evolution write updates the party struct, default nickname, HP delta,
+stats, types, move learnset and Pokédex flags before the battle outcome is
+applied to the live party. Pikachu's after-battle mood runs afterward.
+
+The battle session does not call `PlayDefaultMusic`; battle return requests the
+map song at its existing D+10 point. Checkpoint-02b adds out-of-battle entries to
+the same program; the separate main evolution queue and render state are deleted.
+
+
+## Field, item and trade evolution (E2 checkpoint-02b)
+
+Stone and Rare Candy callers enter `tryEvolvingMon()` with the selected party slot;
+`wCurItem` aliases `wCurPartySpecies`, so `evolutionAfterBattle()` saves/restores
+that byte around `LoadMonData`. The stone sets Force and passes its live item byte;
+Rare Candy performs its own level-up move and happiness work first, passes item
+`$28` with Force clear, then lets the shared walk decide whether an evolution
+exists. Both callers remove one item after the shared call returns. The program's
+post-evolution `LearnMoveFromLevelUp` runs on its cleared screen and owns those
+party writes.
+
+The trade transaction yields the received mon's appended slot without mutating it.
+`TradeReturnProgram` sets Force and `LINK_STATE_TRADING`, runs `TryEvolvingMon`,
+clears link state, then calls `PlayDefaultMusic` once. The shared program skips
+`Evolution_ReloadTilesetTilePatterns` and music while trading; `ClearScreen` and
+the existing field restore follow. Main's field renderer clips the shared screen
+to its nonblank tiles, preserving the menu/trade rows below the top 12-row clear.
+
+Out of battle, the shared program still owns the WRAM party struct, default-name
+rename, recalculated stats and HP delta, evolved types, move learnset, and both
+Pokédex bits. The field bridge keeps references to the live party records and
+copies the resulting seen/owned maps back after the walk. Item removal remains
+with the stone/Rare Candy callers; the trade transaction owns its received-mon
+record and trade flags. The save schema is unchanged.

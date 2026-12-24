@@ -2,18 +2,16 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} } }));
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { createPokemon } from './data';
+import { createPokemon, getSpecies } from './data';
 import { loadBattleMoveData } from './battle_move_data';
 import { inGameTrade, loadInGameTrades, restoreCompletedTradeFlags } from '../in_game_trades';
 import type { PendingTradeAnimation } from '../script/types';
 import { currentOverworldRandom, installOverworldRandom } from '../overworld/overworld_random';
 import { BattleRandomState } from './battle_random_state';
-import { getOwnedList, isOwned, restorePokedex } from '../pokedex_state';
+import { getOwnedList, isOwned, markOwned, markSeen, restorePokedex } from '../pokedex_state';
+import type { BattlePokemon } from './types';
 import type { BattleCell } from './battle_screen';
-import {
-  TradeReturnProgram, evolutionBWouldCancel,
-  type TradeForcedEvolutionContext, type FieldReturnScreenPort,
-} from './trade_return';
+import { TradeReturnProgram, type TradeForcedEvolutionContext, type FieldReturnScreenPort } from './trade_return';
 import type { TradeMovieDone } from './trade_movie';
 
 const ROOT = resolve(__dirname, '../..');
@@ -116,15 +114,21 @@ function fakeEvolution(bHeld: () => boolean, calls: string[], frameCount = 5) {
   const evolution = {
     setForceEvolution(value: true) { calls.push(`force-evolution:${value}`); },
     setLinkState(value: number) { calls.push(`link-state:${value}`); },
-    *present(_candidate: unknown, context: TradeForcedEvolutionContext) {
+    *present(party: BattlePokemon[], slot: number, context: TradeForcedEvolutionContext) {
       contextSeen = context;
       calls.push('evolution-start');
       for (let i = 0; i < frameCount; i++) {
         // Model a held B on every Evolution_CheckForCancel read. Forced mode must continue through all frames.
         expect(bHeld()).toBe(true);
-        expect(evolutionBWouldCancel(context.forceEvolution, bHeld())).toBe(false);
+        expect(context.forceEvolution).toBe(true);
         calls.push('evolution-frame:B-held');
         yield 'evolution serviced frame';
+      }
+      const mon = party[slot];
+      if (frameCount) {
+        mon.species = getSpecies('Machamp')!;
+        mon.nickname = mon.nickname === 'MACHOKE' ? 'MACHAMP' : mon.nickname;
+        markOwned(68); markSeen(68);
       }
       calls.push('evolution-finish');
     },
@@ -194,7 +198,7 @@ describe('trade post-movie return and forced evolution seam', () => {
     expect(screenRig.oamCleared).toBe(true);
     expect(screenRig.autoBgTransfer).toBe(true);
     expect(screenRig.bg).toEqual(saved);
-    expect(isOwned(68)).toBe(true); // The iterator applies evolution and marks the dex only after presentation.
+    expect(isOwned(68)).toBe(true); // The presentation program owns the evolved PokÃ©dex bit.
     expect(getOwnedList()).toContain(68);
     expect(party.map(p => p.species.id)).toEqual([1, 25, 68]);
     expect(party[0]).toBe(survivorA);
@@ -267,9 +271,4 @@ describe('trade post-movie return and forced evolution seam', () => {
     expect(() => program.advance()).toThrow('omitted source-serviced frames');
   });
 
-  it('matches Evolution_CheckForCancel for both ordinary and forced B input', () => {
-    expect(evolutionBWouldCancel(false, true)).toBe(true); // ordinary evolution remains cancelable.
-    expect(evolutionBWouldCancel(true, true)).toBe(false); // trade wForceEvolution ignores held B.
-    expect(evolutionBWouldCancel(true, false)).toBe(false);
-  });
 });

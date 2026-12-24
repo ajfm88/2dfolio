@@ -13,7 +13,7 @@ import { isHeld, isPassPressed } from '../input';
 import { loadBattleData, loadWildEncounters, createPokemon } from '../battle';
 import { loadGameText } from '../text/game_text';
 import { loadPikachuMovementData } from '../pikachu/pikachu_movement_data';
-import { restoreFlags, restoreMapScripts, setFlag } from '../events';
+import { restoreFlags, restoreMapScripts, restorePikachuMapScriptFlags, setFlag } from '../events';
 import { getPikachuMood, restorePikachuHappiness } from '../pikachu/pikachu_happiness';
 import { drawSprite } from '../renderer';
 import { uiTiles } from '../renderer/ui_tiles';
@@ -31,6 +31,10 @@ import { PassClock } from './walk_pace';
 import { recordStepForPikachu, updateSprites } from './sprites';
 import { readJoypad } from '../input';
 import { disablePikachuFollowing, enablePikachuFollowing } from '../pikachu/pikachu_following';
+import { clearDaycareState, getDaycareState, incrementDaycareMonExp } from '../daycare_state';
+import * as daycareStateApi from '../daycare_state';
+import * as pikachuHappinessApi from '../pikachu/pikachu_happiness';
+import { pokemonToBoxed } from '../pokemon_storage';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => false }));
@@ -42,6 +46,8 @@ beforeAll(async () => { await loadBattleData(); await loadGameText(); await load
 beforeEach(() => {
   restoreFlags([]);
   restoreMapScripts({});
+  restorePikachuMapScriptFlags(0);
+  clearDaycareState();
   restorePikachuHappiness(90, 200);
   uiTiles.clear(); setTextSpeed('fast');
   vi.mocked(isHeld).mockReturnValue(false);
@@ -121,6 +127,41 @@ describe('standing map-script hook', () => {
 });
 
 describe('encounter and step integration', () => {
+  it('adds one EXP on every real step, including non-poison steps, before Pikachu happiness', () => {
+    const deps = world(), stored = pokemonToBoxed(createPokemon('RATTATA', 5)!);
+    stored.exp = 40;
+    Object.assign(getDaycareState(), { inUse: true, name: stored.nickname, ot: stored.otName ?? '', mon: stored });
+    const daycareCall = vi.spyOn(daycareStateApi, 'incrementDaycareMonExp');
+    const happinessCall = vi.spyOn(pikachuHappinessApi, 'updatePikachuWalking');
+    const ow = createOverworldState();
+    for (let step = 0; step < 7; step++) handleStepComplete(deps, ow, false);
+    expect(stored.exp).toBe(47);
+    expect(daycareCall).toHaveBeenCalledTimes(7);
+    expect(happinessCall).toHaveBeenCalledTimes(7);
+    expect(daycareCall.mock.invocationCallOrder.every((order, index) => order < happinessCall.mock.invocationCallOrder[index])).toBe(true);
+  });
+
+  it('adds one Daycare EXP only after ordinary poison guards, before the walking update', () => {
+    const deps = world(), stored = pokemonToBoxed(createPokemon('RATTATA', 5)!);
+    stored.exp = 40;
+    Object.assign(getDaycareState(), { inUse: true, name: stored.nickname, ot: stored.otName ?? '', mon: stored });
+    const exp = () => getDaycareState().mon!.exp;
+
+    restorePikachuMapScriptFlags(0x80);
+    handleStepComplete(deps, createOverworldState(), false);
+    expect(exp()).toBe(40); // ApplyOutOfBattlePoisonDamage returns before both updates during the map script.
+    restorePikachuMapScriptFlags(0);
+    handleStepComplete(deps, createOverworldState(), true);
+    expect(exp()).toBe(40); // simulated steps do not reach poison.asm
+    handleStepComplete(deps, createOverworldState(), false);
+    expect(exp()).toBe(41);
+    deps.playerParty.splice(0);
+    handleStepComplete(deps, createOverworldState(), false);
+    expect(exp()).toBe(41); // empty party is the other ASM early exit
+    incrementDaycareMonExp({ inUse: false, name: '', ot: '', mon: stored });
+    expect(exp()).toBe(41);
+  });
+
   it('turning rolls without counting a step or changing walking mood', () => {
     const deps = world();
     const ow = createOverworldState();

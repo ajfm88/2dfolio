@@ -53,6 +53,7 @@ export const D = {
   wChangeMonPicEnemyTurnSpecies: 0xcee9,
   wEvoOldSpecies: 0xcee9,
   wLearningMovesFromDayCare: 0xcee9,
+  wDayCareStartLevel: 0xcd3d,
   wNamingScreenNameLength: 0xcee9,
   wTownMapCoords: 0xcee9,
   wExpAmountGained: 0xcf4a,

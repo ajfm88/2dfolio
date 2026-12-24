@@ -22,7 +22,7 @@ import { readItemNames } from './text';
 export type TextBinding = 'gymCityName' | 'gymLeaderName' | 'stringBuffer' | 'nameBuffer' | 'linkEnemyTrainerName' | 'boxNumString' | 'money' | 'coins' | 'playerCoins' | 'hpDifference'
   | 'battleMonNick' | 'enemyMonNick' | 'trainerName' | 'learnMoveMonName' | 'caughtMonNick'
   | 'curEnemyLevel' | 'playerNumHits' | 'enemyNumHits' | 'expAmountGained' | 'amountMoneyWon' | 'totalPayDayMoney'
-  | 'inGameTradeGiveMonName' | 'inGameTradeReceiveMonName' | 'buffer'
+  | 'inGameTradeGiveMonName' | 'inGameTradeReceiveMonName' | 'buffer' | 'dayCareMonName' | 'dayCareNumLevelsGrown' | 'dayCareTotalCost'
   | 'oaksAideRequirement' | 'oaksAideOwnedCount' | 'oaksAideRewardItemName';
 
 /** A sound command's effect (TextCommandSounds, home/text.asm). */
@@ -115,6 +115,7 @@ const BINDINGS = createTextOperandBindings([
   ['ram', 0xCF4A, 'stringBuffer'],     // wStringBuffer
   ['ram', 0xD886, 'linkEnemyTrainerName'], // wLinkEnemyTrainerName
   ['ram', 0xCD6D, 'nameBuffer'],       // wNameBuffer
+  ['ram', 0xDA48, 'dayCareMonName'],   // wDayCareMonName
   ['ram', 0xCEE9, 'buffer'],           // wBuffer
   ['ram', 0xCD3D, 'boxNumString'],     // wBoxNumString
   ['bcd', 0xFF9F, 'money'],           // hMoney
@@ -134,6 +135,8 @@ const BINDINGS = createTextOperandBindings([
   ['decimal', 0xCF4A, 'expAmountGained'], // wExpAmountGained
   ['bcd', 0xD078, 'amountMoneyWon'],   // wAmountMoneyWon
   ['bcd', 0xCCE5, 'totalPayDayMoney'], // wTotalPayDayMoney
+  ['decimal', 0xCD3E, 'dayCareNumLevelsGrown'], // wDayCareNumLevelsGrown
+  ['bcd', 0xCD3F, 'dayCareTotalCost'], // wDayCareTotalCost
   ['decimal', 0xFFDB, 'oaksAideRequirement'], // hOaksAideRequirement
   ['decimal', 0xFFDD, 'oaksAideOwnedCount'], // hOaksAideNumMonsOwned
   ['ram', 0xCC5B, 'oaksAideRewardItemName'], // wOaksAideRewardItemName

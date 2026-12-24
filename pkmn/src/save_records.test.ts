@@ -6,7 +6,7 @@ import {loadBattleBridgeData,worldPartyRecord,boxedPokemonToRecord,encodePartyMo
 import {A,BattleState} from './battle/battle_state';
 import {D} from './battle/battle_end_state';
 import {I} from './battle/battle_item_state';
-import {saveGame,loadGame,restoreParty,restoreBoxes,type SaveDataV1,type SaveDataV2} from './save';
+import {saveGame,loadGame,restoreParty,restoreBoxes,restoreDaycare,type SaveDataV1,type SaveDataV2} from './save';
 import {depositMon} from './pokemon_transfers';
 import {BattleUnsupportedState} from './battle/battle_move_data';
 import {Bag} from './items';
@@ -16,11 +16,11 @@ import {getPikachuEmotionModifier,setPikachuEmotionModifier,resetPikachuHappines
 beforeAll(async()=>{await loadBattleData();await loadTrainerSpeciesData();await loadBattleBridgeData();});
 let raw:string|null=null;
 beforeEach(()=>{raw=null;vi.stubGlobal('localStorage',{getItem:()=>raw,setItem:(_k:string,v:string)=>{raw=v;}});});
-function serialized(){
+function serialized(daycare?: {inUse:boolean;name:string;ot:string;mon:ReturnType<typeof depositMon>|null}){
   const party=[trainedSaveMon(),createPokemon(122,15)!],boxes=[frontSaveBox()],bag=new Bag();bag.items=[{id:'POTION',count:2}];
   saveGame('Route1',80,80,'down',party,bag,1234,new Set(['ViridianForest:1']),['GOT_POKEDEX'],[{id:'POTION',count:1}],
     500,150,210,boxes,0,[19,122],[19,122],'ASH','GARY',{destMap:'PalletTown',destWarpId:0},1,{Route1:0},[],0xc1,5,
-    undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,6);
+    undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,6,undefined,undefined,undefined,daycare);
   return {party,boxes,saved:loadGame() as SaveDataV2};
 }
 it('version2 preserves party/box bytes and live stored fields, sleep5, PP Ups0-3, names and front order',()=>{
@@ -117,6 +117,18 @@ it('a bad later record propagates a decode error without a partial party or inpu
 });
 it('happiness reset leaves the persisted modifier owner alone',()=>{
   setPikachuEmotionModifier(5);resetPikachuHappiness();expect(getPikachuEmotionModifier()).toBe(5);
+});
+
+it('Daycare is an optional version-2 field and round-trips its box bytes, name, OT and in-use bit',()=>{
+  const daycareMon=depositMon(trainedSaveMon());daycareMon.nickname='DAYCARE';daycareMon.exp=0x123456;
+  const daycare={inUse:true,name:'DAYCARE',ot:'ASH',mon:daycareMon};
+  const {saved}=serialized(daycare);
+  expect(saved.version).toBe(2);
+  expect(saved).toMatchObject({dayCareInUse:true,dayCareMonName:'DAYCARE',dayCareMonOT:'ASH'});
+  expect(saved.dayCareMon?.mon).toHaveLength(33);
+  expect(restoreDaycare(saved)).toEqual(daycare);
+  const old=legacySave();
+  expect(restoreDaycare(old)).toEqual({inUse:false,name:'',ot:'',mon:null});
 });
 
 it('saves and restores a nonzero player ID without altering party or box identity',()=>{

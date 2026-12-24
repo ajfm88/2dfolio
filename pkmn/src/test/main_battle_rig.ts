@@ -30,6 +30,8 @@ import type { OverworldDeps,OverworldState } from '../overworld';
 import type { TextBox } from '../text';
 import { loadPikachuMovementData, type PikachuFollower } from '../pikachu';
 import { loadGymTrashCanData } from '../overworld/gym_trash_cans';
+import { loadFishingData } from '../overworld/field_fishing';
+import { loadFishingVisualAssets } from '../overworld/fishing_visual';
 import { loadSlotMachineData } from '../story/slot_machine_data';
 import { loadSlotMachinePaletteAssets } from '../menus/slot_machine';
 import { enablePikachuFollowing } from '../pikachu/pikachu_following';
@@ -46,13 +48,15 @@ import type { ScriptCommand } from '../script';
 import type { OptionMenu } from '../menus/option_menu';
 import type { NamingScreen } from '../menus/naming_screen';
 import type { Bag } from '../items';
+import type { BagSession } from '../menus/bag';
 import type { BoxedPokemon } from '../pokemon_storage';
 
 export type Session=ReturnType<typeof createBattleSession>;
 export const host=(main as unknown as {mainTest:{
   reset():void;writeSave():void;loadSavedGame():Promise<void>;startNewGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
-  renderTrade():void; readonly tradeLoading:boolean;
-  textBox:TextBox; mapName:string;
+  renderTrade():void; renderOverworldScene(camX:number,camY:number,invertBg?:boolean,playerOffsetY?:number,picture?:{drawActors?:boolean}):void;
+  drawUiLayer():void; readonly tradeLoading:boolean;
+  textBox:TextBox; mapName:string; bagMenu:BagSession;
   startBattle(mon:BattlePokemon):void;startTrainerBattle(name:string,index:number,opts?:{endBattleLabels?:{win:string;lose:string}}):void;
   startScript(commands:ScriptCommand[]):void;openStartMenu():void;finishFade():Promise<void>;
   handleWarpLoad(name:string,warp:number,pos?:{x:number;y:number}):Promise<void>;
@@ -83,6 +87,8 @@ export async function loadMainBattleRig(preloadVictories=true){
   await Promise.all([initTextSystem(),loadGameText(),loadTextPrograms(),loadMapSpriteSets(),loadBattleTransitionData(),
     loadSlotMachineData(async file=>({ok:true,json:async()=>JSON.parse(readFileSync(resolve(__dirname,'../../static/'+file),'utf8'))})),
     loadSlotMachinePaletteAssets(),renderer.loadEmoteSprite(),
+    loadFishingData(async file=>({ok:true,status:200,json:async()=>JSON.parse(readFileSync(resolve(__dirname,'../../static/'+file),'utf8'))})),
+    loadFishingVisualAssets(),
     loadBattleData(),loadTrainerData(),loadPikachuMovementData(),loadGymTrashCanData(),host.player.loadSprite(),host.pikachuFollower.loadSprite()]);
   await loadBattleSessionData(async file=>{const p=PNG.sync.read(readFileSync('static/'+file));return {width:p.width,height:p.height,data:p.data};});
   await loadBattleStandInData();vi.spyOn(GBSynthesizer.prototype,'resume').mockResolvedValue();

@@ -187,6 +187,7 @@ const MAP_PALETTE: Record<string, string> = {
   // C1 checkpoint-01: Route 5 is a route (PAL_ROUTE). Its gate and the Underground Path are indoor maps, so they take
   // wLastMap's palette, which is ROUTE_5's (engine/gfx/palettes.asm SetPal_Overworld).
   Route5: 'ROUTE',
+  Daycare: 'ROUTE',
   Route5Gate: 'ROUTE',
   UndergroundPathRoute5: 'ROUTE',
 

@@ -28,8 +28,28 @@ import { setRepelSteps } from '../overworld/repel';
 import { canUseEscapeRope, type EscapeRopeLocation } from '../overworld/escape_rope';
 import { bicycleUseOutcome, getWalkBikeSurfState } from '../overworld/bicycle';
 import { decideFieldPokeFlute, finishFieldPokeFlute, type FieldPokeFluteOutcome, type FieldPokeFlutePort } from './field_poke_flute';
+import { FishingAnimation, getFishingData, isNextTileShoreOrWater, rollFishingEncounter,
+  type FishingEncounter, type FishingAnimationView } from '../overworld/field_fishing';
+import type { Direction } from '../core';
+import { setPikachuEmotionModifier, setPikachuMood } from '../pikachu/pikachu_happiness';
 
-export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle' | 'poke_flute' | 'poke_flute_wake';
+export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle' | 'poke_flute' | 'poke_flute_wake' | 'fishing';
+export interface FieldFishingState {
+  mapName: string;
+  tileset: string;
+  tileInFront: number;
+  facing: Direction;
+  surfing: boolean;
+  inBattle: boolean;
+}
+export interface FieldFishingPort {
+  getState(): FieldFishingState;
+  reloadOverworldData(): void;
+  random(carryIn: 0 | 1): number;
+  beginAnimation(): void;
+  beginCastSprites(): void;
+  finishAnimation(): void;
+}
 export interface BagFieldContext extends EscapeRopeLocation {
   onEscapeRopeStart: () => void;
   playerCoins?: number;
@@ -37,6 +57,7 @@ export interface BagFieldContext extends EscapeRopeLocation {
   onBicycleUse?: (action: 'get-on' | 'get-off') => void;
   onBicycleTextComplete?: (action: 'get-on' | 'get-off') => void;
   pokeFlute?: FieldPokeFlutePort;
+  fishing?: FieldFishingPort;
 }
 
 /** How HandleMenuInput left the USE/TOSS menu. B is tested before A. */
@@ -49,7 +70,7 @@ export class BagSession {
   private useCursor: { x: number; y: number } | null = null;
   private printing = false;
   private linger = false;
-  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | 'poke-flute' | null = null;
+  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | 'poke-flute' | 'fishing-init' | 'fishing-response' | null = null;
   private quantity: QuantityMenu | null = null;
   private yesNo: YesNoMenu | null = null;
   private selected: { index: number; name: string; count: number } | null = null;
@@ -70,8 +91,18 @@ export class BagSession {
   private fluteOutcome: FieldPokeFluteOutcome | null = null;
   private fluteSoundWaiting = false;
   private fluteClosePending = false;
+  private fishingWait = 0;
+  private fishingAnimation: FishingAnimation | null = null;
+  private fishingClosePending = false;
+  private fishingEncounter: FishingEncounter | null = null;
 
   get medicineOpen(): boolean { return this.medicine !== null; }
+  get fishingView(): FishingAnimationView | null { return this.fishingAnimation?.view ?? null; }
+  takeFishingEncounter(): FishingEncounter | null {
+    const encounter = this.fishingEncounter;
+    this.fishingEncounter = null;
+    return encounter;
+  }
   get stoneEvolutionVisible(): boolean { return this.medicine?.stoneEvolutionVisible ?? false; }
   renderStoneEvolution(): void { this.medicine?.renderStoneEvolution(); }
   setEvolutionPort(port: FieldEvolutionPort): void { this.evolutionPort = port; }
@@ -91,6 +122,10 @@ export class BagSession {
     this.fluteOutcome = null;
     this.fluteSoundWaiting = false;
     this.fluteClosePending = false;
+    this.fishingWait = 0;
+    this.fishingAnimation = null;
+    this.fishingClosePending = false;
+    this.fishingEncounter = null;
     this.bag = bag;
     this.party = party;
     this.medicine = null;
@@ -131,6 +166,10 @@ export class BagSession {
       this.fluteOutcome = null;
       return 'poke_flute';
     }
+    if (this.fishingClosePending) {
+      this.fishingClosePending = false;
+      return 'fishing';
+    }
     if (this.fluteSoundWaiting) {
       const port = this.fieldContext?.pokeFlute;
       const outcome = this.fluteOutcome;
@@ -141,6 +180,16 @@ export class BagSession {
       this.fluteSoundWaiting = false;
       this.fluteOutcome = null;
       return outcome.kind === 'pewter_pikachu' ? 'poke_flute_wake' : 'poke_flute';
+    }
+    if (this.fishingWait > 0) {
+      if (--this.fishingWait === 0) this.beginFishingAnimation();
+      return 'open';
+    }
+    if (this.fishingAnimation && this.after !== 'fishing-response') {
+      const event = this.fishingAnimation.frame();
+      if (event?.type === 'cast-start') this.fieldContext?.fishing?.beginCastSprites();
+      else if (event?.type === 'text') this.print(event.program, 'fishing-response');
+      return 'open';
     }
     if (this.escapeRopeWait > 0) {
       if (--this.escapeRopeWait === 0 && this.bag && this.selected) {
@@ -158,6 +207,10 @@ export class BagSession {
       if (!this.textBox.isComplete) return 'open';
       this.printing = false;
       this.afterPrint();
+      if (this.fishingClosePending) {
+        this.fishingClosePending = false;
+        return 'fishing';
+      }
       return 'open';
     }
     if (this.medicine) {
@@ -306,6 +359,9 @@ export class BagSession {
     const selected = this.selected;
     const id = selected && this.bag ? this.bag.items[selected.index]?.id : undefined;
     if (!selected || !id || !this.bag) { this.itemMenuLoop(); return 'open'; }
+    if (id === 'OLD_ROD' || id === 'GOOD_ROD' || id === 'SUPER_ROD') {
+      return this.beginFishingUse(selected.name);
+    }
     if (id === 'TOWN_MAP') return 'town_map';
     if (id === 'POKE_FLUTE') {
       const port = this.fieldContext?.pokeFlute;
@@ -353,6 +409,34 @@ export class BagSession {
     // Other item routines remain gaps.
     this.itemMenuLoop();
     return 'open';
+  }
+
+  private beginFishingUse(name: string): BagResult {
+    const port = this.fieldContext?.fishing;
+    if (!port) { this.itemMenuLoop(); return 'open'; }
+    const state = port.getState();
+    if (state.inBattle || state.surfing || !isNextTileShoreOrWater(state.tileset, state.tileInFront)) {
+      this.print('ItemUseNotTimeText', 'loop');
+      return 'open';
+    }
+    port.reloadOverworldData();
+    this.fishingEncounter = null;
+    this.print('ItemUseText00', 'fishing-init', { stringBuffer: name });
+    return 'open';
+  }
+
+  private beginFishingAnimation(): void {
+    const port = this.fieldContext?.fishing;
+    const selected = this.selected;
+    if (!port || !selected) throw new Error('fishing use lost its field context');
+    const itemId = this.bag?.items[selected.index]?.id;
+    if (itemId !== 'OLD_ROD' && itemId !== 'GOOD_ROD' && itemId !== 'SUPER_ROD')
+      throw new Error('fishing use lost its selected rod');
+    const state = port.getState();
+    const roll = rollFishingEncounter(itemId, state.mapName, getFishingData(), carryIn => port.random(carryIn));
+    this.fishingEncounter = roll.encounter;
+    port.beginAnimation();
+    this.fishingAnimation = new FishingAnimation(state.facing, roll.response);
   }
 
   /** ItemUseBicycle is the one field item that bypasses StartMenu_Item's USE/TOSS box. */
@@ -456,10 +540,26 @@ export class BagSession {
       }
       return;
     }
+    if (next === 'fishing-init') {
+      playSFX('heal_ailment');
+      setPikachuEmotionModifier(2);
+      setPikachuMood(0x81);
+      this.fishingWait = 80;
+      return;
+    }
+    if (next === 'fishing-response') {
+      const animation = this.fishingAnimation;
+      if (!animation) throw new Error('FishingAnim response has no animation');
+      animation.finishText();
+      this.fishingAnimation = null;
+      this.fieldContext?.fishing?.finishAnimation();
+      this.fishingClosePending = true;
+      return;
+    }
     this.itemMenuLoop();
   }
 
-  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle' | 'poke-flute', bindings?: TextBindings): void {
+  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle' | 'poke-flute' | 'fishing-init' | 'fishing-response', bindings?: TextBindings): void {
     this.tiles.release(0, 12, 6, 20);
     this.textBox.printStandalone({ program }, { bindings });
     this.printing = true;

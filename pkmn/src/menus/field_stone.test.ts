@@ -1,18 +1,16 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { BagSession } from './bag';
-import { stoneCandidate, stoneEvolution, type FieldEvolutionPort } from './field_stone';
-import { createFieldLearnMove, type FieldLearnMove } from './field_learn_move';
+import { stoneEvolution, type FieldEvolutionPort } from './field_stone';
 import { PartyMenu } from './party_menu';
 import { drawText } from './menu_render';
 import { Bag, ITEM_USE_ROUTINE, PARTY_MENU_ITEMS } from '../items';
-import { createPokemon, getMove, getSpecies, loadBattleData, speciesDisplayName } from '../battle/data';
+import { createPokemon, getSpecies, loadBattleData } from '../battle/data';
 import { loadBattleMoveData } from '../battle/battle_move_data';
 import { loadBattleBridgeData } from '../battle/battle_bridge';
 import { loadTrainerSpeciesData } from '../battle/battle_trainer_data';
-import { applyEvolution, type EvolutionCandidate } from '../battle/evolution';
 import type { BattlePokemon } from '../battle/types';
-import { isOwned, isSeen, markOwned, markSeen, restorePokedex } from '../pokedex_state';
+import { restorePokedex } from '../pokedex_state';
 import { getPlayerId, restorePlayerId, setPlayerName } from '../core/player_state';
 import { getPikachuEmotionModifier, getPikachuHappiness, getPikachuMood,
   resetPikachuHappiness, setPikachuEmotionModifier } from '../pikachu/pikachu_happiness';
@@ -34,7 +32,6 @@ vi.mock('../renderer/ui_tiles', () => ({ uiTiles: { cover: vi.fn() } }));
 vi.mock('./party_icons', () => ({ drawPartyIcon: vi.fn(), loadPartyIcons: vi.fn() }));
 vi.mock('../overworld/ui_entry', () => ({ setOpeningSpriteUpdates: vi.fn() }));
 vi.mock('./menu_render', () => ({ drawText: vi.fn(), drawBox: vi.fn(), drawScreenTile: vi.fn() }));
-vi.mock('./field_learn_move', () => ({ createFieldLearnMove: vi.fn() }));
 
 beforeAll(async () => {
   await initTextSystem(); await loadTextPrograms(); await loadBattleData();
@@ -45,7 +42,6 @@ beforeEach(() => {
   setBagSavedMenuItem(0); setCurrentMenuItem(0); setListScrollOffset(0); setPartyAndBillsSavedMenuItem(0);
   restorePlayerId(0x1234); setPlayerName('YELLOW'); restorePokedex([], []);
   resetPikachuHappiness(); setPikachuEmotionModifier(0); vi.clearAllMocks();
-  vi.mocked(createFieldLearnMove).mockReset();
   vi.mocked(isPassPressed).mockReturnValue(false); vi.mocked(isPressed).mockReturnValue(false);
   vi.mocked(isHeld).mockReturnValue(false);
 });
@@ -53,12 +49,10 @@ beforeEach(() => {
 function mon(name: string, level = 5): BattlePokemon { return createPokemon(name, level)!; }
 function port(frames = 1) {
   return {
-    present: vi.fn(function* (candidate: EvolutionCandidate) {
+    present: vi.fn(function* (..._args: Parameters<FieldEvolutionPort['present']>) {
       for (let frame = 0; frame < frames; frame++) yield;
-      applyEvolution(candidate.pokemon, candidate.targetSpecies);
-      markOwned(candidate.targetSpecies.id); markSeen(candidate.targetSpecies.id);
     }),
-    render: vi.fn(() => {}), playDefaultMusic: vi.fn(() => {}),
+    render: vi.fn(() => {}),
   } satisfies FieldEvolutionPort;
 }
 function rig(item: string, party: BattlePokemon[], evolution = port()) {
@@ -102,7 +96,6 @@ describe('ItemUseEvoStone decision and party menu', () => {
     for (const [stone, target] of [['FIRE_STONE', 'Flareon'], ['THUNDER_STONE', 'Jolteon'],
       ['WATER_STONE', 'Vaporeon']] as const)
       expect(stoneEvolution(getSpecies('Eevee')!, stone)?.name).toBe(target);
-    expect(stoneCandidate(mon('Nidorino'), 2, 'MOON_STONE')?.partyIndex).toBe(2);
   });
 
   it('draws ABLE and NOT ABLE at party entry + one row and nine columns', () => {
@@ -145,69 +138,30 @@ describe('field stone use', () => {
     expect(menu.bag.items[0].count).toBe(2);
   });
 
-  it('a caught Pikachu evolves with a matching stone', () => {
+  it('a caught Pikachu passes the Thunder Stone entry to the shared program', () => {
     const pikachu = mon('Pikachu'); pikachu.otId = getPlayerId() ^ 1;
-    const menu = rig('THUNDER_STONE', [pikachu]);
+    const evolution = port(), menu = rig('THUNDER_STONE', [pikachu], evolution);
     openParty(menu); chooseFirst(menu); menu.frames(5);
-    expect(pikachu.species.name).toBe('Raichu');
+    expect(evolution.present).toHaveBeenCalledTimes(1);
+    expect(evolution.present.mock.calls[0].slice(0, 4)).toEqual([[pikachu], 0, 0x21, true]);
+    expect(pikachu.species.name).toBe('Pikachu'); // This caller delegates every party write.
     expect(menu.bag.items[0].count).toBe(1);
     expect(playPikachuSoundClip).not.toHaveBeenCalled();
   });
 
-  it('evolves Nidorino through the forced port, then music and the normal bag tail', () => {
+  it('passes the live party, slot, stone byte and force flag to TryEvolvingMon', () => {
     const nidorino = mon('Nidorino');
-    nidorino.nickname = speciesDisplayName(nidorino.species);
-    nidorino.currentHp = nidorino.maxHp - 4;
-    const oldMax = nidorino.maxHp, oldAttack = nidorino.attack;
     const evolution = port(3), menu = rig('MOON_STONE', [nidorino], evolution);
     openParty(menu); chooseFirst(menu);
     menu.frames(2);
     expect(playSFX).toHaveBeenCalledWith('heal_ailment');
     expect(menu.session.stoneEvolutionVisible).toBe(true);
     menu.press('b'); menu.frame(); menu.release(); menu.frames(6);
-    expect(nidorino.species.name).toBe('Nidoking');
-    expect(nidorino.attack).toBeGreaterThan(oldAttack);
-    expect(nidorino.currentHp).toBe(oldMax - 4 + (nidorino.maxHp - oldMax));
-    expect(nidorino.nickname).toBe(speciesDisplayName(nidorino.species));
-    expect(isOwned(nidorino.species.id)).toBe(true);
-    expect(isSeen(nidorino.species.id)).toBe(true);
+    expect(evolution.present.mock.calls[0].slice(0, 4)).toEqual([[nidorino], 0, 0x0a, true]);
+    expect(nidorino.species.name).toBe('Nidorino');
     expect(menu.bag.items[0].count).toBe(1);
-    expect(evolution.playDefaultMusic).toHaveBeenCalledTimes(1);
     menu.frames(60);
     expect(menu.session.medicineOpen).toBe(false);
     expect(menu.session.paletteWhite).toBe(false);
-  });
-
-  it('offers the first exact-level move of the evolved species through FieldLearnMove', async () => {
-    const nidorino = mon('Nidorino', 23);
-    nidorino.moves = [{ id: 'TACKLE', pp: 35, maxPp: 35 }];
-    const move = getMove('THRASH')!;
-    const learner = { frame: vi.fn(() => { nidorino.moves.push({ id: 'THRASH', pp: move.pp, maxPp: move.pp }); return { b: 1 }; }),
-      dispose: vi.fn(), render: vi.fn() } as unknown as FieldLearnMove;
-    vi.mocked(createFieldLearnMove).mockResolvedValue(learner);
-    const menu = rig('MOON_STONE', [nidorino]);
-    openParty(menu); chooseFirst(menu); menu.frames(4);
-    expect(createFieldLearnMove).toHaveBeenCalledWith(nidorino, move.id, expect.objectContaining({ textBox: menu.box }));
-    await Promise.resolve(); menu.frames(3);
-    expect(nidorino.moves.some(entry => entry.id === 'THRASH')).toBe(true);
-    expect(menu.bag.items[0].count).toBe(1);
-    expect(menu.evolution.playDefaultMusic).toHaveBeenCalledTimes(1);
-  });
-  // User's player gate (2026-12-02): the move offer was drawn over the ABLE / NOT ABLE party screen.
-  // Evolution_PartyMonLoop runs ClearScreen before LearnMoveFromLevelUp, so the offer sits on a blank screen.
-  it('draws the post-evolution move offer on a cleared screen, not over the party menu', async () => {
-    const nidorino = mon('Nidorino', 23);
-    nidorino.moves = [{ id: 'TACKLE', pp: 35, maxPp: 35 }];
-    const learner = { frame: vi.fn(() => null), dispose: vi.fn(), render: vi.fn() } as unknown as FieldLearnMove;
-    vi.mocked(createFieldLearnMove).mockResolvedValue(learner);
-    const menu = rig('MOON_STONE', [nidorino]);
-    openParty(menu); chooseFirst(menu); menu.frames(4);
-    await Promise.resolve(); menu.frames(2);
-    const { fillRect } = await import('../renderer');
-    vi.mocked(fillRect).mockClear(); vi.mocked(drawText).mockClear();
-    menu.session.renderMedicine();
-    expect(vi.mocked(fillRect)).toHaveBeenCalledWith(0, 0, 160, 144, 0);
-    expect(vi.mocked(drawText).mock.calls.some(call => /ABLE|NIDOKING/.test(String(call[0])))).toBe(false);
-    expect(learner.render).toHaveBeenCalled();
   });
 });

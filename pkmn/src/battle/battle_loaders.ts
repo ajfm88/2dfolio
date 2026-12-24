@@ -201,11 +201,15 @@ function calcEnemyStats(state: BattleState): void {
   }
 }
 
-/** evos_moves.asm:498–602. wLearningMovesFromDayCare 0 skips the daycare minimum. */
+/** evos_moves.asm:498–602. */
 export function writeMonMoves(state: BattleState, movesAddr: number): void {
   const level = state.wCurEnemyLevel;
+  const learningFromDaycare = state.mem[wLearningMovesFromDayCare] !== 0;
+  const daycareStartLevel = state.mem[0xcd3d]; // wDayCareStartLevel
+  const ppAddr = movesAddr + 21; // MON_PP - MON_MOVES in the party struct
   for (const entry of state.species(state.wCurPartySpecies).learnset) {
     if (entry.level === 0 || level < entry.level) break;
+    if (learningFromDaycare && daycareStartLevel >= entry.level) continue;
     const move = entry.move & 0xff;
     let known = false;
     for (let i = 0; i < NUM_MOVES; i++) if (state.mem[movesAddr + i] === move) known = true;
@@ -216,7 +220,11 @@ export function writeMonMoves(state: BattleState, movesAddr: number): void {
     else {
       for (let i = 0; i < NUM_MOVES - 1; i++) state.mem[movesAddr + i] = state.mem[movesAddr + i + 1];
       state.mem[movesAddr + 3] = move;
+      if (learningFromDaycare) {
+        for (let i = 0; i < NUM_MOVES - 1; i++) state.mem[ppAddr + i] = state.mem[ppAddr + i + 1];
+      }
     }
+    if (learningFromDaycare) state.mem[ppAddr + (empty < 0 ? NUM_MOVES - 1 : empty)] = state.movePP(move) & 0xff;
   }
 }
 

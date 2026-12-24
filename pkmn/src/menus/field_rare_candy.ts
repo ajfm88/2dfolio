@@ -5,28 +5,7 @@ import { calcStats } from '../battle/battle_calc_stats';
 import { GROWTH_RATE_NAMES } from '../rom/constants';
 import { encodePartyMon, decodePartyMon } from '../battle/battle_party_codec';
 import { worldPartyRecord } from '../battle/battle_bridge';
-import { getSpecies } from '../battle/data';
-import type { EvolutionCandidate } from '../battle/evolution';
 import type { BattlePokemon } from '../battle/types';
-
-const ITEM_BYTES: Readonly<Record<string, number>> = {
-  MOON_STONE: 0x0a, FIRE_STONE: 0x20, THUNDER_STONE: 0x21,
-  WATER_STONE: 0x22, LEAF_STONE: 0x2f,
-};
-
-/** LearnMoveFromLevelUp leaves wCurPartySpecies (alias wCurItem) holding the old species' internal ID. */
-export function rareCandyEvolution(mon: BattlePokemon, partyIndex: number): EvolutionCandidate | null {
-  const curItem = POKEDEX_ORDER.indexOf(mon.species.id) + 1;
-  for (const entry of mon.species.evolutions) {
-    if (entry.method === 'trade') continue;
-    if (entry.method === 'level' && mon.level < Number(entry.param)) continue;
-    if (entry.method === 'item' && ITEM_BYTES[String(entry.param)] !== curItem) continue;
-    const targetSpecies = getSpecies(entry.to);
-    if (!targetSpecies) throw new Error(`evolution species ${entry.to} missing`);
-    return { pokemon: mon, partyIndex, targetSpecies };
-  }
-  return null;
-}
 
 /** Returns the same loaded-mon bytes that PrintStatsBox reads after CalcStats. */
 export function applyFieldRareCandy(mon: BattlePokemon): BattleState | null {

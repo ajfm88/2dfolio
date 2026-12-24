@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 130 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(130); // E1 checkpoint-04 adds the Fishing Guru's brother.
+it('every NPC of all 131 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(131); // E2 checkpoint-03 adds the Daycare gentleman.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 130 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(521); // E1 checkpoint-04 adds the Fishing Guru's brother.
+  expect(npcs).toBe(522); // E2 checkpoint-03 adds the Daycare gentleman.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {

@@ -45,11 +45,11 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // checkpoint-06a adds three B4F and two elevator warps; D5 checkpoint-02 adds 7F's reciprocal stair.
     // E1 checkpoint-02 adds nine 1F gate warps and the 2F stair; checkpoint-03 adds four Route 12 warps,
     // five 1F gate warps and the 2F stair; checkpoint-04 adds the house's two return doors (421 + 12).
-    expect(sounds.size).toBe(433);
+    expect(sounds.size).toBe(435); // E2 checkpoint-03 adds the Daycare's two return-door warps.
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.
-    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(62);
+    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(62); // Daycare adds two interior return warps, neither is a GO_INSIDE door.
     expect(['Route12:0', 'Route12:1', 'Route12:2', 'Route12:3'].map(key => sounds.get(key)))
       .toEqual(['go_outside', 'go_outside', 'go_inside', 'go_inside']);
     expect(['Route12SuperRodHouse:0', 'Route12SuperRodHouse:1'].map(key => sounds.get(key)))

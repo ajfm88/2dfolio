@@ -26,6 +26,7 @@ import { TOGGLE, toggleableObjectIndex } from './toggleable_objects';
 import { encounterStep } from '../battle/encounter';
 import { isNoEncounters } from '../debug';
 import { shouldPikachuFollow } from '../pikachu';
+import { incrementDaycareMonExp } from '../daycare_state';
 import { isFieldStatusStarter } from '../pokemon_storage';
 import { isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
 import { updatePikachuWalking } from '../pikachu/pikachu_happiness';
@@ -804,6 +805,7 @@ export function handleStepComplete(deps: OverworldDeps, ow: OverworldState, simu
         // ApplyOutOfBattlePoisonDamage skips happiness when the party is empty.
         // starterAlive is species-only; the cartridge's OT check stays logged for A3/J2.
         if (deps.playerParty.length > 0) {
+          incrementDaycareMonExp(); // poison.asm calls this before updating Pikachu's happiness
           const starterAlive = deps.playerParty.some(mon => mon.species.id === 25 && mon.currentHp > 0);
           updatePikachuWalking(ow.stepCounter, overworldRandom, starterAlive);
         }

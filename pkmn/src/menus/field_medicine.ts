@@ -18,16 +18,19 @@ import { PartyMenu } from './party_menu';
 import { PartyMenuOpening } from './party_menu_opening';
 import { holdVBlank } from '../core/vblank_hold';
 import { applyFieldVitamin, VITAMINS } from './field_vitamin';
-import { applyFieldRareCandy, rareCandyEvolution } from './field_rare_candy';
-import { EVOLUTION_STONES, stoneCandidate, stoneEvolution, type FieldEvolutionPort } from './field_stone';
+import { applyFieldRareCandy } from './field_rare_candy';
+import { EVOLUTION_STONES, stoneEvolution, type FieldEvolutionPort } from './field_stone';
 import { isFieldStatusStarter } from '../pokemon_storage';
 import { getPikachuHappiness, restorePikachuHappiness, setPikachuEmotionModifier } from '../pikachu/pikachu_happiness';
 import { getMove } from '../battle/data';
+import { copyMoveNameToStringBuffer, getMoveName, moveNameBinding } from '../battle/battle_move_data';
 import { createFieldLearnMove, type FieldLearnMove } from './field_learn_move';
 import { printStatsBox } from '../battle/battle_experience';
-import type { EvolutionCandidate } from '../battle/evolution';
 import { applyFieldPP } from './field_pp';
+import { selectedPartyMoveOffset } from '../battle/battle_item_pp';
 import { BattleState, battleContext } from '../battle/battle_state';
+import { D } from '../battle/battle_end_state';
+import { evolutionItemByte } from '../battle/evolution_after_battle';
 import { encodePartyMon } from '../battle/battle_party_codec';
 import { worldPartyRecord } from '../battle/battle_bridge';
 import { moveMenuNameSource } from '../battle/battle_move_data';
@@ -132,7 +135,7 @@ type Phase =
   | 'sound-wait' | 'animate' | 'after-anim'
   | 'msg-clear' | 'msg-palette' | 'msg-text' | 'msg-show' | 'msg-hold' | 'msg-wait'
   | 'no-effect' | 'vitamin-text'
-  | 'pp-prompt' | 'pp-move' | 'pp-result'
+  | 'pp-prompt' | 'pp-move' | 'pp-maxed' | 'pp-result'
   | 'stone-cry' | 'stone-refuse' | 'stone-sound-wait' | 'stone-sound-finish'
   | 'stone-evolution' | 'stone-learn-loading' | 'stone-learn'
   | 'rare-text' | 'rare-stats' | 'rare-learn-loading' | 'rare-learn'
@@ -168,12 +171,11 @@ export class FieldMedicine {
   private rareMove: string | null = null;
   private rareEvolution = false;
   private stoneProgram: Generator<void, void> | null = null;
-  private stoneCandidate: EvolutionCandidate | null = null;
   private learner: FieldLearnMove | null = null;
   private learnError: unknown = null;
   private stoneRead: () => void = () => {};
   private stonePressSound: () => void = () => {};
-  get ownsFrame(): boolean { return this.phase === 'stone-learn' || this.phase === 'rare-learn'; }
+  get ownsFrame(): boolean { return this.phase === 'stone-learn-loading' || this.phase === 'stone-learn' || this.phase === 'rare-learn'; }
   get stoneEvolutionVisible(): boolean { return this.phase === 'stone-evolution'; }
   renderStoneEvolution(): void { this.evolutionPort?.render(); }
 
@@ -276,6 +278,13 @@ export class FieldMedicine {
       case 'pp-move':
         this.moveRead = readJoypad;
         return this.advanceMoveMenu();
+      case 'pp-maxed':
+        readJoypad();
+        if (!this.textBox.isComplete) return 'busy';
+        this.textBox.dismiss();
+        this.textBox.printStandalone({ program: 'RaisePPWhichTechniqueText' });
+        this.phase = 'pp-prompt';
+        return 'busy';
       case 'pp-result':
         readJoypad();
         if (!this.textBox.isComplete) return 'busy';
@@ -301,30 +310,29 @@ export class FieldMedicine {
         return 'busy';
       case 'stone-sound-finish':
         if (!isSoundFinished()) return 'busy';
-        if (!this.evolutionPort || !this.stoneCandidate) throw new Error('field evolution port missing');
-        this.stoneProgram = this.evolutionPort.present(this.stoneCandidate);
+        if (!this.evolutionPort) throw new Error('field evolution port missing');
+        this.stoneRead = readJoypad; this.stonePressSound = pressSound;
+        const stoneId = this.bag.items[this.bagIndex]?.id;
+        const stoneByte = stoneId ? evolutionItemByte(stoneId) : undefined;
+        if (stoneByte === undefined) throw new Error('evolution stone lost its item byte');
+        this.stoneProgram = this.evolutionPort.present(this.party, this.slot, stoneByte, true,
+          () => this.stoneRead(), () => this.stonePressSound(), state => this.learnEvolutionMove(state));
         this.stoneProgram.next();
         this.phase = 'stone-evolution';
         return 'busy';
       case 'stone-evolution':
-        readJoypad();
+        this.stoneRead = readJoypad; this.stonePressSound = pressSound;
         if (!this.stoneProgram?.next().done) return 'busy';
         this.stoneProgram = null;
-        if (this.rareEvolution && this.party[this.slot].species.id !== this.stoneCandidate?.targetSpecies.id) {
-          this.evolutionPort?.playDefaultMusic();
-          return this.finishRareCandy();
-        }
-        this.beginStoneLearn(readJoypad, pressSound);
-        return 'busy';
+        return this.finishEvolutionUse();
       case 'stone-learn-loading':
-        if (this.learnError) throw this.learnError;
-        if (this.learner) this.phase = 'stone-learn';
-        return 'busy';
       case 'stone-learn':
         this.stoneRead = readJoypad; this.stonePressSound = pressSound;
-        if (!this.learner?.frame()) return 'busy';
-        this.learner.dispose(); this.learner = null;
-        return this.finishStone();
+        if (this.learnError) throw this.learnError;
+        if (!this.stoneProgram?.next().done) return 'busy';
+        this.stoneProgram = null;
+        this.learner?.dispose(); this.learner = null;
+        return this.finishEvolutionUse();
       case 'return-delay':
         this.returnAge++;
         // The default palette (2 held + Delay3) and the white Delay3 (8), then player/font/text-box copies (26),
@@ -361,7 +369,12 @@ export class FieldMedicine {
           const glyph = this.rareStatsTiles.at(x, y);
           if (glyph !== null) drawScreenTile(glyph, x * TILE_SIZE, y * TILE_SIZE);
         }
+      // The evolution's cleared screen goes under LearnMoveFromLevelUp's menus, which the program draws on it.
+      if (this.phase === 'stone-evolution') this.evolutionPort?.render();
       this.learner?.render();
+      // The PP prompt's `done` leaves its box on screen; .relearnmenu draws the move box at (4,7) over it,
+      // its bottom border taking row 12 (item_effects.asm .printWhichTechniqueMessage; note 355 §23-§24).
+      if (this.phase === 'pp-move') this.textBox.renderRetained();
       if (this.phase === 'pp-move') for (let y = 7; y <= 12; y++) for (let x = 4; x <= 19; x++) {
         const glyph = this.moveTiles.at(x, y);
         if (glyph !== null) drawScreenTile(glyph, x * TILE_SIZE, y * TILE_SIZE);
@@ -408,10 +421,10 @@ export class FieldMedicine {
       return 'busy';
     }
     if (EVOLUTION_STONES.has(itemId)) {
-      const candidate = stoneCandidate(mon, this.slot, itemId);
+      const eligible = stoneEvolution(mon.species, itemId) !== null;
       this.partyMenu.promptVisible = false;
       this.partyMenu.cursorVisible = false;
-      if (!candidate) {
+      if (!eligible) {
         this.textBox.printStandalone({ program: 'ItemUseNoEffectText' });
         this.phase = 'no-effect';
       } else if (isFieldStatusStarter(mon)) {
@@ -420,15 +433,18 @@ export class FieldMedicine {
         this.stoneProgram = playPikachuSoundClip(28);
         this.phase = 'stone-cry';
       } else {
-        this.stoneCandidate = candidate;
         this.phase = 'stone-sound-wait';
       }
       return 'busy';
     }
-    if (itemId === 'ETHER' || itemId === 'MAX_ETHER' || itemId === 'ELIXER' || itemId === 'MAX_ELIXER') {
+    if (itemId === 'PP_UP' || itemId === 'ETHER' || itemId === 'MAX_ETHER' || itemId === 'ELIXER' || itemId === 'MAX_ELIXER') {
       if (itemId === 'ETHER' || itemId === 'MAX_ETHER') {
         this.partyMenu.promptVisible = false;
         this.textBox.printStandalone({ program: 'RestorePPWhichTechniqueText' });
+        this.phase = 'pp-prompt';
+      } else if (itemId === 'PP_UP') {
+        this.partyMenu.promptVisible = false;
+        this.textBox.printStandalone({ program: 'RaisePPWhichTechniqueText' });
         this.phase = 'pp-prompt';
       } else this.applyPP(itemId, 0);
       return 'busy';
@@ -513,6 +529,24 @@ export class FieldMedicine {
     this.ppUsed = applyFieldPP(itemId, this.party[this.slot], moveSlot);
     this.partyMenu.promptVisible = false;
     this.partyMenu.cursorVisible = false;
+    if (itemId === 'PP_UP') {
+      const state = this.moveState;
+      if (!state) throw new Error('PP Up selection lost its move state');
+      state.wNamedObjectIndex = state.mem[selectedPartyMoveOffset(state)]!;
+      getMoveName(state);
+      copyMoveNameToStringBuffer(state);
+      const stringBuffer = moveNameBinding(state);
+      if (!this.ppUsed) {
+        this.textBox.printStandalone({ program: 'PPMaxedOutText' }, { bindings: { stringBuffer } });
+        this.phase = 'pp-maxed';
+        return;
+      }
+      this.bag.removeAt(this.bagIndex, 1);
+      playSFX('heal_ailment');
+      this.textBox.printStandalone({ program: 'PPIncreasedText' }, { bindings: { stringBuffer } });
+      this.phase = 'pp-result';
+      return;
+    }
     if (this.ppUsed) {
       this.bag.removeAt(this.bagIndex, 1);
       playSFX('heal_ailment');
@@ -521,28 +555,44 @@ export class FieldMedicine {
     this.phase = 'pp-result';
   }
 
-  /** LearnMoveFromLevelUp considers the first exact-level entry, even if already known. */
-  private beginStoneLearn(readJoypad: () => void, pressSound: () => void): MedicineStep {
-    const mon = this.party[this.slot];
-    const entry = mon.species.learnset.find(row => row.level === mon.level);
-    if (!entry || mon.moves.some(move => move.id === entry.move)) return this.finishStone();
-    const move = getMove(entry.move);
-    if (!move) throw new Error(`evolution move ${entry.move} missing`);
-    this.stoneRead = readJoypad; this.stonePressSound = pressSound;
+  private finishStone(): MedicineStep {
+    this.bag.removeAt(this.bagIndex, 1);
+    return this.beginReturn();
+  }
+
+  private finishEvolutionUse(): MedicineStep {
+    return this.rareEvolution ? this.finishRareCandy() : this.finishStone();
+  }
+
+  /** EvolutionAfterBattle's own LearnMoveFromLevelUp; this owns frames until the shared call returns. */
+  private *learnEvolutionMove(state: BattleState): Program<{ b: number }> {
+    const moveId = state.mem[D.wMoveNum];
+    this.learner = null;
+    this.learnError = null;
     this.phase = 'stone-learn-loading';
-    void createFieldLearnMove(mon, move.id, {
+    const learnerRef: { current: FieldLearnMove | null } = { current: null };
+    let failed: unknown = null;
+    void createFieldLearnMove(this.party[this.slot], moveId, {
       textBox: this.textBox,
       readJoypad: () => this.stoneRead(),
       pressSound: () => this.stonePressSound(),
-    }).then(learner => { this.learner = learner; }, error => { this.learnError = error; });
-    return 'busy';
-  }
-
-  private finishStone(): MedicineStep {
-    this.evolutionPort?.playDefaultMusic();
-    if (this.rareEvolution) return this.finishRareCandy();
-    this.bag.removeAt(this.bagIndex, 1);
-    return this.beginReturn();
+    }).then(value => { learnerRef.current = this.learner = value; }, error => { failed = error; });
+    while (!learnerRef.current) {
+      if (failed !== null) throw failed;
+      yield 'serviced';
+    }
+    this.phase = 'stone-learn';
+    for (;;) {
+      const activeLearner = learnerRef.current;
+      if (!activeLearner) { yield 'serviced'; continue; }
+      const result = activeLearner.frame();
+      if (result) {
+        activeLearner.dispose(); this.learner = null;
+        this.phase = 'stone-evolution';
+        return result;
+      }
+      yield 'serviced';
+    }
   }
 
   private beginRareLearn(readJoypad: () => void, pressSound: () => void): MedicineStep {
@@ -568,12 +618,10 @@ export class FieldMedicine {
       modifyPikachuHappiness('LEVELUP');
       setPikachuSpawnState(3);
     }
-    const candidate = rareCandyEvolution(mon, this.slot);
-    if (!candidate) return this.finishRareCandy();
     if (!this.evolutionPort) throw new Error('field evolution port missing');
     this.rareEvolution = true;
-    this.stoneCandidate = candidate;
-    this.stoneProgram = this.evolutionPort.present(candidate, false);
+    this.stoneProgram = this.evolutionPort.present(this.party, this.slot, 0x28, false,
+      () => this.stoneRead(), () => this.stonePressSound(), state => this.learnEvolutionMove(state));
     this.stoneProgram.next();
     this.phase = 'stone-evolution';
     return 'busy';

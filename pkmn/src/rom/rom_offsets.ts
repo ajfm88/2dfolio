@@ -13,6 +13,14 @@ export const RED_BIKE_SPRITE = symToOffset(0x05, 0x43f1);
 /** SSAnneSmokePuffTile (engine/overworld/dust_smoke.asm; one 2bpp tile). */
 export const SS_ANNE_SMOKE_PUFF_TILE = symToOffset(0x1e, 0x618a);
 
+// E2 checkpoint-01: fishing graphics and rod encounter tables.
+export const RED_FISHING_TILES_FRONT = symToOffset(0x1e, 0x619a);
+export const RED_FISHING_TILES_BACK = symToOffset(0x1e, 0x61ba);
+export const RED_FISHING_TILES_SIDE = symToOffset(0x1e, 0x61da);
+export const RED_FISHING_ROD_TILES = symToOffset(0x1e, 0x61fa);
+export const SUPER_ROD_FISHING_SLOTS = symToOffset(0x3d, 0x5eda);
+export const GOOD_ROD_MONS = symToOffset(0x03, 0x612c);
+
 // D4 checkpoint-03a: slot machine screen, wheel data and CGB palettes.
 export const SLOT_MACHINE_MAP = symToOffset(0x0d, 0x7b25);
 export const SLOT_MACHINE_WHEELS = symToOffset(0x0d, 0x7c15); // three 18-word tables
@@ -453,6 +461,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   PokemonTower6F: { offset: symToOffset(0x18, 0x4ba0), bank: 0x18, count: 7 },
   PokemonTower7F: { offset: symToOffset(0x18, 0x4ef4), bank: 0x18, count: 6 },
   Route5: { offset: symToOffset(0x15, 0x56c9), bank: 0x15, count: 1 },
+  // E2 checkpoint-03 (scripts/Daycare.asm).
+  Daycare: { offset: symToOffset(0x15, 0x6242), bank: 0x15, count: 1 },
   Route5Gate: { offset: symToOffset(0x07, 0x58ae), bank: 0x07, count: 3 },
   UndergroundPathRoute5: { offset: symToOffset(0x17, 0x55bb), bank: 0x17, count: 1 },
   Route6: { offset: symToOffset(0x16, 0x4f60), bank: 0x16, count: 7 },

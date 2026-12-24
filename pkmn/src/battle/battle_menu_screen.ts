@@ -37,4 +37,9 @@ export class BattleMenuScreen {
     // captureText already committed the final CPU writes. No extra flush, clear or Buffer1 restore.
     this.textBox.dismiss();
   }
+  *printTextNoCreatingTextBox(program: string, bindings?: TextBindings, options: TextRunnerOptions = {}): Program {
+    this.textBox.printIntoExistingBox({ program }, { bindings, ...options });
+    while (!this.textBox.isComplete) yield 'serviced';
+    this.textBox.dismiss();
+  }
 }

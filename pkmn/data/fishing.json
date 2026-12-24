@@ -1,0 +1,696 @@
+{
+  "goodRod": [
+    {
+      "level": 10,
+      "pokemon": "GOLDEEN"
+    },
+    {
+      "level": 10,
+      "pokemon": "POLIWAG"
+    }
+  ],
+  "superRod": [
+    {
+      "mapId": 0,
+      "mapName": "PalletTown",
+      "slots": [
+        {
+          "level": 10,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 10,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 5,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 20,
+          "pokemon": "TENTACOOL"
+        }
+      ]
+    },
+    {
+      "mapId": 1,
+      "mapName": "ViridianCity",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 10,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 15,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 10,
+          "pokemon": "POLIWAG"
+        }
+      ]
+    },
+    {
+      "mapId": 3,
+      "mapName": "CeruleanCity",
+      "slots": [
+        {
+          "level": 25,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 30,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 30,
+          "pokemon": "SEAKING"
+        },
+        {
+          "level": 40,
+          "pokemon": "SEAKING"
+        }
+      ]
+    },
+    {
+      "mapId": 5,
+      "mapName": "VermilionCity",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 10,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 5,
+          "pokemon": "HORSEA"
+        }
+      ]
+    },
+    {
+      "mapId": 6,
+      "mapName": "CeladonCity",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 10,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 15,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 20,
+          "pokemon": "GOLDEEN"
+        }
+      ]
+    },
+    {
+      "mapId": 7,
+      "mapName": "FuchsiaCity",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 10,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "GYARADOS"
+        }
+      ]
+    },
+    {
+      "mapId": 8,
+      "mapName": "CinnabarIsland",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 10,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 30,
+          "pokemon": "TENTACOOL"
+        }
+      ]
+    },
+    {
+      "mapId": 15,
+      "mapName": "Route4",
+      "slots": [
+        {
+          "level": 20,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 25,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 30,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 30,
+          "pokemon": "SEAKING"
+        }
+      ]
+    },
+    {
+      "mapId": 17,
+      "mapName": "Route6",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 10,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 15,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 20,
+          "pokemon": "GOLDEEN"
+        }
+      ]
+    },
+    {
+      "mapId": 35,
+      "mapName": "Route24",
+      "slots": [
+        {
+          "level": 20,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 25,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 30,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 30,
+          "pokemon": "SEAKING"
+        }
+      ]
+    },
+    {
+      "mapId": 36,
+      "mapName": "Route25",
+      "slots": [
+        {
+          "level": 10,
+          "pokemon": "KRABBY"
+        },
+        {
+          "level": 15,
+          "pokemon": "KRABBY"
+        },
+        {
+          "level": 15,
+          "pokemon": "KINGLER"
+        },
+        {
+          "level": 25,
+          "pokemon": "KINGLER"
+        }
+      ]
+    },
+    {
+      "mapId": 21,
+      "mapName": "Route10",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "KRABBY"
+        },
+        {
+          "level": 20,
+          "pokemon": "KRABBY"
+        },
+        {
+          "level": 10,
+          "pokemon": "HORSEA"
+        },
+        {
+          "level": 25,
+          "pokemon": "KINGLER"
+        }
+      ]
+    },
+    {
+      "mapId": 22,
+      "mapName": "Route11",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 10,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 5,
+          "pokemon": "HORSEA"
+        }
+      ]
+    },
+    {
+      "mapId": 23,
+      "mapName": "Route12",
+      "slots": [
+        {
+          "level": 20,
+          "pokemon": "HORSEA"
+        },
+        {
+          "level": 25,
+          "pokemon": "HORSEA"
+        },
+        {
+          "level": 25,
+          "pokemon": "SEADRA"
+        },
+        {
+          "level": 35,
+          "pokemon": "SEADRA"
+        }
+      ]
+    },
+    {
+      "mapId": 24,
+      "mapName": "Route13",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "HORSEA"
+        },
+        {
+          "level": 20,
+          "pokemon": "HORSEA"
+        },
+        {
+          "level": 10,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "SEADRA"
+        }
+      ]
+    },
+    {
+      "mapId": 28,
+      "mapName": "Route17",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 25,
+          "pokemon": "SHELLDER"
+        },
+        {
+          "level": 35,
+          "pokemon": "SHELLDER"
+        }
+      ]
+    },
+    {
+      "mapId": 29,
+      "mapName": "Route18",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "SHELLDER"
+        },
+        {
+          "level": 30,
+          "pokemon": "SHELLDER"
+        },
+        {
+          "level": 40,
+          "pokemon": "SHELLDER"
+        }
+      ]
+    },
+    {
+      "mapId": 30,
+      "mapName": "Route19",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 30,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 30,
+          "pokemon": "TENTACRUEL"
+        }
+      ]
+    },
+    {
+      "mapId": 31,
+      "mapName": "Route20",
+      "slots": [
+        {
+          "level": 20,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "TENTACRUEL"
+        },
+        {
+          "level": 30,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 40,
+          "pokemon": "TENTACRUEL"
+        }
+      ]
+    },
+    {
+      "mapId": 32,
+      "mapName": "Route21",
+      "slots": [
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 20,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 30,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 30,
+          "pokemon": "TENTACRUEL"
+        }
+      ]
+    },
+    {
+      "mapId": 33,
+      "mapName": "Route22",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 10,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 15,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 15,
+          "pokemon": "POLIWHIRL"
+        }
+      ]
+    },
+    {
+      "mapId": 34,
+      "mapName": "Route23",
+      "slots": [
+        {
+          "level": 25,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 30,
+          "pokemon": "POLIWAG"
+        },
+        {
+          "level": 30,
+          "pokemon": "POLIWHIRL"
+        },
+        {
+          "level": 40,
+          "pokemon": "POLIWHIRL"
+        }
+      ]
+    },
+    {
+      "mapId": 94,
+      "mapName": "VermilionDock",
+      "slots": [
+        {
+          "level": 10,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 15,
+          "pokemon": "TENTACOOL"
+        },
+        {
+          "level": 15,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 10,
+          "pokemon": "SHELLDER"
+        }
+      ]
+    },
+    {
+      "mapId": 220,
+      "mapName": "SafariZoneCenter",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 10,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 10,
+          "pokemon": "DRATINI"
+        },
+        {
+          "level": 15,
+          "pokemon": "DRAGONAIR"
+        }
+      ]
+    },
+    {
+      "mapId": 217,
+      "mapName": "SafariZoneEast",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 10,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "DRATINI"
+        }
+      ]
+    },
+    {
+      "mapId": 218,
+      "mapName": "SafariZoneNorth",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 10,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "DRATINI"
+        }
+      ]
+    },
+    {
+      "mapId": 219,
+      "mapName": "SafariZoneWest",
+      "slots": [
+        {
+          "level": 5,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 10,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "MAGIKARP"
+        },
+        {
+          "level": 15,
+          "pokemon": "DRATINI"
+        }
+      ]
+    },
+    {
+      "mapId": 161,
+      "mapName": "SeafoamIslandsB3F",
+      "slots": [
+        {
+          "level": 25,
+          "pokemon": "KRABBY"
+        },
+        {
+          "level": 20,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 35,
+          "pokemon": "KINGLER"
+        },
+        {
+          "level": 40,
+          "pokemon": "STARYU"
+        }
+      ]
+    },
+    {
+      "mapId": 162,
+      "mapName": "SeafoamIslandsB4F",
+      "slots": [
+        {
+          "level": 25,
+          "pokemon": "KRABBY"
+        },
+        {
+          "level": 20,
+          "pokemon": "STARYU"
+        },
+        {
+          "level": 35,
+          "pokemon": "KINGLER"
+        },
+        {
+          "level": 40,
+          "pokemon": "STARYU"
+        }
+      ]
+    },
+    {
+      "mapId": 228,
+      "mapName": "CeruleanCave1F",
+      "slots": [
+        {
+          "level": 25,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 35,
+          "pokemon": "SEAKING"
+        },
+        {
+          "level": 45,
+          "pokemon": "SEAKING"
+        },
+        {
+          "level": 55,
+          "pokemon": "SEAKING"
+        }
+      ]
+    },
+    {
+      "mapId": 227,
+      "mapName": "CeruleanCaveB1F",
+      "slots": [
+        {
+          "level": 30,
+          "pokemon": "GOLDEEN"
+        },
+        {
+          "level": 40,
+          "pokemon": "SEAKING"
+        },
+        {
+          "level": 50,
+          "pokemon": "SEAKING"
+        },
+        {
+          "level": 60,
+          "pokemon": "SEAKING"
+        }
+      ]
+    }
+  ]
+}

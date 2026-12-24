@@ -74,7 +74,7 @@ function run(overrides:Partial<BattleWorld>={},encounter:LiveBattleEncounter={ki
 }
 it('Route1 win writes absolute EXP and money and the seen bit, with no evolution',()=>{
   const h=run();expect(h.live.party[0].exp).toBe(8024);expect(h.values.money).toBe(3000);
-  expect(h.values.seen).toEqual([19,25]);expect(h.plan.evolutions).toEqual([]);expect(h.values.won).toBe(true);
+  expect(h.values.seen).toEqual([19,25]);expect(h.values.won).toBe(true);
 });
 it('Forest trainer labels reach the real end-battle text and defeat plan',()=>{
   const map=JSON.parse(readFileSync('data/maps/ViridianForest.json','utf8'));

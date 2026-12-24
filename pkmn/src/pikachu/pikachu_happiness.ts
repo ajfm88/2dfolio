@@ -13,6 +13,7 @@ let pikachuEmotionModifier = 0;
 
 export function getPikachuHappiness(): number { return pikachuHappiness; }
 export function getPikachuMood(): number { return pikachuMood; }
+export function setPikachuMood(value: number): void { pikachuMood = value & 0xff; }
 export function getPikachuEmotionModifier(): number { return pikachuEmotionModifier; }
 export function setPikachuEmotionModifier(value: number): void { pikachuEmotionModifier = value & 0xff; }
 

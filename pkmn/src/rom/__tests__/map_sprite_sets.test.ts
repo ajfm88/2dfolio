@@ -24,7 +24,7 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
@@ -169,6 +169,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   PokemonTower5F: ['channeler', 'channeler', 'channeler', 'channeler', 'channeler', 'poke_ball'],
   PokemonTower6F: ['channeler', 'channeler', 'channeler', 'poke_ball', 'poke_ball'],
   PokemonTower7F: ['jessie', 'james', 'mr_fuji'],
+  Daycare: ['gentleman'],
   RedsHouse1F: ['mom'],
   RedsHouse2F: [],
   BluesHouse: ['daisy', 'daisy', 'pokedex'],
@@ -252,7 +253,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   PokemonFanClub: 7,
   // D2 checkpoint-02: Pikachu plus each distinct walking picture on the two indoor Tower floors.
   PokemonTower1F: 6, PokemonTower2F: 3, PokemonTower3F: 2, PokemonTower4F: 2, PokemonTower5F: 2, PokemonTower6F: 2,
-  PokemonTower7F: 4,
+  PokemonTower7F: 4, Daycare: 2,
 };
 
 function fileOff(bank: number, addr: number): number {

@@ -40,7 +40,7 @@ it('round-trips every world owner and retains party and existing box identities'
   const before=f.snapshot(); f.values.won=true; before.values.won=true;
   const plan=applyBattleOutcome(f.outcome(),f.live,f.input());
   expect(f.snapshot()).toEqual(before);expect(f.live.party[0]).toBe(party[0]);expect(f.live.party[1]).toBe(party[1]);expect(f.live.boxes[0][0]).toBe(box);
-  expect(plan).toEqual({lost:false,blackout:false,trainerDefeated:false,evolutions:[],battleResult:0});
+  expect(plan).toEqual({lost:false,blackout:false,trainerDefeated:false,battleResult:0});
 });
 it.each([[29,'NIDORAN-F','NIDORAN♀'],[122,'MR. MIME','MR.MIME'],[29,'Nidoran-F','NIDORAN♀'],[122,'Mr. Mime','MR.MIME']] as const)('preserves typed %s nickname %s verbatim through both boundaries', (id,typed,display) => {
   const f=liveFixture({party:[mon(id,20,typed),mon(id,20)]});
@@ -59,7 +59,7 @@ it('applies absolute outcomes, retains the page modifier and treats result2 as n
   const plan=applyBattleOutcome(out,f.live,f.input());
   expect(f.values).toEqual({money:3070,seen:[19,25],owned:[19,25],happiness:102,mood:143,won:false});
   expect(f.live.bag.items).toEqual([{id:'POTION',count:1}]);expect(getPikachuEmotionModifier()).toBe(19);
-  expect(plan.lost).toBe(false);expect(plan.evolutions).toEqual([]);expect(liveFixture().world.pikachuEmotionModifier).toBe(19);
+  expect(plan.lost).toBe(false);expect(liveFixture().world.pikachuEmotionModifier).toBe(19);
 });
 it('a party catch appends a new object while retaining each old object', () => {
   const original=mon(),f=liveFixture({party:[original]}),out=f.outcome();
@@ -67,14 +67,13 @@ it('a party catch appends a new object while retaining each old object', () => {
   expect(f.live.party).toHaveLength(2);expect(f.live.party[0]).toBe(original);
   expect(f.live.party[1].nickname).toBe('NIDORAN♀');expect(f.live.party[1].species.id).toBe(29);
 });
-it('chooses flagged level evolutions in party order, including fainted mons; skips unflagged and item entries', () => {
+it('leaves flagged party members, including fainted mons, for the session evolution walk', () => {
   const f=liveFixture({party:[mon(1,16),mon(4,16),mon(7,20),mon(25,30)]});
   const out=f.outcome();out.party[1].hp=0;
   const plan=applyBattleOutcome({...out,canEvolveFlags:0b1011},f.live,f.input());
-  expect(plan.evolutions.map(e=>[e.partyIndex,e.targetSpecies.name])).toEqual([[0,'Ivysaur'],[1,'Charmeleon']]);
-  expect(plan.evolutions[0].pokemon).toBe(f.live.party[0]);expect(plan.evolutions[1].pokemon).toBe(f.live.party[1]);
-  expect(plan.evolutions[1].pokemon.currentHp).toBe(0);
-  expect(applyBattleOutcome({...f.outcome(),canEvolveFlags:15,battleResult:1},f.live,f.input()).evolutions).toEqual([]);
+  expect(plan.lost).toBe(false);
+  expect(f.live.party.map(m=>[m.species.id,m.currentHp])).toEqual([[1,mon(1,16).currentHp],[4,0],[7,mon(7,20).currentHp],[25,mon(25,30).currentHp]]);
+  expect(applyBattleOutcome({...f.outcome(),canEvolveFlags:15,battleResult:1},f.live,f.input()).lost).toBe(true);
 });
 it('inserts a new box object before existing ones and calculates only its required maxHp cache from the prefix', () => {
   const box=pokemonToBoxed(mon(1,10)),f=liveFixture({party:[mon()],pcBoxes:[[box]]});

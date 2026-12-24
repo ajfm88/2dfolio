@@ -23,7 +23,7 @@ Commands available in `ScriptCommand` (from `src/script/types.ts`):
 `facePlayer`, `wait`, `setFlag`, `clearFlag`, `setMapScript`, `addPokemon`, `showNpc`,
 `hideNpc`, `unhideNpc`, `callback`, `warp`, `catchDemo`, `moveParallel`, `awaitInteraction`,
 `startBattle`, `healParty`, `healingMachine`, `pikachuToNurse`, `hidePikachu`, `showPikachu`,
-`pikachuStandDown`, `updateSprites`, `pikachuFacing`, `ifStarterPikachu`, `fadeOut`,
+`pikachuStandDown`, `updateSprites`, `pikachuFacing`, `reconcilePikachuParty`, `ifStarterPikachu`, `fadeOut`,
 `fadeIn`, `giveItem`, `removeItem`, `setTrainerBeaten`. `pushPlayer` simulates one joypad step, with collision/ledges. `setTrainerBeaten` sets a trainer's live `defeated` bit and the saved key, and does not turn them (V3 checkpoint-05). `moneyBox` draws `DisplayMoneyBox` through `moneyBoxLayout` (the Mart's box and `PrintBCDNumber` flags). `ifEnoughMoney` takes yes when money is at least the amount (`HasEnoughMoney`: equal is enough). `subtractMoney` subtracts that amount and throws if it was not checked first (`SubBCDPredef`).
 
 `coinBox` draws the Game Corner's money and coin count; `ifCoins` branches on an exact value or a minimum, and `addCoins` clamps `wPlayerCoins` at 9999. Coins are an optional save field so a pre-D4 save restores 0.
@@ -320,6 +320,12 @@ PokemonTower1F's receptionist has the cartridge's `SPRITE_LINK_RECEPTIONIST` pic
 
 On 6F with the SILPH SCOPE, the existing result-0 story branch is now reachable after the battle intro unveils the ghost as MAROWAK. The win still sets the same flag before printing the departed text, waits for `RESTLESS_SOUL`'s cry and 30 frames, and keeps the trigger off after a save and CONTINUE. A scoped loss uses the existing blackout reset path; a scoped RUN still takes the existing push-right branch.
 
+## Route 5 Daycare (E2 checkpoint-03)
+
+`small_text_handlers.ts` registers `daycareGentlemanText` for Daycare text 1. It wraps the extracted scripts in one `DisplayTextID`; the All right then root contains both far texts, preserving the cartridge's “All right then. Come again.” continuation in one print. Deposit uses the field party picker, has no fainted-HP gate, rejects HMs, copies the selected mon into the optional Daycare record, then removes it from the party. The party reconciliation command hides a starter Pikachu follower when deposit leaves no eligible Pikachu in the party.
+
+Withdrawal updates the box level before the party, money and payment branches, and restores the start level whenever the mon stays in care. EXP determines the new level up to 100; at/above 100 it rewrites EXP to the exact level-100 threshold. Fee is BCD-equivalent ¥100 × (levels grown + 1), capped at ¥9999. Payment appends the mon, learns only level moves above the saved start level using `wLearningMovesFromDayCare`, shifts move PP with moved slots and gives newly learned moves base PP, then heals HP. The returned starter Pikachu stores spawn state LEFT and plays clip 35. The source loads `SchedulePikachuSpawnForAfterText` into HL and then overwrites HL with `Bankswitch` without calling it, but that call isn't what places him: `GotMonBackText`'s `PrintText` runs `UpdateSprites` (`home/window.asm:287`), and `TrySpawnPikachu` spawns him from LEFT, one step left of the player and facing the player's way, clearing the state. On deposit, the same `UpdateSprites` in `ComeSeeMeInAWhileText` hides him, so he stays on screen through clip 28. The script models each as a `reconcilePikachuParty` command just before that `printText`: reconcile the party, then the font-loaded sprite update, as the PC's storage return does (note 355 §19–§20). The live Daycare record is optional save data; absent fields restore an empty record without changing the save version.
+
 ## Key Files
 
 | File | LOC | Purpose |
@@ -342,6 +348,8 @@ On 6F with the SILPH SCOPE, the existing result-0 story branch is now reachable 
 | `pewter_gym.ts` | — | Pewter Gym's guide (V3 checkpoint-03a, text 3): the badge line, or YES/NO with the Pikachu branch on YES only; NO is the free-service line. Brock (checkpoint-03b, text 1): pre-battle speech, male-trainer meet music, state 3, then BROCK party 0 as gym leader 1; both end labels use the Boulder Badge text. Checkpoint-05: a win runs `PewterGymBrockPostBattle` (TM34, BEAT_BROCK, BADGE_1, hide the gym guy and Route 22's first rival, clear both Route 22 events, `setTrainerBeaten` on the Jr. Trainer). A full bag skips GOT_TM34; talking later gives the TM or his advice |
 | `museum_1f.ts` | — | Museum 1F's ticket map script and both scientists (V3 checkpoint-02a/02b): the ¥50 ticket; text 3 gives OLD AMBER, hides the display, or says the bag is full |
 | `small_text_handlers.ts` | — | Museum 2F's hiker (V3 checkpoint-02b, text 5): no living starter is text 1; happiness under 101 is text 2; 101 or more is text 3 |
+| `daycare.ts` | — | Route 5 Daycare deposit/withdrawal handler, money and move-learning branches, and starter Pikachu clips (E2 checkpoint-03) |
+| `../daycare_state.ts` | — | Optional in-use mon and exact three-byte EXP step increment with the `$50` high-byte clamp (E2 checkpoint-03) |
 | `hidden_events.ts` | — | Scripted hidden events, including Museum 1F fossil pop-ups, Pewter/Cerulean/Vermilion Gym statues, Vermilion Gym indexed trash cans, and shared S.S. Anne Kitchen / Gym trash text |
 | `../script/mon_sprite_popup.ts` | — | Fossil picture box, seven-frame transfer, screen thirds, new A/B wait and three-frame restore (V3 checkpoint-02c) |
 | `../script/` | 880 | Script types, engine (createScript, advanceScript), controller (updateScript, render helpers); `moneyBox`, `ifEnoughMoney`, `subtractMoney` (V3 checkpoint-02a) |

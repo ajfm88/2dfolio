@@ -194,7 +194,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | E1 ✅ | **Key items + Snorlax** (done 2026-12-22, DECISIONS #214; plan: note 346, DECISIONS #213; 01 Route 16 and its Snorlax, 02 Route 16's gate, 03 Route 12 and its Snorlax, 04 the Super Rod house, 05 the walkthrough) — Poke Flute wakes Snorlax on Routes 12 and 16. (The Silph Scope's reveal was done in D5; the in-battle flute and the garbage `pokefluteinbattle.json` were handled in A5c.) | use Flute on Snorlax → battle; road clears |
-| E2 ⬜ | **Fishing + evolution + misc** — fishing rods (Old/Good/Super), stone + trade evolution (level-up evolution already works), Daycare. (The Name Rater moved to D2, note 296.) (Bill's PC and DEPOSITED happiness moved to A5b7e, DECISIONS #58.) | fish on water; evolve Eevee with Water Stone |
+| E2 ✅ | **Fishing + evolution + misc** (done 2026-12-23, DECISIONS #216; plan: note 355, DECISIONS #215; 01 fishing, 02a the evolution screen after a battle, 02b stones/Rare Candy/trades through it, 03 the Daycare, 04 field PP UP, 05 the walkthrough) — fishing rods (Old/Good/Super), stone + trade evolution (level-up evolution already works), Daycare. (The Name Rater moved to D2, note 296.) (Bill's PC and DEPOSITED happiness moved to A5b7e, DECISIONS #58.) | fish on water; evolve Eevee with Water Stone |
 
 ## Phase F — Fuchsia + Safari Zone (2 slices)
 

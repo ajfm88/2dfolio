@@ -20,7 +20,7 @@ export interface LearnMoveHost extends TwoOptionHost, Pick<ExperienceHost,
   swapSound: BattleSfx;
 }
 
-const HM_MOVES = [15, 19, 57, 70, 148] as const;
+export const HM_MOVES = [15, 19, 57, 70, 148] as const;
 
 /** Called inside one retained PrintText; only the existing host services the yielded frames. */
 export function oneTwoAndText(host: Pick<LearnMoveHost, 'audio' | 'swapSound'>): TextAsmContinuation {

@@ -33,6 +33,7 @@ import {
   RED_BIKE_SPRITE,
   SS_ANNE_SMOKE_PUFF_TILE,
   SLOT_MACHINE_MAP, SLOT_MACHINE_TILES_1, SLOT_MACHINE_TILES_2,
+  RED_FISHING_TILES_FRONT, RED_FISHING_TILES_BACK, RED_FISHING_TILES_SIDE, RED_FISHING_ROD_TILES,
 } from '../rom_offsets';
 import { decode1bpp, decode2bpp } from '../tile_decoder';
 import { decompressSprite } from '../sprite_decompress';
@@ -783,6 +784,10 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
 
   // LoadSmokeTileFourTimes copies this one tile into OBJ tiles $FC–$FF.
   images['/gfx/overworld/smoke.png'] = decode2bpp(rom.readBytes(SS_ANNE_SMOKE_PUFF_TILE, 16), 1);
+  images['/gfx/overworld/fishing_front.png'] = decode2bpp(rom.readBytes(RED_FISHING_TILES_FRONT, 2 * 16), 2);
+  images['/gfx/overworld/fishing_back.png'] = decode2bpp(rom.readBytes(RED_FISHING_TILES_BACK, 2 * 16), 2);
+  images['/gfx/overworld/fishing_side.png'] = decode2bpp(rom.readBytes(RED_FISHING_TILES_SIDE, 2 * 16), 2);
+  images['/gfx/overworld/fishing_rod.png'] = decode2bpp(rom.readBytes(RED_FISHING_ROD_TILES, 3 * 16), 3);
   images['/gfx/overworld/spinners.png'] = decode2bpp(extractSpinnerArrowTileBytes(rom), 4);
 
   // Internal trade movie: tile order is preserved for the source tilemaps.

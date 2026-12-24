@@ -14,17 +14,18 @@ vi.mock('./audio', () => ({ loadSfx: async (name:string) => sfxData(name), setMa
   isMusicChannelActive: vi.fn(() => false), isAudioChannelActive: vi.fn(() => false), preloadMusic: vi.fn(async () => {}),
   loadPikachuClip: vi.fn(async () => {}), startPikachuClip: vi.fn(() => false),
   playPikachuSoundClip: vi.fn(function* () { yield; }),
-  playCry: function* () {}, requestCry: vi.fn() }));
+  playCry: vi.fn(function* () {}), requestCry: vi.fn() }));
 vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, consumeDebugWarp: () => null }));
 const cutClip = vi.hoisted(() => vi.fn());
 vi.mock('./overworld/cut_picture_render', () => ({ loadCutPictureAssets: vi.fn(async () => {}), renderCutSprites: vi.fn() }));
 vi.mock('./renderer', () => ({
   getMonsterPalette: () => 'YELLOWMON', clear: vi.fn(), drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
   beginSpriteLog: vi.fn(), endSpriteLog: () => [], drawZzzBubble: vi.fn(),
+  captureNative: (draw: () => void) => { draw(); return { width: 160, height: 144 } as HTMLCanvasElement; },
   getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {}, beginPath() {}, rect: cutClip, clip() {} }), getActivePalette: () => 'PALLET',
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
-  loadFont: async () => ({ width: 128 }), loadTileset: vi.fn(async (url: string) => ({ width: 128, url })),
-  loadTilesetTransparent: async () => ({ width: 128 }),
+  loadFont: async () => ({ width: 128, height: 128 }), loadTileset: vi.fn(async (url: string) => ({ width: 128, height: 128, url })),
+  loadTilesetTransparent: async () => ({ width: 128, height: 128 }),
   getLoadedRawImageData: () => ({ width: 128, height: 128, data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }),
   setAnimatedTilePixels: vi.fn(),
   withOverworldObjectPalette: (_register: number, _palette: unknown, draw: () => unknown) => draw(), applyBgShades: vi.fn(),
@@ -60,8 +61,9 @@ import { spriteCovered } from './overworld/sprite_visibility';
 import type { CutSequence } from './overworld/cut_sequence';
 import { textBgTransfer } from './text/bg_transfer';
 import { createPokemon, loadBattleData } from './battle';
+import { POKEDEX_ORDER } from './battle/battle_state';
 import { playSFX, isSoundFinished, playDefaultMusicFadeOutCurrent, playDefaultMusic, playMusicNew, restoreNurseMusic, updateMusic6Times,
-  stopMusic, stopAllSounds, fadeOutAndStopMusic, isAudioFadingOut, playMusicSfx, stopAllMusic, isAudioChannelActive } from './audio';
+  stopMusic, stopAllSounds, fadeOutAndStopMusic, isAudioFadingOut, playMusic, playCry, playMusicSfx, playPikachuSoundClip, stopAllMusic, isAudioChannelActive } from './audio';
 import { isNoMapMusic, setNoMapMusic } from './audio/audio_flags';
 import { BAG_ITEM_CAPACITY, Bag } from './items';
 import { TOGGLE, showObject } from './overworld/toggleable_objects';
@@ -70,7 +72,7 @@ import { drawTile, fillRect, drawFadeOverlay, drawSprite } from './renderer';
 import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem, setBagSavedMenuItem, setCurrentMenuItem, setListScrollOffset, setSavedListScrollOffset } from './list_state';
 import * as saves from './save';
 import type { GameButton } from './core';
-import { getPlayerName } from './core/player_state';
+import { getPlayerName, getPlayerId } from './core/player_state';
 import { isOwned, isSeen, markOwned, restorePokedex } from './pokedex_state';
 import type { StartMenuSession } from './menus/start_menu';
 import { PartyMenu } from "./menus/party_menu";
@@ -78,6 +80,7 @@ import type { BagSession, OptionMenu, PokedexMenu, TrainerCard, SaveSession } fr
 import { SaveSession as SaveSessionClass } from './menus/save_menu';
 import type { BattlePokemon } from './battle';
 import type { Player, GameMap } from './overworld';
+import { getPikachuSpawnState } from './pikachu';
 import type { PikachuFollower } from './pikachu';
 import type { OverworldAction, OverworldDeps } from './overworld';
 import type { TextBox } from './text/textbox';
@@ -87,6 +90,9 @@ import type { ScriptCommand } from './script/types';
 import { buildBillsHousePokemonListScript } from './story/hidden_events';
 import * as scriptModule from './script';
 import { pokemonToBoxed } from './pokemon_storage';
+import { clearDaycareState, getDaycareState } from './daycare_state';
+import { daycareGentlemanText } from './story/daycare';
+import type { TextHandlerContext } from './story/text_handlers';
 import { getMenuSessionTiles } from './script/script_controller';
 import { pikachuEmotionPhase, pikachuEmotionNumber, pikachuEmotionBubble, clearPikachuEmotion } from './pikachu/pikachu_emotion';
 import { TextBox as RealTextBox } from './text/textbox';
@@ -111,7 +117,6 @@ const host = (main as unknown as { mainTest: {
   connectToMap(map: string, direction: 'north' | 'south', offset: number): Promise<void>;
   finishFade(): Promise<void>; startScript(commands: ScriptCommand[]): void;
   readonly blackout: { phase: string; frame: number; pending: Promise<void> | null } | null;
-  readonly evolutionText: string[];
   state: string; readonly mapName: string; mainMenu: { update(): unknown }; readonly fade: number; readonly bag: Bag; session: ReturnType<typeof createBattleSession> | null; readonly boxes: import('./pokemon_storage').BoxedPokemon[][]; readonly money: number;
   startMenu: StartMenuSession; partyMenu: PartyMenu; bagMenu: BagSession;
   optionMenu: OptionMenu; pokedexMenu: PokedexMenu; trainerCard: TrainerCard; saveMenu: SaveSession;
@@ -122,6 +127,7 @@ const host = (main as unknown as { mainTest: {
   readonly escapeRope: { phase: string } | null;
   mapNpcs: [];
   mapPalOffset: number; mapPaletteRegisters: { rBGP: number; rOBP0: number; rOBP1: number }; loadMapPalette(): void;
+  fieldEvolutionView: { readonly screen: { readonly cells: readonly unknown[] }; blankRows: number } | null;
   playerParty: BattlePokemon[]; player: Player; gameMap: GameMap; pikachuFollower: PikachuFollower;
   ow: { doorExitStep: boolean; justWarped: boolean; standingOnWarp: boolean; curMapLoaded1: boolean; curMapLoaded2: boolean };
 } }).mainTest;
@@ -133,6 +139,7 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   vi.restoreAllMocks(); vi.clearAllMocks(); host.reset(); restoreFlags(['GOT_POKEDEX']);
+  clearDaycareState();
   vi.mocked(isSoundFinished).mockReturnValue(true);
   vi.mocked(isAudioChannelActive).mockReturnValue(false);
   vi.mocked(playMusicSfx).mockImplementation(() => Promise.resolve());
@@ -630,22 +637,44 @@ function driver() {
   return { step, wait, read, sync, transfer };
 }
 
+type MainScriptDriver = Pick<ReturnType<typeof driver>, 'step' | 'wait'>;
+function mainScriptDriver(): MainScriptDriver {
+  const step = (...held: GameButton[]) => {
+    for (const key of buttons) input.setKey(key, held.includes(key));
+    input.updateInput();
+    host.gameTick(); host.checkUiEntry();
+  };
+  const wait = (n: number) => { for (let i = 0; i < n; i++) step(); };
+  return { step, wait };
+}
+
+function beginFieldItem(item: string, pokemon: BattlePokemon): ReturnType<typeof driver> {
+  host.playerParty.push(pokemon); host.bag.items = [{ id: item, count: 2 }];
+  setBattleAndStartSavedMenuItem(2);
+  const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+  r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24); r.step('a');
+  return r;
+}
+
 function visibleBoxText(): string {
   return host.textBox.active ? host.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ') : '';
 }
 
-function waitForTextPrompt(r: ReturnType<typeof driver>, visible: string, limit = 2000): void {
+function waitForTextPrompt(r: MainScriptDriver, visible: string, limit = 2000): void {
   for (let frame = 0; frame < limit; frame++) {
     if (host.textBox.isWaitingForInput) {
       r.wait(3); // TextCommand_PROMPT has a protected three-frame delay before it reads.
-      if (visibleBoxText().toLowerCase().includes(visible.toLowerCase())) return;
-      r.step('a');
+      if (host.textBox.isWaitingForInput && visibleBoxText().toLowerCase().includes(visible.toLowerCase())) return;
+      if (!visibleBoxText().toLowerCase().includes(visible.toLowerCase()))
+        r.step('a'); // The requested phrase may be on a later page of this text program.
     } else r.step();
   }
-  throw new Error(`text prompt did not show ${visible}: ${visibleBoxText()}`);
+  const active = scriptModule.getActiveScript();
+  const commands = active?.commands.map((command, i) => `${i}:${command.type}${command.type === 'printText' ? `(${command.program})` : ''}`).join(', ');
+  throw new Error(`text prompt did not show ${visible}: ${visibleBoxText()}; waiting=${host.textBox.isWaitingForInput}; script=${active?.index}: ${commands}`);
 }
 
-function finishTextDisplay(r: ReturnType<typeof driver>, limit = 4000): void {
+function finishTextDisplay(r: MainScriptDriver, limit = 4000): void {
   for (let frame = 0; frame < limit && host.state !== 'overworld'; frame++) {
     if (host.textBox.active && host.textBox.isWaitingForInput) {
       r.wait(3);
@@ -654,6 +683,105 @@ function finishTextDisplay(r: ReturnType<typeof driver>, limit = 4000): void {
   }
   expect(host.state).toBe('overworld');
 }
+
+function daycareContext(): TextHandlerContext {
+  return { hasFlag, bag: host.bag, ownedCount: 0, facing: host.player.direction,
+    step: { x: host.player.tileX, y: host.player.tileY }, party: host.playerParty };
+}
+
+function currentScriptCommandType(): ScriptCommand['type'] | undefined {
+  const active = scriptModule.getActiveScript();
+  return active?.commands[active.index]?.type;
+}
+
+function chooseYesThroughMain(r: MainScriptDriver): void {
+  for (let frame = 0; frame < 80 && currentScriptCommandType() === 'yesNoChoice'; frame++) {
+    r.step(...(frame % 4 === 0 ? ['a'] as const : []));
+  }
+  expect(currentScriptCommandType()).not.toBe('yesNoChoice');
+}
+
+function driveUntilScriptCommand(r: MainScriptDriver, command: ScriptCommand['type'], limit = 2000): void {
+  for (let frame = 0; frame < limit && currentScriptCommandType() !== command; frame++) {
+    r.step(...(host.textBox.isWaitingForInput && frame % 4 === 0 ? ['a'] as const : []));
+  }
+  expect(currentScriptCommandType()).toBe(command);
+}
+
+async function driveMainScript(r: MainScriptDriver, done: () => boolean, limit = 3000): Promise<void> {
+  for (let frame = 0; frame < limit; frame++) {
+    if (done()) return;
+    if (frame % 4 === 0) r.step('a'); else r.step();
+    await Promise.resolve();
+  }
+  throw new Error(`Daycare script drive bound at ${currentScriptCommandType()}`);
+}
+
+describe('E2 Daycare through the real main script controller', () => {
+  it('deposits, saves, restores and withdraws starter Pikachu with clips 28/35; GotMonBackText spawns him one step left', async () => {
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0,
+      getContext: () => ({ drawImage: vi.fn(), clearRect: vi.fn() }) }) });
+    await host.startNewGame();
+    await host.handleWarpLoad('Daycare', 0); await host.finishFade();
+    const r = mainScriptDriver();
+    host.playerParty.length = 0;
+    restoreFlags(['GOT_POKEDEX', 'BATTLED_RIVAL_IN_OAKS_LAB']);
+    const pikachu = createPokemon('PIKACHU', 5)!;
+    pikachu.otName = getPlayerName(); pikachu.otId = getPlayerId(); pikachu.currentHp = 0;
+    const companion = createPokemon('RATTATA', 5)!;
+    host.playerParty.push(pikachu, companion);
+    host.pikachuFollower.visible = true;
+    host.pikachuFollower.spawnAtState(host.player.x, host.player.y, host.player.direction, 0);
+    host.startScript(daycareGentlemanText(daycareContext()));
+    waitForTextPrompt(r, 'would you like me');
+    r.step('a'); r.step(); // dismiss the introduction
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    chooseYesThroughMain(r);
+    waitForTextPrompt(r, 'should I raise');
+    r.step('a'); r.step();
+    for (let i = 0; i < 1000 && currentScriptCommandType() !== 'fieldPartyChoice'; i++) r.step();
+    expect(currentScriptCommandType()).toBe('fieldPartyChoice');
+    r.wait(60); r.step('a'); // select the fainted starter
+    await driveMainScript(r, () => getDaycareState().inUse);
+    await driveMainScript(r, () => currentScriptCommandType() === 'printText'
+      && scriptModule.getActiveScript()?.commands[scriptModule.getActiveScript()!.index].type === 'printText'
+      && (scriptModule.getActiveScript()!.commands[scriptModule.getActiveScript()!.index] as Extract<ScriptCommand, {type:'printText'}>).program === '_DaycareGentlemanComeSeeMeInAWhileText');
+    expect(host.playerParty).toEqual([companion]);
+    expect(getDaycareState()).toMatchObject({ inUse: true, name: pikachu.nickname, mon: { currentHp: 0, level: 5 } });
+    expect(host.pikachuFollower.visible).toBe(false);
+
+    host.writeSave();
+    const saved = saves.loadGame() as saves.SaveDataV2;
+    expect(saved.dayCareInUse).toBe(true);
+    expect(saved.dayCareMonName).toBe(pikachu.nickname);
+    await host.loadSavedGame();
+    expect(getDaycareState().inUse).toBe(true);
+    expect(getDaycareState().mon?.nickname).toBe(pikachu.nickname);
+
+    host.startScript(daycareGentlemanText(daycareContext()));
+    waitForTextPrompt(r, 'back already');
+    r.step('a'); r.step();
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    const moneyBefore = host.money;
+    expect(currentScriptCommandType()).toBe('yesNoChoice');
+    chooseYesThroughMain(r);
+    await driveMainScript(r, () => !getDaycareState().inUse);
+    await driveMainScript(r, () => currentScriptCommandType() === 'printText'
+      && (scriptModule.getActiveScript()?.commands[scriptModule.getActiveScript()!.index] as Extract<ScriptCommand, {type:'printText'}>).program === '_DaycareGentlemanGotMonBackText');
+    expect(host.playerParty.map(mon => mon.species.name)).toEqual(['Rattata', 'Pikachu']);
+    expect(host.playerParty[1].currentHp).toBe(host.playerParty[1].maxHp);
+    expect(host.money).toBe(moneyBefore - 100);
+    // SchedulePikachuSpawnForAfterText is never called, but GotMonBackText's PrintText UpdateSprites spawns him
+    // from LEFT (note 355 §19-§20): one step left of the player, facing the player's way, state cleared.
+    expect(host.pikachuFollower.visible).toBe(true);
+    expect([host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY, host.pikachuFollower.direction])
+      .toEqual([host.player.mapStepX - 1, host.player.mapStepY, host.player.direction]);
+    expect(getPikachuSpawnState()).toBe(0);
+    expect(vi.mocked(playPikachuSoundClip).mock.calls.map(([clip]) => clip)).toEqual(expect.arrayContaining([28, 35]));
+    expect(playSFX).toHaveBeenCalledWith('purchase');
+    finishTextDisplay(r);
+  });
+});
 
 async function prepareFluteWorld(mapName: string, offset: readonly [number, number] = [0, 0], followingDisabled = false): Promise<void> {
   await host.startNewGame();
@@ -924,26 +1052,126 @@ describe('V2c CP4 through main', () => {
   });
 
   it('Moon Stone drives the real forced field presentation, Pokédex, music and bag return', async () => {
-    const nidorino = createPokemon('NIDORINO', 5)!;
+    const nidorino = createPokemon('NIDORINO', 23)!;
+    nidorino.statExp = [65535, 63002, 64517, 256, 1];
+    nidorino.moves = [{ id: 'TACKLE', pp: 35, maxPp: 35 }];
+    nidorino.currentHp -= 4;
+    const oldMaxHp = nidorino.maxHp, oldAttack = nidorino.attack, oldHp = nidorino.currentHp;
+    const oldInternal = POKEDEX_ORDER.indexOf(nidorino.species.id) + 1;
     host.playerParty.push(nidorino);
     host.bag.items = [{ id: 'MOON_STONE', count: 2 }];
     setBattleAndStartSavedMenuItem(2);
+    const printed = vi.spyOn(host.textBox, 'printStandalone');
     const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
     r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24); r.step('a');
-    let sawPresentation = false;
+    let sawPresentation = false, sawClearedMovie = false, sawMoveLearnedOnClear = false;
     for (let frame = 0; frame < 1500 && host.bagMenu.medicineOpen; frame++) {
       r.step(...(frame % 4 === 0 ? ['a', 'b'] as const : []));
       sawPresentation ||= host.bagMenu.stoneEvolutionVisible;
+      sawClearedMovie ||= host.fieldEvolutionView?.blankRows === 18;
+      sawMoveLearnedOnClear ||= printed.mock.calls.some(([request]) => 'program' in request && request.program === 'LearnedMove1Text') &&
+        host.fieldEvolutionView?.blankRows === 18;
       await Promise.resolve();
     }
     expect(sawPresentation).toBe(true);
+    expect(sawClearedMovie).toBe(true);
+    expect(sawMoveLearnedOnClear).toBe(true);
+    expect(printed.mock.calls.some(([request]) => 'program' in request && request.program === 'IsEvolvingText')).toBe(true);
+    const soundCues = [
+      ...vi.mocked(playSFX).mock.calls.flatMap(([name], index) => ['heal_ailment', 'tink', 'get_item2'].includes(name)
+        ? [{ order: vi.mocked(playSFX).mock.invocationCallOrder[index], name }] : []),
+      ...vi.mocked(playMusic).mock.calls.map(([name], index) => ({ order: vi.mocked(playMusic).mock.invocationCallOrder[index], name })),
+      ...vi.mocked(playCry).mock.calls.map(([species], index) => ({
+        order: vi.mocked(playCry).mock.invocationCallOrder[index],
+        name: `cry:${species}`,
+      })),
+    ].sort((a, b) => a.order - b.order).map(event => event.name);
+    const newInternal = POKEDEX_ORDER.indexOf(34) + 1;
+    expect(soundCues).toEqual(['heal_ailment', 'tink', `cry:${oldInternal}`, 'safarizone', `cry:${newInternal}`, 'get_item2']);
     expect(nidorino.species.name).toBe('Nidoking');
+    expect(nidorino.nickname).toBe('NIDOKING');
+    expect(nidorino.attack).toBeGreaterThan(oldAttack);
+    expect(nidorino.currentHp).toBe(oldHp + nidorino.maxHp - oldMaxHp);
+    expect(nidorino.moves.map(move => move.id)).toContain('THRASH');
+    expect(nidorino.statExp).toEqual([65535, 63002, 64517, 256, 1]);
     expect(isOwned(nidorino.species.id)).toBe(true);
     expect(isSeen(nidorino.species.id)).toBe(true);
     expect(host.bag.items).toEqual([{ id: 'MOON_STONE', count: 1 }]);
     expect(host.bagMenu.medicineOpen).toBe(false);
-    expect(playDefaultMusic).toHaveBeenCalled();
+    expect(playDefaultMusic).toHaveBeenCalledTimes(1);
     expect(host.state).toBe('item_menu');
+    // Grok's §15 low: the evolved record keeps its trainer, moves and PP through Continue, not only species and name.
+    const evolvedRecord = { otName: nidorino.otName, otId: nidorino.otId,
+      moves: nidorino.moves.map(move => ({ id: move.id, pp: move.pp, maxPp: move.maxPp })) };
+    expect(evolvedRecord.moves.map(move => move.id)).toEqual(['TACKLE', 'THRASH']);
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+    const loaded = host.playerParty.find(mon => mon.species.id === 34)!;
+    expect(loaded).toMatchObject({ species: { id: 34 }, nickname: 'NIDOKING',
+      statExp: [65535, 63002, 64517, 256, 1], otName: evolvedRecord.otName, otId: evolvedRecord.otId });
+    expect(loaded.moves.map(move => ({ id: move.id, pp: move.pp, maxPp: move.maxPp }))).toEqual(evolvedRecord.moves);
+  });
+
+  it('a real mismatched stone does not take a different item evolution entry', async () => {
+    const nidorino = createPokemon('NIDORINO', 23)!;
+    const printed = vi.spyOn(host.textBox, 'printStandalone');
+    const r = beginFieldItem('THUNDER_STONE', nidorino);
+    for (let frame = 0; frame < 500 && host.bagMenu.medicineOpen; frame++) {
+      r.step(...(frame % 4 === 0 ? ['a'] as const : []));
+      await Promise.resolve();
+    }
+    expect(nidorino.species.name).toBe('Nidorino');
+    expect(printed.mock.calls.some(([request]) => 'program' in request && request.program === 'IsEvolvingText')).toBe(false);
+    expect(host.bag.items).toEqual([{ id: 'THUNDER_STONE', count: 2 }]);
+    expect(playDefaultMusic).not.toHaveBeenCalled();
+  });
+
+  it.each([['FIRE_STONE', 'Flareon', 136], ['THUNDER_STONE', 'Jolteon', 135], ['WATER_STONE', 'Vaporeon', 134]] as const)(
+    'the real bag path matches %s to Eevee and saves the resulting %s', async (item, target, dex) => {
+      const nickname = item === 'FIRE_STONE' ? 'FIREBOY' : undefined;
+      const eevee = createPokemon('EEVEE', 20, nickname)!;
+      const r = beginFieldItem(item, eevee);
+      for (let frame = 0; frame < 1500 && host.bagMenu.medicineOpen; frame++) {
+        r.step(...(frame % 4 === 0 ? ['a', 'b'] as const : []));
+        await Promise.resolve();
+      }
+      expect(eevee.species).toMatchObject({ id: dex, name: target });
+      expect(eevee.nickname).toBe(nickname ?? target.toUpperCase());
+      expect(host.bag.items).toEqual([{ id: item, count: 1 }]);
+      expect(playDefaultMusic).toHaveBeenCalledTimes(1);
+      host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+      expect(host.playerParty.find(mon => mon.species.id === dex)?.nickname).toBe(nickname ?? target.toUpperCase());
+    });
+
+  it('a real Rare Candy that levels without evolving has no movie or music restart', async () => {
+    const rattata = createPokemon('RATTATA', 4)!;
+    const printed = vi.spyOn(host.textBox, 'printStandalone');
+    const r = beginFieldItem('RARE_CANDY', rattata);
+    for (let frame = 0; frame < 1000 && host.bagMenu.medicineOpen; frame++) {
+      r.step(...(frame % 4 === 0 ? ['a'] as const : []));
+      await Promise.resolve();
+    }
+    expect(rattata.level).toBe(5);
+    expect(rattata.species.name).toBe('Rattata');
+    expect(printed.mock.calls.some(([request]) => 'program' in request && request.program === 'IsEvolvingText')).toBe(false);
+    expect(playDefaultMusic).not.toHaveBeenCalled();
+    expect(host.bag.items).toEqual([{ id: 'RARE_CANDY', count: 1 }]);
+  });
+
+  it('a real starter Pikachu refuses the Thunder Stone without entering evolution', async () => {
+    const pikachu = createPokemon('PIKACHU', 5, 'SPARKY')!;
+    pikachu.otId = getPlayerId(); pikachu.otName = getPlayerName();
+    const printed = vi.spyOn(host.textBox, 'printStandalone');
+    beginFieldItem('THUNDER_STONE', pikachu);
+    for (let frame = 0; frame < 800 && host.bagMenu.medicineOpen; frame++) {
+      const held = frame % 4 === 0 ? ['a', 'b'] : [];
+      for (const key of buttons) input.setKey(key, held.includes(key));
+      input.updateInput(); host.gameTick(); host.checkUiEntry();
+      await Promise.resolve();
+    }
+    expect(playPikachuSoundClip).toHaveBeenCalledWith(28);
+    expect(printed.mock.calls.some(([request]) => 'program' in request && request.program === 'RefusingText')).toBe(true);
+    expect(pikachu.species.name).toBe('Pikachu');
+    expect(host.bag.items).toEqual([{ id: 'THUNDER_STONE', count: 2 }]);
   });
 
   it('Rare Candy drives the real cancellable field presentation and still consumes one candy', async () => {
@@ -953,11 +1181,12 @@ describe('V2c CP4 through main', () => {
     setBattleAndStartSavedMenuItem(2);
     const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
     r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24); r.step('a');
+    const printed = vi.spyOn(host.textBox, 'printStandalone');
     let sawPresentation = false, sawStopped = false;
     for (let frame = 0; frame < 1500 && host.bagMenu.medicineOpen; frame++) {
       r.step(...(frame % 4 === 0 ? ['a', 'b'] as const : []));
       sawPresentation ||= host.bagMenu.stoneEvolutionVisible;
-      sawStopped ||= host.evolutionText.includes('stopped evolving!');
+      sawStopped ||= printed.mock.calls.some(([request]) => 'program' in request && request.program === 'StoppedEvolvingText');
       await Promise.resolve();
     }
     expect(sawPresentation).toBe(true);
@@ -966,7 +1195,32 @@ describe('V2c CP4 through main', () => {
     expect(weedle.species.name).toBe('Weedle');
     expect(host.bag.items).toEqual([{ id: 'RARE_CANDY', count: 1 }]);
     expect(host.bagMenu.medicineOpen).toBe(false);
-    expect(playDefaultMusic).toHaveBeenCalled();
+    expect(playDefaultMusic).toHaveBeenCalledTimes(1);
+  });
+
+  it('Rare Candy evolves through TryEvolvingMon and learns the evolved species move', async () => {
+    const caterpie = createPokemon('CATERPIE', 6)!;
+    caterpie.moves = [{ id: 'TACKLE', pp: 35, maxPp: 35 }];
+    host.playerParty.push(caterpie);
+    host.bag.items = [{ id: 'RARE_CANDY', count: 2 }];
+    setBattleAndStartSavedMenuItem(2);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a');
+    r.wait(16); r.step('a'); r.wait(3); r.step('a'); r.wait(24); r.step('a');
+    for (let frame = 0; frame < 1600 && host.bagMenu.medicineOpen; frame++) {
+      r.step(...(frame % 4 === 0 ? ['a'] as const : []));
+      await Promise.resolve();
+    }
+    expect(caterpie.level).toBe(7);
+    expect(caterpie.species.name).toBe('Metapod');
+    expect(caterpie.nickname).toBe('METAPOD');
+    expect(caterpie.moves.map(move => move.id)).toContain('HARDEN');
+    expect(isOwned(caterpie.species.id)).toBe(true);
+    expect(isSeen(caterpie.species.id)).toBe(true);
+    expect(host.bag.items).toEqual([{ id: 'RARE_CANDY', count: 1 }]);
+    expect(host.bagMenu.medicineOpen).toBe(false);
+    expect(playDefaultMusic).toHaveBeenCalledTimes(1);
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+    expect(host.playerParty.find(mon => mon.species.id === 11)).toMatchObject({ species: { id: 11 }, nickname: 'METAPOD' });
   });
 
   it.each([
@@ -1279,66 +1533,24 @@ describe('Map-music CP3 through the real main paths (note 63 §10)', () => {
     expect(order(updateMusic6Times)).toBeLessThan(order(playDefaultMusicFadeOutCurrent));
   });
 
-  it('a battle return through the whole evolution queue requests the fade only after the last evolution', () => {
+  it('a completed session outcome returns directly to the battle return phase', () => {
     const mon = createPokemon(25, 5)!; host.playerParty.push(mon);
     pinOverworldRandom(0);
     host.session = finishedBattle(); host.gameTick();
-    // Whatever the queue holds, nothing asks for the map song before the queue is exhausted.
-    if (host.state === 'evolution') expect(playDefaultMusicFadeOutCurrent).not.toHaveBeenCalled();
-    else {
-      for (let i = 0; i < 10; i++) host.gameTick(); // V5b: the song is requested at D+10
-      expect(playDefaultMusicFadeOutCurrent).toHaveBeenCalledExactlyOnceWith('pallettown', true);
-    }
+    expect(host.state).toBe('battle_return');
+    expect(mon.species.id).toBe(25);
+    for (let i = 0; i < 10; i++) host.gameTick(); // V5b: the song is requested at D+10
+    expect(playDefaultMusicFadeOutCurrent).toHaveBeenCalledExactlyOnceWith('pallettown', true);
   });
 
-  it('a battle return with evolutions requests the fade once, only after the whole queue has ended', async () => {
-    host.playerParty.push(createPokemon(16, 18)!); // Pidgey L18 evolves
+  it('a completed battle session does not start a second evolution at field return', async () => {
+    const mon = createPokemon(16, 18)!; host.playerParty.push(mon); // The real session owns battle evolution.
     host.session = finishedBattle(); host.gameTick();
-    expect(host.state).toBe('evolution');
-    expect(playDefaultMusicFadeOutCurrent).not.toHaveBeenCalled();
-    for (let i = 0; i < 6000 && host.state === 'evolution'; i++) {
-      input.setKey('b', i % 2 === 0); input.setKey('a', i % 2 === 0); input.updateInput(); // B cancels the evolution, A dismisses it
-      host.gameTick(); await Promise.resolve();
-    }
-    input.setKey('b', false); input.setKey('a', false); input.updateInput();
     expect(host.state).toBe('battle_return');
-    expect(playDefaultMusicFadeOutCurrent).not.toHaveBeenCalled();
+    expect(mon.species.id).toBe(16);
     for (let i = 0; i < 10; i++) host.gameTick(); // V5b: the song is requested at D+10
     expect(playDefaultMusicFadeOutCurrent).toHaveBeenCalledExactlyOnceWith('pallettown', true);
     expect(order(updateMusic6Times)).toBeLessThan(order(playDefaultMusicFadeOutCurrent));
-  });
-
-  // V5e checkpoint-02 (note 96). evos_moves.asm:118-151, 296: IsEvolvingText, EvolvedText and StoppedEvolvingText
-  // print wStringBuffer, the nickname as the record holds it; IntoText prints GetName's MonsterNames entry.
-  const evolutionTexts = async (keys: GameButton[]) => {
-    host.session = finishedBattle(); host.gameTick();
-    expect(host.state).toBe('evolution');
-    const seen: string[][] = [[...host.evolutionText]];
-    for (let i = 0; i < 6000 && host.state === 'evolution'; i++) {
-      for (const key of keys) input.setKey(key, i % 2 === 0);
-      input.updateInput(); host.gameTick(); await Promise.resolve();
-      if (host.evolutionText.join('|') !== seen[seen.length - 1].join('|')) seen.push([...host.evolutionText]);
-    }
-    for (const key of keys) input.setKey(key, false);
-    input.updateInput();
-    expect(host.state).toBe('battle_return');
-    return seen;
-  };
-  it.each([
-    [16, 18, 'Birdy', 'PIDGEOTTO', 'Birdy'],
-    [16, 18, undefined, 'PIDGEOTTO', 'PIDGEOTTO'],
-    [29, 16, undefined, 'NIDORINA', 'NIDORINA'],
-    [32, 16, undefined, 'NIDORINO', 'NIDORINO'],
-    [29, 16, 'Nidoran-F', 'NIDORINA', 'Nidoran-F'],
-  ] as const)('the evolution of dex %i at level %i named %s prints its name as stored and into %s', async (dex, level, typed, into, after) => {
-    const mon = createPokemon(dex, level, typed)!, name = mon.nickname; host.playerParty.push(mon);
-    expect(await evolutionTexts(['a'])).toEqual([[`What? ${name}`, 'is evolving!'], [`${name} evolved`, `into ${into}!`]]);
-    expect(mon.nickname).toBe(after);
-  });
-  it.each([[16, 18, 'Birdy'], [29, 16, undefined]] as const)('a cancelled evolution of dex %i at level %i named %s prints its name as stored', async (dex, level, typed) => {
-    const mon = createPokemon(dex, level, typed)!, name = mon.nickname; host.playerParty.push(mon);
-    expect(await evolutionTexts(['a', 'b'])).toEqual([[`What? ${name}`, 'is evolving!'], [`Huh? ${name}`, 'stopped evolving!']]);
-    expect(mon.nickname).toBe(name); expect(mon.species.id).toBe(dex);
   });
 
   it('Mom heal: the jingle is a PN request, and her restoration is the PN entry for the map song', async () => {

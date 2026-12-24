@@ -85,6 +85,11 @@ interface SaveFields {
   toggleableObjectFlags?: number[];
   /** Number of map rows represented in toggleableObjectFlags; absent on saves before D4 checkpoint-06a. */
   toggleableObjectCount?: number;
+  /** Daycare SRAM bytes; absent on older saves means an unused, empty Daycare. */
+  dayCareInUse?: boolean;
+  dayCareMonName?: string;
+  dayCareMonOT?: string;
+  dayCareMon?: SavedMonBytes;
 }
 
 type LegacyBoxedPokemon = Omit<BoxedPokemon, 'sleepTurns'> & { sleepTurns?: number };
@@ -175,6 +180,7 @@ export function saveGame(
   warpOrigin: { mapName: string; warpId: number } | null = null,
   playerCoins = 0,
   toggleableObjectCount?: number,
+  daycare?: { inUse: boolean; name: string; ot: string; mon: BoxedPokemon | null },
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -187,6 +193,10 @@ export function saveGame(
     money,
     playerCoins,
     toggleableObjectCount,
+    dayCareInUse: daycare?.inUse,
+    dayCareMonName: daycare?.name,
+    dayCareMonOT: daycare?.ot,
+    dayCareMon: daycare?.mon ? serializeBoxed(daycare.mon) : undefined,
     defeatedTrainers: [...defeatedTrainers],
     eventFlags,
     pcItems: pcItems?.map(i => ({ id: i.id, count: i.count })),
@@ -244,6 +254,16 @@ export function restoreBoxes(saved:SaveData):BoxedPokemon[][] {
     moves:mon.moves.map(move=>({...move})),statExp:mon.statExp?[...mon.statExp]:undefined,
   })));
   return saved.pcBoxes.map(box=>box.map(bytes=>boxRecordToPokemon(decodeBoxMon(readStored(bytes,BOX),0))));
+}
+
+export function restoreDaycare(saved: SaveData): { inUse: boolean; name: string; ot: string; mon: BoxedPokemon | null } {
+  const record = saved.version === 2 ? saved.dayCareMon : undefined;
+  return {
+    inUse: saved.version === 2 && (saved.dayCareInUse ?? false),
+    name: saved.version === 2 ? saved.dayCareMonName ?? '' : '',
+    ot: saved.version === 2 ? saved.dayCareMonOT ?? '' : '',
+    mon: record ? boxRecordToPokemon(decodeBoxMon(readStored(record, BOX), 0)) : null,
+  };
 }
 
 export function restoreBag(saved: SaveData): Bag {

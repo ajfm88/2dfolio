@@ -271,6 +271,14 @@ export class TextBox {
     this.textComplete = false;
     this.start(this.printing(source, { box: 'new', ...opts }));
   }
+  /** PrintText_NoCreatingTextBox: reuse the current text tile map and border without
+   * opening a box or running PrintText's new-box Delay3. */
+  printIntoExistingBox(source: TextSource, opts: TextRunnerOptions & { bindings?: TextBindings; noDelay?: boolean } = {}): void {
+    if (!this.screen || !this.border) throw new Error('PrintText_NoCreatingTextBox requires a retained text box');
+    this.mode = 'printText'; this._active = true; this.complete = false; this.textComplete = false;
+    this.finalWait = false; this.frame = 0; this.closeSequence = null; this.windowOff = false; this.closeStart = null;
+    this.start(this.printing(source, { box: 'keep', ...opts }));
+  }
   private *printing(source: TextSource, opts: TextRunnerOptions & { box?: 'new' | 'keep'; bindings?: TextBindings;
     noDelay?: boolean; asmEntry?: TextAsmEntry }): Generator<void> {
     const screen = this.screen!;

@@ -72,6 +72,8 @@ export class Player {
   private bikeSheet: HTMLCanvasElement | null = null;
   private shadowSheet: HTMLCanvasElement | null = null;
   private shadowCanvas: HTMLCanvasElement | null = null;
+  private fishingYOffset: 0 | 1 = 0;
+  private fishingAnimationActive = false;
 
   /** True for the pass that completed a step. */
   justFinishedStep = false;
@@ -131,6 +133,11 @@ export class Player {
     this.bikeSheetShown = isBikeRiding();
     this.spriteSheet = this.bikeSheetShown ? this.bikeSheet : this.walkingSheet;
   }
+
+  get walkingSpriteSheet(): HTMLCanvasElement | null { return this.walkingSheet; }
+  setFishingYOffset(value: 0 | 1): void { this.fishingYOffset = value; }
+  setFishingAnimationActive(active: boolean): void { this.fishingAnimationActive = active; }
+  get isFishingAnimationActive(): boolean { return this.fishingAnimationActive; }
 
   /** Which sheet the last LoadPlayerSpriteGraphics chose (tests pin when the reload happens). */
   private bikeSheetShown = false;
@@ -226,7 +233,7 @@ export class Player {
   get startedFollowStep(): boolean { return this.walk.startedFollowStep; }
   finishLanding(): void { this.walk.finishLanding(); }
   /** Moving, a ledge hop, or an active/completing spinner simulation. */
-  get isBusy(): boolean { return this.walk.busy || this.spinnerJoypad !== null || this.spinnerCompletionPass; }
+  get isBusy(): boolean { return this.walk.busy || this.spinnerJoypad !== null || this.spinnerCompletionPass || this.fishingAnimationActive; }
   get tileX(): number { return Math.round(this.x / TILE_SIZE); }
   get tileY(): number { return Math.round(this.y / TILE_SIZE); }
   /** wXCoord/wYCoord change at step end, never as the pixels interpolate. */
@@ -544,7 +551,7 @@ export class Player {
 
     const screenX = this.x - cameraX;
     // -4px offset matches original GB sprite positioning; a hop adds the jump table's Y
-    const screenY = this.y - cameraY - 4 + this.walk.hopOffset;
+    const screenY = this.y - cameraY - 4 + this.walk.hopOffset + this.fishingYOffset;
     const imageDirection = this.spinnerImageDirection;
     const frame = FRAMES[imageDirection];
     const { walking, mirrored } = walkFrame(imageDirection, this.walk.anim.frame);

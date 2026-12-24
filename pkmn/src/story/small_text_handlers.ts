@@ -12,6 +12,7 @@ import { TOGGLE } from '../overworld/toggleable_objects';
 import { currentOverworldRandom } from '../overworld/overworld_random';
 import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
 import { nameRaterText } from './name_rater';
+import { daycareGentlemanText } from './daycare';
 
 const print = (program: string, bindings?: Extract<ScriptCommand, { type: 'printText' }>['bindings']): ScriptCommand =>
   ({ type: 'printText', program, ...(bindings ? { bindings } : {}) });
@@ -147,6 +148,7 @@ export function girlText(ctx: TextHandlerContext): ScriptCommand[] {
 }
 
 registerTextHandler('Route2TradeHouse', 2, ctx => tradeDialogue(1, ctx.party));
+registerTextHandler('Daycare', 1, daycareGentlemanText);
 // C1 checkpoint-01: the little girl's RICKY trade (trades.asm, index 9). Its source handler ends with a bare text_end.
 registerTextHandler('UndergroundPathRoute5', 1, ctx => tradeDialogue(9, ctx.party));
 registerTextHandler('RedsHouse1F', 1, momText);

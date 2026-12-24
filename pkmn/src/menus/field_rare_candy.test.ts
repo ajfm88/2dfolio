@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BagSession } from './bag';
-import { applyFieldRareCandy, rareCandyEvolution } from './field_rare_candy';
+import { applyFieldRareCandy } from './field_rare_candy';
 import { createFieldLearnMove, type FieldLearnMove } from './field_learn_move';
 import { getTextPrograms, loadTextPrograms } from '../text/program_data';
 import { TextBox, initTextSystem, setTextSpeed } from '../text/textbox';
@@ -9,8 +9,6 @@ import { Bag, ITEM_USE_ROUTINE, PARTY_MENU_ITEMS } from '../items';
 import { createPokemon, getMove, loadBattleData } from '../battle/data';
 import { loadBattleBridgeData } from '../battle/battle_bridge';
 import { loadTrainerSpeciesData } from '../battle/battle_trainer_data';
-import { applyEvolution, type EvolutionCandidate } from '../battle/evolution';
-import { POKEDEX_ORDER } from '../battle/battle_state';
 import type { BattlePokemon } from '../battle/types';
 import type { FieldEvolutionPort } from './field_stone';
 import { getPikachuHappiness, resetPikachuHappiness } from '../pikachu/pikachu_happiness';
@@ -47,13 +45,12 @@ beforeEach(() => {
 });
 
 function mon(name: string, level: number): BattlePokemon { return createPokemon(name, level)!; }
-function port(cancel = false) {
+function port(frames = 1) {
   return {
-    present: vi.fn(function* (candidate: EvolutionCandidate, force = true) {
-      yield;
-      if (!cancel || force) applyEvolution(candidate.pokemon, candidate.targetSpecies);
+    present: vi.fn(function* (..._args: Parameters<FieldEvolutionPort['present']>) {
+      for (let frame = 0; frame < frames; frame++) yield;
     }),
-    render: vi.fn(), playDefaultMusic: vi.fn(),
+    render: vi.fn(),
   } satisfies FieldEvolutionPort;
 }
 function rig(pokemon: BattlePokemon, evolution = port()) {
@@ -161,13 +158,13 @@ describe('ItemUseMedicine .useRareCandy', () => {
     r.session.renderMedicine(); expect(learner.render).toHaveBeenCalled();
     expect(vi.mocked(drawText).mock.calls.some(call => String(call[0]).includes('PIKACHU'))).toBe(true);
     expect(vi.mocked(drawScreenTile).mock.calls.some(call => call[1] === 9 * 8 && call[2] === 2 * 8)).toBe(true);
-    r.frame(); expect(r.bag.items[0].count).toBe(1);
+    until(r, () => r.bag.items[0].count === 1);
     const known = mon('Pikachu', 25);
     known.species = pokemon.species;
     known.moves = [{ id: 'THUNDERBOLT', pp: 15, maxPp: 15 }];
     const skip = rig(known); open(skip); throughStats(skip);
     expect(createFieldLearnMove).toHaveBeenCalledTimes(1);
-    expect(skip.bag.items[0].count).toBe(1);
+    until(skip, () => skip.bag.items[0].count === 1);
   });
 
   it('sets the starter thunder-move mood only after the move is learned', async () => {
@@ -182,26 +179,22 @@ describe('ItemUseMedicine .useRareCandy', () => {
     expect(getPikachuSpawnState()).toBe(3);
   });
 
-  it('uses the internal species byte as wCurItem; no stone species matches its own stone', () => {
-    const growlithe = mon('Growlithe', 20);
-    expect(POKEDEX_ORDER.indexOf(growlithe.species.id) + 1).toBe(0x21); // THUNDER_STONE's byte
-    expect(growlithe.species.evolutions.find(row => row.method === 'item')?.param).toBe('FIRE_STONE');
-    for (const name of ['Pikachu', 'Nidorina', 'Nidorino', 'Clefairy', 'Vulpix', 'Jigglypuff',
-      'Gloom', 'Growlithe', 'Poliwhirl', 'Weepinbell', 'Shellder', 'Exeggcute', 'Staryu', 'Eevee']) {
-      const pokemon = mon(name, 20);
-      expect(rareCandyEvolution(pokemon, 0), name).toBeNull();
-    }
-    expect(rareCandyEvolution(mon('Weedle', 7), 0)?.targetSpecies.name).toBe('Kakuna');
+  it('hands level eligibility to TryEvolvingMon with Rare Candy in wCurItem and B cancel enabled', () => {
+    const evolution = port(), r = rig(mon('Weedle', 6), evolution); open(r); throughStats(r);
+    until(r, () => r.session.stoneEvolutionVisible);
+    expect(evolution.present.mock.calls[0].slice(0, 4)).toEqual([[r.pokemon], 0, 0x28, false]);
+    r.press('b'); r.frame(); r.release(); r.frames(3);
+    expect(r.pokemon.species.name).toBe('Weedle'); // The shared program, not the caller, writes species.
+    expect(r.bag.items[0].count).toBe(1);
   });
 
-  it.each([true, false])('level evolution allows B cancel=%s and consumes the candy', cancel => {
-    const evolution = port(cancel), r = rig(mon('Weedle', 6), evolution); open(r); throughStats(r);
+  it('calls the shared eligibility walk after a Rare Candy that cannot evolve', () => {
+    const evolution = port(), r = rig(mon('Pikachu', 6), evolution); open(r); throughStats(r);
     until(r, () => r.session.stoneEvolutionVisible);
-    expect(evolution.present).toHaveBeenCalledWith(expect.anything(), false);
-    r.press('b'); r.frame(); r.release(); r.frames(3);
-    expect(r.pokemon.species.name).toBe(cancel ? 'Weedle' : 'Kakuna');
+    expect(evolution.present.mock.calls[0].slice(0, 4)).toEqual([[r.pokemon], 0, 0x28, false]);
+    r.frames(3);
+    expect(r.pokemon.species.name).toBe('Pikachu');
     expect(r.bag.items[0].count).toBe(1);
-    expect(evolution.playDefaultMusic).toHaveBeenCalledTimes(1);
   });
 
   // Grok §75 blocker 1: cp CALCIUM + 1 / jr nc, .noHappinessBoost skips USEDITEM for RARE_CANDY ($28); only LEVELUP runs.

@@ -1566,6 +1566,18 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       break;
     }
 
+    case 'reconcilePikachuParty':
+      // The next PrintText's UpdateSprites (home/window.asm:287), with the font loaded: ShouldPikachuSpawn
+      // hides an ineligible Pikachu (.dont_spawn), and TrySpawnPikachu places an eligible hidden one from
+      // wPikachuSpawnState (CalculatePikachuSpawnCoordsAndFacing), as the PC's storage return does.
+      if (pikachuFollower) {
+        if (!shouldPikachuFollow(playerParty)) pikachuFollower.visible = false;
+        pikachuFollower.reconcileStorageParty(playerParty);
+        fontLoadedUpdateSprites(player, deps.gameMap, (x, y) => uiTiles.tileAt(x, y), pikachuFollower);
+      }
+      advanceScript(activeScript);
+      break;
+
     case 'jigglypuffSpin': {
       if (!scriptJigglypuffSpin) {
         const npc = lookupNpc(cmd.npcId, npcs);

@@ -6,9 +6,10 @@ import { soundFinished } from '../audio/sound_wait';
 import { musicIdentity, MOVE_SFX_FILES, SFX_IDS, sfxNameForSound, textSoundId } from '../audio/sound_ids';
 import { CRY_SFX_END } from '../audio/low_health_alarm';
 import { playCryProgram } from '../audio/cries';
+import { textBgTransfer } from '../text/bg_transfer';
 import { CRY_SFX_START } from '../audio/sfx_modifiers';
 import * as input from '../input';
-import { isPassPressed } from '../input';
+import { isHeld, isPassPressed } from '../input';
 import type { TextDisplayHost } from '../text/textbox';
 import { BattleAudio, type BattleSfx } from './battle_audio';
 import { A, BattleState, battleContext, charmapByte, indexToPokedex, NAME_BUFFER_LENGTH, NAME_LENGTH, POKEDEX_ORDER } from './battle_state';
@@ -67,6 +68,7 @@ import { registerMedicineBattleItemBody } from './battle_item_medicine';
 import { createMedicineItemEnvironment } from './battle_item_medicine_env';
 import { registerPPBattleItemBody } from './battle_item_pp';
 import { registerBallBattleItemBody } from './battle_item_ball';
+import { evolutionAfterBattle } from './evolution_after_battle';
 import type { SfxData } from '../audio/sfx_engine';
 import type { BattlePokemon } from './types';
 import type { TextBox } from '../text/textbox';
@@ -90,7 +92,7 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
     const pictures = loadBattleRenderTiles(async file => {
       const image = await decode(file); if (file === 'gfx/battle/balls.png') balls = image; return image;
     });
-    const names = [...new Set([...Object.keys(HOST_SOUNDS), ...Object.values(MOVE_SFX_FILES), 'level_up', 'get_item1'])];
+    const names = [...new Set([...Object.keys(HOST_SOUNDS), ...Object.values(MOVE_SFX_FILES), 'level_up', 'get_item1', 'get_item2'])];
     // Committed map JSON supplies tilesets without changing BattleWorld or duplicating its map inventory.
     const maps = loadBattleBridgeData().then(() => Promise.all(battleMapNames().map(async name => {
       const response = await fetch(`maps/${name}.json`);
@@ -134,6 +136,12 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
     data = { renderTiles, pokeballTiles: balls!, sounds: soundsByName, cries, itemSounds, mapTilesets: new Map(mapTilesets), flute,
       moveAnimationTiles, moveAnimationTiles1, moveSoundRows, moveSounds, monsterSprite, animations: animationData };
   })();
+}
+
+/** Loaded battle picture/font sheets shared by field-side evolution presentations. */
+export function battleSessionRenderTiles(): BattleRenderTiles {
+  if (!data) throw new Error('battle session data not loaded');
+  return data.renderTiles;
 }
 
 export function tradeAnimationData() {
@@ -406,7 +414,50 @@ export function createBattleSession(world: BattleWorld, deps: BattleSessionDeps)
       // SetEnemyTrainerToStayAndFaceAnyDirection: live map sprite, checkpoint-09's owner.
       yield* host.waitForSound();
     },
-    evolutionAfterBattle: function* () { /* 09 applies the outcome's retained evolution flags. */ },
+    evolutionAfterBattle: function* (s) {
+      yield* evolutionAfterBattle(s, {
+        screen,
+        printText: (label, bindings) => host.printText(label, bindings),
+        printTextNoCreatingTextBox: function* (label, bindings) {
+          const entry = { label, complete: false }; textLog.push(entry);
+          yield* video.printTextNoCreatingTextBox(label, bindings);
+          entry.complete = true;
+        },
+        playSfx(id) {
+          const file = sfxNameForSound(id, audio.audioBank);
+          const body = file ? assets.sounds.get(file) : undefined;
+          if (!file || !body) throw new BattleUnsupportedState(`evolution SFX ${audio.audioBank}:$${id.toString(16)}`);
+          audio.play({ id, data: body.data });
+        },
+        playMusic(name) {
+          const identity = musicIdentity(name);
+          if (!identity) throw new BattleUnsupportedState(`evolution music ${name}`);
+          owners.banks.playMusic(identity);
+        },
+        stopAllMusic: () => owners.banks.stopAllMusic(),
+        cry: species => host.voice.cry(species),
+        waitForSound: () => host.waitForSound(),
+        readJoypadLowSensitivity(current) {
+          input.readJoypad();
+          const fresh = (isPassPressed('a') ? 1 : 0) | (isPassPressed('b') ? 2 : 0);
+          const held = (isHeld('a') ? 1 : 0) | (isHeld('b') ? 2 : 0);
+          let reported = current.mem[A.hJoy7] ? held : fresh;
+          if (current.mem[A.hJoy7] && !fresh && !current.mem[D.hJoy5 + 1]) reported &= ~3;
+          current.mem[D.hJoy5] = reported;
+          return reported;
+        },
+        setAutoBGTransfer(enabled) {
+          textBgTransfer.enabled = enabled;
+          s.mem[D.hAutoBGTransferEnabled] = Number(enabled);
+        },
+        clearSprites,
+        clearScreen: () => clearScreen(),
+        // ReloadTilesetTilePatterns still occurs after cancel in the ROM. The battle renderer
+        // owns an isolated sheet, so overworld tile pixels have no battle-screen write here.
+        *reloadTilesetTilePatterns() {},
+        learnMove: current => host.learnMove(current),
+      });
+    },
     learnMove: unboundPort, useItem: unboundPort, partyMenu: unboundPort, switchPlayerMon: unboundPort,
   };
   bindLearnMove(host, host);

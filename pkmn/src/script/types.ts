@@ -175,6 +175,9 @@ export type ScriptCommand = (
   // A branch on the starter at the moment it runs: IsStarterPikachuAliveInOurParty, and
   // CheckPikachuFollowingPlayer. following: true = require enabled; false = require disabled.
   | { type: 'ifStarterPikachu'; then: ScriptCommand[]; following?: boolean }
+  /** A field handler removed party members; UpdateSprites' ordinary .dont_spawn result. */
+  /** Immediately before a PrintText: that PrintText's UpdateSprites, for the follower after a party change. */
+  | { type: 'reconcilePikachuParty' }
   // DisplayPokemonCenterDialogue_: map + following bit only; returns before the heal path.
   | { type: 'ifPewterPikachuAsleep'; then: ScriptCommand[] }
   | { type: 'jigglypuffSpin'; npcId: string }

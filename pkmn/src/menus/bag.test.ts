@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BagSession } from './bag';
+import { BagSession, type FieldFishingPort } from './bag';
 import { TextBox, initTextSystem, setTextSpeed } from '../text/textbox';
 import { textBgTransfer } from '../text/bg_transfer';
 import { loadTextPrograms } from '../text/program_data';
@@ -194,9 +194,8 @@ describe('StartMenu_Item', () => {
     expect(menu.frame()).toBe('open');
     expect(menu.bag.items).toEqual([{ id: 'BICYCLE', count: 1 }]);
   });
-  // C1 checkpoint-04: ItemUseOldRod (fishing) is E2. Until then USE on the rod falls through to the gap branch: no text, no
-  // consumption, and the bag stays open on its list.
-  it('USE on the Old Rod prints nothing, consumes nothing and leaves the bag open', () => {
+  // Standalone BagSession calls have no overworld port; main.ts installs the real field fishing port.
+  it('does not start the Old Rod without a field fishing context', () => {
     const menu = rig([{ id: 'OLD_ROD', count: 1 }]);
     menu.session.open(menu.bag);
     menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
@@ -205,13 +204,39 @@ describe('StartMenu_Item', () => {
     expect(menu.textBox.active).toBe(false);
     expect(menu.frame()).toBe('open');
   });
-  it('USE on the Super Rod keeps the same E2 fishing gap and leaves the bag open', () => {
+  it('does not start the Super Rod without a field fishing context', () => {
     const menu = rig([{ id: 'SUPER_ROD', count: 1 }]);
     menu.session.open(menu.bag);
     menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
     menu.frames(200);
     expect(menu.bag.items).toEqual([{ id: 'SUPER_ROD', count: 1 }]);
     expect(menu.textBox.active).toBe(false);
+    expect(menu.frame()).toBe('open');
+  });
+  it('rejects the Super Rod in battle with ItemUseNotTime and leaves it in the bag', () => {
+    const menu = rig([{ id: 'SUPER_ROD', count: 1 }]);
+    const getState = vi.fn(() => ({
+      mapName: 'PalletTown', tileset: 'OVERWORLD', tileInFront: 0x14,
+      facing: 'down' as const, surfing: false, inBattle: true,
+    }));
+    const reloadOverworldData = vi.fn();
+    const random = vi.fn((_carryIn: 0 | 1) => 0);
+    const fishing: FieldFishingPort = {
+      getState, reloadOverworldData, random, beginAnimation: vi.fn(),
+      beginCastSprites: vi.fn(), finishAnimation: vi.fn(),
+    };
+    menu.session.open(menu.bag, [], {
+      mapName: 'PalletTown', tileset: 'OVERWORLD', onEscapeRopeStart: vi.fn(), fishing,
+    });
+    menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('').toLowerCase()).toContain("this isn't the");
+    expect(getState).toHaveBeenCalledTimes(1);
+    expect(reloadOverworldData).not.toHaveBeenCalled();
+    expect(random).not.toHaveBeenCalled();
+    expect(playSFX).not.toHaveBeenCalled();
+    expect(menu.bag.items).toEqual([{ id: 'SUPER_ROD', count: 1 }]);
+    vi.mocked(isHeld).mockReturnValue(true); menu.frame(); vi.mocked(isHeld).mockReturnValue(false);
     expect(menu.frame()).toBe('open');
   });
   it('waits 30 frames after Escape Rope starts, consumes one, and signals START close', () => {

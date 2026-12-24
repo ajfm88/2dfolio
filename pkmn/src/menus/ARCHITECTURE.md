@@ -637,9 +637,13 @@ harmless there. Daycare and the Name Rater's party lists are not ported.
 `StatusScreenSession` owns a nested save/clear/restore for its full page sequence, including status pages
 opened outside the party screen. `PokedexMenu` gates only DATA pages; its list and area views keep the map animation
 live. Main reloads map tile patterns on returns corresponding to `ReloadMapData` in the cartridge.
-Evolution screens suspend the flag. `TryEvolvingMon` falls through into `EvolutionAfterBattle`, which pushes the flag
-on entry and pops it at `.done` (`evos_moves.asm:2-14, :252`) before the link-state check, so `main.ts` restores it
-on every path: battle, the field stone or Rare Candy, and the in-game trade (`updateEvolution`'s unconditional restore).
+Field item and trade callers build the shared WRAM state in `battle/field_evolution.ts` and call
+`TryEvolvingMon` in `battle/evolution_after_battle.ts`. The program saves the current `hTileAnimations`
+value at entry, `EvolveMon` clears it for the movie, and `.done` restores it. The field bridge seeds that
+byte from the live map and mirrors both program writes back to the tile-animation owner. This is separate
+from the party menu's own flag suspension, which ends before the item takes effect. Field rendering draws
+only the shared screen's nonblank tiles over the existing menu/trade view, so the movie's top 12-row clear
+retains the lower rows.
 The 3,071st loop frame starts the idle reset: `fadeOutAndStopMusic($0C)`, a spin until the fade ends (104 frames),
 then `'reset'`, which main answers with `cartridgeInit(previous)` (Random's bytes and the transfer clear, then
 the boot path above, including StopAllSounds at tick 10, then `start()`). The main menu's B calls `display()`: the build without `PrepareTitleScreen`, on a fresh model, with
@@ -712,3 +716,50 @@ The Prize Room has its own `prizeRoomCoinBoxLayout`: `TextBoxBorder` at (11,0), 
 ## Slot machine screen, bet and spin (D4 checkpoint-03a)
 
 `SlotMachineScreen` consumes the ROM-extracted `$00–$40` BG tile bytes, `$00–$1b` OBJ copy, 20×12 map, three byte-indexed wheels and four palette rows. Construction draws the initial OAM at offset `$1c`, then models the 20-byte WRAM clear: offsets are zero while those first OAM entries remain visible. The renderer tests the tilemap, OAM coordinates/attributes, BG priority, labels, cursor, number padding and ball rows. `SlotMachineSession` owns the three-item bet menu and `MainSlotMachineLoop`; 20 opening passes take two frames each, followed by one input frame and a two-frame delay per spin pass. Fresh A presses request each stop; a held A does not repeat with the slot caller's `hJoy7 = 0` behavior. The slot state keeps the retained `TextBox` transfer running outside its text phases so messages remain visible while menus and wheels update. The 03a `.noMatch` path is explicit: “Not this time!” is printed, then the out-of-coins delay or “One more go?”; the yes/no menu clears no-text-delay, and a later 03b replaces the stand-in with matches and payouts.
+
+## Rod field USE (E2 checkpoint-01)
+
+BagSession routes OLD, GOOD and SUPER ROD field uses through a FishingInit port. Refusals print ItemUseNotTimeText and return to the open item list without consuming the rod. A valid cast reloads the field view, prints ItemUseText00, starts heal_ailment and Pikachu's mood writes, then waits 80 frames before the shared animation starts. FishingAnimation advances only while the fishing-response text is not printing, so the prompt can finish and close START. A bite stores its species and level until the normal item-menu close hand-off; the main loop then starts the standard wild battle. No-row Super Rod responses and no-nibble results close back to the field without an encounter.
+
+## Field evolution item ownership (E2 checkpoint-02b)
+
+`field_stone.ts` keeps the menu eligibility check and item-to-WRAM byte mapping;
+`field_medicine.ts` passes the live party, slot, stone byte and Force flag to the
+shared evolution port. Rare Candy still owns its pre-evolution level move and
+happiness writes, then always calls the shared eligibility walk. The adapter hands
+its post-evolution level move to the existing `FieldLearnMove` UI on the cleared
+screen. Party species/stats/nickname and Pokédex ownership are written by the
+shared evolution program; each bag caller removes its own item once after return.
+
+## Field PP UP (E2 checkpoint-04)
+
+`BagSession` routes PP UP through the party item menu. `FieldMedicine` uses
+`RaisePPWhichTechniqueText` and the type-2 move selector; B from that selector
+reopens the party list, and a maxed move prints `PPMaxedOutText` before repeating
+the raise prompt and move selector for the same Pokémon. The field adapter
+`applyFieldPP` encodes the selected mon through the shared party codec, increments
+the selected move's packed PP Up count, and uses the battle `AddBonusPP` port with
+`wUsingPPUp = 1`, so only that move's current PP gets one capped bonus. Decoding
+writes both live `pp` and `maxPp`; the next save re-encodes the count from `maxPp`.
+The PP UP item is removed only on success, and field use plays `heal_ailment`
+before `PPIncreasedText`. Battle dispatch remains `ItemUseNotTime`.
+
+The PP prompt ("Raise PP…" or "Restore PP of which technique?") ends in `done`, so
+its box stays on screen: `.relearnmenu` draws only the move box at (4,7), whose bottom
+border takes row 12. During `pp-move` the medicine draws `textBox.renderRetained()`,
+then the move tiles over it (note 355 §24). Until E2 checkpoint-04 the Ether path
+dismissed the box and left an empty frame.
+
+During field animation, `renderFieldEvolutionOverlay` draws the shared `BattleScreen`'s
+visible cells over the field screen (the party menu, or the trade's screen), after
+painting the rows the program has blanked in the palette's colour 0: rows 0–11 from
+the pre-movie `ClearScreenArea` on, all 18 from `ClearScreen` on (`blankRows`; note 355
+§16). Each serviced frame runs the display's `vblank` with `ownsTransferClock = false`:
+the bag or trade return already ticks the shared transfer clock, so the display copies
+that frame's BG third without a second tick. Held palette frames run none. In the
+medicine view the overlay is drawn before `FieldLearnMove`, whose menus sit on the
+cleared screen.
+The field host accounts for `DisableLCD`'s deferred VBlank with one serviced frame
+when a non-trade success or cancel reloads tile patterns. Trade entries skip that
+reload; `TradeReturnProgram` clears the link state and requests default map music
+once before the existing field restore.

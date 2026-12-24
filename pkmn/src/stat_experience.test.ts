@@ -7,7 +7,6 @@ vi.mock('./battle', async () => {
 import { createPokemon, loadBattleData } from './battle/data';
 import { loadTrainerSpeciesData } from './battle/battle_trainer_data';
 import { loadBattleBridgeData } from './battle/battle_bridge';
-import { applyEvolution, checkEvolutions } from './battle/evolution';
 import { pokemonToBoxed } from './pokemon_storage';
 import { loadGame, restoreParty, saveGame, type SaveDataV1, type SaveDataV2, type SavedMonBytes } from './save';
 import { decodePartyMon } from './battle/battle_party_codec';
@@ -35,19 +34,6 @@ it('fresh Pokemon and old-save members each own independent zero stat-exp arrays
   expect(party.map(p => p.exp)).toEqual([1234, 1234]);
   party[0].statExp[0] = 65535;
   expect(party[1].statExp).toEqual([0, 0, 0, 0, 0]); expect(old.party[0].statExp).toBeUndefined();
-});
-
-it('evolution retains the existing stat-exp tuple and uses the b = 1 stat calculation', () => {
-  const dvs = { atk: 9, def: 8, spd: 7, spc: 6 };
-  const trained = createPokemon('PIDGEY', 18, undefined, dvs)!, zero = createPokemon('PIDGEY', 18, undefined, dvs)!;
-  const words = trained.statExp = [65535, 63002, 64517, 256, 1];
-  const target = checkEvolutions([trained])[0].targetSpecies;
-  applyEvolution(trained, target); applyEvolution(zero, target);
-  expect(trained.statExp).toBe(words); expect(trained.statExp).toEqual([65535, 63002, 64517, 256, 1]);
-  expect([trained.maxHp, trained.attack, trained.defense, trained.speed, trained.special])
-    .toEqual([65, 41, 39, 33, 25]);
-  expect([zero.maxHp, zero.attack, zero.defense, zero.speed, zero.special])
-    .toEqual([54, 29, 27, 33, 25]);
 });
 
 it('deposit and save serialize copies; load preserves five words, exact EXP and stored stats', () => {

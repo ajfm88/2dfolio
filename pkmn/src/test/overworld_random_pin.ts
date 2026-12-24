@@ -11,6 +11,25 @@ export function pinOverworldRandom(byte: number): void {
   installOverworldRandom({ hRandomAdd: value, hRandomSub: value, carry: 0, random: () => value });
 }
 
+/** Return exactly the supplied bytes in order; a surplus fishing Random is an error. */
+export function pinOverworldRandomSequence(bytes: readonly number[]): { draws(): number } {
+  saved ??= currentOverworldRandom();
+  let index = 0, value = 0;
+  const sequence = bytes.map(byte => byte & 0xff);
+  installOverworldRandom({
+    get hRandomAdd() { return value; },
+    get hRandomSub() { return value; },
+    get carry(): 0 | 1 { return 0; },
+    random: () => {
+      const next = sequence[index++];
+      if (next === undefined) throw new Error(`unexpected overworld Random draw ${index}`);
+      value = next;
+      return value;
+    },
+  });
+  return { draws: () => index };
+}
+
 export function unpinOverworldRandom(): void {
   if (saved) installOverworldRandom(saved);
   saved = undefined;

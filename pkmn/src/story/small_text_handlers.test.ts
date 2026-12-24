@@ -327,7 +327,8 @@ describe('small handlers from the cartridge branches', () => {
     // D4 checkpoint-06a adds Giovanni/Rocket calls, five B4F item calls and the registered elevator panel (320 -> 328).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(345); // E1 checkpoint-04 adds Route12SuperRodHouse:1.
+    expect(seen).toHaveLength(346); // E1 checkpoint-04 adds Route12SuperRodHouse:1; E2 checkpoint-03 adds Daycare:1.
+    expect(seen.filter(key => key.startsWith('Daycare'))).toEqual(['Daycare:1']);
     expect(seen.filter(key => key.startsWith('Route12Gate2F')).sort()).toEqual(['Route12Gate2F:1', 'Route12Gate2F:2', 'Route12Gate2F:3']);
     expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
       'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);

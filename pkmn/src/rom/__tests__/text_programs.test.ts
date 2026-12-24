@@ -91,6 +91,7 @@ function labelBodies(): Map<string, string[]> {
   for (const [alias, source] of [
     ['CeladonGymErikaReceivedRainbowBadgeText', 'CeladonGymErikaText.ReceivedRainbowBadgeText'],
     ['CeladonGymErikaPostBattleAdviceText', 'CeladonGymErikaText.PostBattleAdviceText'],
+    ['DaycareGentlemanAllRightThenText', 'DaycareGentlemanText.AllRightThenText'],
   ]) {
     const body = bodies.get(source);
     if (body) bodies.set(alias, body);
@@ -108,6 +109,8 @@ const BINDINGS: Record<string, string> = {
   hOaksAideRequirement: 'oaksAideRequirement', hOaksAideNumMonsOwned: 'oaksAideOwnedCount',
   wOaksAideRewardItemName: 'oaksAideRewardItemName',
   wInGameTradeGiveMonName: 'inGameTradeGiveMonName', wInGameTradeReceiveMonName: 'inGameTradeReceiveMonName',
+  wDayCareNumLevelsGrown: 'dayCareNumLevelsGrown', wDayCareTotalCost: 'dayCareTotalCost',
+  wDayCareMonName: 'dayCareMonName',
 };
 const SOUNDS: Record<string, TextOp> = {
   sound_get_item_1: { op: 'sound', sound: 'get_item1' }, sound_get_item_1_duplicate: { op: 'sound', sound: 'get_item1' },
@@ -231,9 +234,12 @@ describe('Text programs (A5b1): every listed program against its ASM', () => {
     const { build, contexts } = expectedFrom(labelBodies());
     // Roots first (row 1), so each child is built from its caller's row, as the extractor does
     for (const [label, , , root] of TEXT_PROGRAM_SYMBOLS) if (root) build(label, 1);
-    for (const context of contexts.values())
+    // Some text_asm routines contain local PrintText wrappers that are only physical
+    // fallthrough labels, not independent extracted programs (Daycare's ComeAgainText).
+    const programContexts = [...contexts.values()].filter(context => context.label in programs);
+    for (const context of programContexts)
       expect(programs[context.label], `${context.label} from row ${context.startRow}`).toEqual(context.ops);
-    expect([...new Set([...contexts.values()].map(c => c.label))].sort())
+    expect([...new Set(programContexts.map(c => c.label))].sort())
       .toEqual(TEXT_PROGRAM_SYMBOLS.map(([label]) => label).sort());
   });
 

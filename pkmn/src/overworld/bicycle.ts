@@ -1,5 +1,5 @@
 /** The Bicycle's share of wWalkBikeSurfState (engine/items/item_effects.asm). */
-export type WalkBikeSurfState = 0 | 1;
+export type WalkBikeSurfState = 0 | 1 | 2;
 
 export type BicycleUse = 'not-time' | 'get-on' | 'get-off' | 'not-allowed';
 

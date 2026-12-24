@@ -1,6 +1,5 @@
 // A4 checkpoint-05c4: post-movie trade transaction, forced evolution and field return.
 import type { BattlePokemon } from './types';
-import type { EvolutionCandidate } from './evolution';
 import type { PendingTradeAnimation } from '../script/types';
 import type { TradeResult, TradeStep } from '../in_game_trades';
 import { claimPendingInGameTrade, inspectPendingInGameTrade } from '../in_game_trades';
@@ -69,7 +68,7 @@ export interface TradeForcedEvolutionPort {
   /** Writes wLinkState; the source clears it after TryEvolvingMon returns. */
   setLinkState(value: typeof LINK_STATE_NONE | typeof LINK_STATE_TRADING): void;
   /** Source EvolveMon presentation. Each yielded value denotes one serviced frame. */
-  present(candidate: EvolutionCandidate, context: TradeForcedEvolutionContext): Iterable<unknown>;
+  present(party: BattlePokemon[], slot: number, context: TradeForcedEvolutionContext): Iterable<unknown>;
   /** PlayDefaultMusic after wLinkState is cleared and the transaction applies evolution. */
   playDefaultMusic(): void;
 }
@@ -114,16 +113,15 @@ function validateMovieResult(result: TradeMovieDone | null | undefined): void {
     throw new Error('trade return requires completed InternalClockTradeAnim');
 }
 
-function validateCandidate(candidate: EvolutionCandidate, party: readonly BattlePokemon[]): void {
-  if (!candidate || !candidate.pokemon || !candidate.targetSpecies || !Number.isInteger(candidate.partyIndex) ||
-      candidate.partyIndex !== party.length - 1 || party[candidate.partyIndex] !== candidate.pokemon)
-    throw new Error('trade evolution candidate is not the received last party member');
-  const internalSpecies = POKEDEX_ORDER.indexOf(candidate.pokemon.species.id) + 1;
+function validateTradeSlot(slot: number, party: readonly BattlePokemon[]): void {
+  if (!Number.isInteger(slot) || slot !== party.length - 1 || !party[slot])
+    throw new Error('trade evolution slot is not the received last party member');
+  const mon = party[slot];
+  const internalSpecies = POKEDEX_ORDER.indexOf(mon.species.id) + 1;
   if (!TRADE_EVOLUTION_INTERNAL_SPECIES.includes(internalSpecies as typeof TRADE_EVOLUTION_INTERNAL_SPECIES[number]))
     throw new Error('unsupported trade evolution candidate species');
-  const entry = candidate.pokemon.species.evolutions.find(e => e.method === 'trade' && candidate.pokemon.level >= e.param);
-  if (!entry || entry.to !== candidate.targetSpecies.name)
-    throw new Error('trade evolution candidate does not match the received species evolution data');
+  const entry = mon.species.evolutions.find(e => e.method === 'trade' && mon.level >= e.param);
+  if (!entry) throw new Error('received trade species has no eligible trade evolution entry');
 }
 
 function* wait(count: number): Generator<typeof FRAME> {
@@ -268,13 +266,13 @@ export class TradeReturnProgram {
     } else {
       if (transaction.value.kind !== 'TradeEvolution')
         throw new Error(`trade transaction yielded ${transaction.value.kind} after movie`);
-      const candidate = transaction.value.candidate;
-      validateCandidate(candidate, this.party);
+      const slot = transaction.value.slot;
+      validateTradeSlot(slot, this.party);
       this.evolution.setForceEvolution(true);
       this.evolution.setLinkState(LINK_STATE_TRADING);
       const context: TradeForcedEvolutionContext = { forceEvolution: true, linkState: LINK_STATE_TRADING, ignoreB: true };
-      yield* this.portFrames('forced-evolution', () => this.evolution.present(candidate, context), true);
-      // The iterator is the only owner of applyEvolution and the evolved Pokédex flag.
+      yield* this.portFrames('forced-evolution', () => this.evolution.present(this.party, slot, context), true);
+      // The shared WRAM program owns party and evolved Pokédex writes.
       const resumed = this.iterator.next();
       if (!resumed.done || resumed.value !== 'Thanks')
         throw new Error('trade evolution transaction did not complete exactly once');
@@ -291,9 +289,4 @@ export class TradeReturnProgram {
     yield* this.portFrames('redraw-map-view', () => this.screen.redrawMapView());
     return { completed: true, action: 'tradeReturnComplete' };
   }
-}
-
-/** Evolution_CheckForCancel: a pressed B cancels only when wForceEvolution is zero. */
-export function evolutionBWouldCancel(forceEvolution: boolean, bPressed: boolean): boolean {
-  return bPressed && !forceEvolution;
 }

@@ -15,9 +15,12 @@ export function getCutData(): CutData {
 }
 
 /** GetTileAndCoordsInFrontOfPlayer samples the lower tile of every faced square. */
-export function getCutTileInFront(map: GameMap, facing: { tx: number; ty: number }): number {
+export function getTileInFrontOfPlayer(map: GameMap, facing: { tx: number; ty: number }): number {
   return map.getTileAt(facing.tx, facing.ty + 1);
 }
+
+/** CUT's existing public name; the same tile is used by fishing and future SURF. */
+export const getCutTileInFront = getTileInFrontOfPlayer;
 
 /** ReplaceTreeTileBlock reads the block containing the faced tile, even across a connection. */
 export function replaceFacedCutBlock(map: GameMap, facedTx: number, facedTy: number, data: CutData = getCutData()): boolean {

@@ -1158,6 +1158,7 @@ describe('Map extraction', () => {
     'ViridianForest', 'ViridianForestSouthGate', 'ViridianForestNorthGate',
     'PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse',
     'Museum1F', 'Museum2F', 'PewterGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Route5Gate', 'UndergroundPathRoute5',
+    'Daycare',
     'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth',
     'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast',
     'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
@@ -1224,7 +1225,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 130 maps', () => {
+  it('should extract all 131 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });
@@ -1246,6 +1247,7 @@ describe('Map extraction', () => {
 
   it('D4 checkpoint-02 reads the Prize Room menus and level dictionary from ROM', () => {
     expect(EXTRACTABLE_MAPS.GameCornerPrizeRoom).toBe(0x89);
+    expect(EXTRACTABLE_MAPS.Daycare).toBe(0x48);
     const extracted = extractMap(rom, 'GameCornerPrizeRoom', itemNames, trainerClassNames);
     expect(JSON.parse(JSON.stringify(extracted))).toEqual(loadJson('maps/GameCornerPrizeRoom.json'));
     const prizeRoom = extractPrizeRoom(rom);

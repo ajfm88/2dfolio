@@ -6,7 +6,7 @@ import type { TextBinding, TextPrograms } from '../rom/extractors/text_programs'
 
 type NumericTextBinding = Extract<TextBinding, 'money' | 'coins' | 'playerCoins' | 'hpDifference'
   | 'playerNumHits' | 'enemyNumHits' | 'expAmountGained' | 'curEnemyLevel' | 'amountMoneyWon' | 'totalPayDayMoney'
-  | 'oaksAideRequirement' | 'oaksAideOwnedCount'>;
+  | 'oaksAideRequirement' | 'oaksAideOwnedCount' | 'dayCareNumLevelsGrown' | 'dayCareTotalCost'>;
 export type TextBindings = Partial<Record<Exclude<TextBinding, NumericTextBinding>, string>
   & Record<NumericTextBinding, number>>;
 export interface RunnerPorts extends PrinterPorts {

@@ -10,7 +10,6 @@ import { partyRecordToPokemon, decodeBattleText, originalTrainerFromBytes, party
 import { getMonHeader } from './battle_loaders';
 import { calcStat } from './battle_calc_stats';
 import { D } from './battle_end_state';
-import type { EvolutionCandidate } from './evolution';
 import type { BattlePokemon } from './types';
 import type { BoxedPokemon } from '../pokemon_storage';
 import type { Bag } from '../items';
@@ -58,7 +57,6 @@ export interface LiveBattlePlan {
   lost: boolean;
   blackout: boolean;
   trainerDefeated: boolean;
-  evolutions: EvolutionCandidate[];
   battleResult: number;
 }
 function equal(a: unknown, b: unknown): boolean {
@@ -102,8 +100,18 @@ export function applyBattleOutcome(outcome: BattleOutcome, live: LiveBattleOwner
   if (outcome.party.length < original || outcome.party.length > original+1 || outcome.party.length > 6)
     throw new BattleUnsupportedState('live party count');
   const party = outcome.party.map((r,i) => {
-    if (i < original && POKEDEX_ORDER[r.species-1] !== world.party[i].species.id)
-      throw new BattleUnsupportedState('live party species changed');
+    if (i < original && POKEDEX_ORDER[r.species-1] !== world.party[i].species.id) {
+      const source = world.party[i].species;
+      const targetId = POKEDEX_ORDER[r.species-1];
+      const flagged = (outcome.canEvolveFlags & (1 << i)) !== 0;
+      const eligibleEntries = outcome.battleResult === 0 && flagged ? source.evolutions.filter(entry =>
+        entry.method === 'level' && r.level >= Number(entry.param)) : [];
+      // EvolutionAfterBattle keeps walking the original table after each success,
+      // so the final table entry that meets the level check owns the final species.
+      const expected = eligibleEntries[eligibleEntries.length - 1];
+      const allowed = expected !== undefined && getSpecies(expected.to)?.id === targetId;
+      if (!allowed) throw new BattleUnsupportedState('live party species changed without a flagged eligible battle evolution');
+    }
     return partyRecordToPokemon(r);
   });
   const oldBox = world.pcBoxes[world.currentPcBox];
@@ -116,15 +124,6 @@ export function applyBattleOutcome(outcome: BattleOutcome, live: LiveBattleOwner
   const caught = added ? boxRecordToPokemon(outcome.box[0]) : undefined;
   const bag = outcome.bag.map(item => ({...item})), seen = [...outcome.seen], owned = [...outcome.owned];
   const lost = outcome.battleResult === 1;
-  const evolutions: EvolutionCandidate[] = [];
-  if (outcome.battleResult === 0) party.forEach((mon,i) => {
-    if (!(outcome.canEvolveFlags & (1<<i))) return;
-    const entry = mon.species.evolutions.find(e => e.method === 'level' && mon.level >= e.param);
-    if (!entry) return;
-    const targetSpecies = getSpecies(entry.to);
-    if (!targetSpecies) throw new BattleUnsupportedState(`live evolution target ${entry.to}`);
-    evolutions.push({pokemon:live.party[i] ?? mon,partyIndex:i,targetSpecies});
-  });
   // Commit only after the last possible decoding/validation error.
   party.forEach((mon,i) => { if (i < original) updatePartyMon(live.party[i],mon); else live.party.push(mon); });
   if (caught) live.boxes[world.currentPcBox].unshift(caught);
@@ -134,5 +133,5 @@ export function applyBattleOutcome(outcome: BattleOutcome, live: LiveBattleOwner
   live.setLastBattleWon(outcome.battleResult === 0);
   live.setLastBattleResult?.(outcome.battleResult);
   live.setPikachuEmotionModifier(outcome.pikachuEmotionModifier);
-  return {lost,blackout:blackoutCarry,trainerDefeated:encounter.kind === 'trainer' && !lost,evolutions,battleResult:outcome.battleResult};
+  return {lost,blackout:blackoutCarry,trainerDefeated:encounter.kind === 'trainer' && !lost,battleResult:outcome.battleResult};
 }

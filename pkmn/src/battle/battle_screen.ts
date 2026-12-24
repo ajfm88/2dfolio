@@ -199,6 +199,13 @@ export class BattleScreen {
     this.pending[index] = { ...entry };
   }
 
+  /** LoadFlippedFrontSpriteByMonIndex/CopyUncompressedPicToHL write the live front picture in place. */
+  loadFrontPictureImmediate(picture: string, flipped = false): void {
+    for (let index = 0; index < 49; index++) {
+      this.front[index] = { picture, tile: index };
+      this.frontFlips[index] = flipped;
+    }
+  }
   /** CopyVideoData: floor(n/8)+1 serviced frames with the LCD on, and none with it off. */
   *copyFront(picture: string, flipped = false): Generator<void> {
     yield* this.copyTiles(49, index => { this.front[index] = { picture, tile: index }; this.frontFlips[index] = flipped; });
@@ -283,6 +290,14 @@ export class BattleScreen {
     yield* this.paletteFrames();
   }
 
+  /** SET_PAL_POKEMON_WHOLE_SCREEN: all four CGB BG palettes use one species palette or PAL_BLACK.
+   * Its BLK packet is BlkPacket_WholeScreen, which PalPacketPointers sends through LoadBGMapAttributes
+   * (engine/gfx/palettes.asm:213, 1017-1051), so the same hold and Delay3 as setPalBattle (#73). */
+  *setPalWholeScreen(palette: string): Program {
+    this.installPalettes([palette, palette, palette, palette]);
+    yield* this.paletteFrames();
+  }
+
   /** LoadBGMapAttributes: each packet replaces 576 bytes in both maps and leaves rows 18–31 untouched. */
   *loadBgMapAttributes(packet: BgMapAttributePacket): Program {
     if (packet.bg0.length !== 18 * BG_COLUMNS || packet.bg1.length !== 18 * BG_COLUMNS)
@@ -331,8 +346,10 @@ export class BattleScreen {
   /**
    * One serviced VBlank. Throws during the palette hold so a frame program cannot
    * sneak a BG third, an OAM DMA or a TextBox tick through a discarded interrupt.
+   * ownsTransferClock = false: another VBlank owner (the field's bag or trade return) ticks the shared clock this
+   * frame; this screen copies the third that clock names and leaves it alone.
    */
-  vblank(box?: TextBox, advanceText = false): number | null {
+  vblank(box?: TextBox, advanceText = false, ownsTransferClock = true): number | null {
     if (this.paletteHold > 0) throw new Error('SET_PAL_BATTLE hold');
     if (this.bgMapAttributesHold > 0) throw new Error('LoadBGMapAttributes hold');
     if (box?.active && box.displaySession) throw new Error('Battle text requires standalone PrintText');
@@ -356,7 +373,7 @@ export class BattleScreen {
     this.shownOam = this.pending.map(entry => ({ ...entry }));
     if (box?.active) {
       if (advanceText) box.update(); else box.updateDisplay();
-    } else textBgTransfer.tick();
+    } else if (ownsTransferClock) textBgTransfer.tick();
     this.captureText(box);
     return third;
   }

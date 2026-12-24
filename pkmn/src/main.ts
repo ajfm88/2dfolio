@@ -9,12 +9,12 @@ import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
 import { MapBlockRedraw } from './overworld/map_block_redraw';
 import { FieldMoveReturn } from './overworld/field_move_return';
 import { CutSequence } from './overworld/cut_sequence';
-import { loadCutData, getCutData, getCutTileInFront } from './overworld/cut';
+import { loadCutData, getCutData, getTileInFrontOfPlayer } from './overworld/cut';
 import { loadGymTrashCanData } from './overworld/gym_trash_cans';
 import { cutSpriteTiles } from './overworld/cut_picture';
 import { loadCutPictureAssets, renderCutSprites } from './overworld/cut_picture_render';
 import { FieldScreenDisplay, type FieldScreenSnapshot } from './overworld/field_screen';
-import { TradeReturnProgram, restoreFieldScreen, restoreTradeField, evolutionBWouldCancel, type TradeForcedEvolutionPort } from './battle/trade_return';
+import { TradeReturnProgram, restoreFieldScreen, restoreTradeField, type TradeForcedEvolutionPort } from './battle/trade_return';
 import { loadLiveTradeMedia, startLiveTradeMovie } from './battle/trade_live';
 import { TradeMovieSurface } from './battle/trade_movie_surface';
 import type { ScriptAction } from './script/script_controller';
@@ -22,16 +22,20 @@ import { installOverworldRandom } from './overworld/overworld_random';
 import { getCompletedTradeFlags, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
 import { packOptions, unpackOptions } from './battle/battle_bridge';
 import { withdrawMon, boxStatsMon } from './pokemon_transfers';
-import { createBattleSession, createSessionRandom, loadBattleSessionData, loadBattleStandInData } from './battle/battle_session';
+import { createBattleSession, createSessionRandom, loadBattleSessionData, loadBattleStandInData, battleSessionRenderTiles } from './battle/battle_session';
 import { mainOwnsRandom } from './battle/battle_vblank_owner';
 import { liveBattleWorld, applyBattleOutcome, type LiveBattleEncounter, type LiveBattleInput } from './battle/battle_live';
 import { loadBattleBridgeData } from './battle/battle_bridge';
 import { loadTrainerSpeciesData } from './battle/battle_trainer_data';
 import { POKEDEX_ORDER } from './battle/battle_state';
-import { speciesDisplayName } from './battle/data';
 import { isVBlankHeld } from './core/vblank_hold';
 import { isCpuFrozen, takeFrozenFrame } from './core/cpu_freeze';
 import { presentBattleScreen } from './battle/battle_screen_render';
+import { BattleScreen } from './battle/battle_screen';
+import { tryEvolvingMon, type EvolutionAfterBattleHost } from './battle/evolution_after_battle';
+import { fieldEvolutionState, writeFieldEvolutionPokedex } from './battle/field_evolution';
+import { D } from './battle/battle_end_state';
+import { I } from './battle/battle_item_state';
 import { getSpriteIndex, setSpriteIndex } from './overworld/sprite_index';
 import { loadBattleTransitionData, getBattleTransitionData, chooseBattleTransition, battleTransitionLevels } from './overworld/battle_transition_choice';
 import { battleTransition } from './overworld/battle_transition';
@@ -138,15 +142,11 @@ import {
   loadWildEncounters,
   loadTrainerData,
   getTrainerClass,
-  applyEvolution,
-  loadPokemonSprites,
-  renderBattleText,
 } from "./battle";
 import { loadStatusScreenAssets } from './menus/status_screen';
 import { loadFieldMoveData } from './menus/field_move_data';
-import { createSilhouette } from "./battle/battle_ui";
 import { meetMusicFor } from "./battle/trainer_flow";
-import type { BattlePokemon, TrainerPartyMember, EvolutionCandidate } from "./battle";
+import type { BattlePokemon, TrainerPartyMember } from "./battle";
 import { Bag, getItemName, initItemNames } from "./items";
 import type { ItemStack } from "./items";
 import {
@@ -166,12 +166,13 @@ import {
   loadEdTile,
 } from "./menus";
 import { NUM_BOXES, isFieldStatusStarter, type BoxedPokemon } from "./pokemon_storage";
+import { clearDaycareState, getDaycareState, restoreDaycareState } from './daycare_state';
 import { ClearSaveDialogue } from "./menus/clear_save_dialogue";
 import { Boot } from "./menus/boot";
 import { setFastTextDelay, setNoTextDelay } from "./text/text_flags";
 import { setBattleAndStartSavedMenuItem } from './list_state';
 import type { StartReturn } from './menus/start_menu';
-import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, hasSavedGame, type SaveData } from "./save";
+import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, restoreDaycare, hasSavedGame, type SaveData } from "./save";
 import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
   getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
   getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, getSecondLockTrashCanPair,
@@ -184,6 +185,9 @@ import { loadSlotMachineData, getSlotMachineData } from './story/slot_machine_da
 import { SlotMachineScreen, drawSlotMachineUi, loadSlotMachinePaletteAssets, useSlotMachinePaletteAssets } from './menus/slot_machine';
 import { SlotMachineSession } from './menus/slot_machine_session';
 import { overworldRandom } from './overworld/overworld_random';
+import { loadFishingData } from './overworld/field_fishing';
+import { applyFishingPlayerOffset, createFishingPlayerSheet, drawFishingRod, loadFishingVisualAssets } from './overworld/fishing_visual';
+import type { FishingEncounter } from './rom/extractors/fishing';
 import { markSeen, markOwned, isOwned, getSeenList, getOwnedList, getOwnedCount, restorePokedex } from "./pokedex_state";
 import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
@@ -195,6 +199,8 @@ import {
   getElevatorBackgroundScrollY,
 } from "./script";
 import type { ScriptDeps } from "./script";
+import type { TextBindings } from './text/text_runner';
+import type { Program } from './battle/battle_menu_context';
 import {
   buildOaksLabIntroScript,
   buildOaksLabAwaitBallScript,
@@ -246,7 +252,6 @@ type GameState =
   | "field_pokedex_return"
   | "slot_machine"
   | "trade"
-  | "evolution"
   | "battle_return"
   | "walking_poison"
   | "field_move_return"
@@ -262,6 +267,8 @@ let paused = false;
 let menuClose: CloseSequence | null = null;
 let closingSave = false;
 let closeForEscapeRope = false;
+let fishingSavedWalkBikeSurfState: ReturnType<typeof getWalkBikeSurfState> | null = null;
+let pendingFishingEncounter: FishingEncounter | null = null;
 let escapeRope: EscapeRopeAnimation | null = null;
 let escapeRopePreviousImageIndex: Player['imageIndexOverride'] | undefined;
 let escapeRopeSavedOffset: 0 | 6 = 0;
@@ -351,28 +358,11 @@ const defeatedTrainers = new Set<string>();
 // Default: Red's house in Pallet Town (warp 0 = front door).
 let lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
 
-// Evolution state machine
-let forceEvolution = false;
-let tradeLinkState = 0;
-let fieldEvolutionPresentation = false;
-let evolutionQueue: EvolutionCandidate[] = [];
-let evolutionCurrent: EvolutionCandidate | null = null;
-let evolutionPhase: 'text_evolving' | 'pre_anim' | 'animate' | 'cancelled' | 'text_evolved' | 'done' = 'done';
-let evolutionTimer = 0;
-let evolutionOldSprite: HTMLCanvasElement | null = null;
-let evolutionNewSprite: HTMLCanvasElement | null = null;
-let evolutionOldSilhouette: HTMLCanvasElement | null = null;
-let evolutionNewSilhouette: HTMLCanvasElement | null = null;
-let evolutionTextLines: string[] = [];
-let evolutionWaitingForInput = false;
-// Assembly animation state: 8 cycles, b=swaps per cycle (1→8), c=delay frames (16→2)
-let evolutionAnimCycle = 0;    // which cycle (0-7)
-let evolutionAnimSwaps = 0;    // back-and-forth swaps remaining this cycle
-let evolutionAnimDelay = 0;    // delay frames remaining before next swap
-let evolutionShowNew = false;  // currently showing new species?
-let evolutionTileAnimationRestore: (() => void) | null = null;
-// After evolution finishes, return to overworld (or process next evolution)
-let evolutionReturnState: GameState = 'overworld';
+// wForceEvolution and wLinkState are WRAM-owned across each field TryEvolvingMon call.
+let fieldEvolutionForce = 0;
+let fieldEvolutionLinkState = 0;
+/** blankRows: rows the program has blanked over the field screen. 12 after the pre-movie ClearScreenArea, 18 after ClearScreen. */
+let fieldEvolutionDisplay: { readonly screen: BattleScreen; blankRows: number } | null = null;
 
 // Menus
 const startMenu = new StartMenuSession(() => {
@@ -628,6 +618,8 @@ async function init(): Promise<void> {
     loadSlotMachineData(),
     loadSlotMachinePaletteAssets(),
     loadFieldMoveData(),
+    loadFishingData(),
+    loadFishingVisualAssets(),
     loadCutData(),
     loadGymTrashCanData(),
     loadCutPictureAssets(),
@@ -720,13 +712,14 @@ function writeSave(): void {
     getPikachuMapScriptFlags(),
     getStatusFlags1(),
     getFirstLockTrashCanIndex(),
-    getWalkBikeSurfState(),
+    getWalkBikeSurfState() === 1 ? 1 : 0,
     ow.destinationWarpId,
     getSecondLockTrashCanPair(),
     getMapPalOffset(),
     ow.warpOrigin,
     playerCoins,
     getToggleableObjectCount(),
+    getDaycareState(),
   );
 }
 
@@ -772,6 +765,7 @@ async function loadSavedGame(): Promise<void> {
 
   const restoredParty = restoreParty(saved);
   const restoredBoxes = restoreBoxes(saved);
+  restoreDaycareState(restoreDaycare(saved));
   playerParty.length = 0;
   playerParty.push(...restoredParty);
 
@@ -878,6 +872,7 @@ async function startNewGame(): Promise<void> {
 
   // Reset all mutable state for a fresh game
   playerParty.length = 0;
+  clearDaycareState();
   playerBag = new Bag();
   playerMoney = 3000;
   playerCoins = 0;
@@ -906,10 +901,11 @@ function getPlayerBadges(): ReadonlySet<string> {
 }
 
 /** Start a wild battle with transition animation. */
-function startBattle(wildPokemon: BattlePokemon): void {
+function startBattle(wildPokemon: BattlePokemon, hooked = false): void {
   if (playerParty.length === 0) return;
   const encounter: LiveBattleEncounter = {kind:'wild',species:wildPokemon.species.id,level:wildPokemon.level};
   beginBattleEntry(false, wildPokemon.level, POKEDEX_ORDER.indexOf(wildPokemon.species.id)+1, 0, () => {
+    if (hooked) currentSession!.state.wMoveMissed = 1; // common_text.asm:26 selects HookedMonAttackedText before the first move clears it.
     startBattleEngine();
   }, encounter);
 }
@@ -979,8 +975,6 @@ function startTrainerBattle(
 }
 
 // Assembly timing: 80 frame initial delay, 8 animation cycles
-const EVOLUTION_PRE_ANIM_FRAMES = 80;  // assembly: ld c, 80; call DelayFrames
-const EVOLUTION_ANIM_CYCLES = 8;       // assembly: lb bc, $1, $10 → c decrements by 2 per cycle
 
 /**
  * home/overworld.asm .battleOccurred → EnterMap → MapEntryAfterBattle (V5b, note 92). The battle has
@@ -1150,7 +1144,6 @@ type TradeAction = Extract<ScriptAction, { type: 'tradeAnimation' | 'restoreTrad
 let tradeFrames: Generator<void> | null = null;
 let tradeLoading: { error?: unknown } | null = null;
 let tradeRender: () => void;
-let tradeReturnField: FieldScreenDisplay | null = null;
 
 function tradeField(saved: FieldScreenSnapshot, movie?: ReturnType<typeof startLiveTradeMovie>): FieldScreenDisplay {
   return new FieldScreenDisplay(gameMap, player, textBox, saved, sheet => {
@@ -1166,42 +1159,124 @@ function tradeField(saved: FieldScreenSnapshot, movie?: ReturnType<typeof startL
     vblank: () => movie.surface.vblank(), render: movie.render });
 }
 
-const tradeEvolution: TradeForcedEvolutionPort = {
-  setForceEvolution: value => { forceEvolution = value; },
-  setLinkState: value => { tradeLinkState = value; },
-  *present(candidate) {
-    startEvolutionPresentation(candidate);
-    let lastFrame: HTMLCanvasElement | null = null;
-    while (evolutionCurrent) {
-      lastFrame = captureNative(renderEvolution);
+function renderFieldEvolutionOverlay(): void {
+  const display = fieldEvolutionDisplay;
+  if (!display) return;
+  // The field screen underneath (party menu, trade screen) shows only in rows the program has not blanked:
+  // ClearScreenArea 12 x 20 before EvolveMon, ClearScreen's whole 20 x 18 after IntoText (home/copy2.asm:173-188, 226-239).
+  if (display.blankRows > 0) {
+    const colors = getPaletteColors(display.screen.paletteName(0));
+    const shade = dmgShadeMapping(display.screen.bgp)[0];
+    const [red, green, blue] = colors[shade];
+    const ctx = getCtx(), scale = getScale();
+    ctx.fillStyle = `rgb(${red},${green},${blue})`;
+    ctx.fillRect(0, 0, 160 * scale, display.blankRows * 8 * scale);
+  }
+  presentBattleScreen(display.screen, battleSessionRenderTiles(), true);
+}
+
+function* fieldEvolutionText(program: string, bindings?: TextBindings, keepBox = false, advanceTextBox = false): Program {
+  if (keepBox) textBox.printIntoExistingBox({ program }, { bindings });
+  else textBox.printStandalone({ program }, { bindings });
+  while (!textBox.isComplete) {
+    if (advanceTextBox) textBox.update();
+    yield 'serviced';
+  }
+}
+
+function fieldEvolutionHost(state: ReturnType<typeof fieldEvolutionState>, display: NonNullable<typeof fieldEvolutionDisplay>,
+  read: () => void,
+  learnMove: (state: ReturnType<typeof fieldEvolutionState>) => Program<{ b: number }>): EvolutionAfterBattleHost {
+  return {
+    screen: display.screen,
+    printText: (program, bindings) => fieldEvolutionText(program, bindings, false, state.wLinkState === 0x32),
+    printTextNoCreatingTextBox: (program, bindings) => fieldEvolutionText(program, bindings, true, state.wLinkState === 0x32),
+    playSfx(id) {
+      const names: Readonly<Record<number, string>> = { 0x89: 'get_item2', 0x8c: 'tink' };
+      const name = names[id];
+      if (!name) throw new Error(`field evolution SFX $${id.toString(16)} missing`);
+      void playSFX(name);
+    },
+    playMusic(name) { playMusic(name); },
+    stopAllMusic: () => stopAllMusic(),
+    cry: species => playCry(species),
+    *waitForSound() { while (!isSoundFinished()) yield 'serviced'; },
+    readJoypadLowSensitivity() {
+      read();
+      return (isPassPressed('a') ? 1 : 0) | (isPassPressed('b') ? 2 : 0);
+    },
+    setAutoBGTransfer(enabled) {
+      textBgTransfer.enabled = enabled;
+      state.mem[D.hAutoBGTransferEnabled] = Number(enabled);
+    },
+    setTileAnimations: value => setTileAnimationFlag(value),
+    setOverworldSpritesEnabled: enabled => setSpritesUpdateEnabled(enabled),
+    clearSprites() {
+      for (let index = 0; index < 40; index++) display.screen.setOam(index, { y: 0, x: 0, tile: 0, attributes: 0 });
+    },
+    screenAreaCleared(rows) { display.blankRows = Math.max(display.blankRows, rows); },
+    *clearScreen() {
+      // ClearScreen blanks all 18 rows (home/copy2.asm:226-239), the party menu's text-box border included.
+      for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) display.screen.put(x, y, ' ');
+      display.blankRows = 18;
+      if (state.wLinkState !== 0x32 && textBox.active) textBox.dismiss();
+      for (let frame = 0; frame < 3; frame++) yield 'serviced';
+    },
+    *reloadTilesetTilePatterns() {
+      gameMap.reloadTilePatterns();
+      yield 'serviced'; // DisableLCD services one deferred VBlank on return.
+    },
+    playDefaultMusic() {
+      const track = getDefaultMapMusic(currentMapName);
+      if (track) playDefaultMusic(track);
+    },
+    learnMove,
+  };
+}
+
+function* runFieldEvolution(party: BattlePokemon[], slot: number, curItem: number, force: boolean, trading: boolean,
+  read: () => void,
+  learnMove: (state: ReturnType<typeof fieldEvolutionState>) => Program<{ b: number }>): Generator<void, void> {
+  fieldEvolutionForce = Number(force);
+  const state = fieldEvolutionState(party, getSeenList(), getOwnedList(), { slot, curItem, force, trading });
+  const display = { screen: new BattleScreen(), blankRows: 0 };
+  fieldEvolutionDisplay = display;
+  try {
+    // Each serviced frame is one VBlank for the display: its BG third, the picture copy, OAM. The frame's owner
+    // (the bag, or the trade return) already ticks the shared transfer clock, so the display copies that third
+    // without a second tick. Held palette frames service none (#73).
+    for (const frame of tryEvolvingMon(state, fieldEvolutionHost(state, display, read, learnMove))) {
+      if (frame === 'serviced') display.screen.vblank(undefined, false, false);
       yield;
-      updateEvolution();
     }
-    if (lastFrame && tradeReturnField) tradeReturnField.setEvolutionClear(lastFrame);
+    if (!trading) state.mem[I.wUpdateSpritesEnabled] = 1;
+    writeFieldEvolutionPokedex(state);
+  } finally {
+    setSpritesUpdateEnabled(true);
+    fieldEvolutionForce = state.mem[D.wForceEvolution];
+    if (fieldEvolutionDisplay === display) fieldEvolutionDisplay = null;
+  }
+}
+
+const tradeEvolution: TradeForcedEvolutionPort = {
+  setForceEvolution: value => { fieldEvolutionForce = Number(value); },
+  setLinkState: value => { fieldEvolutionLinkState = value; },
+  *present(party, slot, context) {
+    const noNewMove: (state: ReturnType<typeof fieldEvolutionState>) => Program<{ b: number }> = function* () {
+      throw new Error('trade evolution unexpectedly requires a new level-up move');
+    };
+    yield* runFieldEvolution(party, slot, 0, fieldEvolutionForce === 1 && context.forceEvolution,
+      fieldEvolutionLinkState === context.linkState,
+      readJoypad, noNewMove);
   },
   playDefaultMusic: () => { const track = getDefaultMapMusic(currentMapName); if (track) playDefaultMusic(track); },
 };
 
-// ItemUseEvoStone borrows the same presentation. It remains in the bag session, so the
-// battle queue must not take over when the evolved text is acknowledged.
 const fieldEvolution: FieldEvolutionPort = {
-  *present(candidate, force = true) {
-    forceEvolution = force;
-    fieldEvolutionPresentation = true;
-    try {
-      startEvolutionPresentation(candidate);
-      while (evolutionCurrent) {
-        yield;
-        updateEvolution();
-      }
-    } finally {
-      forceEvolution = false;
-      fieldEvolutionPresentation = false;
-      gameMap.reloadTilePatterns(); // item_effects.asm: Evolution_ReloadTilesetTilePatterns
-    }
+  *present(party, slot, curItem, force, read, _press, learnMove) {
+    yield* runFieldEvolution(party, slot, curItem, force, false, read, learnMove);
   },
-  render: () => renderEvolution(),
-  playDefaultMusic: () => { const track = getDefaultMapMusic(currentMapName); if (track) playDefaultMusic(track); },
+  render: renderFieldEvolutionOverlay,
 };
 bagMenu.setEvolutionPort(fieldEvolution);
 
@@ -1248,14 +1323,12 @@ function* runTradeMovie(action: Extract<TradeAction, { type: 'tradeAnimation' }>
     if (step.kind === 'frame') { yield; continue; }
     if (step.kind !== 'done') throw new Error('trade movie lost its completion result');
     const field = tradeField(action.saved, movie);
-    tradeReturnField = field;
     const returning = new TradeReturnProgram(step.result, pending, action.saved.cells, field, tradeEvolution);
-    tradeRender = () => field.render();
+    tradeRender = () => { field.render(); renderFieldEvolutionOverlay(); };
     while (true) {
       const next = returning.advance();
       if (next.kind === 'frame') { yield; continue; }
       if (next.kind !== 'done') throw new Error('trade field return lost its completion result');
-      tradeReturnField = null;
       advanceActiveScript();
       return;
     }
@@ -1296,209 +1369,6 @@ function tickTrade(): void {
   state = 'script';
   updateScriptState(false, true);
 }
-
-/** Start the next evolution in the queue. */
-function startNextEvolution(): void {
-  const candidate = evolutionQueue.shift();
-  if (!candidate) {
-    // EndOfBattle's evolutions come first; then .battleOccurred's return
-    startBattleReturn(evolutionReturnState === 'script' ? 'script' : 'overworld');
-    return;
-  }
-
-  forceEvolution = false;
-  state = 'evolution';
-  startEvolutionPresentation(candidate);
-}
-
-function startEvolutionPresentation(candidate: EvolutionCandidate): void {
-  evolutionTileAnimationRestore = suspendTileAnimations();
-  evolutionCurrent = candidate;
-  evolutionPhase = 'text_evolving';
-  evolutionOldSprite = null;
-  evolutionNewSprite = null;
-  evolutionOldSilhouette = null;
-  evolutionNewSilhouette = null;
-  evolutionWaitingForInput = false;
-
-  const pName = candidate.pokemon.nickname;
-  // assembly: _IsEvolvingText — "What? {name}\nis evolving!"
-  evolutionTextLines = [`What? ${pName}`, `is evolving!`];
-
-  // Load sprites with proper Pokemon palettes (via loadPokemonSprites)
-  // Assembly: loads both species pics, shows old in normal palette first,
-  // then uses PAL_BLACK (silhouettes) during animation, then restores palette for new species.
-  const oldName = candidate.pokemon.species.name;
-  const newName = candidate.targetSpecies.name;
-  const oldDex = candidate.pokemon.species.id;
-  const newDex = candidate.targetSpecies.id;
-  Promise.all([
-    loadPokemonSprites(oldName, oldDex),
-    loadPokemonSprites(newName, newDex),
-  ]).then(([oldSprites, newSprites]) => {
-    evolutionOldSprite = oldSprites.front;
-    evolutionNewSprite = newSprites.front;
-    // Create black silhouettes for the animation phase (assembly: PAL_BLACK)
-    evolutionOldSilhouette = createSilhouette(oldSprites.front);
-    evolutionNewSilhouette = createSilhouette(newSprites.front);
-    // Once sprites are loaded, allow the text to be dismissed
-    evolutionWaitingForInput = true;
-  }).catch(error => {
-    if (tradeLinkState) tradeLoading = { error };
-    else throw error;
-  });
-}
-
-/** Start the assembly-accurate animation: 8 cycles, accelerating swaps. */
-function startEvolutionAnimation(): void {
-  evolutionPhase = 'pre_anim';
-  evolutionTimer = EVOLUTION_PRE_ANIM_FRAMES;
-  evolutionShowNew = false;
-}
-
-/** Begin the next animation cycle (assembly: .animLoop). */
-function startEvolutionAnimCycle(): void {
-  // cycle 0: b=1 swaps, c=16 delay; cycle 1: b=2, c=14; ... cycle 7: b=8, c=2
-  const swapsPerCycle = evolutionAnimCycle + 1;
-  const delayPerSwap = 16 - evolutionAnimCycle * 2;
-  evolutionAnimSwaps = swapsPerCycle * 2; // *2 because each back-and-forth = 2 swaps (new→old)
-  evolutionAnimDelay = delayPerSwap;
-  evolutionShowNew = false;
-}
-
-/** Update the evolution state each frame. */
-function updateEvolution(): void {
-  if (!evolutionCurrent) return;
-
-  switch (evolutionPhase) {
-    case 'text_evolving':
-      // Wait for sprites to load, then immediately start animation
-      if (evolutionWaitingForInput) {
-        startEvolutionAnimation();
-      }
-      break;
-
-    case 'pre_anim':
-      // 80-frame delay before animation starts (assembly: ld c, 80; call DelayFrames)
-      evolutionTimer--;
-      if (evolutionTimer <= 0) {
-        evolutionPhase = 'animate';
-        evolutionAnimCycle = 0;
-        startEvolutionAnimCycle();
-      }
-      break;
-
-    case 'animate': {
-      // B button cancels evolution (assembly: Evolution_CheckForCancel)
-      if (evolutionBWouldCancel(forceEvolution, isPressed('b'))) {
-        evolutionShowNew = false;
-        const pName = evolutionCurrent.pokemon.nickname;
-        // assembly: _StoppedEvolvingText — "Huh? {name}\nstopped evolving!"
-        evolutionTextLines = [`Huh? ${pName}`, `stopped evolving!`];
-        evolutionPhase = 'cancelled';
-        evolutionWaitingForInput = true;
-        break;
-      }
-
-      // Count down delay, then swap sprite
-      evolutionAnimDelay--;
-      if (evolutionAnimDelay <= 0) {
-        evolutionShowNew = !evolutionShowNew;
-        evolutionAnimSwaps--;
-        if (evolutionAnimSwaps <= 0) {
-          // This cycle is done — advance to next
-          evolutionAnimCycle++;
-          if (evolutionAnimCycle >= EVOLUTION_ANIM_CYCLES) {
-            // Animation complete — evolution succeeds
-            evolutionShowNew = true; // show new species
-            const pName = evolutionCurrent.pokemon.nickname;
-            const newName = speciesDisplayName(evolutionCurrent.targetSpecies);
-            if (tradeLinkState === 0) {
-              applyEvolution(evolutionCurrent.pokemon, evolutionCurrent.targetSpecies);
-              markOwned(evolutionCurrent.targetSpecies.id);
-              markSeen(evolutionCurrent.targetSpecies.id);
-            }
-            // assembly: _EvolvedText + _IntoText — "{name} evolved\ninto {newname}!"
-            evolutionTextLines = [`${pName} evolved`, `into ${newName}!`];
-            evolutionPhase = 'text_evolved';
-            evolutionWaitingForInput = true;
-          } else {
-            startEvolutionAnimCycle();
-          }
-        } else {
-          // Reset delay for next swap within this cycle
-          const delayPerSwap = 16 - evolutionAnimCycle * 2;
-          evolutionAnimDelay = delayPerSwap;
-        }
-      }
-      break;
-    }
-
-    case 'cancelled':
-      if (isPressed('a')) {
-        evolutionCurrent = null;
-      }
-      break;
-
-    case 'text_evolved':
-      if (isPressed('a')) {
-        evolutionCurrent = null;
-      }
-      break;
-  }
-
-  if (!evolutionCurrent) {
-    // TryEvolvingMon falls through into EvolutionAfterBattle, which pushes hTileAnimations on entry and
-    // pops it at .done before the link-state check (evos_moves.asm:14, :252), so every path restores it.
-    evolutionTileAnimationRestore?.();
-    evolutionTileAnimationRestore = null;
-    if (tradeLinkState === 0 && !fieldEvolutionPresentation) startNextEvolution();
-  }
-}
-
-/** Render the evolution screen.
- *  Assembly: white background, old species in color → PAL_BLACK silhouettes during
- *  animation → new species in color after. (EvolutionSetWholeScreenPalette c=0/1) */
-function renderEvolution(): void {
-  const ctx = getCtx();
-  const s = getScale();
-  if (!ctx) return;
-
-  // White background (assembly: cleared screen with lightest palette shade)
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, 160 * s, 144 * s);
-
-  // Center sprite at hlcoord 7,2 → pixel (56, 16), size 56x56 (7×7 tiles)
-  const sprX = 56 * s;
-  const sprY = 16 * s;
-  const sprW = 56 * s;
-  const sprH = 56 * s;
-
-  if (evolutionPhase === 'animate') {
-    // During animation: PAL_BLACK — show black silhouettes alternating
-    const sprite = (evolutionShowNew && evolutionNewSilhouette)
-      ? evolutionNewSilhouette : evolutionOldSilhouette;
-    if (sprite) ctx.drawImage(sprite, sprX, sprY, sprW, sprH);
-  } else if (evolutionPhase === 'pre_anim') {
-    // Pre-animation delay: still showing old species in normal colors
-    if (evolutionOldSprite) ctx.drawImage(evolutionOldSprite, sprX, sprY, sprW, sprH);
-  } else if (evolutionPhase === 'text_evolved') {
-    // After evolution: new species in full color (palette restored)
-    if (evolutionNewSprite) ctx.drawImage(evolutionNewSprite, sprX, sprY, sprW, sprH);
-  } else if (evolutionPhase === 'cancelled') {
-    // Cancelled: old species in full color (palette restored)
-    if (evolutionOldSprite) ctx.drawImage(evolutionOldSprite, sprX, sprY, sprW, sprH);
-  } else {
-    // text_evolving: old species in full color
-    if (evolutionOldSprite) ctx.drawImage(evolutionOldSprite, sprX, sprY, sprW, sprH);
-  }
-
-  // Text box at bottom using the tile-based renderer
-  if (evolutionTextLines.length > 0) {
-    renderBattleText(evolutionTextLines);
-  }
-}
-
 
 /**
  * Map name → music track. Derived from data/maps/songs.asm.
@@ -1562,6 +1432,7 @@ const MAP_MUSIC: Record<string, string> = {
   Route21: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
   Route5: 'routes3',
+  Daycare: 'cities1',
   Route5Gate: 'cities1',
   UndergroundPathRoute5: 'cities1',
   // C1 checkpoint-02 (data/maps/songs.asm:20,76,77,122): Route 6 and its gate, the Underground Path and the tunnel
@@ -1772,6 +1643,7 @@ function restoreEscapeRopePlayerImage(): void {
 
 /** ItemUseBicycle's reload, default-music selection and temporary GotOn text state. */
 function beginBicycleUse(action: 'get-on' | 'get-off'): void {
+  loadCurrentMapViewOverMenus(); // ItemUseBicycle's ItemUseReloadOverworldData
   updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
   if (action === 'get-on') {
     setWalkBikeSurfState(1);
@@ -2238,9 +2110,21 @@ function reloadMapDataForMenu(): void {
   else if (currentMapName === 'GameCorner' || currentMapName === 'RocketHideoutB1F' || currentMapName === 'RocketHideoutB4F') ow.curMapLoaded1 = true;
 }
 
-/** ItemUseReloadOverworldData: keep the current map view, then run UpdateSprites. */
+/**
+ * ItemUseReloadOverworldData's LoadCurrentMapView (home/overworld.asm) copies the map view over all of
+ * wTileMap, so the start menu and the bag's windows go: the bag's leave through the BG transfer it
+ * presents each frame, and the start menu's, which nothing presents in the bag, go at once. The next
+ * PrintText draws its box over the map (E2 walkthrough, 2026-12-22).
+ */
+function loadCurrentMapViewOverMenus(): void {
+  startMenu.tiles.reset();
+  bagMenu.tiles.release(0, 0, 18, 20);
+}
+
+/** ItemUseReloadOverworldData: LoadCurrentMapView, then UpdateSprites. */
 function reloadFieldItemOverworldData(): void {
   reloadMapDataForMenu();
+  loadCurrentMapViewOverMenus();
   updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
 }
 
@@ -2701,9 +2585,38 @@ function gameTick(): void {
         tileset: gameMap.mapData?.tileset ?? '',
         playerCoins,
         // ItemUseEscapeRope: BIT_NO_BATTLES is reset (item_effects.asm:1655), with the warp flags set
-        onEscapeRopeStart: () => { pikachuFollower.visible = false; escapeRopeItemUse(); },
+        onEscapeRopeStart: () => { pikachuFollower.visible = false; escapeRopeItemUse(); loadCurrentMapViewOverMenus(); },
         onBicycleUse: action => beginBicycleUse(action),
         onBicycleTextComplete: completeBicycleUseText,
+        fishing: {
+          getState: () => ({
+            mapName: currentMapName,
+            tileset: gameMap.mapData?.tileset ?? '',
+            tileInFront: getTileInFrontOfPlayer(gameMap, player.getFacingTile()),
+            facing: player.direction,
+            surfing: getWalkBikeSurfState() === 2,
+            inBattle: false,
+          }),
+          reloadOverworldData: reloadFieldItemOverworldData,
+          random: carryIn => overworldRandom(carryIn),
+          beginAnimation: () => {
+            fishingSavedWalkBikeSurfState = getWalkBikeSurfState();
+            setWalkBikeSurfState(0);
+          },
+          beginCastSprites: () => {
+            const walking = player.walkingSpriteSheet;
+            if (!walking) throw new Error('FishingAnim: Red walking graphics are not loaded');
+            player.spriteSheet = createFishingPlayerSheet(walking);
+            player.setFishingAnimationActive(true);
+          },
+          finishAnimation: () => {
+            player.setFishingAnimationActive(false);
+            player.setFishingYOffset(0);
+            if (fishingSavedWalkBikeSurfState !== null) setWalkBikeSurfState(fishingSavedWalkBikeSurfState);
+            fishingSavedWalkBikeSurfState = null;
+            player.syncBikeSprite();
+          },
+        },
         pokeFlute: {
           getState: () => ({ mapName: currentMapName, playerX: player.mapStepX, playerY: player.mapStepY,
             beatRoute12Snorlax: hasFlag('EVENT_BEAT_ROUTE12_SNORLAX'),
@@ -2743,12 +2656,21 @@ function gameTick(): void {
     if (menuClose!.complete) {
       menuClose = null; textBox.dismiss();
       if (closeForEscapeRope) beginEscapeRope();
-      else { loadMapPalette(); state = 'overworld'; }
+      else {
+        loadMapPalette();
+        const encounter = pendingFishingEncounter;
+        pendingFishingEncounter = null;
+        if (encounter) {
+          const wild = createPokemon(encounter.pokemon, encounter.level);
+          if (!wild) throw new Error(`Fishing encounter has unknown species ${encounter.pokemon}`);
+          startBattle(wild, true);
+        } else state = 'overworld';
+      }
     }
   } else if (state === "party_menu") {
     const wasStatusScreen = partyMenu.statusScreenActive;
     const facing = player.getFacingTile();
-    const tileInFront = getCutTileInFront(gameMap, facing);
+    const tileInFront = getTileInFrontOfPlayer(gameMap, facing);
     const partyResult = partyMenu.update(isPressed, {
       hasBadge: flag => hasFlag(flag),
       mapName: gameMap.mapData?.name ?? currentMapName,
@@ -2828,6 +2750,11 @@ function gameTick(): void {
       pikachuEmotionFromScript = false;
       startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction);
       state = 'pikachu_emotion';
+    } else if (itemResult === 'fishing') {
+      startMenu.tiles.restoreVisibleTiles(bagShown);
+      pendingFishingEncounter = bagMenu.takeFishingEncounter();
+      startMenu.closeAfterItemUse();
+      state = 'start_menu';
     }
   } else if (state === 'gym_door_redraw') {
     const redraw = vermilionGymDoorRedraw;
@@ -3022,8 +2949,6 @@ function gameTick(): void {
       }
       state = stateBeforeMenu;
     }
-  } else if (state === "evolution") {
-    updateEvolution();
   } else if (state === 'transition' && blackout) {
     if (tickBlackout()) return;
   } else if (state === 'transition' && warpTransition) {
@@ -3080,24 +3005,11 @@ function gameTick(): void {
           // Victory fanfare is already playing (owned by the session)
           // Re-evaluate Pikachu visibility (Pikachu may have fainted)
           pikachuFollower.visible = followerCanDraw();
-          // Check for post-battle evolutions before returning to overworld
-          // (EndOfBattle skips them after a lost battle)
-          const evoCandidates = plan.evolutions;
-          if (evoCandidates.length > 0) {
-            // Determine where to return after all evolutions
-            if (isScriptBattlePending() && getActiveScript()) {
-              evolutionReturnState = 'script';
-            } else {
-              evolutionReturnState = 'overworld';
-            }
-            clearScriptBattlePending();
-            evolutionQueue = evoCandidates;
-            startNextEvolution();
-          } else {
-            const resume = isScriptBattlePending() && getActiveScript() ? 'script' : 'overworld';
-            clearScriptBattlePending();
-            startBattleReturn(resume);
-          }
+          // EndOfBattle has already run EvolutionAfterBattle against the session's WRAM,
+          // then updated Pikachu's mood. Apply the completed party bytes before map return.
+          const resume = isScriptBattlePending() && getActiveScript() ? 'script' : 'overworld';
+          clearScriptBattlePending();
+          startBattleReturn(resume);
         }
       }
     }
@@ -3287,9 +3199,7 @@ function drawUiLayer(): void {
   if (state === 'script' && isScriptMenuFullScreen()) { renderMenuSession(); return; }
   switch (state) {
     case 'item_menu':
-      if (bagMenu.stoneEvolutionVisible) {
-        bagMenu.renderStoneEvolution();
-      } else if (bagMenu.machineShowsParty) {
+      if (bagMenu.machineShowsParty) {
         bagMenu.renderMachine();
         textBox.render();
       } else if (bagMenu.medicineOpen && bagMenu.medicineShowsParty) {
@@ -3475,12 +3385,9 @@ function gameLoop(now = 0): void {
   } else if (state === "battle") {
     renderLiveBattle();
   } else if (state === "trade") {
-    if (tradeLinkState && evolutionCurrent) renderEvolution();
-    else tradeRender();
+    tradeRender();
   } else if (state === 'slot_machine') {
     renderSlotMachineState();
-  } else if (state === "evolution") {
-    renderEvolution();
   } else if (state === "battle_return") {
     renderBattleReturn();
   } else if (state === 'emotion_bubble' && blackoutAfterTrainerEngage) {
@@ -3687,6 +3594,8 @@ function renderFieldActors(camX: number, camY: number, invertBg = false, playerO
   const colors = getPaletteColors(getActivePalette());
   const palette = bgp === 0xe4 ? null : colors;
   if (palette) applyBgShades(getCtx(), bgp, palette);
+  const fishingView = state === 'item_menu' ? bagMenu.fishingView : null;
+  applyFishingPlayerOffset(player, fishingView);
   beginSpriteLog();
   const pikachuOnTop = pikachuFollower.movementSwapped;
   const grass = palette === null ? undefined
@@ -3712,8 +3621,13 @@ function renderFieldActors(camX: number, camY: number, invertBg = false, playerO
   };
   const draw = { player: drawPlayer, npcs: drawNpcs, pikachu: drawPikachu };
   const drawActors = (): void => { for (const sprite of spriteDrawOrder(pikachuOnTop)) draw[sprite](); };
-  if (registers.rOBP0 === 0xfe) withOverworldObjectPalette(registers.rOBP0, colors, drawActors);
-  else drawActors();
+  const drawScene = (): void => {
+    if (fishingView) drawFishingRod(fishingView); // OAM 39 is behind every ordinary actor.
+    drawActors();
+    if (fishingView?.bubble) drawExclamationBubble(player.x - camX, player.y - camY - 4);
+  };
+  if (registers.rOBP0 === 0xfe) withOverworldObjectPalette(registers.rOBP0, colors, drawScene);
+  else drawScene();
   const sprites = endSpriteLog();
   player.renderLedgeShadow(camX, camY);
   pikachuFollower.renderMovementShadow(camX, camY, sprites);

@@ -264,3 +264,7 @@ Pikachu keeps following each simulated player step on Rocket Hideout B2F and B3F
 ## POKé Flute wake-up (D5 checkpoint-03)
 
 Pewter Pokécenter's sleeping state is `followingDisabled`. When the field POKé Flute decision finds Pikachu on the player's square or a cardinally adjacent square, main runs the existing emotion-26 presentation. Its `CHECKPEWTERCENTER` path restores following after the tune and the second map-view reload. Diagonals, two-square gaps and following-enabled states take the no-effect path. The main-loop flute tests cover each side and the resulting emotion, restored following and START close.
+
+## FishingInit writes (E2 checkpoint-01)
+
+A successful field Rod USE writes wPikachuEmotionModifier = 2 and wPikachuMood = $81 before the 80-frame cast delay. setPikachuMood() provides the direct mood-byte write beside the existing modifier setter. Failed tile and staged-surf checks perform neither write.

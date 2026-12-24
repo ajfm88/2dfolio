@@ -33,6 +33,7 @@ import { extractYellowIntro } from './extractors/yellow_intro';
 import { extractCries } from './extractors/cries';
 import { extractMachines } from './extractors/machines';
 import { extractFieldMoves } from './extractors/field_moves';
+import { extractFishingData } from './extractors/fishing';
 import { extractCutTreeBlocks } from './extractors/cut_tree_blocks';
 import { extractGymTrashCans3c } from './extractors/gym_trash_cans';
 import { extractItemAttributes } from './extractors/item_attributes';
@@ -162,6 +163,7 @@ export async function extractRom(
   data.jsonData['item_names.json'] = readItemDisplayNames(rom);
   data.jsonData['machine_data.json'] = extractMachines(rom);
   data.jsonData['field_moves.json'] = extractFieldMoves(rom);
+  data.jsonData['fishing.json'] = extractFishingData(rom, pokemonInternalNames);
   data.jsonData['cut_tree_blocks.json'] = extractCutTreeBlocks(rom);
   data.jsonData['gym_trash_cans.json'] = extractGymTrashCans3c(rom);
   data.jsonData['item_attributes.json'] = extractItemAttributes(rom);

@@ -23,14 +23,13 @@ export const mainTest = {
   get lastBlackoutWarp() { return lastBlackoutWarp; },
   set lastBlackoutWarp(value: { destMap: string; destWarpId: number }) { lastBlackoutWarp = value; },
   init, gameLoop, renderLiveBattle, startBattle, startTrainerBattle, engageTrainer, handleOverworldAction,
-  renderTrade() { if (tradeLinkState && evolutionCurrent) renderEvolution(); else tradeRender(); },
+  renderTrade() { tradeRender(); },
   get tradeLoading() { return !!tradeLoading && !tradeLoading.error; },
   get pageTicks() { return pageTicks; }, get random() { return sessionRandom; },
   get boxes() { return pcBoxes; }, get money() { return playerMoney; }, set money(value: number) { playerMoney=value; },
   get currentPcBox() { return currentPcBox; }, set currentPcBox(value: number) { currentPcBox = value; },
-  renderBattleEntry, get battleEntry() { return battleEntry; }, captureOverworldTransition, renderWarpTransition, renderScriptGbFade, warpToMap,
+  renderBattleEntry, get battleEntry() { return battleEntry; }, get fieldEvolutionView() { return fieldEvolutionDisplay; }, captureOverworldTransition, renderWarpTransition, renderScriptGbFade, warpToMap,
   get warpTransition() { return warpTransition; }, get playTimeMs() { return playTimeMs; }, ow,
-  get evolutionText() { return evolutionTextLines; },
   get battleReturnBgp() { return battleReturn ? battleReturn.bgp : undefined; }, renderBattleReturn,
   get mapPalOffset() { return getMapPalOffset(); }, set mapPalOffset(value: number) { setMapPalOffset(value); },
   get mapPaletteRegisters() { return getMapPaletteRegisters(); }, loadMapPalette, captureCurrentUi, renderOptionMenu,
@@ -78,8 +77,11 @@ export const mainTest = {
     if (currentSession && !currentSession.done) currentSession.abort();
     state = 'overworld'; currentSession = null; battleInput = null; menuClose = null; closingSave = false;
     closeForEscapeRope = false; escapeRope = null; escapeRopePreviousImageIndex = undefined; escapeRopeLoading = false;
+    pendingFishingEncounter = null;
+    fishingSavedWalkBikeSurfState = null;
+    player.setFishingAnimationActive(false); player.setFishingYOffset(0);
     fieldMoveReturn = null; fieldMoveReturnMove = null; landingSpritesSuppressed = false; cutSequence = null;
-    tradeLoading = null; tradeFrames = null; tradeLinkState = 0; forceEvolution = false; evolutionCurrent = null;
+    tradeLoading = null; tradeFrames = null; fieldEvolutionLinkState = 0; fieldEvolutionForce = 0; fieldEvolutionDisplay = null;
     textBox.dismiss(); fadeAlpha = 0; fadeDir = null;
     fadeCallback = null; prevTickInPassState = false; pendingWarpMusic = null;
     introFrames = 0; introMapReady = false;

@@ -1,6 +1,6 @@
 import {beforeAll,expect,it,vi} from 'vitest';
 vi.hoisted(()=>Object.assign(globalThis,{window:{addEventListener(){}}}));
-import {createPokemon,loadBattleData,getSpecies} from './battle/data';
+import {createPokemon,loadBattleData} from './battle/data';
 import {loadTrainerSpeciesData} from './battle/battle_trainer_data';
 import {loadBattleBridgeData,worldPartyRecord,boxedPokemonToRecord,encodeBoxMon} from './battle/battle_bridge';
 import {boxRecordToPokemon,applyBattleOutcome} from './battle/battle_live';
@@ -9,7 +9,6 @@ import {A,BattleState} from './battle/battle_state';
 import {D} from './battle/battle_end_state';
 import {depositMon,withdrawMon,boxStatsMon} from './pokemon_transfers';
 import {pokemonToBoxed} from './pokemon_storage';
-import {applyEvolution} from './battle/evolution';
 import {liveFixture} from './test/battle_live_fixture';
 import type {BattlePokemon} from './battle/types';
 
@@ -59,31 +58,11 @@ it('the box trick refreshes stale stored stats from stat EXP 2000 on withdrawal'
   expect(stale).toEqual([28,18,13,20,11]);expect(stats(out)).toEqual([29,19,14,21,12]);
   expect(out.currentHp).toBe(7);expect(out.exp).toBe(1000);
 });
-it('evolution uses b=1 stats and the exact HP difference',()=>{
-  const p=mon(16,18);p.statExp=[2000,2000,2000,2000,2000];p.currentHp=7;
-  const old=p.maxHp;applyEvolution(p,getSpecies('PIDGEOTTO')!);
-  // Pidgeotto bases [63,60,55,71,50]; DV [10,9,8,7,6], bonus11, L18.
-  expect(stats(p)).toEqual([56,31,29,35,27]);expect(old).toBe(46);expect(p.currentHp).toBe(17);
-});
-it('a flagged fainted mon evolves through the outcome plan and returns with exactly the max-HP difference',()=>{
+it('a flagged fainted mon remains unchanged by outcome application for the session evolution walk',()=>{
   const p=mon(16,18);p.statExp=[2000,2000,2000,2000,2000];const f=liveFixture({party:[p]});
   const out=f.outcome();out.party[0].hp=0;
   const plan=applyBattleOutcome({...out,canEvolveFlags:1},f.live,f.input());
-  expect(plan.evolutions).toHaveLength(1);expect(p.currentHp).toBe(0);
-  const old=p.maxHp;applyEvolution(plan.evolutions[0].pokemon,plan.evolutions[0].targetSpecies);
-  expect(p.currentHp).toBe(10);expect(p.currentHp).toBe(p.maxHp-old);
-});
-it('zero HP and a zero max-HP delta remain zero after a legitimate flagged evolution',()=>{
-  const p=createPokemon(10,7,undefined,{atk:0,def:1,spd:1,spc:0})!;
-  // HP DV6: Caterpie floor(102*7/100)+17=24, Metapod floor(112*7/100)+17=24.
-  const f=liveFixture({party:[p]}),out=f.outcome();out.party[0].hp=0;
-  const plan=applyBattleOutcome({...out,canEvolveFlags:1},f.live,f.input());
-  expect(plan.evolutions).toHaveLength(1);applyEvolution(p,plan.evolutions[0].targetSpecies);
-  expect(p.maxHp).toBe(24);expect(p.currentHp).toBe(0);
-});
-it('evolution HP subtraction/addition wraps to 16 bits without a max clamp',()=>{
-  const p=mon(16,18);p.statExp=[2000,2000,2000,2000,2000];p.maxHp=100;p.currentHp=1;
-  applyEvolution(p,getSpecies('PIDGEOTTO')!);expect(p.maxHp).toBe(56);expect(p.currentHp).toBe(65493);
+  expect(plan.lost).toBe(false);expect(p.species.id).toBe(16);expect(p.currentHp).toBe(0);
 });
 it('boxed sleep5 survives decode and re-encode in the real codec',()=>{
   const r=boxedPokemonToRecord(syntheticBox());expect(r.status).toBe(5);

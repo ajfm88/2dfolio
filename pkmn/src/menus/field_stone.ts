@@ -1,6 +1,7 @@
 // ItemUseEvoStone and the party menu's .evolutionStoneMenu.
 import { getSpecies } from '../battle/data';
-import type { EvolutionCandidate } from '../battle/evolution';
+import type { BattleState } from '../battle/battle_state';
+import type { Program } from '../battle/battle_menu_context';
 import type { BattlePokemon, PokemonSpecies } from '../battle/types';
 
 export const EVOLUTION_STONES = new Set([
@@ -21,13 +22,10 @@ export function stoneEvolution(species: PokemonSpecies, itemId: string): Pokemon
 
 export interface FieldEvolutionPort {
   /** The existing presentation and Pokédex writes. Stones force it; Rare Candy allows B. */
-  present(candidate: EvolutionCandidate, force?: boolean): Generator<void, void>;
+  present(party: BattlePokemon[], slot: number, curItem: number, force: boolean,
+    readJoypad: () => void, pressSound: () => void,
+    learnMove: (state: BattleState) => Program<{ b: number }>): Generator<void, void>;
   render(): void;
-  playDefaultMusic(): void;
 }
 
 /** One flagged mon, as TryEvolvingMon enters Evolution_PartyMonLoop. */
-export function stoneCandidate(mon: BattlePokemon, partyIndex: number, itemId: string): EvolutionCandidate | null {
-  const targetSpecies = stoneEvolution(mon.species, itemId);
-  return targetSpecies && mon.level >= 1 ? { pokemon: mon, partyIndex, targetSpecies } : null;
-}

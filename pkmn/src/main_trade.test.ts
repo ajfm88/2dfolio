@@ -12,6 +12,7 @@ import { getOwnedList, getSeenList } from './pokedex_state';
 import { loadGame } from './save';
 import type { GameButton } from './core';
 import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
+import * as audio from './audio';
 
 beforeAll(async () => { await loadMainBattleRig(); await loadInGameTrades(); });
 beforeEach(() => {
@@ -58,6 +59,15 @@ it.each([false, true])('runs the real movie, field return and retained result te
   const movies = vi.spyOn(TradeMovieProgram.prototype, 'advance');
   const returns = vi.spyOn(TradeReturnProgram.prototype, 'advance');
   const reload = vi.spyOn(FieldScreenDisplay.prototype, 'loadScreenTilesFromBuffer2');
+  let activeReturn: TradeReturnProgram | undefined;
+  const reloadPhases: string[] = [];
+  const reloadMap = host.gameMap.reloadTilePatterns.bind(host.gameMap);
+  vi.spyOn(host.gameMap, 'reloadTilePatterns').mockImplementation(() => {
+    const current = activeReturn ?? returns.mock.instances[0] as TradeReturnProgram | undefined;
+    reloadPhases.push(current?.phase ?? 'before-trade-return');
+    reloadMap();
+  });
+  const defaultMusic = vi.spyOn(audio, 'playDefaultMusic');
   const status = () => texts.mock.calls.flatMap(([request]) => 'program' in request ? [request.program] : []);
   const original = [...host.playerParty], dex = [getOwnedList(), getSeenList()];
   if (forced) host.startScript(tradeDialogue(9, host.playerParty));
@@ -83,11 +93,24 @@ it.each([false, true])('runs the real movie, field return and retained result te
   expect(host.playerParty[0]).toBe(original[1]);
   expect(host.playerParty[1]).toMatchObject({ nickname: forced ? 'RICKY' : 'MILES',
     otId: movie.input.enemyMon.otId, level: 19, otName: 'TRAINER' });
-  const ret = returns.mock.instances[0] as TradeReturnProgram;
+  const ret = activeReturn = returns.mock.instances[0] as TradeReturnProgram;
   if (forced) {
     expect(ret.phase).toBe('forced-evolution');
     expect(host.playerParty[1].species.id).toBe(67);
-    await new Promise(resolve => setTimeout(resolve, 0)); // allow the existing evolution sprite loader to finish
+    // E2 02b close-out (note 355 §16): at PAL_BLACK the top 12 rows are blank around the 7 x 7 picture at tile (7,2);
+    // the trade screen does not show through (ClearScreenArea 12 x 20, evos_moves.asm:126-130).
+    const evolutionView = () => (host as unknown as { fieldEvolutionView: { screen: { paletteName(i: number): string } } | null })
+      .fieldEvolutionView;
+    until(() => evolutionView()?.screen.paletteName(0) === 'PAL_BLACK', () => frameNow() % 2 ? ['b','a'] : []);
+    host.renderTrade();
+    const at = (x: number, y: number) => Array.from(output.pixels.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)).join(',');
+    let stray = 0, picture = 0;
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 160; x++) {
+      const inPicture = x >= 56 && x < 112 && y >= 16 && y < 72;
+      if (at(x, y) !== at(0, 0)) { if (inPicture) picture++; else stray++; }
+    }
+    expect(stray).toBe(0);
+    expect(picture).toBeGreaterThan(0);
     until(() => ret.phase !== 'forced-evolution', () => frameNow() % 2 ? ['b','a'] : []);
     expect(host.playerParty[1].species.id).toBe(68);
   }
@@ -113,7 +136,13 @@ it.each([false, true])('runs the real movie, field return and retained result te
   expect(getOwnedList()).toContain(forced ? 68 : 122);
   expect(getActiveScript()).toBeNull();
 
-  if (!forced) {
+  if (forced) {
+    expect(defaultMusic).toHaveBeenCalledTimes(1);
+    expect(reloadPhases).toEqual(['before-trade-return', 'restore-tileset-patterns']);
+    expect(reloadPhases).not.toContain('forced-evolution');
+    host.writeSave(); await host.loadSavedGame();
+    expect(host.playerParty[1]).toMatchObject({ species: { id: 68 }, nickname: 'RICKY' });
+  } else {
     host.writeSave(); restoreCompletedTradeFlags();
     expect(loadGame()?.completedInGameTradeFlags).toBe(2);
     await host.loadSavedGame();
@@ -167,7 +196,6 @@ it('the forced trade evolution restores hTileAnimations to its pre-evolution val
   until(() => returns.mock.instances.length > 0, press);
   const ret = returns.mock.instances[0] as TradeReturnProgram;
   until(() => ret.phase === 'forced-evolution', press);
-  await new Promise(resolve => setTimeout(resolve, 0)); // allow the existing evolution sprite loader to finish
   // The first frame of the presentation is the cartridge's own zero write (evolution.asm), saved by EvolutionAfterBattle.
   until(() => flag() === 0, () => frameNow() % 2 ? ['b', 'a'] : []);
   until(() => ret.phase !== 'forced-evolution', () => frameNow() % 2 ? ['b', 'a'] : []);

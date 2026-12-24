@@ -48,6 +48,7 @@
     "RockTunnelB1F": 232,
     "Route21": 32,
     "Route5": 16,
+    "Daycare": 72,
     "Route5Gate": 70,
     "UndergroundPathRoute5": 71,
     "Route6": 17,
@@ -410,6 +411,9 @@
       47
     ],
     "Route5": [],
+    "Daycare": [
+      16
+    ],
     "Route5Gate": [
       49
     ],

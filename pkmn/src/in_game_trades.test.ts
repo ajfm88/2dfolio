@@ -97,14 +97,13 @@ it('completes all ten indexed transactions with a new last-slot record, one prep
     const next = tx.next();
     expect(next.done).toBe(index !== 9);
     if (index === 9) {
-      expect(next.value).toMatchObject({ kind: 'TradeEvolution', candidate: { partyIndex: 1,
-        pokemon: { species: { id: 67 }, nickname: 'RICKY' }, targetSpecies: { id: 68 } } });
+      expect(next.value).toEqual({ kind: 'TradeEvolution', slot: 1 });
       expect(tx.next()).toEqual({ done: true, value: 'Thanks' });
     } else expect(next).toEqual({ done: true, value: 'Thanks' });
     expect(party[0]).toBe(survivor);
     expect(party).toHaveLength(2);
     expect(party[1]).not.toBe(given);
-    expect(party[1]).toMatchObject({ species: { id: index === 9 ? 68 : receiveDex }, level: 1,
+    expect(party[1]).toMatchObject({ species: { id: receiveDex }, level: 1,
       nickname: row.nickname, otName: 'TRAINER', otId: 0x44fb });
     const record = pokemonToPartyRecord(party[1]);
     expect(record.otName).toEqual(trainer);
@@ -148,7 +147,7 @@ it('pins the cartridge trade-evolution species and the table assumption from not
   expect(getSpeciesById(67)?.evolutions).toEqual([{ method: 'trade', param: 1, to: 'Machamp' }]);
   const tx = inGameTrade(9, [mon(104, 1)], 0);
   tx.next(); tx.next();
-  expect(tx.next().value).toMatchObject({ kind: 'TradeEvolution', candidate: { targetSpecies: { id: 68 } } });
+  expect(tx.next().value).toEqual({ kind: 'TradeEvolution', slot: 0 });
 });
 
 it('holds the full party across both host waits, then appends the exact MILES record after slot 2 is removed', () => {
@@ -188,25 +187,23 @@ it('holds the full party across both host waits, then appends the exact MILES re
   expect([getSeenList(), getOwnedList()]).toEqual([[25, 122], [25, 122]]);
 });
 
-it('forces RICKY to evolve at the appended slot only after EvolveMon returns', () => {
+it('signals Ricky’s trade evolution at the appended slot without writing the target species', () => {
   const draw = pinnedRandom();
   const other = mon(67, 50), party = [mon(104, 44), other];
   const tx = inGameTrade(9, party, 0);
   expect(tx.next().value).toEqual({ kind: 'ConnectCable' });
   expect(tx.next().value).toMatchObject({ kind: 'TradeAnimation' });
-  expect(tx.next().value).toMatchObject({ kind: 'TradeEvolution',
-    candidate: { partyIndex: 1, pokemon: { nickname: 'RICKY', species: { id: 67 } }, targetSpecies: { id: 68 } } });
+  expect(tx.next().value).toEqual({ kind: 'TradeEvolution', slot: 1 });
   expect(party[0]).toBe(other);
   expect(party[1].species.id).toBe(67);
-  expect(party[1].maxHp).toBe(129);
   expect([isOwned(67), isOwned(68)]).toEqual([true, false]);
   expect(tx.next()).toEqual({ done: true, value: 'Thanks' });
   expect(party[0].species.id).toBe(67);
   const record = pokemonToPartyRecord(party[1]);
-  expect(record).toMatchObject({ species: 0x7e, level: 44, hp: 138, maxHp: 138, attack: 128, defense: 78,
-    speed: 57, special: 65, catchRate: 90, nickname: nameBytes('RICKY'), otName: trainer,
+  expect(record).toMatchObject({ species: 0x29, level: 44, hp: 129, maxHp: 129, attack: 101, defense: 69,
+    speed: 49, special: 52, catchRate: 90, nickname: nameBytes('RICKY'), otName: trainer,
     otId: 0x44fb, moves: [67, 43, 116, 69], pp: [20, 30, 30, 20], dvs: [0xa3, 0x54] });
-  expect([getSeenList(), getOwnedList()]).toEqual([[25, 67, 68], [25, 67, 68]]);
+  expect([getSeenList(), getOwnedList()]).toEqual([[25, 67], [25, 67]]);
   expect(draw.mock.calls).toEqual([[0], [0], [1]]);
   const box = depositMon(party[1]);
   expect(boxedPokemonToRecord(box)).toMatchObject({ catchRate: 90, otName: trainer, boxLevel: 44 });
