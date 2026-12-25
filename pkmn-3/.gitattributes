@@ -10,3 +10,7 @@
 *.wav    binary
 *.gba    binary
 public/decomp/em/pokedex/cry_screen_bg binary
+
+# GitHub language stats — count TypeScript as JavaScript
+*.ts  linguist-language=JavaScript
+*.tsx linguist-language=JavaScript

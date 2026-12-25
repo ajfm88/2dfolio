@@ -40,15 +40,15 @@ Then open **http://localhost:5173** in a browser.
 
 ## Controls
 
-| Key | GBA button |
-| --- | --- |
-| **Arrows** | D-pad |
-| **X** | A (confirm) |
-| **Z** | B (back) |
-| **Right Shift** | SELECT |
-| **Enter** | START |
-| **D** | R |
-| **A** | L |
+| Key             | GBA button  |
+| --------------- | ----------- |
+| **Arrows**      | D-pad       |
+| **X**           | A (confirm) |
+| **Z**           | B (back)    |
+| **Right Shift** | SELECT      |
+| **Enter**       | START       |
+| **D**           | R           |
+| **A**           | L           |
 
 Remappable from the **Remap** button in the toolbar (persisted in `localStorage`).
 
@@ -89,7 +89,7 @@ memory dumps…). Type `dev.help()` for the full list.
 ## Credits
 
 Developed through **pair programming** by **[Undi95](https://github.com/Undi95)** and **Claude** (models **Opus 4.8**
-& **Fable 5**, Anthropic).
+& **Fable 5**, Anthropic). Translated by \*\*[ajfm88](https://github.com/ajfm88) from French to English.
 
 This project exists only thanks to the Pokémon decompilation teams. **All the gameplay code is transcribed** from
 their C sources — nothing is reinvented:
