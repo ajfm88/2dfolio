@@ -374,8 +374,8 @@ describe('ASM interaction priority', () => {
     shelf.mockReturnValue(null); expect(deps.player.checkInteraction(deps.gameMap, deps.npcs, hasFlag)).toEqual({ text: 'Sign' });
     expect(face).not.toHaveBeenCalled();
   });
-  it('all 131 maps have no overlapping hidden events, signs and NPCs', () => {
-    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(131); // E2 checkpoint-03 adds Daycare.
+  it('all 149 maps have no overlapping hidden events, signs and NPCs', () => {
+    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(149); // F1 checkpoint-04b adds Route18 and both gate floors.
     for (const file of files) {
       const map = JSON.parse(readFileSync(resolve(DATA, 'maps', file), 'utf8')) as MapData;
       const groups = [map.hiddenEvents ?? [], map.signs, map.npcs];

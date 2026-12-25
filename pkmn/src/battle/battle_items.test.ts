@@ -131,6 +131,15 @@ describe('UseItem_ pointer census and refusal entry ordering', () => {
     expect(r.state.mem.slice(I.wNumBagItems, I.wNumBagItems + 4)).toEqual(before);
     expect(r.play).not.toHaveBeenCalled();
   });
+  it('ITEMFINDER in battle prints ItemUseNotTimeText and keeps the item', () => {
+    const r = rig(); r.state.mem[I.wCurItem] = 0x47; r.state.setBag([{ id: 0x47, quantity: 1 }]);
+    const before = r.state.mem.slice(I.wNumBagItems, I.wNumBagItems + 4);
+    r.start(useItem(r.state, r.host)); r.finish();
+    expect(r.events.some(event => event.event === 'print:ItemUseNotTimeText')).toBe(true);
+    expect(r.state.wActionResultOrTookBattleTurn).toBe(0);
+    expect(r.state.mem.slice(I.wNumBagItems, I.wNumBagItems + 4)).toEqual(before);
+    expect(r.play).not.toHaveBeenCalled();
+  });
   it('writes result1 before reading the item id, even for an unsupported entry', () => {
     const r = rig(), mem = r.state.mem; mem[I.wCurItem] = 84; r.state.wActionResultOrTookBattleTurn = 99;
     Object.defineProperty(r.state, 'mem', { value: new Proxy(mem, { get(target, key) {

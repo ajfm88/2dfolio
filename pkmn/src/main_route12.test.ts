@@ -792,8 +792,8 @@ it('collects the Route 12 hidden Hyper Potion on foot after clearing Snorlax', a
   finishTextAndMenu();
 });
 
-it('keeps Route 11 and Route 13 as borders and opens the extracted Super Rod House door', async () => {
-  // The house door is now Route12's fourth warp. The west and south edges remain borders (Route11/13 are F1).
+it('opens Route 12 south to Route 13 and keeps its house and Route 11 exits live', async () => {
+  // The house door is Route12's fourth warp. Its west Route 11 connection is open only on the connected rows.
   await world('Route12', 11, 78, []);
   expect(host.gameMap.isWalkable(22, 156)).toBe(true);
   await step('up');
@@ -802,16 +802,22 @@ it('keeps Route 11 and Route 13 as borders and opens the extracted Super Rod Hou
   await step('down');
   expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['Route12', 11, 78]);
 
-  for (const [x, y, dir] of [[0, 62, 'left'], [10, 107, 'down']] as const) {
+  for (const [x, y, dir, dest, destX, destY] of [
+    [0, 62, 'left', 'Route11', 59, 8], [10, 107, 'down', 'Route13', 50, 0],
+  ] as const) {
     await world('Route12', x, y, []);
     expect(host.gameMap.isWalkable(2 * x, 2 * y), `${x},${y}`).toBe(true);
     host.player.direction = dir;
     await step(dir);
     for (let i = 0; i < 60; i++) tick();
-    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['Route12', x, y]);
+    expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual([dest, destX, destY]);
   }
 
-  expect(host.gameMap.mapData?.connections).toEqual([{ direction: 'north', mapName: 'LavenderTown', offset: 0 }]);
+  await world('Route12', 10, 107, []);
+  expect(host.gameMap.mapData?.connections).toEqual([
+    { direction: 'north', mapName: 'LavenderTown', offset: 0 }, { direction: 'south', mapName: 'Route13', offset: -20 },
+    { direction: 'west', mapName: 'Route11', offset: 27 },
+  ]);
   expect(host.gameMap.mapData?.warps.find(warp => warp.x === 11 && warp.y === 77)?.destMap).toBe('Route12SuperRodHouse');
 });
 

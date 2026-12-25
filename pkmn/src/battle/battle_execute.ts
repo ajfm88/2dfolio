@@ -189,7 +189,8 @@ function* executeMove(
       state.mem[count]--;
       if (state.mem[count] !== 0) { entry = 'animation'; continue; }
       state.mem[flags1] &= ~4;
-      yield* host.printText(player ? 'MultiHitText' : 'HitXTimesText');
+      yield* host.printText(player ? 'MultiHitText' : 'HitXTimesText', player
+        ? { playerNumHits: state.mem[hits] } : { enemyNumHits: state.mem[hits] });
       state.mem[hits] = 0;
     }
     if (effect() !== 0 && !isInEffectArray(effect(), EXECUTE_EFFECTS.special)) {

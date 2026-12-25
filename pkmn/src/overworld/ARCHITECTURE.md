@@ -8,7 +8,7 @@
 
 `walking_poison.ts` is `ApplyOutOfBattlePoisonDamage`'s HP rule (`engine/events/poison.asm`). `walkingPoisonSteps` damages one living PSN member per resume and yields before the next member, so a later slot is unchanged during the earlier faint text. `applyWalkingPoison` still drains that iterator. On a normal step, `step_end.ts` runs `count → pikachu → poison → encounter → warp → connection`. Walking happiness stays in the Pikachu stage, before poison. Simulated steps, including scripted movement and each ledge-hop half, stay `warp → connection`.
 
-`main.ts` state `walking_poison` is the frame program. Each faint opens `PokemonFaintedText` (`nameBuffer` = nickname, `wJoyIgnore` cleared) and waits for the full close. `isFieldStatusStarter` then plays clip 4 and `PSNFNT` (tiers -5/-5/-10, mood `min(mood, $62)`). Any remaining PSN inverts BG and window-priority grass for five frames (`rBGP` `$e4` → `$1b`) and then plays `poisoned`. Sprites stay on their OBJ palettes. All-party blackout shows `PlayerBlackedOutText` and then the shared money/heal reset plus `handleBlackoutWarp`, without `endTrainerBattle`. Otherwise the pass continues at encounter in that same tick. A Pikachu map script cannot reach this stage: `movementActive` blocks the pass. The link guard cannot occur. Safari and forced Cycling Road rules remain absent. Daycare EXP is now applied in the preceding `pikachu` stage. Detail is in `notes/143-a3-plan.md`.
+`main.ts` state `walking_poison` is the frame program. Each faint opens `PokemonFaintedText` (`nameBuffer` = nickname, `wJoyIgnore` cleared) and waits for the full close. `isFieldStatusStarter` then plays clip 4 and `PSNFNT` (tiers -5/-5/-10, mood `min(mood, $62)`). Any remaining PSN inverts BG and window-priority grass for five frames (`rBGP` `$e4` → `$1b`) and then plays `poisoned`. Sprites stay on their OBJ palettes. All-party blackout shows `PlayerBlackedOutText` and then the shared money/heal reset plus `handleBlackoutWarp`, without `endTrainerBattle`. Otherwise the pass continues at encounter in that same tick. A Pikachu map script cannot reach this stage: `movementActive` blocks the pass. The link guard and Safari rules remain absent; forced Cycling Road rules are live. Daycare EXP is now applied in the preceding `pikachu` stage. Detail is in `notes/143-a3-plan.md`.
 
 ## Daycare EXP (E2 checkpoint-03)
 
@@ -90,8 +90,8 @@ its `$37` and `$39` door tiles play GO_OUTSIDE under `PlayMapChangeSound`.
 
 `bicycle.ts` owns the Bicycle bit of `wWalkBikeSurfState` (0 walking, 1 biking), its
 five bike tilesets, the Route 23 / Indigo Plateau map exceptions and the five
-no-bike-music maps. `save.ts` persists the state as an optional field, so old saves
-load walking. Map loads silently clear biking on unsupported tilesets; supported
+no-bike-music maps. `save.ts` persists the riding byte as an optional field, so old
+saves load walking. Map loads silently clear biking on unsupported tilesets; supported
 connections keep it. `BagSession` bypasses USE/TOSS for BICYCLE and delegates the
 mount/dismount and GotOn temporary walking state to `main.ts`. `Player` selects the
 extracted `red_bike.png`; the pace adds a second 2 px advance on ordinary passes,
@@ -101,6 +101,37 @@ existing count, happiness, encounter, warp and connection checks once.
 Pikachu remains eligible in storage while hidden by the bike state. Getting off
 resets the spawn state to default and places the follower on the player's tile;
 unsupported-map dismounts use the destination map's ordinary warp spawn.
+
+F1 checkpoint-04a adds `BIT_ALWAYS_ON_BIKE` as a separate persistent status bit. The
+eight `ForcedBikeOrSurfMaps` rows stay in cartridge order; checkpoint-04b extracts
+Route18's two `(33,8)/(33,9)` bike rows from the existing table. `CheckForceBikeOrSurf`
+runs after map-entry coordinates are loaded on normal warps, battle return, Continue,
+blackout and Escape Rope loads. A clear bit plus Route16 `(17,10)` or `(17,11)` sets
+the bit and bike state, reloads the bike sheet, hides the follower through the bike
+visibility rule, and requests default music. A set bit suppresses every later row.
+The optional save field keeps the bit across Continue and defaults clear in older
+saves. MainMenu loads it from a valid version-2 save before either menu choice, so
+NEW GAME without `Init` retains a saved set bit through `PrepareOakSpeech`.
+
+Route16Gate1F clears the bit on each script dispatch. DIG and TELEPORT clear it when
+the field warp starts, Escape Rope clears it before its departure animation, and
+both walking and battle blackouts clear it in the shared reset. Route17's idle
+`ForceBikeDown` runs after the joypad read and injects only held DOWN when no D-pad,
+A or B button is held and no trainer approach is active. Its held DOWN does not erase
+the real `hJoyPressed` edge. On Route17 the second bike advance is skipped while UP,
+LEFT or RIGHT is held. The BICYCLE item checks the status bit first and prints
+`CannotGetOffHereText`, then resumes the item loop.
+
+Route17 (`$1c`) is a 10×72 block OVERWORLD map joined north to Route16 and south to
+Route18. Route18 (`$1d`) is 25×9 blocks with its east edge joined to Fuchsia City;
+Fuchsia's west connection is offset +4 blocks. Route18 uses the Cycling Road sprite
+set west of x=34 and Fuchsia's set from x=34 onward, ROUTE palette and `routes3`
+walking music; the bike override requests `bikeriding`. Its two west-door squares
+force the bike through the existing table. It has three Bird Keepers, two signs and
+the extracted grass table. Gate 1F shares Route16's parameterized guard script; Gate
+2F registers SPIKE and both up-facing binocular signs. Reachability and live frame
+coverage for Route 18 and the Fuchsia west edge are pinned in `route18.test.ts`,
+`main_route18.test.ts` and `main_fuchsia.test.ts`.
 
 ## Random
 
@@ -173,7 +204,7 @@ E1 checkpoint-02 extracts `Route16Gate1F` (`$BA`) and `Route16Gate2F` (`$BB`). R
 
 `home/overworld.asm:700–728` selects `IsWarpTileInFrontOfPlayer` for every OVERWORLD, SHIP, SHIP_PORT and PLATEAU map, plus Rocket Hideout B1F/B2F/B4F and Rock Tunnel 1F. `map.ts` now uses that function-2 carpet test for those whole tilesets and named maps. The earlier port used the function-1 edge test for OVERWORLD, so Route16's door carpet was blocked despite the matching warp event. The Route16 door checks now use the actual directional carpet lists (`$0F/$4E` to the right and `$1A/$4B` to the left); bike-backed live steps cross all four lower-door directions.
 
-The Route16 CUT swaps are `$60 → $6E` and `$0B → $0A`. With no CUT, the east-side reachable set is only (27,10)–(39,10). A live CUT from (34,10) changes Route16 block (17,4), then reaches (25,4) and the upper door at (24,4), entering Gate1F at (7,2). From the east-side start, the exact post-CUT reachable rows are `2:24–35`, `3:24–35`, `4:25–35`, `5:25–35`, `6:24–35`, `7:24–35`, `8:24–34`, `9:34`, and `10:27–39`; the upper corridor and north-east grass open. From the west door's landing at (17,10), Route16's reachable rows are `10:1–5,7–17`, `11:1–8,10–16`, `12:1–2,4–10,12–16,18–23`, `13:1–13,15–23`, `14:1–11`, `15:1–11`, `16:1–11`, and `17:1–4,6–11`. The southern Route17 edge remains a border on foot and by bike.
+The Route16 CUT swaps are `$60 → $6E` and `$0B → $0A`. With no CUT, the east-side reachable set is only (27,10)–(39,10). A live CUT from (34,10) changes Route16 block (17,4), then reaches (25,4) and the upper door at (24,4), entering Gate1F at (7,2). From the east-side start, the exact post-CUT reachable rows are `2:24–35`, `3:24–35`, `4:25–35`, `5:25–35`, `6:24–35`, `7:24–35`, `8:24–34`, `9:34`, and `10:27–39`; the upper corridor and north-east grass open. From the west door's landing at (17,10), Route16's reachable rows are `10:1–5,7–17`, `11:1–8,10–16`, `12:1–2,4–10,12–16,18–23`, `13:1–13,15–23`, `14:1–11`, `15:1–11`, `16:1–11`, and `17:1–4,6–11`. Route16's south edge now enters Route17, whose own south edge remains a border.
 
 D3 checkpoint-03 adds Celadon Mansion 1F, 2F, 3F, Roof and Roof House (`$80`–`$84`). The three Mansion doors in Celadon City are now open; the back alley is reachable from the north city lane without Cut. Every floor resolves `LAST_MAP` to Celadon City and uses Celadon's palette and music. The back stair branch from 1F through 2F and 3F reaches the Roof House; the front branch stays separate from that gift path. The Mansion 1F remains in `PikachuSpawnDelayedMapList`, so the back entry places Pikachu on the player tile before its normal door step.
 
@@ -895,3 +926,21 @@ After BEAT, the first two CUT blocks face from (8,88) left (`$35→$4c`) and (10
 `field_fishing.ts` owns the pure `IsNextTileShoreOrWater` predicate, the Old/Good/Super Rod draw order, the raw `FishingRodOAM` rows, and `FishingAnim`'s 10/100-frame waits, ten three-frame shakes and 61-frame bubble. `main.ts` supplies the current map, the lower tile in front of the player and the sole overworld Random port. Fishing temporarily clears the walk/bike/surf byte, sets the fishing movement lock while Red's fishing tiles are shown, then restores the byte and the correct sprite sheet when the response text closes. A bite is handed off after START closes to the ordinary wild battle path; the animation itself does not start a battle.
 
 `fishing_visual.ts` overlays the extracted front/back/side fishing tiles onto Red's walking sheet and draws the extracted rod at OAM slot 39; facing right uses X flip, and facing up moves the rod to raw Y=160 during `EmotionBubble` before restoring Y=$44. Reachable shore squares are checked from map connections or warps in `main_fishing.test.ts`; arbitrary debug placements do not count as reachability evidence.
+
+## Fuchsia City connections and reachability (F1 checkpoint-03)
+
+Fuchsia City's source header has south, west and east connections, but only Route 15 is in this checkpoint. The runtime city therefore exposes east Route 15 at offset +4, reciprocated by Route 15 west at −4; its south and west edges remain borders. A collision-aware flood from both walkable east-edge arrival squares covers 587 foot squares. Replacing all 19 Fuchsia CUT blocks adds 16 squares (603 total) but does not reach the six display objects or expose a valid fishing-facing square. The five Pokémon signs and fossil sign remain reachable, and the regular city visitors stay on the foot set. See `main_fuchsia.test.ts` for the exact approach squares and fishing predicate.
+
+## Route 11 and its gate (F1 checkpoint-01)
+
+Route11 (`$16`) connects west to Vermilion at offset ?4 and east to Route12 at ?27; the reciprocal edge offsets are 4 and 27. Its ten ROM-order trainers use the standard trainer map script. The no-Cut step-square walk from either edge reaches the same set; the hidden Escape Rope at (48,5) has a reachable facing square at (48,6). Route11 has no toggleable object rows or cut-tree blocks. DiglettsCaveRoute11's exterior door is now live and resolves its LAST_MAP destination to Route11.
+
+Route11Gate1F (`$54`) uses Route11 as LAST_MAP and connects both road doors to Route11's four carpet warps. Its stairs lead to Gate2F (`$56`), whose return stair lands back on 1F. Gate2F disables auto text boxes for its four registered text pointers. Route 11 and both floors are in the debug warp list; Route11Gate1F is already in Pikachu's spawn-below list.
+
+## Routes 13-15 and Route 15 gate (F1 checkpoint-02)
+
+Route13 (`$18`), Route14 (`$19`) and Route15 (`$1a`) are extracted as 30x9 block OVERWORLD maps. Route12 south connects to Route13 north at offsets -20/+20; Route13 west connects to Route14 east at 0; Route14 west connects to Route15 east at +18/-18. Route15 has no west connection while Fuchsia is unextracted. All thirty route trainers use the ordinary trainer-map script and retain their ROM header order, party indices and sight ranges. The three routes use `routes4`; both Route15 gate floors use `cities1`.
+
+Route15Gate1F (`$b8`) resolves LAST_MAP to Route15. Its four road doors use Route15 warps 0-3, and its stair at (6,8) reaches Gate2F (`$b9`); the return stair is Gate2F warp 0 at (7,7). Route15Gate1F is a Pikachu spawn-below map. Route15's west edge remains a border. The live gate-entry test follows the connected east-side carpet at Route15 (14,8), stepping left from (15,8), then checks Pikachu below the player on Gate1F.
+
+`route13_15.test.ts` pins extracted maps, signs, hidden items, object IDs, trainer headers, the two gate warp tables and the hidden binocular event. `main_route13_15.test.ts` walks every connected edge both ways, checks the west border, crosses both gate doors and stairs, reads live signs, collects both hidden items and TM RAGE, tests the aide and both binoculars, and computes connected-edge reachability with and without every CUT block replaced. On foot, individual edge sets contain Route13 north 250 / west 354, Route14 west 549 / east 534, and Route15 east 632 squares. With CUT, these become 324 / 428, 595 / 589, and 632. The unions are Route13 354 / 428, Route14 597 / 643, and Route15 632 / 632 (on foot / with CUT). All trainer approach squares are in the foot sets. Route13 PP UP at (1,14) is picked up from (1,13), facing down; CALCIUM at (16,13) is picked up from (17,13), facing left. TM RAGE at (18,5) is picked up from (18,6), facing up.

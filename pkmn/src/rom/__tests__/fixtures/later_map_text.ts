@@ -4,6 +4,8 @@
 // pret's symbols in battle_text_data.test.ts.
 
 /** V3 checkpoint-01 (notes/88-v3-plan.md §7): Museum 1F, Museum 2F and Pewter Gym. */
+import { TEXT_PROGRAM_SYMBOLS } from '../../text_program_symbols';
+
 export const LATER_MAP_PROGRAMS: readonly string[] = [
   // E2 checkpoint-03: the Daycare gentleman's far wrapper and 15 text programs.
   'DaycareGentlemanAllRightThenText', '_DaycareGentlemanIntroText', '_DaycareGentlemanWhichMonText',
@@ -665,6 +667,27 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
     'RocketHideoutElevatorText', 'RocketHideoutElevatorText.AppearsToNeedKeyText',
     '_RocketHideoutElevatorAppearsToNeedKeyText',
   ],
+  // F1 checkpoint-01: Route 11's ten trainer rows, sign, gate guard, aide/binoculars, and field Itemfinder texts.
+  ...['Gambler1', 'Gambler2', 'Youngster1', 'SuperNerd1', 'Youngster2', 'Gambler3', 'Gambler4',
+    'Youngster3', 'SuperNerd2', 'Youngster4'].flatMap(who =>
+    ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(kind =>
+      [`Route11${who}${kind}`, who === 'Youngster2' && kind === 'AfterBattleText'
+        ? '_Route11Youngster2AfterBattleText5'
+        : `_Route11${who}${kind}`])),
+  'Route11DiglettsCaveSignText', '_Route11DiglettsCaveSignText',
+  'Route11Gate1FGuardText', '_Route11Gate1FGuardText',
+  'Route11Gate2FOaksAideText.ItemfinderDescriptionText', '_Route11Gate2FOaksAideItemfinderDescriptionText',
+  'Route11Gate2FLeftBinocularsText.SnorlaxText', '_Route11Gate2FLeftBinocularsSnorlaxText',
+  'Route11Gate2FLeftBinocularsText.NoSnorlaxText', '_Route11Gate2FLeftBinocularsNoSnorlaxText',
+  'Route11Gate2FRightBinocularsText.Text', '_Route11Gate2FRightBinocularsText',
+  'ItemfinderFoundItemText', '_ItemfinderFoundItemText',
+  'ItemfinderFoundNothingText', '_ItemfinderFoundNothingText',
+  // F1 checkpoint-02: all new Route13-15, gate and binocular text symbols are later map programs.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Route(?:13|14|15)/.test(label)).map(([label]) => label),
+  // F1 checkpoint-03: Fuchsia City and its five in-scope buildings add map text roots and their far children.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Fuchsia/.test(label)).map(([label]) => label),
+  // F1 checkpoint-04a: Route17 adds ten trainer headers and six sign text roots with their far children.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Route17/.test(label)).map(([label]) => label),
 ];
 
 /** The same slice's TextPointers tables. */
@@ -699,7 +722,12 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeladonMart4F_TextPointers', 'CeladonMart5F_TextPointers', 'CeladonMartRoof_TextPointers', 'CeladonMartElevator_TextPointers',
   'CeladonGym_TextPointers', 'GameCorner_TextPointers', 'GameCornerPrizeRoom_TextPointers', 'RocketHideoutB1F_TextPointers',
   'RocketHideoutB2F_TextPointers', 'RocketHideoutB3F_TextPointers',
-  'RocketHideoutB4F_TextPointers', 'RocketHideoutElevator_TextPointers'];
+  'RocketHideoutB4F_TextPointers', 'RocketHideoutElevator_TextPointers',
+  'Route11_TextPointers', 'Route11Gate1F_TextPointers', 'Route11Gate2F_TextPointers',
+  'Route13_TextPointers', 'Route14_TextPointers', 'Route15_TextPointers',
+  'Route15Gate1F_TextPointers', 'Route15Gate2F_TextPointers',
+  'FuchsiaCity_TextPointers', 'FuchsiaMart_TextPointers', 'FuchsiaBillsGrandpasHouse_TextPointers',
+  'FuchsiaPokecenter_TextPointers', 'FuchsiaMeetingRoom_TextPointers', 'FuchsiaGoodRodHouse_TextPointers', 'Route17_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

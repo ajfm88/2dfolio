@@ -4,7 +4,7 @@
 // boot path from `jp Init` to PrepareTitleScreen (checkpoint 08a, note 118), with the copyright screen (08b, note 119)
 // and the Game Freak logo and shooting star (09, note 120).
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { host, loadMainBattleRig, resetMainBattleRig, documentCalls, tick } from './test/main_battle_rig';
+import { host, loadMainBattleRig, resetMainBattleRig, documentCalls, frameNow, tick } from './test/main_battle_rig';
 import * as audio from './audio';
 import * as input from './input';
 import { readFileSync } from 'node:fs';
@@ -14,8 +14,18 @@ import { textBgTransfer } from './text/bg_transfer';
 import { getFastTextDelay } from './text/text_flags';
 import type { ClearSaveDialogue } from './menus/clear_save_dialogue';
 import type { Boot } from './menus/boot';
+import type { MainMenu } from './menus/main_menu';
+import type { OakSpeech } from './menus/oak_speech';
+import type { TextBox } from './text/textbox';
+import type { Bag } from './items';
+import { clearAlwaysOnBike, isAlwaysOnBike, setAlwaysOnBike } from './overworld/bicycle';
+import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
+import { setBagSavedMenuItem } from './list_state';
 
-const main = host as typeof host & { titleScreen: TitleScreen; clearSaveDialogue: ClearSaveDialogue; boot: Boot };
+const main = host as typeof host & {
+  titleScreen: TitleScreen; clearSaveDialogue: ClearSaveDialogue; boot: Boot; mainMenu: MainMenu; oakSpeech: OakSpeech;
+  writeSave(): void; bag: Bag; textBox: TextBox; readonly introMapReady: boolean;
+};
 /** Ticks from `jp Init` to the tick whose step runs PrepareTitleScreen (notes 118, 119 and 120 §2.2), holding
  *  `pressed` from tick `from` on. */
 function bootToTitle(pressed: ('a' | 'start')[] = [], from = Infinity): number {
@@ -42,7 +52,7 @@ beforeEach(async () => {
   await documentCalls.click!();
   expect(bootToTitle()).toBe(593);
 });
-afterEach(() => { host.reset(); vi.restoreAllMocks(); });
+afterEach(() => { host.reset(); clearAlwaysOnBike(); vi.restoreAllMocks(); });
 
 const engines = () => audio.getBattleAudioEngines();
 /** Ticks until the title's own frame counter (updates, not frozen ticks) reaches `frame`. */
@@ -136,11 +146,59 @@ function toMainMenu(held: ('a' | 'start' | 'up' | 'select' | 'b')[] = ['start'])
 }
 
 /** A save in a stand-in localStorage, for the clear-save dialogue's two answers. */
-function stubSave(): Map<string, string> {
-  const store = new Map<string, string>([['p151-s', '{"version":2}'], ['p151-f', '60']]);
+function stubSave(alwaysOnBike?: boolean): Map<string, string> {
+  const save = alwaysOnBike === undefined ? { version: 2 } : { version: 2, alwaysOnBike };
+  const store = new Map<string, string>([['p151-s', JSON.stringify(save)], ['p151-f', '60']]);
   vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => { store.set(key, value); }, removeItem: (key: string) => { store.delete(key); } });
   return store;
+}
+
+function writeBikeSave(alwaysOnBike: boolean): void {
+  stubSave();
+  setAlwaysOnBike(alwaysOnBike);
+  main.writeSave(); // Store a complete version-2 save through the real save path.
+  setAlwaysOnBike(false); // The title's Init cleared WRAM; the menu must reload the saved value.
+}
+
+function chooseNewGame(skipIntro: boolean): void {
+  tap('down'); tap('a'); // CONTINUE -> NEW GAME -> Skip intro?
+  if (!skipIntro) tap('down');
+  tap('a');
+  expect(host.state).toBe(skipIntro ? 'transition' : 'intro_entry');
+}
+
+function tap(button: 'a' | 'b' | 'up' | 'down'): void {
+  while (frameNow() % 4 !== 0) tick();
+  tick([button]); tick(); tick(); tick();
+}
+
+async function finishOakIntro(): Promise<void> {
+  for (let frame = 0; frame < 20; frame++) tick();
+  expect(host.state).toBe('oak_speech');
+  for (let frame = 0; frame < 15000 && host.state === 'oak_speech'; frame++) {
+    const snapshot = main.oakSpeech.inspection;
+    tick(snapshot.menu ? snapshot.menu.item > 0 ? ['a'] : ['down']
+      : snapshot.text.waiting && !snapshot.text.complete && frame % 2 === 0 ? ['b'] : []);
+  }
+  expect(host.state).toBe('intro_exit');
+  await vi.waitFor(() => expect(main.introMapReady).toBe(true));
+  for (let frame = 0; frame < 40; frame++) tick();
+  expect([host.state, host.gameMap.mapData?.name]).toEqual(['overworld', 'RedsHouse2F']);
+}
+
+function useStagedBicycle(): void {
+  main.bag.items = [{ id: 'BICYCLE', count: 1 }];
+  setBagSavedMenuItem(0);
+  host.bagMenu.open(main.bag, host.playerParty, {
+    mapName: 'RedsHouse2F', tileset: host.gameMap.mapData!.tileset, onEscapeRopeStart() {},
+  });
+  host.state = 'item_menu';
+  for (let frame = 0; frame < 15; frame++) tick();
+  tap('a');
+  for (let frame = 0; frame < 1200 && !main.textBox.isWaitingForInput; frame++) tick();
+  expect(main.textBox.active).toBe(true);
+  expect(main.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ')).toContain("You can't get off here.");
 }
 /** From the title's exit to the NO/YES menu's first read. */
 function toClearSaveMenu(): void {
@@ -166,7 +224,7 @@ it('Up+Select+B leaves as START does into DoClearSaveDialogue, at one frame a le
 });
 
 it('NO: A, 15 frames, then Init in that step: the song stops, the title builds again, the save is kept', () => {
-  const store = stubSave();
+  const store = stubSave(true);
   toClearSaveMenu();
   tick(['a']);
   for (let n = 1; n <= 14; n++) { tick(); expect(host.state, `tick ${n}`).toBe('clear_save'); }
@@ -176,13 +234,14 @@ it('NO: A, 15 frames, then Init in that step: the song stops, the title builds a
   expect(engines().music.isPlaying()).toBe(true);
   expect(bootToTitle()).toBe(593);
   expect([host.state, main.titleScreen.inspection.stage, main.titleScreen.inspection.frame]).toEqual(['title_screen', 'build', 0]);
+  expect(isAlwaysOnBike()).toBe(false);
   expect(engines().music.isPlaying()).toBe(false);
   expect([...store.keys()]).toEqual(['p151-s', 'p151-f']);
   expect(input.joyIgnore()).toBe('none');
 });
 
 it('YES: Down, A, 15 frames, ClearAllSRAMBanks\' 13, then Init; only the save\'s key is gone', () => {
-  const store = stubSave();
+  const store = stubSave(true);
   toClearSaveMenu();
   tick(['down']); tick(); tick();
   tick(['a']);
@@ -193,6 +252,52 @@ it('YES: Down, A, 15 frames, ClearAllSRAMBanks\' 13, then Init; only the save\'s
   expect(bootToTitle()).toBe(593);
   expect([host.state, main.titleScreen.inspection.stage]).toEqual(['title_screen', 'build']);
   expect([...store.keys()]).toEqual(['p151-f']);
+  expect(isAlwaysOnBike()).toBe(false);
+});
+
+it.each([true, false])('real title -> loaded menu -> NEW GAME -> Oak -> Red room carries saved BIT_ALWAYS_ON_BIKE=%s', async alwaysOnBike => {
+  writeBikeSave(alwaysOnBike);
+  toMainMenu();
+  expect(isAlwaysOnBike()).toBe(alwaysOnBike);
+  setTileAnimationFlag(TILE_ANIM_WATER_FLOWER);
+  chooseNewGame(false);
+  expect(getTileAnimationState().hTileAnimations).toBe(TILE_ANIM_WATER_FLOWER);
+  await finishOakIntro();
+  expect([isAlwaysOnBike(), getTileAnimationState().hTileAnimations]).toEqual([alwaysOnBike, 0]);
+  if (alwaysOnBike) {
+    const printed = vi.spyOn(main.textBox, 'printStandalone');
+    useStagedBicycle();
+    expect(printed.mock.calls.flatMap(([source]) => typeof source === 'object' && 'program' in source
+      && typeof source.program === 'string' ? [source.program] : [])).toContain('CannotGetOffHereText');
+  }
+});
+
+it('B from the saved main menu keeps BIT_ALWAYS_ON_BIKE through the title and a second menu load', () => {
+  writeBikeSave(true);
+  toMainMenu();
+  expect(isAlwaysOnBike()).toBe(true);
+  tick(); tick(['b']);
+  expect([host.state, isAlwaysOnBike()]).toEqual(['title_screen', true]);
+  toMainMenu();
+  expect([host.state, isAlwaysOnBike()]).toEqual(['main_menu', true]);
+});
+
+it('a NEW GAME with no saved record assigns BIT_ALWAYS_ON_BIKE clear', () => {
+  const store = stubSave();
+  store.delete('p151-s');
+  setAlwaysOnBike(true);
+  toMainMenu();
+  expect(isAlwaysOnBike()).toBe(false);
+});
+
+it('the non-vanilla Skip intro shortcut carries the already-loaded saved bit into its immediate start', async () => {
+  writeBikeSave(true);
+  toMainMenu();
+  expect(isAlwaysOnBike()).toBe(true);
+  chooseNewGame(true);
+  await host.finishFade();
+  await vi.waitFor(() => expect(host.state).toBe('overworld'));
+  expect([host.gameMap.mapData?.name, isAlwaysOnBike()]).toEqual(['RedsHouse2F', true]);
 });
 
 it('BIT_FAST_TEXT_DELAY: PrepareTitleScreen clears it, the main menu\'s InitOptions sets it, B\'s rebuild keeps it', () => {

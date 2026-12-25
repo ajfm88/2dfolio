@@ -44,6 +44,28 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x7F: 'CeladonMartElevator',
   0x88: 'CeladonMart5F',
   0x1B: 'Route16',
+  0x1C: 'Route17',
+  // F1 checkpoint-04b: Cycling Road's east end and its two gate floors.
+  0x1D: 'Route18',
+  0xBE: 'Route18Gate1F',
+  0xBF: 'Route18Gate2F',
+  // F1 checkpoint-02 (scripts/Route13.asm through Route15Gate2F.asm).
+  0x18: 'Route13',
+  0x19: 'Route14',
+  0x1A: 'Route15',
+  0xB8: 'Route15Gate1F',
+  0xB9: 'Route15Gate2F',
+  // F1 checkpoint-03 (Fuchsia City and the five buildings in scope).
+  0x07: 'FuchsiaCity',
+  0x98: 'FuchsiaMart',
+  0x99: 'FuchsiaBillsGrandpasHouse',
+  0x9A: 'FuchsiaPokecenter',
+  0x9E: 'FuchsiaMeetingRoom',
+  0xA4: 'FuchsiaGoodRodHouse',
+  // F1 checkpoint-01 (scripts/Route11.asm and Route11Gate{1,2}F.asm).
+  0x16: 'Route11',
+  0x54: 'Route11Gate1F',
+  0x56: 'Route11Gate2F',
   0x17: 'Route12',
   0x85: 'CeladonPokecenter',
   0x8A: 'CeladonDiner',
@@ -1000,6 +1022,29 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'biker5' }, { id: 'biker6' }, { id: 'snorlax', scripted: true },
     ],
   },
+  Route17: {
+    // F1 checkpoint-04b opens the cartridge's south connection to Route 18.
+    connectionFilter: ['north', 'south'],
+    signTextOffsets: [
+      symToOffset(0x29, 0x5c83), symToOffset(0x29, 0x5cb1), symToOffset(0x29, 0x5d12),
+      symToOffset(0x29, 0x5d5b), symToOffset(0x29, 0x5d81), symToOffset(0x29, 0x5dbc),
+    ],
+    hiddenEvents: [
+      { x: 15, y: 14, item: 'RARE_CANDY', flag: 'HIDDEN_ITEM_ROUTE_17_RARE_CANDY' },
+      { x: 8, y: 45, item: 'FULL_RESTORE', flag: 'HIDDEN_ITEM_ROUTE_17_FULL_RESTORE' },
+      { x: 17, y: 72, item: 'PP_UP', flag: 'HIDDEN_ITEM_ROUTE_17_PP_UP' },
+      { x: 4, y: 91, item: 'MAX_REVIVE', flag: 'HIDDEN_ITEM_ROUTE_17_MAX_REVIVE' },
+      { x: 8, y: 121, item: 'MAX_ELIXER', flag: 'HIDDEN_ITEM_ROUTE_17_MAX_ELIXER' },
+    ],
+    npcs: [
+      { id: 'biker1' }, { id: 'biker2' }, { id: 'biker3' }, { id: 'biker4' }, { id: 'biker5' },
+      { id: 'biker6' }, { id: 'biker7' }, { id: 'biker8' }, { id: 'biker9' }, { id: 'biker10' },
+    ],
+  },
+  Route18: {
+    signTextOffsets: [symToOffset(0x29, 0x5ed7), symToOffset(0x29, 0x5efd)],
+    npcs: [{ id: 'cooltrainer_m1' }, { id: 'cooltrainer_m2' }, { id: 'cooltrainer_m3' }],
+  },
   Route12: {
     signTextOffsets: [symToOffset(0x29, 0x49f3), symToOffset(0x29, 0x4a10)],
     hiddenEvents: [{ x: 2, y: 63, item: 'HYPER_POTION', flag: 'HIDDEN_ITEM_ROUTE_12_HYPER_POTION' }],
@@ -1009,6 +1054,104 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'fisher3' }, { id: 'fisher4' }, { id: 'fisher5' },
       { id: 'tm_pay_day', object: true }, { id: 'iron', object: true },
     ],
+  },
+  Route11: {
+    signTextOffsets: [symToOffset(0x29, 0x46c7)], // _Route11DiglettsCaveSignText
+    hiddenEvents: [{ x: 48, y: 5, item: 'ESCAPE_ROPE', flag: 'HIDDEN_ITEM_ROUTE_11_ESCAPE_ROPE' }],
+    npcs: [
+      { id: 'gambler1' }, { id: 'gambler2' }, { id: 'youngster1' }, { id: 'super_nerd1' },
+      { id: 'youngster2' }, { id: 'gambler3' }, { id: 'gambler4' }, { id: 'youngster3' },
+      { id: 'super_nerd2' }, { id: 'youngster4' },
+    ],
+  },
+  Route13: {
+    signTextOffsets: [symToOffset(0x29, 0x4db8), symToOffset(0x29, 0x4de5), symToOffset(0x29, 0x4e22)],
+    hiddenEvents: [
+      { x: 1, y: 14, item: 'PP_UP', flag: 'HIDDEN_ITEM_ROUTE_13_PP_UP' },
+      { x: 16, y: 13, item: 'CALCIUM', flag: 'HIDDEN_ITEM_ROUTE_13_CALCIUM' },
+    ],
+    npcs: [
+      { id: 'cooltrainer_m1' }, { id: 'cooltrainer_f1' }, { id: 'cooltrainer_f2' }, { id: 'cooltrainer_f3' },
+      { id: 'cooltrainer_f4' }, { id: 'cooltrainer_m2' }, { id: 'beauty1' }, { id: 'beauty2' }, { id: 'biker' },
+      { id: 'cooltrainer_m3' },
+    ],
+  },
+  Route14: {
+    signTextOffsets: [symToOffset(0x29, 0x5257)],
+    npcs: [
+      { id: 'cooltrainer_m1' }, { id: 'cooltrainer_m2' }, { id: 'cooltrainer_m3' }, { id: 'cooltrainer_m4' },
+      { id: 'cooltrainer_m5' }, { id: 'cooltrainer_m6' }, { id: 'biker1' }, { id: 'biker2' }, { id: 'biker3' },
+      { id: 'biker4' },
+    ],
+  },
+  Route15: {
+    signTextOffsets: [symToOffset(0x29, 0x569a)],
+    npcs: [
+      { id: 'cooltrainer_f1' }, { id: 'cooltrainer_f2' }, { id: 'cooltrainer_m1' }, { id: 'cooltrainer_m2' },
+      { id: 'beauty1' }, { id: 'beauty2' }, { id: 'biker1' }, { id: 'biker2' }, { id: 'cooltrainer_f3' },
+      { id: 'cooltrainer_f4' }, { id: 'tm_rage', object: true },
+    ],
+  },
+  Route15Gate1F: { signTextOffsets: [], npcs: [{ id: 'guard' }] },
+  Route15Gate2F: {
+    signTextOffsets: [symToOffset(0x28, 0x5f69)],
+    hiddenEvents: [{ x: 1, y: 2, facing: 'up', scriptId: 'ROUTE15_GATE_LEFT_BINOCULARS' }],
+    npcs: [{ id: 'oaks_aide', scripted: true }],
+  },
+  FuchsiaCity: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x6248), symToOffset(0x2d, 0x6248), // city signs 1 and 2
+      symToOffset(0x2d, 0x6270), // Safari Game
+      symToOffset(0x26, 0x40d2), // Mart
+      symToOffset(0x26, 0x40fc), // Pokecenter
+      symToOffset(0x2d, 0x628b), // Warden's Home
+      symToOffset(0x2d, 0x62a5), // Safari Zone
+      symToOffset(0x2d, 0x62c0), // Gym
+      symToOffset(0x2d, 0x6300), // Chansey
+      symToOffset(0x2d, 0x6331), // Voltorb
+      symToOffset(0x2d, 0x635c), // Kangaskhan
+      symToOffset(0x2d, 0x63ad), // Slowpoke
+      symToOffset(0x2d, 0x63dc), // Lapras
+    ],
+    scriptSignTextIds: [24], // the fossil sign selects text and Pokédex page in FuchsiaCity.asm
+    npcs: [
+      { id: 'youngster1' }, { id: 'gambler' }, { id: 'fisher' }, { id: 'youngster2' },
+      { id: 'chansey' }, { id: 'poke_ball' }, { id: 'kangaskhan' }, { id: 'slowpoke' },
+      { id: 'seel' }, { id: 'fossil' },
+    ],
+  },
+  FuchsiaMart: {
+    signTextOffsets: [],
+    npcs: [{ id: 'clerk' }, { id: 'middle_aged_man' }, { id: 'cooltrainer_f' }],
+  },
+  FuchsiaBillsGrandpasHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'middle_aged_woman' }, { id: 'bills_grandpa' }, { id: 'youngster' }],
+  },
+  FuchsiaPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+      { x: 0, y: 4, facing: 'left', program: 'FuchsiaCityPokecenterBenchGuyText',
+        textOffset: symToOffset(0x27, 0x6328) },
+    ],
+    npcs: [
+      { id: 'nurse', scripted: true }, { id: 'rocker' }, { id: 'cooltrainer_f' },
+      { id: 'link_receptionist', scripted: true }, { id: 'chansey', scripted: true },
+    ],
+  },
+  FuchsiaMeetingRoom: {
+    signTextOffsets: [],
+    npcs: [{ id: 'safari_zone_worker1' }, { id: 'safari_zone_worker2' }, { id: 'safari_zone_worker3' }],
+  },
+  FuchsiaGoodRodHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'fishing_guru', scripted: true }],
+  },
+  Route11Gate1F: { signTextOffsets: [], npcs: [{ id: 'guard' }] },
+  Route11Gate2F: {
+    signTextOffsets: [symToOffset(0x28, 0x5a20), symToOffset(0x28, 0x5a90)],
+    npcs: [{ id: 'youngster', scripted: true }, { id: 'oaks_aide', scripted: true }],
   },
   Route12Gate1F: {
     signTextOffsets: [],
@@ -1029,6 +1172,11 @@ const MAP_METADATA: Record<string, MapMeta> = {
   Route16Gate2F: {
     signTextOffsets: [symToOffset(0x28, 0x6094), symToOffset(0x28, 0x60ca)],
     npcs: [{ id: 'little_boy' }, { id: 'little_girl' }],
+  },
+  Route18Gate1F: { signTextOffsets: [], npcs: [{ id: 'guard', scripted: true }] },
+  Route18Gate2F: {
+    signTextOffsets: [symToOffset(0x28, 0x624e), symToOffset(0x28, 0x6287)],
+    npcs: [{ id: 'cook', scripted: true }],
   },
   Route8: {
     signTextOffsets: [symToOffset(0x28, 0x78c1)], // _Route8UndergroundSignText (text/Route8.asm)
@@ -1736,6 +1884,28 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   // D3 checkpoint-05: Celadon Dept Store elevator.
   CeladonMartElevator: 0x7F,
   Route16: 0x1B,
+  Route17: 0x1C,
+  // F1 checkpoint-04b.
+  Route18: 0x1D,
+  Route18Gate1F: 0xBE,
+  Route18Gate2F: 0xBF,
+  // F1 checkpoint-02.
+  Route13: 0x18,
+  Route14: 0x19,
+  Route15: 0x1A,
+  Route15Gate1F: 0xB8,
+  Route15Gate2F: 0xB9,
+  // F1 checkpoint-03.
+  FuchsiaCity: 0x07,
+  FuchsiaMart: 0x98,
+  FuchsiaBillsGrandpasHouse: 0x99,
+  FuchsiaPokecenter: 0x9A,
+  FuchsiaMeetingRoom: 0x9E,
+  FuchsiaGoodRodHouse: 0xA4,
+  // F1 checkpoint-01.
+  Route11: 0x16,
+  Route11Gate1F: 0x54,
+  Route11Gate2F: 0x56,
   Route12: 0x17,
   Route12Gate1F: 0x57,
   Route12Gate2F: 0xC3,
@@ -2371,6 +2541,15 @@ export function resolveLastMap(mapName: string): string {
     // Route16Gate1F's eight LAST_MAP doors return to Route 16's matching warps.
     Route16Gate1F: 'Route16',
     Route16Gate2F: 'Route16',
+    Route18Gate1F: 'Route18',
+    Route18Gate2F: 'Route18',
+    Route15Gate1F: 'Route15',
+    FuchsiaMart: 'FuchsiaCity',
+    FuchsiaBillsGrandpasHouse: 'FuchsiaCity',
+    FuchsiaPokecenter: 'FuchsiaCity',
+    FuchsiaMeetingRoom: 'FuchsiaCity',
+    FuchsiaGoodRodHouse: 'FuchsiaCity',
+    Route11Gate1F: 'Route11',
     Route12Gate1F: 'Route12',
     Route12SuperRodHouse: 'Route12',
     GameCorner: 'CeladonCity',

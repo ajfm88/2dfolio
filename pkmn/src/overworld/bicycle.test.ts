@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  bicycleUseOutcome, dismountBikeOnMap, getWalkBikeSurfState, isBikeRidingAllowed,
-  isNoBikingMusicMap, setWalkBikeSurfState,
+  FORCED_BIKE_OR_SURF_MAPS, bikeSpeedupAllowed, bicycleUseOutcome, checkForceBikeOrSurf,
+  clearAlwaysOnBike, dismountBikeOnMap, getWalkBikeSurfState, isAlwaysOnBike, isBikeRidingAllowed,
+  isNoBikingMusicMap, setAlwaysOnBike, setWalkBikeSurfState,
 } from './bicycle';
 
-afterEach(() => setWalkBikeSurfState(0));
+afterEach(() => { setWalkBikeSurfState(0); clearAlwaysOnBike(); });
 
 describe('Bicycle state and map rules (item_effects.asm, overworld.asm, audio.asm)', () => {
   it.each(['OVERWORLD', 'FOREST', 'UNDERGROUND', 'SHIP_PORT', 'CAVERN'])(
@@ -51,5 +52,37 @@ describe('Bicycle state and map rules (item_effects.asm, overworld.asm, audio.as
     setWalkBikeSurfState(1);
     expect(dismountBikeOnMap('SSAnne1F', 'SHIP')).toBe(true);
     expect(getWalkBikeSurfState()).toBe(0);
+  });
+
+  it('keeps all eight ForceBikeOrSurf map rows and forces only Route 16 lower-door squares', () => {
+    expect(FORCED_BIKE_OR_SURF_MAPS).toEqual([
+      { mapName: 'Route16', x: 17, y: 10, mode: 'bike' }, { mapName: 'Route16', x: 17, y: 11, mode: 'bike' },
+      { mapName: 'Route18', x: 33, y: 8, mode: 'bike' }, { mapName: 'Route18', x: 33, y: 9, mode: 'bike' },
+      { mapName: 'SeafoamIslandsB3F', x: 18, y: 7, mode: 'surf' }, { mapName: 'SeafoamIslandsB3F', x: 19, y: 7, mode: 'surf' },
+      { mapName: 'SeafoamIslandsB4F', x: 4, y: 14, mode: 'surf' }, { mapName: 'SeafoamIslandsB4F', x: 5, y: 14, mode: 'surf' },
+    ]);
+    expect(checkForceBikeOrSurf('Route16', 17, 10)).toBe('bike');
+    expect([isAlwaysOnBike(), getWalkBikeSurfState()]).toEqual([true, 1]);
+    clearAlwaysOnBike(); setWalkBikeSurfState(0);
+    expect(checkForceBikeOrSurf('Route16', 17, 4)).toBeNull(); // upper door
+    expect([isAlwaysOnBike(), getWalkBikeSurfState()]).toEqual([false, 0]);
+  });
+
+  it('the always-on bit suppresses later forced rows and preserves the NEW GAME stale-bit case', () => {
+    setAlwaysOnBike(true); setWalkBikeSurfState(0);
+    expect(checkForceBikeOrSurf('Route16', 17, 10)).toBeNull();
+    expect([isAlwaysOnBike(), getWalkBikeSurfState()]).toEqual([true, 0]);
+  });
+
+  it('forces surf state without setting BIT_ALWAYS_ON_BIKE on Seafoam rows', () => {
+    expect(checkForceBikeOrSurf('SeafoamIslandsB3F', 18, 7)).toBe('surf');
+    expect([isAlwaysOnBike(), getWalkBikeSurfState()]).toEqual([false, 2]);
+  });
+
+  it('skips DoBikeSpeedup on Route 17 whenever UP, LEFT or RIGHT is held', () => {
+    expect([0x40, 0x20, 0x10, 0x90].map(held => bikeSpeedupAllowed('Route17', held)))
+      .toEqual([false, false, false, false]);
+    expect(bikeSpeedupAllowed('Route17', 0x80)).toBe(true);
+    expect(bikeSpeedupAllowed('Route16', 0x40 | 0x20 | 0x10)).toBe(true);
   });
 });

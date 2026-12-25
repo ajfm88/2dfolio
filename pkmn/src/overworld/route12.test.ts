@@ -22,14 +22,19 @@ const tables = (): Record<string, { call: string; program?: string }[]> =>
 
 beforeAll(async () => { await loadToggleableObjects(); });
 
-it("extracts Route 12 and Lavender's matching south edge, with Route 11 and Route 13 still omitted", () => {
+it("extracts Route 12, Lavender's north edge, and the Route 11 and Route 13 connections", () => {
   expect([EXTRACTABLE_MAPS.Route12, EXTRACTABLE_MAPS.Route12Gate1F, EXTRACTABLE_MAPS.Route12Gate2F,
     EXTRACTABLE_MAPS.Route12SuperRodHouse]).toEqual([0x17, 0x57, 0xc3, 0xbd]);
   expect(map('Route12')).toMatchObject({ name: 'Route12', width: 10, height: 54, tileset: 'OVERWORLD',
-    connections: [{ direction: 'north', mapName: 'LavenderTown', offset: 0 }] });
+    connections: [{ direction: 'north', mapName: 'LavenderTown', offset: 0 },
+      { direction: 'south', mapName: 'Route13', offset: -20 }, { direction: 'west', mapName: 'Route11', offset: 27 }] });
   expect(map('LavenderTown').connections.find(connection => connection.direction === 'south'))
     .toEqual({ direction: 'south', mapName: 'Route12', offset: 0 });
-  expect(map('Route12').connections.some(connection => ['Route11', 'Route13'].includes(connection.mapName))).toBe(false);
+  expect(map('Route11').connections).toEqual([
+    { direction: 'west', mapName: 'VermilionCity', offset: -4 },
+    { direction: 'east', mapName: 'Route12', offset: -27 },
+  ]);
+  expect(map('VermilionCity').connections).toContainEqual({ direction: 'east', mapName: 'Route11', offset: 4 });
   expect(map('Route12Gate1F').connections).toEqual([]);
   expect(map('Route12Gate2F').connections).toEqual([]);
   expect(map('Route12SuperRodHouse')).toMatchObject({ name: 'Route12SuperRodHouse', width: 4, height: 4, tileset: 'HOUSE',

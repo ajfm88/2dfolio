@@ -40,6 +40,7 @@ export function updateInput(): void {
 
 // wJoyIgnore (joy_ignore.ts) masks every read, as _Joypad masks hJoyHeld and hJoyPressed.
 export function isHeld(button: GameButton): boolean {
+  if (forcedBikeDown) return button === 'down';
   return keys[button] && !joyIgnored(button);
 }
 
@@ -65,16 +66,26 @@ export function joyHeld(): number {
 // wasn't at the one before. Menus and text boxes read it every frame.
 const lastRead: Record<GameButton, boolean> = { ...keys };
 const readPressed: Record<GameButton, boolean> = { ...keys };
+let forcedBikeDown = false;
 
 /** The overworld's joypad read (a standing pass). The edge is raw (hJoyLast); the mask
  *  applies to what the read reports. */
 export function readJoypad(masked = false): void {
+  forcedBikeDown = false;
   for (const k of Object.keys(keys) as GameButton[]) {
     // `masked`: the read happens under the ledge's simulated presses (wJoyIgnore set), so
     // nothing counts as pressed but hJoyLast still advances
     readPressed[k] = !masked && keys[k] && !lastRead[k] && !joyIgnored(k);
     lastRead[k] = keys[k];
   }
+}
+
+/** ForceBikeDown overwrites hJoyHeld after Joypad; hJoyPressed remains the real input edge. */
+export function forceJoypadDownIfIdle(): boolean {
+  const steeringAndAction = PAD.up | PAD.down | PAD.left | PAD.right | PAD.a | PAD.b;
+  if ((joyHeld() & steeringAndAction) !== 0) return false;
+  forcedBikeDown = true;
+  return true;
 }
 
 /** A frame where something else read the joypad (a menu, a text box). */

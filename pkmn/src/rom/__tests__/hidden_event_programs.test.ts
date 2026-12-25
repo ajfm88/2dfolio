@@ -113,7 +113,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         checked++;
       }
     }
-    expect(checked).toBe(25); // D2 adds Lavender Pokecenter's bench and Mr. Fuji's three magazine shelves; D3 checkpoint-02 adds Celadon's Center and Hotel benches.
+    expect(checked).toBe(26); // F1 checkpoint-03 adds Fuchsia Pokecenter's bench; earlier additions include Lavender/Fuji and Celadon's Center/Hotel benches.
   });
 
   it('every committed hidden-event program and every bookshelf predef target is extracted', () => {

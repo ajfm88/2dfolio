@@ -73,7 +73,10 @@ describe('D3 checkpoint-02 Celadon maps and walking', () => {
     for (const name of ['CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel'])
       expect(resolveLastMap(name)).toBe('CeladonCity');
     expect(map('Route16')).toMatchObject({ width: 20, height: 9, tileset: 'OVERWORLD',
-      connections: [{ direction: 'east', mapName: 'CeladonCity', offset: -4 }] });
+      connections: [
+        { direction: 'south', mapName: 'Route17', offset: 0 },
+        { direction: 'east', mapName: 'CeladonCity', offset: -4 },
+      ] });
     const town = JSON.parse(readFileSync('data/town_map.json', 'utf8')) as { entries: Record<string, { x: number; y: number; name: string }> };
     expect(town.entries).toMatchObject({
       CeladonCity: { x: 7, y: 5, name: 'CELADON CITY' }, Route16: { x: 5, y: 5, name: 'ROUTE 16' },

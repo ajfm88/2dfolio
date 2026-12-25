@@ -8,6 +8,16 @@
       "direction": "north",
       "mapName": "LavenderTown",
       "offset": 0
+    },
+    {
+      "direction": "south",
+      "mapName": "Route13",
+      "offset": -20
+    },
+    {
+      "direction": "west",
+      "mapName": "Route11",
+      "offset": 27
     }
   ],
   "blocks": [

@@ -85,6 +85,8 @@ export type ScriptCommand = (
   | { type: 'yesNoChoice'; yes: ScriptCommand[]; no: ScriptCommand[]; pokeCenter?: boolean }
   | { type: 'emotionBubble'; target: 'player' | string; kind?: 'exclamation' | 'question' | 'happy' }
   | { type: 'setSpriteUpdates'; enabled: boolean }
+  /** Write hAutoBGTransferEnabled and the text background transfer host flag. */
+  | { type: 'setAutoBGTransfer'; enabled: boolean }
   | { type: 'slotMachine'; chance: number }
   | { type: 'pikachuEmotion' }
   | { type: 'applyPikachuMovement'; program: PikachuMovementProgramId }

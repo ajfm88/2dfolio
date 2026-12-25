@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 vi.hoisted(() => { Object.assign(globalThis, { window: { addEventListener() {} } }); });
 import { setJoyIgnore, joyIgnored } from './joy_ignore';
-import { setKey, readJoypad, isPassPressed, isHeld, syncJoypadRead, joyHeld, PAD } from './input';
-afterEach(() => { for (const b of ['up','down','left','right','start','select','a','b'] as const) setKey(b, false); setJoyIgnore('none'); syncJoypadRead(); });
+import { setKey, readJoypad, isPassPressed, isHeld, syncJoypadRead, joyHeld, PAD, forceJoypadDownIfIdle } from './input';
+afterEach(() => { for (const b of ['up','down','left','right','start','select','a','b'] as const) setKey(b, false); setJoyIgnore('none'); readJoypad(); syncJoypadRead(); });
 it('SELECT|START|D-pad keeps A/B readable and preserves the raw held edge when cleared', () => {
   setJoyIgnore('controls');
   for (const b of ['up','down','left','right','start','select'] as const) {
@@ -14,6 +14,25 @@ it('SELECT|START|D-pad keeps A/B readable and preserves the raw held edge when c
   setJoyIgnore('none'); readJoypad();
   expect(isHeld('start')).toBe(true); expect(isPassPressed('start')).toBe(false);
 });
+it('ForceBikeDown overwrites hJoyHeld with DOWN while keeping the real START edge', () => {
+  setKey('start', true);
+  readJoypad();
+  expect(isPassPressed('start')).toBe(true);
+  expect(forceJoypadDownIfIdle()).toBe(true);
+  expect(joyHeld()).toBe(PAD.down);
+  expect(isHeld('start')).toBe(false);
+  expect(isPassPressed('start')).toBe(true);
+  readJoypad();
+  expect(isHeld('down')).toBe(false);
+});
+it.each(['up', 'down', 'left', 'right', 'a', 'b'] as const)(
+  'ForceBikeDown leaves hJoyHeld unchanged while %s is held', button => {
+    setKey(button, true);
+    readJoypad();
+    expect(forceJoypadDownIfIdle()).toBe(false);
+    expect(isHeld('down')).toBe(button === 'down');
+  },
+);
 // Opening checkpoint-06 (note 115): the title's loop reads hJoyHeld as _Joypad leaves it.
 it('joyHeld is hJoyHeld: the PAD bits of constants/hardware.inc (A $01 to DOWN $80), wJoyIgnore masked out', () => {
   expect([PAD.a, PAD.b, PAD.select, PAD.start, PAD.right, PAD.left, PAD.up, PAD.down]).toEqual([1, 2, 4, 8, 16, 32, 64, 128]);

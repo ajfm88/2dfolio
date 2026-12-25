@@ -76,7 +76,8 @@ The bike hides the rendered/collision sprite without discarding eligibility, so 
 temporary GotOn text state can restore the walking graphics and the next bike state
 hides Pikachu again. Getting off calls `spawnAtState(..., 0)`; an unsupported-map
 dismount follows the map's usual warp spawn. `tryPikachuMovement` rejects biking,
-covering the shared TryApply and Mt. Moon B2F callers.
+covering the shared TryApply and Mt. Moon B2F callers. F1's Route16 forced entry uses
+the same riding byte, so the follower is hidden without changing stored eligibility.
 
 ### PC eligibility and status 0 (A5b7e)
 

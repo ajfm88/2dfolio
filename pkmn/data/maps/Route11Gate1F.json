@@ -1,0 +1,75 @@
+{
+  "name": "Route11Gate1F",
+  "width": 4,
+  "height": 5,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    28,
+    31,
+    31,
+    29,
+    50,
+    33,
+    33,
+    49,
+    102,
+    0,
+    0,
+    103,
+    41,
+    37,
+    38,
+    30,
+    24,
+    30,
+    48,
+    35
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 0,
+      "y": 4,
+      "destMap": "Route11",
+      "destWarpId": 0
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "destMap": "Route11",
+      "destWarpId": 1
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "destMap": "Route11",
+      "destWarpId": 2
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "destMap": "Route11",
+      "destWarpId": 3
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "destMap": "Route11Gate2F",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "guard",
+      "sprite": "guard",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "When you catch\nlots of POKéMON,\nisn't it hard to\nthink up names?\fIn LAVENDER TOWN,\nthere's a man who\nrates POKéMON\nnicknames.\fHe'll help you\nrename them too!"
+    }
+  ]
+}

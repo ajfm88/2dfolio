@@ -23,17 +23,18 @@ import { cannotToss, tossItemPrompt, finishTossItem } from './toss_item';
 import { uiTiles } from '../renderer/ui_tiles';
 import { TILE_SIZE } from '../core';
 import { holdVBlank, takeHeldFrame } from '../core/vblank_hold';
-import { playSFX } from '../audio';
+import { isSoundFinished, playSFX } from '../audio';
 import { setRepelSteps } from '../overworld/repel';
 import { canUseEscapeRope, type EscapeRopeLocation } from '../overworld/escape_rope';
-import { bicycleUseOutcome, getWalkBikeSurfState } from '../overworld/bicycle';
+import { bicycleUseOutcome, getWalkBikeSurfState, isAlwaysOnBike } from '../overworld/bicycle';
 import { decideFieldPokeFlute, finishFieldPokeFlute, type FieldPokeFluteOutcome, type FieldPokeFlutePort } from './field_poke_flute';
 import { FishingAnimation, getFishingData, isNextTileShoreOrWater, rollFishingEncounter,
   type FishingEncounter, type FishingAnimationView } from '../overworld/field_fishing';
 import type { Direction } from '../core';
 import { setPikachuEmotionModifier, setPikachuMood } from '../pikachu/pikachu_happiness';
+import { hiddenItemNear, type HiddenItemFinderEntry } from '../overworld/itemfinder';
 
-export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle' | 'poke_flute' | 'poke_flute_wake' | 'fishing';
+export type BagResult = 'open' | 'closed' | 'town_map' | 'escape_rope' | 'bicycle' | 'poke_flute' | 'poke_flute_wake' | 'fishing' | 'itemfinder';
 export interface FieldFishingState {
   mapName: string;
   tileset: string;
@@ -58,6 +59,17 @@ export interface BagFieldContext extends EscapeRopeLocation {
   onBicycleTextComplete?: (action: 'get-on' | 'get-off') => void;
   pokeFlute?: FieldPokeFlutePort;
   fishing?: FieldFishingPort;
+  itemFinder?: FieldItemFinderPort;
+}
+export interface FieldItemFinderState {
+  playerX: number;
+  playerY: number;
+  hiddenItems: readonly HiddenItemFinderEntry[];
+  isObtained: (flag: string) => boolean;
+}
+export interface FieldItemFinderPort {
+  getState(): FieldItemFinderState;
+  reloadOverworldData(): void;
 }
 
 /** How HandleMenuInput left the USE/TOSS menu. B is tested before A. */
@@ -70,7 +82,7 @@ export class BagSession {
   private useCursor: { x: number; y: number } | null = null;
   private printing = false;
   private linger = false;
-  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | 'poke-flute' | 'fishing-init' | 'fishing-response' | null = null;
+  private after: 'yesno' | 'loop' | 'repel-sound' | 'repel-consume' | 'bicycle' | 'poke-flute' | 'fishing-init' | 'fishing-response' | 'itemfinder' | null = null;
   private quantity: QuantityMenu | null = null;
   private yesNo: YesNoMenu | null = null;
   private selected: { index: number; name: string; count: number } | null = null;
@@ -95,6 +107,8 @@ export class BagSession {
   private fishingAnimation: FishingAnimation | null = null;
   private fishingClosePending = false;
   private fishingEncounter: FishingEncounter | null = null;
+  private itemfinderSoundIndex: number | null = null;
+  private itemfinderClosePending = false;
 
   get medicineOpen(): boolean { return this.medicine !== null; }
   get fishingView(): FishingAnimationView | null { return this.fishingAnimation?.view ?? null; }
@@ -126,6 +140,8 @@ export class BagSession {
     this.fishingAnimation = null;
     this.fishingClosePending = false;
     this.fishingEncounter = null;
+    this.itemfinderSoundIndex = null;
+    this.itemfinderClosePending = false;
     this.bag = bag;
     this.party = party;
     this.medicine = null;
@@ -157,6 +173,14 @@ export class BagSession {
       return 'open';
     }
     this.present();
+    if (this.itemfinderClosePending) {
+      this.itemfinderClosePending = false;
+      return 'itemfinder';
+    }
+    if (this.itemfinderSoundIndex !== null) {
+      this.advanceItemfinderSounds();
+      return 'open';
+    }
     if (this.bicycleClosePending) {
       this.bicycleClosePending = false;
       return 'bicycle';
@@ -380,6 +404,7 @@ export class BagSession {
       }
       return 'open';
     }
+    if (id === 'ITEMFINDER') return this.beginItemfinderUse();
     const repelSteps: Record<string, number> = { REPEL: 100, SUPER_REPEL: 200, MAX_REPEL: 250 };
     if (repelSteps[id] !== undefined) {
       setRepelSteps(repelSteps[id]);
@@ -425,6 +450,39 @@ export class BagSession {
     return 'open';
   }
 
+  private beginItemfinderUse(): BagResult {
+    const context = this.fieldContext;
+    const port = context?.itemFinder;
+    if (context?.inBattle) {
+      this.print('ItemUseNotTimeText', 'loop');
+      return 'open';
+    }
+    if (!port) {
+      this.itemMenuLoop();
+      return 'open';
+    }
+    port.reloadOverworldData();
+    const state = port.getState();
+    if (hiddenItemNear(state.playerX, state.playerY, state.hiddenItems, state.isObtained))
+      this.itemfinderSoundIndex = 0;
+    else this.print('ItemfinderFoundNothingText', 'itemfinder');
+    return 'open';
+  }
+
+  /** Four PlaySoundWaitForCurrent pairs. PrintText starts after the final PURCHASE begins. */
+  private advanceItemfinderSounds(): void {
+    const index = this.itemfinderSoundIndex;
+    if (index === null) return;
+    if (index === 8) {
+      this.itemfinderSoundIndex = null;
+      this.print('ItemfinderFoundItemText', 'itemfinder');
+      return;
+    }
+    if (!isSoundFinished()) return;
+    playSFX(index % 2 === 0 ? 'healing_machine' : 'purchase');
+    this.itemfinderSoundIndex = index + 1;
+  }
+
   private beginFishingAnimation(): void {
     const port = this.fieldContext?.fishing;
     const selected = this.selected;
@@ -444,6 +502,10 @@ export class BagSession {
     const selected = this.selected;
     const context = this.fieldContext;
     if (!selected || !context) { this.itemMenuLoop(); return 'open'; }
+    if (isAlwaysOnBike()) {
+      this.print('CannotGetOffHereText', 'loop');
+      return 'open';
+    }
     const outcome = bicycleUseOutcome({
       state: getWalkBikeSurfState(), inBattle: context.inBattle ?? false,
       mapName: context.mapName, tileset: context.tileset,
@@ -556,10 +618,14 @@ export class BagSession {
       this.fishingClosePending = true;
       return;
     }
+    if (next === 'itemfinder') {
+      this.itemfinderClosePending = true;
+      return;
+    }
     this.itemMenuLoop();
   }
 
-  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle' | 'poke-flute' | 'fishing-init' | 'fishing-response', bindings?: TextBindings): void {
+  private print(program: string, after: 'yesno' | 'loop' | 'repel-sound' | 'bicycle' | 'poke-flute' | 'fishing-init' | 'fishing-response' | 'itemfinder', bindings?: TextBindings): void {
     this.tiles.release(0, 12, 6, 20);
     this.textBox.printStandalone({ program }, { bindings });
     this.printing = true;

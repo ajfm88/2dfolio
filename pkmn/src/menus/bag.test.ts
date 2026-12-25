@@ -1,5 +1,5 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BagSession, type FieldFishingPort } from './bag';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BagSession, type FieldFishingPort, type FieldItemFinderPort } from './bag';
 import { TextBox, initTextSystem, setTextSpeed } from '../text/textbox';
 import { textBgTransfer } from '../text/bg_transfer';
 import { loadTextPrograms } from '../text/program_data';
@@ -12,14 +12,15 @@ import { isHeld, isPassPressed, syncJoypadRead } from '../input';
 import type { GameButton } from '../core';
 import { isVBlankHeld } from '../core/vblank_hold';
 import { getRepelSteps, setRepelSteps } from '../overworld/repel';
-import { playSFX } from '../audio';
+import { clearAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from '../overworld/bicycle';
+import { isSoundFinished, playSFX } from '../audio';
 import type { FieldPokeFlutePort, FieldPokeFluteState } from './field_poke_flute';
 
 vi.mock('../input', () => ({
   isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false),
   syncJoypadRead: vi.fn(), readJoypad: vi.fn(),
 }));
-vi.mock('../audio', () => ({ playSFX: vi.fn(), isSoundFinished: () => true }));
+vi.mock('../audio', () => ({ playSFX: vi.fn(), isSoundFinished: vi.fn(() => true) }));
 vi.mock('../renderer', () => ({ fillRect: vi.fn(), drawTile: vi.fn(), loadFont: vi.fn(), loadTileset: vi.fn() }));
 vi.mock('../renderer/ui_tiles', () => ({ uiTiles: { cover: vi.fn() } }));
 vi.mock('../overworld/ui_entry', () => ({ setOpeningSpriteUpdates: vi.fn() }));
@@ -73,6 +74,20 @@ function useFlute(menu: ReturnType<typeof rig>, port: FieldPokeFlutePort): void 
   menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
 }
 
+function itemFinderPort(found: boolean, reload = vi.fn()): FieldItemFinderPort {
+  return {
+    getState: () => ({ playerX: 10, playerY: 10,
+      hiddenItems: found ? [{ x: 15, y: 14, item: 'ESCAPE_ROPE', flag: 'ROPE' }] : [], isObtained: () => false }),
+    reloadOverworldData: reload,
+  };
+}
+
+function useItemFinder(menu: ReturnType<typeof rig>, itemFinder: FieldItemFinderPort, inBattle = false): void {
+  menu.session.open(menu.bag, [], { mapName: 'Route11', tileset: 'OVERWORLD', inBattle,
+    onEscapeRopeStart: () => {}, itemFinder });
+  menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
+}
+
 function waitForTextPrompt(menu: ReturnType<typeof rig>): void {
   for (let frame = 0; frame < 900 && !menu.textBox.isWaitingForInput; frame++) menu.frame();
   expect(menu.textBox.isWaitingForInput).toBe(true);
@@ -88,15 +103,77 @@ function pressTextPrompt(menu: ReturnType<typeof rig>): void {
 beforeAll(async () => { await initTextSystem(); await loadTextPrograms(); });
 
 beforeEach(() => {
+  clearAlwaysOnBike(); setWalkBikeSurfState(0);
   setTextSpeed('fast');
   textBgTransfer.enabled = true;
   textBgTransfer.resetPortion();
   vi.clearAllMocks();
+  vi.mocked(playSFX).mockImplementation(async () => {});
+  vi.mocked(isSoundFinished).mockImplementation(() => true);
   vi.mocked(isPassPressed).mockReturnValue(false);
   vi.mocked(isHeld).mockReturnValue(false);
 });
+afterEach(() => { clearAlwaysOnBike(); setWalkBikeSurfState(0); });
 
 describe('StartMenu_Item', () => {
+  it('starts found text while the final ITEMFINDER PURCHASE is playing, and keeps the item', () => {
+    const menu = rig([{ id: 'ITEMFINDER', count: 1 }]);
+    const reload = vi.fn();
+    const finished = vi.mocked(isSoundFinished);
+    finished.mockImplementation(() => vi.mocked(playSFX).mock.calls.length < 8);
+    useItemFinder(menu, itemFinderPort(true, reload));
+    expect(reload).toHaveBeenCalledOnce();
+    menu.frames(12);
+    expect(vi.mocked(playSFX).mock.calls.map(([name]) => name)).toEqual([
+      'healing_machine', 'purchase', 'healing_machine', 'purchase',
+      'healing_machine', 'purchase', 'healing_machine', 'purchase',
+    ]);
+    expect(finished()).toBe(false); // The final PURCHASE has started and is still playing.
+    expect(menu.textBox.active).toBe(true);
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('').toLowerCase()).toContain('indicates');
+    expect(menu.bag.items).toEqual([{ id: 'ITEMFINDER', count: 1 }]);
+    pressTextPrompt(menu);
+  });
+
+  it('starts each ITEMFINDER sound only after the previous one finishes (PlaySoundWaitForCurrent)', () => {
+    // Each sound lasts 5 frames. A sound may not start while the one before it is still playing.
+    const menu = rig([{ id: 'ITEMFINDER', count: 1 }]);
+    let remaining = 0; const startedWhilePlaying: number[] = [];
+    vi.mocked(isSoundFinished).mockImplementation(() => remaining === 0);
+    vi.mocked(playSFX).mockImplementation(async () => {
+      if (remaining > 0) startedWhilePlaying.push(vi.mocked(playSFX).mock.calls.length);
+      remaining = 5;
+    });
+    useItemFinder(menu, itemFinderPort(true));
+    for (let frame = 0; frame < 80 && !menu.textBox.active; frame++) { menu.frame(); if (remaining > 0) remaining--; }
+    expect(vi.mocked(playSFX)).toHaveBeenCalledTimes(8);
+    expect(startedWhilePlaying).toEqual([]);
+    expect(remaining).toBeGreaterThan(0); // the text opened while the last PURCHASE still played
+    waitForTextPrompt(menu); pressTextPrompt(menu);
+  });
+
+  it('prints no hidden items after LoadCurrentMapView, without sound or consuming ITEMFINDER', () => {
+    const menu = rig([{ id: 'ITEMFINDER', count: 1 }]);
+    const reload = vi.fn();
+    useItemFinder(menu, itemFinderPort(false, reload));
+    expect(reload).toHaveBeenCalledOnce();
+    expect(playSFX).not.toHaveBeenCalled();
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('').toLowerCase()).toContain("isn't responding");
+    expect(menu.bag.items).toEqual([{ id: 'ITEMFINDER', count: 1 }]);
+  });
+
+  it('uses the battle refusal without reloading the field map', () => {
+    const menu = rig([{ id: 'ITEMFINDER', count: 1 }]);
+    const reload = vi.fn();
+    useItemFinder(menu, itemFinderPort(true, reload), true);
+    expect(reload).not.toHaveBeenCalled();
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('').toLowerCase()).toContain("this isn't the");
+    expect(menu.bag.items).toEqual([{ id: 'ITEMFINDER', count: 1 }]);
+  });
+
   it('field flute no-effect text waits for its prompt, reloads first, and closes without consuming the key item', () => {
     const menu = rig([{ id: 'POKE_FLUTE', count: 1 }]);
     const field = flutePort({ mapName: 'MrFujisHouse', playerX: 3, playerY: 7, beatRoute12Snorlax: false,
@@ -193,6 +270,21 @@ describe('StartMenu_Item', () => {
     expect(menu.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ').toLowerCase()).toContain('no cycling allowed here');
     expect(menu.frame()).toBe('open');
     expect(menu.bag.items).toEqual([{ id: 'BICYCLE', count: 1 }]);
+  });
+  it('prints Cannot Get Off Here while BIT_ALWAYS_ON_BIKE is set and returns to the item loop', () => {
+    setAlwaysOnBike(true); setWalkBikeSurfState(1);
+    const menu = rig([{ id: 'BICYCLE', count: 1 }]);
+    const use = vi.fn();
+    menu.session.open(menu.bag, [], { mapName: 'Route17', tileset: 'OVERWORLD', onEscapeRopeStart: () => {}, onBicycleUse: use });
+    menu.frames(15); menu.press('a');
+    expect(menu.frame()).toBe('open');
+    expect(use).not.toHaveBeenCalled();
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ').toLowerCase()).toContain("you can't get off here.");
+    expect(menu.bag.items).toEqual([{ id: 'BICYCLE', count: 1 }]);
+    pressTextPrompt(menu);
+    expect(menu.frame()).toBe('open');
+    expect(menu.session.useTossChoice).toBeNull();
   });
   // Standalone BagSession calls have no overworld port; main.ts installs the real field fishing port.
   it('does not start the Old Rod without a field fishing context', () => {

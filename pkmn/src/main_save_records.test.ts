@@ -13,7 +13,7 @@ import {getPikachuEmotionModifier,setPikachuEmotionModifier,restorePikachuHappin
   getPikachuHappiness,getPikachuMood} from './pikachu/pikachu_happiness';
 import { getRepelSteps, setRepelSteps } from './overworld/repel';
 import { getCompletedTradeFlags, inGameTrade, inGameTradeOffer, loadInGameTrades, restoreCompletedTradeFlags } from './in_game_trades';
-import { getWalkBikeSurfState, setWalkBikeSurfState } from './overworld/bicycle';
+import { clearAlwaysOnBike, getWalkBikeSurfState, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './overworld/bicycle';
 const main=host as typeof host&{writeSave():void;startNewGame():Promise<void>;loadSavedGame():Promise<void>;
   beginBicycleUse(action:'get-on'|'get-off'):void;completeBicycleUseText(action:'get-on'|'get-off'):void};
 const fast={textSpeed:'FAST',animation:'OFF',battleStyle:'SET'} as const;
@@ -24,7 +24,7 @@ beforeEach(()=>{
   resetMainBattleRig();setPikachuEmotionModifier(0);store=new Map();
   vi.stubGlobal('localStorage',{getItem:(key:string)=>store.get(key)??null,setItem:(key:string,value:string)=>store.set(key,value)});
 });
-afterEach(()=>{host.reset();setWalkBikeSurfState(0);vi.restoreAllMocks();});
+afterEach(()=>{host.reset();setWalkBikeSurfState(0);clearAlwaysOnBike();vi.restoreAllMocks();});
 function titleMenu(){
   // START held leaves the title through clip 11 and the white-out (opening checkpoint-06): 56 ticks to MainMenu.
   host.state='title_screen';tick();
@@ -79,6 +79,29 @@ it('saves the bike state and Continues with riding music',async()=>{
   expect(getWalkBikeSurfState()).toBe(1);
   expect(music).toHaveBeenCalledWith('bikeriding',false);
 });
+it('saves BIT_ALWAYS_ON_BIKE as an optional v2 field and restores it only when present',async()=>{
+  await world('Route17',10,40,[mon()]);
+  setWalkBikeSurfState(1);setAlwaysOnBike(true);host.player.syncBikeSprite();main.writeSave();
+  const saved=loadGame() as SaveDataV2;
+  expect([saved.version,saved.alwaysOnBike,saved.walkBikeSurfState]).toEqual([2,true,1]);
+  expect(host.pikachuFollower.visible).toBe(false);
+  host.reset();await main.loadSavedGame();
+  expect([isAlwaysOnBike(),getWalkBikeSurfState(),host.player.showsBikeSheet,host.pikachuFollower.visible])
+    .toEqual([true,1,true,false]);
+
+  const older={...saved};delete older.alwaysOnBike;
+  store.set('p151-s',JSON.stringify(older));
+  host.reset();setAlwaysOnBike(true);await main.loadSavedGame();
+  expect([isAlwaysOnBike(),getWalkBikeSurfState()]).toEqual([false,1]);
+});
+it('runs CheckForceBikeOrSurf after Continue places the player on the Route16 lower-door row',async()=>{
+  await world('Route16',17,10,[mon()]);
+  clearAlwaysOnBike();setWalkBikeSurfState(0);host.player.syncBikeSprite();main.writeSave();
+  expect((loadGame() as SaveDataV2).alwaysOnBike).toBe(false);
+  host.reset();await main.loadSavedGame();
+  expect([isAlwaysOnBike(),getWalkBikeSurfState(),host.player.showsBikeSheet,host.pikachuFollower.visible])
+    .toEqual([true,1,true,false]);
+});
 it('plays bike and map music around GotOn/GotOff text and keeps state 0 during GotOn',async()=>{
   await world('Route5',5,5,[mon()]);
   const requested:Array<[string,number]>=[];
@@ -106,6 +129,14 @@ it('NEW GAME from the same restored main menu retains settings/modifier while ha
   await saveThenReload();expect(host.state).toBe('main_menu');await main.startNewGame();
   expect(host.optionMenu.options).toEqual(fast);expect(getTextSpeed()).toBe('fast');expect(getPikachuEmotionModifier()).toBe(5);
   expect([getPikachuHappiness(),getPikachuMood()]).toEqual([90,128]);
+});
+it('retains the restored always-on bit through NEW GAME while returning to walking state',async()=>{
+  await world('Route17',10,40,[mon()]);
+  setAlwaysOnBike(true);setWalkBikeSurfState(1);main.writeSave();
+  host.reset();await main.loadSavedGame();
+  expect([isAlwaysOnBike(),getWalkBikeSurfState()]).toEqual([true,1]);
+  await main.startNewGame();
+  expect([isAlwaysOnBike(),getWalkBikeSurfState()]).toEqual([true,0]);
 });
 it('Repel survives map and battle entry but is not saved and resets on Continue and New Game',async()=>{
   await world('Route1',5,5,[mon()]);

@@ -814,6 +814,96 @@
       "y": 5,
       "name": "ROUTE 16"
     },
+    "Route17": {
+      "x": 4,
+      "y": 8,
+      "name": "ROUTE 17"
+    },
+    "Route18": {
+      "x": 6,
+      "y": 13,
+      "name": "ROUTE 18"
+    },
+    "Route18Gate1F": {
+      "x": 7,
+      "y": 13,
+      "name": "ROUTE 18"
+    },
+    "Route18Gate2F": {
+      "x": 7,
+      "y": 13,
+      "name": "ROUTE 18"
+    },
+    "Route13": {
+      "x": 13,
+      "y": 11,
+      "name": "ROUTE 13"
+    },
+    "Route14": {
+      "x": 11,
+      "y": 12,
+      "name": "ROUTE 14"
+    },
+    "Route15": {
+      "x": 10,
+      "y": 13,
+      "name": "ROUTE 15"
+    },
+    "Route15Gate1F": {
+      "x": 9,
+      "y": 13,
+      "name": "ROUTE 15"
+    },
+    "Route15Gate2F": {
+      "x": 9,
+      "y": 13,
+      "name": "ROUTE 15"
+    },
+    "FuchsiaCity": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    "FuchsiaMart": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    "FuchsiaBillsGrandpasHouse": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    "FuchsiaPokecenter": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    "FuchsiaMeetingRoom": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    "FuchsiaGoodRodHouse": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
+    "Route11": {
+      "x": 12,
+      "y": 9,
+      "name": "ROUTE 11"
+    },
+    "Route11Gate1F": {
+      "x": 13,
+      "y": 9,
+      "name": "ROUTE 11"
+    },
+    "Route11Gate2F": {
+      "x": 13,
+      "y": 9,
+      "name": "ROUTE 11"
+    },
     "Route12": {
       "x": 14,
       "y": 9,
@@ -1018,36 +1108,6 @@
       "x": 15,
       "y": 5,
       "name": "POKéMON TOWER"
-    },
-    "Route11": {
-      "x": 12,
-      "y": 9,
-      "name": "ROUTE 11"
-    },
-    "Route13": {
-      "x": 13,
-      "y": 11,
-      "name": "ROUTE 13"
-    },
-    "Route14": {
-      "x": 11,
-      "y": 12,
-      "name": "ROUTE 14"
-    },
-    "Route15": {
-      "x": 10,
-      "y": 13,
-      "name": "ROUTE 15"
-    },
-    "Route17": {
-      "x": 4,
-      "y": 8,
-      "name": "ROUTE 17"
-    },
-    "Route18": {
-      "x": 6,
-      "y": 13,
-      "name": "ROUTE 18"
     },
     "Route19": {
       "x": 6,

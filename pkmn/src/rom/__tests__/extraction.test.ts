@@ -1163,11 +1163,14 @@ describe('Map extraction', () => {
     'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast',
     'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
     'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
+    // F1 checkpoint-03: Fuchsia City and the five in-scope buildings.
+    'FuchsiaCity', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
     // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart.
     'VermilionCity',
     // D3 checkpoint-02: Celadon City, four buildings, and Route 16 scenery.
     'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
-    'Route16', 'Route16Gate1F', 'Route16Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
+    'Route16', 'Route16Gate1F', 'Route16Gate2F', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse',
+    'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
     // D3 checkpoint-06: Celadon Gym.
     'CeladonGym',
     // D3 checkpoint-04: the five Dept Store floors and roof.
@@ -1225,7 +1228,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 131 maps', () => {
+  it('should extract all 149 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

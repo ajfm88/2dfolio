@@ -2580,6 +2580,17 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      FLUTE. Also fixed in E2: the field PP prompts (PP UP and, since B1, Ether) stay drawn under the move menu.
      Still out: the GOOD ROD's gift (F1), SURF and fishing while surfing (F2/H), link-cable trade evolution.
 
+217. **F1 keeps E2's roles; five checkpoints and the walkthrough** (Claude, 2026-12-23; note 368).
+     (1) **Roles:** as #215. (2) **Bar:** #206, frame-level (#198). (3) **Scope:** nineteen maps (Routes 11, 13–15,
+     17–18, the gates of Routes 11, 15 and 18, Fuchsia City with its Mart, Pokécenter, Bill's Grandpa's House, Meeting
+     Room, Good Rod House and Gym); both trades (GURIO, SPIKE); Oak's aides with the ITEMFINDER and EXP.ALL, and the
+     ITEMFINDER's field USE; the GOOD ROD's gift (#215); Cycling Road's forced bicycle (`CheckForceBikeOrSurf`,
+     `BIT_ALWAYS_ON_BIKE`, `ForceBikeDown`, Route 17's speed rule, `CannotGetOffHereText`), which the backlog had
+     pointed at F2/G, because PLAN's verify line walks both paths; Koga, the Soul Badge and TM06. (4) **Path
+     (Claude):** 01 Route 11 and its gate; 02 Routes 13–15 and Route 15's gate; 03 Fuchsia City and five buildings;
+     04 Cycling Road and Route 18 (may split 04a/04b); 05 Koga's Gym; 06 the user's walkthrough. (5) **Out of F1:**
+     the Safari Zone Gate and Safari Zone, the Warden's House (HM04), the Route 16 Fly House (HM02), SURF and Route 19.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

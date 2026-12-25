@@ -15,7 +15,7 @@ import { setSpriteIndex } from './sprite_index';
 /** The maps whose default script is CheckFightingMapTrainers (trainer_tripwires.test.ts
  *  keeps this in step with pret's scripts/*.asm). */
 export const TRAINER_MAPS: ReadonlySet<string> = new Set([
-  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'CeladonGym', 'Route3', 'Route4', 'Route6', 'Route8', 'Route12', 'Route16', 'Route21', 'Route25', 'Route24', 'Route9', 'Route10',
+  'ViridianForest', 'PewterGym', 'CeruleanGym', 'VermilionGym', 'CeladonGym', 'Route3', 'Route4', 'Route6', 'Route8', 'Route11', 'Route12', 'Route13', 'Route14', 'Route15', 'Route16', 'Route17', 'Route18', 'Route21', 'Route25', 'Route24', 'Route9', 'Route10',
   'MtMoon1F', 'MtMoonB2F', 'RockTunnel1F', 'RockTunnelB1F', 'PokemonTower3F', 'PokemonTower4F',
   'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F',
   'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',

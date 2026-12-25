@@ -2,7 +2,7 @@
 import { pinOverworldRandom } from './test/overworld_random_pin';
 import { currentOverworldRandom } from './overworld/overworld_random';
 import { tickAudio } from './audio';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   Object.assign(globalThis, { window: { addEventListener() {} }, localStorage: { getItem: () => null } });
 });
@@ -102,6 +102,7 @@ import { setPartyAndBillsSavedMenuItem } from './list_state';
 import { pikachuAnimScriptFor } from './pikachu/pikachu_happiness';
 import { drawZzzBubble } from './renderer';
 import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
+import { clearAlwaysOnBike, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './overworld/bicycle';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -139,6 +140,7 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   vi.restoreAllMocks(); vi.clearAllMocks(); host.reset(); restoreFlags(['GOT_POKEDEX']);
+  clearAlwaysOnBike(); setWalkBikeSurfState(0);
   clearDaycareState();
   vi.mocked(isSoundFinished).mockReturnValue(true);
   vi.mocked(isAudioChannelActive).mockReturnValue(false);
@@ -154,6 +156,7 @@ beforeEach(() => {
   for (const key of buttons) input.setKey(key, false);
   input.updateInput(); input.syncJoypadRead();
 });
+afterEach(() => { clearAlwaysOnBike(); setWalkBikeSurfState(0); });
 
 describe('Bill field DisplayPokedex', () => {
   it('passes OWNED to the data page for an already caught species', async () => {
@@ -2013,15 +2016,18 @@ describe('C3 checkpoint-01 field menu through main', () => {
 
   it('DIG succeeds and enters the checkpoint-03 field return', async () => {
     await host.handleWarpLoad('DiglettsCave', 0); await host.finishFade();
+    setAlwaysOnBike(true);
     const r = openFieldMenu('DIG');
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
     firstSubmenuAction(r, 'a');
     expect(print).not.toHaveBeenCalled();
     expect(host.state).toBe('field_move_return');
+    expect(isAlwaysOnBike()).toBe(false);
   });
 
   it('TELEPORT succeeds after its text and 60-frame wait', async () => {
     await host.handleWarpLoad('PewterCity', 0); await host.finishFade();
+    setAlwaysOnBike(true);
     const r = openFieldMenu('TELEPORT');
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
     firstSubmenuAction(r, 'a');
@@ -2029,7 +2035,19 @@ describe('C3 checkpoint-01 field menu through main', () => {
     const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
     for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
     expect(box.isComplete).toBe(true); r.wait(59); expect(host.state).toBe('party_menu');
+    r.step(); expect(host.state).toBe('field_move_return'); expect(isAlwaysOnBike()).toBe(false);
+  });
+
+  it('TELEPORT clears BIT_ALWAYS_ON_BIKE when leaving Route 17', async () => {
+    await loadFieldMap('Route17');
+    setAlwaysOnBike(true); setWalkBikeSurfState(1); host.player.syncBikeSprite();
+    const r = openFieldMenu('TELEPORT');
+    firstSubmenuAction(r, 'a');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+    expect(box.isComplete).toBe(true); r.wait(59); expect(host.state).toBe('party_menu');
     r.step(); expect(host.state).toBe('field_move_return');
+    expect(isAlwaysOnBike()).toBe(false);
   });
 
   it.each([['DIG', 'RockTunnelB1F'], ['TELEPORT', 'PewterCity']] as const)

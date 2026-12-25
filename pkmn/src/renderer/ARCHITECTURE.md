@@ -133,3 +133,7 @@ The slot screen renders both tile copies and the 20×12 map from the ROM extract
 ## Rocket Hideout spinner tiles (D4 checkpoint-05)
 
 `GameMap` loads the four animated spinner patterns and the FACILITY transfer table on B2F and B3F only. `setSpinnerTilePixels` caches the current four 2bpp overrides by tileset URL. The renderer writes only those 8×8 destination regions when the spinner state changes and reapplies cached overrides after rebuilding a palette variant from its raw tileset image. An empty override restores the unmodified facility tiles; the even final loader state already selects those base tiles. No per-frame `getImageData` is used. The spinner integration test checks all four destination-tile pixel arrays on both odd and even states, plus the rendered screen tile.
+
+## Fuchsia palette (F1 checkpoint-03)
+
+Fuchsia City and its Mart, Bill's Grandpa's House, Pokécenter, Meeting Room and Good Rod House all resolve to the existing `FUCHSIA` palette. The city uses the overworld palette; the building maps inherit the same town palette through `mapPaletteByMap`. The Pokédex sign page is rendered by the field Pokédex renderer in `main.ts`, then the returning field state redraws the ordinary map.

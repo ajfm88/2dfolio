@@ -56,9 +56,12 @@ describe('static/ export: asset keys', () => {
   // D4 checkpoint-06a adds B4F and its elevator (433 -> 435).
   // E1 checkpoint-02 adds the two Route 16 gate floors (435 -> 437); checkpoint-03 adds Route12 and its gates (437 -> 440).
   // E2 checkpoint-01 adds fishing.json; E2 checkpoint-03 adds Daycare's map JSON.
+  // F1 checkpoint-01 adds Route11 and its two gate maps (440 -> 443); checkpoint-02 adds Routes13-15 and both gates (+5).
+  // F1 checkpoint-03 adds Fuchsia City and five in-scope buildings (+6).
+  // F1 checkpoint-04a adds maps/Route17.json (+1); 04b adds Route18 and both gate floors (+3).
   it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 445 : 444);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 463 : 462);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/Daycare.json');
@@ -84,7 +87,8 @@ describe('static/ export: asset keys', () => {
       'Route7', 'Route8', 'Route7Gate', 'Route8Gate', 'UndergroundPathRoute7', 'UndergroundPathRoute8', 'UndergroundPathWestEast'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     for (const name of ['CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
-      'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel', 'Route16', 'Route16Gate1F', 'Route16Gate2F',
+      'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel', 'Route16', 'Route17', 'Route16Gate1F', 'Route16Gate2F',
+      'Route18', 'Route18Gate1F', 'Route18Gate2F',
       'Route12', 'Route12Gate1F', 'Route12Gate2F'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     for (const name of ['CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMart5F', 'CeladonMartRoof', 'CeladonMartElevator'])
@@ -114,7 +118,8 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('audio/sfx/safari_zone_pa.json');
     for (const name of ['turn_on_pc_3', 'enter_pc_3', 'save_3']) expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('toggleable_objects.json');
-    for (const name of ['Museum1F', 'Museum2F', 'PewterGym', 'DiglettsCave', 'DiglettsCaveRoute11']) expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
+    for (const name of ['Museum1F', 'Museum2F', 'PewterGym', 'DiglettsCave', 'DiglettsCaveRoute11',
+      'Route11', 'Route11Gate1F', 'Route11Gate2F']) expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('battle_transitions.json');
     expect(extracted.jsonData).toHaveProperty('battle_animations.json');
     expect(extracted.jsonData).toHaveProperty('move_sounds.json');

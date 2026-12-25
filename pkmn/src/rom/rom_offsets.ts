@@ -511,6 +511,12 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   // D3 checkpoint-06 (scripts/CeladonGym.asm).
   CeladonGym: { offset: symToOffset(0x12, 0x49bd), bank: 0x12, count: 11 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
+  // F1 checkpoint-04a (scripts/Route17.asm).
+  Route17: { offset: symToOffset(0x15, 0x5ba7), bank: 0x15, count: 16 },
+  // F1 checkpoint-04b (scripts/Route18.asm and both Route18 gate floors).
+  Route18: { offset: symToOffset(0x16, 0x597c), bank: 0x16, count: 5 },
+  Route18Gate1F: { offset: symToOffset(0x12, 0x58a4), bank: 0x12, count: 2 },
+  Route18Gate2F: { offset: symToOffset(0x12, 0x590f), bank: 0x12, count: 3 },
   // E1 checkpoint-02 (scripts/Route16Gate{1,2}F.asm).
   Route16Gate1F: { offset: symToOffset(0x12, 0x56f1), bank: 0x12, count: 3 },
   Route16Gate2F: { offset: symToOffset(0x12, 0x57a5), bank: 0x12, count: 4 },
@@ -519,6 +525,23 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Route12Gate1F: { offset: symToOffset(0x12, 0x549e), bank: 0x12, count: 1 },
   Route12Gate2F: { offset: symToOffset(0x12, 0x54fa), bank: 0x12, count: 3 },
   Route12SuperRodHouse: { offset: symToOffset(0x15, 0x64b4), bank: 0x15, count: 1 },
+  // F1 checkpoint-01 (scripts/Route11.asm and Route11Gate{1,2}F.asm).
+  Route11: { offset: symToOffset(0x16, 0x5301), bank: 0x16, count: 11 },
+  Route11Gate1F: { offset: symToOffset(0x12, 0x53a5), bank: 0x12, count: 1 },
+  Route11Gate2F: { offset: symToOffset(0x12, 0x53ed), bank: 0x12, count: 4 },
+  // F1 checkpoint-02 (scripts/Route13.asm through Route15Gate2F.asm).
+  Route13: { offset: symToOffset(0x15, 0x584b), bank: 0x15, count: 13 },
+  Route14: { offset: symToOffset(0x15, 0x5a00), bank: 0x15, count: 11 },
+  Route15: { offset: symToOffset(0x16, 0x5663), bank: 0x16, count: 12 },
+  Route15Gate1F: { offset: symToOffset(0x12, 0x559c), bank: 0x12, count: 1 },
+  Route15Gate2F: { offset: symToOffset(0x12, 0x55e4), bank: 0x12, count: 2 },
+  // F1 checkpoint-03 (scripts/Fuchsia*.asm; the Gym is checkpoint-05).
+  FuchsiaCity: { offset: symToOffset(0x06, 0x5b2e), bank: 0x06, count: 24 },
+  FuchsiaMart: { offset: symToOffset(0x07, 0x5695), bank: 0x07, count: 3 },
+  FuchsiaBillsGrandpasHouse: { offset: symToOffset(0x1d, 0x4861), bank: 0x1d, count: 3 },
+  FuchsiaPokecenter: { offset: symToOffset(0x1d, 0x48ae), bank: 0x1d, count: 5 },
+  FuchsiaMeetingRoom: { offset: symToOffset(0x1d, 0x4e8f), bank: 0x1d, count: 3 },
+  FuchsiaGoodRodHouse: { offset: symToOffset(0x15, 0x616f), bank: 0x15, count: 1 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },

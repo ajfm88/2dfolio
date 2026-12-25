@@ -88,7 +88,8 @@ import { initAudio, resumeAudio, playMusic, stopMusic, tickAudio, playSFX, suspe
   stopAllMusic, playMusicSfx, isAudioChannelActive,
   setMasterVolume, setMuteAudioAndPauseMusic } from "./audio";
 import { isNoMapMusic, setNoMapMusic, setNoAudioFadeOut } from "./audio/audio_flags";
-import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, initTouchControls } from "./input";
+import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, initTouchControls,
+  forceJoypadDownIfIdle } from "./input";
 import { MapDialogue } from './text/map_dialogue';
 import { PassClock } from "./overworld/walk_pace";
 import { enterMapCounters } from './overworld/step_end';
@@ -101,7 +102,8 @@ import { loadMapSpriteSets, currentMapCloseFrames } from './overworld/sprite_set
 import { CloseSequence } from './text/close_sequence';
 import { textBgTransfer } from './text/bg_transfer';
 import { mapAutoTextBox } from './text/auto_text_box';
-import { getWalkBikeSurfState, isBikeRiding, isNoBikingMusicMap, setWalkBikeSurfState, dismountBikeOnMap } from './overworld/bicycle';
+import { getWalkBikeSurfState, isBikeRiding, isNoBikingMusicMap, setWalkBikeSurfState, dismountBikeOnMap,
+  checkForceBikeOrSurf, clearAlwaysOnBike, isAlwaysOnBike, setAlwaysOnBike } from './overworld/bicycle';
 import { uiTiles } from "./renderer/ui_tiles";
 import {
   applyDefeatedTrainers, applyStoryNpcState, recordDefeated,
@@ -668,6 +670,7 @@ async function init(): Promise<void> {
  * picture on screen when Init begins.
  */
 function cartridgeInit(previous: (() => void) | null): void {
+  clearAlwaysOnBike(); // Init clears WRAM; the NEW GAME bug lives in PrepareOakSpeech, not a cartridge reset.
   spinnerPassContinuation = null;
   resetTileAnimationForCartridge();
   setAnimatedTilePixels(new Uint8Array(16), new Uint8Array(16));
@@ -677,6 +680,14 @@ function cartridgeInit(previous: (() => void) | null): void {
   textBgTransfer.resetPortion(); textBgTransfer.enabled = false;
   boot.start(previous);
   state = "boot";
+}
+
+/** EnterMap → CheckForceBikeOrSurf, after LoadMapData has placed the player. */
+function checkForcedBikeOrSurfOnMapEntry(): void {
+  const mode = checkForceBikeOrSurf(currentMapName, player.mapStepX, player.mapStepY);
+  if (!mode) return;
+  player.syncBikeSprite(); // ForceBikeOrSurf → LoadPlayerSpriteGraphics
+  playDefaultMapMusic(currentMapName);
 }
 
 /** The single save write shared by START and the upcoming Change Box flow. */
@@ -720,6 +731,7 @@ function writeSave(): void {
     playerCoins,
     getToggleableObjectCount(),
     getDaycareState(),
+    isAlwaysOnBike(),
   );
 }
 
@@ -727,6 +739,7 @@ function writeSave(): void {
 function restoreSavedSettings(saved:SaveData|null):void {
   if(saved?.version===2)optionMenu.restore(unpackOptions(saved.options));
   setPikachuEmotionModifier(saved?.version===2?saved.pikachuEmotionModifier:0);
+  setAlwaysOnBike(saved?.version===2 && saved.alwaysOnBike === true);
 }
 
 /** Load a saved game and transition to overworld. */
@@ -748,6 +761,7 @@ async function loadSavedGame(): Promise<void> {
   setActivePalette(getMapPalette(saved.mapName));
   await reloadBorderTiles();
   await gameMap.load(saved.mapName);
+  setAlwaysOnBike(saved.alwaysOnBike ?? false); // optional bit 5 field; old saves mean clear
   setWalkBikeSurfState(saved.walkBikeSurfState === 1 ? 1 : 0);
   dismountBikeOnMap(saved.mapName, gameMap.mapData?.tileset ?? '');
   Object.assign(ow, createOverworldState());
@@ -762,6 +776,7 @@ async function loadSavedGame(): Promise<void> {
   player.x = saved.playerX;
   player.y = saved.playerY;
   player.direction = saved.playerDirection;
+  checkForcedBikeOrSurfOnMapEntry(); // EnterMap runs CheckForceBikeOrSurf on CONTINUE too.
 
   const restoredParty = restoreParty(saved);
   const restoredBoxes = restoreBoxes(saved);
@@ -849,6 +864,7 @@ async function startNewGame(): Promise<void> {
   clearHalfSecondInputIgnore();
   resetMapPalette();
   clearDockDepartureVisual();
+  // PrepareOakSpeech preserves wStatusFlags6. Keep BIT_ALWAYS_ON_BIKE here for its NEW GAME bug.
   setWalkBikeSurfState(0);
   setSpritesUpdateEnabled(true);
   lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
@@ -1093,7 +1109,7 @@ function* walkingPoisonProgram(first: WalkingPoisonEvent, steps: Generator<Walki
   }
   if (event.blackout) {
     // DisplayPlayerBlackedOutText returns into HoldTextDisplayOpen, not AfterDisplayingTextID.
-    // Safari balls and BIT_ALWAYS_ON_BIKE (Cycling Road) are absent.
+    // Safari balls are absent; BIT_ALWAYS_ON_BIKE is cleared in the shared blackout reset.
     yield* showWalkingPoisonText('PlayerBlackedOutText', undefined, false);
     walkingPoison = null;
     handleBlackoutWarp();
@@ -1124,6 +1140,7 @@ function* repelExpiredProgram(): Generator<void> {
  *  Shared by the battle loss and walking-poison whiteout. endTrainerBattle stays battle-only. */
 function resetOnBlackout(): void {
   player.resetPikachuCollisionCounter();
+  clearAlwaysOnBike(); // DisplayPlayerBlackedOutText / HandlePlayerBlackOut clears bit 5 after the text.
   setWalkBikeSurfState(0);
   player.syncBikeSprite();
   playerMoney = Math.floor(playerMoney / 2);
@@ -1380,6 +1397,13 @@ const MAP_MUSIC: Record<string, string> = {
   ViridianCity: 'cities1',
   PewterCity: 'cities1',
   CeruleanCity: 'cities2',
+  // F1 checkpoint-03: Fuchsia and its in-scope buildings (data/maps/songs.asm).
+  FuchsiaCity: 'cities2',
+  FuchsiaMart: 'pokecenter',
+  FuchsiaBillsGrandpasHouse: 'cities2',
+  FuchsiaPokecenter: 'pokecenter',
+  FuchsiaMeetingRoom: 'cities2',
+  FuchsiaGoodRodHouse: 'cities2',
   CeladonCity: 'celadon',
   GameCorner: 'gamecorner',
   RocketHideoutB1F: 'dungeon1',
@@ -1421,13 +1445,25 @@ const MAP_MUSIC: Record<string, string> = {
   Route9: 'routes3',
   Route10: 'routes3',
   Route16: 'routes3',
+  Route17: 'routes3',
+  Route18: 'routes3',
+  Route11: 'routes4',
   Route12: 'routes4',
+  Route13: 'routes4',
+  Route14: 'routes4',
+  Route15: 'routes4',
   Route12SuperRodHouse: 'celadon',
   // data/maps/songs.asm: both Route 16 Gate floors use MUSIC_CITIES1.
   Route16Gate1F: 'cities1',
   Route16Gate2F: 'cities1',
+  Route18Gate1F: 'cities1',
+  Route18Gate2F: 'cities1',
   Route12Gate1F: 'cities1',
   Route12Gate2F: 'cities1',
+  Route15Gate1F: 'cities1',
+  Route15Gate2F: 'cities1',
+  Route11Gate1F: 'vermilion',
+  Route11Gate2F: 'vermilion',
   // Note 249 (data/maps/songs.asm:35): Route 21, the strip Pallet's south edge shows, is MUSIC_ROUTES3.
   Route21: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
@@ -1606,6 +1642,7 @@ function warpToMap(
 
 /** HandleFlyWarpOrDungeonWarp after a successful Escape Rope closes START. */
 function beginEscapeRope(hideDepartureSprites = false): void {
+  clearAlwaysOnBike(); // HandleFlyWarpOrDungeonWarp clears BIT_ALWAYS_ON_BIKE before LeaveMapAnim.
   escapeRopeSavedOffset = getMapPalOffset();
   setMapPalOffset(0); // HandleFlyWarpOrDungeonWarp clears the selector without reloading registers.
   closeForEscapeRope = false;
@@ -1622,6 +1659,7 @@ function beginEscapeRope(hideDepartureSprites = false): void {
 function prepareFieldWarpMove(): void {
   pikachuFollower.visible = false; // EnableHidePikachuWhileLeavingMap
   fieldWarpMoveUse(); // Both handlers clear BIT_NO_BATTLES; neither changes HP, PP, status or money.
+  clearAlwaysOnBike(); // HandleFlyWarpOrDungeonWarp clears bit 5 for DIG and TELEPORT.
 }
 
 /** StartMenu_Pokemon's successful field move leaves through .goBackToMap, then CloseTextDisplay. */
@@ -1684,6 +1722,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
     );
     if (!result) throw new Error('Escape Rope destination map could not be loaded');
     currentMapName = destination.destMap;
+    checkForcedBikeOrSurfOnMapEntry();
     loadMapPalette();
     setSpritesUpdateEnabled(true);
     ow.destinationWarpId = 0xff; // LoadSpecialWarpData
@@ -1776,6 +1815,7 @@ async function blackoutEnterMap(): Promise<void> {
     return;
   }
   currentMapName = destMap;
+  checkForcedBikeOrSurfOnMapEntry();
   setSpritesUpdateEnabled(true);
   ow.destinationWarpId = 0xff; // LoadSpecialWarpData
   npcs = result.npcs;
@@ -1992,6 +2032,7 @@ async function handleWarpLoad(
     return;
   }
   currentMapName = destMapName;
+  checkForcedBikeOrSurfOnMapEntry();
   if (sourceTileset !== undefined && previousOffset !== undefined) {
     if (isOutsideMap(sourceTileset) && destMapName === 'RockTunnel1F') setMapPalOffset(6);
     else if (!isOutsideMap(sourceTileset) && isOutsideMap(gameMap.mapData?.tileset ?? '')) setMapPalOffset(0);
@@ -2191,6 +2232,13 @@ function restOfPassBody(deps: OverworldDeps): void {
   }
 }
 
+/** JoypadOverworld → Joypad → ForceBikeDown, before Player.update reads hJoyHeld. */
+function readOverworldJoypad(masked = false): void {
+  readJoypad(masked);
+  if (currentMapName === 'Route17' && !ow.seenByTrainer && !ow.engagedNpc)
+    forceJoypadDownIfIdle();
+}
+
 /** Run the overworld state body, including the pass that can follow a blackout reveal. */
 function runOverworldFrame(isPass: boolean): boolean {
   const debugWarp = consumeDebugWarp();
@@ -2214,12 +2262,12 @@ function runOverworldFrame(isPass: boolean): boolean {
     }
     if (player.takeSpinnerCopyDelayRequest()) {
       deferSpinnerPass(4, () => {
-        readJoypad(player.simulating);
+        readOverworldJoypad(player.simulating);
         restOfPass(deps);
       });
       return true;
     }
-    readJoypad(player.simulating);
+    readOverworldJoypad(player.simulating);
   }
   if (isPass) restOfPass(deps);
   return false;
@@ -2234,7 +2282,7 @@ function finishVermilionGymDoorPass(): void {
     if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage) player.cancelPrepared();
     return;
   }
-  readJoypad(player.simulating);
+  readOverworldJoypad(player.simulating);
   restOfPass(deps);
 }
 
@@ -2249,7 +2297,7 @@ function finishMapBlockRedrawPass(): void {
       player.cancelPrepared();
     return;
   }
-  readJoypad(player.simulating);
+  readOverworldJoypad(player.simulating);
   restOfPass(deps);
 }
 
@@ -2259,6 +2307,7 @@ function enterMapAfterBattle(): void {
   ow.curMapLoaded1 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
   ow.curMapLoaded2 = true; // .battleOccurred -> EnterMap; EndTrainerBattle also sets it
   ow.destinationWarpId = 0xff; // battle return runs EnterMap without a destination warp
+  checkForcedBikeOrSurfOnMapEntry();
   setSpritesUpdateEnabled(true);
   updateSprites(npcs, gameMap, player, pikachuFollower);
 }
@@ -2556,7 +2605,7 @@ function gameTick(): void {
         return;
       }
       state = "overworld";
-      readJoypad(player.simulating);
+      readOverworldJoypad(player.simulating);
       restOfPass(deps);
     }
   } else if (state === "start_menu") {
@@ -2616,6 +2665,13 @@ function gameTick(): void {
             fishingSavedWalkBikeSurfState = null;
             player.syncBikeSprite();
           },
+        },
+        itemFinder: {
+          getState: () => ({ playerX: player.mapStepX, playerY: player.mapStepY,
+            hiddenItems: (gameMap.mapData?.hiddenEvents ?? []).flatMap(event =>
+              event.item && event.flag ? [{ x: event.x, y: event.y, item: event.item, flag: event.flag }] : []),
+            isObtained: flag => hasFlag(flag) }),
+          reloadOverworldData: reloadFieldItemOverworldData,
         },
         pokeFlute: {
           getState: () => ({ mapName: currentMapName, playerX: player.mapStepX, playerY: player.mapStepY,
@@ -2753,6 +2809,10 @@ function gameTick(): void {
     } else if (itemResult === 'fishing') {
       startMenu.tiles.restoreVisibleTiles(bagShown);
       pendingFishingEncounter = bagMenu.takeFishingEncounter();
+      startMenu.closeAfterItemUse();
+      state = 'start_menu';
+    } else if (itemResult === 'itemfinder') {
+      startMenu.tiles.restoreVisibleTiles(bagShown);
       startMenu.closeAfterItemUse();
       state = 'start_menu';
     }
@@ -3066,6 +3126,9 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
       npc.data.defeated = true;
       markDefeated(npcId);
     },
+    setAutoBGTransfer: enabled => {
+      textBgTransfer.enabled = enabled;
+    },
     pikachuTile: pikachuFollower.visible ? { x: pikachuFollower.tileX, y: pikachuFollower.tileY } : undefined,
     pikachuFollower,
     onElevatorFloorSelected: floorIndex => {
@@ -3112,7 +3175,7 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
           pikachuFollower.spawn(player.x, player.y, player.direction);
         }
         if (scriptAction.resumePass) {
-          readJoypad();
+          readOverworldJoypad();
           restOfPass(overworldDeps());
         }
         break;

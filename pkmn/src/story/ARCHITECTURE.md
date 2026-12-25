@@ -4,7 +4,7 @@
 
 - **Storage** (`src/events.ts`): `Set<string>`, persisted in save data
 - **Key flags**: `OAK_APPEARED_IN_PALLET`, `FOLLOWED_OAK_INTO_LAB`, `GOT_STARTER`, `OAK_ASKED_TO_CHOOSE_MON`, `BATTLED_RIVAL_IN_OAKS_LAB`, `GOT_POTION_SAMPLE`, `SS_ANNE_LEFT`, `STARTED_WALKING_OUT_OF_DOCK`, `WALKED_OUT_OF_DOCK`, `WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT`, `HIDDEN_ITEM_*` (per hidden item)
-- **Status byte** (`events.ts`, `wStatusFlags1`, C1 checkpoint-01): one saved byte of bits behind `isStatusFlag1` / `setStatusFlag1` / `restoreStatusFlags1`. Bit 6 is `BIT_GAVE_SAFFRON_GUARDS_DRINK`; bit 3 is `BIT_GOT_OLD_ROD` (C1); E1 checkpoint-04 adds bit 5 (`BIT_GOT_SUPER_ROD`) to the same byte. `SaveDataV2.statusFlags1` is optional: absent loads as 0, no version bump.
+- **Status byte** (`events.ts`, `wStatusFlags1`, C1 checkpoint-01): one saved byte of bits behind `isStatusFlag1` / `setStatusFlag1` / `restoreStatusFlags1`. Bit 6 is `BIT_GAVE_SAFFRON_GUARDS_DRINK`; bit 3 is `BIT_GOT_OLD_ROD` (C1); F1 checkpoint-03 adds bit 4 (`BIT_GOT_GOOD_ROD`); E1 checkpoint-04 adds bit 5 (`BIT_GOT_SUPER_ROD`) to the same byte. `SaveDataV2.statusFlags1` is optional: absent loads as 0, no version bump.
 - **Story triggers**: Pallet Town north exit -> Oak grass script; OaksLab entry -> lab intro; Route 1 -> free Potion NPC; Viridian City (19,9) / (32,8) -> the old men and the Gym door
 
 ## Map Script State (V1e)
@@ -294,9 +294,11 @@ D3 checkpoint-02 adds Celadon's five runtime maps and Route 16. The buildings pr
 
 ## Route 16 Gate (E1 checkpoint-02)
 
-`route16_gate.ts` ports `scripts/Route16Gate1F.asm:1-84` with states DEFAULT, PLAYER_MOVING_UP, GUARD and PLAYER_MOVING_RIGHT. Without BICYCLE in the bag, DEFAULT triggers only on (4,7)–(4,10), prints the wait-up text, then moves `y - 7` squares up. The (4,7) row goes straight to GUARD with no D-pad mask; other rows set the D-pad mask after the UP movement. GUARD chooses the cycling explanation or no-pedestrians text from the live bag and always pushes RIGHT. The final state clears the mask and returns to DEFAULT. The source's `BIT_ALWAYS_ON_BIKE` clear has no port field, so it remains a source-only comment. This also preserves the west-door case: the player can arrive without the Bicycle in the bag and is pushed to the east counter row.
+`route16_gate.ts` ports `scripts/Route16Gate1F.asm:1-84` with states DEFAULT, PLAYER_MOVING_UP, GUARD and PLAYER_MOVING_RIGHT. Without BICYCLE in the bag, DEFAULT triggers only on (4,7)–(4,10), prints the wait-up text, then moves `y - 7` squares up. The (4,7) row goes straight to GUARD with no D-pad mask; other rows set the D-pad mask after the UP movement. GUARD chooses the cycling explanation or no-pedestrians text from the live bag and always pushes RIGHT. The final state clears the mask and returns to DEFAULT. Its shared `cyclingRoadGate1FScript` takes a map name, stop rows, excuse text ID/program and two guard programs; `route18_gate.ts` configures (4,3)–(4,6), text 2 and Route 18's guard texts. Both clear `BIT_ALWAYS_ON_BIKE` on every dispatch. The west-door case still lets a player arrive without BICYCLE and pushes them to the east counter row.
 
 The gate's map-script state byte is included in save data; CONTINUE resumes from the saved stable gate positions. Route16Gate2F's boy and girl handlers use the extracted wrapped text programs. The floor disables automatic text-box drawing, and the shared `gate_upstairs.ts` helper ports `GateUpstairsScript_PrintIfFacingUp` (`scripts/Route12Gate2F.asm:68-80`): only UP prints the retained no-border binocular program and performs the normal button wait; other facings return without a box, wait or sound. Route16Gate2F registers both binocular signs through this shared helper, so the later upstairs gates can use the same source behavior.
+
+Route18Gate2F disables automatic text-box drawing, registers the Cook's trade at SPIKE index 5, and routes both binoculars through the same helper. The Cook trades TANGELA for PARASECT nicknamed SPIKE. Route18Gate1F retains the same state transitions and movement as Route16 while using its own four stop rows and source text IDs.
 
 ## Route 12 Snorlax and Gate 2F gift (E1 checkpoint-03)
 
@@ -412,3 +414,21 @@ Mr. Fuji's text 3 calls PrintText on a `done`-terminated rescue string; after th
 ## Mr. Fuji gives the POKé Flute (D5 checkpoint-03)
 
 `small_text_handlers.ts` registers Mr. Fuji's house text 5. Before `EVENT_GOT_POKE_FLUTE`, it waits at his quest prompt, attempts one POKé FLUTE, then prints the full-bag line without setting the event or, on success, prints the combined `MrFujisHouseMrFujiText.ReceivedPokeFluteText` as one PrintText (received line, `get_key_item`, then the explanation, whose opening `<PARA>` waits with the received line still up), and only then sets the event. Later talks print “Has my FLUTE helped you?” The main test covers bag failure/retry, sound wait, post-explanation flag timing, save/CONTINUE and the repeat line.
+
+## Route 11 gate (F1 checkpoint-01)
+
+`route11_gate.ts` registers Route11Gate2F text 1 as trade row 0 (GURIO), text 2 as Oak's ITEMFINDER aide, and texts 3?4 as the left and right upstairs binoculars. The trade caller stays the exact `tradeDialogue(0, ctx.party)` adapter expected by `trade_callers.test.ts`. The left binoculars select the Snorlax or open-road program from `EVENT_BEAT_ROUTE12_SNORLAX`; both signs use the shared facing-up gate helper and remain silent when Red faces away.
+
+`oaksAideGift` is shared by Route 2 and Route 11. It takes the owned-Pok?dex requirement, item, success flag and repeat explanation. The flag is set only by the successful `giveItem` branch, so a full bag can retry. Route 11 requires exactly 30 species and gives ITEMFINDER; Route 2 retains its existing HM05 behavior.
+
+## Route 15 gate stories (F1 checkpoint-02)
+
+`route15_gate.ts` registers Route15Gate2F text 1 through the shared `oaksAideGift` helper with the cartridge's 50 owned species, EXP_ALL, `EVENT_GOT_EXP_ALL` and `Route15Gate2FOaksAideText.ExpAllText`. The helper sets the flag only after a successful item grant; the full-bag branch leaves it clear. Route2 and Route11 retain their existing helper arguments. Text 2 uses `registerGateUpstairsBinoculars`, which only prints the right binocular program while facing up.
+
+The left binocular is the hidden `ROUTE15_GATE_LEFT_BINOCULARS` event in `hidden_events.ts`. When facing up it opens the DisplayTextID session and prints `Route15UpstairsBinocularsText`; the paragraph break and DisplayTextID A/B wait finish before `displayClose` restores the clean map. ARTICUNO's cry then completes before the existing `MonSpritePopup` opens over that map with `/gfx/sprites/front/144.png` at dimensions `$66`. The popup owns its own A/B wait, and the script clears the automatic background transfer flag after it returns. Other facings return silently. The integration test checks rendered dialogue, map pixels during the cry, cry completion before the popup, and ARTICUNO's rendered sheet tiles with no dialogue box behind the popup.
+
+## Fuchsia City and Good Rod (F1 checkpoint-03)
+
+`fuchsia.ts` registers Fuchsia City text IDs 19–23 as the five Pokémon signs: each prints its extracted sign line, hides the text window, then calls `displayPokedex` with the cartridge's internal species ID. The field page is drawn by the main render branch; returning redraws the map, lets the no-extra-wait close finish, then marks the entry seen. Text ID 24 preserves Yellow's fossil swap: DOME → OMANYTE, HELIX → KABUTO, and no fossil → text only. The six display objects keep their shared plain `FuchsiaCityPokemonText` pointer.
+
+The Good Rod guru uses status-byte bit 4. A successful `giveItem` sets it before the received text, whose extracted program includes `get_item1`; NO and a full bag leave it clear, and a later conversation uses the fish advice. The save layout is unchanged. Fuchsia Pokécenter Chansey reuses the same `NurseChanseyText` and Chansey cry handler as the other centers.

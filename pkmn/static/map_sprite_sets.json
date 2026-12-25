@@ -93,6 +93,24 @@
     "CeladonMart5F": 136,
     "CeladonMartElevator": 127,
     "Route16": 27,
+    "Route17": 28,
+    "Route18": 29,
+    "Route18Gate1F": 190,
+    "Route18Gate2F": 191,
+    "Route13": 24,
+    "Route14": 25,
+    "Route15": 26,
+    "Route15Gate1F": 184,
+    "Route15Gate2F": 185,
+    "FuchsiaCity": 7,
+    "FuchsiaMart": 152,
+    "FuchsiaBillsGrandpasHouse": 153,
+    "FuchsiaPokecenter": 154,
+    "FuchsiaMeetingRoom": 158,
+    "FuchsiaGoodRodHouse": 164,
+    "Route11": 22,
+    "Route11Gate1F": 84,
+    "Route11Gate2F": 86,
     "Route12": 23,
     "Route12Gate1F": 87,
     "Route12Gate2F": 195,
@@ -660,6 +678,128 @@
       18,
       18,
       77
+    ],
+    "Route17": [
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18
+    ],
+    "Route18": [
+      7,
+      7,
+      7
+    ],
+    "Route18Gate1F": [
+      49
+    ],
+    "Route18Gate2F": [
+      20
+    ],
+    "Route13": [
+      7,
+      6,
+      6,
+      6,
+      6,
+      7,
+      15,
+      15,
+      18,
+      7
+    ],
+    "Route14": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      18,
+      18,
+      18,
+      18
+    ],
+    "Route15": [
+      6,
+      6,
+      7,
+      7,
+      15,
+      15,
+      18,
+      18,
+      6,
+      6,
+      71
+    ],
+    "Route15Gate1F": [
+      49
+    ],
+    "Route15Gate2F": [
+      32
+    ],
+    "FuchsiaCity": [
+      4,
+      11,
+      47,
+      4,
+      68,
+      71,
+      5,
+      5,
+      60,
+      72
+    ],
+    "FuchsiaMart": [
+      38,
+      10,
+      6
+    ],
+    "FuchsiaBillsGrandpasHouse": [
+      28,
+      11,
+      4
+    ],
+    "FuchsiaPokecenter": [
+      41,
+      33,
+      6,
+      42,
+      68
+    ],
+    "FuchsiaMeetingRoom": [
+      35,
+      35,
+      35
+    ],
+    "FuchsiaGoodRodHouse": [
+      39
+    ],
+    "Route11": [
+      11,
+      11,
+      4,
+      12,
+      4,
+      11,
+      11,
+      4,
+      12,
+      4
+    ],
+    "Route11Gate1F": [
+      49
+    ],
+    "Route11Gate2F": [
+      4,
+      32
     ],
     "Route12": [
       77,

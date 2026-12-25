@@ -665,7 +665,12 @@ describe('D1 checkpoint-02 Rock Tunnel, Lavender Town and the Route 9 chain', ()
       { direction: 'west', mapName: 'Route8', offset: 0 },
     ]);
     await world('LavenderTown', 8, 14, []);
-    host.player.direction = 'down'; await walk('down', 100);
+    host.player.direction = 'down';
+    for (let frame = 0; frame < 100 && host.gameMap.mapData?.name === 'LavenderTown'; frame++) {
+      tick(['down']); await Promise.resolve();
+    }
+    if (host.state === 'transition') await settleTransition();
+    for (let frame = 0; frame < 60 && host.player.isBusy; frame++) { tick(); await Promise.resolve(); }
     expect(host.gameMap.mapData?.name).toBe('Route12');
     expect(host.player.mapStepY).toBe(0);
     await world('LavenderTown', 2, 7, []);

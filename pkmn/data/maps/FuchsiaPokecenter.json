@@ -1,0 +1,125 @@
+{
+  "name": "FuchsiaPokecenter",
+  "width": 7,
+  "height": 4,
+  "tileset": "POKECENTER",
+  "connections": [],
+  "blocks": [
+    32,
+    16,
+    1,
+    2,
+    12,
+    13,
+    13,
+    39,
+    4,
+    5,
+    7,
+    7,
+    34,
+    35,
+    8,
+    15,
+    15,
+    15,
+    15,
+    15,
+    27,
+    14,
+    10,
+    11,
+    14,
+    15,
+    15,
+    14
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 2
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 2
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "nurse",
+      "sprite": "nurse",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "rocker",
+      "sprite": "rocker",
+      "x": 4,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "You can't win\nwith just one\nstrong POKéMON.\fIt's tough, but\nyou have to raise\nthem evenly.",
+      "direction": "up"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "cooltrainer_f",
+      "sprite": "cooltrainer_f",
+      "x": 6,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "There's a narrow\ntrail west of\nVIRIDIAN CITY.\fIt goes to POKéMON\nLEAGUE HQ.\nThe HQ governs\nall trainers.",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "link_receptionist",
+      "sprite": "link_receptionist",
+      "x": 11,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "chansey",
+      "sprite": "chansey",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 13,
+      "y": 3,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "facing": "left",
+      "program": "FuchsiaCityPokecenterBenchGuyText",
+      "text": "If you're studying\nPOKéMON, visit\nthe SAFARI ZONE.\fIt has all sorts\nof rare POKéMON."
+    }
+  ]
+}

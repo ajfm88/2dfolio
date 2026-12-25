@@ -16,7 +16,7 @@ import { loadCutData } from './cut';
 import { setBagSavedMenuItem, setBattleAndStartSavedMenuItem } from '../list_state';
 import { resolveLastMap, EXTRACTABLE_MAPS } from '../rom/extractors/maps';
 import type { CutData } from '../rom/extractors/cut_tree_blocks';
-import { setWalkBikeSurfState } from './bicycle';
+import { clearAlwaysOnBike, getWalkBikeSurfState, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './bicycle';
 import { frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, until, world, debugSwitches } from '../test/main_battle_rig';
 import { step } from '../test/route7_route8_test_helpers';
 
@@ -201,7 +201,7 @@ beforeEach(() => {
   for (const flag of ['BADGE_2', 'BEAT_ROUTE16_SNORLAX', 'EVENT_BEAT_ROUTE16_SNORLAX', 'EVENT_FIGHT_ROUTE16_SNORLAX']) clearFlag(flag);
   debugSwitches.noEncounters = true;
 });
-afterEach(() => { setWalkBikeSurfState(0); debugSwitches.noEncounters = false; host.reset(); vi.restoreAllMocks(); });
+afterEach(() => { setWalkBikeSurfState(0); clearAlwaysOnBike(); debugSwitches.noEncounters = false; host.reset(); vi.restoreAllMocks(); });
 
 describe('E1 checkpoint-02 Route 16 gate extraction and texts', () => {
   it('extracts the two gates, their exact warps, object order and all source text pointers', () => {
@@ -424,16 +424,29 @@ describe('E1 checkpoint-02 live Route 16 gate', () => {
     expect(at()).toEqual(['Route16Gate1F', 7, 2]);
   });
 
-  it('keeps Route 17 a border for walking and biking and leaves the unextracted Fly House safe', async () => {
-    expect(map('Route16').connections).toEqual([{ direction: 'east', mapName: 'CeladonCity', offset: -4 }]);
+  it('opens Route 16 south into Route 17 and leaves the unextracted Fly House safe', async () => {
+    expect(map('Route16').connections).toEqual([
+      { direction: 'south', mapName: 'Route17', offset: 0 },
+      { direction: 'east', mapName: 'CeladonCity', offset: -4 },
+    ]);
     await world('Route16', 10, 16, []);
-    for (let i = 0; i < 90; i++) tick(['down']);
-    expect(host.gameMap.mapData?.name).toBe('Route16');
+    const trace: string[] = [];
+    for (let i = 0; i < 90 && (host.gameMap.mapData?.name !== 'Route17' || host.state !== 'overworld'); i++) {
+      tick(['down']);
+      for (let settle = 0; settle < 50 && host.state !== 'overworld'; settle++)
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+      trace.push(`${i + 1}: map=${host.gameMap.mapData?.name} step=${host.player.mapStepX},${host.player.mapStepY}` +
+        ` pixel=${host.player.x},${host.player.y} moving=${host.player.isMoving} boundary=${host.player.mapScriptBoundary}` +
+        ` state=${host.state} downWalkable=${host.gameMap.isWalkable(host.player.tileX, host.player.tileY + 2)}`);
+    }
+    expect(host.gameMap.mapData?.name, trace.join('\n')).toBe('Route17');
+    expect(host.player.mapStepY).toBeGreaterThanOrEqual(0);
     expect(host.player.mapStepY).toBeLessThan(18);
     setWalkBikeSurfState(1); host.player.syncBikeSprite();
     for (let i = 0; i < 90; i++) tick(['down']);
-    expect(host.gameMap.mapData?.name).toBe('Route16');
-    expect(host.player.mapStepY).toBeLessThan(18);
+    expect(host.gameMap.mapData?.name).toBe('Route17');
+    expect(host.player.mapStepY).toBeGreaterThan(0);
+    expect(host.player.mapStepY).toBeLessThan(36);
     setWalkBikeSurfState(0); host.player.syncBikeSprite();
 
     await world('Route16', 8, 5, []);
@@ -462,9 +475,13 @@ describe('E1 checkpoint-02 live Route 16 gate', () => {
 
   it('engages Biker 1 after walking through the gate west door', async () => {
     const bag = [{ id: 'BICYCLE', count: 1 }];
+    const music = vi.spyOn(audio, 'playDefaultMusic').mockImplementation(() => true);
     await world('Route16Gate1F', 1, 8, [mon()]); host.bag.items = bag;
     await step('left');
     expect(at()).toEqual(['Route16', 17, 10]);
+    expect([isAlwaysOnBike(), getWalkBikeSurfState(), host.player.showsBikeSheet, host.pikachuFollower.visible])
+      .toEqual([true, 1, true, false]);
+    expect(music).toHaveBeenCalledWith('bikeriding');
     expect(compactReachability(routeReachable([17, 10]))).toEqual([
       '10:1-5,7-17', '11:1-8,10-16', '12:1-2,4-10,12-16,18-23', '13:1-13,15-23',
       '14:1-11', '15:1-11', '16:1-11', '17:1-4,6-11',
@@ -472,6 +489,39 @@ describe('E1 checkpoint-02 live Route 16 gate', () => {
     await step('left'); await step('down'); await step('down');
     until(() => host.state === 'battle', pulse, 7000);
     expect(host.ow.engagedNpc?.data.id).toBe('biker1');
+  });
+
+  it('does not force the bike on the upper west door', async () => {
+    await world('Route16Gate1F', 1, 2, []);
+    await step('left');
+    expect(at()).toEqual(['Route16', 17, 4]);
+    expect([isAlwaysOnBike(), getWalkBikeSurfState(), host.player.showsBikeSheet]).toEqual([false, 0, false]);
+  });
+
+  it('dismounts on entering the GATE tileset before Route16Gate1F clears the bit', async () => {
+    await world('Route16Gate1F', 1, 8, []);
+    await step('left');
+    const trace: string[] = [];
+    for (let i = 0; i < 4 && host.gameMap.mapData?.name === 'Route16'; i++) {
+      const before = at();
+      await step('right');
+      trace.push(`${before.join(',')} --right--> ${at().join(',')}` +
+        ` walkable=${host.gameMap.isWalkable(host.player.tileX, host.player.tileY)}` +
+        ` warpHere=${JSON.stringify(host.gameMap.getWarpAt(host.player.tileX, host.player.tileY))}` +
+        ` rightCarpet=${host.gameMap.isExtraWarpTileInFrontOfPlayer(host.player.tileX, host.player.tileY, 'right')}` +
+        ` state=${host.state} doorExit=${host.ow.doorExitStep}`);
+    }
+    expect(at(), trace.join('\n')).toEqual(['Route16Gate1F', 0, 8]);
+    expect([isAlwaysOnBike(), getWalkBikeSurfState(), host.player.showsBikeSheet]).toEqual([false, 0, false]);
+  });
+
+  it('clears BIT_ALWAYS_ON_BIKE on every Route16Gate1F script dispatch', async () => {
+    await world('Route16Gate1F', 4, 6, []);
+    setAlwaysOnBike(true);
+    expect(isAlwaysOnBike()).toBe(true);
+    for (let i = 0; i < 8; i++) tick();
+    expect(isAlwaysOnBike()).toBe(false);
+    expect(getWalkBikeSurfState()).toBe(0);
   });
 
   it('engages Biker 6 at the four-tile sight range', async () => {

@@ -200,7 +200,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 
 | ID | Slice | Verify |
 |---|---|---|
-| F1 ⬜ | **Routes to Fuchsia + Koga** — Routes 11-18 (both east and west paths; Route 11 also opens the Diglett's Cave east exit from V4), Fuchsia City + buildings, Koga (Soul Badge + TM06) | walk both paths to Fuchsia; navigate invisible walls; beat Koga |
+| F1 ⬜ | **Routes to Fuchsia + Koga** — Routes 11-18 (both east and west paths; Route 11 also opens the Diglett's Cave east exit from V4), Fuchsia City + buildings, Koga (Soul Badge + TM06). Planned in note 368 (#217): Cycling Road's forced bicycle is F1's; the Safari Zone Gate, Warden's House and Fly House are F2's | walk both paths to Fuchsia; navigate invisible walls; beat Koga |
 | F2 ⬜ | **Safari Zone + HMs** — Safari mechanics (500¥, 30 balls, 600 steps, Bait/Rock), all 4 areas, Gold Teeth → HM04 Strength, Secret House → HM03 Surf, Route 16 → HM02 Fly; field SOFTBOILED with TM41, behind SURF in Celadon (DECISIONS #207) | enter Safari; find HMs; Surf on water; push boulder; Fly to city |
 
 ## Phase G — Saffron (2 slices)

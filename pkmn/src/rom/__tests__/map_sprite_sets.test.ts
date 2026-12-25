@@ -27,7 +27,9 @@ const CURRENT_MAPS = [
   'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
-    'Route16', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
+    'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
+    'FuchsiaCity', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
+    'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
   'VermilionGym', 'CeladonGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
@@ -90,6 +92,12 @@ const SPLIT_MAPS: { mapId: number; split: number }[] = [
 
 /** Cartridge object pictures, duplicates and still objects included. Indoor maps only. */
 const INDOOR_OBJECTS: Record<string, readonly string[]> = {
+  // F1 checkpoint-03: each Fuchsia building's object_event picture order, including repeated Safari workers.
+  FuchsiaMart: ['clerk', 'middle_aged_man', 'cooltrainer_f'],
+  FuchsiaBillsGrandpasHouse: ['middle_aged_woman', 'gambler', 'youngster'],
+  FuchsiaPokecenter: ['nurse', 'rocker', 'cooltrainer_f', 'link_receptionist', 'chansey'],
+  FuchsiaMeetingRoom: ['safari_zone_worker', 'safari_zone_worker', 'safari_zone_worker'],
+  FuchsiaGoodRodHouse: ['fishing_guru'],
   PewterNidoranHouse: ['monster', 'little_boy', 'middle_aged_man'],
   PewterMart: ['clerk', 'youngster', 'super_nerd'],
   PewterSpeechHouse: ['gambler', 'youngster'],
@@ -107,6 +115,9 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   RocketHideoutB4F: ['giovanni', 'james', 'jessie', 'rocket', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
   GameCornerPrizeRoom: ['balding_guy', 'gambler'],
   Route16Gate1F: ['guard', 'gambler'], Route16Gate2F: ['little_boy', 'little_girl'],
+  Route18Gate1F: ['guard'], Route18Gate2F: ['cook'],
+  Route15Gate1F: ['guard'], Route15Gate2F: ['scientist'],
+  Route11Gate1F: ['guard'], Route11Gate2F: ['youngster', 'scientist'],
   Route12Gate1F: ['guard'], Route12Gate2F: ['brunette_girl'], Route12SuperRodHouse: ['fishing_guru'],
   CeladonPokecenter: ['nurse', 'gentleman', 'beauty', 'link_receptionist', 'chansey'],
   CeladonDiner: ['cook', 'middle_aged_woman', 'middle_aged_man', 'fisher', 'gym_guide'],
@@ -234,8 +245,12 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
-  VermilionCity: 9, CeladonCity: 9, GameCorner: 9, RocketHideoutB1F: 2, RocketHideoutB2F: 2, RocketHideoutB3F: 2, RocketHideoutB4F: 5, RocketHideoutElevator: 1, GameCornerPrizeRoom: 3, Route16: 9,
-  Route16Gate1F: 3, Route16Gate2F: 3,
+  VermilionCity: 9, CeladonCity: 9, GameCorner: 9, RocketHideoutB1F: 2, RocketHideoutB2F: 2, RocketHideoutB3F: 2, RocketHideoutB4F: 5, RocketHideoutElevator: 1, GameCornerPrizeRoom: 3, Route16: 9, Route17: 9,
+  Route16Gate1F: 3, Route16Gate2F: 3, Route18: 9, Route18Gate1F: 2, Route18Gate2F: 2,
+  Route11: 9, Route11Gate1F: 2, Route11Gate2F: 3,
+  Route13: 9, Route14: 9, Route15: 9, Route15Gate1F: 2, Route15Gate2F: 2,
+  // F1 checkpoint-03: Fuchsia City uses its outdoor set; each building includes Pikachu plus distinct walking sprites.
+  FuchsiaCity: 9, FuchsiaMart: 4, FuchsiaBillsGrandpasHouse: 4, FuchsiaPokecenter: 6, FuchsiaMeetingRoom: 2, FuchsiaGoodRodHouse: 2,
   Route12: 9, Route12Gate1F: 2, Route12Gate2F: 2, Route12SuperRodHouse: 2,
   CeladonMansion1F: 4, CeladonMansion2F: 1, CeladonMansion3F: 5, CeladonMansionRoof: 1, CeladonMansionRoofHouse: 2,
   // D3 checkpoint-04: Pikachu plus the distinct walking pictures on each store floor.
@@ -499,6 +514,13 @@ describe('A5b2 committed map sprite sets', () => {
     expect(unused.divider).toBe(53);
     expect(linear).toBe(10);
     expect(selectOutdoor(file, 0x1f, 53, 20)).not.toBe(linear);
+  });
+
+  it('splits Route 18 at the Cycling Road and Fuchsia sprite boundary', () => {
+    expect(file.outdoorSetIds[0x1d]).toBe(0xf7);
+    expect(selectOutdoor(file, 0x1d, 33, 8)).toBe(9);
+    expect(selectOutdoor(file, 0x1d, 34, 8)).toBe(10);
+    expect(file.spriteSets[9]).not.toEqual(file.spriteSets[10]);
   });
 
   it('allocates eleven slots and drops pictures past the class capacity', () => {

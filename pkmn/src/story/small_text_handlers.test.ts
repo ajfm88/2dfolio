@@ -229,6 +229,8 @@ describe('small handlers from the cartridge branches', () => {
       'CeladonPokecenter:4': 'Cable club: user decision',
       'MtMoonPokecenter:6': 'Cable club: user decision',
       'CeruleanPokecenter:4': 'Cable club: user decision', 'VermilionPokecenter:4': 'Cable club: user decision',
+      // F1 checkpoint-03 reuses Chansey's handler; the existing cable receptionist script remains unregistered.
+      'FuchsiaPokecenter:4': 'Cable club script is not registered in the shared port',
       'Route4:3': 'A5b4 pickup',
       'Route4:2': 'A5b4 trainer',
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route24:${n + 2}`, 'A5b4 trainer'])),
@@ -293,6 +295,11 @@ describe('small handlers from the cartridge branches', () => {
     for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
     for (let textId = 2; textId <= 8; textId++) excluded[`Route12:${textId}`] = 'E1 checkpoint-03 Route 12 trainer header is handled by trainer battle state';
     for (const textId of [9, 10]) excluded[`Route12:${textId}`] = 'E1 checkpoint-03 Route 12 item object uses the shared pickup path';
+    for (let textId = 1; textId <= 10; textId++) excluded[`Route11:${textId}`] = 'F1 checkpoint-01 Route 11 trainer header is handled by trainer battle state';
+    for (let textId = 1; textId <= 10; textId++) excluded[`Route17:${textId}`] = 'F1 checkpoint-04a Route 17 trainer header is handled by trainer battle state';
+    for (const route of ['Route13', 'Route14', 'Route15'])
+      for (let textId = 1; textId <= 10; textId++) excluded[`${route}:${textId}`] = 'F1 checkpoint-02 route trainer header is handled by trainer battle state';
+    excluded['Route15:11'] = 'F1 checkpoint-02 TM RAGE uses the shared item pickup path';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
     for (let textId = 2; textId <= 8; textId++) excluded[`CeladonGym:${textId}`] = 'D3 generic Gym trainer header';
     const seen: string[] = [];
@@ -327,15 +334,24 @@ describe('small handlers from the cartridge branches', () => {
     // D4 checkpoint-06a adds Giovanni/Rocket calls, five B4F item calls and the registered elevator panel (320 -> 328).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(346); // E1 checkpoint-04 adds Route12SuperRodHouse:1; E2 checkpoint-03 adds Daycare:1.
+    expect(seen).toHaveLength(414); // F1 checkpoint-04a adds ten Route 17 trainer headers.
+    expect(seen.filter(key => key.startsWith('Route11:')).sort()).toEqual(
+      Array.from({ length: 10 }, (_, index) => `Route11:${index + 1}`).sort());
+    expect(seen.filter(key => key.startsWith('Route17:')).sort()).toEqual(
+      Array.from({ length: 10 }, (_, index) => `Route17:${index + 1}`).sort());
     expect(seen.filter(key => key.startsWith('Daycare'))).toEqual(['Daycare:1']);
     expect(seen.filter(key => key.startsWith('Route12Gate2F')).sort()).toEqual(['Route12Gate2F:1', 'Route12Gate2F:2', 'Route12Gate2F:3']);
+    expect(seen.filter(key => key.startsWith('Route11Gate2F')).sort()).toEqual([
+      'Route11Gate2F:1', 'Route11Gate2F:2', 'Route11Gate2F:3', 'Route11Gate2F:4']);
     expect(seen.filter(key => key.startsWith('CeladonGym')).sort()).toEqual([
       'CeladonGym:1', 'CeladonGym:2', 'CeladonGym:3', 'CeladonGym:4', 'CeladonGym:5', 'CeladonGym:6', 'CeladonGym:7', 'CeladonGym:8']);
     expect(seen.filter(key => key.startsWith('Vermilion')).sort()).toEqual([
       'VermilionCity:2', 'VermilionCity:3', 'VermilionCity:7',
       'VermilionGym:1', 'VermilionGym:2', 'VermilionGym:3', 'VermilionGym:4', 'VermilionGym:5',
       'VermilionMart:1', 'VermilionOldRodHouse:1', 'VermilionPokecenter:1', 'VermilionPokecenter:4', 'VermilionPokecenter:5']);
+    expect(seen.filter(key => key.startsWith('Fuchsia')).sort()).toEqual([
+      'FuchsiaCity:19', 'FuchsiaCity:20', 'FuchsiaCity:21', 'FuchsiaCity:22', 'FuchsiaCity:23', 'FuchsiaCity:24',
+      'FuchsiaGoodRodHouse:1', 'FuchsiaMart:1', 'FuchsiaPokecenter:1', 'FuchsiaPokecenter:4', 'FuchsiaPokecenter:5']);
     expect(seen.filter(key => key.startsWith('SSAnne')).sort()).toEqual([
       'SSAnne2F:2', 'SSAnneCaptainsRoom:1',
       'SSAnne1FRooms:1', 'SSAnne1FRooms:2', 'SSAnne1FRooms:3', 'SSAnne1FRooms:4', 'SSAnne1FRooms:10',

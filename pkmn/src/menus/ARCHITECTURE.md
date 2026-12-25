@@ -763,3 +763,21 @@ The field host accounts for `DisableLCD`'s deferred VBlank with one serviced fra
 when a non-trade success or cancel reloads tile patterns. Trade entries skip that
 reload; `TradeReturnProgram` clears the link state and requests default map music
 once before the existing field restore.
+
+## ITEMFINDER field use (F1 checkpoint-01)
+
+`BagSession` handles ITEMFINDER as a close-menu key item. In battle it prints `ItemUseNotTimeText` and keeps the item. In the field it calls `loadCurrentMapViewOverMenus` before reading the current map's hidden item rows, so the bag and start menu are gone before either result is drawn. `HiddenItemNear` tests only item rows with clear obtained flags and keeps the cartridge's strict clamped lower bounds: Y is player ?4 through +4, X is player ?4 through +5, and row/column zero are excluded by `Sub5ClampTo0`.
+
+A found item runs four `healing_machine` / `purchase` sound pairs through the wait-for-current state. The result text waits for the final PURCHASE to finish. Found and empty results both leave ITEMFINDER in the bag and close the item menu through its existing return path. `bag.test.ts` covers the sound order, final wait, empty response, battle refusal, and retained item; `main_route11.test.ts` checks the cleared menu pixels and searches Route 11 and Celadon City live.
+
+## Forced Bicycle refusal (F1 checkpoint-04a)
+
+`BagSession.beginBicycleUse` checks `BIT_ALWAYS_ON_BIKE` before the ordinary mount,
+dismount and map-tileset branches. It prints `CannotGetOffHereText` with the normal
+item-menu loop continuation and retains BICYCLE. The same gate applies on Route16's
+lower forced-bike entry and through Route17; the saved bit is owned by
+`overworld/bicycle.ts`. MainMenu restores it from the optional version-2 save field
+before CONTINUE or NEW GAME, matching the cartridge's saved `wStatusFlags6` bit 5.
+An older save, a save with the bit clear, and no save all load it as clear. A loaded
+set bit remains through NEW GAME's Oak intro because `PrepareOakSpeech` preserves the
+status byte; this is the documented NEW GAME carry-in.

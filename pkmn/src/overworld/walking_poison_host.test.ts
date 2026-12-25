@@ -25,6 +25,7 @@ import { getRepelSteps, setRepelSteps } from './repel';
 import { readdirSync } from 'node:fs';
 import { joyIgnore } from '../input/joy_ignore';
 import { disablePikachuFollowing, isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
+import { clearAlwaysOnBike, getWalkBikeSurfState, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './bicycle';
 
 const live = host as typeof host & {
   readonly walkingPoisonBgp: number | undefined;
@@ -40,7 +41,7 @@ const live = host as typeof host & {
 
 beforeAll(() => loadMainBattleRig());
 beforeEach(() => { resetMainBattleRig(); pinOverworldRandom(255); setRepelSteps(0); });
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { clearAlwaysOnBike(); setWalkBikeSurfState(0); vi.restoreAllMocks(); });
 
 function mon(id: number, hp: number, nickname?: string, starter = false, poisoned = true): BattlePokemon {
   const pokemon = createPokemon(id, 20, nickname)!;
@@ -194,6 +195,14 @@ describe('walking poison through the live step', () => {
     vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
     await live.finishFade();
     expect(host.player.pikachuCollisionCounter).toBe(0);
+  });
+  it.each([false, true])('clears BIT_ALWAYS_ON_BIKE and bike state through blackout, battle=%s', async battle => {
+    await stand([mon(19, 10, undefined, false, false)], 'Route17', 10, 40);
+    setAlwaysOnBike(true); setWalkBikeSurfState(1);
+    live.handleBlackoutWarp(battle);
+    vi.spyOn(audio, 'isAudioFadingOut').mockReturnValue(false);
+    await live.finishFade();
+    expect([isAlwaysOnBike(), getWalkBikeSurfState(), host.player.showsBikeSheet]).toEqual([false, 0, false]);
   });
   it('suspends the actual step for Repel expiry and resumes without decrementing again', async () => {
     await stand([mon(19, 10, undefined, false, false)]);
@@ -494,8 +503,8 @@ describe('battle-loss blackout uses the same reset and still ends the trainer', 
     const wild = readdirSync('data/wild').filter(name => maps.has(name)).sort();
     expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'PokemonTower3F.json', 'PokemonTower4F.json', 'PokemonTower5F.json', 'PokemonTower6F.json', 'PokemonTower7F.json',
       'RockTunnel1F.json', 'RockTunnelB1F.json', 'Route1.json',
-      'Route10.json', 'Route12.json', 'Route16.json', 'Route2.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
-      'Route6.json', 'Route7.json', 'Route8.json', 'Route9.json', 'ViridianForest.json']); // D2 checkpoint-03 adds the two Tower ghost tables; D3 checkpoint-01 adds Routes 7 and 8; checkpoint-02 exposes Route16's existing wild table; E1 checkpoint-03 adds Route12; Route 9/10 data predates it.
+      'Route10.json', 'Route11.json', 'Route12.json', 'Route13.json', 'Route14.json', 'Route15.json', 'Route16.json', 'Route17.json', 'Route18.json', 'Route2.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
+      'Route6.json', 'Route7.json', 'Route8.json', 'Route9.json', 'ViridianForest.json']); // F1 adds Route17 and Route18; earlier checkpoints added Route11, Routes 13-16 and Route12.
   });
   it('a wild loss in Forest runs the sight script and completes its bubble before blackout', async () => {
     const pokemon = mon(19, 0);

@@ -3,16 +3,59 @@ export type WalkBikeSurfState = 0 | 1 | 2;
 
 export type BicycleUse = 'not-time' | 'get-on' | 'get-off' | 'not-allowed';
 
+export type ForcedBikeOrSurfMode = 'bike' | 'surf';
+export interface ForcedBikeOrSurfMap {
+  mapName: string;
+  x: number;
+  y: number;
+  mode: ForcedBikeOrSurfMode;
+}
+
+/** data/maps/force_bike_surf.asm, in its source order (map id, x, y). */
+export const FORCED_BIKE_OR_SURF_MAPS: readonly ForcedBikeOrSurfMap[] = [
+  { mapName: 'Route16', x: 17, y: 10, mode: 'bike' },
+  { mapName: 'Route16', x: 17, y: 11, mode: 'bike' },
+  { mapName: 'Route18', x: 33, y: 8, mode: 'bike' },
+  { mapName: 'Route18', x: 33, y: 9, mode: 'bike' },
+  { mapName: 'SeafoamIslandsB3F', x: 18, y: 7, mode: 'surf' },
+  { mapName: 'SeafoamIslandsB3F', x: 19, y: 7, mode: 'surf' },
+  { mapName: 'SeafoamIslandsB4F', x: 4, y: 14, mode: 'surf' },
+  { mapName: 'SeafoamIslandsB4F', x: 5, y: 14, mode: 'surf' },
+];
+
 const BIKE_RIDING_TILESETS = new Set(['OVERWORLD', 'FOREST', 'UNDERGROUND', 'SHIP_PORT', 'CAVERN']);
 const NO_BIKE_MUSIC_MAPS = new Set([
   'Route23', 'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'IndigoPlateau',
 ]);
 
 let walkBikeSurfState: WalkBikeSurfState = 0;
+let alwaysOnBike = false;
 
 export function getWalkBikeSurfState(): WalkBikeSurfState { return walkBikeSurfState; }
 export function isBikeRiding(): boolean { return walkBikeSurfState === 1; }
 export function setWalkBikeSurfState(state: WalkBikeSurfState): void { walkBikeSurfState = state; }
+/** BIT_ALWAYS_ON_BIKE (bit 5 of wStatusFlags6); independent of whether the bike is currently drawn. */
+export function isAlwaysOnBike(): boolean { return alwaysOnBike; }
+export function setAlwaysOnBike(value: boolean): void { alwaysOnBike = value; }
+export function clearAlwaysOnBike(): void { alwaysOnBike = false; }
+
+/** CheckForceBikeOrSurf. An already-set bit suppresses every row, including the surf rows. */
+export function checkForceBikeOrSurf(mapName: string, x: number, y: number): ForcedBikeOrSurfMode | null {
+  if (alwaysOnBike) return null;
+  const row = FORCED_BIKE_OR_SURF_MAPS.find(candidate =>
+    candidate.mapName === mapName && candidate.x === x && candidate.y === y);
+  if (!row) return null;
+  if (row.mode === 'bike') alwaysOnBike = true;
+  setWalkBikeSurfState(row.mode === 'bike' ? 1 : 2);
+  return row.mode;
+}
+
+/** DoBikeSpeedup reads hJoyHeld, so any held UP/LEFT/RIGHT suppresses the second advance. */
+export function bikeSpeedupAllowed(mapName: string, held: number): boolean {
+  // PAD_UP | PAD_LEFT | PAD_RIGHT from constants/hardware.inc.
+  const noSpeedup = 0x40 | 0x20 | 0x10;
+  return mapName !== 'Route17' || (held & noSpeedup) === 0;
+}
 
 /** IsBikeRidingAllowed; the two map exceptions are not extracted yet. */
 export function isBikeRidingAllowed(mapName: string, tileset: string): boolean {

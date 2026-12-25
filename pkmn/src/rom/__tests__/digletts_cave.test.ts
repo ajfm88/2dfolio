@@ -16,7 +16,7 @@ const entrance = map('DiglettsCaveRoute11');
 describe('Digletts Cave extraction (V4 checkpoint-01)', () => {
   it('has both cartridge map IDs and empty/nonempty text pointer tables', () => {
     expect(EXTRACTABLE_MAPS).toMatchObject({ DiglettsCave: 0xc5, DiglettsCaveRoute11: 0x55 });
-    expect(EXTRACTABLE_MAPS).not.toHaveProperty('Route11');
+    expect(EXTRACTABLE_MAPS).toMatchObject({ Route11: 0x16, Route11Gate1F: 0x54, Route11Gate2F: 0x56 });
     expect(MAP_TEXT_PTRS.DiglettsCave).toMatchObject({ bank: 0x18, count: 0 });
     expect(MAP_TEXT_PTRS.DiglettsCaveRoute11).toMatchObject({ bank: 7, count: 1 });
   });
@@ -38,7 +38,9 @@ describe('Digletts Cave extraction (V4 checkpoint-01)', () => {
       { x: 3, y: 7, destMap: 'Route11', destWarpId: 4 },
       { x: 4, y: 4, destMap: 'DiglettsCave', destWarpId: 1 },
     ]);
-    expect(existsSync(resolve(data, 'maps/Route11.json'))).toBe(false);
+    for (const name of ['Route11', 'Route11Gate1F', 'Route11Gate2F']) {
+      expect(existsSync(resolve(data, `maps/${name}.json`))).toBe(true);
+    }
   });
   it('retains the stationary gambler and the cartridge dialogue, without trainer metadata', () => {
     expect(entrance.npcs).toEqual([{

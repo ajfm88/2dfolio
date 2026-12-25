@@ -358,6 +358,21 @@ for (const side of [0, 1] as const) describe(`Execute actor ${side}`, () => {
     expect(r.names().includes(`text:${side ? 'HitXTimesText' : 'MultiHitText'}`)).toBe(!ko);
     if (ko) expect(r.names()).not.toContain('rage');
   });
+  it('binds the live hit count for the multi-hit text on either side', () => {
+    const r = rig(side, 24); let captured: [string, Record<string, unknown> | undefined] | undefined;
+    r.host.printText = function* (label, bindings) {
+      if (label === 'MultiHitText' || label === 'HitXTimesText') captured = [label, bindings];
+      yield 'session';
+    };
+    r.ports.jumpMoveEffect = function* (_s, _effect, _mode) {
+      if ((r.s.mem[r.flags1] & 4) === 0) { r.s.mem[r.flags1] |= 4; r.s.mem[r.count] = 1; r.s.mem[r.hits] = 3; }
+      return 0;
+    };
+    const out = finish(r.program());
+    expect(out.result.exit).toBe('done');
+    expect(captured).toEqual(side === 0
+      ? ['MultiHitText', { playerNumHits: 3 }] : ['HitXTimesText', { enemyNumHits: 3 }]);
+  });
   it('multi-hit KO on the second hit stops mid-loop with remaining count and shared overkill damage', () => {
     const r = rig(side, 24); r.s.writeBE(r.c.opposite, side ? 4 : 2);
     r.ports.jumpMoveEffect = function* (_s, effect, mode) {

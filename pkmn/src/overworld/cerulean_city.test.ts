@@ -10,7 +10,7 @@ import { getMapScript, hasFlag } from '../events';
 import { getTextHandler } from '../story/text_handlers';
 import { TRAINER_MAPS } from './map_trainers';
 import { runMapScript } from './overworld_controller';
-import { getWalkBikeSurfState, setWalkBikeSurfState } from './bicycle';
+import { clearAlwaysOnBike, getWalkBikeSurfState, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './bicycle';
 import { escapeRopeDestination } from './escape_rope';
 import { TOGGLE, getToggleableObjectFlags, isObjectHidden, isToggledOff, legacyToggleableObjectFlags } from './toggleable_objects';
 
@@ -22,7 +22,7 @@ const live = host as typeof host & {
 
 beforeAll(() => loadMainBattleRig());
 beforeEach(() => resetMainBattleRig());
-afterEach(() => { setWalkBikeSurfState(0); vi.restoreAllMocks(); });
+afterEach(() => { setWalkBikeSurfState(0); clearAlwaysOnBike(); vi.restoreAllMocks(); });
 
 describe('B2 checkpoint-01 Cerulean', () => {
   it('extracts three headers and the Route 4, Route 9 and Route 24 connections', () => {
@@ -215,10 +215,10 @@ describe('B2 checkpoint-01 Cerulean', () => {
     expect(getWalkBikeSurfState()).toBe(0);
     expect([host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY]).toEqual(['CeruleanCity', 19, 18]);
     await world('DiglettsCave', 5, 6, []);
-    setWalkBikeSurfState(1); host.player.syncBikeSprite();
+    setAlwaysOnBike(true); setWalkBikeSurfState(1); host.player.syncBikeSprite();
     live.beginEscapeRope();
     // LeaveMapAnim spins on the bike; StopBikeSurf clears the state only after it (home/overworld.asm:772-791).
-    expect(getWalkBikeSurfState()).toBe(1);
+    expect([isAlwaysOnBike(), getWalkBikeSurfState()]).toEqual([false, 1]);
     expect(host.player.showsBikeSheet).toBe(true);
     for (let i = 0; i < 750 && host.state === 'escape_rope' && !live.escapeRope?.loading; i++) {
       tick(); await Promise.resolve();

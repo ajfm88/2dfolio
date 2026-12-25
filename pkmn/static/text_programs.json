@@ -2120,6 +2120,214 @@
         "program": "_FrozenText"
       }
     ],
+    "FuchsiaBillsGrandpasHouseBillsGrandpaText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaBillsGrandpasHouseBillsGrandpaText"
+      }
+    ],
+    "FuchsiaBillsGrandpasHouseMiddleAgedWomanText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaBillsGrandpasHouseMiddleAgedWomanText"
+      }
+    ],
+    "FuchsiaBillsGrandpasHouseYoungsterText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaBillsGrandpasHouseYoungsterText"
+      }
+    ],
+    "FuchsiaCityChanseySignText.Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityChanseySignText"
+      }
+    ],
+    "FuchsiaCityErikText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityErikText"
+      }
+    ],
+    "FuchsiaCityFossilSignText.KabutoText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityFossilSignKabutoText"
+      }
+    ],
+    "FuchsiaCityFossilSignText.OmanyteText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityFossilSignOmanyteText"
+      }
+    ],
+    "FuchsiaCityFossilSignText.UndeterminedText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityFossilSignUndeterminedText"
+      }
+    ],
+    "FuchsiaCityGamblerText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityGamblerText"
+      }
+    ],
+    "FuchsiaCityGymSignText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityGymSignText"
+      }
+    ],
+    "FuchsiaCityKangaskhanSignText.Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityKangaskhanSignText"
+      }
+    ],
+    "FuchsiaCityLaprasSignText.Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityLaprasSignText"
+      }
+    ],
+    "FuchsiaCityPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityPokecenterGuyText"
+      }
+    ],
+    "FuchsiaCityPokemonText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityPokemonText"
+      }
+    ],
+    "FuchsiaCitySafariGameSignText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCitySafariGameSignText"
+      }
+    ],
+    "FuchsiaCitySafariZoneSignText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCitySafariZoneSignText"
+      }
+    ],
+    "FuchsiaCitySignText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCitySignText"
+      }
+    ],
+    "FuchsiaCitySlowpokeSignText.Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCitySlowpokeSignText"
+      }
+    ],
+    "FuchsiaCityVoltorbSignText.Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityVoltorbSignText"
+      }
+    ],
+    "FuchsiaCityWardensHomeSignText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityWardensHomeSignText"
+      }
+    ],
+    "FuchsiaCityYoungster1Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityYoungster1Text"
+      }
+    ],
+    "FuchsiaCityYoungster2Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaCityYoungster2Text"
+      }
+    ],
+    "FuchsiaGoodRodHouseFishingGuruText.HowAreTheFishText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGoodRodHouseFishingGuruHowAreTheFishText"
+      }
+    ],
+    "FuchsiaGoodRodHouseFishingGuruText.NoRoomText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGoodRodHouseFishingGuruNoRoomText"
+      }
+    ],
+    "FuchsiaGoodRodHouseFishingGuruText.ReceivedGoodRodText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGoodRodHouseFishingGuruReceivedGoodRodText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "FuchsiaGoodRodHouseFishingGuruText.Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGoodRodHouseFishingGuruText"
+      }
+    ],
+    "FuchsiaGoodRodHouseFishingGuruText.ThatsSoDisappointingText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGoodRodHouseFishingGuruThatsSoDisappointingText"
+      }
+    ],
+    "FuchsiaMartCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaMartCooltrainerFText"
+      }
+    ],
+    "FuchsiaMartMiddleAgedManText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaMartMiddleAgedManText"
+      }
+    ],
+    "FuchsiaMeetingRoomSafariZoneWorker1": [
+      {
+        "op": "far",
+        "program": "_FuchsiaMeetingRoomSafariZoneWorker1"
+      }
+    ],
+    "FuchsiaMeetingRoomSafariZoneWorker2": [
+      {
+        "op": "far",
+        "program": "_FuchsiaMeetingRoomSafariZoneWorker2"
+      }
+    ],
+    "FuchsiaMeetingRoomSafariZoneWorker3": [
+      {
+        "op": "far",
+        "program": "_FuchsiaMeetingRoomSafariZoneWorker3"
+      }
+    ],
+    "FuchsiaPokecenterCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaPokecenterCooltrainerFText"
+      }
+    ],
+    "FuchsiaPokecenterRockerText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaPokecenterRockerText"
+      }
+    ],
     "FullHealText": [
       {
         "op": "far",
@@ -2773,6 +2981,18 @@
       {
         "op": "far",
         "program": "_ItemWasStoredText"
+      }
+    ],
+    "ItemfinderFoundItemText": [
+      {
+        "op": "far",
+        "program": "_ItemfinderFoundItemText"
+      }
+    ],
+    "ItemfinderFoundNothingText": [
+      {
+        "op": "far",
+        "program": "_ItemfinderFoundNothingText"
       }
     ],
     "ItemsCantBeUsedHereText": [
@@ -6239,6 +6459,222 @@
         "program": "_Route10SuperNerd2EndBattleText"
       }
     ],
+    "Route11DiglettsCaveSignText": [
+      {
+        "op": "far",
+        "program": "_Route11DiglettsCaveSignText"
+      }
+    ],
+    "Route11Gambler1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler1AfterBattleText"
+      }
+    ],
+    "Route11Gambler1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler1BattleText"
+      }
+    ],
+    "Route11Gambler1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler1EndBattleText"
+      }
+    ],
+    "Route11Gambler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler2AfterBattleText"
+      }
+    ],
+    "Route11Gambler2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler2BattleText"
+      }
+    ],
+    "Route11Gambler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler2EndBattleText"
+      }
+    ],
+    "Route11Gambler3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler3AfterBattleText"
+      }
+    ],
+    "Route11Gambler3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler3BattleText"
+      }
+    ],
+    "Route11Gambler3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler3EndBattleText"
+      }
+    ],
+    "Route11Gambler4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler4AfterBattleText"
+      }
+    ],
+    "Route11Gambler4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler4BattleText"
+      }
+    ],
+    "Route11Gambler4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Gambler4EndBattleText"
+      }
+    ],
+    "Route11Gate1FGuardText": [
+      {
+        "op": "far",
+        "program": "_Route11Gate1FGuardText"
+      }
+    ],
+    "Route11Gate2FLeftBinocularsText.NoSnorlaxText": [
+      {
+        "op": "far",
+        "program": "_Route11Gate2FLeftBinocularsNoSnorlaxText"
+      }
+    ],
+    "Route11Gate2FLeftBinocularsText.SnorlaxText": [
+      {
+        "op": "far",
+        "program": "_Route11Gate2FLeftBinocularsSnorlaxText"
+      }
+    ],
+    "Route11Gate2FOaksAideText.ItemfinderDescriptionText": [
+      {
+        "op": "far",
+        "program": "_Route11Gate2FOaksAideItemfinderDescriptionText"
+      }
+    ],
+    "Route11Gate2FRightBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route11Gate2FRightBinocularsText"
+      }
+    ],
+    "Route11SuperNerd1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11SuperNerd1AfterBattleText"
+      }
+    ],
+    "Route11SuperNerd1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11SuperNerd1BattleText"
+      }
+    ],
+    "Route11SuperNerd1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11SuperNerd1EndBattleText"
+      }
+    ],
+    "Route11SuperNerd2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11SuperNerd2AfterBattleText"
+      }
+    ],
+    "Route11SuperNerd2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11SuperNerd2BattleText"
+      }
+    ],
+    "Route11SuperNerd2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11SuperNerd2EndBattleText"
+      }
+    ],
+    "Route11Youngster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster1AfterBattleText"
+      }
+    ],
+    "Route11Youngster1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster1BattleText"
+      }
+    ],
+    "Route11Youngster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster1EndBattleText"
+      }
+    ],
+    "Route11Youngster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster2AfterBattleText5"
+      }
+    ],
+    "Route11Youngster2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster2BattleText"
+      }
+    ],
+    "Route11Youngster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster2EndBattleText"
+      }
+    ],
+    "Route11Youngster3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster3AfterBattleText"
+      }
+    ],
+    "Route11Youngster3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster3BattleText"
+      }
+    ],
+    "Route11Youngster3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster3EndBattleText"
+      }
+    ],
+    "Route11Youngster4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster4AfterBattleText"
+      }
+    ],
+    "Route11Youngster4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster4BattleText"
+      }
+    ],
+    "Route11Youngster4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route11Youngster4EndBattleText"
+      }
+    ],
     "Route12CooltrainerMAfterBattleText": [
       {
         "op": "far",
@@ -6479,6 +6915,600 @@
         "program": "_Route12SuperRodHouseFishingGuruTryFishingText"
       }
     ],
+    "Route13Beauty1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13Beauty1AfterBattleText"
+      }
+    ],
+    "Route13Beauty1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13Beauty1BattleText"
+      }
+    ],
+    "Route13Beauty1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13Beauty1EndBattleText"
+      }
+    ],
+    "Route13Beauty2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13Beauty2AfterBattleText"
+      }
+    ],
+    "Route13Beauty2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13Beauty2BattleText"
+      }
+    ],
+    "Route13Beauty2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13Beauty2EndBattleText"
+      }
+    ],
+    "Route13BikerAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13BikerAfterBattleText"
+      }
+    ],
+    "Route13BikerBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13BikerBattleText"
+      }
+    ],
+    "Route13BikerEndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13BikerEndBattleText"
+      }
+    ],
+    "Route13CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF1BattleText"
+      }
+    ],
+    "Route13CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route13CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF2BattleText"
+      }
+    ],
+    "Route13CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route13CooltrainerF3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF3AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerF3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF3BattleText"
+      }
+    ],
+    "Route13CooltrainerF3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF3EndBattleText"
+      }
+    ],
+    "Route13CooltrainerF4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF4AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerF4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF4BattleText"
+      }
+    ],
+    "Route13CooltrainerF4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerF4EndBattleText"
+      }
+    ],
+    "Route13CooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM1AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM1BattleText"
+      }
+    ],
+    "Route13CooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM1EndBattleText"
+      }
+    ],
+    "Route13CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM2BattleText"
+      }
+    ],
+    "Route13CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route13CooltrainerM3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM3AfterBattleText"
+      }
+    ],
+    "Route13CooltrainerM3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM3BattleText"
+      }
+    ],
+    "Route13CooltrainerM3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route13CooltrainerM3EndBattleText"
+      }
+    ],
+    "Route13SignText": [
+      {
+        "op": "far",
+        "program": "_Route13SignText"
+      }
+    ],
+    "Route13TrainerTips1Text": [
+      {
+        "op": "far",
+        "program": "_Route13TrainerTips1Text"
+      }
+    ],
+    "Route13TrainerTips2Text": [
+      {
+        "op": "far",
+        "program": "_Route13TrainerTips2Text"
+      }
+    ],
+    "Route14Biker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker1AfterBattleText"
+      }
+    ],
+    "Route14Biker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker1BattleText"
+      }
+    ],
+    "Route14Biker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker1EndBattleText"
+      }
+    ],
+    "Route14Biker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker2AfterBattleText"
+      }
+    ],
+    "Route14Biker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker2BattleText"
+      }
+    ],
+    "Route14Biker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker2EndBattleText"
+      }
+    ],
+    "Route14Biker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker3AfterBattleText"
+      }
+    ],
+    "Route14Biker3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker3BattleText"
+      }
+    ],
+    "Route14Biker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker3EndBattleText"
+      }
+    ],
+    "Route14Biker4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker4AfterBattleText"
+      }
+    ],
+    "Route14Biker4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker4BattleText"
+      }
+    ],
+    "Route14Biker4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14Biker4EndBattleText"
+      }
+    ],
+    "Route14CooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM1AfterBattleText"
+      }
+    ],
+    "Route14CooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM1BattleText"
+      }
+    ],
+    "Route14CooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM1EndBattleText"
+      }
+    ],
+    "Route14CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route14CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM2BattleText"
+      }
+    ],
+    "Route14CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route14CooltrainerM3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM3AfterBattleText"
+      }
+    ],
+    "Route14CooltrainerM3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM3BattleText"
+      }
+    ],
+    "Route14CooltrainerM3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM3EndBattleText"
+      }
+    ],
+    "Route14CooltrainerM4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM4AfterBattleText"
+      }
+    ],
+    "Route14CooltrainerM4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM4BattleText"
+      }
+    ],
+    "Route14CooltrainerM4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM4EndBattleText"
+      }
+    ],
+    "Route14CooltrainerM5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM5AfterBattleText"
+      }
+    ],
+    "Route14CooltrainerM5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM5BattleText"
+      }
+    ],
+    "Route14CooltrainerM5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM5EndBattleText"
+      }
+    ],
+    "Route14CooltrainerM6AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM6AfterBattleText"
+      }
+    ],
+    "Route14CooltrainerM6BattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM6BattleText"
+      }
+    ],
+    "Route14CooltrainerM6EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route14CooltrainerM6EndBattleText"
+      }
+    ],
+    "Route14SignText": [
+      {
+        "op": "far",
+        "program": "_Route14SignText"
+      }
+    ],
+    "Route15Beauty1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Beauty1AfterBattleText"
+      }
+    ],
+    "Route15Beauty1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Beauty1BattleText"
+      }
+    ],
+    "Route15Beauty1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Beauty1EndBattleText"
+      }
+    ],
+    "Route15Beauty2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Beauty2AfterBattleText"
+      }
+    ],
+    "Route15Beauty2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Beauty2BattleText"
+      }
+    ],
+    "Route15Beauty2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Beauty2EndBattleText"
+      }
+    ],
+    "Route15Biker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Biker1AfterBattleText"
+      }
+    ],
+    "Route15Biker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Biker1BattleText"
+      }
+    ],
+    "Route15Biker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Biker1EndBattleText"
+      }
+    ],
+    "Route15Biker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Biker2AfterBattleText"
+      }
+    ],
+    "Route15Biker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Biker2BattleText"
+      }
+    ],
+    "Route15Biker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15Biker2EndBattleText"
+      }
+    ],
+    "Route15CooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF1AfterBattleText"
+      }
+    ],
+    "Route15CooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF1BattleText"
+      }
+    ],
+    "Route15CooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF1EndBattleText"
+      }
+    ],
+    "Route15CooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF2AfterBattleText"
+      }
+    ],
+    "Route15CooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF2BattleText"
+      }
+    ],
+    "Route15CooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF2EndBattleText"
+      }
+    ],
+    "Route15CooltrainerF3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF3AfterBattleText"
+      }
+    ],
+    "Route15CooltrainerF3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF3BattleText"
+      }
+    ],
+    "Route15CooltrainerF3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF3EndBattleText"
+      }
+    ],
+    "Route15CooltrainerF4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF4AfterBattleText"
+      }
+    ],
+    "Route15CooltrainerF4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF4BattleText"
+      }
+    ],
+    "Route15CooltrainerF4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerF4EndBattleText"
+      }
+    ],
+    "Route15CooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerM1AfterBattleText"
+      }
+    ],
+    "Route15CooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerM1BattleText"
+      }
+    ],
+    "Route15CooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerM1EndBattleText"
+      }
+    ],
+    "Route15CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route15CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerM2BattleText"
+      }
+    ],
+    "Route15CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route15CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route15Gate1FGuardText": [
+      {
+        "op": "far",
+        "program": "_Route15Gate1FGuardText"
+      }
+    ],
+    "Route15Gate2FBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route15Gate2FBinocularsText"
+      }
+    ],
+    "Route15Gate2FOaksAideText.ExpAllText": [
+      {
+        "op": "far",
+        "program": "_Route15Gate2FOaksAideExpAllText"
+      }
+    ],
+    "Route15SignText": [
+      {
+        "op": "far",
+        "program": "_Route15SignText"
+      }
+    ],
+    "Route15UpstairsBinocularsText": [
+      {
+        "op": "far",
+        "program": "_Route15UpstairsBinocularsText"
+      }
+    ],
     "Route16Biker1AfterBattleText": [
       {
         "op": "far",
@@ -6676,6 +7706,326 @@
       {
         "op": "far",
         "program": "_Route16biker4BattleText"
+      }
+    ],
+    "Route17Biker10AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker10AfterBattleText"
+      }
+    ],
+    "Route17Biker10BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker10BattleText"
+      }
+    ],
+    "Route17Biker10EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker10EndBattleText"
+      }
+    ],
+    "Route17Biker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker1AfterBattleText"
+      }
+    ],
+    "Route17Biker1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker1BattleText"
+      }
+    ],
+    "Route17Biker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker1EndBattleText"
+      }
+    ],
+    "Route17Biker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker2AfterBattleText"
+      }
+    ],
+    "Route17Biker2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker2BattleText"
+      }
+    ],
+    "Route17Biker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker2EndBattleText"
+      }
+    ],
+    "Route17Biker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker3AfterBattleText"
+      }
+    ],
+    "Route17Biker3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker3BattleText"
+      }
+    ],
+    "Route17Biker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker3EndBattleText"
+      }
+    ],
+    "Route17Biker4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker4AfterBattleText"
+      }
+    ],
+    "Route17Biker4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker4BattleText"
+      }
+    ],
+    "Route17Biker4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker4EndBattleText"
+      }
+    ],
+    "Route17Biker5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker5AfterBattleText"
+      }
+    ],
+    "Route17Biker5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker5BattleText"
+      }
+    ],
+    "Route17Biker5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker5EndBattleText"
+      }
+    ],
+    "Route17Biker6AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker6AfterBattleText"
+      }
+    ],
+    "Route17Biker6BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker6BattleText"
+      }
+    ],
+    "Route17Biker6EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker6EndBattleText"
+      }
+    ],
+    "Route17Biker7AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker7AfterBattleText"
+      }
+    ],
+    "Route17Biker7BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker7BattleText"
+      }
+    ],
+    "Route17Biker7EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker7EndBattleText"
+      }
+    ],
+    "Route17Biker8AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker8AfterBattleText"
+      }
+    ],
+    "Route17Biker8BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker8BattleText"
+      }
+    ],
+    "Route17Biker8EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker8EndBattleText"
+      }
+    ],
+    "Route17Biker9AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker9AfterBattleText"
+      }
+    ],
+    "Route17Biker9BattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker9BattleText"
+      }
+    ],
+    "Route17Biker9EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route17Biker9EndBattleText"
+      }
+    ],
+    "Route17CyclingRoadEndsSignText": [
+      {
+        "op": "far",
+        "program": "_Route17CyclingRoadEndsSignText"
+      }
+    ],
+    "Route17NoticeSign1Text": [
+      {
+        "op": "far",
+        "program": "_Route17NoticeSign1Text"
+      }
+    ],
+    "Route17NoticeSign2Text": [
+      {
+        "op": "far",
+        "program": "_Route17NoticeSign2Text"
+      }
+    ],
+    "Route17SignText": [
+      {
+        "op": "far",
+        "program": "_Route17SignText"
+      }
+    ],
+    "Route17TrainerTips1Text": [
+      {
+        "op": "far",
+        "program": "_Route17TrainerTips1Text"
+      }
+    ],
+    "Route17TrainerTips2Text": [
+      {
+        "op": "far",
+        "program": "_Route17TrainerTips2Text"
+      }
+    ],
+    "Route18CooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM1AfterBattleText"
+      }
+    ],
+    "Route18CooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM1BattleText"
+      }
+    ],
+    "Route18CooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM1EndBattleText"
+      }
+    ],
+    "Route18CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route18CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM2BattleText"
+      }
+    ],
+    "Route18CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route18CooltrainerM3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM3AfterBattleText"
+      }
+    ],
+    "Route18CooltrainerM3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM3BattleText"
+      }
+    ],
+    "Route18CooltrainerM3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route18CooltrainerM3EndBattleText"
+      }
+    ],
+    "Route18CyclingRoadSignText": [
+      {
+        "op": "far",
+        "program": "_Route18CyclingRoadSignText"
+      }
+    ],
+    "Route18Gate1FGuardExcuseMeText": [
+      {
+        "op": "far",
+        "program": "_Route18Gate1FGuardExcuseMeText"
+      }
+    ],
+    "Route18Gate1FGuardText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route18Gate2FCookText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route18Gate2FLeftBinocularsText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route18Gate2FLeftBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route18Gate2FLeftBinocularsText"
+      }
+    ],
+    "Route18Gate2FRightBinocularsText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "Route18Gate2FRightBinocularsText.Text": [
+      {
+        "op": "far",
+        "program": "_Route18Gate2FRightBinocularsText"
+      }
+    ],
+    "Route18SignText": [
+      {
+        "op": "far",
+        "program": "_Route18SignText"
       }
     ],
     "Route1PrintSignText.text": [
@@ -12478,6 +13828,218 @@
         "text": "<TARGET>\nwas frozen solid!<PROMPT>"
       }
     ],
+    "_FuchsiaBillsGrandpasHouseBillsGrandpaText": [
+      {
+        "op": "text",
+        "text": "Hmm? You've met\nBILL?\fHe's my grandson!\fHe always liked\ncollecting things\neven as a child!<DONE>"
+      }
+    ],
+    "_FuchsiaBillsGrandpasHouseMiddleAgedWomanText": [
+      {
+        "op": "text",
+        "text": "SAFARI ZONE's\nWARDEN is old,\nbut still active!\fAll his teeth are\nfalse, though.<DONE>"
+      }
+    ],
+    "_FuchsiaBillsGrandpasHouseYoungsterText": [
+      {
+        "op": "text",
+        "text": "BILL files his\nown POKéMON data\non his PC!\fDid he show you?<DONE>"
+      }
+    ],
+    "_FuchsiaCityChanseySignText": [
+      {
+        "op": "text",
+        "text": "Name: CHANSEY\fCatching one is\nall up to chance.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityErikText": [
+      {
+        "op": "text",
+        "text": "ERIK: Where's\nSARA? I said I'd\nmeet her here.<DONE>"
+      }
+    ],
+    "_FuchsiaCityFossilSignKabutoText": [
+      {
+        "op": "text",
+        "text": "Name: KABUTO\fA POKéMON that\nwas resurrected\nfrom a fossil.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityFossilSignOmanyteText": [
+      {
+        "op": "text",
+        "text": "Name: OMANYTE\fA POKéMON that\nwas resurrected\nfrom a fossil.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityFossilSignUndeterminedText": [
+      {
+        "op": "text",
+        "text": "...<DONE>"
+      }
+    ],
+    "_FuchsiaCityGamblerText": [
+      {
+        "op": "text",
+        "text": "SAFARI ZONE has a\nzoo in front of\nthe entrance.\fOut back is the\nSAFARI GAME for\ncatching POKéMON.<DONE>"
+      }
+    ],
+    "_FuchsiaCityGymSignText": [
+      {
+        "op": "text",
+        "text": "FUCHSIA CITY\nPOKéMON GYM\nLEADER: KOGA\fThe Poisonous\nNinja Master!<DONE>"
+      }
+    ],
+    "_FuchsiaCityKangaskhanSignText": [
+      {
+        "op": "text",
+        "text": "Name: KANGASKHAN\fA maternal POKéMON\nthat raises its\nyoung in a pouch\non its belly.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityLaprasSignText": [
+      {
+        "op": "text",
+        "text": "Name: LAPRAS\fA.K.A. the king\nof the seas.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "If you're studying \nPOKéMON, visit\nthe SAFARI ZONE.\fIt has all sorts\nof rare POKéMON.<DONE>"
+      }
+    ],
+    "_FuchsiaCityPokemonText": [
+      {
+        "op": "text",
+        "text": "!<DONE>"
+      }
+    ],
+    "_FuchsiaCitySafariGameSignText": [
+      {
+        "op": "text",
+        "text": "SAFARI GAME\nPOKéMON-U-CATCH!<DONE>"
+      }
+    ],
+    "_FuchsiaCitySafariZoneSignText": [
+      {
+        "op": "text",
+        "text": "POKéMON PARADISE\nSAFARI ZONE<DONE>"
+      }
+    ],
+    "_FuchsiaCitySignText": [
+      {
+        "op": "text",
+        "text": "FUCHSIA CITY\nBehold! It's\nPassion Pink!<DONE>"
+      }
+    ],
+    "_FuchsiaCitySlowpokeSignText": [
+      {
+        "op": "text",
+        "text": "Name: SLOWPOKE\fFriendly and very\nslow moving.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityVoltorbSignText": [
+      {
+        "op": "text",
+        "text": "Name: VOLTORB\fThe very image of\na POKé BALL.<PROMPT>"
+      }
+    ],
+    "_FuchsiaCityWardensHomeSignText": [
+      {
+        "op": "text",
+        "text": "SAFARI ZONE\nWARDEN's HOME<DONE>"
+      }
+    ],
+    "_FuchsiaCityYoungster1Text": [
+      {
+        "op": "text",
+        "text": "Did you try the\nSAFARI GAME? Some\nPOKéMON can only\nbe caught there.<DONE>"
+      }
+    ],
+    "_FuchsiaCityYoungster2Text": [
+      {
+        "op": "text",
+        "text": "That item ball in\nthere is really a\nPOKéMON.<DONE>"
+      }
+    ],
+    "_FuchsiaGoodRodHouseFishingGuruHowAreTheFishText": [
+      {
+        "op": "text",
+        "text": "Hello there,\n<PLAYER>!\fHow are the fish\nbiting?<DONE>"
+      }
+    ],
+    "_FuchsiaGoodRodHouseFishingGuruNoRoomText": [
+      {
+        "op": "text",
+        "text": "Oh no!\fYou have no room\nfor my gift!<DONE>"
+      }
+    ],
+    "_FuchsiaGoodRodHouseFishingGuruReceivedGoodRodText": [
+      {
+        "op": "text",
+        "text": "Grand! I like\nyour style!\fTake this and\nfish, young one!\f<PLAYER> received\na "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_FuchsiaGoodRodHouseFishingGuruText": [
+      {
+        "op": "text",
+        "text": "I'm the FISHING\nGURU's older\nbrother!\fI simply Looove\nfishing!\fDo you like to\nfish?<DONE>"
+      }
+    ],
+    "_FuchsiaGoodRodHouseFishingGuruThatsSoDisappointingText": [
+      {
+        "op": "text",
+        "text": "Oh... That's so\ndisappointing...<DONE>"
+      }
+    ],
+    "_FuchsiaMartCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "Did you try X\nSPEED? It speeds\nup a POKéMON in\nbattle!<DONE>"
+      }
+    ],
+    "_FuchsiaMartMiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "Do you have a\nSAFARI ZONE flag?\fWhat about cards\nor calendars?<DONE>"
+      }
+    ],
+    "_FuchsiaMeetingRoomSafariZoneWorker1": [
+      {
+        "op": "text",
+        "text": "We nicknamed the\nWARDEN SLOWPOKE.\fHe and SLOWPOKE\nboth look vacant!<DONE>"
+      }
+    ],
+    "_FuchsiaMeetingRoomSafariZoneWorker2": [
+      {
+        "op": "text",
+        "text": "SLOWPOKE is very\nknowledgeable\nabout POKéMON!\fHe even has some\nfossils of rare,\nextinct POKéMON!<DONE>"
+      }
+    ],
+    "_FuchsiaMeetingRoomSafariZoneWorker3": [
+      {
+        "op": "text",
+        "text": "SLOWPOKE came in,\nbut I couldn't\nunderstand him.\fI think he's got\na speech problem!<DONE>"
+      }
+    ],
+    "_FuchsiaPokecenterCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "There's a narrow\ntrail west of\nVIRIDIAN CITY.\fIt goes to POKéMON\nLEAGUE HQ.\nThe HQ governs\nall trainers.<DONE>"
+      }
+    ],
+    "_FuchsiaPokecenterRockerText": [
+      {
+        "op": "text",
+        "text": "You can't win\nwith just one\nstrong POKéMON.\fIt's tough, but\nyou have to raise\nthem evenly.<DONE>"
+      }
+    ],
     "_FullHealText": [
       {
         "op": "ram",
@@ -13227,6 +14789,18 @@
       {
         "op": "text",
         "text": " was\nstored via PC.<PROMPT>"
+      }
+    ],
+    "_ItemfinderFoundItemText": [
+      {
+        "op": "text",
+        "text": "Yes! ITEMFINDER\nindicates there's\nan item nearby.<PROMPT>"
+      }
+    ],
+    "_ItemfinderFoundNothingText": [
+      {
+        "op": "text",
+        "text": "Nope! ITEMFINDER\nisn't responding.<PROMPT>"
       }
     ],
     "_ItemsCantBeUsedHereText": [
@@ -16905,6 +18479,222 @@
         "text": "Oh no!\nMy POKéMON!<PROMPT>"
       }
     ],
+    "_Route11DiglettsCaveSignText": [
+      {
+        "op": "text",
+        "text": "DIGLETT's CAVE<DONE>"
+      }
+    ],
+    "_Route11Gambler1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON is life!\nAnd to live is to\ngamble!<DONE>"
+      }
+    ],
+    "_Route11Gambler1BattleText": [
+      {
+        "op": "text",
+        "text": "Win, lose or draw!<DONE>"
+      }
+    ],
+    "_Route11Gambler1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Atcha!\nDidn't go my way!<PROMPT>"
+      }
+    ],
+    "_Route11Gambler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You can't be a\ncoward in the\nworld of POKéMON!<DONE>"
+      }
+    ],
+    "_Route11Gambler2BattleText": [
+      {
+        "op": "text",
+        "text": "Competition! I\ncan't get enough!<DONE>"
+      }
+    ],
+    "_Route11Gambler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I had\na chance!<PROMPT>"
+      }
+    ],
+    "_Route11Gambler3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Luck of the draw!\nJust luck!<DONE>"
+      }
+    ],
+    "_Route11Gambler3BattleText": [
+      {
+        "op": "text",
+        "text": "Fwahaha! I have\nnever lost!<DONE>"
+      }
+    ],
+    "_Route11Gambler3EndBattleText": [
+      {
+        "op": "text",
+        "text": "My\nfirst loss!<PROMPT>"
+      }
+    ],
+    "_Route11Gambler4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "It's just luck.\nLuck of the draw.<DONE>"
+      }
+    ],
+    "_Route11Gambler4BattleText": [
+      {
+        "op": "text",
+        "text": "I have never won\nbefore...<DONE>"
+      }
+    ],
+    "_Route11Gambler4EndBattleText": [
+      {
+        "op": "text",
+        "text": "I saw\nthis coming...<PROMPT>"
+      }
+    ],
+    "_Route11Gate1FGuardText": [
+      {
+        "op": "text",
+        "text": "When you catch\nlots of POKéMON,\nisn't it hard to\nthink up names?\fIn LAVENDER TOWN,\nthere's a man who\nrates POKéMON\nnicknames.\fHe'll help you\nrename them too!<DONE>"
+      }
+    ],
+    "_Route11Gate2FLeftBinocularsNoSnorlaxText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fIt's a beautiful\nview!<DONE>"
+      }
+    ],
+    "_Route11Gate2FLeftBinocularsSnorlaxText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fA big POKéMON is\nasleep on a road!<DONE>"
+      }
+    ],
+    "_Route11Gate2FOaksAideItemfinderDescriptionText": [
+      {
+        "op": "text",
+        "text": "There are items on\nthe ground that\ncan't be seen.\fITEMFINDER will\ndetect an item\nclose to you.\fIt can't pinpoint\nit, so you have\nto look yourself!<DONE>"
+      }
+    ],
+    "_Route11Gate2FRightBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fThe only way to\nget from CERULEAN\nCITY to LAVENDER\nis by way of the\nROCK TUNNEL.<DONE>"
+      }
+    ],
+    "_Route11SuperNerd1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Spread the word\nto save energy!<DONE>"
+      }
+    ],
+    "_Route11SuperNerd1BattleText": [
+      {
+        "op": "text",
+        "text": "Careful!\nI'm laying down\nsome cables!<DONE>"
+      }
+    ],
+    "_Route11SuperNerd1EndBattleText": [
+      {
+        "op": "text",
+        "text": "That\nwas electric!<PROMPT>"
+      }
+    ],
+    "_Route11SuperNerd2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Well, better get\nback to work.<DONE>"
+      }
+    ],
+    "_Route11SuperNerd2BattleText": [
+      {
+        "op": "text",
+        "text": "Watch out for\nlive wires!<DONE>"
+      }
+    ],
+    "_Route11SuperNerd2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoa!\nYou spark plug!<PROMPT>"
+      }
+    ],
+    "_Route11Youngster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I did my best! I\nhave no regrets!<DONE>"
+      }
+    ],
+    "_Route11Youngster1BattleText": [
+      {
+        "op": "text",
+        "text": "Let's go, but\ndon't cheat!<DONE>"
+      }
+    ],
+    "_Route11Youngster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Huh?\nThat's not right!<PROMPT>"
+      }
+    ],
+    "_Route11Youngster2AfterBattleText5": [
+      {
+        "op": "text",
+        "text": "What do you want?\nLeave me alone!<DONE>"
+      }
+    ],
+    "_Route11Youngster2BattleText": [
+      {
+        "op": "text",
+        "text": "I just became a\ntrainer! But, I\nthink I can win!<DONE>"
+      }
+    ],
+    "_Route11Youngster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "My\nPOKéMON couldn't!<PROMPT>"
+      }
+    ],
+    "_Route11Youngster3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "There's a fat\nPOKéMON that\ncomes down from\nthe mountains.\fIt's strong if\nyou can get it.<DONE>"
+      }
+    ],
+    "_Route11Youngster3BattleText": [
+      {
+        "op": "text",
+        "text": "I'm the best in\nmy class!<DONE>"
+      }
+    ],
+    "_Route11Youngster3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Darn!\nI need to make my\nPOKéMON stronger!<PROMPT>"
+      }
+    ],
+    "_Route11Youngster4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I better go find\nstronger ones!<DONE>"
+      }
+    ],
+    "_Route11Youngster4BattleText": [
+      {
+        "op": "text",
+        "text": "My POKéMON should\nbe ready by now!<DONE>"
+      }
+    ],
+    "_Route11Youngster4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Too\nmuch, too young!<PROMPT>"
+      }
+    ],
     "_Route12CooltrainerMAfterBattleText": [
       {
         "op": "text",
@@ -17147,6 +18937,600 @@
         "text": "Hello there,\n<PLAYER>!\fUse the SUPER ROD\nin any water!\nYou can catch\ndifferent kinds\nof POKéMON.\fTry fishing\nwherever you can!<DONE>"
       }
     ],
+    "_Route13Beauty1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wonder which is\nstronger, male or\nfemale POKéMON?<DONE>"
+      }
+    ],
+    "_Route13Beauty1BattleText": [
+      {
+        "op": "text",
+        "text": "Sure, I'll play\nwith you!<DONE>"
+      }
+    ],
+    "_Route13Beauty1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh!\nYou little brute!<PROMPT>"
+      }
+    ],
+    "_Route13Beauty2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I don't know\nanything about\nPOKéMON. I just\nlike cool ones!<DONE>"
+      }
+    ],
+    "_Route13Beauty2BattleText": [
+      {
+        "op": "text",
+        "text": "Do you want to\nPOKéMON with me?<DONE>"
+      }
+    ],
+    "_Route13Beauty2EndBattleText": [
+      {
+        "op": "text",
+        "text": "It's over\nalready?<PROMPT>"
+      }
+    ],
+    "_Route13BikerAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Get lost!<DONE>"
+      }
+    ],
+    "_Route13BikerBattleText": [
+      {
+        "op": "text",
+        "text": "What're you\nlookin' at?<DONE>"
+      }
+    ],
+    "_Route13BikerEndBattleText": [
+      {
+        "op": "text",
+        "text": "Dang!\nStripped gears!<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I want to become\na good trainer.\nI'll train hard.<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "I'm told I'm good\nfor a kid!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ohh!\nI lost!<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You got those\nBADGEs from GYM\nLEADERs. I know!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "Wow! Your BADGEs\nare too cool!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Not\nenough!<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerF3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You have to make\nPOKéMON fight to\ntoughen them up!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF3BattleText": [
+      {
+        "op": "text",
+        "text": "My cute POKéMON\nwish to make your\nacquaintance.<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Wow!\nYou totally won!<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerF4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "CARBOS boosted\nthe SPEED of my\nPOKéMON.<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF4BattleText": [
+      {
+        "op": "text",
+        "text": "I found CARBOS in\na cave once.<DONE>"
+      }
+    ],
+    "_Route13CooltrainerF4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Just\nmessed up!<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My POKéMON look\nhappy even though\nthey lost.<DONE>"
+      }
+    ],
+    "_Route13CooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "My bird POKéMON\nwant to scrap!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "My\nbird combo lost?<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm beat. I guess\nI'll FLY home.<DONE>"
+      }
+    ],
+    "_Route13CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "The wind's blowing\nmy way!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "The\nwind turned!<PROMPT>"
+      }
+    ],
+    "_Route13CooltrainerM3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wish I could\nfly like PIDGEY\nand PIDGEOTTO...<DONE>"
+      }
+    ],
+    "_Route13CooltrainerM3BattleText": [
+      {
+        "op": "text",
+        "text": "I always go with\nbird POKéMON!<DONE>"
+      }
+    ],
+    "_Route13CooltrainerM3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Out\nof power!<PROMPT>"
+      }
+    ],
+    "_Route13SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 13\nNorth to SILENCE\nBRIDGE<DONE>"
+      }
+    ],
+    "_Route13TrainerTips1Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fLook to the left\nof that post!<DONE>"
+      }
+    ],
+    "_Route13TrainerTips2Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fUse SELECT to\nswitch items in\nthe ITEM window!<DONE>"
+      }
+    ],
+    "_Route14Biker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "What, what, what?\nWhat do you want?<DONE>"
+      }
+    ],
+    "_Route14Biker1BattleText": [
+      {
+        "op": "text",
+        "text": "C'mon, c'mon.\nLet's go, let's\ngo, let's go!<DONE>"
+      }
+    ],
+    "_Route14Biker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Arrg!\nLost! Get lost!<PROMPT>"
+      }
+    ],
+    "_Route14Biker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Raising POKéMON\nis a drag, man.<DONE>"
+      }
+    ],
+    "_Route14Biker2BattleText": [
+      {
+        "op": "text",
+        "text": "Perfect! I need to\nburn some time!<DONE>"
+      }
+    ],
+    "_Route14Biker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "What?\nYou!?<PROMPT>"
+      }
+    ],
+    "_Route14Biker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "It's cool you\nmade your POKéMON\nso strong!\fMight is right!\nAnd you know it!<DONE>"
+      }
+    ],
+    "_Route14Biker3BattleText": [
+      {
+        "op": "text",
+        "text": "We ride out here\nbecause there's\nmore room!<DONE>"
+      }
+    ],
+    "_Route14Biker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Wipe out!<PROMPT>"
+      }
+    ],
+    "_Route14Biker4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You know who'd\nwin, you and me\none on one!<DONE>"
+      }
+    ],
+    "_Route14Biker4BattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON fight?\nCool! Rumble!<DONE>"
+      }
+    ],
+    "_Route14Biker4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Blown\naway!<PROMPT>"
+      }
+    ],
+    "_Route14CooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You have some HMs,\nright? POKéMON\ncan't ever forget\nthose moves.<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "You need to use\nTMs to teach good\nmoves to POKéMON!<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Not\ngood enough!<PROMPT>"
+      }
+    ],
+    "_Route14CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "They need to learn\nbetter moves.<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "My bird POKéMON\nshould be ready\nfor battle.<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Not\nready yet!<PROMPT>"
+      }
+    ],
+    "_Route14CooltrainerM3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Teach POKéMON\nmoves of the same\nelement type for\nmore power.<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM3BattleText": [
+      {
+        "op": "text",
+        "text": "TMs are on sale\nin CELADON!\nBut, only a few\npeople have HMs!<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Aww,\nbummer!<PROMPT>"
+      }
+    ],
+    "_Route14CooltrainerM4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Bird POKéMON are\nmy true love!<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM4BattleText": [
+      {
+        "op": "text",
+        "text": "Have you taught\nyour bird POKéMON\nhow to FLY?<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Shot\ndown in flames!<PROMPT>"
+      }
+    ],
+    "_Route14CooltrainerM5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The 3 legendary\nPOKéMON are all\nbirds of prey.<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM5BattleText": [
+      {
+        "op": "text",
+        "text": "Have you heard of\nthe legendary\nPOKéMON?<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Why?\nWhy'd I lose?<PROMPT>"
+      }
+    ],
+    "_Route14CooltrainerM6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Winning, losing,\nit doesn't matter\nin the long run!<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM6BattleText": [
+      {
+        "op": "text",
+        "text": "I'm not into it,\nbut OK! Let's go!<DONE>"
+      }
+    ],
+    "_Route14CooltrainerM6EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nknew it!<PROMPT>"
+      }
+    ],
+    "_Route14SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 14\nWest to FUCHSIA\nCITY<DONE>"
+      }
+    ],
+    "_Route15Beauty1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I forgive you!\nI can take it!<DONE>"
+      }
+    ],
+    "_Route15Beauty1BattleText": [
+      {
+        "op": "text",
+        "text": "Oh, you're a\nlittle cutie!<DONE>"
+      }
+    ],
+    "_Route15Beauty1EndBattleText": [
+      {
+        "op": "text",
+        "text": "You looked\nso cute too!<PROMPT>"
+      }
+    ],
+    "_Route15Beauty2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I just like going\nhome to be with\nmy POKéMON!<DONE>"
+      }
+    ],
+    "_Route15Beauty2BattleText": [
+      {
+        "op": "text",
+        "text": "I raise POKéMON\nbecause I live\nalone!<DONE>"
+      }
+    ],
+    "_Route15Beauty2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I didn't\nask for this!<PROMPT>"
+      }
+    ],
+    "_Route15Biker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You only live\nonce, so I live\nas an outlaw!\nTEAM ROCKET RULES!<DONE>"
+      }
+    ],
+    "_Route15Biker1BattleText": [
+      {
+        "op": "text",
+        "text": "Hey kid! C'mon!\nI just got these!<DONE>"
+      }
+    ],
+    "_Route15Biker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Why\nnot?<PROMPT>"
+      }
+    ],
+    "_Route15Biker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I was just joking\nabout the money!<DONE>"
+      }
+    ],
+    "_Route15Biker2BattleText": [
+      {
+        "op": "text",
+        "text": "Fork over all your\ncash when you\nlose to me, kid!<DONE>"
+      }
+    ],
+    "_Route15Biker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "That\ncan't be true!<PROMPT>"
+      }
+    ],
+    "_Route15CooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You can't change\nthe nickname of\nany POKéMON you\nget in a trade.\fOnly the Original\nTrainer can.<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "Let me try out the\nPOKéMON I just\ngot in a trade!<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Not\ngood enough!<PROMPT>"
+      }
+    ],
+    "_Route15CooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm afraid of\nBIKERs, they look\nso ugly and mean!<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "You look gentle,\nso I think I can\nbeat you!<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "No,\nwrong!<PROMPT>"
+      }
+    ],
+    "_Route15CooltrainerF3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I trade POKéMON\nwith my friends!<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF3BattleText": [
+      {
+        "op": "text",
+        "text": "What's cool?\nTrading POKéMON!<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nsaid trade!<PROMPT>"
+      }
+    ],
+    "_Route15CooltrainerF4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'll go train with\nweaker people."
+      }
+    ],
+    "_Route15CooltrainerF4BattleText": [
+      {
+        "op": "text",
+        "text": "Want to play with\nmy POKéMON?<DONE>"
+      }
+    ],
+    "_Route15CooltrainerF4EndBattleText": [
+      {
+        "op": "text",
+        "text": "I was\ntoo impatient!<PROMPT>"
+      }
+    ],
+    "_Route15CooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Maybe I'm not cut\nout for battles.<DONE>"
+      }
+    ],
+    "_Route15CooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "When I whistle, I\ncan summon bird\nPOKéMON!<DONE>"
+      }
+    ],
+    "_Route15CooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ow!\nThat's tragic!<PROMPT>"
+      }
+    ],
+    "_Route15CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Did you know moves\nlike EARTHQUAKE\ndon't have any\neffect on birds?<DONE>"
+      }
+    ],
+    "_Route15CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "Hmm? My birds are\nshivering! You're\ngood, aren't you?<DONE>"
+      }
+    ],
+    "_Route15CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Just\nas I thought!<PROMPT>"
+      }
+    ],
+    "_Route15Gate1FGuardText": [
+      {
+        "op": "text",
+        "text": "Are you working\non a POKéDEX?\fPROF.OAK's AIDE\ncame by here.<DONE>"
+      }
+    ],
+    "_Route15Gate2FBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fIt looks like a\nsmall island!<DONE>"
+      }
+    ],
+    "_Route15Gate2FOaksAideExpAllText": [
+      {
+        "op": "text",
+        "text": "EXP.ALL gives\nEXP points to all\nthe POKéMON with\nyou, even if they\ndon't fight.\fIt does, however,\nreduce the amount\nof EXP for each\nPOKéMON.\fIf you don't need\nit, you should \nstore it via PC.<DONE>"
+      }
+    ],
+    "_Route15SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 15\nWest to FUCHSIA\nCITY<DONE>"
+      }
+    ],
+    "_Route15UpstairsBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars...\fA large, shining\nbird is flying\ntoward the sea.<DONE>"
+      }
+    ],
     "_Route16Biker1AfterBattleText": [
       {
         "op": "text",
@@ -17331,6 +19715,318 @@
       {
         "op": "text",
         "text": "Hey, you just\nbumped me!<DONE>"
+      }
+    ],
+    "_Route17Biker10AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I need to catch\na few Zs!<DONE>"
+      }
+    ],
+    "_Route17Biker10BattleText": [
+      {
+        "op": "text",
+        "text": "Get lost, kid!\nI'm bushed!<DONE>"
+      }
+    ],
+    "_Route17Biker10EndBattleText": [
+      {
+        "op": "text",
+        "text": "Are you\nsatisfied?<PROMPT>"
+      }
+    ],
+    "_Route17Biker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Good stuff is\nlying around on\nCYCLING ROAD!<DONE>"
+      }
+    ],
+    "_Route17Biker1BattleText": [
+      {
+        "op": "text",
+        "text": "There's no money\nin fighting kids!<DONE>"
+      }
+    ],
+    "_Route17Biker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Burned\nout!<PROMPT>"
+      }
+    ],
+    "_Route17Biker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I could belly-\nbump you outta\nhere!<DONE>"
+      }
+    ],
+    "_Route17Biker2BattleText": [
+      {
+        "op": "text",
+        "text": "What do you want,\nkiddo?<DONE>"
+      }
+    ],
+    "_Route17Biker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoo!<PROMPT>"
+      }
+    ],
+    "_Route17Biker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I love racing\ndownhill!<DONE>"
+      }
+    ],
+    "_Route17Biker3BattleText": [
+      {
+        "op": "text",
+        "text": "You heading to\nFUCHSIA?<DONE>"
+      }
+    ],
+    "_Route17Biker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Crash and\nburn!<PROMPT>"
+      }
+    ],
+    "_Route17Biker4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Are you looking\nfor adventure?<DONE>"
+      }
+    ],
+    "_Route17Biker4BattleText": [
+      {
+        "op": "text",
+        "text": "We're BIKERs!\nHighway stars!<DONE>"
+      }
+    ],
+    "_Route17Biker4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Smoked!<PROMPT>"
+      }
+    ],
+    "_Route17Biker5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I got my VOLTORB\nat the abandoned\nPOWER PLANT.<DONE>"
+      }
+    ],
+    "_Route17Biker5BattleText": [
+      {
+        "op": "text",
+        "text": "Let VOLTORB\nelectrify you!<DONE>"
+      }
+    ],
+    "_Route17Biker5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Grounded\nout!<PROMPT>"
+      }
+    ],
+    "_Route17Biker6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Maybe some POKéMON\nneed element\nSTONEs to evolve.<DONE>"
+      }
+    ],
+    "_Route17Biker6BattleText": [
+      {
+        "op": "text",
+        "text": "My POKéMON won't\nevolve! Why?<DONE>"
+      }
+    ],
+    "_Route17Biker6EndBattleText": [
+      {
+        "op": "text",
+        "text": "Why,\nyou!<PROMPT>"
+      }
+    ],
+    "_Route17Biker7AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm sure I lost\nweight there!<DONE>"
+      }
+    ],
+    "_Route17Biker7BattleText": [
+      {
+        "op": "text",
+        "text": "I need a little\nexercise!<DONE>"
+      }
+    ],
+    "_Route17Biker7EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whew!\nGood workout!<PROMPT>"
+      }
+    ],
+    "_Route17Biker8AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Be ready to fight\nfor your beliefs!<DONE>"
+      }
+    ],
+    "_Route17Biker8BattleText": [
+      {
+        "op": "text",
+        "text": "Be a rebel!<DONE>"
+      }
+    ],
+    "_Route17Biker8EndBattleText": [
+      {
+        "op": "text",
+        "text": "Aaaargh!<PROMPT>"
+      }
+    ],
+    "_Route17Biker9AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The slope makes\nit hard to steer!<DONE>"
+      }
+    ],
+    "_Route17Biker9BattleText": [
+      {
+        "op": "text",
+        "text": "Nice BIKE!\nHow's it handle?<DONE>"
+      }
+    ],
+    "_Route17Biker9EndBattleText": [
+      {
+        "op": "text",
+        "text": "Shoot!<PROMPT>"
+      }
+    ],
+    "_Route17CyclingRoadEndsSignText": [
+      {
+        "op": "text",
+        "text": "CYCLING ROAD\nSlope ends here!<DONE>"
+      }
+    ],
+    "_Route17NoticeSign1Text": [
+      {
+        "op": "text",
+        "text": "It's a notice!\fWatch out for\ndiscarded items!<DONE>"
+      }
+    ],
+    "_Route17NoticeSign2Text": [
+      {
+        "op": "text",
+        "text": "It's a notice!\fDon't throw the\ngame, throw POKé\nBALLs instead!<DONE>"
+      }
+    ],
+    "_Route17SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 17\nCELADON CITY -\nFUCHSIA CITY<DONE>"
+      }
+    ],
+    "_Route17TrainerTips1Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fAll POKéMON are\nunique.\fEven POKéMON of\nthe same type and\nlevel grow at\ndifferent rates.<DONE>"
+      }
+    ],
+    "_Route17TrainerTips2Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fPress the A or B\nButton to stay in\nplace while on a\nslope.<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wish I had a\nBIKE!<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "I always check\nevery grassy area\nfor new POKéMON.<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Tch!<PROMPT>"
+      }
+    ],
+    "_Route18CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I also collect sea\nPOKéMON on\nweekends!<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "Kurukkoo!\nHow do you like\nmy bird call?<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nhad to bug you!<PROMPT>"
+      }
+    ],
+    "_Route18CooltrainerM3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "This is my fave\nPOKéMON hunting\narea!<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM3BattleText": [
+      {
+        "op": "text",
+        "text": "This is my turf!\nGet out of here!<DONE>"
+      }
+    ],
+    "_Route18CooltrainerM3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Darn!<PROMPT>"
+      }
+    ],
+    "_Route18CyclingRoadSignText": [
+      {
+        "op": "text",
+        "text": "CYCLING ROAD\nNo pedestrians\npermitted!<DONE>"
+      }
+    ],
+    "_Route18Gate1FGuardCyclingRoadUphillText": [
+      {
+        "op": "text",
+        "text": "CYCLING ROAD is\nall uphill from\nhere.<DONE>"
+      }
+    ],
+    "_Route18Gate1FGuardExcuseMeText": [
+      {
+        "op": "text",
+        "text": "Excuse me!<DONE>"
+      }
+    ],
+    "_Route18Gate1FGuardYouNeedABicycleText": [
+      {
+        "op": "text",
+        "text": "You need a BICYCLE\nfor CYCLING ROAD!<DONE>"
+      }
+    ],
+    "_Route18Gate2FLeftBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fPALLET TOWN is in\nthe west!<DONE>"
+      }
+    ],
+    "_Route18Gate2FRightBinocularsText": [
+      {
+        "op": "text",
+        "text": "Looked into the\nbinoculars.\fThere are people\nswimming!<DONE>"
+      }
+    ],
+    "_Route18SignText": [
+      {
+        "op": "text",
+        "text": "ROUTE 18\nCELADON CITY -\nFUCHSIA CITY<DONE>"
       }
     ],
     "_Route1SignText": [
@@ -23247,6 +25943,101 @@
         "program": "Route16SnorlaxReturnedToMountainsText"
       }
     ],
+    "Route17_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route17NoticeSign1Text"
+      },
+      {
+        "call": "text",
+        "program": "Route17TrainerTips1Text"
+      },
+      {
+        "call": "text",
+        "program": "Route17TrainerTips2Text"
+      },
+      {
+        "call": "text",
+        "program": "Route17SignText"
+      },
+      {
+        "call": "text",
+        "program": "Route17NoticeSign2Text"
+      },
+      {
+        "call": "text",
+        "program": "Route17CyclingRoadEndsSignText"
+      }
+    ],
+    "Route18_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route18SignText"
+      },
+      {
+        "call": "text",
+        "program": "Route18CyclingRoadSignText"
+      }
+    ],
+    "Route18Gate1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route18Gate1FGuardExcuseMeText"
+      }
+    ],
+    "Route18Gate2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
     "Route16Gate1F_TextPointers": [
       {
         "call": "handler"
@@ -23343,6 +26134,355 @@
       }
     ],
     "Route12SuperRodHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "Route11_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route11DiglettsCaveSignText"
+      }
+    ],
+    "Route11Gate1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route11Gate1FGuardText"
+      }
+    ],
+    "Route11Gate2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "Route13_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route13TrainerTips1Text"
+      },
+      {
+        "call": "text",
+        "program": "Route13TrainerTips2Text"
+      },
+      {
+        "call": "text",
+        "program": "Route13SignText"
+      }
+    ],
+    "Route14_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route14SignText"
+      }
+    ],
+    "Route15_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route15SignText"
+      }
+    ],
+    "Route15Gate1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "Route15Gate1FGuardText"
+      }
+    ],
+    "Route15Gate2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "FuchsiaCity_TextPointers": [
+      {
+        "call": "text",
+        "program": "FuchsiaCityYoungster1Text"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityGamblerText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityErikText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityYoungster2Text"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityPokemonText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityPokemonText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityPokemonText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityPokemonText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityPokemonText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityPokemonText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCitySignText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCitySignText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCitySafariGameSignText"
+      },
+      {
+        "call": "text",
+        "program": "MartSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityWardensHomeSignText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCitySafariZoneSignText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaCityGymSignText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "FuchsiaMart_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaMartMiddleAgedManText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaMartCooltrainerFText"
+      }
+    ],
+    "FuchsiaBillsGrandpasHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "FuchsiaBillsGrandpasHouseMiddleAgedWomanText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaBillsGrandpasHouseBillsGrandpaText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaBillsGrandpasHouseYoungsterText"
+      }
+    ],
+    "FuchsiaPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaPokecenterRockerText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaPokecenterCooltrainerFText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "FuchsiaMeetingRoom_TextPointers": [
+      {
+        "call": "text",
+        "program": "FuchsiaMeetingRoomSafariZoneWorker1"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaMeetingRoomSafariZoneWorker2"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaMeetingRoomSafariZoneWorker3"
+      }
+    ],
+    "FuchsiaGoodRodHouse_TextPointers": [
       {
         "call": "handler"
       }

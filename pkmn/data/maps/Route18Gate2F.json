@@ -1,0 +1,61 @@
+{
+  "name": "Route18Gate2F",
+  "width": 4,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    52,
+    51,
+    51,
+    53,
+    54,
+    0,
+    0,
+    55,
+    56,
+    59,
+    56,
+    59,
+    58,
+    0,
+    0,
+    57
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 7,
+      "y": 7,
+      "destMap": "Route18Gate1F",
+      "destWarpId": 4
+    }
+  ],
+  "signs": [
+    {
+      "textId": 2,
+      "x": 1,
+      "y": 2,
+      "text": "Looked into the\nbinoculars.\fPALLET TOWN is in\nthe west!"
+    },
+    {
+      "textId": 3,
+      "x": 6,
+      "y": 2,
+      "text": "Looked into the\nbinoculars.\fThere are people\nswimming!"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "cook",
+      "sprite": "cook",
+      "x": 4,
+      "y": 2,
+      "movement": "walk",
+      "dialogue": "",
+      "walkDir": "left_right"
+    }
+  ]
+}

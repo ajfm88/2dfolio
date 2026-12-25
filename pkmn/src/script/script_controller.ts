@@ -92,6 +92,8 @@ export interface ScriptDeps {
   resetPassClock?: () => void;
   /** Records a trainer on the current map as beaten (a script's SetEvent on its bit). */
   setTrainerBeaten?: (npcId: string) => void;
+  /** Set hAutoBGTransferEnabled and the text background transfer host flag. */
+  setAutoBGTransfer?: (enabled: boolean) => void;
   onElevatorFloorSelected?: (floorIndex: number) => void;
 }
 
@@ -781,6 +783,12 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
 
     case 'setSpriteUpdates':
       setSpritesUpdateEnabled(cmd.enabled);
+      advanceScript(activeScript);
+      return runScript(deps, isPass, displayAdvanced);
+
+    case 'setAutoBGTransfer':
+      if (!deps.setAutoBGTransfer) throw new Error('setAutoBGTransfer needs the main script deps');
+      deps.setAutoBGTransfer(cmd.enabled);
       advanceScript(activeScript);
       return runScript(deps, isPass, displayAdvanced);
 

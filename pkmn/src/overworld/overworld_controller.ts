@@ -41,6 +41,7 @@ import '../story/ss_anne_kitchen';
 import '../story/ss_anne';
 import '../story/vermilion_small_houses';
 import '../story/route12_super_rod_house';
+import '../story/fuchsia';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/celadon_gifts';
@@ -54,6 +55,7 @@ import '../story/celadon_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
 import '../story/route16_gate';
+import '../story/route18_gate';
 import '../story/bills_house';
 import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
 import '../story/pokemon_fan_club';
@@ -104,8 +106,11 @@ import { GAME_CORNER_ROCKET_BATTLE, GAME_CORNER_ROCKET_EXIT, gameCornerRocketWon
 import '../story/game_corner_prize_room';
 import { route16Script, ROUTE_16 } from '../story/route16';
 import { ROUTE16_GATE_1F, route16Gate1FScript } from '../story/route16_gate';
+import { ROUTE18_GATE_1F, route18Gate1FScript } from '../story/route18_gate';
 import { route12Script, ROUTE_12 } from '../story/route12';
 import '../story/route12_gate';
+import '../story/route11_gate';
+import '../story/route15_gate';
 
 // ── Types ─────────────────────────────────────────────────────────────
 
@@ -639,6 +644,12 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
 
   if (currentMapName === ROUTE16_GATE_1F) {
     const commands = route16Gate1FScript(getMapScript(ROUTE16_GATE_1F), deps.playerBag,
+      player.mapStepX, player.mapStepY, textContext(deps));
+    return commands ? { type: 'script', commands } : null;
+  }
+
+  if (currentMapName === ROUTE18_GATE_1F) {
+    const commands = route18Gate1FScript(getMapScript(ROUTE18_GATE_1F), deps.playerBag,
       player.mapStepX, player.mapStepY, textContext(deps));
     return commands ? { type: 'script', commands } : null;
   }

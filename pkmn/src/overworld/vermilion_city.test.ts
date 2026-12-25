@@ -66,10 +66,12 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('C1 checkpoint-03 Vermilion City: extracted data', () => {
-  it('extracts the city header with its north connection only; Route 11 is unextracted, so the east edge is border block 67 ($43)', () => {
+  it('extracts the city header with its north and east Route 11 connections and border block 67 ($43)', () => {
     const city = map('VermilionCity');
     expect([city.width, city.height, city.tileset, city.borderBlock]).toEqual([20, 18, 'OVERWORLD', 67]);
-    expect(city.connections).toEqual([{ direction: 'north', mapName: 'Route6', offset: 5 }]);
+    expect(city.connections).toEqual([
+      { direction: 'north', mapName: 'Route6', offset: 5 }, { direction: 'east', mapName: 'Route11', offset: 4 },
+    ]);
   });
 
   it('gives Route 6 exactly one new connection, south to VermilionCity at offset -5', () => {

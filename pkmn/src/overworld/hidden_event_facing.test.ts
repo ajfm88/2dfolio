@@ -78,6 +78,10 @@ const MAP_CONSTANTS: Record<string, string> = {
   ROUTE_10: 'Route10',
   // E1 checkpoint-03: Route 12's hidden Hyper Potion at (2,63).
   ROUTE_12: 'Route12',
+  // F1 checkpoint-04a: Route 17's five hidden items from hidden_item_coords.asm.
+  ROUTE_17: 'Route17',
+  // F1 checkpoint-03: Fuchsia Pokecenter PC and left-facing bench (hidden_events.asm:532-535).
+  FUCHSIA_POKECENTER: 'FuchsiaPokecenter',
   // D2 checkpoint-01: Lavender's Center bench/PC and Mr. Fuji's three magazine shelves.
   LAVENDER_POKECENTER: 'LavenderPokecenter',
   MR_FUJIS_HOUSE: 'MrFujisHouse',
@@ -137,6 +141,18 @@ describe('hidden-event data', () => {
       }
       if (map === 'RocketHideoutB4F') {
         expect(ours).toEqual(['25,1']); // hidden Super Potion at data/events/hidden_events.asm's row.
+        continue;
+      }
+      if (map === 'Route11') {
+        expect(ours).toEqual(['48,5']); // the Escape Rope is indexed by data/events/hidden_item_coords.asm.
+        continue;
+      }
+      if (map === 'Route13') {
+        expect(ours).toEqual(['1,14', '16,13']); // both hidden items are indexed by data/events/hidden_item_coords.asm.
+        continue;
+      }
+      if (map === 'Route15Gate2F') {
+        expect(ours).toEqual(['1,2']); // Route15GateLeftBinoculars in data/events/hidden_events.asm.
         continue;
       }
       expect([map, ours]).toEqual([map, constant ? pret[constant].map(e => `${e.x},${e.y}`) : []]);

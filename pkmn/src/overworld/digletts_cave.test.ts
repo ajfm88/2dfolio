@@ -9,7 +9,6 @@ import { A, POKEDEX_ORDER } from '../battle/battle_state';
 import { getMapPalette } from '../renderer/palettes';
 import { getActivePalette } from '../renderer/renderer';
 import * as audio from '../audio';
-import * as text from '../text';
 import type { Direction } from '../core';
 import type { SaveData } from '../save';
 import type { TextBox } from '../text';
@@ -89,6 +88,54 @@ it('walks the cave end to end using real collision and ordinary steps, then take
   await step('up'); expect(host.gameMap.mapData?.name).toBe('DiglettsCaveRoute11');
 });
 
+it('walks from Route 2 through the cave to Route 11 and back through the cave to Route 2', async () => {
+  await world('Route2', 12, 10); host.ow.encounterCooldown = 255;
+  await step('up');
+  expect(host.gameMap.mapData?.name).toBe('DiglettsCaveRoute2');
+  for (const direction of ['up', 'up', 'right', 'right', 'up'] as const) await step(direction);
+  expect(host.gameMap.mapData?.name).toBe('DiglettsCave');
+  host.ow.encounterCooldown = 255;
+
+  const queue: [number, number, Direction[]][] = [[host.player.mapStepX, host.player.mapStepY, []]];
+  const startKey = `${host.player.mapStepX},${host.player.mapStepY}`;
+  const seen = new Set([startKey]); let path: Direction[] | undefined;
+  for (let i = 0; i < queue.length; i++) {
+    const [x, y, previous] = queue[i];
+    if (x === 37 && y === 32) { path = previous; break; }
+    for (const [direction, dx, dy] of directions) {
+      const nx = x + dx, ny = y + dy, key = `${nx},${ny}`;
+      if (seen.has(key) || !host.gameMap.isWalkable(nx * 2, ny * 2) || host.gameMap.getWarpAt(nx * 2, ny * 2)) continue;
+      const from = host.gameMap.getTileAt(x * 2, y * 2 + 1), to = host.gameMap.getTileAt(nx * 2, ny * 2 + 1);
+      if ((from === 5 && [0x20, 0x41, 0x2a, 0x21].includes(to)) || (to === 5 && [0x20, 0x41, 0x2a, 0x21].includes(from))) continue;
+      seen.add(key); queue.push([nx, ny, [...previous, direction]]);
+    }
+  }
+  expect(path).toBeDefined();
+  for (const direction of path!) await step(direction);
+  await step('up');
+  expect(host.gameMap.mapData?.name).toBe('DiglettsCaveRoute11');
+  await step('down'); await step('down'); await step('left'); await step('down');
+  expect(host.gameMap.mapData?.name).toBe('Route11');
+
+  for (let n = 0; n < 60 && (host.player.isBusy || host.player.mapStepY !== 6); n++) tick();
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 6]);
+  await step('up');
+  expect(host.gameMap.mapData?.name).toBe('DiglettsCaveRoute11');
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([2, 7]);
+  for (let n = 0; n < 30; n++) tick();
+  for (const direction of ['right', 'up', 'right', 'up', 'up'] as const) await step(direction);
+  expect(host.gameMap.mapData?.name).toBe('DiglettsCave');
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([37, 31]);
+  await step('down');
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([37, 32]);
+  const opposite: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+  for (const direction of [...path!].reverse()) await step(opposite[direction]);
+  expect(host.gameMap.mapData?.name).toBe('DiglettsCaveRoute2');
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 4]);
+  for (const direction of ['down', 'left', 'left', 'down', 'down'] as const) await step(direction);
+  expect(host.gameMap.mapData?.name).toBe('Route2');
+});
+
 it('talks to the gambler through the real DisplayTextID program binding', async () => {
   await world('DiglettsCaveRoute11', 2, 4); host.player.direction = 'up';
   const display = vi.spyOn(main.textBox, 'show');
@@ -144,27 +191,16 @@ it('reads all ten cartridge encounter slots and the rate boundary, without encou
   }
 });
 
-it.each([2, 3])('failed Route11 outside exit at x=%i preserves the source map/palette/NPCs and permits walking back', async x => {
+it.each([2, 3])('leaves the Route11 cave entrance at x=%i and lands on Route 11', async x => {
   await world('DiglettsCaveRoute11', x, 6); host.player.direction = 'down';
-  const oldMap = host.gameMap.mapData, oldTiles = host.gameMap.tileset, oldNpcs = host.overworldDeps().npcs;
-  const borderPalettes: string[] = [], reload = text.reloadBorderTiles;
-  const border = vi.spyOn(text, 'reloadBorderTiles').mockImplementation(async () => {
-    borderPalettes.push(getActivePalette());
-    await reload();
-  });
-  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
   await step('down');
-  // Door mat is a non-instant warp: pressing into the boundary invokes CheckWarpsCollision.
-  for (let n = 0; n < 50 && !warning.mock.calls.length; n++) { tick(['down']); if (host.state === 'transition') await settle(); }
-  expect(warning).toHaveBeenCalledWith('Map "Route11" not found, staying on current map');
-  expect(host.state).toBe('overworld'); expect(host.gameMap.mapData).toBe(oldMap);
-  expect(host.gameMap.tileset).toBe(oldTiles); expect(host.overworldDeps().npcs).toBe(oldNpcs);
-  expect(getActivePalette()).toBe('CAVE'); expect(host.fade).toBe(0);
-  expect(border).toHaveBeenCalledTimes(2); // destination attempt, then source-palette restoration
-  expect(borderPalettes).toEqual(['ROUTE', 'CAVE']); // reload must use the restored palette
-  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([x, 7]);
+  for (let n = 0; n < 50 && host.gameMap.mapData?.name !== 'Route11'; n++) { tick(['down']); if (host.state === 'transition') await settle(); }
+  expect(host.state).toBe('overworld'); expect(host.gameMap.mapData?.name).toBe('Route11');
+  expect(getActivePalette()).toBe('ROUTE'); expect(host.fade).toBe(0);
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 5]);
+  for (let n = 0; n < 60 && (host.player.isBusy || host.player.mapStepY !== 6); n++) tick();
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 6]);
   expect(host.pikachuFollower.visible).toBe(true);
-  await step('up'); expect([host.player.mapStepX, host.player.mapStepY]).toEqual([x, 6]);
 });
 
 it.each(['DiglettsCave', 'DiglettsCaveRoute11'])('saves and continues %s at the saved position with palette, party and map data', async name => {
@@ -180,9 +216,9 @@ it.each(['DiglettsCave', 'DiglettsCaveRoute11'])('saves and continues %s at the 
   expect(host.playerParty[0].species.id).toBe(25); expect(host.pikachuFollower.visible).toBe(true);
 });
 
-it('provides both debug entries at their real ladder indices without a Route11 exterior entry', () => {
+it('provides the cave debug entries and the new Route11 exterior entry', () => {
   const source = readFileSync('src/debug.ts', 'utf8');
   expect(source).toContain('map: \'DiglettsCave\', warpId: 0');
   expect(source).toContain('map: \'DiglettsCaveRoute11\', warpId: 2');
-  expect(source).not.toMatch(/map: ['"]Route11['"]/);
+  expect(source).toContain("map: 'Route11', warpId: 0, stepPos: { x: 5, y: 5 }");
 });

@@ -14,6 +14,7 @@ import { displayTextID, getTextHandler } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';
 import { gameCornerHiddenEventScript } from './game_corner';
 import { vermilionGymTrashCanText } from './vermilion_gym_trash';
+import { POKEDEX_ORDER } from '../battle/battle_state';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
 
@@ -187,6 +188,20 @@ function buildFossilScript(picture: MonPopupPicture, program: string): ScriptCom
   return buildMonPopupScript(picture, program);
 }
 
+/** Route15GateLeftBinoculars (route_15_binoculars.asm): close the text, play ARTICUNO's cry, show the pop-up, then clear hAutoBGTransferEnabled. */
+function buildRoute15GateLeftBinocularsScript(): ScriptCommand[] {
+  const articuno = POKEDEX_ORDER.indexOf(144) + 1;
+  if (articuno === 0) throw new Error('ARTICUNO is missing from the Pokédex order');
+  return [
+    ...displayTextID([
+      { type: 'printText', program: 'Route15UpstairsBinocularsText', box: 'keep' },
+    ], { autoBox: true }),
+    { type: 'playCry', species: articuno },
+    { type: 'monSpritePopup', picture: { url: '/gfx/sprites/front/144.png', dimensions: 0x66 } },
+    { type: 'setAutoBGTransfer', enabled: false },
+  ];
+}
+
 /** Build script commands for scripted hidden events. Returns null if no script. */
 export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext, argument?: number): ScriptCommand[] | null {
   if (scriptId === 'HIDDEN_COINS' || scriptId === 'START_SLOT_MACHINE')
@@ -224,6 +239,7 @@ export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext,
   }
   if (scriptId === 'AERODACTYL_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilaerodactyl.png', dimensions: 0x77 }, 'AerodactylFossilText');
   if (scriptId === 'KABUTOPS_FOSSIL') return buildFossilScript({ url: '/gfx/sprites/front/fossilkabutops.png', dimensions: 0x66 }, 'KabutopsFossilText');
+  if (scriptId === 'ROUTE15_GATE_LEFT_BINOCULARS') return buildRoute15GateLeftBinocularsScript();
   if (scriptId === 'FAN_CLUB_PICTURE_1') return buildMonPopupScript({ url: '/gfx/sprites/front/78.png', dimensions: 0x77 }, 'FanClubPicture1Text');
   if (scriptId === 'FAN_CLUB_PICTURE_2') return buildMonPopupScript({ url: '/gfx/sprites/front/22.png', dimensions: 0x77 }, 'FanClubPicture2Text');
   return null;

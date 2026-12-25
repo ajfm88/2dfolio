@@ -133,7 +133,9 @@ Without the adapter the existing engine behavior is unchanged. The production im
   Only names in neither id table retain the id-less replace-all path (debug `_playSFX` today).
   Both texts run only in battle today, so there is no audible change or play-test.
   Earlier data trace: `notes/101-v5g1-plan.md` §2; current table/lookup: note 103 §2–§3.
-- **Map music**: `MAP_MUSIC` in `main.ts` (from `data/maps/songs.asm`);
+- **Map music**: `MAP_MUSIC` in `main.ts` (from `data/maps/songs.asm`); F1 adds Route17's
+  `routes3` walking song, and the shared default-music selector requests `bikeriding`
+  while `wWalkBikeSurfState` is 1;
   `playMapMusic()` routes through DF's song/bank comparison (battle returns force a restart). Every new map needs an
   entry. The door sound needs no map list: since V5g3 checkpoint-01 it reads the tile under the player
   (`overworld/map_change_sound.ts`).

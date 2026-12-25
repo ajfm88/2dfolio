@@ -5,6 +5,11 @@
   "tileset": "OVERWORLD",
   "connections": [
     {
+      "direction": "south",
+      "mapName": "Route17",
+      "offset": 0
+    },
+    {
       "direction": "east",
       "mapName": "CeladonCity",
       "offset": -4

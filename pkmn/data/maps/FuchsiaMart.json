@@ -1,0 +1,83 @@
+{
+  "name": "FuchsiaMart",
+  "width": 4,
+  "height": 4,
+  "tileset": "MART",
+  "connections": [],
+  "blocks": [
+    18,
+    19,
+    19,
+    9,
+    37,
+    15,
+    20,
+    20,
+    24,
+    25,
+    21,
+    21,
+    23,
+    26,
+    11,
+    15
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 0,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right",
+      "shopItems": [
+        "ULTRA_BALL",
+        "GREAT_BALL",
+        "HYPER_POTION",
+        "REVIVE",
+        "FULL_HEAL",
+        "SUPER_REPEL"
+      ]
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "middle_aged_man",
+      "sprite": "middle_aged_man",
+      "x": 4,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Do you have a\nSAFARI ZONE flag?\fWhat about cards\nor calendars?"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "cooltrainer_f",
+      "sprite": "cooltrainer_f",
+      "x": 6,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "Did you try X\nSPEED? It speeds\nup a POKéMON in\nbattle!",
+      "walkDir": "up_down"
+    }
+  ]
+}

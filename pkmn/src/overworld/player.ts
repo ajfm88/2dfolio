@@ -1,7 +1,7 @@
 import type { Direction } from '../core';
 import { TILE_SIZE } from '../core';
 import { drawSprite, loadSprite, getCtx, getScale } from '../renderer';
-import { isHeld, isPassPressed } from '../input';
+import { isHeld, isPassPressed, joyHeld } from '../input';
 import { GameMap } from './map';
 import type { Npc } from './npc';
 import { playSFX, isSfxPlaying } from '../audio';
@@ -17,7 +17,7 @@ import {
 import type { CollisionSprite } from './sprite_collision';
 import { setSpriteIndex } from './sprite_index';
 import { landTilePairCollision } from './tile_pair_collision';
-import { isBikeRiding } from './bicycle';
+import { bikeSpeedupAllowed, isBikeRiding } from './bicycle';
 import { decodeRle, SimulatedJoypad } from './simulated_joypad';
 import { rotateSpinnerFacing } from './spinners';
 
@@ -74,6 +74,8 @@ export class Player {
   private shadowCanvas: HTMLCanvasElement | null = null;
   private fishingYOffset: 0 | 1 = 0;
   private fishingAnimationActive = false;
+  /** Current map header name for DoBikeSpeedup, including scripted movement passes. */
+  private currentMapName = '';
 
   /** True for the pass that completed a step. */
   justFinishedStep = false;
@@ -408,6 +410,7 @@ export class Player {
   /** GetSimulatedInput: the remaining index gates the entire land-collision check. */
   simulatedPass(entry: Direction | null, collide: boolean, updateSprites: () => void,
     gameMap: GameMap, npcs: Npc[], sprites?: () => readonly CollisionSprite[], npcMovementScript = false): void {
+    this.currentMapName = gameMap.mapData?.name ?? '';
     if (collide) this.update(gameMap, npcs, entry, updateSprites, sprites, npcMovementScript);
     else this.runPass(entry, true, () => 'walk', updateSprites, npcMovementScript);
   }
@@ -442,6 +445,7 @@ export class Player {
     sprites?: () => readonly CollisionSprite[],
     npcMovementScript = false,
   ): void {
+    this.currentMapName = gameMap.mapData?.name ?? '';
     let input: Direction | null;
     if (this.isLanding) {
       input = null;
@@ -507,7 +511,8 @@ export class Player {
     updateSprites: () => void, npcMovementScript = false): void {
     const startX = this.x;
     const startY = this.y;
-    this.walk.pass(input, simulated, check, updateSprites, isBikeRiding(), npcMovementScript);
+    const bikeSpeedup = isBikeRiding() && bikeSpeedupAllowed(this.currentMapName, joyHeld());
+    this.walk.pass(input, simulated, check, updateSprites, bikeSpeedup, npcMovementScript);
     const w = this.walk;
     this.justStartedStep = w.startedStep;
     this.justFinishedStep = w.finishedStep;
