@@ -59,13 +59,17 @@ describe('static/ export: asset keys', () => {
   // F1 checkpoint-01 adds Route11 and its two gate maps (440 -> 443); checkpoint-02 adds Routes13-15 and both gates (+5).
   // F1 checkpoint-03 adds Fuchsia City and five in-scope buildings (+6).
   // F1 checkpoint-04a adds maps/Route17.json (+1); 04b adds Route18 and both gate floors (+3).
+  // F1 checkpoint-05 adds maps/FuchsiaGym.json (+1); F2 checkpoint-01 adds the Gate and Center (+2).
   it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 463 : 462);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 466 : 465);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/Daycare.json');
     expect(extracted.jsonData).toHaveProperty('maps/CeladonGym.json');
+    expect(extracted.jsonData).toHaveProperty('maps/FuchsiaGym.json');
+    expect(extracted.jsonData).toHaveProperty('maps/SafariZoneGate.json');
+    expect(extracted.jsonData).toHaveProperty('maps/SafariZoneCenter.json');
     expect(extracted.jsonData).toHaveProperty('maps/GameCorner.json');
     expect(extracted.jsonData).toHaveProperty('maps/GameCornerPrizeRoom.json');
     expect(extracted.jsonData).toHaveProperty('maps/RocketHideoutB2F.json');

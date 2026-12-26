@@ -1,4 +1,4 @@
-export { updateInput, isHeld, isPressed, setKey, readJoypad, syncJoypadRead, isPassPressed, PAD, joyHeld,
+export { updateInput, isHeld, isPressed, setKey, readJoypad, syncJoypadRead, isPassPressed, PAD, joyHeld, joyHeldAtRead,
   forceJoypadDownIfIdle } from './input';
 export { initTouchControls } from './touch';
 export { setJoyIgnore, joyIgnore, joyIgnored } from './joy_ignore';

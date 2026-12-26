@@ -766,10 +766,18 @@ describe('C2 Cook7, trash and Dock scripts', () => {
     expect([hasFlag('STARTED_WALKING_OUT_OF_DOCK'), hasFlag('WALKED_OUT_OF_DOCK'), host.gameMap.numberOfWarps])
       .toEqual([true, false, 2]);
     expect(playMusic).not.toHaveBeenCalled();
+    const sounds = vi.spyOn(audio, 'playSFX').mockResolvedValue();
+    host.startScript(commands);
+    await driveUntil(() => host.gameMap.mapData?.name === 'VermilionCity' && host.state === 'overworld'
+      && !getActiveScript() && host.player.mapStepY === 29, 300);
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([18, 29]);
+    expect(sounds.mock.calls.map(([name]) => name).filter(name => name === 'collision' || name === 'go_outside'))
+      .toEqual(['collision', 'go_outside']);
   });
 
-  it('leaves on two Dock UP presses, overwrites the pending third in Vermilion, then marks a later Dock visit', async () => {
+  it('the third Dock UP collides into Vermilion, then the city runs its own entry movement', async () => {
     await world('VermilionDock', 14, 2, [mon(25, 45)]);
+    const sounds = vi.spyOn(audio, 'playSFX').mockResolvedValue();
     host.player.direction = 'up';
     setFlag('GOT_HM01');
     host.ow.destinationWarpId = 1;
@@ -799,7 +807,9 @@ describe('C2 Cook7, trash and Dock scripts', () => {
     expect([host.player.mapStepX, host.player.mapStepY, host.ow.destinationWarpId]).toEqual([18, 29, 5]);
     expect(host.ow.curMapLoaded2).toBe(false); // EnterMap bit was consumed by the left-ship callback.
     expect(hasFlag('WALKED_PAST_GUARD_AFTER_SS_ANNE_LEFT')).toBe(true);
-    expect(hasFlag('WALKED_OUT_OF_DOCK')).toBe(false); // The third pending UP was replaced by the city's two.
+    expect(sounds.mock.calls.map(([name]) => name).filter(name => name === 'collision' || name === 'go_outside'))
+      .toEqual(['collision', 'go_outside']); // wJoyIgnore masks the Dock's simulated UP at the end-step check.
+    expect(hasFlag('WALKED_OUT_OF_DOCK')).toBe(false); // The third Dock UP itself collides; the city owns its later movement.
 
     await host.handleWarpLoad('VermilionDock', 0);
     await host.finishFade();

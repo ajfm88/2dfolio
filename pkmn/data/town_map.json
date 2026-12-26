@@ -864,6 +864,11 @@
       "y": 13,
       "name": "FUCHSIA CITY"
     },
+    "FuchsiaGym": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
     "FuchsiaMart": {
       "x": 8,
       "y": 13,
@@ -888,6 +893,16 @@
       "x": 8,
       "y": 13,
       "name": "FUCHSIA CITY"
+    },
+    "SafariZoneGate": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneCenter": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
     },
     "Route11": {
       "x": 12,
@@ -1200,11 +1215,6 @@
       "name": "SAFARI ZONE"
     },
     "SafariZoneWest": {
-      "x": 8,
-      "y": 12,
-      "name": "SAFARI ZONE"
-    },
-    "SafariZoneCenter": {
       "x": 8,
       "y": 12,
       "name": "SAFARI ZONE"

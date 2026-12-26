@@ -113,6 +113,7 @@ export type ScriptAction =
   | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
   | { type: 'startWildBattle'; species: string | number; level: number }
   | { type: 'warp'; map: string; warpId: number }
+  | { type: 'overworldCollisionWarp'; map: string; warpId: number; sourceMap: string; sourceWarpId: number }
   | { type: 'openStartMenu' }
   | { type: 'townMap' }
   | { type: 'displayPokedex'; species: number }
@@ -124,6 +125,7 @@ export type ScriptAction =
 let activeScript: ScriptRunner | null = null;
 let fieldScreen: FieldScreenSnapshot | undefined;
 let scriptSound: { name: string; played: boolean; waitForCurrent: boolean; waitForFinish: boolean } | null = null;
+let scriptSafariPa = false;
 let scriptCry: ReturnType<typeof playCry> | null = null;
 let scriptPikachuClip: { number: number; ready: boolean; iterator: Generator<void, void> | null; error?: unknown } | null = null;
 let scriptDisplayWaiting = false;
@@ -185,6 +187,7 @@ let pendingPikachuSpawnState: PikachuSpawnState | null = null;
 let savedPikachuFacing: Direction | null = null;
 // pushPlayer: one simulated joypad step in progress
 let scriptPush: { dir: Direction; started: boolean; releaseJoyIgnore: boolean } | null = null;
+let cancelPushSequenceRemainder = false;
 // moveParallel: the player's presses, waiting for the NPC to begin its step `fromNpcStep`
 let scriptParallel: { playerPath: Direction[]; fromNpcStep: number; playerStarted: boolean } | null = null;
 let pikachuDrawingDisabled = false; // DisablePikachuOverworldSpriteDrawing / Enable counterpart
@@ -305,6 +308,7 @@ export function initScript(commands: ScriptCommand[]): void {
   npcCloseFacings.clear();
   activeScript = createScript(commands);
   scriptSound = null;
+  scriptSafariPa = false;
   scriptCry?.return();
   scriptCry = null;
   scriptPikachuClip = null;
@@ -344,12 +348,18 @@ export function initScript(commands: ScriptCommand[]): void {
   savedPikachuFacing = null;
   setOpeningSpriteUpdates(true);
   scriptPush = null;
+  cancelPushSequenceRemainder = false;
   scriptParallel = null;
   pikachuDrawingDisabled = false;
   scriptJigglypuffSpin = null;
   scriptAfterHealingMachine = false;
   elevatorShakeRunner = null;
   elevatorBackgroundScrollY = 0;
+}
+
+/** PlayerStepOutFromDoor cancels the rest of a simulated movement stream on non-door warps. */
+export function cancelRemainingPushPlayerCommandsAfterWarp(): void {
+  if (scriptPush) cancelPushSequenceRemainder = true;
 }
 
 /**
@@ -477,8 +487,12 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     return runScript(deps, isPass, displayAdvanced);
   }
   // Only the button wait and Hold read Joypad. Sound/copy waits freeze the world without reads.
-  if (scriptSound || scriptClosingText) {
-    if (scriptSound) {
+  if (scriptSafariPa || scriptSound || scriptClosingText) {
+    if (scriptSafariPa) {
+      if (channelSoundId(5) !== 0xb9) return null;
+      scriptSafariPa = false;
+    }
+    else if (scriptSound) {
       if (!scriptSound.played) {
         if (scriptSound.waitForCurrent && !isSoundFinished()) return null;
         playSFX(scriptSound.name);
@@ -608,11 +622,36 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
   // pushPlayer: the player's own overworld step with the joypad simulated — it walks,
   // hops a ledge, or bumps (collision SFX) exactly as a held button would
   if (scriptPush) {
+    // A simulated press that collides while the player stands on a warp takes the same
+    // path as a held button (home/overworld.asm:210-221): ExtraWarpCheck, function 1
+    // (IsPlayerFacingEdgeOfMap) or function 2 (IsWarpTileInFrontOfPlayer) by tileset and
+    // map, then CheckWarpsCollision, with no completed step. This handles both the
+    // Safari entry's third UP and the Gate worker's one-UP "leaving early" NO path.
+    const pushGameMap = deps.gameMap;
+    if (!scriptPush.started && pushGameMap.mapData
+      && pushGameMap.getWarpAt(player.tileX, player.tileY)
+      && (pushGameMap.usesFunction1WarpCheck()
+        ? pushGameMap.isFacingOutOfMap(player.tileX, player.tileY, scriptPush.dir)
+        : pushGameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, scriptPush.dir))) {
+      scriptPush.started = true;
+      player.update(deps.gameMap, npcs, scriptPush.dir, sprites, () => spriteTable(player, npcs, pikachuFollower));
+      record();
+      const warp = pushGameMap.getWarpAt(player.tileX, player.tileY);
+      if (player.justCollided && warp) {
+        return { type: 'overworldCollisionWarp', map: warp.destMap, warpId: warp.destWarpId,
+          sourceMap: pushGameMap.mapData.name, sourceWarpId: pushGameMap.getWarpIndexAt(player.tileX, player.tileY) };
+      }
+      return player.justFinishedStep ? { type: 'overworldStep' } : null;
+    }
     if (scriptPush.started && !player.isBusy) {
       player.finishLanding();
       if (scriptPush.releaseJoyIgnore) setJoyIgnore('none');
       scriptPush = null;
       advanceScript(activeScript);
+      if (cancelPushSequenceRemainder) {
+        cancelPushSequenceRemainder = false;
+        while (activeScript && activeScript.commands[activeScript.index]?.type === 'pushPlayer') advanceScript(activeScript);
+      }
       return null;
     }
     const input = scriptPush.started ? null : scriptPush.dir;
@@ -809,6 +848,10 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       stopAllMusic();
       advanceScript(activeScript);
       break;
+    case 'safariZonePA':
+      scriptSafariPa = true;
+      void playMusicSfx('safari_zone_pa');
+      return null;
     case 'elevatorShake': {
       if (!elevatorShakeRunner) {
         const config = elevatorConfig(deps.gameMap.mapData?.name);

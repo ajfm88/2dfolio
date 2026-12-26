@@ -406,13 +406,13 @@
     {
       "x": 18,
       "y": 3,
-      "destMap": "UnknownMap_156",
+      "destMap": "SafariZoneGate",
       "destWarpId": 0
     },
     {
       "x": 5,
       "y": 27,
-      "destMap": "UnknownMap_157",
+      "destMap": "FuchsiaGym",
       "destWarpId": 0
     },
     {

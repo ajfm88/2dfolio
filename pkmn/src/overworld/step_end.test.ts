@@ -5,10 +5,16 @@ import { PlayerWalk } from './walk_pace';
 import { getPikachuHappiness, getPikachuMood, restorePikachuHappiness, updatePikachuWalking } from '../pikachu/pikachu_happiness';
 
 describe('step-end checks (home/overworld.asm)', () => {
-  it('counts, updates Pikachu, rolls, then checks warps and connections', () => {
+  it('checks Safari after counting and before Pikachu, poison, and encounters', () => {
     const calls: StepEndCheck[] = [];
     runStepEnd(false, stage => { calls.push(stage); return null; });
-    expect(calls).toEqual(['count', 'pikachu', 'poison', 'encounter', 'warp', 'connection']);
+    expect(calls).toEqual(['count', 'safari', 'pikachu', 'poison', 'encounter', 'warp', 'connection']);
+  });
+
+  it('checks Safari on simulated steps before warp and connection', () => {
+    const calls: StepEndCheck[] = [];
+    runStepEnd(true, stage => { calls.push(stage); return null; });
+    expect(calls).toEqual(['safari', 'warp', 'connection']);
   });
 
   it('a battle precedes transitions, and a warp precedes a connection', () => {
@@ -33,7 +39,7 @@ describe('step-end checks (home/overworld.asm)', () => {
       }
     }
     expect(boundaries).toEqual([8, 16]);
-    expect(calls).toEqual(['warp', 'connection', 'warp', 'connection']);
+    expect(calls).toEqual(['safari', 'warp', 'connection', 'safari', 'warp', 'connection']);
     expect(player.landedHop).toBe(true);
   });
 

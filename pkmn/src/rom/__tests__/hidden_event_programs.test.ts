@@ -74,7 +74,8 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(predef).toBeNull();
           expect(event!.scriptId).toBe(map.name === 'CeruleanGym' ? 'CERULEAN_GYM_STATUES' :
             map.name === 'VermilionGym' ? 'VERMILION_GYM_STATUES' :
-              map.name === 'CeladonGym' ? 'CELADON_GYM_STATUES' : 'PEWTER_GYM_STATUES');
+              map.name === 'CeladonGym' ? 'CELADON_GYM_STATUES' :
+                map.name === 'FuchsiaGym' ? 'FUCHSIA_GYM_STATUES' : 'PEWTER_GYM_STATUES');
           continue;
         }
         if (label === 'AerodactylFossil' || label === 'KabutopsFossil') {

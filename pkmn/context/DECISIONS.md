@@ -2591,6 +2591,36 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      04 Cycling Road and Route 18 (may split 04a/04b); 05 Koga's Gym; 06 the user's walkthrough. (5) **Out of F1:**
      the Safari Zone Gate and Safari Zone, the Warden's House (HM04), the Route 16 Fly House (HM02), SURF and Route 19.
 
+218. **F1 (Routes to Fuchsia + Koga) is complete** (user, 2026-12-24; note 368 §34). Every checkpoint passed review
+     after Claude's close-outs: 01 Route 11 and its gate, Diglett's Cave's east exit, GURIO and the ITEMFINDER; 02
+     Routes 13–15 and Route 15's gate, thirty trainers, TM RAGE and EXP.ALL; 03 Fuchsia City with its Mart,
+     Pokécenter, Bill's Grandpa's House, Meeting Room and Good Rod House, the five Pokédex signs and the GOOD ROD; 04a
+     Cycling Road's forced bicycle and Route 17; 04b Route 18, its gate and SPIKE; 05 Koga's Gym, the Soul Badge and
+     TM06. 150 runtime-wired maps. The user's walkthrough passed with five findings, fixed the same day (§29–§33): the
+     bike speedup latches `hJoyHeld` and saved positions round to whole squares; the fishing pose is coloured with the
+     player's sheets on every map load; the upstairs binoculars call `PrintText`'s own box; ARTICUNO's pop-up is 7×7;
+     `DisplayTextIDInit` turns the BG transfer back on. Still out: the Safari Zone Gate and Safari Zone, the Warden's
+     House (HM04), the Route 16 Fly House (HM02), SURF and Route 19 (F2/H).
+
+219. **F2 keeps F1's roles; five checkpoints and the walkthrough** (Claude, 2026-12-24; note 381).
+     (1) **Roles:** as #217. (2) **Bar:** #206, frame-level (#198). (3) **Scope:** twelve maps (the Safari Zone Gate,
+     its four areas and four rest houses, the Secret House, the Warden's House, the Route 16 Fly House; 150 → 162);
+     the Safari game with Yellow's low-cost admission, wired to the battle engine's existing Safari battle; the
+     GOLD TEETH, HM02, HM03, HM04; field STRENGTH with general boulder pushing, field SURF with water movement and
+     the surfing-Pikachu branch, field FLY with the town-visited flags, field SOFTBOILED (#207). (4) **Path
+     (Claude):** 01 the Safari game (gate and Center); 02 the rest of the Safari Zone and HM03; 03 the Warden and
+     STRENGTH; 04 SURF and SOFTBOILED; 05 FLY and the Fly House; 06 the user's walkthrough. (5) **Out of F2:**
+     Route 19 and every map past a water edge (H), Seafoam's boulders and current (H), Victory Road (I).
+     (6) **Answered:** town-visited flags for saves made before F2 come from their story state (#220).
+
+220. **Saves made before F2 get their town-visited flags from their own story state** (user, 2026-12-24, on
+     Claude's recommendation; note 381 §1.7, call 1). The cartridge sets `wTownVisitedFlag` every time a town loads
+     (`MarkTownVisitedAndLoadToggleableObjects`), so a real cartridge at this point has every town the player
+     entered. Saves from before F2 carry no flags. When a save without the field loads, the towns its saved state
+     proves were visited (events, defeated trainers, toggled objects, the saved map) get their flags, once; towns
+     with no proof stay unset. Saves written after F2 always carry the field. Not a gameplay change: it restores
+     the state the cartridge would hold. FLY's checkpoint (05) implements it.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

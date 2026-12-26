@@ -28,7 +28,8 @@ const CURRENT_MAPS = [
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
-    'FuchsiaCity', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
+  'FuchsiaCity', 'FuchsiaGym', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
+  'SafariZoneGate', 'SafariZoneCenter',
     'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
   'VermilionGym', 'CeladonGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
@@ -98,6 +99,8 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   FuchsiaPokecenter: ['nurse', 'rocker', 'cooltrainer_f', 'link_receptionist', 'chansey'],
   FuchsiaMeetingRoom: ['safari_zone_worker', 'safari_zone_worker', 'safari_zone_worker'],
   FuchsiaGoodRodHouse: ['fishing_guru'],
+  SafariZoneGate: ['safari_zone_worker', 'safari_zone_worker'],
+  SafariZoneCenter: ['poke_ball'],
   PewterNidoranHouse: ['monster', 'little_boy', 'middle_aged_man'],
   PewterMart: ['clerk', 'youngster', 'super_nerd'],
   PewterSpeechHouse: ['gambler', 'youngster'],
@@ -108,6 +111,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   CeruleanGym: ['brunette_girl', 'cooltrainer_f', 'swimmer', 'gym_guide'],
   VermilionGym: ['rocker', 'gentleman', 'super_nerd', 'sailor', 'gym_guide'],
   CeladonGym: ['silph_worker_f', 'cooltrainer_f', 'beauty', 'cooltrainer_f', 'beauty', 'cooltrainer_f', 'beauty', 'cooltrainer_f'],
+  FuchsiaGym: ['silph_worker_m', 'rocker', 'rocker', 'rocker', 'rocker', 'rocker', 'rocker', 'gym_guide'],
   GameCorner: ['beauty', 'clerk', 'middle_aged_man', 'beauty', 'fishing_guru', 'middle_aged_woman', 'gym_guide', 'gambler', 'middle_aged_man', 'fishing_guru', 'rocket'],
   RocketHideoutB1F: ['rocket', 'rocket', 'rocket', 'rocket', 'rocket', 'poke_ball', 'poke_ball'],
   RocketHideoutB2F: ['rocket', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
@@ -251,6 +255,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   Route13: 9, Route14: 9, Route15: 9, Route15Gate1F: 2, Route15Gate2F: 2,
   // F1 checkpoint-03: Fuchsia City uses its outdoor set; each building includes Pikachu plus distinct walking sprites.
   FuchsiaCity: 9, FuchsiaMart: 4, FuchsiaBillsGrandpasHouse: 4, FuchsiaPokecenter: 6, FuchsiaMeetingRoom: 2, FuchsiaGoodRodHouse: 2,
+  SafariZoneGate: 2, SafariZoneCenter: 1,
   Route12: 9, Route12Gate1F: 2, Route12Gate2F: 2, Route12SuperRodHouse: 2,
   CeladonMansion1F: 4, CeladonMansion2F: 1, CeladonMansion3F: 5, CeladonMansionRoof: 1, CeladonMansionRoofHouse: 2,
   // D3 checkpoint-04: Pikachu plus the distinct walking pictures on each store floor.
@@ -258,7 +263,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeladonMart1F: 2, CeladonMart2F: 4, CeladonMart3F: 4, CeladonMart4F: 4, CeladonMartRoof: 3, CeladonMart5F: 4, CeladonMartElevator: 1,
   CeladonPokecenter: 6, CeladonDiner: 6, CeladonChiefHouse: 4, CeladonHotel: 4,
   VermilionPokecenter: 6, VermilionMart: 4,
-  VermilionGym: 6, CeladonGym: 4,
+  VermilionGym: 6, CeladonGym: 4, FuchsiaGym: 4,
   // C2 upper decks: Pikachu plus each distinct walking picture. Cabins share pictures across repeated objects.
   VermilionDock: 1, SSAnne1F: 3, SSAnne2F: 3, SSAnne3F: 2, SSAnneB1F: 1, SSAnneBow: 4,
   SSAnneKitchen: 2, SSAnneCaptainsRoom: 2, SSAnne1FRooms: 8, SSAnne2FRooms: 8, SSAnneB1FRooms: 5,

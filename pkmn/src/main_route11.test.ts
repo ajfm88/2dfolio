@@ -323,18 +323,18 @@ it('preserves GURIO decline and wrong-party refusals without setting his trade b
   expect(getCompletedTradeFlags()).toBe(0);
 });
 
-it('reads both live binocular branches upstairs and leaves the no-auto-box text borderless', async () => {
+it('reads both live binocular branches upstairs in PrintText\'s own message box', async () => {
   await world('Route11Gate2F', 1, 3, []);
   host.player.direction = 'up'; pressA();
   waitForText('big pokémon is asleep');
-  expect(live.textBox.saveScreen().border).toBe(false);
+  expect(live.textBox.saveScreen().border).toBe(true);
   closeTextAndScript();
 
   await world('Route11Gate2F', 1, 3, []);
   setFlag('EVENT_BEAT_ROUTE12_SNORLAX'); host.player.direction = 'up'; pressA();
   waitForText('beautiful view');
   expect(text().toLowerCase()).toContain('beautiful view');
-  expect(live.textBox.saveScreen().border).toBe(false);
+  expect(live.textBox.saveScreen().border).toBe(true);
   closeTextAndScript();
 
   await world('Route11Gate2F', 6, 3, []);
@@ -343,7 +343,7 @@ it('reads both live binocular branches upstairs and leaves the no-auto-box text 
   tap('a');
   waitForText('lavender');
   expect(text().toLowerCase()).toContain('lavender');
-  expect(live.textBox.saveScreen().border).toBe(false);
+  expect(live.textBox.saveScreen().border).toBe(true);
   closeTextAndScript();
 
   await world('Route11Gate2F', 1, 1, []);

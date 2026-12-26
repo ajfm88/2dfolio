@@ -47,6 +47,7 @@ export interface LiveBattleOwners {
   setPikachuEmotionModifier(value: number): void;
   setLastBattleWon(won: boolean): void;
   setLastBattleResult?(result: number): void;
+  setSafariBalls?(value: number): void;
 }
 export interface LiveBattleInput {
   world: BattleWorld;
@@ -133,5 +134,6 @@ export function applyBattleOutcome(outcome: BattleOutcome, live: LiveBattleOwner
   live.setLastBattleWon(outcome.battleResult === 0);
   live.setLastBattleResult?.(outcome.battleResult);
   live.setPikachuEmotionModifier(outcome.pikachuEmotionModifier);
+  live.setSafariBalls?.(outcome.numSafariBalls);
   return {lost,blackout:blackoutCarry,trainerDefeated:encounter.kind === 'trainer' && !lost,battleResult:outcome.battleResult};
 }

@@ -1,0 +1,228 @@
+{
+  "name": "FuchsiaGym",
+  "width": 5,
+  "height": 9,
+  "tileset": "GYM",
+  "connections": [],
+  "blocks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    5,
+    45,
+    46,
+    48,
+    5,
+    45,
+    5,
+    47,
+    48,
+    5,
+    47,
+    45,
+    5,
+    47,
+    5,
+    5,
+    45,
+    45,
+    47,
+    5,
+    46,
+    47,
+    5,
+    48,
+    5,
+    5,
+    45,
+    45,
+    45,
+    5,
+    5,
+    50,
+    5,
+    49,
+    5,
+    5,
+    5,
+    4,
+    5,
+    5
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 4,
+      "y": 17,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 5
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 5
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "koga",
+      "sprite": "silph_worker_m",
+      "x": 4,
+      "y": 10,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "rocker1",
+      "sprite": "rocker",
+      "x": 8,
+      "y": 13,
+      "movement": "stay",
+      "dialogue": "Strength isn't\nthe key for\nPOKéMON!\fIt's strategy!\fI'll show you how\nstrategy can beat\nbrute strength!",
+      "direction": "down",
+      "trainerClass": "JUGGLER",
+      "trainerParty": 6,
+      "sightRange": 2,
+      "endBattleText": "What?\nExtraordinary!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FuchsiaGymRocker1EndBattleText",
+        "lose": "FuchsiaGymRocker1EndBattleText"
+      },
+      "afterBattleText": "So, you mix brawn\nwith brains?\nGood strategy!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "rocker2",
+      "sprite": "rocker",
+      "x": 7,
+      "y": 8,
+      "movement": "stay",
+      "dialogue": "I wanted to become\na ninja, so I\njoined this GYM!",
+      "direction": "right",
+      "trainerClass": "JUGGLER",
+      "trainerParty": 2,
+      "sightRange": 2,
+      "endBattleText": "I'm done\nfor!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FuchsiaGymRocker2EndBattleText",
+        "lose": "FuchsiaGymRocker2EndBattleText"
+      },
+      "afterBattleText": "I will keep on\ntraining under\nKOGA, my ninja\nmaster!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "rocker3",
+      "sprite": "rocker",
+      "x": 1,
+      "y": 12,
+      "movement": "stay",
+      "dialogue": "Let's see you\nbeat my special\ntechniques!",
+      "direction": "down",
+      "trainerClass": "JUGGLER",
+      "trainerParty": 7,
+      "sightRange": 4,
+      "endBattleText": "You\nhad me fooled!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FuchsiaGymRocker3EndBattleText",
+        "lose": "FuchsiaGymRocker3EndBattleText"
+      },
+      "afterBattleText": "I like poison and\nsleep techniques,\nas they linger\nafter battle!"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "rocker4",
+      "sprite": "rocker",
+      "x": 3,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "Stop right there!\fOur invisible\nwalls have you\nfrustrated?",
+      "direction": "up",
+      "trainerClass": "TAMER",
+      "trainerParty": 0,
+      "sightRange": 2,
+      "endBattleText": "Whoa!\nHe's got it!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FuchsiaGymRocker4EndBattleText",
+        "lose": "FuchsiaGymRocker4EndBattleText"
+      },
+      "afterBattleText": "You impressed me!\nHere's a hint!\fLook very closely\nfor gaps in the\ninvisible walls!"
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "rocker5",
+      "sprite": "rocker",
+      "x": 8,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "I also study the\nway of the ninja\nwith master KOGA!\fNinja have a long\nhistory of using\nanimals!",
+      "direction": "down",
+      "trainerClass": "TAMER",
+      "trainerParty": 1,
+      "sightRange": 2,
+      "endBattleText": "Awoo!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FuchsiaGymRocker5EndBattleText",
+        "lose": "FuchsiaGymRocker5EndBattleText"
+      },
+      "afterBattleText": "I still have much\nto learn!"
+    },
+    {
+      "textId": 7,
+      "objectId": 7,
+      "id": "rocker6",
+      "sprite": "rocker",
+      "x": 2,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "Master KOGA comes\nfrom a long line\nof ninjas!\fWhat did you\ndescend from?",
+      "direction": "left",
+      "trainerClass": "JUGGLER",
+      "trainerParty": 3,
+      "sightRange": 2,
+      "endBattleText": "Dropped\nmy balls!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FuchsiaGymRocker6EndBattleText",
+        "lose": "FuchsiaGymRocker6EndBattleText"
+      },
+      "afterBattleText": "Where there is\nlight, there is\nshadow!\fLight and shadow!\nWhich do you\nchoose?"
+    },
+    {
+      "textId": 8,
+      "objectId": 8,
+      "id": "gym_guide",
+      "sprite": "gym_guide",
+      "x": 7,
+      "y": 15,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 3,
+      "y": 15,
+      "scriptId": "FUCHSIA_GYM_STATUES",
+      "facing": "up"
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "scriptId": "FUCHSIA_GYM_STATUES",
+      "facing": "up"
+    }
+  ]
+}

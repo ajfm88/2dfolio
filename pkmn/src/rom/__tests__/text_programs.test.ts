@@ -104,7 +104,7 @@ const BINDINGS: Record<string, string> = {
   hMoney: 'money', hCoins: 'coins', wPlayerCoins: 'playerCoins', wHPBarHPDifference: 'hpDifference',
   wBattleMonNick: 'battleMonNick', wEnemyMonNick: 'enemyMonNick', wTrainerName: 'trainerName', wGymCityName: 'gymCityName', wGymLeaderName: 'gymLeaderName',
   wLearnMoveMonName: 'learnMoveMonName', wBoxMonNicks: 'caughtMonNick', wCurEnemyLevel: 'curEnemyLevel',
-  wPlayerNumHits: 'playerNumHits', wEnemyNumHits: 'enemyNumHits', wExpAmountGained: 'expAmountGained',
+  wPlayerNumHits: 'playerNumHits', wEnemyNumHits: 'enemyNumHits', wExpAmountGained: 'expAmountGained', wPriceTemp: 'money',
   wAmountMoneyWon: 'amountMoneyWon', wTotalPayDayMoney: 'totalPayDayMoney',
   hOaksAideRequirement: 'oaksAideRequirement', hOaksAideNumMonsOwned: 'oaksAideOwnedCount',
   wOaksAideRewardItemName: 'oaksAideRewardItemName',
@@ -185,9 +185,11 @@ function expectedFrom(bodies: Map<string, string[]>) {
         case 'text_bcd': {
           const [addr, spec] = arg.split(/,\s*/);
           const parts = spec.split(/\s*\|\s*/);
-          ops.push({ op: 'bcd', binding: BINDINGS[addr] as never, bytes: Number(parts[0]),
-            leadingZeroes: parts.includes('LEADING_ZEROES'), leftAlign: parts.includes('LEFT_ALIGN'),
-            moneySign: parts.includes('MONEY_SIGN') });
+          const packed = /^\$[0-9a-f]+$/i.test(spec) ? Number.parseInt(spec.slice(1), 16) : null;
+          ops.push({ op: 'bcd', binding: BINDINGS[addr] as never, bytes: packed === null ? Number(parts[0]) : packed & 0x1f,
+            leadingZeroes: packed === null ? parts.includes('LEADING_ZEROES') : (packed & 0x80) !== 0,
+            leftAlign: packed === null ? parts.includes('LEFT_ALIGN') : (packed & 0x40) !== 0,
+            moneySign: packed === null ? parts.includes('MONEY_SIGN') : (packed & 0x20) !== 0 });
           break;
         }
         case 'text_decimal': {

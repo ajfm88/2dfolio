@@ -8,6 +8,7 @@ import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
 import { MapBlockRedraw } from './overworld/map_block_redraw';
 import { FieldMoveReturn } from './overworld/field_move_return';
+import { safariZoneBlackoutReset, safariZoneCheckFrame, safariZoneGameOverScript } from './story/safari_zone';
 import { CutSequence } from './overworld/cut_sequence';
 import { loadCutData, getCutData, getTileInFrontOfPlayer } from './overworld/cut';
 import { loadGymTrashCanData } from './overworld/gym_trash_cans';
@@ -178,7 +179,8 @@ import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, restoreDayc
 import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
   getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
   getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, getSecondLockTrashCanPair,
-  restoreSecondLockTrashCanPair, setNoNpcFacePlayer } from "./events";
+  restoreSecondLockTrashCanPair, getSafariSteps, getNumSafariBalls, setNumSafariBalls, getSafariZoneGameOver,
+  restoreSafariState, resetSafariState, setNoNpcFacePlayer } from "./events";
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, getToggleableObjectCount, restoreToggleableObjectFlags,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
@@ -194,6 +196,7 @@ import { markSeen, markOwned, isOwned, getSeenList, getOwnedList, getOwnedCount,
 import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
   initScript, updateScript as runScript, getActiveScript,
+  cancelRemainingPushPlayerCommandsAfterWarp,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon, setLastBattleResult,
   getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
   isScriptMenuFullScreen,
@@ -367,10 +370,16 @@ let fieldEvolutionLinkState = 0;
 let fieldEvolutionDisplay: { readonly screen: BattleScreen; blankRows: number } | null = null;
 
 // Menus
+const SAFARI_ZONE_INFO_MAPS = new Set([
+  'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter',
+  'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse', 'SafariZoneWestRestHouse',
+  'SafariZoneCenterRestHouse', 'SafariZoneSecretHouse',
+]);
 const startMenu = new StartMenuSession(() => {
   captureCurrentUi(() => startMenu.paint());
   fontLoadedUpdateSprites(player, gameMap, uiTiles.tileAt, pikachuFollower);
-});
+}, textBgTransfer, () => SAFARI_ZONE_INFO_MAPS.has(currentMapName)
+  ? { steps: getSafariSteps(), balls: getNumSafariBalls() } : null);
 const partyMenu = new PartyMenu(undefined, { cry: playCry, clip: startPikachuClip });
 let trainerCardTileAnimationRestore: (() => void) | null = null;
 const bagMenu = new BagSession(textBox, textBgTransfer);
@@ -433,6 +442,7 @@ function snapshotBattleWorld(encounter: LiveBattleEncounter) {
   return liveBattleWorld({options:optionMenu.options,badges:[...getPlayerBadges()],mapName:getMapName(),
       eventFlags:getAllFlags(),pikachuHappiness:getPikachuHappiness(),pikachuMood:getPikachuMood(),
       pikachuEmotionModifier:getPikachuEmotionModifier(),playerName:getPlayerName(),rivalName:getRivalName(),
+      numSafariBalls:getNumSafariBalls(),
       party:[...playerParty],money:playerMoney,seen:getSeenList(),owned:getOwnedList(),bag:playerBag.items,
       pcBoxes:pcBoxes.map((box,index)=>index===currentPcBox?[...box]:box),currentPcBox},encounter);
 }
@@ -671,6 +681,8 @@ async function init(): Promise<void> {
  */
 function cartridgeInit(previous: (() => void) | null): void {
   clearAlwaysOnBike(); // Init clears WRAM; the NEW GAME bug lives in PrepareOakSpeech, not a cartridge reset.
+  resumePushPlayerAfterWarp = false;
+  resumePushPlayerAfterDoorExit = false;
   spinnerPassContinuation = null;
   resetTileAnimationForCartridge();
   setAnimatedTilePixels(new Uint8Array(16), new Uint8Array(16));
@@ -732,6 +744,9 @@ function writeSave(): void {
     getToggleableObjectCount(),
     getDaycareState(),
     isAlwaysOnBike(),
+    getSafariSteps(),
+    getNumSafariBalls(),
+    getSafariZoneGameOver(),
   );
 }
 
@@ -739,7 +754,8 @@ function writeSave(): void {
 function restoreSavedSettings(saved:SaveData|null):void {
   if(saved?.version===2)optionMenu.restore(unpackOptions(saved.options));
   setPikachuEmotionModifier(saved?.version===2?saved.pikachuEmotionModifier:0);
-  setAlwaysOnBike(saved?.version===2 && saved.alwaysOnBike === true);
+  // LoadMainData copies wStatusFlags6 only from a loaded save; with none, the byte keeps what Init left (note 368 §24).
+  if(saved?.version===2)setAlwaysOnBike(saved.alwaysOnBike === true);
 }
 
 /** Load a saved game and transition to overworld. */
@@ -773,8 +789,10 @@ async function loadSavedGame(): Promise<void> {
   npcs = await loadNpcs(gameMap.mapData?.npcs ?? []);
   await loadWildEncounters(saved.mapName);
 
-  player.x = saved.playerX;
-  player.y = saved.playerY;
+  // The cartridge saves whole squares (wXCoord/wYCoord); a pixel offset can't survive a save. Saves from before
+  // the latched-hJoyHeld fix could hold one from a mid-step speed change on Cycling Road.
+  player.x = Math.round(saved.playerX / 16) * 16;
+  player.y = Math.round(saved.playerY / 16) * 16;
   player.direction = saved.playerDirection;
   checkForcedBikeOrSurfOnMapEntry(); // EnterMap runs CheckForceBikeOrSurf on CONTINUE too.
 
@@ -816,6 +834,7 @@ async function loadSavedGame(): Promise<void> {
   if (hasFlag("GOT_TOWN_MAP")) setFlag("ENTERED_BLUES_HOUSE");
   // Saves made before V1e have no map script states: derive Viridian's from its events
   restoreMapScripts(saved.mapScripts ?? { [VIRIDIAN_CITY]: initialViridianScript(hasFlag) });
+  restoreSafariState(saved.safariSteps ?? 0, saved.numSafariBalls ?? 0, saved.safariZoneGameOver ?? 0);
   restorePikachuMapScriptFlags(saved.pikachuMapScriptFlags ?? 0);
   restoreStatusFlags1(saved.statusFlags1 ?? 0); // C1 checkpoint-01; absent in older saves means clear
   restoreFirstLockTrashCanIndex(saved.firstLockTrashCanIndex ?? 0); // C1 checkpoint-03; absent in older saves means 0
@@ -901,6 +920,7 @@ async function startNewGame(): Promise<void> {
   restoreFlags([]);           // clear all event flags
   restoreCompletedTradeFlags();
   restoreMapScripts({});      // init_player_data.asm clears wGameProgressFlags
+  resetSafariState();
   restorePikachuMapScriptFlags(0);
   restoreStatusFlags1(0);
   restoreFirstLockTrashCanIndex(0);
@@ -1155,6 +1175,7 @@ function resetOnBlackout(): void {
   setJoyIgnore('all');
   pikachuFollower.visible = false;
   setMapPalOffset(0); // ResetStatusAndHalveMoneyOnBlackout (engine/events/black_out.asm:5-14).
+  safariZoneBlackoutReset();
 }
 
 type TradeAction = Extract<ScriptAction, { type: 'tradeAnimation' | 'restoreTradePartyScreen' | 'restoreFieldPartyScreen' }>;
@@ -1399,11 +1420,14 @@ const MAP_MUSIC: Record<string, string> = {
   CeruleanCity: 'cities2',
   // F1 checkpoint-03: Fuchsia and its in-scope buildings (data/maps/songs.asm).
   FuchsiaCity: 'cities2',
+  FuchsiaGym: 'gym',
   FuchsiaMart: 'pokecenter',
   FuchsiaBillsGrandpasHouse: 'cities2',
   FuchsiaPokecenter: 'pokecenter',
   FuchsiaMeetingRoom: 'cities2',
   FuchsiaGoodRodHouse: 'cities2',
+  SafariZoneGate: 'cities2',
+  SafariZoneCenter: 'safarizone',
   CeladonCity: 'celadon',
   GameCorner: 'gamecorner',
   RocketHideoutB1F: 'dungeon1',
@@ -1655,17 +1679,18 @@ function beginEscapeRope(hideDepartureSprites = false): void {
   state = 'escape_rope';
 }
 
-/** Teleport sets its fly/escape flags after PrintText and before DelayFrames(60). */
-function prepareFieldWarpMove(): void {
+/** Successful DIG and TELEPORT set their fly/escape flags after the move text. */
+function prepareFieldWarpMove(move: 'DIG' | 'TELEPORT'): void {
   pikachuFollower.visible = false; // EnableHidePikachuWhileLeavingMap
-  fieldWarpMoveUse(); // Both handlers clear BIT_NO_BATTLES; neither changes HP, PP, status or money.
+  if (move === 'DIG') escapeRopeItemUse();
+  else fieldWarpMoveUse(); // TELEPORT clears BIT_NO_BATTLES but has no Safari reset.
   clearAlwaysOnBike(); // HandleFlyWarpOrDungeonWarp clears bit 5 for DIG and TELEPORT.
 }
 
 /** StartMenu_Pokemon's successful field move leaves through .goBackToMap, then CloseTextDisplay. */
 function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH', prepared = false): void {
   const warp = move === 'DIG' || move === 'TELEPORT';
-  if (warp && !prepared) prepareFieldWarpMove();
+  if ((move === 'DIG' || move === 'TELEPORT') && !prepared) prepareFieldWarpMove(move);
   const n = currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY });
   const closeFrames = Math.max(1, n - (warp ? 4 : 0)); // BIT_FLY_WARP skips LoadPlayerSpriteGraphics.
   fieldMoveReturnMove = move;
@@ -1779,6 +1804,9 @@ interface WarpTransition {
   load(): Promise<void>;
 }
 let warpTransition: WarpTransition | null = null;
+// Simulated pushPlayer streams continue after door step-out, but a non-door warp cancels the remainder.
+let resumePushPlayerAfterWarp = false;
+let resumePushPlayerAfterDoorExit = false;
 
 /** Blackout uses the destination town's FlyWarpData position (not a door warp). */
 function handleBlackoutWarp(battle = false): void {
@@ -1887,6 +1915,17 @@ function tickWarpTransition(): boolean {
     warpTransition = null;
     state = 'overworld';
     checkMapEntryScripts();
+    if (resumePushPlayerAfterWarp) {
+      resumePushPlayerAfterWarp = false;
+      if (state === 'overworld') {
+        if (ow.doorExitStep) resumePushPlayerAfterDoorExit = true;
+        else {
+          resumePushPlayerAfterDoorExit = false;
+          cancelRemainingPushPlayerCommandsAfterWarp();
+          state = 'script';
+        }
+      }
+    }
     if (state === 'overworld') {
       passClock.reset();
       prevTickInPassState = true;
@@ -1917,6 +1956,17 @@ function tickWarpTransition(): boolean {
     warpTransition = null;
     state = 'overworld';
     checkMapEntryScripts();
+    if (resumePushPlayerAfterWarp) {
+      resumePushPlayerAfterWarp = false;
+      if (state === 'overworld') {
+        if (ow.doorExitStep) resumePushPlayerAfterDoorExit = true;
+        else {
+          resumePushPlayerAfterDoorExit = false;
+          cancelRemainingPushPlayerCommandsAfterWarp();
+          state = 'script';
+        }
+      }
+    }
     if (state === 'overworld') {
       passClock.reset();
       prevTickInPassState = true;
@@ -2136,6 +2186,8 @@ function overworldDeps(): OverworldDeps {
   return {
     player, gameMap, npcs, pikachuFollower, playerParty, playerBag, currentMapName, findNpc,
     getPlayerCoins: () => playerCoins,
+    getMoney: () => playerMoney,
+    setMoney: amount => { playerMoney = amount; },
     onPokecenterHeal: () => {
       // SetLastBlackoutMap: the Pokécenter door points to the town's destination.
       const doorWarp = gameMap.getWarpByIndex(0);
@@ -2214,6 +2266,7 @@ function restOfPass(deps: OverworldDeps): void {
 }
 
 function restOfPassBody(deps: OverworldDeps): void {
+  if (state !== 'overworld') return;
   if (!player.isBusy && isPassPressed("start")) {
     // BIT_SEEN_BY_TRAINER: .displayDialogue runs UpdateSprites and opens nothing
     if (ow.seenByTrainer) {
@@ -2228,6 +2281,11 @@ function restOfPassBody(deps: OverworldDeps): void {
       return;
     }
     if (action) handleOverworldAction(action);
+    if (resumePushPlayerAfterDoorExit && state === 'overworld' && !ow.doorExitStep) {
+      resumePushPlayerAfterDoorExit = false;
+      state = 'script';
+      return;
+    }
     passClock.delay(player.takeFrameDelay()); // Delay3 after a ledge hop lands
   }
 }
@@ -2235,6 +2293,11 @@ function restOfPassBody(deps: OverworldDeps): void {
 /** JoypadOverworld → Joypad → ForceBikeDown, before Player.update reads hJoyHeld. */
 function readOverworldJoypad(masked = false): void {
   readJoypad(masked);
+  if (safariZoneCheckFrame()) {
+    handleOverworldAction({ type: 'safariGameOver' });
+    return;
+  }
+  if (state !== 'overworld') return;
   if (currentMapName === 'Route17' && !ow.seenByTrainer && !ow.engagedNpc)
     forceJoypadDownIfIdle();
 }
@@ -2738,7 +2801,7 @@ function gameTick(): void {
     const fieldMovePreparation = partyMenu.takeFieldMovePreparation();
     const fieldMove = partyMenu.takeFieldMoveSuccess();
     if (fieldMoveSelected === 'FLASH') setMapPalOffset(0); // .flash clears wMapPalOffset before PrintText (start_sub_menus.asm:211-223).
-    if (fieldMovePreparation !== null) prepareFieldWarpMove();
+    if (fieldMovePreparation !== null) prepareFieldWarpMove(fieldMovePreparation);
     if (cutMonName !== null) {
       cutSequence = new CutSequence(gameMap, facing.tx, facing.ty, cutMonName, tileInFront === 0x52,
         () => playSFX('cut'),
@@ -3027,7 +3090,7 @@ function gameTick(): void {
         restoreBattleTileAnimations();
         const plan = applyBattleOutcome(result.outcome, {party:playerParty,boxes:pcBoxes,bag:playerBag,
           setMoney:value => {playerMoney=value;}, restorePokedex, restorePikachuHappiness, setPikachuEmotionModifier,
-          setLastBattleWon, setLastBattleResult},
+          setLastBattleWon, setLastBattleResult, setSafariBalls:value => { setNumSafariBalls(value); }},
           {...battleInput!,blackoutCarry:result.blackoutCarry});
         ow.encounterCooldown = 3; // EndOfBattle sets BIT_WILD_ENCOUNTER_COOLDOWN
         Object.assign(ow, enterMapCounters(ow));
@@ -3160,6 +3223,12 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
         if (action) handleOverworldAction(action);
         break;
       }
+      case 'overworldCollisionWarp':
+        ow.standingOnWarp = false;
+        ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
+        handleOverworldAction({ type: 'warp', destMap: scriptAction.map, destWarpId: scriptAction.warpId,
+          source: { mapName: scriptAction.sourceMap, warpId: scriptAction.sourceWarpId } });
+        break;
       case 'pikachuEmotion':
         pikachuEmotionFromScript = true;
         startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction,
@@ -3396,29 +3465,7 @@ function gameLoop(now = 0): void {
   if (!runDueTicks(now)) return;
 
   // Update debug panel (HTML, outside canvas)
-  updateDebugPanel(currentSession?.state ?? null, playerBag, player, gameMap, playerParty, currentSession?.foreground, () => {
-    for (const id of ['cooltrainer_f', 'swimmer']) defeatedTrainers.delete(`CeruleanGym:${id}`);
-    if (currentMapName === 'CeruleanGym') {
-      for (const npc of npcs) if (npc.data.id === 'cooltrainer_f' || npc.data.id === 'swimmer') npc.data.defeated = false;
-    }
-  }, () => {
-    const ids = ['cooltrainer_m2', 'cooltrainer_m3', 'cooltrainer_f1', 'youngster1', 'cooltrainer_f2', 'youngster2'];
-    for (const id of ids) defeatedTrainers.delete(`Route24:${id}`);
-    if (currentMapName === 'Route24') {
-      for (const npc of npcs) if (ids.includes(npc.data.id)) npc.data.defeated = false;
-      const ball = npcs.find(npc => npc.data.id === 'tm_thunder_wave');
-      if (ball) ball.hidden = false;
-    }
-  }, () => {
-    const ids = ['youngster1', 'youngster2', 'cooltrainer_m', 'cooltrainer_f1', 'youngster3',
-      'cooltrainer_f2', 'hiker1', 'hiker2', 'hiker3'];
-    for (const id of ids) defeatedTrainers.delete(`Route25:${id}`);
-    if (currentMapName === 'Route25') {
-      for (const npc of npcs) if (ids.includes(npc.data.id)) npc.data.defeated = false;
-      const ball = npcs.find(npc => npc.data.id === 'tm_seismic_toss');
-      if (ball) ball.hidden = false;
-    }
-  });
+  updateDebugPanel(currentSession?.state ?? null, playerBag, player, gameMap, playerParty, currentSession?.foreground);
 
   // DisplayTextIDInit checks sprite availability after the UI has written its
   // tiles. Capture those boxes first, then composite them over the scene once.
@@ -3726,6 +3773,9 @@ function beginMapBlockRedraw(x: number, y: number, block: number, sound: string 
 
 function handleOverworldAction(action: OverworldAction): void {
   switch (action.type) {
+    case 'safariGameOver':
+      startScript(safariZoneGameOverScript());
+      break;
     case 'vermilionGymDoorRedraw':
       vermilionGymDoorRedraw = new VermilionGymDoorRedraw(gameMap, player, action.open);
       if (vermilionGymDoorRedraw.done) throw new Error('visible Vermilion Gym door redraw completed before it started');
@@ -3756,6 +3806,10 @@ function handleOverworldAction(action: OverworldAction): void {
       break;
     case 'warp':
       if (action.source) ow.warpOrigin = action.source;
+      const activeScript = getActiveScript();
+      if (state === 'script' && activeScript?.commands[activeScript.index]?.type === 'pushPlayer') {
+        resumePushPlayerAfterWarp = true;
+      }
       // PlayMapChangeSound: the tile under the player on the warp square picks the sound (V5g3 checkpoint-01).
       warpToMap(action.destMap, action.destWarpId, false, undefined,
         mapChangeSound(gameMap.mapData?.tileset ?? '', gameMap.getTileAt(player.tileX, player.tileY)));

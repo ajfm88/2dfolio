@@ -9,7 +9,7 @@ import { frameNow } from '../test/main_battle_rig';
 import * as audio from '../audio';
 import { runMapScript } from './overworld_controller';
 import { TOGGLE, isToggledOff, showObject } from './toggleable_objects';
-import { ceruleanClearScripts, ceruleanRivalExit, resetCeruleanEncounter } from '../story/cerulean_city';
+import { ceruleanRivalExit } from '../story/cerulean_city';
 
 beforeAll(() => loadMainBattleRig());
 beforeEach(() => resetMainBattleRig());
@@ -222,15 +222,4 @@ describe('CeruleanCity_Script', () => {
     expect(hasFlag(state === 2 ? 'BEAT_CERULEAN_RIVAL' : 'BEAT_CERULEAN_ROCKET_THIEF')).toBe(false);
   });
 
-  it('resets both encounters and all four toggles for replay', async () => {
-    await world('CeruleanCity', 19, 18);
-    setFlag('BEAT_CERULEAN_RIVAL'); setFlag('BEAT_CERULEAN_ROCKET_THIEF');
-    setMapScript('CeruleanCity', 3);
-    resetCeruleanEncounter();
-    expect([hasFlag('BEAT_CERULEAN_RIVAL'), hasFlag('BEAT_CERULEAN_ROCKET_THIEF'), getMapScript('CeruleanCity')])
-      .toEqual([false, false, 0]);
-    expect([TOGGLE.CERULEAN_RIVAL, TOGGLE.CERULEAN_ROCKET, TOGGLE.CERULEAN_GUARD_1, TOGGLE.CERULEAN_GUARD_2]
-      .map(isToggledOff)).toEqual([true, false, true, false]);
-    ceruleanClearScripts();
-  });
 });

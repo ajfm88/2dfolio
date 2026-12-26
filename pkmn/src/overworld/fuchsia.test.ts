@@ -17,7 +17,7 @@ const pointers = (): Record<string, { call: string; program?: string; script?: s
 
 it('extracts the six checkpoint maps and both connected route edges', () => {
   expect(EXTRACTABLE_MAPS).toMatchObject({
-    FuchsiaCity: 0x07, FuchsiaMart: 0x98, FuchsiaBillsGrandpasHouse: 0x99,
+    FuchsiaCity: 0x07, FuchsiaGym: 0x9d, FuchsiaMart: 0x98, FuchsiaBillsGrandpasHouse: 0x99,
     FuchsiaPokecenter: 0x9a, FuchsiaMeetingRoom: 0x9e, FuchsiaGoodRodHouse: 0xa4,
   });
   expect(map('FuchsiaCity')).toMatchObject({
@@ -31,7 +31,7 @@ it('extracts the six checkpoint maps and both connected route edges', () => {
   expect(map('FuchsiaCity').connections).toContainEqual({ direction: 'west', mapName: 'Route18', offset: 4 });
   expect(map('FuchsiaCity').warps.map(({ x, y, destMap }) => [x, y, destMap])).toEqual([
     [5, 13, 'FuchsiaMart'], [11, 27, 'FuchsiaBillsGrandpasHouse'], [19, 27, 'FuchsiaPokecenter'],
-    [27, 27, 'UnknownMap_155'], [18, 3, 'UnknownMap_156'], [5, 27, 'UnknownMap_157'],
+    [27, 27, 'UnknownMap_155'], [18, 3, 'SafariZoneGate'], [5, 27, 'FuchsiaGym'],
     [22, 13, 'FuchsiaMeetingRoom'], [31, 27, 'FuchsiaGoodRodHouse'], [31, 24, 'FuchsiaGoodRodHouse'],
   ]);
   expect(map('FuchsiaCity').hiddenEvents ?? []).toEqual([]);
@@ -41,8 +41,8 @@ it('extracts the six checkpoint maps and both connected route edges', () => {
       text: expect.any(String) },
   ]);
   expect(map('FuchsiaCity').warps.map(warp => warp.destMap)).toEqual([
-    'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'UnknownMap_155', 'UnknownMap_156',
-    'UnknownMap_157', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse', 'FuchsiaGoodRodHouse',
+    'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'UnknownMap_155', 'SafariZoneGate',
+    'FuchsiaGym', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse', 'FuchsiaGoodRodHouse',
   ]);
   for (const name of ['FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter',
     'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse']) expect(resolveLastMap(name)).toBe('FuchsiaCity');
@@ -61,6 +61,9 @@ it('extracts the six checkpoint maps and both connected route edges', () => {
   expect(toggles.states).toHaveLength(239);
   for (const name of ['FuchsiaCity', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter',
     'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse']) expect(toggles.mapFirst[name]).toBeNull();
+  expect(resolveLastMap('SafariZoneGate')).toBe('FuchsiaCity');
+  expect(getMapMusic('SafariZoneGate')).toBe('cities2');
+  expect(getMapMusic('SafariZoneCenter')).toBe('safarizone');
   expect(getMapMusic('FuchsiaCity')).toBe('cities2');
   expect(getMapMusic('FuchsiaMart')).toBe('pokecenter');
   expect(getMapMusic('FuchsiaBillsGrandpasHouse')).toBe('cities2');

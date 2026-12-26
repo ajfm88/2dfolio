@@ -37,6 +37,37 @@ function rig(dex = false) {
 }
 
 describe('START source session (home/start_menu.asm)', () => {
+  it('draws the Safari status box with source tile writes on open and redisplay', () => {
+    const transfer = new BgTransfer();
+    let safari = { steps: 499, balls: 30 };
+    const session = new StartMenuSession(vi.fn(), transfer, () => safari);
+    const read = vi.fn(readJoypad);
+    const frame = (...held: GameButton[]) => {
+      for (const key of keys) setKey(key, held.includes(key));
+      updateInput(); session.frame(read);
+    };
+    session.open(false, 'RED');
+    for (let i = 0; i < 20; i++) frame();
+    const cells = () => Array.from({ length: 7 }, (_, x) => session.tiles.at(x + 1, 3)).join('');
+    expect(session.tiles.at(1, 1)).toBe('4');
+    expect(session.tiles.at(2, 1)).toBe('9');
+    expect(session.tiles.at(3, 1)).toBe('9');
+    expect(session.tiles.at(4, 1)).toBe('/');
+    expect(session.tiles.at(5, 1)).toBe('5');
+    expect(session.tiles.at(6, 1)).toBe('0');
+    expect(session.tiles.at(7, 1)).toBe('0');
+    expect(cells()).toBe('BALL×30');
+    for (let i = 0; i < 3; i++) frame();
+    frame('a'); // save the actual Buffer2 before returning from the item submenu
+    safari = { steps: 9, balls: 9 };
+    session.redisplay('item');
+    for (let i = 0; i < 5; i++) frame();
+    expect(session.tiles.at(1, 1)).toBe(' ');
+    expect(session.tiles.at(2, 1)).toBe(' ');
+    expect(session.tiles.at(3, 1)).toBe('9');
+    expect(cells()).toBe('BALL ×9');
+  });
+
   it.each([
     ['dex', 3, false], ['party', 37, true], ['item', 5, false],
     ['trainer', 22, true], ['option', 5, false],

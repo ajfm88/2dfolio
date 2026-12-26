@@ -197,7 +197,7 @@ function buildRoute15GateLeftBinocularsScript(): ScriptCommand[] {
       { type: 'printText', program: 'Route15UpstairsBinocularsText', box: 'keep' },
     ], { autoBox: true }),
     { type: 'playCry', species: articuno },
-    { type: 'monSpritePopup', picture: { url: '/gfx/sprites/front/144.png', dimensions: 0x66 } },
+    { type: 'monSpritePopup', picture: { url: '/gfx/sprites/front/144.png', dimensions: 0x77 } },
     { type: 'setAutoBGTransfer', enabled: false },
   ];
 }
@@ -288,6 +288,9 @@ export function interactionDisplay(
     case 'CELADON_GYM_STATUES':
       return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_4') ? 'GymStatueText2' : 'GymStatueText1',
         bindings: { gymCityName: 'CELADON CITY', gymLeaderName: 'ERIKA' } }]);
+    case 'FUCHSIA_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_5') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'FUCHSIA CITY', gymLeaderName: 'KOGA' } }]);
     case 'OAKS_LAB_RIGHT_POSTER':
       // CountSetBits(wPokedexOwned); cp 2; jr c keeps SaveOptionText.
       return displayTextID([{ type: 'printText', box: 'keep',

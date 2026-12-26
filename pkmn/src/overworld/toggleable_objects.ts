@@ -64,6 +64,7 @@ export const TOGGLE = {
   ROCKET_HIDEOUT_B4F_ITEM_3: 0x8a,
   ROCKET_HIDEOUT_B4F_ITEM_4: 0x8b,
   ROCKET_HIDEOUT_B4F_ITEM_5: 0x8c,
+  SAFARI_ZONE_CENTER_ITEM: 0xd2,
 } as const;
 
 /** wToggleableObjectFlags: `flag_array $100` (ram/wram.asm), one bit per global toggle index. */

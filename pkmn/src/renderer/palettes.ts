@@ -161,11 +161,16 @@ const MAP_PALETTE: Record<string, string> = {
   CeladonMartRoof: 'CELADON',
   // F1 checkpoint-03: indoor Fuchsia maps inherit Fuchsia City's palette.
   FuchsiaCity: 'FUCHSIA',
+  FuchsiaGym: 'FUCHSIA',
   FuchsiaMart: 'FUCHSIA',
   FuchsiaBillsGrandpasHouse: 'FUCHSIA',
   FuchsiaPokecenter: 'FUCHSIA',
   FuchsiaMeetingRoom: 'FUCHSIA',
   FuchsiaGoodRodHouse: 'FUCHSIA',
+  // F2 checkpoint-01: the gate and forest center are in the indoor map range, so
+  // SetPal_Overworld uses their parent town's palette, Fuchsia.
+  SafariZoneGate: 'FUCHSIA',
+  SafariZoneCenter: 'FUCHSIA',
   CeruleanPokecenter: 'CERULEAN',
   CeruleanMart: 'CERULEAN',
   VermilionCity: 'VERMILION',

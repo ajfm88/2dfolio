@@ -28,11 +28,11 @@ export function walkingHappinessRoll(stepCounter: number, randomByte: number): b
   return stepCounter === 0 && (randomByte & 1) !== 0;
 }
 
-export type StepEndCheck = 'count' | 'pikachu' | 'poison' | 'encounter' | 'warp' | 'connection';
+export type StepEndCheck = 'count' | 'safari' | 'pikachu' | 'poison' | 'encounter' | 'warp' | 'connection';
 
-/** Simulated steps (including each ledge-hop half) only check transitions. */
+/** Simulated steps skip ordinary step effects, but SafariZoneCheckSteps runs on both paths. */
 export function stepEndOrder(simulated: boolean): readonly StepEndCheck[] {
-  return simulated ? ['warp', 'connection'] : ['count', 'pikachu', 'poison', 'encounter', 'warp', 'connection'];
+  return simulated ? ['safari', 'warp', 'connection'] : ['count', 'safari', 'pikachu', 'poison', 'encounter', 'warp', 'connection'];
 }
 
 /** Evaluate that order, stopping at the first transition/battle. `from` resumes after a poison suspension. */

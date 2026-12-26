@@ -74,6 +74,12 @@ interface SaveFields {
   walkBikeSurfState?: 0 | 1;
   /** BIT_ALWAYS_ON_BIKE, bit 5 of wStatusFlags6; absent in older saves means clear. No version bump. */
   alwaysOnBike?: boolean;
+  /** wSafariSteps, optional since F2 checkpoint-01; older saves restore zero. */
+  safariSteps?: number;
+  /** wNumSafariBalls, optional since F2 checkpoint-01; older saves restore zero. */
+  numSafariBalls?: number;
+  /** wSafariZoneGameOver, optional since F2 checkpoint-01; older saves restore zero. */
+  safariZoneGameOver?: number;
   /** wDestinationWarpID; absent in older saves means the initialized value 0. */
   destinationWarpId?: number;
   /** WarpFound2's last walking source; absent in saves made before the elevator port. */
@@ -184,6 +190,9 @@ export function saveGame(
   toggleableObjectCount?: number,
   daycare?: { inUse: boolean; name: string; ot: string; mon: BoxedPokemon | null },
   alwaysOnBike = false,
+  safariSteps = 0,
+  numSafariBalls = 0,
+  safariZoneGameOver = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -222,6 +231,9 @@ export function saveGame(
     firstLockTrashCanIndex,
     walkBikeSurfState,
     alwaysOnBike,
+    safariSteps,
+    numSafariBalls,
+    safariZoneGameOver,
     destinationWarpId,
     secondLockTrashCanPair,
     mapPalOffset,

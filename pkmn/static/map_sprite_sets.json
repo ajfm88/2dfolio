@@ -103,11 +103,14 @@
     "Route15Gate1F": 184,
     "Route15Gate2F": 185,
     "FuchsiaCity": 7,
+    "FuchsiaGym": 157,
     "FuchsiaMart": 152,
     "FuchsiaBillsGrandpasHouse": 153,
     "FuchsiaPokecenter": 154,
     "FuchsiaMeetingRoom": 158,
     "FuchsiaGoodRodHouse": 164,
+    "SafariZoneGate": 156,
+    "SafariZoneCenter": 220,
     "Route11": 22,
     "Route11Gate1F": 84,
     "Route11Gate2F": 86,
@@ -757,6 +760,16 @@
       60,
       72
     ],
+    "FuchsiaGym": [
+      44,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      36
+    ],
     "FuchsiaMart": [
       38,
       10,
@@ -781,6 +794,13 @@
     ],
     "FuchsiaGoodRodHouse": [
       39
+    ],
+    "SafariZoneGate": [
+      35,
+      35
+    ],
+    "SafariZoneCenter": [
+      71
     ],
     "Route11": [
       11,

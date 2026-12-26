@@ -4,6 +4,7 @@ vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} }, 
 import * as audio from '../audio';
 import { hasFlag } from '../events';
 import * as input from '../input';
+import type { GameButton } from '../core';
 import { getMapMusic } from '../main';
 import { getMapPalette } from '../renderer/palettes';
 import { clearAlwaysOnBike, getWalkBikeSurfState, setAlwaysOnBike, setWalkBikeSurfState } from './bicycle';
@@ -281,12 +282,68 @@ describe('F1 checkpoint-04a live Route 17', () => {
     expect(host.ow.seenByTrainer).toBe(false);
   });
 
-  it('keeps the south edge closed and reports the ordinary collision while DOWN is forced', async () => {
+  it('opens the south edge to Route18 and the forced DOWN ride crosses it', async () => {
     await cyclingRoad(10, 143);
-    expect(host.gameMap.mapData?.connections.some(connection => connection.direction === 'south')).toBe(false);
+    expect(host.gameMap.mapData?.connections).toContainEqual({ direction: 'south', mapName: 'Route18', offset: 0 });
     const collision = vi.spyOn(audio, 'playSFX').mockResolvedValue();
-    for (let frame = 0; frame < 30; frame++) tick();
-    expect(location()).toEqual(['Route17', 10, 143]);
-    expect(collision).toHaveBeenCalledWith('collision');
+    for (let frame = 0; frame < 1200 && host.gameMap.mapData?.name !== 'Route18'; frame++) tick();
+    await vi.waitFor(() => expect(host.gameMap.mapData?.name).toBe('Route18'));
+    expect(location()).toEqual(['Route18', 10, 0]);
+    expect(collision).not.toHaveBeenCalledWith('collision');
+  });
+
+  // DoBikeSpeedup reads hJoyHeld, which only the standing JoypadOverworld read writes
+  // (home/overworld.asm:45-53). A key let go or pressed mid-step must not change the step's speed.
+  it.each([
+    { start: 'left' as const, then: [] as GameButton[], endX: 15 },
+    { start: 'down' as const, then: ['left'] as GameButton[], endX: 16 },
+    { start: 'right' as const, then: [] as GameButton[], endX: 17 },
+  ])('keeps the step on the grid when $start is changed to [$then] mid-step', async ({ start, then, endX }) => {
+    await cyclingRoad(16, 25);
+    const before = host.player.stepsCompleted;
+    for (let frame = 0; frame < 6; frame++) tick([start]);
+    expect(host.player.isMoving).toBe(true);
+    for (let frame = 0; frame < 60 && host.player.stepsCompleted === before; frame++) tick(then);
+    expect(host.player.stepsCompleted).toBe(before + 1);
+    expect([host.player.x % 16, host.player.y % 16, host.player.mapStepX]).toEqual([0, 0, endX]);
+  });
+
+  it('stays on the grid through seeded random steering down Cycling Road', async () => {
+    await cyclingRoad(16, 36);
+    const firstStep = host.player.stepsCompleted;
+    let seed = 7919;
+    const random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    let held: GameButton[] = [];
+    let hold = 0;
+    const misaligned: string[] = [];
+    for (let frame = 0; frame < 3000; frame++) {
+      if (hold-- <= 0) {
+        const p = random();
+        held = p < 0.3 ? ['left'] : p < 0.6 ? ['right'] : p < 0.7 ? ['up'] : [];
+        hold = Math.floor(random() * 12);
+      }
+      tick(held);
+      if (!host.player.isMoving && (host.player.x % 16 || host.player.y % 16)) misaligned.push(`${frame}:${host.player.x},${host.player.y}`);
+    }
+    expect(misaligned).toEqual([]);
+    expect(host.player.stepsCompleted - firstStep).toBeGreaterThan(30);
+  });
+
+  it('loads a save holding a pixel offset back onto whole squares, so a biker walks up one step', async () => {
+    await cyclingRoad(16, 25, [mon()]);
+    const previous = globalThis.localStorage;
+    let saved: string | null = null;
+    globalThis.localStorage = { getItem: () => saved, setItem: (_key: string, value: string) => { saved = value; },
+      removeItem: () => { saved = null; }, clear: () => { saved = null; }, key: () => null, length: 0 } as Storage;
+    try {
+      host.writeSave();
+      saved = JSON.stringify({ ...JSON.parse(saved!), playerX: 16 * 16 + 2 }); // an offset an older build could save
+      await host.loadSavedGame();
+    } finally { globalThis.localStorage = previous; }
+    host.state = 'overworld';
+    expect([host.player.x, host.player.y]).toEqual([256, 400]);
+    const biker5 = host.overworldDeps().npcs.find(npc => npc.data.x === 14 && npc.data.y === 34)!;
+    for (let frame = 0; frame < 900 && host.state !== 'textbox'; frame++) { tick(); await Promise.resolve(); }
+    expect([biker5.mapStepX, biker5.mapStepY, location()]).toEqual([15, 34, ['Route17', 16, 34]]);
   });
 });

@@ -257,6 +257,9 @@ export class TextBox {
     this._phase = 'opening'; this.border = opts.autoBox ?? true;
     setOpeningSpriteUpdates(opts.spriteUpdate ?? true);
     yield* this.screen!.delay(20);
+    // DisplayTextIDInit ends with hAutoBGTransferEnabled = 1 (display_text_id_init.asm:75-76): a script that left it
+    // off (Route15GateLeftBinoculars) does not blank the next display's text.
+    textBgTransfer.enabled = true;
   }
   print(source: TextSource, opts: TextRunnerOptions & { box?: 'new' | 'keep'; bindings?: TextBindings;
     noDelay?: boolean; asmEntry?: TextAsmEntry } = {}): void {

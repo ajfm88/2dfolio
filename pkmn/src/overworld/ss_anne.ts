@@ -27,8 +27,8 @@ export function vermilionDockMapScript(
 ): OverworldAction | null {
   if (hasFlag('STARTED_WALKING_OUT_OF_DOCK')) {
     if (!hasFlag('WALKED_OUT_OF_DOCK')) {
-      // The city callback replaces the pending Dock presses. On a later Dock visit the
-      // simulated index is zero, so .walking_out_of_dock clears JoyIgnore and sets this bit.
+      // .walking_out_of_dock completes on a later Dock visit, after the departure's
+      // three-UP stream collided at the edge and entered Vermilion.
       setJoyIgnore('none');
       setFlag('WALKED_OUT_OF_DOCK');
     }

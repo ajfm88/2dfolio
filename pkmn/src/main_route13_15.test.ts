@@ -503,7 +503,7 @@ it('proves EXP.ALL field USE reaches the existing UnusableItem message', async (
 it('shows the right binoculars only facing up, then the hidden left binocular event in ASM order', async () => {
   await world('Route15Gate2F', 6, 3, []);
   host.player.direction = 'up'; pressA(); waitForText('small island');
-  expect(host.textBox.saveScreen().border).toBe(false);
+  expect(host.textBox.saveScreen().border).toBe(true);
   closeTextAndScript();
   await world('Route15Gate2F', 5, 2, []);
   expect(host.gameMap.isWalkable(10, 4), 'the side approach to the sign is walkable').toBe(true);
@@ -575,9 +575,12 @@ it('shows the right binoculars only facing up, then the hidden left binocular ev
 
   for (let frame = 0; frame < 20; frame++) tick();
   await new Promise(resolve => setTimeout(resolve, 0));
-  const url = '/gfx/sprites/front/144.png';
-  const sheet = await loadTileset(url);
-  const picture = { url, dimensions: 0x66 };
+  // The live command's picture: ARTICUNO's front sprite is 7×7 tiles (mon_sprite_popup_pictures.test.ts).
+  const live = script!.commands.find(command => command.type === 'monSpritePopup');
+  if (live?.type !== 'monSpritePopup') throw new Error('no pop-up command');
+  const { picture } = live;
+  expect(picture).toEqual({ url: '/gfx/sprites/front/144.png', dimensions: 0x77 });
+  const sheet = await loadTileset(picture.url);
   const popup = new MonSpritePopup(picture, new BgTransfer(), () => {});
   const cell = (draw: () => void, x: number, y: number): string => {
     const canvas = captureNative(draw) as unknown as RasterCanvas;
@@ -609,6 +612,23 @@ it('shows the right binoculars only facing up, then the hidden left binocular ev
   tap('b');
   closeTextAndScript();
   expect(textBgTransfer.enabled).toBe(false);
+
+  // The next display turns the transfer back on (DisplayTextIDInit, display_text_id_init.asm:75-76): the right
+  // binoculars' text reaches the screen, not just the buffer (note 368 §33).
+  await world('Route15Gate2F', 6, 3, []);
+  expect(textBgTransfer.enabled).toBe(false);
+  host.player.direction = 'up'; pressA(); waitForText('small island');
+  for (let frame = 0; frame < 4; frame++) tick();
+  expect(textBgTransfer.enabled).toBe(true);
+  host.renderOverworldScene(host.player.getCameraX(), host.player.getCameraY());
+  host.drawUiLayer();
+  let inked = 0;
+  for (let y = 104; y < 136; y++) for (let x = 8; x < 152; x++) {
+    const i = (y * 160 + x) * 4;
+    if (output.pixels[i]! < 100 && output.pixels[i + 1]! < 100 && output.pixels[i + 2]! < 100) inked++;
+  }
+  expect(inked, 'dark text pixels inside the box').toBeGreaterThan(100);
+  closeTextAndScript();
 
   await world('Route15Gate2F', 2, 2, []);
   const criesBefore = events.length;

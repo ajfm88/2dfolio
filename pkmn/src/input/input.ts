@@ -67,6 +67,9 @@ export function joyHeld(): number {
 const lastRead: Record<GameButton, boolean> = { ...keys };
 const readPressed: Record<GameButton, boolean> = { ...keys };
 let forcedBikeDown = false;
+// hJoyHeld as the last joypad read left it. Mid-step the overworld doesn't read the joypad, so
+// DoBikeSpeedup sees the same byte for the whole step (home/overworld.asm:45-53).
+let heldAtRead = 0;
 
 /** The overworld's joypad read (a standing pass). The edge is raw (hJoyLast); the mask
  *  applies to what the read reports. */
@@ -78,6 +81,7 @@ export function readJoypad(masked = false): void {
     readPressed[k] = !masked && keys[k] && !lastRead[k] && !joyIgnored(k);
     lastRead[k] = keys[k];
   }
+  heldAtRead = joyHeld();
 }
 
 /** ForceBikeDown overwrites hJoyHeld after Joypad; hJoyPressed remains the real input edge. */
@@ -85,6 +89,7 @@ export function forceJoypadDownIfIdle(): boolean {
   const steeringAndAction = PAD.up | PAD.down | PAD.left | PAD.right | PAD.a | PAD.b;
   if ((joyHeld() & steeringAndAction) !== 0) return false;
   forcedBikeDown = true;
+  heldAtRead = PAD.down;
   return true;
 }
 
@@ -94,6 +99,12 @@ export function syncJoypadRead(): void {
     lastRead[k] = keys[k];
     readPressed[k] = false;
   }
+  heldAtRead = joyHeld();
+}
+
+/** hJoyHeld as the last joypad read left it (overworld, menu or text box), for code that runs mid-step. */
+export function joyHeldAtRead(): number {
+  return heldAtRead;
 }
 
 /** Pressed at the overworld's last joypad read (use in the pass logic). */

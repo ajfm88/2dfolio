@@ -17,7 +17,8 @@ import { setBagSavedMenuItem, setBattleAndStartSavedMenuItem } from '../list_sta
 import { resolveLastMap, EXTRACTABLE_MAPS } from '../rom/extractors/maps';
 import type { CutData } from '../rom/extractors/cut_tree_blocks';
 import { clearAlwaysOnBike, getWalkBikeSurfState, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './bicycle';
-import { frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, until, world, debugSwitches } from '../test/main_battle_rig';
+import { frameNow, host, loadMainBattleRig, mon, output, resetMainBattleRig, tick, until, world, debugSwitches } from '../test/main_battle_rig';
+import { clear } from '../renderer';
 import { step } from '../test/route7_route8_test_helpers';
 
 const live = host as typeof host & { defeatedTrainers: Set<string> };
@@ -242,7 +243,7 @@ describe('E1 checkpoint-02 Route 16 gate extraction and texts', () => {
     });
     expect(gateUpstairsScriptPrintIfFacingUp(ctx('up'), 'Route16Gate2FLeftBinocularsText.Text')).toEqual([
       { type: 'displayOpen', autoBox: false, spriteIndex: 3 },
-      { type: 'printText', program: 'Route16Gate2FLeftBinocularsText.Text', box: 'keep' },
+      { type: 'printText', program: 'Route16Gate2FLeftBinocularsText.Text', box: 'new' },
       { type: 'displayClose', outerWait: true },
     ]);
     for (const facing of ['down', 'left', 'right'] as const)
@@ -381,7 +382,16 @@ describe('E1 checkpoint-02 live Route 16 gate', () => {
       expect(capture.programs).toContain(program);
       until(() => host.textBox.isWaitingForInput, pulse, 2000);
       expect(host.textBox.active).toBe(true);
-      expect(host.textBox.saveScreen().border).toBe(false);
+      // PrintText's MESSAGE_BOX is on screen: the text box rows differ from the map drawn alone.
+      expect(host.textBox.saveScreen().border).toBe(true);
+      clear();
+      host.renderOverworldScene(host.player.getCameraX(), host.player.getCameraY());
+      const mapOnly = output.pixels.slice();
+      host.drawUiLayer();
+      let changed = 0;
+      for (let i = 96 * 160 * 4; i < 144 * 160 * 4; i += 4)
+        if (mapOnly[i] !== output.pixels[i] || mapOnly[i + 1] !== output.pixels[i + 1] || mapOnly[i + 2] !== output.pixels[i + 2]) changed++;
+      expect(changed, `${program} box pixels`).toBeGreaterThan(1000);
       closeText();
     }
 

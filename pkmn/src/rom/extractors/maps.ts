@@ -26,6 +26,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xC9: 'RocketHideoutB3F',
   0xCA: 'RocketHideoutB4F',
   0xCB: 'RocketHideoutElevator',
+  0xDC: 'SafariZoneCenter',
   // D3 checkpoint-06: Erika's Gym.
   0x86: 'CeladonGym',
   // D3 checkpoint-03: the five Celadon Mansion floors.
@@ -57,9 +58,13 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xB9: 'Route15Gate2F',
   // F1 checkpoint-03 (Fuchsia City and the five buildings in scope).
   0x07: 'FuchsiaCity',
+  // F1 checkpoint-05: Koga's Gym.
+  0x9D: 'FuchsiaGym',
   0x98: 'FuchsiaMart',
   0x99: 'FuchsiaBillsGrandpasHouse',
   0x9A: 'FuchsiaPokecenter',
+  // F2 checkpoint-01 opens the Safari entrance and its first area.
+  0x9C: 'SafariZoneGate',
   0x9E: 'FuchsiaMeetingRoom',
   0xA4: 'FuchsiaGoodRodHouse',
   // F1 checkpoint-01 (scripts/Route11.asm and Route11Gate{1,2}F.asm).
@@ -1144,6 +1149,16 @@ const MAP_METADATA: Record<string, MapMeta> = {
     signTextOffsets: [],
     npcs: [{ id: 'safari_zone_worker1' }, { id: 'safari_zone_worker2' }, { id: 'safari_zone_worker3' }],
   },
+  // F2 checkpoint-01 (SafariZoneGate.asm, SafariZoneCenter.asm).
+  SafariZoneGate: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 10, y: 1, item: 'NUGGET', flag: 'HIDDEN_ITEM_SAFARI_ZONE_GATE_NUGGET' }],
+    npcs: [{ id: 'safari_zone_worker1' }, { id: 'safari_zone_worker2' }],
+  },
+  SafariZoneCenter: {
+    signTextOffsets: [symToOffset(0x27, 0x48ff), symToOffset(0x27, 0x490b)],
+    npcs: [{ id: 'nugget', object: true }],
+  },
   FuchsiaGoodRodHouse: {
     signTextOffsets: [],
     npcs: [{ id: 'fishing_guru', scripted: true }],
@@ -1677,6 +1692,20 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'cooltrainer_f3' }, { id: 'beauty3' }, { id: 'cooltrainer_f4' },
     ],
   },
+  // F1 checkpoint-05: Koga and the six standard trainer headers. The guide and Koga use text_asm handlers.
+  FuchsiaGym: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 3, y: 15, scriptId: 'FUCHSIA_GYM_STATUES', facing: 'up' },
+      { x: 6, y: 15, scriptId: 'FUCHSIA_GYM_STATUES', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'koga', scripted: true },
+      { id: 'rocker1' }, { id: 'rocker2' }, { id: 'rocker3' },
+      { id: 'rocker4' }, { id: 'rocker5' }, { id: 'rocker6' },
+      { id: 'gym_guide', scripted: true },
+    ],
+  },
   Museum1F: {
     signTextOffsets: [],
     // data/events/hidden_events.asm. The argument SPRITE_FACING_UP isn't read: any facing finds them (V3 checkpoint-02c).
@@ -1897,11 +1926,16 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Route15Gate2F: 0xB9,
   // F1 checkpoint-03.
   FuchsiaCity: 0x07,
+  // F1 checkpoint-05.
+  FuchsiaGym: 0x9D,
   FuchsiaMart: 0x98,
   FuchsiaBillsGrandpasHouse: 0x99,
   FuchsiaPokecenter: 0x9A,
   FuchsiaMeetingRoom: 0x9E,
   FuchsiaGoodRodHouse: 0xA4,
+  // F2 checkpoint-01.
+  SafariZoneGate: 0x9C,
+  SafariZoneCenter: 0xDC,
   // F1 checkpoint-01.
   Route11: 0x16,
   Route11Gate1F: 0x54,
@@ -2538,6 +2572,7 @@ export function resolveLastMap(mapName: string): string {
     CeruleanGym: 'CeruleanCity',
     VermilionGym: 'VermilionCity',
     CeladonGym: 'CeladonCity',
+    FuchsiaGym: 'FuchsiaCity',
     // Route16Gate1F's eight LAST_MAP doors return to Route 16's matching warps.
     Route16Gate1F: 'Route16',
     Route16Gate2F: 'Route16',
@@ -2549,6 +2584,7 @@ export function resolveLastMap(mapName: string): string {
     FuchsiaPokecenter: 'FuchsiaCity',
     FuchsiaMeetingRoom: 'FuchsiaCity',
     FuchsiaGoodRodHouse: 'FuchsiaCity',
+    SafariZoneGate: 'FuchsiaCity',
     Route11Gate1F: 'Route11',
     Route12Gate1F: 'Route12',
     Route12SuperRodHouse: 'Route12',

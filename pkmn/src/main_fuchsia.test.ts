@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import type { Direction, MapData } from './core';
 import { getMapMusic } from './main';
 import * as audio from './audio';
-import { clearFlag, getStatusFlags1, hasFlag, isStatusFlag1Set, restoreFlags, restoreStatusFlags1, setFlag } from './events';
+import { clearFlag, getNumSafariBalls, getSafariSteps, getStatusFlags1, hasFlag, isStatusFlag1Set,
+  restoreFlags, restoreSafariState, restoreStatusFlags1, setFlag } from './events';
 import { getAllItemIds } from './items';
 import { getMapPalette } from './renderer/palettes';
 import { getActiveScript } from './script/script_controller';
@@ -16,6 +17,7 @@ import { landTilePairCollision } from './overworld/tile_pair_collision';
 import { frameNow, host, loadMainBattleRig, mon, output, resetMainBattleRig, tick, world } from './test/main_battle_rig';
 import { step } from './test/route7_route8_test_helpers';
 import { mapTextCall } from './text/map_text_calls';
+import { enablePikachuFollowing } from './pikachu/pikachu_following';
 
 const DATA = 'data/maps';
 const map = (name: string): MapData => JSON.parse(readFileSync(`${DATA}/${name}.json`, 'utf8')) as MapData;
@@ -198,7 +200,7 @@ it('reaches every live Fuchsia door, returns through the same door, connects bot
     expect(at(), trace.join('\n')).toEqual(['FuchsiaCity', backX, backY + (label.includes('north') ? 0 : 1)]);
   }
 
-  for (const [label, x, y] of [['Warden', 27, 28], ['Safari Zone Gate', 18, 4], ['Gym', 5, 28]] as const) {
+  for (const [label, x, y] of [['Warden', 27, 28]] as const) {
     await world('FuchsiaCity', x, y, []); host.player.direction = 'up';
     await step('up');
     expect(at(), `${label} is not extracted and the door fails safely`).toEqual(['FuchsiaCity', x, y - 1]);
@@ -213,6 +215,76 @@ it('reaches every live Fuchsia door, returns through the same door, connects bot
   await world('Route18', westLanding[0], westLanding[1], []); await step('right');
   expect(host.gameMap.mapData?.name).toBe('FuchsiaCity');
   expect(map('FuchsiaCity').connections.map(row => row.direction)).toEqual(['west', 'east']);
+});
+
+it('walks the Fuchsia and Center doors through the Gate, preserving Pikachu placement', async () => {
+  const trace: string[] = [];
+  enablePikachuFollowing();
+  setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+  await world('FuchsiaCity', 18, 4, [mon()]); host.player.direction = 'up';
+  const checkFollower = (mapName: string): void => {
+    trace.push(`${mapName}: ${at().join(',')} Pikachu=${host.pikachuFollower.mapStepX},${host.pikachuFollower.mapStepY}`);
+    expect(host.pikachuFollower.visible, trace.join('\n')).toBe(true);
+    expect(Math.abs(host.pikachuFollower.mapStepX - host.player.mapStepX)
+      + Math.abs(host.pikachuFollower.mapStepY - host.player.mapStepY), trace.join('\n')).toBeLessThanOrEqual(1);
+  };
+
+  await step('up'); trace.push(`Fuchsia -> Gate: ${at().join(',')}`);
+  expect(host.gameMap.mapData?.name, trace.join('\n')).toBe('SafariZoneGate');
+  expect(getMapMusic('SafariZoneGate')).toBe('cities2');
+  expect(getMapPalette('SafariZoneGate')).toBe('FUCHSIA');
+  checkFollower('Gate');
+
+  await world('SafariZoneGate', 4, 4, [mon()]); host.player.direction = 'down';
+  await step('down'); trace.push(`Gate -> Fuchsia: ${at().join(',')}`);
+  expect(host.gameMap.mapData?.name, trace.join('\n')).toBe('FuchsiaCity');
+  checkFollower('Fuchsia return');
+
+  await world('SafariZoneCenter', 15, 24, [mon()]); host.player.direction = 'down';
+  await step('down'); trace.push(`Center -> Gate: ${at().join(',')}`);
+  expect(host.gameMap.mapData?.name, trace.join('\n')).toBe('SafariZoneGate');
+  expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 0]);
+  expect(getMapMusic('SafariZoneCenter')).toBe('safarizone');
+  expect(getMapPalette('SafariZoneCenter')).toBe('FUCHSIA');
+  checkFollower('Gate return');
+});
+
+it('starts a live Center encounter as a Safari battle and passes the field ball count', async () => {
+  await world('SafariZoneCenter', 10, 10, [mon()]);
+  restoreSafariState(311, 7, 0); setFlag('EVENT_IN_SAFARI_ZONE');
+  host.startBattle(mon(19));
+  for (let frame = 0; frame < 2500 && host.state !== 'battle'; frame++) { tick(); await Promise.resolve(); }
+  expect(host.state).toBe('battle');
+  expect([getSafariSteps(), getNumSafariBalls()]).toEqual([311, 7]);
+  expect([host.session?.state.wBattleType, host.session?.state.wNumSafariBalls]).toEqual([2, 7]);
+});
+
+it('reads the Center signs, picks up the NUGGET, and keeps all seven unextracted doors closed', async () => {
+  const center = map('SafariZoneCenter');
+  expect(center.signs.map(sign => sign.textId)).toEqual([2, 3]);
+  expect(center.npcs.find(npc => npc.item === 'NUGGET')).toMatchObject({ x: 14, y: 10, item: 'NUGGET' });
+  const unknown = center.warps.filter(warp => warp.destMap.startsWith('UnknownMap_'));
+  expect(unknown).toHaveLength(7);
+  const failures: string[] = [];
+  const doors: [number, number, Direction][] = [
+    [1, 10, 'left'], [1, 11, 'left'], [14, 1, 'up'], [15, 1, 'up'],
+    [28, 10, 'right'], [28, 11, 'right'], [17, 18, 'down'],
+  ];
+  for (const [x, y, direction] of doors) {
+    await world('SafariZoneCenter', x, y, []); host.player.direction = direction;
+    await step(direction);
+    failures.push(`${x},${y} ${direction} -> ${at().join(',')}`);
+    expect(host.gameMap.mapData?.name, failures.join('\n')).toBe('SafariZoneCenter');
+  }
+
+  await world('SafariZoneCenter', 18, 21, []); host.player.direction = 'up';
+  pressA(); waitForText('rest house'); finishText();
+  await world('SafariZoneCenter', 14, 23, []); host.player.direction = 'up';
+  pressA(); waitForText('remaining time'); finishText();
+  await world('SafariZoneCenter', 14, 11, []); host.player.direction = 'up';
+  pressA(); waitForText('nugget');
+  expect(host.bag.getCount('NUGGET')).toBe(1);
+  finishText();
 });
 
 it('calculates Fuchsia foot and CUT reachability and proves no fishing bank is reachable', async () => {
@@ -400,11 +472,12 @@ it('keeps the fossil sign swap live: neither, DOME→OMANYTE, and HELIX→KABUTO
   await read('helix', 'FuchsiaCityFossilSignText.KabutoText', 140);
 });
 
-it('uses all six Fuchsia music and palette entries through live map loads', async () => {
+it('uses Fuchsia and Safari music and palette entries through live map loads', async () => {
   const rows = [
     ['FuchsiaCity', 39, 12, 'cities2'], ['FuchsiaMart', 3, 6, 'pokecenter'],
     ['FuchsiaBillsGrandpasHouse', 3, 6, 'cities2'], ['FuchsiaPokecenter', 3, 6, 'pokecenter'],
     ['FuchsiaMeetingRoom', 4, 6, 'cities2'], ['FuchsiaGoodRodHouse', 2, 6, 'cities2'],
+    ['SafariZoneGate', 4, 4, 'cities2'], ['SafariZoneCenter', 15, 24, 'safarizone'],
   ] as const;
   for (const [name, x, y, track] of rows) {
     await world(name, x, y, []);

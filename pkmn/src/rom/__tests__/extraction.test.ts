@@ -1163,8 +1163,8 @@ describe('Map extraction', () => {
     'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast',
     'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
     'CeruleanCity', 'CeruleanGym', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
-    // F1 checkpoint-03: Fuchsia City and the five in-scope buildings.
-    'FuchsiaCity', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
+    // F1 checkpoint-03: Fuchsia City and the five in-scope buildings; checkpoint-05 adds its Gym.
+    'FuchsiaCity', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse', 'FuchsiaGym',
     // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart.
     'VermilionCity',
     // D3 checkpoint-02: Celadon City, four buildings, and Route 16 scenery.
@@ -1190,6 +1190,8 @@ describe('Map extraction', () => {
     'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F',
     // D4 checkpoint-01/02/04: the Game Corner lobby, Prize Room and Hideout B1F.
     'GameCorner', 'GameCornerPrizeRoom', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator',
+    // F2 checkpoint-01: Safari Zone Gate and Center.
+    'SafariZoneCenter', 'SafariZoneGate',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1228,7 +1230,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 149 maps', () => {
+  it('should extract all 152 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

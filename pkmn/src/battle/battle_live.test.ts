@@ -34,6 +34,17 @@ it("A5f checkpoint-04: a demo is a wild world plus the script's wBattleType; the
   writeBattleInputs(state,old);expect(state.wBattleType).toBe(1);
   writeBattleInputs(state,f.world);expect(state.wBattleType).toBe(0);
 });
+it('F2 checkpoint-01: Safari Balls travel into battle state and return to the live owner', () => {
+  const f=liveFixture({mapName:'SafariZoneCenter',numSafariBalls:4});
+  expect(f.world.numSafariBalls).toBe(4);
+  expect(f.state.wNumSafariBalls).toBe(4);
+  f.state.wNumSafariBalls=7;
+  expect(f.outcome().numSafariBalls).toBe(7);
+  let balls=0;
+  const live={...f.live,setSafariBalls(value:number) { balls=value; }};
+  applyBattleOutcome({...f.outcome(),numSafariBalls:9},live,f.input());
+  expect(balls).toBe(9);
+});
 it('round-trips every world owner and retains party and existing box identities', () => {
   const party=[mon(),mon(29,12)],box=pokemonToBoxed(mon(122,15));
   const f=liveFixture({party,pcBoxes:[[box]],bag:[{id:'PARALYZE_HEAL',count:2},{id:'TM01',count:1}],seen:[25,29,122],owned:[25,29],pikachuHappiness:91,pikachuMood:137});

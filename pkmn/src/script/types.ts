@@ -93,6 +93,8 @@ export type ScriptCommand = (
   | { type: 'stopPlayer' }
   | { type: 'healJingle' }
   | { type: 'stopAllMusic' }
+  /** Play SFX_SAFARI_ZONE_PA through the music-SFX path and wait for CHAN5=$b9 to start. */
+  | { type: 'safariZonePA' }
   // TextCommand_SOUND (home/text.asm), optionally PlaySoundWaitForCurrent first.
   | { type: 'sound'; name: string; waitForCurrent?: boolean; waitForFinish?: boolean }
   // WaitForTextScrollButtonPress (home/joypad2.asm): silent, no arrow.

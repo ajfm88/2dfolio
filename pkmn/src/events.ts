@@ -39,6 +39,51 @@ export function restoreFlags(saved: string[]): void {
 
 const mapScripts = new Map<string, number>();
 
+// Safari SRAM/WRAM fields (ram/wram.asm). The next gate script is transient and intentionally
+// absent from save data; the gate's current script uses the ordinary mapScripts save field.
+let safariSteps = 0;
+let numSafariBalls = 0;
+let safariZoneGameOver = 0;
+let nextSafariZoneGateScript = 0;
+
+export const EVENT_SAFARI_GAME_OVER = 'EVENT_SAFARI_GAME_OVER';
+export const EVENT_IN_SAFARI_ZONE = 'EVENT_IN_SAFARI_ZONE';
+
+export function getSafariSteps(): number { return safariSteps & 0xffff; }
+export function setSafariSteps(value: number): void { safariSteps = value & 0xffff; }
+/** SafariZoneGateLeavingSafariScript writes wSafariSteps twice, both times at the high byte. */
+export function setSafariStepsHighByte(value: number): void {
+  safariSteps = ((value & 0xff) << 8) | (safariSteps & 0xff);
+}
+export function getNumSafariBalls(): number { return numSafariBalls & 0xff; }
+export function setNumSafariBalls(value: number): void { numSafariBalls = value & 0xff; }
+export function getSafariZoneGameOver(): number { return safariZoneGameOver & 0xff; }
+export function setSafariZoneGameOver(value: number): void { safariZoneGameOver = value & 0xff; }
+export function getNextSafariZoneGateScript(): number { return nextSafariZoneGateScript & 0xff; }
+export function setNextSafariZoneGateScript(value: number): void { nextSafariZoneGateScript = value & 0xff; }
+
+/** Optional Safari save fields were introduced without a save version change. */
+export function restoreSafariState(steps = 0, balls = 0, gameOver = 0): void {
+  setSafariSteps(steps);
+  setNumSafariBalls(balls);
+  setSafariZoneGameOver(gameOver);
+  setNextSafariZoneGateScript(0);
+}
+
+/** PrepareOakSpeech plus InitializePlayerData clears all Safari fields for NEW GAME. */
+export function resetSafariState(): void {
+  restoreSafariState(0, 0, 0);
+  clearFlag(EVENT_SAFARI_GAME_OVER);
+  clearFlag(EVENT_IN_SAFARI_ZONE);
+  setMapScript('SafariZoneGate', 0);
+}
+
+/** DisplayPlayerBlackedOutText uses EventFlagAddressA, zeroing byte $49 (both named Safari bits). */
+export function clearSafariEventByte(): void {
+  clearFlag(EVENT_SAFARI_GAME_OVER);
+  clearFlag(EVENT_IN_SAFARI_ZONE);
+}
+
 /** wPikachuMapScriptFlags bit 7, inside wMainDataStart...End. */
 let pikachuMapScriptFlags = 0;
 export function isPikachuMapScriptActive(): boolean { return (pikachuMapScriptFlags & 0x80) !== 0; }

@@ -7,9 +7,9 @@ import type { TextHandlerContext } from './text_handlers';
 import { displayTextID, registerTextHandler } from './text_handlers';
 import { playMusic, stopAllMusic, stopMusic } from '../audio';
 import { meetMusicFor } from '../battle/trainer_flow';
-import { clearFlag, hasFlag, setMapScript } from '../events';
+import { hasFlag, setMapScript } from '../events';
 import { setJoyIgnore } from '../input/joy_ignore';
-import { hideObject, showObject, TOGGLE } from '../overworld/toggleable_objects';
+import { hideObject, TOGGLE } from '../overworld/toggleable_objects';
 
 export const CERULEAN_CITY = 'CeruleanCity';
 export const BEAT_CERULEAN_RIVAL = 'BEAT_CERULEAN_RIVAL';
@@ -108,15 +108,6 @@ export function ceruleanRivalCleanup(): ScriptCommand[] {
     { type: 'restoreMapMusic' },
     { type: 'setMapScript', map: CERULEAN_CITY, state: 0 },
   ];
-}
-
-export function resetCeruleanEncounter(): void {
-  clearFlag(BEAT_CERULEAN_RIVAL);
-  clearFlag(BEAT_CERULEAN_ROCKET_THIEF);
-  ceruleanClearScripts();
-  showObject(TOGGLE.CERULEAN_ROCKET);
-  hideObject(TOGGLE.CERULEAN_GUARD_1);
-  showObject(TOGGLE.CERULEAN_GUARD_2);
 }
 
 registerTextHandler(CERULEAN_CITY, 1, ceruleanRivalText);

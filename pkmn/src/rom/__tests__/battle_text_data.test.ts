@@ -54,7 +54,7 @@ function preservesA5b(file: TextProgramsFile): void {
     expect(file.programs[label], label).toBeDefined();
     expect(digest(file.programs[label]), label).toBe(hash);
   }
-  expect(digest(without(file.textPointers, [...LATER_MAP_TABLES, 'Route12SuperRodHouse_TextPointers']))).toBe(frozen.textPointers);
+  expect(digest(without(file.textPointers, [...LATER_MAP_TABLES, 'Route12SuperRodHouse_TextPointers', 'SafariZoneGate_TextPointers', 'SafariZoneCenter_TextPointers']))).toBe(frozen.textPointers);
 }
 
 it('keeps all 633 committed A5b programs and every map text pointer byte-identical', () => preservesA5b(committed));

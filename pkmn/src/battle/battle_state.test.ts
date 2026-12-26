@@ -510,6 +510,19 @@ describe('penalties and badges', () => {
     expect(state.wBattleMonSpecial).toBe(18);
     expect(state.wEnemyMonAttack).toBe(16);
   });
+
+  it('Soul Badge bit 4 boosts Speed and leaves Defense unchanged', () => {
+    const state = new BattleState();
+    state.wLinkState = 0;
+    state.wObtainedBadges = 0x10;
+    state.wBattleMonAttack = 160;
+    state.wBattleMonDefense = 160;
+    state.wBattleMonSpeed = 160;
+    state.wBattleMonSpecial = 160;
+    applyBadgeStatBoosts(state);
+    expect([state.wBattleMonAttack, state.wBattleMonDefense, state.wBattleMonSpeed, state.wBattleMonSpecial])
+      .toEqual([160, 160, 180, 160]);
+  });
 });
 
 describe('write-back', () => {

@@ -1,15 +1,20 @@
 // ItemUseEscapeRope and EscapeRopeTilesets (pret engine/items/item_effects.asm).
 import { setNoBattles } from './no_battles';
+import { resetSafariForFieldWarp } from '../story/safari_zone';
 
 const ALLOWED_TILESETS = new Set(['FOREST', 'CEMETERY', 'CAVERN', 'FACILITY', 'INTERIOR']);
 const EXCLUDED_MAPS = new Set(['AgathasRoom', 'BillsHouse', 'PokemonFanClub']);
 
-/** Successful Dig/Teleport/Escape Rope resets BIT_NO_BATTLES (ASM lines 254, 1655). */
+/** Successful Dig and Teleport clear BIT_NO_BATTLES (start_sub_menus.asm:254). */
 export function fieldWarpMoveUse(): void {
   setNoBattles(false);
 }
 
-export function escapeRopeItemUse(): void { fieldWarpMoveUse(); }
+/** ItemUseEscapeRope handles both the Escape Rope and DIG, and owns the Safari reset. */
+export function escapeRopeItemUse(): void {
+  fieldWarpMoveUse();
+  resetSafariForFieldWarp();
+}
 
 export interface EscapeRopeLocation { mapName: string; tileset: string; inBattle?: boolean }
 
@@ -32,6 +37,7 @@ export function escapeRopeDestination(
     VermilionCity: { x: 11, y: 4 },
     CeladonCity: { x: 41, y: 10 },
     LavenderTown: { x: 3, y: 6 },
+    FuchsiaCity: { x: 19, y: 28 },
   };
   const stepPos = rows[last.destMap];
   return stepPos ? { destMap: last.destMap, stepPos } : null;

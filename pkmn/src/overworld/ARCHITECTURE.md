@@ -29,10 +29,11 @@ Checkpoint-05a changes timing and game state only. Drawing smoke, water, ship mo
 is the 05b seam.
 
 The Dock queues three simulated UP presses after departure. The first two move from (14,2) onto the (14,0) gangplank
-warp; `SHIP_PORT`'s `ExtraWarpCheck` accepts the simulated UP step and its front carpet tile. That warp enters
-Vermilion at (18,31), where the `curMapLoaded2` callback replaces the pending Dock walk with Vermilion's two UP
-presses to (18,29). The third Dock press is therefore discarded. The later Dock visit sets `WALKED_OUT_OF_DOCK` only
-after the started walk has finished; departure itself never sets that event.
+warp, but the end-step Joypad re-read is masked by `wJoyIgnore = PAD_BUTTONS | PAD_CTRL_PAD`, so neither press warps.
+The third UP collides at the edge and takes `CheckWarpsCollision` into Vermilion at (18,31). The `curMapLoaded2`
+callback then starts Vermilion's own two UP presses to (18,29); there is no pending Dock press after the collision
+warp. The later Dock visit sets `WALKED_OUT_OF_DOCK`; departure itself never sets that event
+(`VermilionDock.asm:12-27,39-46`, `VermilionCity.asm:38-46,101-123`).
 
 `wDestinationWarpID` is stored with the main-data save fields. A warp writes its destination warp index, a connection
 retains the previous value, and special loads such as battle return and blackout use `$ff`; Continue restores the
@@ -504,6 +505,23 @@ original bytes, and talking to the beaten trainer only prints its after text.
   `pushPlayer` runs `player.update` with a simulated direction, so the step collides,
   hops ledges (the Viridian Gym door hops the ledge below it) and takes no turning
   frame, as `StartSimulatingJoypadStates` does.
+- **Non-instant warp extra checks read current held input**: after `ExtraWarpCheck`
+  succeeds, `CheckWarpsNoCollision` accepts `BIT_FORCED_WARP` or calls `Joypad` and
+  requires a held direction (`home/overworld.asm:394-405`). The port does not model
+  `BIT_FORCED_WARP`; `joyHeld()` is the current hardware state after `wJoyIgnore`
+  masks it (`engine/joypad.asm:60-71`). A `pushPlayer` simulation by itself does not
+  satisfy the check. Door/instant warps still fire immediately. On Safari entry,
+  the second UP completes at Gate (4,0), but the all-input mask makes the extra check
+  fail; the third UP collides and warps to Center (15,25), with the count at 500.
+  The Dock departure follows the same ordering: its first two UP steps complete
+  under the all-input mask, then the third collides into Vermilion. The City's entry
+  script starts its own movement after that warp. Both collision paths are pinned by
+  real-main traces (`SafariZoneGate_2.asm:63-65`, `VermilionDock.asm:39-46`,
+  `VermilionCity.asm:38-46,101-123`).
+- **A warp may cancel the rest of a scripted push sequence**: a warp during a
+  `pushPlayer` stream leaves later consecutive pushes cancelled on a non-door
+  arrival, while the script continues after them. Door arrivals run
+  `PlayerStepOutFromDoor` and continue the stream (`engine/overworld/auto_movement.asm:1-28`).
 - **Trainer sight is a map script** (A1c): never put it back at step end. It runs from
   `runMapScript`, so it sees the latched sprite images (`available`) and the landing.
 - **Step triggers vs. a held key** — fixed by A6a: a held direction starts the next step
@@ -944,3 +962,14 @@ Route13 (`$18`), Route14 (`$19`) and Route15 (`$1a`) are extracted as 30x9 block
 Route15Gate1F (`$b8`) resolves LAST_MAP to Route15. Its four road doors use Route15 warps 0-3, and its stair at (6,8) reaches Gate2F (`$b9`); the return stair is Gate2F warp 0 at (7,7). Route15Gate1F is a Pikachu spawn-below map. Route15's west edge remains a border. The live gate-entry test follows the connected east-side carpet at Route15 (14,8), stepping left from (15,8), then checks Pikachu below the player on Gate1F.
 
 `route13_15.test.ts` pins extracted maps, signs, hidden items, object IDs, trainer headers, the two gate warp tables and the hidden binocular event. `main_route13_15.test.ts` walks every connected edge both ways, checks the west border, crosses both gate doors and stairs, reads live signs, collects both hidden items and TM RAGE, tests the aide and both binoculars, and computes connected-edge reachability with and without every CUT block replaced. On foot, individual edge sets contain Route13 north 250 / west 354, Route14 west 549 / east 534, and Route15 east 632 squares. With CUT, these become 324 / 428, 595 / 589, and 632. The unions are Route13 354 / 428, Route14 597 / 643, and Route15 632 / 632 (on foot / with CUT). All trainer approach squares are in the foot sets. Route13 PP UP at (1,14) is picked up from (1,13), facing down; CALCIUM at (16,13) is picked up from (17,13), facing left. TM RAGE at (18,5) is picked up from (18,6), facing up.
+# Fuchsia Gym map and main-loop integration (F1 checkpoint-05)
+
+`FuchsiaGym` is map constant `$9D`, a 5x9 GYM map with two south door warps back to Fuchsia City. The extractor preserves its block collision, seven visible objects plus Koga, both hidden statue events and eleven text pointers. The gym music is `gym`, the palette is FUCHSIA, and the ordinary door path plays `go_inside`/`go_outside` for both door tiles.
+
+All six trainer headers use the standard trainer-map script and retain ROM slot order. The Gym route planner/test treats map collision and tile-pair collision as separate movement checks; block IDs `$2D`-`$32` contain the floor-looking blocked squares. Koga is the custom map-script state 5 after battle, while loss returns to the ordinary reset path. SURF with `BADGE_5` passes its badge check and reaches the current party-menu return seam; the field action itself remains unported.
+
+## Safari Zone maps and step checks (F2 checkpoint-01)
+
+The extractor now includes `SafariZoneGate` and `SafariZoneCenter` (152 maps total); Fuchsia City's Safari door resolves to the Gate. The Center's other seven destinations remain unresolved and fail safely. Both maps are available from the debug warp list; the Gate uses `cities2` music and the Center uses `safarizone`.
+
+`step_end.ts` runs the Safari check for ordinary and simulated completed steps. Its position preserves the source ordering, and `main.ts` runs the standing-frame ball check after the joypad read. Gate entry counts only the first two UP steps; the third collides at the edge and warps without decrementing. The standing-frame check starts the PA after the last ball is spent. Escape Rope/DIG use the Fuchsia City FlyWarpData row and reset the live Safari fields; TELEPORT does not.

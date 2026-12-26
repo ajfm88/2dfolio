@@ -282,10 +282,15 @@ it('B from the saved main menu keeps BIT_ALWAYS_ON_BIKE through the title and a 
   expect([host.state, isAlwaysOnBike()]).toEqual(['main_menu', true]);
 });
 
-it('a NEW GAME with no saved record assigns BIT_ALWAYS_ON_BIKE clear', () => {
+it('with no saved record the main menu leaves BIT_ALWAYS_ON_BIKE as it was (TryLoadSaveFile is skipped)', () => {
+  // Note 368 §23-§24: MainMenu runs TryLoadSaveFile only with a name in SRAM, so the byte is untouched.
+  // In play Init has already cleared it; the hand-set bit proves the menu doesn't write it.
   const store = stubSave();
   store.delete('p151-s');
   setAlwaysOnBike(true);
+  toMainMenu();
+  expect(isAlwaysOnBike()).toBe(true);
+  setAlwaysOnBike(false);
   toMainMenu();
   expect(isAlwaysOnBike()).toBe(false);
 });

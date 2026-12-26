@@ -504,7 +504,7 @@ describe('battle-loss blackout uses the same reset and still ends the trainer', 
     expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'PokemonTower3F.json', 'PokemonTower4F.json', 'PokemonTower5F.json', 'PokemonTower6F.json', 'PokemonTower7F.json',
       'RockTunnel1F.json', 'RockTunnelB1F.json', 'Route1.json',
       'Route10.json', 'Route11.json', 'Route12.json', 'Route13.json', 'Route14.json', 'Route15.json', 'Route16.json', 'Route17.json', 'Route18.json', 'Route2.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
-      'Route6.json', 'Route7.json', 'Route8.json', 'Route9.json', 'ViridianForest.json']); // F1 adds Route17 and Route18; earlier checkpoints added Route11, Routes 13-16 and Route12.
+      'Route6.json', 'Route7.json', 'Route8.json', 'Route9.json', 'SafariZoneCenter.json', 'ViridianForest.json']); // F2 adds the Center's wild data; F1 adds Route17 and Route18; earlier checkpoints added Route11, Routes 13-16 and Route12.
   });
   it('a wild loss in Forest runs the sight script and completes its bubble before blackout', async () => {
     const pokemon = mon(19, 0);

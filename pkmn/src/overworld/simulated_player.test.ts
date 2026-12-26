@@ -19,7 +19,7 @@ describe('GetSimulatedInput land-collision gate', () => {
     expect(p.x).toBe(16); expect(p.justFinishedStep).toBe(true); expect(p.justTurned).toBe(false);
     const stages: string[] = [];
     runStepEnd(p.stepWasSimulated, s => { stages.push(s); return null; });
-    expect(stages).toEqual(['warp', 'connection']);
+    expect(stages).toEqual(['safari', 'warp', 'connection']);
   });
   it('the zero-index direction performs normal collision, while null still updates sprites', () => {
     const p = new Player(), map = new GameMap(); const sprites = vi.fn();

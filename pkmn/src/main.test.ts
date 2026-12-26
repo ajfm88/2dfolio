@@ -9,7 +9,8 @@ vi.hoisted(() => {
 // Map-music CP3: main's map-music entries (DF, six passes, restores, blackout stop) are facade calls.
 vi.mock('./audio', () => ({ loadSfx: async (name:string) => sfxData(name), setMasterVolume: vi.fn(), tickAudio: vi.fn(() => menuAudio.update()), getBattleAudioEngines: () => ({sfx:menuAudio.sfx,music:menuAudio.music,banks:menuAudio.fade.requests}), playSFX: vi.fn(), playMusic: vi.fn(), stopMusic: vi.fn(), isSoundFinished: vi.fn(() => true), isSfxPlaying: () => false,
   playMusicNew: vi.fn(), playDefaultMusic: vi.fn(), playDefaultMusicFadeOutCurrent: vi.fn(), restoreNurseMusic: vi.fn(), updateMusic6Times: vi.fn(),
-  stopAllMusic: vi.fn(), playMusicSfx: vi.fn(),
+  playBattleMusic: function* () {},
+  stopAllMusic: vi.fn(), playMusicSfx: vi.fn(), channelSoundId: vi.fn(() => 0xb9),
   fadeOutAndStopMusic: vi.fn(), isAudioFadingOut: vi.fn(() => false), stopAllSounds: vi.fn(),
   isMusicChannelActive: vi.fn(() => false), isAudioChannelActive: vi.fn(() => false), preloadMusic: vi.fn(async () => {}),
   loadPikachuClip: vi.fn(async () => {}), startPikachuClip: vi.fn(() => false),
@@ -23,6 +24,8 @@ vi.mock('./renderer', () => ({
   beginSpriteLog: vi.fn(), endSpriteLog: () => [], drawZzzBubble: vi.fn(),
   captureNative: (draw: () => void) => { draw(); return { width: 160, height: 144 } as HTMLCanvasElement; },
   getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {}, beginPath() {}, rect: cutClip, clip() {} }), getActivePalette: () => 'PALLET',
+  getPaletteColors: () => [[0, 0, 0], [85, 85, 85], [170, 170, 170], [255, 255, 255]], captureSpriteDraws: () => [],
+  overworldObjectPalettes: { obp0: 0xd0, obp1: 0xe0 },
   setActivePalette: vi.fn(), getMapPalette: () => 'PALLET',
   loadFont: async () => ({ width: 128, height: 128 }), loadTileset: vi.fn(async (url: string) => ({ width: 128, height: 128, url })),
   loadTilesetTransparent: async () => ({ width: 128, height: 128 }),
@@ -49,8 +52,12 @@ import { PNG } from 'pngjs';
 const menuAudio = rig();
 import * as main from './main';
 import * as input from './input';
-import { getFirstLockTrashCanIndex, hasFlag, isNoNpcFacePlayer, restoreFlags, setFirstLockTrashCanIndex, setFlag, setNoNpcFacePlayer } from './events';
+import { EVENT_IN_SAFARI_ZONE, EVENT_SAFARI_GAME_OVER, getFirstLockTrashCanIndex, getMapScript, getNumSafariBalls,
+  getNextSafariZoneGateScript, getSafariSteps, getSafariZoneGameOver, hasFlag, isNoNpcFacePlayer, restoreFlags, restoreSafariState,
+  setFirstLockTrashCanIndex, setFlag, setMapScript, setNextSafariZoneGateScript, setNumSafariBalls,
+  setNoNpcFacePlayer, setSafariSteps } from './events';
 import { currentMapCloseFrames, loadMapSpriteSets } from './overworld/sprite_sets';
+import { loadBattleTransitionData } from './overworld/battle_transition_choice';
 import { noBattles, setNoBattles } from './overworld/no_battles';
 import { initTextSystem, loadGameText } from './text';
 import { loadTextPrograms } from './text/program_data';
@@ -94,6 +101,7 @@ import { clearDaycareState, getDaycareState } from './daycare_state';
 import { daycareGentlemanText } from './story/daycare';
 import type { TextHandlerContext } from './story/text_handlers';
 import { getMenuSessionTiles } from './script/script_controller';
+import { safariGateWorker1Join, safariGateWorker1Leaving, safariGateWorker2 } from './story/safari_zone';
 import { pikachuEmotionPhase, pikachuEmotionNumber, pikachuEmotionBubble, clearPikachuEmotion } from './pikachu/pikachu_emotion';
 import { TextBox as RealTextBox } from './text/textbox';
 import * as partyIcons from './menus/party_icons';
@@ -112,17 +120,17 @@ const host = (main as unknown as { mainTest: {
   renderPikachuEmotionScene(): void;
   restOfPass(deps: OverworldDeps): void; overworldDeps(): OverworldDeps; handleOverworldAction(action: OverworldAction): void;
   reset(): void; startNewGame(): Promise<void>; loadSavedGame(): Promise<void>; writeSave(): void;
-  handleWarpLoad(map: string, warp: number): Promise<void>; handleBlackoutWarp(): void;
+  handleWarpLoad(map: string, warp: number, stepPos?: { x: number; y: number }): Promise<void>; handleBlackoutWarp(): void;
   beginEscapeRope(): void;
   lastBlackoutWarp: { destMap: string; destWarpId: number };
   connectToMap(map: string, direction: 'north' | 'south', offset: number): Promise<void>;
   finishFade(): Promise<void>; startScript(commands: ScriptCommand[]): void;
   readonly blackout: { phase: string; frame: number; pending: Promise<void> | null } | null;
-  state: string; readonly mapName: string; mainMenu: { update(): unknown }; readonly fade: number; readonly bag: Bag; session: ReturnType<typeof createBattleSession> | null; readonly boxes: import('./pokemon_storage').BoxedPokemon[][]; readonly money: number;
+  state: string; readonly mapName: string; mainMenu: { update(): unknown }; readonly fade: number; readonly bag: Bag; session: ReturnType<typeof createBattleSession> | null; readonly boxes: import('./pokemon_storage').BoxedPokemon[][]; money: number;
   startMenu: StartMenuSession; partyMenu: PartyMenu; bagMenu: BagSession;
   optionMenu: OptionMenu; pokedexMenu: PokedexMenu; trainerCard: TrainerCard; saveMenu: SaveSession;
   textBox: TextBox;
-  readonly cutSequence: CutSequence | null; startBattleReturn(resume: 'overworld' | 'script'): void;
+  readonly cutSequence: CutSequence | null; startBattleReturn(resume: 'overworld' | 'script'): void; startBattle(mon: BattlePokemon): void;
   readonly fieldMoveReturn: { age: number; closeFrames: number; closeElapsed: number; white: boolean; complete: boolean } | null;
   readonly menuClose: { frames: number; elapsed: number } | null;
   readonly escapeRope: { phase: string } | null;
@@ -134,12 +142,13 @@ const host = (main as unknown as { mainTest: {
 } }).mainTest;
 const buttons: GameButton[] = ['a', 'b', 'start', 'select', 'up', 'down', 'left', 'right'];
 beforeAll(async () => {
-  await Promise.all([initTextSystem(), loadGameText(), loadTextPrograms(), loadFieldMoveData(), loadCutData(), loadMapSpriteSets(), loadBattleData(), loadStatusScreenAssets()]);
+  await Promise.all([initTextSystem(), loadGameText(), loadTextPrograms(), loadFieldMoveData(), loadCutData(), loadMapSpriteSets(), loadBattleTransitionData(), loadBattleData(), loadStatusScreenAssets()]);
   await loadBattleSessionData(async file => { const p=PNG.sync.read(readFileSync('static/'+file)); return {width:p.width,height:p.height,data:p.data}; });
   await loadBattleStandInData();
 });
 beforeEach(() => {
   vi.restoreAllMocks(); vi.clearAllMocks(); host.reset(); restoreFlags(['GOT_POKEDEX']);
+  restoreSafariState(0, 0, 0);
   clearAlwaysOnBike(); setWalkBikeSurfState(0);
   clearDaycareState();
   vi.mocked(isSoundFinished).mockReturnValue(true);
@@ -708,7 +717,8 @@ function driveUntilScriptCommand(r: MainScriptDriver, command: ScriptCommand['ty
   for (let frame = 0; frame < limit && currentScriptCommandType() !== command; frame++) {
     r.step(...(host.textBox.isWaitingForInput && frame % 4 === 0 ? ['a'] as const : []));
   }
-  expect(currentScriptCommandType()).toBe(command);
+  expect(currentScriptCommandType(), JSON.stringify({ target: command, state: host.state, at: [host.mapName, host.player.mapStepX, host.player.mapStepY],
+    text: visibleBoxText(), waiting: host.textBox.isWaitingForInput, complete: host.textBox.isComplete })).toBe(command);
 }
 
 async function driveMainScript(r: MainScriptDriver, done: () => boolean, limit = 3000): Promise<void> {
@@ -718,6 +728,31 @@ async function driveMainScript(r: MainScriptDriver, done: () => boolean, limit =
     await Promise.resolve();
   }
   throw new Error(`Daycare script drive bound at ${currentScriptCommandType()}`);
+}
+
+async function driveSafariMainScript(r: MainScriptDriver, done: () => boolean, limit = 3000,
+  held: GameButton[] = []): Promise<string[]> {
+  const trace: string[] = [];
+  for (let frame = 0; frame < limit; frame++) {
+    if (done()) return trace;
+    const before = `${host.mapName}:${host.player.mapStepX},${host.player.mapStepY}`;
+    const priorX = host.player.x, priorY = host.player.y;
+    const priorState = host.state;
+    if (frame % 4 === 0) r.step('a', ...held); else r.step(...held);
+    const after = `${host.mapName}:${host.player.mapStepX},${host.player.mapStepY}`;
+    if (before !== after || priorX !== host.player.x || priorY !== host.player.y || priorState !== host.state
+      || host.player.justCollided || host.player.justFinishedStep) {
+      const warp = host.gameMap.getWarpAt(host.player.tileX, host.player.tileY);
+      trace.push(`${frame}: ${before} -> ${after}; state=${priorState}->${host.state}; `
+        + `px=${host.player.tileX},${host.player.tileY}; dir=${host.player.direction}; moving=${host.player.isMoving}; `
+        + `collided=${host.player.justCollided}; finished=${host.player.justFinishedStep}; warp=${warp?.destMap ?? '-'}; `
+        + `instant=${host.gameMap.isInstantWarpTile(host.player.tileX, host.player.tileY)}; extra=${host.gameMap.usesExtraWarpCheck()}; `
+        + `safariSteps=${getSafariSteps()}; `
+        + `script=${currentScriptCommandType() ?? '-'}`);
+    }
+    await Promise.resolve();
+  }
+  throw new Error(`Safari main driver bound at ${currentScriptCommandType() ?? '-'}\n${trace.join('\n')}`);
 }
 
 describe('E2 Daycare through the real main script controller', () => {
@@ -2006,6 +2041,17 @@ describe('C3 checkpoint-01 field menu through main', () => {
     }
   });
 
+  it('Fuchsia Gym Soul Badge lets SURF reach its existing field-use return seam', async () => {
+    await loadFieldMap('FuchsiaGym');
+    setFlag('BADGE_5');
+    const r = openFieldMenu('SURF');
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).not.toHaveBeenCalled(); // No badge refusal or field action is ported at this seam.
+    assertFieldReturnAtR18(r);
+    expect([host.mapName, host.state]).toEqual(['FuchsiaGym', 'party_menu']);
+  });
+
   it('SOFTBOILED leaves through .loop until checkpoint-03', () => {
     const r = openFieldMenu('SOFTBOILED');
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
@@ -2552,5 +2598,582 @@ describe('hTileAnimations through main: party menus and evolution', () => {
     const r = await useFieldItem('RARE_CANDY', weedle, 'candy');
     expect(weedle.level).toBe(7);
     expect(flag()).toBe(LIVE); expect(moves(r)).toBe(true);
+  });
+});
+
+describe('F2 checkpoint-01 Safari Zone through real main frames', () => {
+  function safariContext(): TextHandlerContext {
+    return { hasFlag, bag: host.bag, ownedCount: 0, facing: host.player.direction,
+      step: { x: host.player.mapStepX, y: host.player.mapStepY }, party: host.playerParty,
+      getMoney: () => host.money, setMoney: value => { host.money = value; } };
+  }
+
+  async function gateAt(x = 4, y = 2): Promise<void> {
+    await host.handleWarpLoad('SafariZoneGate', 0, { x: 0, y: 0 });
+    await host.finishFade();
+    host.player.setTilePosition(x * 2, y * 2);
+    host.player.direction = 'down';
+    host.state = 'overworld';
+    host.ow.justWarped = false;
+    host.ow.doorExitStep = false;
+    host.ow.standingOnWarp = false;
+    setMapScript('SafariZoneGate', 0);
+  }
+
+  async function centerAt(x = 10, y = 10): Promise<void> {
+    await host.handleWarpLoad('SafariZoneCenter', 0, { x, y });
+    await host.finishFade();
+    host.player.setTilePosition(x * 2, y * 2);
+    host.state = 'overworld';
+    host.ow.justWarped = false;
+    host.ow.doorExitStep = false;
+  }
+
+  function centerStepWithOpenPath(): { x: number; y: number } {
+    for (let y = 2; y < host.gameMap.height * 2; y++) {
+      for (let x = 0; x < host.gameMap.width * 2; x++) {
+        const tileX = 2 * x, tileY = 2 * y;
+        if (!host.gameMap.isWalkable(tileX, tileY - 2) || !host.gameMap.isWalkable(tileX, tileY - 4)) continue;
+        if (host.gameMap.getWarpAt(tileX, tileY) || host.gameMap.getWarpAt(tileX, tileY - 2)
+          || host.gameMap.getWarpAt(tileX, tileY - 4)) continue;
+        const nearNpc = host.overworldDeps().npcs.some(npc => Math.abs(npc.data.x - x) <= 1 && Math.abs(npc.data.y - y) <= 1);
+        if (!nearNpc) return { x, y };
+      }
+    }
+    throw new Error('SafariZoneCenter has no two-step clear path facing up');
+  }
+
+  function chooseNo(r: MainScriptDriver): void {
+    expect(currentScriptCommandType()).toBe('yesNoChoice');
+    r.wait(5); r.step('down'); r.step('down'); r.wait(3); r.step('a'); r.step('a');
+    for (let frame = 0; frame < 80 && currentScriptCommandType() === 'yesNoChoice'; frame++) r.step();
+    expect(currentScriptCommandType()).not.toBe('yesNoChoice');
+  }
+
+  async function runJoin(money: number): Promise<void> {
+    host.money = money;
+    const r = driver();
+    host.startScript(safariGateWorker1Join(safariContext()));
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    chooseYesThroughMain(r);
+    const trace = await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    if (host.mapName !== 'SafariZoneCenter') throw new Error(`Safari entry stopped at ${host.mapName} ${host.player.mapStepX},${host.player.mapStepY}\n${trace.join('\n')}`);
+  }
+
+  function entryWarpSounds(): string[] {
+    return vi.mocked(playSFX).mock.calls.map(([name]) => name)
+      .filter(name => name === 'collision' || name === 'go_outside');
+  }
+
+  it('charges ¥500, then cancels the remaining entry presses on the non-door Center warp', async () => {
+    await gateAt();
+    const r = driver();
+    host.money = 500;
+    host.startScript(safariGateWorker1Join(safariContext()));
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    chooseYesThroughMain(r);
+    const trace = await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect(host.mapName, trace.join('\n')).toBe('SafariZoneCenter');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([15, 25]);
+    expect(host.money).toBe(0);
+    expect(getNumSafariBalls()).toBe(30);
+    expect(getSafariSteps()).toBe(500); // two steps complete; the third UP collides and takes the warp
+    const completedEntrySteps = trace.map(row => /safariSteps=(\d+)/.exec(row)?.[1])
+      .filter((value, index, values) => value !== undefined && (index === 0 || value !== values[index - 1]))
+      .map(Number);
+    expect(completedEntrySteps).toEqual([502, 501, 500]);
+    expect(entryWarpSounds()).toEqual(['collision', 'go_outside']);
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)]).toEqual([true, false]);
+    expect(playSFX).toHaveBeenCalledWith('purchase');
+  });
+
+  it('closes the box, masks the pad, then walks: a held UP still collides, and the Center is not locked', async () => {
+    // SafariZoneEntranceAutoWalk2 only queues the UPs. DisplayTextID closes the box, the join script stores
+    // PAD_BUTTONS | PAD_CTRL_PAD (SafariZoneGate.asm:63-65), then the overworld loop runs them, so
+    // CheckWarpsNoCollision's Joypad re-read sees no direction even while UP is held. EnterMap clears the mask.
+    await gateAt();
+    const r = driver();
+    const atUpPush: [boolean, string][] = [];
+    const originalUpdate = host.player.update.bind(host.player);
+    vi.spyOn(host.player, 'update').mockImplementation((...args) => {
+      if (args[2] === 'up' && scriptModule.getActiveScript()) atUpPush.push([host.textBox.active, input.joyIgnore()]);
+      return originalUpdate(...args);
+    });
+    host.money = 500;
+    host.startScript(safariGateWorker1Join(safariContext()));
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    chooseYesThroughMain(r);
+    const trace = await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld',
+      3000, ['up']);
+    expect(host.mapName, trace.join('\n')).toBe('SafariZoneCenter');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([15, 25]);
+    expect(getSafariSteps()).toBe(500);
+    expect(entryWarpSounds()).toEqual(['collision', 'go_outside']);
+    expect(atUpPush.length).toBeGreaterThan(0);
+    expect(atUpPush.every(([boxOpen, mask]) => !boxOpen && mask === 'all')).toBe(true);
+    expect([input.joyIgnore(), scriptModule.getActiveScript()]).toEqual(['none', null]);
+  });
+
+  it.each([[499, 22], [22, 1], [23, 2]] as const)(
+    'Yellow admission at ¥%i leaves ¥0, gives %i ball(s), and counts the entry walk', async (money, balls) => {
+      await gateAt();
+      await runJoin(money);
+      expect(host.mapName).toBe('SafariZoneCenter');
+      expect([host.player.mapStepX, host.player.mapStepY]).toEqual([15, 25]);
+      expect(host.money).toBe(0);
+      expect(getNumSafariBalls()).toBe(balls);
+      expect(getSafariSteps()).toBe(500);
+      expect(entryWarpSounds()).toEqual(['collision', 'go_outside']);
+      expect(playSFX).not.toHaveBeenCalledWith('purchase', expect.anything());
+    },
+  );
+
+  it('prints LowCostText1 after the insufficient-money text into that same box', async () => {
+    await gateAt();
+    const printed = vi.spyOn(host.textBox, 'print');
+    host.money = 499;
+    const r = driver();
+    host.startScript(safariGateWorker1Join(safariContext()));
+    driveUntilScriptCommand(r, 'yesNoChoice'); chooseYesThroughMain(r);
+    vi.mocked(playSFX).mockClear();
+    await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    const calls = printed.mock.calls;
+    const programs = calls.map(([source]) => source && 'program' in source ? source.program : '');
+    const notEnough = programs.findIndex(program => program.endsWith('NotEnoughMoneyText'));
+    const text1 = programs.indexOf('SafariZoneLowCostText1');
+    const text2 = programs.indexOf('SafariZoneLowCostText2');
+    expect(notEnough).toBeGreaterThanOrEqual(0);
+    expect(text1).toBeGreaterThan(notEnough);
+    expect(text2).toBeGreaterThan(text1);
+    expect(calls[text1]?.[1]).toMatchObject({ box: 'keep' });
+    expect(entryWarpSounds()).toEqual(['collision', 'go_outside']);
+  });
+
+  it('uses four zero-money refusals in the steps high byte, then gives one ball on the fourth', async () => {
+    await gateAt();
+    host.money = 0;
+    const printed = vi.spyOn(host.textBox, 'print');
+    for (const [index, text] of [5, 6, 7].entries()) {
+      host.player.setTilePosition(8, 4); // gate (4,2), reached again for the next worker prompt
+      const r = driver();
+      host.startScript(safariGateWorker1Join(safariContext()));
+      driveUntilScriptCommand(r, 'yesNoChoice'); chooseYesThroughMain(r);
+      const trace = await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+      expect(host.mapName, trace.join('\n')).toBe('SafariZoneGate');
+      expect(getSafariSteps()).toBe((index + 1) << 8);
+      expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: `SafariZoneLowCostText${text}` });
+    }
+    host.player.setTilePosition(8, 4);
+    const fourthPrintStart = printed.mock.calls.length;
+    const fourth = driver();
+    host.startScript(safariGateWorker1Join(safariContext()));
+    driveUntilScriptCommand(fourth, 'yesNoChoice'); chooseYesThroughMain(fourth);
+    vi.mocked(playSFX).mockClear();
+    const fourthTrace = await driveSafariMainScript(fourth, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    const fourthPrints = printed.mock.calls.slice(fourthPrintStart);
+    const text8Index = fourthPrints.findIndex(([source]) => source && 'program' in source
+      && source.program === 'SafariZoneLowCostText8');
+    expect(text8Index).toBeGreaterThanOrEqual(0);
+    expect(fourthPrints[text8Index + 1]?.[0]).toEqual({ program: 'SafariZoneEntranceGiveOneBallText' });
+    expect(fourthPrints[text8Index + 1]?.[1]).toMatchObject({ box: 'keep' });
+    expect(host.mapName, fourthTrace.join('\n')).toBe('SafariZoneCenter');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([15, 25]);
+    expect(getNumSafariBalls()).toBe(1);
+    expect(getSafariSteps()).toBe(500);
+    expect(entryWarpSounds()).toEqual(['collision', 'go_outside']);
+  });
+
+  it('keeps the old high-byte refusal count after an early exit with at least 256 steps', async () => {
+    await gateAt(4, 0);
+    restoreSafariState(0x0234, 12, 0);
+    setFlag(EVENT_IN_SAFARI_ZONE);
+    const r = driver();
+    host.startScript(safariGateWorker1Leaving());
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    chooseYesThroughMain(r);
+    await driveMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect(getSafariSteps()).toBe(0x0234); // event clears before the three DOWN presses
+    expect(getNumSafariBalls()).toBe(12);
+    expect(hasFlag(EVENT_IN_SAFARI_ZONE)).toBe(false);
+    expect(hasFlag(EVENT_SAFARI_GAME_OVER)).toBe(false);
+    expect(getMapScript('SafariZoneGate')).toBe(0);
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 3]);
+  });
+
+  it('can talk to worker 1 from the square in front of his left-facing object', async () => {
+    await gateAt(5, 2);
+    host.player.direction = 'right';
+    input.setKey('a', true); input.updateInput(); input.readJoypad();
+    const interaction = host.player.checkInteraction(host.gameMap, host.overworldDeps().npcs, hasFlag);
+    expect(interaction).toMatchObject({ npc: { data: { id: 'safari_zone_worker1', textId: 1 } } });
+  });
+
+  it('runs the one-based Gate trigger at (3,2), skips the right step at (4,2), and can trigger again after NO', async () => {
+    const printed = vi.spyOn(host.textBox, 'print');
+    const first = driver();
+    await gateAt(3, 2);
+    const joyIgnoreAtRightPush: string[] = [];
+    const originalUpdate = host.player.update.bind(host.player);
+    const playerUpdate = vi.spyOn(host.player, 'update').mockImplementation((...args) => {
+      if (args[2] === 'right') joyIgnoreAtRightPush.push(input.joyIgnore());
+      return originalUpdate(...args);
+    });
+    waitForTextPrompt(first, 'safari zone');
+    first.wait(3); first.step('a');
+    driveUntilScriptCommand(first, 'yesNoChoice');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 2]);
+    expect(joyIgnoreAtRightPush).toEqual(['dpad']);
+    playerUpdate.mockRestore();
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: 'SafariZoneGateSafariZoneWorker1Text' });
+    chooseNo(first);
+    await driveMainScript(first, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 3]);
+    for (let frame = 0; frame < 20 && getMapScript('SafariZoneGate') !== 0; frame++) first.step();
+    expect(getMapScript('SafariZoneGate')).toBe(0);
+
+    const second = driver();
+    for (let frame = 0; frame < 120 && currentScriptCommandType() !== 'yesNoChoice'; frame++) second.step('up');
+    waitForTextPrompt(second, 'safari zone');
+    driveUntilScriptCommand(second, 'yesNoChoice');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 2]);
+    expect(printed.mock.calls.filter(([source]) => source && 'program' in source
+      && source.program === 'SafariZoneGateSafariZoneWorker1Text')).toHaveLength(2);
+  });
+
+  it.each(['yes', 'no'] as const)('Worker 2 answers %s through the main script controller', async answer => {
+    await gateAt(8, 2);
+    const printed = vi.spyOn(host.textBox, 'print');
+    const r = driver(); host.startScript(safariGateWorker2());
+    driveUntilScriptCommand(r, 'yesNoChoice');
+    if (answer === 'yes') chooseYesThroughMain(r); else chooseNo(r);
+    await driveMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: 'SafariZoneGatePrintSafariZoneWorker2Text.FirstTimeHereText' });
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({
+      program: answer === 'yes' ? 'SafariZoneGatePrintSafariZoneWorker2Text.SafariZoneExplanationText'
+        : 'SafariZoneGatePrintSafariZoneWorker2Text.YoureARegularHereText',
+    });
+  });
+
+  it('early-exit NO returns one counted UP step and restores the transient leaving script', async () => {
+    await gateAt(4, 0);
+    restoreSafariState(10, 12, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const r = driver(); host.startScript(safariGateWorker1Leaving());
+    driveUntilScriptCommand(r, 'yesNoChoice'); chooseNo(r);
+    vi.mocked(playSFX).mockClear();
+    const trace = await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect(getSafariSteps(), trace.join('\n')).toBe(10);
+    expect(host.mapName, trace.join('\n')).toBe('SafariZoneCenter');
+    expect(getNumSafariBalls()).toBe(12);
+    expect(hasFlag(EVENT_IN_SAFARI_ZONE)).toBe(true);
+    expect(getMapScript('SafariZoneGate')).toBe(6);
+    expect(getNextSafariZoneGateScript()).toBe(5);
+    expect(entryWarpSounds()).toEqual(['collision', 'go_outside']);
+  });
+
+  it('runs gate script 6 on a normal return after NO, then asks whether to leave early', async () => {
+    await gateAt(4, 0);
+    restoreSafariState(10, 12, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const r = driver(); host.startScript(safariGateWorker1Leaving());
+    driveUntilScriptCommand(r, 'yesNoChoice'); chooseNo(r);
+    await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect([host.mapName, getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()]).toEqual([
+      'SafariZoneCenter', 6, 5,
+    ]);
+
+    await host.handleWarpLoad('SafariZoneGate', 3); await host.finishFade(); host.state = 'overworld';
+    const printed = vi.spyOn(host.textBox, 'print');
+    const returning = driver();
+    driveUntilScriptCommand(returning, 'yesNoChoice');
+    expect(getMapScript('SafariZoneGate')).toBe(5);
+    expect(hasFlag(EVENT_IN_SAFARI_ZONE)).toBe(true);
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({
+      program: '_SafariZoneGateSafariZoneWorker1LeavingEarlyText',
+    });
+  });
+
+  it('after NO and Continue, script 6 copies unsaved zero and the in-zone default trigger remains live', async () => {
+    await gateAt(4, 0);
+    restoreSafariState(10, 12, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const first = driver(); host.startScript(safariGateWorker1Leaving());
+    driveUntilScriptCommand(first, 'yesNoChoice'); chooseNo(first);
+    await driveSafariMainScript(first, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect([host.mapName, getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()]).toEqual([
+      'SafariZoneCenter', 6, 5,
+    ]);
+
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+    expect(host.mapName).toBe('SafariZoneCenter');
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()])
+      .toEqual([true, 6, 0]);
+    await host.handleWarpLoad('SafariZoneGate', 3); await host.finishFade(); host.state = 'overworld';
+    const printed = vi.spyOn(host.textBox, 'print');
+    const returning = driver();
+    for (let frame = 0; frame < 80 && getMapScript('SafariZoneGate') !== 0; frame++) returning.step();
+    expect([getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()]).toEqual([0, 0]);
+    for (let frame = 0; frame < 80 && host.player.mapStepY < 2; frame++) returning.step('down');
+    driveUntilScriptCommand(returning, 'yesNoChoice');
+    const programs = printed.mock.calls.map(([source]) => source && 'program' in source ? source.program : '');
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 2]);
+    expect(hasFlag(EVENT_IN_SAFARI_ZONE)).toBe(true);
+    expect(getNumSafariBalls()).toBe(12);
+    expect(getMapScript('SafariZoneGate')).toBe(2); // DEFAULT at (4,2) enters the ordinary JOIN state.
+    expect(programs).toContain('SafariZoneGateSafariZoneWorker1Text');
+    expect(programs).toContain('SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText.WelcomeText');
+    expect(programs).not.toContain('_SafariZoneGateSafariZoneWorker1LeavingEarlyText');
+    expect(currentScriptCommandType()).toBe('yesNoChoice');
+  });
+
+  it('early-exit YES returns all balls and steps without counting the three DOWN steps', async () => {
+    await gateAt(4, 0);
+    restoreSafariState(0x0234, 17, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const printed = vi.spyOn(host.textBox, 'print');
+    const r = driver(); host.startScript(safariGateWorker1Leaving());
+    driveUntilScriptCommand(r, 'yesNoChoice'); chooseYesThroughMain(r);
+    const trace = await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({
+      program: '_SafariZoneGateSafariZoneWorker1ReturnSafariBallsText',
+    });
+    expect(getSafariSteps(), trace.join('\n')).toBe(0x0234);
+    expect(getNumSafariBalls()).toBe(17);
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)]).toEqual([false, false]);
+    expect([getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()]).toEqual([0, 0]);
+  });
+
+  it('fires steps game over on the second simulated step after 1 becomes 0, then plays PA and warps', async () => {
+    await centerAt(10, 10);
+    const start = centerStepWithOpenPath();
+    host.player.setTilePosition(start.x * 2, start.y * 2);
+    setSafariSteps(1); setNumSafariBalls(3); setFlag(EVENT_IN_SAFARI_ZONE);
+    const r = driver();
+    const stepTrace = [`start ${host.mapName} SafariSteps=${getSafariSteps()}`];
+    const afterFirstStep = vi.fn(() => {
+      stepTrace.push(`simulated UP 1 complete map=${host.mapName} SafariSteps=${getSafariSteps()}`);
+      return getSafariSteps();
+    });
+    const printed = vi.spyOn(host.textBox, 'print');
+    host.startScript([
+      { type: 'pushPlayer', direction: 'up' },
+      { type: 'callback', fn: afterFirstStep },
+      { type: 'pushPlayer', direction: 'up' },
+    ]);
+    const trace = await driveSafariMainScript(r, () => host.mapName === 'SafariZoneGate' && getSafariZoneGameOver() === 1);
+    stepTrace.push(`simulated UP 2 zero check map=${host.mapName} SafariSteps=${getSafariSteps()} gameOver=${getSafariZoneGameOver()}`);
+    expect(stepTrace).toEqual([
+      'start SafariZoneCenter SafariSteps=1',
+      'simulated UP 1 complete map=SafariZoneCenter SafariSteps=0',
+      'simulated UP 2 zero check map=SafariZoneGate SafariSteps=0 gameOver=1',
+    ]);
+    expect(afterFirstStep, trace.join('\n')).toHaveReturnedWith(0);
+    expect(getSafariSteps()).toBe(0);
+    expect(getMapScript('SafariZoneGate')).toBe(5);
+    expect(hasFlag(EVENT_SAFARI_GAME_OVER)).toBe(true);
+    expect(stopAllMusic).toHaveBeenCalled();
+    expect(playMusicSfx).toHaveBeenCalledWith('safari_zone_pa');
+    expect(main.getMapMusic('SafariZoneGate')).toBe('cities2');
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: 'TimesUpText' });
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: 'GameOverText' });
+  });
+
+  it('the last ball starts a standing-frame game over without Times Up text', async () => {
+    await centerAt(10, 10);
+    restoreSafariState(0x0190, 1, 0); setNumSafariBalls(0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const printed = vi.spyOn(host.textBox, 'print');
+    const r = driver();
+    await driveMainScript(r, () => host.mapName === 'SafariZoneGate' && getSafariZoneGameOver() === 1);
+    expect(stopAllMusic).toHaveBeenCalled();
+    expect(playMusicSfx).toHaveBeenCalledWith('safari_zone_pa');
+    expect(main.getMapMusic('SafariZoneGate')).toBe('cities2');
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: 'GameOverText' });
+    expect(printed.mock.calls.map(([source]) => source)).not.toContainEqual({ program: 'TimesUpText' });
+    for (let frame = 0; frame < 1500 && !printed.mock.calls.some(([source]) => source && 'program' in source
+      && source.program === 'SafariZoneGateSafariZoneWorker1GoodHaulComeAgainText'); frame++) {
+      if (host.textBox.active && host.textBox.isWaitingForInput) { r.wait(3); r.step('a'); } else r.step();
+    }
+    expect(printed.mock.calls.map(([source]) => source)).toContainEqual({ program: 'SafariZoneGateSafariZoneWorker1GoodHaulComeAgainText' });
+    await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect([getSafariSteps(), getNumSafariBalls(), hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)])
+      .toEqual([0x0090, 0, false, false]);
+    expect([host.player.mapStepX, host.player.mapStepY]).toEqual([4, 3]);
+  });
+
+  it.each(['left', 'right'] as const)(
+    'keeps %s facing through game-over warp for Pikachu spawn, then the Gate leaving script turns down', async facing => {
+      await centerAt(10, 10);
+      host.playerParty.push(createPokemon('PIKACHU', 5)!);
+      setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+      host.player.direction = facing;
+      restoreSafariState(0x0190, 0, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+      const spawn = vi.spyOn(host.pikachuFollower, 'spawnAtState');
+      const r = driver();
+      const trace = [`start ${host.mapName} facing=${host.player.direction}`];
+      for (let frame = 0; frame < 3000 && host.mapName !== 'SafariZoneGate'; frame++) {
+        if (host.textBox.isWaitingForInput && frame % 4 === 0) r.step('a'); else r.step();
+        await Promise.resolve();
+      }
+      expect(host.mapName, trace.join('\n')).toBe('SafariZoneGate');
+      const warpSpawn = spawn.mock.calls[spawn.mock.calls.length - 1];
+      expect(warpSpawn, trace.join('\n')).toBeDefined();
+      const [spawnX, spawnY, warpFacing, spawnState] = warpSpawn!;
+      const firstGateFacing = host.player.direction;
+      const firstGatePikachu = [host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY,
+        host.pikachuFollower.direction, host.pikachuFollower.visible];
+      trace.push(`warp spawn x=${spawnX} y=${spawnY} facing=${warpFacing} state=${spawnState}`);
+      trace.push(`first Gate frame facing=${firstGateFacing} Pikachu=${firstGatePikachu.join(',')}`);
+      expect([warpFacing, spawnState], trace.join('\n')).toEqual([facing, 0]);
+      expect([host.pikachuFollower.x, host.pikachuFollower.y, host.pikachuFollower.direction], trace.join('\n'))
+        .toEqual([spawnX, spawnY, facing]);
+      expect(firstGateFacing, trace.join('\n')).toBe(facing);
+      expect(firstGatePikachu[3], trace.join('\n')).toBe(true);
+
+      await driveSafariMainScript(r, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+      trace.push(`after leaving script map=${host.mapName} step=${host.player.mapStepX},${host.player.mapStepY} facing=${host.player.direction}`);
+      expect(host.player.direction, trace.join('\n')).toBe('down');
+      expect(trace).toEqual([
+        `start SafariZoneCenter facing=${facing}`,
+        `warp spawn x=${spawnX} y=${spawnY} facing=${facing} state=0`,
+        `first Gate frame facing=${facing} Pikachu=4,0,${facing},true`,
+        'after leaving script map=SafariZoneGate step=4,3 facing=down',
+      ]);
+    },
+  );
+
+  it('NEW GAME after CONTINUE clears Safari fields/events and the gate script', async () => {
+    await centerAt();
+    restoreSafariState(499, 18, 1);
+    setFlag(EVENT_IN_SAFARI_ZONE); setFlag(EVENT_SAFARI_GAME_OVER);
+    setMapScript('SafariZoneGate', 3); setNextSafariZoneGateScript(5);
+    host.writeSave();
+    host.reset();
+    await host.loadSavedGame(); await host.finishFade();
+    expect([getSafariSteps(), getNumSafariBalls(), getSafariZoneGameOver(), getMapScript('SafariZoneGate')])
+      .toEqual([499, 18, 1, 3]);
+    expect(getNextSafariZoneGateScript()).toBe(0);
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)]).toEqual([true, true]);
+    expect(getMapScript('SafariZoneGate')).toBe(3);
+    await host.startNewGame();
+    expect([getSafariSteps(), getNumSafariBalls(), getSafariZoneGameOver(), getMapScript('SafariZoneGate')])
+      .toEqual([0, 0, 0, 0]);
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)]).toEqual([false, false]);
+  });
+
+  it('blackout from Center through main clears Safari state and lands at Fuchsia special warp', async () => {
+    await centerAt();
+    restoreSafariState(0x0234, 17, 1);
+    setFlag(EVENT_IN_SAFARI_ZONE);
+    setMapScript('SafariZoneGate', 5); setNextSafariZoneGateScript(4);
+    host.lastBlackoutWarp = { destMap: 'FuchsiaCity', destWarpId: 0 };
+    host.handleBlackoutWarp();
+    await host.finishFade();
+    expect([host.mapName, host.player.mapStepX, host.player.mapStepY]).toEqual(['FuchsiaCity', 19, 28]);
+    expect([getSafariSteps(), getNumSafariBalls(), getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()])
+      .toEqual([0, 0, 0, 0]);
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)]).toEqual([false, false]);
+  });
+
+  it.each(['DIG', 'ESCAPE_ROPE'] as const)('%s from Center resets the Safari game and returns to Fuchsia', async move => {
+    await centerAt();
+    restoreSafariState(0x0234, 17, 1);
+    setFlag(EVENT_IN_SAFARI_ZONE);
+    setMapScript('SafariZoneGate', 5); setNextSafariZoneGateScript(4);
+    host.lastBlackoutWarp = { destMap: 'FuchsiaCity', destWarpId: 0 };
+    const r = driver();
+    if (move === 'DIG') {
+      const mon = createPokemon('RATTATA', 5)!;
+      mon.moves = [{ id: 'DIG', pp: 10, maxPp: 10 }];
+      host.playerParty.push(mon);
+      setBattleAndStartSavedMenuItem(1);
+      host.openStartMenu(); r.wait(23); r.step('a'); r.wait(24); r.step('a');
+      r.wait(3); r.wait(2); r.step('a');
+      expect(host.state).toBe('field_move_return');
+    } else {
+      host.bag.items = [{ id: 'ESCAPE_ROPE', count: 1 }];
+      setBattleAndStartSavedMenuItem(2);
+      host.openStartMenu(); r.wait(23); r.step('a');
+      r.wait(16); r.step('a'); r.wait(3); r.step('a');
+    }
+    for (let frame = 0; frame < 2000 && (host.state !== 'overworld' || host.mapName !== 'FuchsiaCity'); frame++) {
+      if (host.textBox.active && host.textBox.isWaitingForInput) { r.wait(3); r.step('a'); }
+      else r.step();
+      await Promise.resolve();
+    }
+    expect([host.state, host.mapName, host.player.mapStepX, host.player.mapStepY]).toEqual(['overworld', 'FuchsiaCity', 19, 28]);
+    expect([getSafariSteps(), getNumSafariBalls(), getMapScript('SafariZoneGate'), getNextSafariZoneGateScript()])
+      .toEqual([0x0234, 0, 0, 4]);
+    expect([hasFlag(EVENT_IN_SAFARI_ZONE), hasFlag(EVENT_SAFARI_GAME_OVER)]).toEqual([false, false]);
+  });
+
+  it('TELEPORT after an early YES keeps Safari balls through the outside warp and save', async () => {
+    await gateAt(4, 0);
+    restoreSafariState(0x0234, 17, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const leave = driver(); host.startScript(safariGateWorker1Leaving());
+    driveUntilScriptCommand(leave, 'yesNoChoice'); chooseYesThroughMain(leave);
+    await driveSafariMainScript(leave, () => !scriptModule.getActiveScript() && host.state === 'overworld');
+    expect([getNumSafariBalls(), getSafariSteps(), hasFlag(EVENT_IN_SAFARI_ZONE)])
+      .toEqual([17, 0x0234, false]);
+
+    await host.handleWarpLoad('FuchsiaCity', 0, { x: 18, y: 4 }); await host.finishFade(); host.state = 'overworld';
+    host.lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
+    const mon = createPokemon('RATTATA', 5)!;
+    mon.moves = [{ id: 'TELEPORT', pp: 20, maxPp: 20 }];
+    host.playerParty.push(mon); setBattleAndStartSavedMenuItem(1);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a'); r.wait(24);
+    expect(host.state).toBe('party_menu'); r.step('a'); r.wait(3); r.wait(2); r.step('a');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+    expect(box.isComplete).toBe(true);
+    r.wait(59); expect(host.state).toBe('party_menu'); r.step();
+    expect(host.state).toBe('field_move_return');
+    for (let frame = 0; frame < 3000 && (host.state !== 'overworld' || host.mapName !== 'PalletTown'); frame++) {
+      if (host.textBox.active && host.textBox.isWaitingForInput) { r.wait(3); r.step('a'); }
+      else r.step();
+      await Promise.resolve();
+    }
+    expect([host.state, host.mapName]).toEqual(['overworld', 'PalletTown']);
+    expect([getNumSafariBalls(), getSafariSteps(), hasFlag(EVENT_IN_SAFARI_ZONE), getMapScript('SafariZoneGate')])
+      .toEqual([17, 0x0234, false, 0]);
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+    expect(getNumSafariBalls()).toBe(17);
+  });
+
+  it('starts an actual Center battle with Safari type and the live field ball count', async () => {
+    await centerAt(10, 10);
+    host.playerParty.push(createPokemon('PIKACHU', 5)!);
+    restoreSafariState(499, 30, 0); setFlag(EVENT_IN_SAFARI_ZONE);
+    const r = driver();
+    host.startBattle(createPokemon('RATTATA', 5)!);
+    for (let frame = 0; frame < 2000 && host.state !== 'battle'; frame++) r.step();
+    expect(host.state).toBe('battle');
+    expect(host.session?.state.wBattleType).toBe(2);
+    expect(host.session?.state.wNumSafariBalls).toBe(30);
+  });
+
+  it('START status prints a single digit Safari Ball count as BALL, a space, x, digit', async () => {
+    await centerAt(10, 10);
+    restoreSafariState(9, 9, 0);
+    host.openStartMenu();
+    const r = driver(); r.wait(20);
+    expect(Array.from({ length: 7 }, (_, i) => host.startMenu.tiles.at(i + 1, 3)).join('')).toBe('BALL \u00d79');
+  });
+
+  it('draws the START status only on Safari maps and redraws after the bag returns', async () => {
+    restoreSafariState(499, 30, 0);
+    await host.handleWarpLoad('FuchsiaCity', 0, { x: 18, y: 4 }); await host.finishFade();
+    host.openStartMenu();
+    let r = driver(); r.wait(20);
+    expect(host.startMenu.tiles.at(0, 0)).toBeNull();
+    await gateAt(0, 0);
+    host.openStartMenu();
+    r = driver(); r.wait(20);
+    expect(host.startMenu.tiles.at(0, 0)).toBeNull();
+    await centerAt();
+    setBattleAndStartSavedMenuItem(2);
+    host.openStartMenu(); r = driver(); r.wait(23);
+    expect(host.startMenu.tiles.at(0, 0)).not.toBeNull();
+    r.step('a'); r.wait(16);
+    expect(host.state).toBe('item_menu');
+    r.step('b'); r.wait(8);
+    expect(host.state).toBe('start_menu');
+    expect(host.startMenu.tiles.at(0, 0)).not.toBeNull();
+    expect(Array.from({ length: 7 }, (_, i) => host.startMenu.tiles.at(i + 1, 3)).join('')).toBe('BALL×30');
   });
 });

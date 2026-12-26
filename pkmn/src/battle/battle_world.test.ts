@@ -57,7 +57,7 @@ it('encodes every census row at its address and returns detached absolute output
   s.wBattleResult=1; s.mem[0xccd3]=0x25;
   const out=readBattleOutputs(s);
   expect(out).toEqual({party:w.party.map(pokemonToPartyRecord),box:[boxedPokemonToRecord(boxed)],money:123456,
-    seen:[1,76,151],owned:[1,151],bag:w.bag,pikachuHappiness:123,pikachuMood:145,pikachuEmotionModifier:5,battleResult:1,canEvolveFlags:0x25});
+    seen:[1,76,151],owned:[1,151],bag:w.bag,pikachuHappiness:123,pikachuMood:145,pikachuEmotionModifier:5,battleResult:1,canEvolveFlags:0x25,numSafariBalls:0});
   s.mem[0xd16a]=0; expect(out.party[0].species).toBe(0x54); expect('eventFlags' in out).toBe(false);
 });
 it('encodes each badge in its cartridge bit, Boulder first', () => {

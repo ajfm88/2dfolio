@@ -44,6 +44,12 @@ describe('OT IDs, link and Yellow badge caps', () => {
     const r = traded(11); r.s.wObtainedBadges = 0x55; const random = r.rolls(0);
     expect(r.run().result).toBe('canUseMove'); expect(random).toHaveBeenCalledTimes(1);
   });
+  it('Soul Badge bit 4 alone leaves the obedience cap at 10', () => {
+    const atCap = traded(10); atCap.s.wObtainedBadges = 0x10; const atCapRandom = atCap.rolls(0);
+    expect(atCap.run().result).toBe('canUseMove'); expect(atCapRandom).not.toHaveBeenCalled();
+    const above = traded(11); above.s.wObtainedBadges = 0x10; const aboveRandom = above.rolls(0);
+    expect(above.run().result).toBe('canUseMove'); expect(aboveRandom).toHaveBeenCalledOnce();
+  });
 });
 
 describe('disobedience random decisions in cartridge order', () => {

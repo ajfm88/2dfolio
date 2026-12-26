@@ -12,18 +12,13 @@ import { createPokemon, getAllSpeciesNames, getAllLoadedMoveIds, getMove } from 
 import { getPlayerId, getPlayerName } from './core/player_state';
 import { totalExpForLevel, expToNextLevel, initExperience } from './battle/experience';
 import { markOwned } from './pokedex_state';
-import { hasFlag, setFlag, clearFlag, setMapScript } from './events';
-import { resetBillsEventForDebug } from './story/bills_house';
+import { hasFlag, setFlag, clearFlag } from './events';
 import { TOGGLE, hideObject, showObject } from './overworld/toggleable_objects';
-import { resetCeruleanEncounter } from './story/cerulean_city';
 import { BADGE_FLAGS } from './menus';
 
 let enabled = false;
 let noEncounters = false;
 let noClip = false;
-let mistyResetHandler: (() => void) | null = null;
-let nuggetResetHandler: (() => void) | null = null;
-let route25ResetHandler: (() => void) | null = null;
 
 export function isNoEncounters(): boolean { return noEncounters; }
 export function isNoClip(): boolean { return noClip; }
@@ -67,6 +62,8 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'S.S. Anne B1F cabins', map: 'SSAnneB1FRooms', warpId: 0 },
   { label: 'S.S. Anne Kitchen', map: 'SSAnneKitchen', warpId: 0 },
   { label: 'Pokémon Fan Club', map: 'PokemonFanClub', warpId: 0, stepPos: { x: 2, y: 6 } },
+  { label: 'Safari Zone Gate', map: 'SafariZoneGate', warpId: 0 },
+  { label: 'Safari Zone Center', map: 'SafariZoneCenter', warpId: 0 },
   { label: 'Pokémon Tower 1F', map: 'PokemonTower1F', warpId: 0 },
   { label: 'Pokémon Tower 2F', map: 'PokemonTower2F', warpId: 1 },
   { label: 'Pokémon Tower 3F', map: 'PokemonTower3F', warpId: 1 },
@@ -368,11 +365,8 @@ function updatePanelVisibility(): void {
 }
 
 /** Call from main.ts each frame to keep panel in sync with battle state. */
-export function updateDebugPanel(battle: BattleState | null, bag: Bag | null, player?: Player, map?: GameMap, party?: BattlePokemon[], foreground = 'battle', resetMisty?: () => void, resetNugget?: () => void, resetRoute25?: () => void): void {
+export function updateDebugPanel(battle: BattleState | null, bag: Bag | null, player?: Player, map?: GameMap, party?: BattlePokemon[], foreground = 'battle'): void {
   if (!enabled) return;
-  mistyResetHandler = resetMisty ?? null;
-  nuggetResetHandler = resetNugget ?? null;
-  route25ResetHandler = resetRoute25 ?? null;
   if (!panel) panel = createPanel();
 
   const playerReady = !!battle?.wBattleMonSpecies && !!battle.mem[A.wBattleMonNick];
@@ -450,54 +444,6 @@ function rebuildPanel(): void {
   warpBtn.style.padding = '4px 8px';
   warpRow.appendChild(warpBtn);
   panel.appendChild(warpRow);
-
-  const ceruleanRow = row();
-  ceruleanRow.appendChild(btn('Reset Cerulean rival/Rocket', () => {
-    resetCeruleanEncounter();
-    if (currentMap?.mapData?.name === 'CeruleanCity' && currentPlayer) {
-      pendingWarp = { map: 'CeruleanCity', warpId: 0,
-        stepPos: { x: currentPlayer.mapStepX, y: currentPlayer.mapStepY } };
-    }
-  }));
-  panel.appendChild(ceruleanRow);
-
-  const mistyRow = row();
-  mistyRow.appendChild(btn('Reset Misty', () => {
-    clearFlag('BEAT_MISTY');
-    clearFlag('GOT_TM11');
-    clearFlag('BADGE_2');
-    setMapScript('CeruleanGym', 0);
-    while (currentBag?.remove('TM11')) { /* remove all copies */ }
-    mistyResetHandler?.();
-  }));
-  panel.appendChild(mistyRow);
-
-  const nuggetRow = row();
-  nuggetRow.appendChild(btn('Reset Nugget Bridge', () => {
-    for (const flag of ['GOT_NUGGET', 'NUGGET_REWARD_AVAILABLE', 'BEAT_ROUTE24_ROCKET', 'GOT_CHARMANDER_ON_ROUTE_24']) clearFlag(flag);
-    setMapScript('Route24', 0);
-    showObject(TOGGLE.ROUTE_24_ITEM);
-    nuggetResetHandler?.();
-  }));
-  panel.appendChild(nuggetRow);
-
-  const route25Row = row();
-  route25Row.appendChild(btn('Reset Route 25', () => {
-    setMapScript('Route25', 0);
-    showObject(TOGGLE.ROUTE_25_ITEM);
-    route25ResetHandler?.();
-  }));
-  panel.appendChild(route25Row);
-
-  const billRow = row();
-  billRow.appendChild(btn("Reset Bill's event", () => {
-    resetBillsEventForDebug(currentBag);
-    if (currentMap?.mapData?.name === 'BillsHouse' && currentPlayer) {
-      pendingWarp = { map: 'BillsHouse', warpId: 0,
-        stepPos: { x: currentPlayer.mapStepX, y: currentPlayer.mapStepY } };
-    }
-  }));
-  panel.appendChild(billRow);
 
   // Skip Intro button (only visible when intro not yet completed)
   const skipRow = row();

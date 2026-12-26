@@ -47,6 +47,19 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+it('F2 checkpoint-01: only the four Safari area map IDs set Safari battle type', () => {
+  for (const map of [0xd9, 0xda, 0xdb, 0xdc]) {
+    const state = new BattleState(); state.wCurMap = map; state.wBattleType = 0;
+    initBattleVariables(state);
+    expect(state.wBattleType, `map $${map.toString(16)}`).toBe(2);
+  }
+  for (const map of [0x9c, 0xdd, 0xde, 0xdf, 0xe0, 0xe1]) {
+    const state = new BattleState(); state.wCurMap = map; state.wBattleType = 0;
+    initBattleVariables(state);
+    expect(state.wBattleType, `map $${map.toString(16)}`).toBe(0);
+  }
+});
+
 function image(path: string): RawImage {
   return PNG.sync.read(readFileSync(resolve(__dirname, '../../static', path)));
 }
@@ -412,6 +425,13 @@ describe('checkpoint-04 battle start, through the instruction before StartBattle
     const trace = h.drive(); assertCommon(h);
     expect(h.state.mem[D.wPikachuHappiness]).toBe(gym ? 93 : 90);
     expect(trace).toMatchSnapshot();
+  });
+
+  it('Koga gym-leader number 5 applies the existing Pikachu GYMLEADER happiness event', () => {
+    const h = harness({ trainer: 2, gym: 5 });
+    expect(h.state.mem[D.wPikachuHappiness]).toBe(90);
+    h.drive();
+    expect(h.state.mem[D.wPikachuHappiness]).toBe(93);
   });
 
   it('RNG HRAM persists across BattleStates; attach/detach never draws or resets the DIV source', () => {

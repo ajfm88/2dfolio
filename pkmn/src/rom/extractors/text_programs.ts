@@ -118,6 +118,7 @@ const BINDINGS = createTextOperandBindings([
   ['ram', 0xDA48, 'dayCareMonName'],   // wDayCareMonName
   ['ram', 0xCEE9, 'buffer'],           // wBuffer
   ['ram', 0xCD3D, 'boxNumString'],     // wBoxNumString
+  ['bcd', 0xCD3D, 'money'],            // wPriceTemp, shown by Yellow's low-cost admission text
   ['bcd', 0xFF9F, 'money'],           // hMoney
   ['bcd', 0xFFA0, 'coins'],           // hCoins
   ['bcd', 0xD5A3, 'playerCoins'],     // wPlayerCoins

@@ -2286,6 +2286,170 @@
         "program": "_FuchsiaGoodRodHouseFishingGuruThatsSoDisappointingText"
       }
     ],
+    "FuchsiaGymGymGuideText.BeatKogaText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymGymGuideBeatKogaText"
+      }
+    ],
+    "FuchsiaGymGymGuideText.ChampInMakingText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymGymGuideChampInMakingText"
+      }
+    ],
+    "FuchsiaGymKogaReceivedTM06Text": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaReceivedTM06Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaTM06ExplanationText"
+      }
+    ],
+    "FuchsiaGymKogaSoulBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaSoulBadgeInfoText"
+      }
+    ],
+    "FuchsiaGymKogaTM06NoRoomText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaTM06NoRoomText"
+      }
+    ],
+    "FuchsiaGymKogaText.BeforeBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaBeforeBattleText"
+      }
+    ],
+    "FuchsiaGymKogaText.PostBattleAdviceText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaPostBattleAdviceText"
+      }
+    ],
+    "FuchsiaGymKogaText.ReceivedSoulBadgeText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymKogaReceivedSoulBadgeText"
+      }
+    ],
+    "FuchsiaGymRocker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker1AfterBattleText"
+      }
+    ],
+    "FuchsiaGymRocker1BattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker1BattleText"
+      }
+    ],
+    "FuchsiaGymRocker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker1EndBattleText"
+      }
+    ],
+    "FuchsiaGymRocker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker2AfterBattleText"
+      }
+    ],
+    "FuchsiaGymRocker2BattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker2BattleText"
+      }
+    ],
+    "FuchsiaGymRocker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker2EndBattleText"
+      }
+    ],
+    "FuchsiaGymRocker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker3AfterBattleText"
+      }
+    ],
+    "FuchsiaGymRocker3BattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker3BattleText"
+      }
+    ],
+    "FuchsiaGymRocker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker3EndBattleText"
+      }
+    ],
+    "FuchsiaGymRocker4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker4AfterBattleText"
+      }
+    ],
+    "FuchsiaGymRocker4BattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker4BattleText"
+      }
+    ],
+    "FuchsiaGymRocker4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker4EndBattleText"
+      }
+    ],
+    "FuchsiaGymRocker5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker5AfterBattleText"
+      }
+    ],
+    "FuchsiaGymRocker5BattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker5BattleText"
+      }
+    ],
+    "FuchsiaGymRocker5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker5EndBattleText"
+      }
+    ],
+    "FuchsiaGymRocker6AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker6AfterBattleText"
+      }
+    ],
+    "FuchsiaGymRocker6BattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker6BattleText"
+      }
+    ],
+    "FuchsiaGymRocker6EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FuchsiaGymRocker6EndBattleText"
+      }
+    ],
     "FuchsiaMartCooltrainerFText": [
       {
         "op": "far",
@@ -2571,6 +2735,12 @@
       {
         "op": "far",
         "program": "_GameCornerRocketImGuardingThisPosterText"
+      }
+    ],
+    "GameOverText": [
+      {
+        "op": "far",
+        "program": "_GameOverText"
       }
     ],
     "GameSavedText": [
@@ -9886,10 +10056,165 @@
         "program": "_SafariZoneAngryText"
       }
     ],
+    "SafariZoneCenterRestHouseSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneCenterRestHouseSignText"
+      }
+    ],
+    "SafariZoneCenterTrainerTipsSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneCenterTrainerTipsSignText"
+      }
+    ],
     "SafariZoneEatingText": [
       {
         "op": "far",
         "program": "_SafariZoneEatingText"
+      }
+    ],
+    "SafariZoneEntranceGiveOneBallText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText3"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText4"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText.MakePaymentText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1ThatllBe500PleaseText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1CallYouOnThePAText"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText.NotEnoughMoneyText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1NotEnoughMoneyText"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText.PleaseComeAgainText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1PleaseComeAgainText"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText.WelcomeText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1WouldYouLikeToJoinText"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker2Text.FirstTimeHereText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker2FirstTimeHereText"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker2Text.SafariZoneExplanationText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker2SafariZoneExplanationText"
+      }
+    ],
+    "SafariZoneGatePrintSafariZoneWorker2Text.YoureARegularHereText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker2YoureARegularHereText"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker1GoodHaulComeAgainText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1GoodHaulComeAgainText"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker1LeavingEarlyText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1LeavingEarlyText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker1LeavingEarlyText.GoodLuckText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1GoodLuckText"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker1LeavingEarlyText.ReturnSafariBallsText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1ReturnSafariBallsText"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker1Text": [
+      {
+        "op": "far",
+        "program": "_SafariZoneGateSafariZoneWorker1Text"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker1WouldYouLikeToJoinText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "SafariZoneGateSafariZoneWorker2Text": [
+      {
+        "op": "asm"
+      }
+    ],
+    "SafariZoneLowCostText1": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText1"
+      }
+    ],
+    "SafariZoneLowCostText2": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText2"
+      }
+    ],
+    "SafariZoneLowCostText5": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText5"
+      }
+    ],
+    "SafariZoneLowCostText6": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText6"
+      }
+    ],
+    "SafariZoneLowCostText7": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText7"
+      }
+    ],
+    "SafariZoneLowCostText8": [
+      {
+        "op": "far",
+        "program": "_SafariZoneLowCostText8"
       }
     ],
     "SaffronGateGuardGeeImThirstyText": [
@@ -10177,6 +10502,12 @@
       {
         "op": "far",
         "program": "_ThrowBallAtTrainerMonText2"
+      }
+    ],
+    "TimesUpText": [
+      {
+        "op": "far",
+        "program": "_TimesUpText"
       }
     ],
     "TooImportantToTossText": [
@@ -13998,6 +14329,176 @@
         "text": "Oh... That's so\ndisappointing...<DONE>"
       }
     ],
+    "_FuchsiaGymGymGuideBeatKogaText": [
+      {
+        "op": "text",
+        "text": "It's amazing how\nninja can terrify\neven now!<DONE>"
+      }
+    ],
+    "_FuchsiaGymGymGuideChampInMakingText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fFUCHSIA GYM is\nriddled with\ninvisible walls!\fKOGA might appear\nclose, but he's\nblocked off!\fYou have to find\ngaps in the walls\nto reach him!<DONE>"
+      }
+    ],
+    "_FuchsiaGymKogaBeforeBattleText": [
+      {
+        "op": "text",
+        "text": "KOGA: Fwahahaha!\fA mere child like\nyou dares to\nchallenge me?\fVery well, I\nshall show you\ntrue terror as a\nninja master!\fYou shall feel\nthe despair of\npoison and sleep\ntechniques!<DONE>"
+      }
+    ],
+    "_FuchsiaGymKogaPostBattleAdviceText": [
+      {
+        "op": "text",
+        "text": "When afflicted by\nTOXIC, POKéMON\nsuffer more and\nmore as battle\nprogresses!\fIt will surely\nterrorize foes!<DONE>"
+      }
+    ],
+    "_FuchsiaGymKogaReceivedSoulBadgeText": [
+      {
+        "op": "text",
+        "text": "Humph!\nYou have proven\nyour worth!\fHere! Take the\nSOULBADGE!<PROMPT>"
+      }
+    ],
+    "_FuchsiaGymKogaReceivedTM06Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_FuchsiaGymKogaSoulBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "Now that you have\nthe SOULBADGE,\nthe DEFENSE of\nyour POKéMON\nincreases!\fIt also lets you\nSURF outside of\nbattle!\fAh! Take this\ntoo!<DONE>"
+      }
+    ],
+    "_FuchsiaGymKogaTM06ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM06 contains\nTOXIC!\fIt is a secret\ntechnique over\n400 years old!<DONE>"
+      }
+    ],
+    "_FuchsiaGymKogaTM06NoRoomText": [
+      {
+        "op": "text",
+        "text": "Make space for\nthis, child!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "So, you mix brawn\nwith brains?\nGood strategy!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker1BattleText": [
+      {
+        "op": "text",
+        "text": "Strength isn't\nthe key for\nPOKéMON!\fIt's strategy!\fI'll show you how\nstrategy can beat\nbrute strength!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "What?\nExtraordinary!<PROMPT>"
+      }
+    ],
+    "_FuchsiaGymRocker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I will keep on\ntraining under\nKOGA, my ninja\nmaster!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker2BattleText": [
+      {
+        "op": "text",
+        "text": "I wanted to become\na ninja, so I\njoined this GYM!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm done\nfor!<PROMPT>"
+      }
+    ],
+    "_FuchsiaGymRocker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like poison and\nsleep techniques,\nas they linger\nafter battle!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker3BattleText": [
+      {
+        "op": "text",
+        "text": "Let's see you\nbeat my special\ntechniques!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nhad me fooled!<PROMPT>"
+      }
+    ],
+    "_FuchsiaGymRocker4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You impressed me!\nHere's a hint!\fLook very closely\nfor gaps in the\ninvisible walls!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker4BattleText": [
+      {
+        "op": "text",
+        "text": "Stop right there!\fOur invisible\nwalls have you\nfrustrated?<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoa!\nHe's got it!<PROMPT>"
+      }
+    ],
+    "_FuchsiaGymRocker5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I still have much\nto learn!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker5BattleText": [
+      {
+        "op": "text",
+        "text": "I also study the\nway of the ninja\nwith master KOGA!\fNinja have a long\nhistory of using\nanimals!<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Awoo!<PROMPT>"
+      }
+    ],
+    "_FuchsiaGymRocker6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Where there is\nlight, there is\nshadow!\fLight and shadow!\nWhich do you\nchoose?<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker6BattleText": [
+      {
+        "op": "text",
+        "text": "Master KOGA comes\nfrom a long line\nof ninjas!\fWhat did you\ndescend from?<DONE>"
+      }
+    ],
+    "_FuchsiaGymRocker6EndBattleText": [
+      {
+        "op": "text",
+        "text": "Dropped\nmy balls!<PROMPT>"
+      }
+    ],
     "_FuchsiaMartCooltrainerFText": [
       {
         "op": "text",
@@ -14286,6 +14787,12 @@
       {
         "op": "text",
         "text": "Someone's keys!\nThey'll be back.<DONE>"
+      }
+    ],
+    "_GameOverText": [
+      {
+        "op": "text",
+        "text": "PA: Your SAFARI\nGAME is over!<DONE>"
       }
     ],
     "_GameSavedText": [
@@ -21899,6 +22406,18 @@
         "text": "\nis angry!<PROMPT>"
       }
     ],
+    "_SafariZoneCenterRestHouseSignText": [
+      {
+        "op": "text",
+        "text": "REST HOUSE<DONE>"
+      }
+    ],
+    "_SafariZoneCenterTrainerTipsSignText": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fPress the START\nButton to check\nremaining time!<DONE>"
+      }
+    ],
     "_SafariZoneEatingText": [
       {
         "op": "text",
@@ -21911,6 +22430,144 @@
       {
         "op": "text",
         "text": "\nis eating!<PROMPT>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1CallYouOnThePAText": [
+      {
+        "op": "text",
+        "text": "\fWe'll call you on\nthe PA when you\nrun out of time\nor SAFARI BALLs!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1GoodHaulComeAgainText": [
+      {
+        "op": "text",
+        "text": "Did you get a\ngood haul?\nCome again!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1GoodLuckText": [
+      {
+        "op": "text",
+        "text": "Good Luck!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1LeavingEarlyText": [
+      {
+        "op": "text",
+        "text": "Leaving early?"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1NotEnoughMoneyText": [
+      {
+        "op": "text",
+        "text": "Oops! Not enough\nmoney!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1PleaseComeAgainText": [
+      {
+        "op": "text",
+        "text": "OK! Please come\nagain!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1ReturnSafariBallsText": [
+      {
+        "op": "text",
+        "text": "Please return any\nSAFARI BALLs you\nhave left.<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1Text": [
+      {
+        "op": "text",
+        "text": "Welcome to the\nSAFARI ZONE!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1ThatllBe500PleaseText": [
+      {
+        "op": "text",
+        "text": "That'll be ¥"
+      },
+      {
+        "op": "bcd",
+        "binding": "money",
+        "bytes": 3,
+        "leadingZeroes": true,
+        "leftAlign": true,
+        "moneySign": false
+      },
+      {
+        "op": "text",
+        "text": ",\nplease!\fWe only use a\nspecial POKé BALL\nhere.\f<PLAYER> received\n30 SAFARI BALLs!"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker1WouldYouLikeToJoinText": [
+      {
+        "op": "text",
+        "text": "For just ¥500,\nyou can catch all\nthe POKéMON you\nwant in the park!\fWould you like to\njoin the hunt?"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker2FirstTimeHereText": [
+      {
+        "op": "text",
+        "text": "Hi! Is it your\nfirst time here?<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker2SafariZoneExplanationText": [
+      {
+        "op": "text",
+        "text": "SAFARI ZONE has 4\nzones in it.\fEach zone has\ndifferent kinds\nof POKéMON. Use\nSAFARI BALLs to\ncatch them!\fWhen you run out\nof time or SAFARI\nBALLs, it's game\nover for you!\fBefore you go,\nopen an unused\nPOKéMON BOX so\nthere's room for\nnew POKéMON!<DONE>"
+      }
+    ],
+    "_SafariZoneGateSafariZoneWorker2YoureARegularHereText": [
+      {
+        "op": "text",
+        "text": "Sorry, you're a\nregular here!<DONE>"
+      }
+    ],
+    "_SafariZoneLowCostText1": [
+      {
+        "op": "text",
+        "text": "\fOh, all right, pay\nme what you have.<PROMPT>"
+      }
+    ],
+    "_SafariZoneLowCostText2": [
+      {
+        "op": "text",
+        "text": "But, I can't give\nyou all 30 BALLs.<DONE>"
+      }
+    ],
+    "_SafariZoneLowCostText3": [
+      {
+        "op": "text",
+        "text": "\fYou're persistent,\naren't you?\fOK, you can go in\nfor free, but\njust this once!"
+      }
+    ],
+    "_SafariZoneLowCostText4": [
+      {
+        "op": "text",
+        "text": "<DONE>"
+      }
+    ],
+    "_SafariZoneLowCostText5": [
+      {
+        "op": "text",
+        "text": "I'm sorry, but you\nhave to pay to\nenter.<DONE>"
+      }
+    ],
+    "_SafariZoneLowCostText6": [
+      {
+        "op": "text",
+        "text": "You can't enter\nwithout paying!<DONE>"
+      }
+    ],
+    "_SafariZoneLowCostText7": [
+      {
+        "op": "text",
+        "text": "I said, no money,\nno entry!<DONE>"
+      }
+    ],
+    "_SafariZoneLowCostText8": [
+      {
+        "op": "text",
+        "text": "Read my lips, NO!\nGet it?<DONE>"
       }
     ],
     "_SaffronGateGuardGeeImThirstyText": [
@@ -22211,6 +22868,12 @@
       {
         "op": "text",
         "text": "Don't be a thief!<PROMPT>"
+      }
+    ],
+    "_TimesUpText": [
+      {
+        "op": "text",
+        "text": "PA: Ding-dong!\fTime's up!<PROMPT>"
       }
     ],
     "_TooImportantToTossText": [
@@ -23641,6 +24304,43 @@
     ]
   },
   "textPointers": {
+    "SafariZoneGate_TextPointers": [
+      {
+        "call": "text",
+        "program": "SafariZoneGateSafariZoneWorker1Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneGateSafariZoneWorker1Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneGateSafariZoneWorker1LeavingEarlyText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneGateSafariZoneWorker1GoodHaulComeAgainText"
+      }
+    ],
+    "SafariZoneCenter_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneCenterRestHouseSignText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneCenterTrainerTipsSignText"
+      }
+    ],
     "DiglettsCave_TextPointers": [],
     "DiglettsCaveRoute11_TextPointers": [
       {
@@ -25006,6 +25706,44 @@
       {
         "call": "text",
         "program": "CeladonGymTM21NoRoomText"
+      }
+    ],
+    "FuchsiaGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaGymKogaSoulBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaGymKogaReceivedTM06Text"
+      },
+      {
+        "call": "text",
+        "program": "FuchsiaGymKogaTM06NoRoomText"
       }
     ],
     "VermilionCity_TextPointers": [

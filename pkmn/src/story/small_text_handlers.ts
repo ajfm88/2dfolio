@@ -14,6 +14,7 @@ import { setCurrentMenuItem, setListScrollOffset } from '../list_state';
 import { nameRaterText } from './name_rater';
 import { daycareGentlemanText } from './daycare';
 import './route11_gate';
+import './route18_gate';
 
 const print = (program: string, bindings?: Extract<ScriptCommand, { type: 'printText' }>['bindings']): ScriptCommand =>
   ({ type: 'printText', program, ...(bindings ? { bindings } : {}) });

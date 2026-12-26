@@ -1096,3 +1096,10 @@ Pokédex bits. The field bridge keeps references to the live party records and
 copies the resulting seen/owned maps back after the walk. Item removal remains
 with the stone/Rare Candy callers; the trade transaction owns its received-mon
 record and trade flags. The save schema is unchanged.
+# Soul Badge in battle and obedience (F1 checkpoint-05)
+
+The Soul Badge is bit 4 of the obtained and beaten Gym badge bytes (`BADGE_5`). The existing `ApplyBadgeStatBoosts` bit order makes bit 4 the Speed boost; Defense is unchanged even though Koga's extracted text says Defense. This is the Gen 1 behavior to preserve. That badge bit does not participate in the obedience thresholds, so BADGE_5 alone leaves the level cap at 10. The fifth trainer-card icon reads the same badge flag.
+
+## Safari Ball battle bridge (F2 checkpoint-01)
+
+`battle_init.ts` already selects Safari battle type from the four Safari area map IDs. The bridge snapshots `wNumSafariBalls` into the battle state and returns its post-battle value through `EndOfBattle`; the live owner applies that result back to Safari state. The map-derived battle type remains zero in the Gate, Center and rest houses. Bait and Rock behavior stays within the existing battle engine.

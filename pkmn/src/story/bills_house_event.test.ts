@@ -4,9 +4,7 @@ import { getMapScript, hasFlag, restoreFlags, restoreMapScripts, restorePikachuM
 import { Bag, getItemName } from '../items';
 import type { ScriptCommand } from '../script/types';
 import type { TextHandlerContext } from './text_handlers';
-import { billRarePokemonText, billSSTicketText, billsHouseCheckMetBill, billsHouseMapScript,
-  resetBillsEventForDebug } from './bills_house';
-import { hideObject, isToggledOff, showObject, TOGGLE } from '../overworld/toggleable_objects';
+import { billRarePokemonText, billSSTicketText, billsHouseCheckMetBill, billsHouseMapScript } from './bills_house';
 import { disablePikachuFollowing, enablePikachuFollowing, isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
 
 const context = (facing: 'up' | 'down' = 'up', starterSpawned = true, starterStatus = false) => ({
@@ -139,34 +137,4 @@ describe("Bill's event scripts", () => {
       .toEqual(['displayOpen', 'BillsHousePrintBillSSTicketText.WhyDontYouGoInsteadOfMeText', 'displayClose']);
   });
 
-  it('debug reset removes every ticket and respects the Rocket’s independent guard swap', () => {
-    const bag = new Bag();
-    bag.add('S_S_TICKET', 2);
-    for (const flag of ['MET_BILL', 'MET_BILL_2', 'BILL_SAID_USE_CELL_SEPARATOR',
-      'USED_CELL_SEPARATOR_ON_BILL', 'GOT_SS_TICKET', 'LEFT_BILLS_HOUSE_AFTER_HELPING']) setFlag(flag);
-    hideObject(TOGGLE.BILL_POKEMON);
-    showObject(TOGGLE.BILL_1);
-    showObject(TOGGLE.BILL_2);
-    hideObject(TOGGLE.NUGGET_BRIDGE_GUY);
-    showObject(TOGGLE.CERULEAN_GUARD_1);
-    hideObject(TOGGLE.CERULEAN_GUARD_2);
-    setMapScript('BillsHouse', 9);
-    setPikachuMapScriptActive(true);
-    resetBillsEventForDebug(bag);
-    expect(bag.getCount('S_S_TICKET')).toBe(0);
-    expect(getMapScript('BillsHouse')).toBe(0);
-    expect(getPikachuMapScriptFlags() & 0x80).toBe(0);
-    expect(['MET_BILL', 'MET_BILL_2', 'BILL_SAID_USE_CELL_SEPARATOR',
-      'USED_CELL_SEPARATOR_ON_BILL', 'GOT_SS_TICKET', 'LEFT_BILLS_HOUSE_AFTER_HELPING'].map(hasFlag))
-      .toEqual([false, false, false, false, false, false]);
-    expect([TOGGLE.BILL_POKEMON, TOGGLE.BILL_1, TOGGLE.BILL_2, TOGGLE.NUGGET_BRIDGE_GUY,
-      TOGGLE.CERULEAN_GUARD_1, TOGGLE.CERULEAN_GUARD_2].map(isToggledOff))
-      .toEqual([false, true, true, false, true, false]);
-    setFlag('BEAT_CERULEAN_ROCKET_THIEF');
-    showObject(TOGGLE.CERULEAN_GUARD_1);
-    hideObject(TOGGLE.CERULEAN_GUARD_2);
-    resetBillsEventForDebug(bag);
-    expect([isToggledOff(TOGGLE.CERULEAN_GUARD_1), isToggledOff(TOGGLE.CERULEAN_GUARD_2)])
-      .toEqual([false, true]);
-  });
 });

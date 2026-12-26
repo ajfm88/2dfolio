@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 149 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(149); // F1 checkpoint-04b adds Route18 and both gate floors.
+it('every NPC of all 152 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(152); // F2 checkpoint-01 adds SafariZoneGate and SafariZoneCenter.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 149 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(608); // F1 checkpoint-04a adds Route 17's ten trainers; 04b adds three trainers and two gate NPCs.
+  expect(npcs).toBe(619); // F2 checkpoint-01 adds both gate workers and the Center item ball.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -129,6 +129,7 @@ it('each current-map toggle row finds its object by objectId', () => {
     'Route2:1=moon_stone', 'Route2:2=hp_up', 'Route4:3=tm_whirlwind', 'Route9:10=tm_teleport',
     'SSAnne1FRooms:10=tm_body_slam', 'SSAnne2F:2=rival', 'SSAnne2FRooms:6=max_ether', 'SSAnne2FRooms:9=rare_candy',
     'SSAnneB1FRooms:9=ether', 'SSAnneB1FRooms:10=tm_rest', 'SSAnneB1FRooms:11=max_potion',
+    'SafariZoneCenter:1=nugget',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',
     'ViridianForest:7=potion1', 'ViridianForest:8=potion2', 'ViridianForest:9=poke_ball',
   ].sort());

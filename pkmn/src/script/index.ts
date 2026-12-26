@@ -1,7 +1,7 @@
 export type { ScriptCommand, ScriptRunner } from './types';
 export { createScript, currentCommand, advanceScript } from './engine';
 export {
-  initScript, updateScript, getActiveScript,
+  initScript, updateScript, getActiveScript, cancelRemainingPushPlayerCommandsAfterWarp,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript,
   setLastBattleWon, wasLastBattleWon, setLastBattleResult, getLastBattleResult,
   getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,

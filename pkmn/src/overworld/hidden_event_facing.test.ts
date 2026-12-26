@@ -66,6 +66,7 @@ const MAP_CONSTANTS: Record<string, string> = {
   // C1 checkpoint-03: Vermilion City's hidden MAX_ETHER and the Pokecenter's two hidden events (hidden_events.asm).
   VERMILION_CITY: 'VermilionCity', VERMILION_POKECENTER: 'VermilionPokecenter', VERMILION_GYM: 'VermilionGym',
   CELADON_GYM: 'CeladonGym',
+  FUCHSIA_GYM: 'FuchsiaGym',
   // C2 checkpoint-01: both hidden Kitchen trash cans and the Great Ball event (also indexed by hidden_item_coords.asm).
   SS_ANNE_KITCHEN: 'SSAnneKitchen',
   // C2 checkpoint-02: the lower-cabin Hyper Potion uses HiddenItems, which has no facing check.
@@ -97,6 +98,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   ROCKET_HIDEOUT_B3F: 'RocketHideoutB3F',
   // D4 checkpoint-06a: the hidden Super Potion on B4F.
   ROCKET_HIDEOUT_B4F: 'RocketHideoutB4F',
+  // F2 checkpoint-01: the inaccessible hidden Nugget remains at its ROM coordinate outside the Gate map.
+  SAFARI_ZONE_GATE: 'SafariZoneGate',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};
@@ -246,6 +249,10 @@ describe('CheckForHiddenEvent', () => {
     const celadon = await scene('CeladonGym');
     expect(press(celadon, 3, 16, 'up')).toEqual({ scriptId: 'CELADON_GYM_STATUES' });
     expect(pressFacing(celadon, 3, 15, 'left')).toBeNull();
+    const fuchsia = await scene('FuchsiaGym');
+    expect(press(fuchsia, 3, 16, 'up')).toEqual({ scriptId: 'FUCHSIA_GYM_STATUES' });
+    expect(press(fuchsia, 6, 16, 'up')).toEqual({ scriptId: 'FUCHSIA_GYM_STATUES' });
+    expect(pressFacing(fuchsia, 3, 15, 'right')).toBeNull();
   });
 
   it.each(['ViridianPokecenter', 'PewterPokecenter'])('%s: the bench guy answers from the right; no other side can be stood on', async map => {

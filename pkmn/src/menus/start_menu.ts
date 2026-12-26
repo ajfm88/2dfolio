@@ -19,6 +19,7 @@ export type StartMenuAction = 'dex' | 'party' | 'item' | 'trainer' | 'save' | 'o
 interface MenuItem { label: string; action: StartMenuAction }
 
 export type StartReturn = 'dex' | 'party' | 'item' | 'trainer' | 'option';
+export interface SafariMenuStatus { steps: number; balls: number }
 type StartPhase = 'inactive' | 'opening' | 'input' | 'suspended' | 'returning' | 'closeRead' | 'closeCopy';
 
 /** DisplayTextID(0) and DisplayStartMenu.
@@ -45,6 +46,7 @@ export class StartMenuSession {
   constructor(
     private readonly onSprites: () => void,
     private readonly transfer: BgTransfer = textBgTransfer,
+    private readonly safariStatus: () => SafariMenuStatus | null = () => null,
   ) {}
 
   /** CloseStartMenu's private read/copy prefix, before main enters menu_closing. */
@@ -172,6 +174,16 @@ export class StartMenuSession {
       { label: 'OPTION', action: 'option' }, { label: 'EXIT', action: 'exit' },
     ];
     for (let i = 0; i < this.items.length; i++) this.tiles.placeString(12, 2 + i * 2, this.items[i].label);
+    const safari = this.safariStatus();
+    if (safari) {
+      // engine/overworld/player_state.asm PrintSafariZoneSteps, after every DrawStartMenu.
+      this.tiles.textBoxBorder(0, 0, 3, 7);
+      this.tiles.writeNumber(1, 1, safari.steps, { digits: 3, leadingZeroes: false });
+      this.tiles.placeString(4, 1, '/500@');
+      this.tiles.placeString(1, 3, 'BALL×× @');
+      if (safari.balls < 10) this.tiles.put(5, 3, ' ');
+      this.tiles.writeNumber(6, 3, safari.balls, { digits: 2, leadingZeroes: false });
+    }
     setNoTextDelay(false);
     const item = getBattleAndStartSavedMenuItem(); setCurrentMenuItem(item);
     this.input = new MenuInput({ watched: ['a', 'b', 'start', 'up', 'down'], maxItem: this.items.length,

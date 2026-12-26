@@ -11,8 +11,9 @@ interface FishingVisualAssets {
 
 let assets: FishingVisualAssets | null = null;
 
+/** Colours the tiles in the palette active now. Player.loadSprite calls it with Red's own sheets on every map load,
+ *  so the pasted lower half always matches the upper half (loadSprite caches each palette's colouring). */
 export async function loadFishingVisualAssets(): Promise<void> {
-  if (assets) return;
   const [front, back, side, rod] = await Promise.all([
     loadSprite('/gfx/overworld/fishing_front.png'),
     loadSprite('/gfx/overworld/fishing_back.png'),

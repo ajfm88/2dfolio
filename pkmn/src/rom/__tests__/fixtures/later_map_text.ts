@@ -688,6 +688,10 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Fuchsia/.test(label)).map(([label]) => label),
   // F1 checkpoint-04a: Route17 adds ten trainer headers and six sign text roots with their far children.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Route17/.test(label)).map(([label]) => label),
+  // F1 checkpoint-04b: Route18 and its two gate floors add trainer, sign, guard, trade and binocular text.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Route18/.test(label)).map(([label]) => label),
+  // F2 checkpoint-01: Gate and Center text, including Safari timing and game-over messages.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SafariZoneGate|SafariZoneCenter|SafariZoneLowCost|SafariZoneEntranceGiveOneBall|TimesUpText|GameOverText)/.test(label)).map(([label]) => label),
 ];
 
 /** The same slice's TextPointers tables. */
@@ -720,14 +724,16 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeladonMansionRoof_TextPointers', 'CeladonMansionRoofHouse_TextPointers',
   'CeladonMart1F_TextPointers', 'CeladonMart2F_TextPointers', 'CeladonMart3F_TextPointers',
   'CeladonMart4F_TextPointers', 'CeladonMart5F_TextPointers', 'CeladonMartRoof_TextPointers', 'CeladonMartElevator_TextPointers',
-  'CeladonGym_TextPointers', 'GameCorner_TextPointers', 'GameCornerPrizeRoom_TextPointers', 'RocketHideoutB1F_TextPointers',
+  'CeladonGym_TextPointers', 'FuchsiaGym_TextPointers', 'GameCorner_TextPointers', 'GameCornerPrizeRoom_TextPointers', 'RocketHideoutB1F_TextPointers',
   'RocketHideoutB2F_TextPointers', 'RocketHideoutB3F_TextPointers',
   'RocketHideoutB4F_TextPointers', 'RocketHideoutElevator_TextPointers',
   'Route11_TextPointers', 'Route11Gate1F_TextPointers', 'Route11Gate2F_TextPointers',
   'Route13_TextPointers', 'Route14_TextPointers', 'Route15_TextPointers',
   'Route15Gate1F_TextPointers', 'Route15Gate2F_TextPointers',
   'FuchsiaCity_TextPointers', 'FuchsiaMart_TextPointers', 'FuchsiaBillsGrandpasHouse_TextPointers',
-  'FuchsiaPokecenter_TextPointers', 'FuchsiaMeetingRoom_TextPointers', 'FuchsiaGoodRodHouse_TextPointers', 'Route17_TextPointers'];
+  'FuchsiaPokecenter_TextPointers', 'FuchsiaMeetingRoom_TextPointers', 'FuchsiaGoodRodHouse_TextPointers', 'Route17_TextPointers',
+  'Route18_TextPointers', 'Route18Gate1F_TextPointers', 'Route18Gate2F_TextPointers',
+  'SafariZoneGate_TextPointers', 'SafariZoneCenter_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

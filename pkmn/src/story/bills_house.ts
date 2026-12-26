@@ -9,7 +9,6 @@ import { disablePikachuFollowing } from '../pikachu/pikachu_following';
 import type { Direction } from '../core';
 import type { BattlePokemon } from '../battle';
 import { getItemName } from '../items';
-import type { Bag } from '../items';
 
 export const BILLS_HOUSE = 'BillsHouse';
 
@@ -153,21 +152,4 @@ export function route25ToggleBillsScript(loaded2: boolean): void {
   hideObject(TOGGLE.NUGGET_BRIDGE_GUY);
   hideObject(TOGGLE.BILL_1);
   showObject(TOGGLE.BILL_2);
-}
-
-/** Developer reset; the Rocket's independent guard swap still wins if its event is complete. */
-export function resetBillsEventForDebug(bag: Bag | null): void {
-  for (const flag of ['MET_BILL', 'MET_BILL_2', 'BILL_SAID_USE_CELL_SEPARATOR',
-    'USED_CELL_SEPARATOR_ON_BILL', 'GOT_SS_TICKET', 'LEFT_BILLS_HOUSE_AFTER_HELPING']) clearFlag(flag);
-  while (bag?.remove('S_S_TICKET')) { /* remove all copies */ }
-  showObject(TOGGLE.BILL_POKEMON);
-  hideObject(TOGGLE.BILL_1);
-  hideObject(TOGGLE.BILL_2);
-  showObject(TOGGLE.NUGGET_BRIDGE_GUY);
-  if (!hasFlag('BEAT_CERULEAN_ROCKET_THIEF')) {
-    hideObject(TOGGLE.CERULEAN_GUARD_1);
-    showObject(TOGGLE.CERULEAN_GUARD_2);
-  }
-  setMapScript(BILLS_HOUSE, 0);
-  setPikachuMapScriptActive(false);
 }

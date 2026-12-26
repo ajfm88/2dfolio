@@ -52,6 +52,7 @@ import '../story/pokemon_tower_7f';
 import '../story/pewter_gym';
 import '../story/cerulean_gym';
 import '../story/celadon_gym';
+import '../story/fuchsia_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
 import '../story/route16_gate';
@@ -72,9 +73,11 @@ import { bookshelfContext, interactionDisplay } from '../story/hidden_events';
 import { buildOakGrassScript, palletTownScript } from '../story/pallet_town';
 import { PEWTER_CITY, pewterCityScript } from '../story/pewter_city';
 import { MUSEUM_1F, museum1FScript } from '../story/museum_1f';
+import { SAFARI_ZONE_GATE, safariZoneGateMapScript, safariZoneCheckStep } from '../story/safari_zone';
 import { PEWTER_GYM, pewterGymBrockPostBattle } from '../story/pewter_gym';
 import { CERULEAN_GYM, ceruleanGymMistyPostBattle } from '../story/cerulean_gym';
 import { CELADON_GYM, celadonGymErikaPostBattle } from '../story/celadon_gym';
+import { FUCHSIA_GYM, fuchsiaGymKogaPostBattle } from '../story/fuchsia_gym';
 import { ROUTE_24, ROUTE24_AFTER_ROCKET, ROUTE24_PLAYER_MOVING, route24RocketText, route24RocketWon } from '../story/route24';
 import { SAFFRON_GATES, SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING, saffronGatePlayerMovingEnd, saffronGateTrigger }
   from '../story/saffron_gate';
@@ -151,6 +154,8 @@ export interface OverworldDeps {
   playerParty: BattlePokemon[];
   playerBag: Bag;
   getPlayerCoins?: () => number;
+  getMoney?: () => number;
+  setMoney?: (amount: number) => void;
   currentMapName: string;
   findNpc: (id: string) => Npc | undefined;
   onPokecenterHeal?: () => void;
@@ -158,6 +163,7 @@ export interface OverworldDeps {
 
 /** Actions returned to main.ts for state transitions. */
 export type OverworldAction =
+  | { type: 'safariGameOver' }
   | { type: 'repelExpired' }
   | { type: 'vermilionGymDoorRedraw'; open: boolean }
   | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; resume: 'mapScript' }
@@ -387,6 +393,8 @@ function textContext(deps: OverworldDeps, shopItems?: string[], ow?: OverworldSt
     ...(textId === undefined ? {} : { textId }),
     ...(ow ? { luckySlotHiddenEventIndex: ow.luckySlotHiddenEventIndex } : {}),
     ...(deps.getPlayerCoins ? { playerCoins: deps.getPlayerCoins() } : {}),
+    ...(deps.getMoney ? { getMoney: deps.getMoney } : {}),
+    ...(deps.setMoney ? { setMoney: deps.setMoney } : {}),
     ...(ow ? { onMapLoaded2: () => { ow.curMapLoaded2 = true; } } : {}) };
 }
 
@@ -608,6 +616,14 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     }
     return { type: 'script', commands: celadonGymErikaPostBattle() };
   }
+  if (currentMapName === FUCHSIA_GYM && getMapScript(FUCHSIA_GYM) === TRAINER_SCRIPT.KOGA_POST_BATTLE) {
+    if (battleLost) {
+      setJoyIgnore('none');
+      setMapScript(FUCHSIA_GYM, TRAINER_SCRIPT.DEFAULT);
+      return null;
+    }
+    return { type: 'script', commands: fuchsiaGymKogaPostBattle() };
+  }
 
   // Route5/6/7/8GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
   // PLAYER_MOVING can be armed by the other gate's guard (a talk in Route 6's gate arms Route 5's), so its end runs here.
@@ -701,6 +717,12 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === MUSEUM_1F) {
     const commands = museum1FScript(textContext(deps));
     return commands ? { type: 'script', commands: applyMapAutoTextBox(commands, MUSEUM_1F) } : null;
+  }
+
+  if (currentMapName === SAFARI_ZONE_GATE) {
+    const commands = safariZoneGateMapScript(getMapScript(SAFARI_ZONE_GATE), player.mapStepX, player.mapStepY,
+      textContext(deps, undefined, ow));
+    return commands ? { type: 'script', commands: applyMapAutoTextBox(commands, SAFARI_ZONE_GATE) } : null;
   }
 
   // Story trigger: Pallet Town north exit without Pokemon → Oak grass event
@@ -797,6 +819,7 @@ export function continueAfterRepel(deps: OverworldDeps, ow: OverworldState): Ove
 
 function stepTransition(stage: StepEndCheck, deps: OverworldDeps, ow: OverworldState): OverworldAction | null {
   switch (stage) {
+    case 'safari': return safariZoneCheckStep() ? { type: 'safariGameOver' } : null;
     case 'encounter': return checkEncounter(deps, ow);
     case 'warp': return checkWarp(deps, ow);
     case 'connection': return checkConnection(deps);
@@ -811,6 +834,8 @@ export function handleStepComplete(deps: OverworldDeps, ow: OverworldState, simu
       case 'count':
         Object.assign(ow, countStep(ow));
         return null;
+      case 'safari':
+        return safariZoneCheckStep() ? { type: 'safariGameOver' } : null;
       case 'pikachu':
         if (isPikachuMapScriptActive()) return null;
         // ApplyOutOfBattlePoisonDamage skips happiness when the party is empty.
@@ -854,11 +879,10 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
       const extraCheck = function1
         ? gameMap.isFacingOutOfMap(player.tileX, player.tileY, player.direction)
         : gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
-      // Simulated presses are retained for the existing ship paths. Indoor function-1
-      // exits require a real held direction, as CheckWarpsNoCollision reads Joypad.
-      const heldOrShipSimulation = (gameMap.usesExtraWarpCheck() && player.stepWasSimulated)
-        || (!player.stepWasSimulated && (joyHeld() & 0xF0) !== 0);
-      if (extraCheck && heldOrShipSimulation) {
+      // CheckWarpsNoCollision first accepts BIT_FORCED_WARP (not modeled here), then
+      // calls Joypad and requires a held direction after wJoyIgnore masks it. A
+      // simulated step alone is not held hardware input at this check.
+      if (extraCheck && (joyHeld() & 0xF0) !== 0) {
         ow.standingOnWarp = false;
         ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
         const index = gameMap.getWarpIndexAt(player.tileX, player.tileY);

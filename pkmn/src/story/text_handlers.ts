@@ -21,6 +21,9 @@ export interface TextHandlerContext {
   luckySlotHiddenEventIndex?: number;
   /** Current wPlayerCoins for interaction checks that happen before a script opens. */
   playerCoins?: number;
+  /** Live wPlayerMoney for map-script branches that calculate a cartridge-specific fee. */
+  getMoney?: () => number;
+  setMoney?: (amount: number) => void;
   /** DisplayTextID's hTextID, passed to scripts that multiplex one call across table entries. */
   textId?: number;
   /** The talked-to clerk's inventory. DisplayPokemartDialogue's LoadItemList. */

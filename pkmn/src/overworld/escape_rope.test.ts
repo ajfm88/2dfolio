@@ -50,7 +50,7 @@ it('Dig and Teleport clear BIT_NO_BATTLES', () => {
 describe('Escape Rope destination', () => {
   it.each([
     ['PalletTown', 0, 5, 6], ['ViridianCity', 0, 23, 26], ['PewterCity', 6, 13, 26],
-    ['Route4', 0, 11, 6], ['CeruleanCity', 0, 19, 18], ['VermilionCity', 0, 11, 4],
+    ['Route4', 0, 11, 6], ['CeruleanCity', 0, 19, 18], ['VermilionCity', 0, 11, 4], ['FuchsiaCity', 0, 19, 28],
     ['CeladonCity', 0, 41, 10],
   ] as const)(
     '%s warp %i matches FlyWarpData', (destMap, destWarpId, x, y) => {

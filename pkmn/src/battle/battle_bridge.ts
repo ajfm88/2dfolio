@@ -72,6 +72,8 @@ export interface BattleWorld {
   readonly enemyLevel: number;
   /** wBattleType as the map script set it: 1 the old man's demo, 4 Oak's Pikachu demo; absent is 0 (A5f checkpoint-04). */
   readonly battleType?: 0 | 1 | 4;
+  /** wNumSafariBalls is live during Safari battles and returns through EndOfBattle. */
+  readonly numSafariBalls?: number;
   readonly party: readonly BattlePokemon[];
   readonly money: number;
   readonly seen: readonly number[];
@@ -92,6 +94,7 @@ export interface BattleOutcome {
   readonly pikachuEmotionModifier: number;
   readonly battleResult: number;
   readonly canEvolveFlags: number;
+  readonly numSafariBalls: number;
 }
 // event_constants.asm:33 ($2F),519 ($550); live spellings: viridian_city.ts and menus/pc.ts.
 const INPUT_EVENTS = [['INITIAL_CATCH_TRAINING', 0x2f], ['MET_BILL', 0x550]] as const;
@@ -162,11 +165,10 @@ export function writeBattleInputs(state: BattleState, world: BattleWorld): void 
   }
   state.mem[D.wPikachuHappiness] = world.pikachuHappiness; state.mem[D.wPikachuMood] = world.pikachuMood;
   state.mem[D.wPikachuEmotionModifier] = world.pikachuEmotionModifier;
-  // Safari counts and factors remain zero until their field paths exist.
   state.writeBE(A.wPlayerID, getPlayerId()); state.mem.set(nameBytes(world.playerName), A.wPlayerName);
   state.mem.set(nameBytes(world.rivalName), W_RIVAL_NAME);
   state.mem[D.wGymLeaderNo] = world.gymLeaderNo; state.mem[W_TRAINER_NO] = world.partyIndex + 1;
-  state.wBattleType = world.battleType ?? 0; state.wNumSafariBalls = 0;
+  state.wBattleType = world.battleType ?? 0; state.wNumSafariBalls = world.numSafariBalls ?? 0;
   state.mem[I.wSafariBaitFactor] = state.mem[I.wSafariEscapeFactor] = 0;
   state.wCurOpponent = world.opponent; state.wCurEnemyLevel = world.enemyLevel;
   writeBattleBcd(state, D.wPlayerMoney, world.money);
@@ -200,5 +202,5 @@ export function readBattleOutputs(state: BattleState): BattleOutcome {
     box: Array.from({ length: boxCount }, (_, slot) => decodeBoxMon(state, slot)),
     pikachuHappiness: state.mem[D.wPikachuHappiness], pikachuMood: state.mem[D.wPikachuMood],
     pikachuEmotionModifier: state.mem[D.wPikachuEmotionModifier], battleResult: state.wBattleResult,
-    canEvolveFlags: state.mem[D.wCanEvolveFlags] };
+    canEvolveFlags: state.mem[D.wCanEvolveFlags], numSafariBalls: state.wNumSafariBalls };
 }

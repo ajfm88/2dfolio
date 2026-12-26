@@ -1,7 +1,7 @@
 import type { Direction } from '../core';
 import { TILE_SIZE } from '../core';
 import { drawSprite, loadSprite, getCtx, getScale } from '../renderer';
-import { isHeld, isPassPressed, joyHeld } from '../input';
+import { isHeld, isPassPressed, joyHeldAtRead } from '../input';
 import { GameMap } from './map';
 import type { Npc } from './npc';
 import { playSFX, isSfxPlaying } from '../audio';
@@ -20,6 +20,7 @@ import { landTilePairCollision } from './tile_pair_collision';
 import { bikeSpeedupAllowed, isBikeRiding } from './bicycle';
 import { decodeRle, SimulatedJoypad } from './simulated_joypad';
 import { rotateSpinnerFacing } from './spinners';
+import { loadFishingVisualAssets } from './fishing_visual';
 
 // Sprite frame layout in red.png (16x96):
 // y=0:  Standing Down    y=48: Walking Down
@@ -123,8 +124,9 @@ export class Player {
   get spinnerImageDirection(): Direction { return this.spinnerImageFacing ?? this.direction; }
 
   async loadSprite(): Promise<void> {
+    // FishingAnim pastes RedFishingTiles over the walking sheet: colour both in the same palette.
     [this.walkingSheet, this.bikeSheet] = await Promise.all([
-      loadSprite('/gfx/sprites/red.png'), loadSprite('/gfx/sprites/red_bike.png'),
+      loadSprite('/gfx/sprites/red.png'), loadSprite('/gfx/sprites/red_bike.png'), loadFishingVisualAssets(),
     ]);
     this.syncBikeSprite();
     this.shadowSheet = await loadSprite('/gfx/overworld/shadow.png');
@@ -511,7 +513,7 @@ export class Player {
     updateSprites: () => void, npcMovementScript = false): void {
     const startX = this.x;
     const startY = this.y;
-    const bikeSpeedup = isBikeRiding() && bikeSpeedupAllowed(this.currentMapName, joyHeld());
+    const bikeSpeedup = isBikeRiding() && bikeSpeedupAllowed(this.currentMapName, joyHeldAtRead());
     this.walk.pass(input, simulated, check, updateSprites, bikeSpeedup, npcMovementScript);
     const w = this.walk;
     this.justStartedStep = w.startedStep;

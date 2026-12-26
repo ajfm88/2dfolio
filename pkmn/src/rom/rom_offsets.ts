@@ -510,6 +510,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeladonMartElevator: { offset: symToOffset(0x12, 0x4567), bank: 0x12, count: 1 },
   // D3 checkpoint-06 (scripts/CeladonGym.asm).
   CeladonGym: { offset: symToOffset(0x12, 0x49bd), bank: 0x12, count: 11 },
+  // F1 checkpoint-05 (scripts/FuchsiaGym.asm).
+  FuchsiaGym: { offset: symToOffset(0x1d, 0x4c7d), bank: 0x1d, count: 11 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
   // F1 checkpoint-04a (scripts/Route17.asm).
   Route17: { offset: symToOffset(0x15, 0x5ba7), bank: 0x15, count: 16 },
@@ -542,6 +544,9 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   FuchsiaPokecenter: { offset: symToOffset(0x1d, 0x48ae), bank: 0x1d, count: 5 },
   FuchsiaMeetingRoom: { offset: symToOffset(0x1d, 0x4e8f), bank: 0x1d, count: 3 },
   FuchsiaGoodRodHouse: { offset: symToOffset(0x15, 0x616f), bank: 0x15, count: 1 },
+  // F2 checkpoint-01 (scripts/SafariZoneGate.asm, scripts/SafariZoneCenter.asm).
+  SafariZoneGate: { offset: symToOffset(0x1d, 0x4b55), bank: 0x1d, count: 6 },
+  SafariZoneCenter: { offset: symToOffset(0x11, 0x5e09), bank: 0x11, count: 3 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
