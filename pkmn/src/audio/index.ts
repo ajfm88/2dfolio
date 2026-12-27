@@ -23,7 +23,7 @@ import { SFX_IDS, musicIdentity, musicNameForSound, sfxNameForSound, textSoundId
 import { rivalAlternateStart } from './rival_start';
 import { AudioFade } from './fade_audio';
 import { battleMusicFor } from './battle_music';
-import { setLowHealthAlarm, setLowHealthChannel5 } from './low_health_alarm';
+import { bindSfxChannel5, setLowHealthAlarm, setLowHealthChannel5 } from './low_health_alarm';
 import { cryEntry, getCryData, playCryProgram } from './cries';
 import { isCry, sfxModifiers } from './sfx_modifiers';
 import { musicAudioControl } from './music_audio_control';
@@ -106,6 +106,7 @@ export function initAudio(): void {
   engine = new MusicEngine(synth);
   engine.audioControl = musicAudioControl;
   sfxEngine = new SfxEngine(synth);
+  bindSfxChannel5(() => sfxEngine?.clearChannelsForPriority([5]));
   requests = new PlaySound(engineHost(synth, engine, sfxEngine, determineAudioFunction,
     () => soundFinished(sfxEngine, engine, pendingSfx), () => { musicSeq++; }));
   fade = new AudioFade(synth, engine, sfxEngine, requests);

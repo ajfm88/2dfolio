@@ -170,7 +170,9 @@ Pokédex AREA uses one location per map with a wild encounter table, using the s
 | `party_menu.ts` | — | Party list/switch and battle adapter; StatusScreen and shared-opening handoffs |
 | `party_menu_opening.ts` | — | Shared DisplayPartyMenu timing and prompt for START, STATS return and field medicine |
 | `party_icons.ts` | 142 | Party menu Pokemon icons: species-to-sprite mapping, 2-frame animation, HP-based speed |
-| `field_medicine.ts` | — | Field ItemUseMedicine: white party menu, heal effect, HP bar, return to the bag |
+| `field_medicine.ts` | — | Field ItemUseMedicine: white party menu, heal effect, HP bar, return to the bag; its message and button wait come from `heal_presentation.ts` |
+| `heal_presentation.ts` | — | Heal message (redraw, PrintText, 50 frames, button wait), frozen party rows and HP-bar overrides, shared by field medicine and SOFTBOILED |
+| `field_softboiled.ts` | — | SOFTBOILED arithmetic (1/5 refusal, heal amount) and the starter's USEDITEM happiness; PartyMenu owns the flow |
 | `pokemart.ts` | 359 | Viridian Mart: DisplayPokemartDialogue |
 | `list_menu.ts` | — | DisplayListMenuID: priced, item and Pokémon lists |
 | `menu_glyphs.ts` | — | Palette-aware opaque menu glyphs; identifiers in `menu_glyph_ids.ts`, party/status sheets in `party_tile_sheets.ts` |
@@ -662,13 +664,15 @@ The submenu uses `MenuInput` with A and B watched, fresh presses, Delay3 and no 
 open; result text and the R+18 redraw also keep `PartyMenu.ownsInput` true, so `main.ts` skips its ordinary
 `syncJoypadRead()` in those phases. `main.ts` supplies the current badge flags, map tileset and tile at the player's
 facing coordinates. `canCutTile()` accepts OVERWORLD `$3d` and `$52`, and GYM `$50`; DOJO is not accepted. CUT checks
-BADGE_2 before the facing tile. Its two refusals use the extracted cartridge text programs. FLY, SURF and STRENGTH
-check their badges and remain on the later checkpoint seam. DIG uses the Escape Rope location gate without consuming
+BADGE_2 before the facing tile. Its two refusals use the extracted cartridge text programs. FLY checks its
+badge and remains on the later checkpoint seam: its use is not ported, so the menu returns through `.loop`. SOFTBOILED is ported at checkpoint-04b (below). SURF checks BADGE_5, `IsSurfingAllowed`, then the facing tile or landing place; a failed start returns to the party list, while a failed get-off closes to the map. STRENGTH checks BADGE_4 and runs its two text pages, cry, Delay3 and
+shared return. DIG uses the Escape Rope location gate without consuming
 an item. TELEPORT accepts OVERWORLD/PLATEAU and binds the selected mon's nickname on refusal. FLASH checks BADGE_1;
 its text waits for the prompt button.
 
 Checkpoint-02a's successful CUT reports the selected mon's nickname to `main.ts` and leaves the party
-menu immediately; it does not run `.loop`. DIG reports success immediately. TELEPORT reports it after its text and
+menu immediately; it does not run `.loop`. DIG reports success immediately. STRENGTH reports after both field text
+pages. TELEPORT reports it after its text and
 60 frames with the box still up and no input; FLASH reports it when its prompt is dismissed. Main runs their shared
 `.goBackToMap` 37-frame prefix, then the close (`currentMapCloseFrames - 4` for DIG/TELEPORT, full cost for FLASH).
 The two warp moves continue into the Escape Rope state; FLASH returns on the first map pass. The facing tile follows
@@ -781,3 +785,37 @@ before CONTINUE or NEW GAME, matching the cartridge's saved `wStatusFlags6` bit 
 An older save, a save with the bit clear, and no save all load it as clear. A loaded
 set bit remains through NEW GAME's Oak intro because `PrepareOakSpeech` preserves the
 status byte; this is the documented NEW GAME carry-in.
+
+## Field STRENGTH (F2 checkpoint-03)
+
+The party-menu STRENGTH action requires the Rainbow Badge. On success it sets the
+out-of-battle status bit before printing the selected Pokémon's name, plays that
+Pokémon's cry, waits `Delay3`, and prints the boulder message. It uses the same
+white-out return path as FLASH. The bit clears on an ordinary map warp, CONTINUE and
+blackout; a map connection and battle return preserve it.
+
+## Field SOFTBOILED (F2 checkpoint-04b)
+
+START's party menu runs SOFTBOILED from the field-move list (`start_sub_menus.asm:272-311`, `item_effects.asm:903-1373`).
+`PartyMenu` owns the flow. `field_softboiled.ts` holds the arithmetic and the starter's happiness call, and
+`heal_presentation.ts` holds the heal message and bar code that `field_medicine.ts` shares.
+
+- **Refusal.** `softboiledRefused` is `floor(maxHP / 5) >= currentHP` (`jp nc`), so exactly one fifth is refused. The
+  text is `StartMenu_Pokemon.notHealthyEnoughText`, then the list. Nothing is paid or used.
+- **Chooser.** State `choose_user` shows `PartyMenuItemUseText` with the cursor on the user and no opening text. It
+  returns through `beginFieldReturn` at R+18 and reuses `updateItemUse`. B closes to the list (`.loop`). A on the user
+  reopens the chooser with no text and no submenu box (`item_effects.asm:953`).
+- **Target checks.** `softboiledHappiness` runs first (`item_effects.asm:941`). A fainted or full target shows
+  `ItemUseNoEffectText` and waits for its button (`text_9.asm:207-210`). Nothing changes.
+- **Heal.** `.notFullHP` runs `clearAlarmForHeal` (`audio/low_health_alarm.ts`, shared with the bag's and the battle's HP
+  items): the alarm byte and CHAN5's sound ID go to zero (`item_effects.asm:1108-1111`). The A press plays on channel 5
+  alone, so the first heal sound starts at once. The user pays first, with its sound and bar (`:1169-1176`). The target gains
+  the amount, capped at its max, after the first heal sound finishes (`:1209-1262`). `PotionText` then shows the target's
+  nickname and the real gain, after the redraw, 50 frames and the button wait (`:1311-1361`). `.done` returns to the list at
+  R+18 with the cursor on the user (`:1368-1371`); until that redraw the old cursor stays where the screen shows it.
+- **Happiness.** `modifyPikachuHappiness('USEDITEM')` runs only for `isFieldStatusStarter(target)`, matching
+  `ModifyPikachuHappiness` (`engine/events/pikachu_happiness.asm:1-10`) and `IsThisPartyMonStarterPikachu`
+  (`pikachu_status.asm:75`): species, OT ID and OT name.
+
+Known gap: `field_medicine.ts` gates the bag path's happiness with the species-only `isStarterPikachu`, where the ASM also
+checks the OT ID and name. No other Pikachu can be had in the port yet (`notes/57`).

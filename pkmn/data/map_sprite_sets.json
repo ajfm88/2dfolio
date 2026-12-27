@@ -109,8 +109,17 @@
     "FuchsiaPokecenter": 154,
     "FuchsiaMeetingRoom": 158,
     "FuchsiaGoodRodHouse": 164,
+    "WardensHouse": 155,
     "SafariZoneGate": 156,
+    "SafariZoneEast": 217,
+    "SafariZoneNorth": 218,
+    "SafariZoneWest": 219,
     "SafariZoneCenter": 220,
+    "SafariZoneCenterRestHouse": 221,
+    "SafariZoneSecretHouse": 222,
+    "SafariZoneWestRestHouse": 223,
+    "SafariZoneEastRestHouse": 224,
+    "SafariZoneNorthRestHouse": 225,
     "Route11": 22,
     "Route11Gate1F": 84,
     "Route11Gate2F": 86,
@@ -795,12 +804,55 @@
     "FuchsiaGoodRodHouse": [
       39
     ],
+    "WardensHouse": [
+      45,
+      71,
+      73
+    ],
     "SafariZoneGate": [
       35,
       35
     ],
+    "SafariZoneEast": [
+      71,
+      71,
+      71,
+      71
+    ],
+    "SafariZoneNorth": [
+      71,
+      71
+    ],
+    "SafariZoneWest": [
+      71,
+      71,
+      71,
+      71
+    ],
     "SafariZoneCenter": [
       71
+    ],
+    "SafariZoneCenterRestHouse": [
+      13,
+      32
+    ],
+    "SafariZoneSecretHouse": [
+      39
+    ],
+    "SafariZoneWestRestHouse": [
+      32,
+      7,
+      27
+    ],
+    "SafariZoneEastRestHouse": [
+      32,
+      33,
+      44
+    ],
+    "SafariZoneNorthRestHouse": [
+      32,
+      35,
+      16
     ],
     "Route11": [
       11,

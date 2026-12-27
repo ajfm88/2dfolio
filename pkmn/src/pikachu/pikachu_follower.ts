@@ -11,7 +11,7 @@ import { getPikachuHappiness } from './pikachu_happiness';
 import { WalkAnim, walkFrame, pikachuAnimPeriod } from '../overworld/walk_pace';
 import { inSpriteWindow, pikachuCovered } from '../overworld/sprite_visibility';
 import { uiTiles } from '../renderer/ui_tiles';
-import { isBikeRiding } from '../overworld/bicycle';
+import { isBikeOrSurfing } from '../overworld/bicycle';
 import { screenPixels, PIKACHU_SLOT, PLAYER_SCREEN_X, PLAYER_SCREEN_Y } from '../overworld/sprite_collision';
 import type { CollisionSprite } from '../overworld/sprite_collision';
 import { PikachuIdle, seedFollowCommand, followEndFacing, followCommandFor, commandFacing } from './pikachu_idle';
@@ -131,6 +131,8 @@ export class PikachuFollower {
   /** ApplyPikachuMovementData under way, and its latched GRASSPRIORITY. */
   private movement: PikachuMovementRun | null = null;
   private movementGrass = false;
+  /** wPikachuOverworldStateFlags bit 5 remains set through the dismount step. */
+  surfDismountPending = false;
   /** The player's world pixels as the call started: where screen ($40, $3c) is. */
   private movementAnchor = { x: 0, y: 0 };
 
@@ -143,7 +145,7 @@ export class PikachuFollower {
   }
 
   /** Whether Pikachu is out following (ShouldPikachuSpawn). Hiding it ends any antic. */
-  get visible(): boolean { return this.shown && !isBikeRiding(); }
+  get visible(): boolean { return this.shown && !isBikeOrSurfing() && !this.surfDismountPending; }
   set visible(v: boolean) {
     if (!v) {
       this.idle.reset();
@@ -195,6 +197,10 @@ export class PikachuFollower {
    *  (PikachuFaceAwayFromPlayer), whether the font is loaded or not. */
   requestFacePlayer(): void {
     this.facePlayerPending = true;
+  }
+  /** TryPushingBoulder clears BIT_FACE_PLAYER for any sprite found in front. */
+  clearFacePlayerRequest(): void {
+    this.facePlayerPending = false;
   }
 
   /**

@@ -37,9 +37,8 @@ export function selectOutdoor(file: MapSpriteSetsFile, mapId: number, x: number,
   return (split.axis === 'x' ? x : y) < split.divider ? split.belowSetId : split.atOrAboveSetId;
 }
 function mapSlots(file: MapSpriteSetsFile, mapName: string, step: { x: number; y: number }, walkState: number): { indoor: boolean; slots: number[] } {
-  // Biking reloads the same 12-tile player slot twice, so its close cost matches walking.
-  // Surf state 2 still needs its own graphics path.
-  if (walkState !== 0 && walkState !== 1) throw new Error('text close requires walking or biking player graphics');
+  // Bike and Surf both reload two 12-tile player copies, so their close costs match walking.
+  if (walkState !== 0 && walkState !== 1 && walkState !== 2) throw new Error('invalid player graphics state');
   const id = file.mapIds[mapName];
   if (id === undefined) throw new Error(`missing sprite set map ${mapName}`);
   if (id < file.firstIndoorMapId) return { indoor: false, slots: file.spriteSets[selectOutdoor(file, id, step.x, step.y)] };

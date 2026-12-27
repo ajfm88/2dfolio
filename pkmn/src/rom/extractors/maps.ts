@@ -26,7 +26,15 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xC9: 'RocketHideoutB3F',
   0xCA: 'RocketHideoutB4F',
   0xCB: 'RocketHideoutElevator',
+  0xD9: 'SafariZoneEast',
+  0xDA: 'SafariZoneNorth',
+  0xDB: 'SafariZoneWest',
   0xDC: 'SafariZoneCenter',
+  0xDD: 'SafariZoneCenterRestHouse',
+  0xDE: 'SafariZoneSecretHouse',
+  0xDF: 'SafariZoneWestRestHouse',
+  0xE0: 'SafariZoneEastRestHouse',
+  0xE1: 'SafariZoneNorthRestHouse',
   // D3 checkpoint-06: Erika's Gym.
   0x86: 'CeladonGym',
   // D3 checkpoint-03: the five Celadon Mansion floors.
@@ -63,6 +71,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x98: 'FuchsiaMart',
   0x99: 'FuchsiaBillsGrandpasHouse',
   0x9A: 'FuchsiaPokecenter',
+  0x9B: 'WardensHouse',
   // F2 checkpoint-01 opens the Safari entrance and its first area.
   0x9C: 'SafariZoneGate',
   0x9E: 'FuchsiaMeetingRoom',
@@ -411,6 +420,8 @@ export interface MapNpc {
   x: number;
   y: number;
   movement: string;
+  /** Nonstandard object-event byte 2 values are retained for live movement routines (e.g. boulders). */
+  movementByte2?: number;
   direction?: string;
   walkDir?: string;
   object?: boolean;
@@ -1159,9 +1170,53 @@ const MAP_METADATA: Record<string, MapMeta> = {
     signTextOffsets: [symToOffset(0x27, 0x48ff), symToOffset(0x27, 0x490b)],
     npcs: [{ id: 'nugget', object: true }],
   },
+  SafariZoneEast: {
+    signTextOffsets: [symToOffset(0x27, 0x46d8), symToOffset(0x27, 0x46e4), symToOffset(0x27, 0x4723)],
+    npcs: [{ id: 'full_restore' }, { id: 'max_potion' }, { id: 'carbos' }, { id: 'tm_37' }],
+  },
+  SafariZoneNorth: {
+    signTextOffsets: [symToOffset(0x27, 0x473e), symToOffset(0x27, 0x474a), symToOffset(0x27, 0x4779),
+      symToOffset(0x27, 0x4781), symToOffset(0x27, 0x47d7)],
+    npcs: [{ id: 'protein' }, { id: 'tm_40' }],
+  },
+  SafariZoneWest: {
+    signTextOffsets: [symToOffset(0x27, 0x4811), symToOffset(0x27, 0x481d), symToOffset(0x27, 0x489b),
+      symToOffset(0x27, 0x48e5)],
+    hiddenEvents: [{ x: 6, y: 5, item: 'REVIVE', flag: 'HIDDEN_ITEM_SAFARI_ZONE_WEST_REVIVE' }],
+    npcs: [{ id: 'max_potion' }, { id: 'tm_32' }, { id: 'max_revive' }, { id: 'gold_teeth' }],
+  },
+  SafariZoneCenterRestHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'girl' }, { id: 'scientist' }],
+  },
+  SafariZoneSecretHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'fishing_guru', scripted: true }],
+  },
+  SafariZoneWestRestHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'scientist' }, { id: 'cooltrainer_m' }, { id: 'silph_worker_f' }],
+  },
+  SafariZoneEastRestHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'scientist' }, { id: 'rocker' }, { id: 'silph_worker_m' }],
+  },
+  SafariZoneNorthRestHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'scientist' }, { id: 'safari_zone_worker' }, { id: 'gentleman' }],
+  },
   FuchsiaGoodRodHouse: {
     signTextOffsets: [],
     npcs: [{ id: 'fishing_guru', scripted: true }],
+  },
+  WardensHouse: {
+    signTextOffsets: [],
+    scriptSignTextIds: [4, 5],
+    npcs: [
+      { id: 'warden', scripted: true },
+      { id: 'rare_candy', object: true },
+      { id: 'boulder', object: true },
+    ],
   },
   Route11Gate1F: { signTextOffsets: [], npcs: [{ id: 'guard' }] },
   Route11Gate2F: {
@@ -1933,9 +1988,18 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   FuchsiaPokecenter: 0x9A,
   FuchsiaMeetingRoom: 0x9E,
   FuchsiaGoodRodHouse: 0xA4,
+  WardensHouse: 0x9B,
   // F2 checkpoint-01.
   SafariZoneGate: 0x9C,
+  SafariZoneEast: 0xD9,
+  SafariZoneNorth: 0xDA,
+  SafariZoneWest: 0xDB,
   SafariZoneCenter: 0xDC,
+  SafariZoneCenterRestHouse: 0xDD,
+  SafariZoneSecretHouse: 0xDE,
+  SafariZoneWestRestHouse: 0xDF,
+  SafariZoneEastRestHouse: 0xE0,
+  SafariZoneNorthRestHouse: 0xE1,
   // F1 checkpoint-01.
   Route11: 0x16,
   Route11Gate1F: 0x54,
@@ -2278,13 +2342,14 @@ const FACE_RIGHT = 0xd3;
 const FACE_NONE = 0xff;
 
 /** Facing and walk range from an object's movement bytes. STAY NONE and WALK ANY_DIR omit
- *  the field. Any other combination throws; it is not turned into a default. */
+ *  optional movementByte2; a nonstandard STAY second byte is preserved verbatim. Invalid
+ *  WALK ranges and movement bytes still fail extraction instead of receiving a default. */
 export function objectFacing(
   mapName: string,
   objectNumber: number,
   movement: number,
   rangeDir: number,
-): { movement: 'stay' | 'walk'; direction?: string; walkDir?: string } {
+): { movement: 'stay' | 'walk'; direction?: string; walkDir?: string; movementByte2?: number } {
   const at = `${mapName} object ${objectNumber}`;
   if (movement === MOVE_WALK) {
     if (rangeDir === RANGE_ANY_DIR) return { movement: 'walk' };
@@ -2298,7 +2363,7 @@ export function objectFacing(
       [FACE_DOWN]: 'down', [FACE_UP]: 'up', [FACE_LEFT]: 'left', [FACE_RIGHT]: 'right',
     };
     const facing = direction[rangeDir];
-    if (!facing) throw new Error(`${at}: STAY direction $${rangeDir.toString(16)} is not DOWN, UP, LEFT, RIGHT or NONE`);
+    if (!facing) return { movement: 'stay', movementByte2: rangeDir };
     return { movement: 'stay', direction: facing };
   }
   throw new Error(`${at}: movement $${movement.toString(16)} is not WALK or STAY`);
@@ -2452,6 +2517,7 @@ export function extractMap(
       movement: facing.movement,
       dialogue,
     };
+    if (facing.movementByte2 !== undefined) npc.movementByte2 = facing.movementByte2;
     if (facing.direction) npc.direction = facing.direction;
     if (facing.walkDir) npc.walkDir = facing.walkDir;
 
@@ -2584,7 +2650,17 @@ export function resolveLastMap(mapName: string): string {
     FuchsiaPokecenter: 'FuchsiaCity',
     FuchsiaMeetingRoom: 'FuchsiaCity',
     FuchsiaGoodRodHouse: 'FuchsiaCity',
+    WardensHouse: 'FuchsiaCity',
     SafariZoneGate: 'FuchsiaCity',
+    SafariZoneEast: 'FuchsiaCity',
+    SafariZoneNorth: 'FuchsiaCity',
+    SafariZoneWest: 'FuchsiaCity',
+    SafariZoneCenter: 'FuchsiaCity',
+    SafariZoneCenterRestHouse: 'SafariZoneCenter',
+    SafariZoneSecretHouse: 'SafariZoneWest',
+    SafariZoneWestRestHouse: 'SafariZoneWest',
+    SafariZoneEastRestHouse: 'SafariZoneEast',
+    SafariZoneNorthRestHouse: 'SafariZoneNorth',
     Route11Gate1F: 'Route11',
     Route12Gate1F: 'Route12',
     Route12SuperRodHouse: 'Route12',

@@ -691,8 +691,17 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   // F1 checkpoint-04b: Route18 and its two gate floors add trainer, sign, guard, trade and binocular text.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Route18/.test(label)).map(([label]) => label),
   // F2 checkpoint-01: Gate and Center text, including Safari timing and game-over messages.
-  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SafariZoneGate|SafariZoneCenter|SafariZoneLowCost|SafariZoneEntranceGiveOneBall|TimesUpText|GameOverText)/.test(label)).map(([label]) => label),
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SafariZone(?:Gate|Center|East|North|West|SecretHouse|LowCost|EntranceGiveOneBall)|TimesUpText|GameOverText)/.test(label)).map(([label]) => label),
+  // F2 checkpoint-03: WardensHouse programs only.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?WardensHouse/.test(label)).map(([label]) => label),
 ];
+
+export const WARDEN_STRENGTH_PROGRAMS: readonly string[] = [
+  '_UsedStrengthText', '_CanMoveBouldersText',
+];
+
+/** Shared field collision text used by the WardensHouse boulder. */
+export const BOULDER_TEXT_PROGRAMS: readonly string[] = ['BoulderText', '_BoulderText'];
 
 /** The same slice's TextPointers tables. */
 export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers', 'DiglettsCaveRoute11_TextPointers', 'Route3_TextPointers',
@@ -733,7 +742,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'FuchsiaCity_TextPointers', 'FuchsiaMart_TextPointers', 'FuchsiaBillsGrandpasHouse_TextPointers',
   'FuchsiaPokecenter_TextPointers', 'FuchsiaMeetingRoom_TextPointers', 'FuchsiaGoodRodHouse_TextPointers', 'Route17_TextPointers',
   'Route18_TextPointers', 'Route18Gate1F_TextPointers', 'Route18Gate2F_TextPointers',
-  'SafariZoneGate_TextPointers', 'SafariZoneCenter_TextPointers'];
+  'SafariZoneGate_TextPointers', 'SafariZoneCenter_TextPointers', 'SafariZoneEast_TextPointers',
+  'SafariZoneNorth_TextPointers', 'SafariZoneWest_TextPointers', 'SafariZoneCenterRestHouse_TextPointers',
+  'SafariZoneSecretHouse_TextPointers', 'SafariZoneWestRestHouse_TextPointers', 'SafariZoneEastRestHouse_TextPointers',
+  'SafariZoneNorthRestHouse_TextPointers', 'WardensHouse_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

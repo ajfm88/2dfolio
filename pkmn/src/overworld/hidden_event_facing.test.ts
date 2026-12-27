@@ -158,6 +158,10 @@ describe('hidden-event data', () => {
         expect(ours).toEqual(['1,2']); // Route15GateLeftBinoculars in data/events/hidden_events.asm.
         continue;
       }
+      if (map === 'SafariZoneWest') {
+        expect(ours).toEqual(['6,5']); // Hidden REVIVE from data/events/hidden_events.asm:140-142.
+        continue;
+      }
       expect([map, ours]).toEqual([map, constant ? pret[constant].map(e => `${e.x},${e.y}`) : []]);
     }
     expect(Object.keys(MAP_CONSTANTS).every(constant => constant in pret)).toBe(true);

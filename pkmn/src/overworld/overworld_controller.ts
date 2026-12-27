@@ -20,6 +20,7 @@ import { updateSprites, recordStepForPikachu, spriteTable } from './sprites';
 import { hasFlag, setFlag, getMapScript, setMapScript, isPikachuMapScriptActive,
   setPikachuMapScriptActive } from '../events';
 import { setJoyIgnore } from '../input/joy_ignore';
+import { getWalkBikeSurfState } from './bicycle';
 import { playSFX } from '../audio';
 import { itemBallScript, hiddenItemScript } from './item_pickup';
 import { TOGGLE, toggleableObjectIndex } from './toggleable_objects';
@@ -39,6 +40,8 @@ import '../story/cerulean_small_buildings';
 import '../story/vermilion_city';
 import '../story/ss_anne_kitchen';
 import '../story/ss_anne';
+import '../story/safari_zone_secret_house';
+import '../story/wardens_house';
 import '../story/vermilion_small_houses';
 import '../story/route12_super_rod_house';
 import '../story/fuchsia';
@@ -100,6 +103,7 @@ import { VERMILION_CITY } from '../story/vermilion_city';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
 import { setSpriteIndex } from './sprite_index';
+import { tryPushingBoulder, boulderReadyForDust } from './boulder';
 import {
   buildOaksLabRivalBattleScript,
 } from '../story/oaks_lab';
@@ -134,6 +138,10 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   /** BIT_CUR_MAP_USED_ELEVATOR, consumed by the next map-script pass. */
   elevatorShakeArmed: boolean;
   doorExitStep: boolean;
+  surfStep: Direction | null;
+  surfStepInProgress: boolean;
+  surfClearPass: boolean;
+  surfWalkOffPending: boolean;
   justWarped: boolean;
   pikachuDeferredSpawn: boolean;
   standingOnWarp: boolean;
@@ -167,6 +175,7 @@ export type OverworldAction =
   | { type: 'repelExpired' }
   | { type: 'vermilionGymDoorRedraw'; open: boolean }
   | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; resume: 'mapScript' }
+  | { type: 'boulderDust'; boulder: Npc; direction: Direction }
   | { type: 'pikachuEmotion' }
   | { type: 'textbox'; text: string; call?: 'text' | 'printText'; autoBox?: boolean; program?: string }
   | { type: 'script'; commands: ScriptCommand[] }
@@ -198,6 +207,10 @@ export function createOverworldState(): OverworldState {
     warpOrigin: null,
     elevatorShakeArmed: false,
     doorExitStep: false,
+    surfStep: null,
+    surfStepInProgress: false,
+    surfClearPass: false,
+    surfWalkOffPending: false,
     justWarped: false,
     pikachuDeferredSpawn: false,
     standingOnWarp: false,
@@ -299,6 +312,30 @@ export function updateOverworld(
     if (!input) throw new Error('spinner script reached input with no simulated direction remaining');
     player.simulatedPass(input.entry, input.collide, sprites, gameMap, npcs,
       () => spriteTable(player, npcs, pikachuFollower));
+  } else if (ow.surfStep !== null || ow.surfStepInProgress) {
+    if (ow.surfStep !== null) {
+      const direction = ow.surfStep;
+      ow.surfStep = null;
+      ow.surfStepInProgress = true;
+      player.simulatedPass(direction, getWalkBikeSurfState() !== 2, sprites, gameMap, npcs,
+        () => spriteTable(player, npcs, pikachuFollower));
+    } else {
+      player.update(gameMap, npcs, null, sprites, () => spriteTable(player, npcs, pikachuFollower));
+    }
+    if (player.justFinishedStep || player.justCollided) {
+      ow.surfStepInProgress = false;
+      ow.surfClearPass = true;
+      if (ow.pikachuDeferredSpawn) {
+        pikachuFollower.surfDismountPending = false;
+        pikachuFollower.visible = shouldPikachuFollow(deps.playerParty);
+        if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, 'down', 0);
+        ow.pikachuDeferredSpawn = false;
+      }
+    }
+  } else if (ow.surfClearPass) {
+    player.update(gameMap, npcs, null, sprites, () => spriteTable(player, npcs, pikachuFollower));
+    ow.surfClearPass = false;
+    setJoyIgnore('none');
   } else {
     if (player.isSpinning && player.isMoving && !player.consumeSpinnerMovementPassReady()) {
       player.spinnerArrowTick(gameMap, true);
@@ -307,9 +344,16 @@ export function updateOverworld(
     player.update(gameMap, npcs, undefined, sprites, () => spriteTable(player, npcs, pikachuFollower));
   }
 
+  if (ow.surfWalkOffPending && player.justFinishedStep) {
+    ow.surfWalkOffPending = false;
+    pikachuFollower.surfDismountPending = false;
+    pikachuFollower.visible = shouldPikachuFollow(deps.playerParty);
+    if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, 'down', 0);
+  }
+
   // Deferred Pikachu spawn: show Pikachu on the player's first step after a blackout warp
   // (doorExitStep handles this for normal door exits, but blackout skips that system)
-  if (ow.pikachuDeferredSpawn && player.justStartedStep) {
+  if (ow.pikachuDeferredSpawn && player.justStartedStep && !ow.surfStepInProgress) {
     pikachuFollower.visible = true;
     pikachuFollower.spawn(player.stepStartX, player.stepStartY, player.direction);
     ow.pikachuDeferredSpawn = false;
@@ -322,7 +366,7 @@ export function updateOverworld(
 
   // Collision-based warp: player is on a non-instant warp tile and pressed into
   // a wall/edge. Apply the function 2 carpet test to the supported ship path and B1F.
-  if (ow.standingOnWarp && player.justCollided) {
+  if (ow.standingOnWarp && player.justCollided && getWalkBikeSurfState() !== 2) {
     const warp = gameMap.getWarpAt(player.tileX, player.tileY);
     const extraCheck = gameMap.usesFunction1WarpCheck()
       ? gameMap.isFacingOutOfMap(player.tileX, player.tileY, player.direction)
@@ -443,11 +487,14 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
 
     // A beaten trainer says their after-battle text (TalkToTrainer, flag set).
     const text = npcData.defeated ? (npcData.afterBattleText ?? npcData.dialogue) : npcData.dialogue;
-    const call = mapTextKind(currentMapName, npcData.textId, undefined,
-      currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2') : currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL'));
+    const alternate = currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2')
+      : currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL');
+    const call = mapTextKind(currentMapName, npcData.textId, undefined, alternate);
     const noAuto = !mapAutoTextBox(currentMapName);
-    const programCall = noAuto || currentMapName === 'DiglettsCaveRoute11' || currentMapName === 'Route16'
-      ? mapTextCall(currentMapName, npcData.textId) : undefined;
+    const pointerCall = mapTextCall(currentMapName, npcData.textId, undefined, alternate);
+    const directPointer = pointerCall?.call === 'text' || pointerCall?.call === 'printText' ? pointerCall : undefined;
+    const programCall = directPointer && (noAuto || currentMapName === 'DiglettsCaveRoute11' || currentMapName === 'Route16' || !text)
+      ? directPointer : undefined;
     // Rocket Hideout B4F's James/Jessie pointers 2 and 3 and Tower 7F's pointers 1 and 2 are bare text_end calls.
     // They still run DisplayTextID and close the empty box, even though the extracted dialogue strings are empty.
     const emptyJessieJamesText =
@@ -455,12 +502,12 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
       (currentMapName === 'PokemonTower7F' && (npcData.textId === 1 || npcData.textId === 2));
     // Unhandled empty NPC entries have no display program. The Route 2 trade kid
     // returns above through its registered text handler.
-    if (!text && !(programCall?.call === 'text' || programCall?.call === 'printText') && !emptyJessieJamesText) {
+    if (!text && !programCall && !emptyJessieJamesText) {
       ow.interactedNpc = null;
       return null;
     }
     return { type: 'textbox', text, ...(call ? { call } : {}), ...(noAuto ? { autoBox: false } : {}),
-      ...(programCall?.call === 'text' || programCall?.call === 'printText' ? { program: programCall.program } : {}) };
+      ...(programCall ? { program: programCall.program } : {}) };
   }
 
   if ('scriptId' in interaction || 'program' in interaction) {
@@ -484,9 +531,15 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
 // ── Step-complete checks ──────────────────────────────────────────────
 
 /** RunMapScript, before Joypad, on every standing pass. */
-export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = false, battleLost = false): OverworldAction | null {
+export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = false, battleLost = false,
+  tryBoulder = true): OverworldAction | null {
   const { player, npcs, pikachuFollower, playerParty, currentMapName } = deps;
   if (!force && !player.mapScriptBoundary) return null;
+
+  // RunMapScript always tries the generic strength boulder before NPC movement and map scripts.
+  if (tryBoulder) tryPushingBoulder({ player, gameMap: deps.gameMap, npcs, pikachuFollower });
+  const boulder = boulderReadyForDust(npcs);
+  if (boulder) return { type: 'boulderDust', boulder, direction: player.direction };
 
   // BluesHouse_Script and PalletTown_Script's resting bodies have no trigger square: they run on every
   // zero-counter pass, the arrival pass on a door included (JoypadOverworld precedes PlayerStepOutFromDoor).

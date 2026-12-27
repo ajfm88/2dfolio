@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 152 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(152); // F2 checkpoint-01 adds SafariZoneGate and SafariZoneCenter.
+it('every NPC of all 161 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(161); // F2 checkpoint-03 adds Warden, Rare Candy and boulder.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 152 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(619); // F2 checkpoint-01 adds both gate workers and the Center item ball.
+  expect(npcs).toBe(644); // F2 checkpoint-03 adds Warden, Rare Candy and boulder.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -130,6 +130,10 @@ it('each current-map toggle row finds its object by objectId', () => {
     'SSAnne1FRooms:10=tm_body_slam', 'SSAnne2F:2=rival', 'SSAnne2FRooms:6=max_ether', 'SSAnne2FRooms:9=rare_candy',
     'SSAnneB1FRooms:9=ether', 'SSAnneB1FRooms:10=tm_rest', 'SSAnneB1FRooms:11=max_potion',
     'SafariZoneCenter:1=nugget',
+    'SafariZoneEast:1=full_restore', 'SafariZoneEast:2=max_potion', 'SafariZoneEast:3=carbos', 'SafariZoneEast:4=tm_37',
+    'SafariZoneNorth:1=protein', 'SafariZoneNorth:2=tm_40',
+    'SafariZoneWest:1=max_potion', 'SafariZoneWest:2=tm_32', 'SafariZoneWest:3=max_revive', 'SafariZoneWest:4=gold_teeth',
+    'WardensHouse:2=rare_candy',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',
     'ViridianForest:7=potion1', 'ViridianForest:8=potion2', 'ViridianForest:9=poke_ball',
   ].sort());
@@ -160,6 +164,8 @@ it('a fixed facing starts there, and STAY NONE keeps the random-turn bytes', () 
   expect(npc('BluesHouse', 'daisy_walking').data.walkDir).toBe('up_down');
   expect(npc('BluesHouse', 'town_map').movement.fixedFacing).toBeNull();
   expect(npc('Route22', 'rival1').movement.fixedFacing).toBeNull();
+  expect(npc('WardensHouse', 'boulder').movementByte2).toBe(0x10);
+  expect(npc('WardensHouse', 'boulder').data.movementByte2).toBe(0x10);
 });
 
 it('New Game and a reloaded save hide OAK2, walking Daisy and both Route 22 rivals', () => {
@@ -197,11 +203,12 @@ it('New Game and a reloaded save hide OAK2, walking Daisy and both Route 22 riva
   expect(enter('ViridianCity').find(n => n.data.id === 'oldman2')!.data.objectId).toBe(8);
 });
 
-it('rejects a movement byte that is not WALK or STAY, and a range the byte does not allow', () => {
+it('keeps raw STAY movement byte 2 while rejecting invalid movement and WALK ranges', () => {
   expect(objectFacing('Route1', 1, 0xfe, 0x01)).toEqual({ movement: 'walk', walkDir: 'up_down' });
   expect(objectFacing('OaksLab', 6, 0xff, 0xd1)).toEqual({ movement: 'stay', direction: 'up' });
   expect(objectFacing('Route22', 1, 0xff, 0xff)).toEqual({ movement: 'stay' });
   expect(() => objectFacing('Route1', 2, 0xfe, 0xd0)).toThrow('Route1 object 2: WALK range $d0');
-  expect(() => objectFacing('ViridianCity', 5, 0xff, 0x01)).toThrow('ViridianCity object 5: STAY direction $1');
+  expect(objectFacing('WardensHouse', 3, 0xff, 0x10)).toEqual({ movement: 'stay', movementByte2: 0x10 });
+  expect(objectFacing('ViridianCity', 5, 0xff, 0x01)).toEqual({ movement: 'stay', movementByte2: 0x01 });
   expect(() => objectFacing('OaksLab', 3, 0x10, 0x00)).toThrow('OaksLab object 3: movement $10 is not WALK or STAY');
 });

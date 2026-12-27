@@ -1,7 +1,7 @@
 // scripts/SafariZoneGate*.asm and engine/events/hidden_events/safari_game.asm.
 import type { ScriptCommand } from '../script/types';
 import { clearFlag, clearSafariEventByte, EVENT_IN_SAFARI_ZONE, EVENT_SAFARI_GAME_OVER, getNextSafariZoneGateScript,
-  getNumSafariBalls, getSafariSteps, hasFlag, setMapScript, setNextSafariZoneGateScript,
+  getNumSafariBalls, getSafariSteps, hasFlag, isSafariStepsFrozen, setMapScript, setNextSafariZoneGateScript,
   setNumSafariBalls, setSafariSteps, setSafariStepsHighByte, setSafariZoneGameOver } from '../events';
 import { displayTextID, registerTextHandler, type TextHandlerContext } from './text_handlers';
 
@@ -228,6 +228,7 @@ export function safariZoneCheckFrame(): boolean {
 /** SafariZoneCheckSteps: zero is tested before decrement, also on each simulated press. */
 export function safariZoneCheckStep(): boolean {
   if (!hasFlag(EVENT_IN_SAFARI_ZONE)) return false;
+  if (isSafariStepsFrozen()) return false; // debug panel only
   const steps = getSafariSteps();
   if (steps === 0) return true;
   setSafariSteps(steps - 1);

@@ -1,0 +1,75 @@
+{
+  "name": "SafariZoneWestRestHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    3,
+    7,
+    77,
+    77,
+    59,
+    56,
+    0,
+    0,
+    59,
+    56,
+    17,
+    33,
+    0,
+    11,
+    8,
+    1
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "SafariZoneWest",
+      "destWarpId": 7
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "SafariZoneWest",
+      "destWarpId": 7
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "scientist",
+      "sprite": "scientist",
+      "x": 4,
+      "y": 4,
+      "movement": "walk",
+      "dialogue": "Tossing ROCKs at\nPOKéMON might\nmake them run,\nbut they'll be\neasier to catch."
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cooltrainer_m",
+      "sprite": "cooltrainer_m",
+      "x": 0,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Using BAIT will\nmake POKéMON\neasier to catch.",
+      "direction": "right"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "silph_worker_f",
+      "sprite": "silph_worker_f",
+      "x": 6,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "I hiked a lot, but\nI didn't see any\nPOKéMON I wanted.",
+      "direction": "down"
+    }
+  ]
+}

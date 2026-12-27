@@ -31,7 +31,8 @@ import type { MapSpriteSetsFile } from '../rom/extractors/map_sprite_sets';
 import { loadTextPrograms, getTextProgramData } from '../text/program_data';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: vi.fn(() => false),
-  isPassPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
+  isPassPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn(), joyHeldAtRead: vi.fn(() => 0),
+  PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 vi.mock('../audio', () => ({ playSFX: vi.fn(), isSoundFinished: vi.fn(), isSfxPlaying: () => false }));
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => true }));
 vi.mock('../renderer', () => ({ drawSprite: vi.fn(), loadSprite: vi.fn(async () => ({ height: 96 })) }));
@@ -374,8 +375,8 @@ describe('ASM interaction priority', () => {
     shelf.mockReturnValue(null); expect(deps.player.checkInteraction(deps.gameMap, deps.npcs, hasFlag)).toEqual({ text: 'Sign' });
     expect(face).not.toHaveBeenCalled();
   });
-  it('all 152 maps have no overlapping hidden events, signs and NPCs', () => {
-    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(152); // F2 checkpoint-01 adds SafariZoneGate and SafariZoneCenter.
+  it('all 161 maps have no overlapping hidden events, signs and NPCs', () => {
+    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(161); // F2 checkpoint-03 adds WardensHouse.
     for (const file of files) {
       const map = JSON.parse(readFileSync(resolve(DATA, 'maps', file), 'utf8')) as MapData;
       const groups = [map.hiddenEvents ?? [], map.signs, map.npcs];

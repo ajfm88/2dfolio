@@ -1190,8 +1190,11 @@ describe('Map extraction', () => {
     'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F',
     // D4 checkpoint-01/02/04: the Game Corner lobby, Prize Room and Hideout B1F.
     'GameCorner', 'GameCornerPrizeRoom', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator',
-    // F2 checkpoint-01: Safari Zone Gate and Center.
-    'SafariZoneCenter', 'SafariZoneGate',
+    // F2 checkpoint-02: Safari Zone Gate, Center, three areas and five houses.
+    'SafariZoneCenter', 'SafariZoneGate', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
+    'SafariZoneCenterRestHouse', 'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse',
+    // F2 checkpoint-03: Warden's House.
+    'WardensHouse',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1230,7 +1233,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 152 maps', () => {
+  it('should extract all 161 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });
@@ -1288,6 +1291,26 @@ describe('Map extraction', () => {
     ]);
     expect(extractTextPrograms(rom).textPointers.VermilionGym_TextPointers).toEqual(
       loadJson<{ textPointers: Record<string, unknown> }>('text_programs.json').textPointers.VermilionGym_TextPointers);
+  });
+
+  it('F2 checkpoint-03 re-extracts WardensHouse header, block data, exits, signs, objects and text pointers', () => {
+    expect(EXTRACTABLE_MAPS.WardensHouse).toBe(0x9b);
+    const extracted = extractMap(rom, 'WardensHouse', itemNames, trainerClassNames);
+    expect(extracted).not.toBeNull();
+    expect(JSON.parse(JSON.stringify(extracted))).toEqual(loadJson('maps/WardensHouse.json'));
+    expect(extracted).toMatchObject({ name: 'WardensHouse', width: 5, height: 4, tileset: 'LAB', borderBlock: 0x17 });
+    expect(extracted!.warps.map(({ x, y, destMap, destWarpId }) => [x, y, destMap, destWarpId])).toEqual([
+      [4, 7, 'FuchsiaCity', 3], [5, 7, 'FuchsiaCity', 3],
+    ]);
+    expect(extracted!.npcs.map(({ id, x, y, movementByte2, item }) => [id, x, y, movementByte2, item])).toEqual([
+      ['warden', 2, 3, undefined, undefined], ['rare_candy', 8, 3, undefined, 'RARE_CANDY'],
+      ['boulder', 8, 4, 0x10, undefined],
+    ]);
+    const pointers = extractTextPrograms(rom).textPointers.WardensHouse_TextPointers;
+    expect(pointers).toEqual([
+      { call: 'handler' }, { call: 'handler' }, { call: 'text', program: 'BoulderText' },
+      { call: 'handler' }, { call: 'handler' },
+    ]);
   });
 
   // Deep comparison of every map against ground truth

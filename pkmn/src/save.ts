@@ -71,7 +71,9 @@ interface SaveFields {
   /** wSecondLockTrashCanIndex (events.ts), since C3 checkpoint-05; absent in older saves means [0, 0]. */
   secondLockTrashCanPair?: [number, number];
   /** Bicycle state (engine/items/item_effects.asm); absent in older saves means walking. No version bump. */
-  walkBikeSurfState?: 0 | 1;
+  walkBikeSurfState?: 0 | 1 | 2;
+  /** wPlayerState, optional for saves made before field SURF. */
+  surfPlayerState?: 0 | 1 | 2;
   /** BIT_ALWAYS_ON_BIKE, bit 5 of wStatusFlags6; absent in older saves means clear. No version bump. */
   alwaysOnBike?: boolean;
   /** wSafariSteps, optional since F2 checkpoint-01; older saves restore zero. */
@@ -181,7 +183,7 @@ export function saveGame(
   pikachuMapScriptFlags: number = 0,
   statusFlags1: number = 0,
   firstLockTrashCanIndex: number = 0,
-  walkBikeSurfState: 0 | 1 = 0,
+  walkBikeSurfState: 0 | 1 | 2 = 0,
   destinationWarpId = 0,
   secondLockTrashCanPair: [number, number] = [0, 0],
   mapPalOffset = 0,
@@ -193,6 +195,7 @@ export function saveGame(
   safariSteps = 0,
   numSafariBalls = 0,
   safariZoneGameOver = 0,
+  surfPlayerState: 0 | 1 | 2 = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -230,6 +233,7 @@ export function saveGame(
     statusFlags1,
     firstLockTrashCanIndex,
     walkBikeSurfState,
+    surfPlayerState,
     alwaysOnBike,
     safariSteps,
     numSafariBalls,

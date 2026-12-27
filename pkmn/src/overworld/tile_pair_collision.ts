@@ -10,8 +10,8 @@
 // the routine's answer is this table read symmetrically. tile_pair_collision.test.ts runs the routine over
 // the ROM's bytes to pin that (note 94 §2.2), so the table is all the port needs.
 //
-// Surf's TilePairCollisionsWater is a separate table (F2). The boulder check (CheckForCollisionWhenPushingBoulder)
-// reads this one for the tile two steps ahead; it comes with Strength.
+// Surf's TilePairCollisionsWater is a separate table. CheckForCollisionWhenPushingBoulder
+// also checks the tile pair on the boulder's two-step destination in this land table.
 
 /** ROM order: tileset, tile 1, tile 2. */
 export const TILE_PAIR_COLLISIONS_LAND: readonly (readonly [tileset: string, tile1: number, tile2: number])[] = [
@@ -32,4 +32,14 @@ export const TILE_PAIR_COLLISIONS_LAND: readonly (readonly [tileset: string, til
 export function landTilePairCollision(tileset: string | undefined, standing: number, front: number): boolean {
   return TILE_PAIR_COLLISIONS_LAND.some(([rowTileset, tile1, tile2]) => rowTileset === tileset
     && ((tile1 === standing && tile2 === front) || (tile2 === standing && tile1 === front)));
+}
+
+/** TilePairCollisionsWater, ROM 00:0afc. */
+export const TILE_PAIR_COLLISIONS_WATER: readonly (readonly [string, number, number])[] = [
+  ['FOREST', 0x14, 0x2e], ['FOREST', 0x48, 0x2e], ['CAVERN', 0x14, 0x05],
+];
+
+export function waterTilePairCollision(tileset: string | undefined, standing: number, front: number): boolean {
+  return TILE_PAIR_COLLISIONS_WATER.some(([row, a, b]) => row === tileset
+    && ((standing === a && front === b) || (standing === b && front === a)));
 }

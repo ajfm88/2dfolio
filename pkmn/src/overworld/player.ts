@@ -16,8 +16,9 @@ import {
 } from './sprite_collision';
 import type { CollisionSprite } from './sprite_collision';
 import { setSpriteIndex } from './sprite_index';
-import { landTilePairCollision } from './tile_pair_collision';
-import { bikeSpeedupAllowed, isBikeRiding } from './bicycle';
+import { landTilePairCollision, waterTilePairCollision } from './tile_pair_collision';
+import { bikeSpeedupAllowed, isBikeRiding, getWalkBikeSurfState, setWalkBikeSurfState } from './bicycle';
+import { isNextTileShoreOrWater } from './field_fishing';
 import { decodeRle, SimulatedJoypad } from './simulated_joypad';
 import { rotateSpinnerFacing } from './spinners';
 import { loadFishingVisualAssets } from './fishing_visual';
@@ -71,6 +72,17 @@ export class Player {
   spriteSheet: HTMLCanvasElement | null = null;
   private walkingSheet: HTMLCanvasElement | null = null;
   private bikeSheet: HTMLCanvasElement | null = null;
+  private seelSheet: HTMLCanvasElement | null = null;
+  private surfPikachuSheet: HTMLCanvasElement | null = null;
+  surfPlayerState: 0 | 1 | 2 = 0;
+  surfPikachuInParty = false;
+  onSurfWalkOff: (() => void) | null = null;
+  private surfWalkOffCopyPending = false;
+  takeSurfWalkOffCopyRequest(): boolean {
+    const pending = this.surfWalkOffCopyPending;
+    this.surfWalkOffCopyPending = false;
+    return pending;
+  }
   private shadowSheet: HTMLCanvasElement | null = null;
   private shadowCanvas: HTMLCanvasElement | null = null;
   private fishingYOffset: 0 | 1 = 0;
@@ -125,8 +137,9 @@ export class Player {
 
   async loadSprite(): Promise<void> {
     // FishingAnim pastes RedFishingTiles over the walking sheet: colour both in the same palette.
-    [this.walkingSheet, this.bikeSheet] = await Promise.all([
-      loadSprite('/gfx/sprites/red.png'), loadSprite('/gfx/sprites/red_bike.png'), loadFishingVisualAssets(),
+    [this.walkingSheet, this.bikeSheet, this.seelSheet, this.surfPikachuSheet] = await Promise.all([
+      loadSprite('/gfx/sprites/red.png'), loadSprite('/gfx/sprites/red_bike.png'),
+      loadSprite('/gfx/sprites/seel.png'), loadSprite('/gfx/sprites/surfing_pikachu.png'), loadFishingVisualAssets(),
     ]);
     this.syncBikeSprite();
     this.shadowSheet = await loadSprite('/gfx/overworld/shadow.png');
@@ -134,8 +147,12 @@ export class Player {
 
   /** LoadPlayerSpriteGraphics selects RedBikeSprite or RedSprite from wWalkBikeSurfState. */
   syncBikeSprite(): void {
+    if (getWalkBikeSurfState() === 0) this.surfPlayerState = 0; // LoadWalkingPlayerSpriteGraphics
     this.bikeSheetShown = isBikeRiding();
-    this.spriteSheet = this.bikeSheetShown ? this.bikeSheet : this.walkingSheet;
+    this.spriteSheet = getWalkBikeSurfState() === 2
+      ? (this.surfPlayerState === 2 || (this.surfPlayerState === 0 && this.surfPikachuInParty)
+        ? this.surfPikachuSheet : this.seelSheet)
+      : this.bikeSheetShown ? this.bikeSheet : this.walkingSheet;
   }
 
   get walkingSpriteSheet(): HTMLCanvasElement | null { return this.walkingSheet; }
@@ -383,6 +400,7 @@ export class Player {
 
   /** Cancel any in-progress movement (used when repositioning player on map transitions). */
   cancelMovement(): void {
+    this.surfWalkOffCopyPending = false;
     // A warp while the ledge's presses or a trainer's mask are outstanding leaves no joy lock
     if (this.walk.simulating || this.walk.ledge || this.spinnerJoypad || this.spinnerCompletionPass) setJoyIgnore('none');
     this.spinnerJoypad = null;
@@ -483,6 +501,26 @@ export class Player {
     const moveDy = dir === 'up' ? -MOVE_DISTANCE : dir === 'down' ? MOVE_DISTANCE : 0;
     const targetTileX = Math.round((this.x + moveDx) / TILE_SIZE);
     const targetTileY = Math.round((this.y + moveDy) / TILE_SIZE);
+
+    if (getWalkBikeSurfState() === 2) {
+      if (this.spriteCollisions & DIRECTION_BIT[dir]) return 'blocked';
+      const standing = gameMap.getTileAt(this.tileX, this.tileY + 1);
+      const ahead = gameMap.getTileAt(targetTileX, targetTileY + 1);
+      if (waterTilePairCollision(gameMap.mapData?.tileset, standing, ahead)) return 'blocked';
+      // The port cannot cross into a map it has not extracted.
+      if ((targetTileX < 0 && !gameMap.getConnection('west'))
+        || (targetTileX >= gameMap.widthTiles && !gameMap.getConnection('east'))
+        || (targetTileY < 0 && !gameMap.getConnection('north'))
+        || (targetTileY >= gameMap.heightTiles && !gameMap.getConnection('south'))) return 'blocked';
+      if (isNextTileShoreOrWater(gameMap.mapData?.tileset ?? '', ahead)) return 'walk';
+      if (!gameMap.isWalkable(targetTileX, targetTileY)) return 'blocked';
+      setWalkBikeSurfState(0);
+      this.surfPlayerState = 0;
+      this.syncBikeSprite();
+      this.onSurfWalkOff?.();
+      this.surfWalkOffCopyPending = true;
+      return 'surf-copy';
+    }
 
     if (this.spriteCollisions & DIRECTION_BIT[dir]) return 'blocked';
     setSpriteIndex(0); // CollisionCheckOnLand, after the collision-mask early return

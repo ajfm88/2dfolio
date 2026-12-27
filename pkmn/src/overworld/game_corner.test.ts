@@ -4,6 +4,7 @@ import type { MapData } from '../core/types';
 import { getMapMusic } from '../main';
 import { getMapPalette } from '../renderer/palettes';
 import { runMapScript, updateOverworld } from './overworld_controller';
+import * as boulder from './boulder';
 import { resolveLastMap, EXTRACTABLE_MAPS } from '../rom/extractors/maps';
 import { setFlag } from '../events';
 import { selectLuckySlotHiddenEventIndex } from '../story/game_corner';
@@ -28,6 +29,15 @@ beforeEach(() => { vi.stubGlobal('localStorage', saveStore); saveStore.clear(); 
 afterEach(() => vi.restoreAllMocks());
 
 describe('D4 checkpoint-01 Game Corner map', () => {
+  it('does not retry a boulder on the map-script continuation after the block redraw', async () => {
+    await world('GameCorner', 8, 2, []);
+    host.ow.curMapLoaded1 = true;
+    const tryPush = vi.spyOn(boulder, 'tryPushingBoulder');
+    expect(runMapScript(host.overworldDeps(), host.ow, true)?.type).toBe('mapBlockRedraw');
+    expect(runMapScript(host.overworldDeps(), host.ow, true, false, false)).toBeNull();
+    expect(tryPush).toHaveBeenCalledOnce();
+  });
+
   it('walks onto the instant stair warp from all four sides after the poster switch', async () => {
     setFlag('EVENT_FOUND_ROCKET_HIDEOUT');
     const cases = [

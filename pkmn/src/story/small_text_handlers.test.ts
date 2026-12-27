@@ -39,7 +39,8 @@ import { tradeDialogue } from './trade_dialogue';
 import { applyMapAutoTextBox } from '../text/auto_text_box';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: () => false,
-  isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn() }));
+  isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn(), joyHeldAtRead: vi.fn(() => 0),
+  PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 // Map-music CP3: playMusicNew (PN) is the entry for the PkmnHealed jingle; the same mock keeps every playMusic assertion intact.
 vi.mock('../audio', () => { const playMusic = async () => {}; return { playCry: vi.fn(), playSFX: vi.fn(), isSoundFinished: vi.fn(() => true),
   playMusic, playMusicNew: playMusic, isMusicChannelActive: () => false }; });
@@ -290,6 +291,11 @@ describe('small handlers from the cartridge branches', () => {
       'RocketHideoutB4F:4': 'D4 trainer header',
       ...Object.fromEntries(Array.from({ length: 5 }, (_, n) => [`RocketHideoutB4F:${n + 5}`, 'D4 item pickup'])),
       'SafariZoneCenter:1': 'F2 checkpoint-01 Nugget uses the shared item pickup path',
+      'WardensHouse:2': 'F2 checkpoint-03 Rare Candy uses the shared item pickup path',
+      ...Object.fromEntries([
+        ['SafariZoneEast', 4], ['SafariZoneNorth', 2], ['SafariZoneWest', 4],
+      ].flatMap(([mapName, count]) => Array.from({ length: count as number }, (_, n) =>
+        [`${mapName}:${n + 1}`, 'F2 checkpoint-02 item ball uses the shared pickup path']))),
       // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
       'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
     for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
@@ -338,7 +344,7 @@ describe('small handlers from the cartridge branches', () => {
     // F1 checkpoint-05 adds Koga, six trainer headers and the guide (421 -> 429).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(431); // F2 checkpoint-01 adds the Gate and Center handler-backed calls. F1 checkpoint-05 adds Koga, six trainer headers and the guide.
+    expect(seen).toHaveLength(446); // F2 checkpoint-02 adds 10 shared item-pickup calls and the Secret House Guru handler; checkpoint-03 adds the Warden, Rare Candy pickup, and two display cases.
     expect(seen.filter(key => key.startsWith('Route11:')).sort()).toEqual(
       Array.from({ length: 10 }, (_, index) => `Route11:${index + 1}`).sort());
     expect(seen.filter(key => key.startsWith('Route17:')).sort()).toEqual(

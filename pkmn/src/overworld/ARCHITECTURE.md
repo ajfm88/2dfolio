@@ -89,10 +89,10 @@ its `$37` and `$39` door tiles play GO_OUTSIDE under `PlayMapChangeSound`.
 
 ## Bicycle (C1 checkpoint-06)
 
-`bicycle.ts` owns the Bicycle bit of `wWalkBikeSurfState` (0 walking, 1 biking), its
+`bicycle.ts` owns the three values of `wWalkBikeSurfState` (0 walking, 1 biking, 2 surfing), its
 five bike tilesets, the Route 23 / Indigo Plateau map exceptions and the five
 no-bike-music maps. `save.ts` persists the riding byte as an optional field, so old
-saves load walking. Map loads silently clear biking on unsupported tilesets; supported
+saves load walking. Map loads silently clear biking on unsupported tilesets and surfing when tile animation is absent; supported
 connections keep it. `BagSession` bypasses USE/TOSS for BICYCLE and delegates the
 mount/dismount and GotOn temporary walking state to `main.ts`. `Player` selects the
 extracted `red_bike.png`; the pace adds a second 2 px advance on ordinary passes,
@@ -966,10 +966,30 @@ Route15Gate1F (`$b8`) resolves LAST_MAP to Route15. Its four road doors use Rout
 
 `FuchsiaGym` is map constant `$9D`, a 5x9 GYM map with two south door warps back to Fuchsia City. The extractor preserves its block collision, seven visible objects plus Koga, both hidden statue events and eleven text pointers. The gym music is `gym`, the palette is FUCHSIA, and the ordinary door path plays `go_inside`/`go_outside` for both door tiles.
 
-All six trainer headers use the standard trainer-map script and retain ROM slot order. The Gym route planner/test treats map collision and tile-pair collision as separate movement checks; block IDs `$2D`-`$32` contain the floor-looking blocked squares. Koga is the custom map-script state 5 after battle, while loss returns to the ordinary reset path. SURF with `BADGE_5` passes its badge check and reaches the current party-menu return seam; the field action itself remains unported.
+All six trainer headers use the standard trainer-map script and retain ROM slot order. The Gym route planner/test treats map collision and tile-pair collision as separate movement checks; block IDs `$2D`-`$32` contain the floor-looking blocked squares. Koga is the custom map-script state 5 after battle, while loss returns to the ordinary reset path. SURF with `BADGE_5` reaches the tile check and refuses on the Gym's dry floor.
 
-## Safari Zone maps and step checks (F2 checkpoint-01)
+## Field SURF (F2 checkpoint-04a)
 
-The extractor now includes `SafariZoneGate` and `SafariZoneCenter` (152 maps total); Fuchsia City's Safari door resolves to the Gate. The Center's other seven destinations remain unresolved and fail safely. Both maps are available from the debug warp list; the Gate uses `cities2` music and the Center uses `safarizone`.
+`main.ts` applies the Soul Badge and `IsSurfingAllowed` gates before `ItemUseSurfboard`, then queues its single simulated press. The overworld controller runs that press without water collision, keeps physical input masked during the step, and still runs Safari, warp and connection checks. `player.ts` uses the separate water tile-pair table, shore/water predicate and land passability to ride or walk off; a water collision never takes a collision warp. A walk-off updates sprites, copies the walking sheet for four frames, waits for sound, requests map music and then advances 2 px. The party menu's failed start returns to the party list; a failed get-off prints its text and closes to the map.
+
+`Player` selects SEEL or the extracted surfing Pikachu sheet from `wPlayerState`, including the forced-surf fallback for a party Pikachu that knows SURF. `save.ts` stores the movement and player-state bytes as optional fields, with zero defaults for older saves. A map with no tile animation resets surfing to walking at sprite reload. The field music is always `surfing`; the menu and walk-off wait for the current sound to finish before requesting it.
+
+## Safari Zone maps and step checks (F2)
+
+The extractor includes all ten Safari maps (160 maps before checkpoint-03). Fuchsia City's Safari door resolves to the Gate; the Center's other seven destinations resolve to East, North, West and the Center Rest House. All nine non-gate area and house maps are available from the debug warp list and use `safarizone` music with the Fuchsia palette. The gate retains its `cities2` music and Fuchsia palette. All 10 area item balls use the existing toggle rows `$C8-$D1`; the Center Nugget remains `$D2`.
 
 `step_end.ts` runs the Safari check for ordinary and simulated completed steps. Its position preserves the source ordering, and `main.ts` runs the standing-frame ball check after the joypad read. Gate entry counts only the first two UP steps; the third collides at the edge and warps without decrementing. The standing-frame check starts the PA after the last ball is spent. Escape Rope/DIG use the Fuchsia City FlyWarpData row and reset the live Safari fields; TELEPORT does not.
+
+Checkpoint-02 coverage walks every extracted warp from both sides and checks the exact landing, map music, palette, follower visibility and restored input state. The route test runs the port's collision and tile-pair rules over all eight maps: the Center Rest House approach costs 8, the ten item stands cost 61–278, the hidden West REVIVE costs 279, and the Secret House entrance costs 287 from the Center arrival square. The Center's exits to East at (29,10) and (29,11) cost 29 and 28. The live round trip starts with 500 steps, reaches the Secret House door in 287 and the Guru in 291, receives HM03, and starts the PA at `SafariZoneEast (10,9)` before the next return step; the completed game-over warp lands at Gate `(4,3)`.
+
+Going in and coming out of a Safari house differ. Going in, the landing (2,7) isn't a door tile: GATE's is `$3B` and the mat is `$14`; LAB's is `$34` and the mat is `$37`. Nothing is simulated, so entry costs one step. Coming out, the player lands on the FOREST door tile `$3A`, so `PlayerStepOutFromDoor` walks one step down, and `SafariZoneCheckSteps` counts it. From (3,6), leaving costs two steps: one onto the mat and the forced one.
+
+The area maps use the FOREST field-action and bike rules; all four GATE houses and the LAB Secret House disallow Escape Rope/DIG and biking. Source wild tables provide Safari encounters on Center/East/North/West, and only those four maps receive the Safari battle type. Super Rod slots exist for those same four areas, while the houses have no encounter or rod row.
+
+## Warden's House and generic boulder pushing (F2 checkpoint-03)
+
+The Fuchsia doorway resolves to `WardensHouse` (`$9B`), bringing the extracted map count to 161. The two south doors return through `LAST_MAP` to the original Fuchsia warp; the house uses `cities2` music and Fuchsia's palette. The generic map extractor preserves unusual STAY movement byte 2 values in optional `NpcData.movementByte2`; boulder eligibility checks for `$10` and contains no map or sprite-name special case.
+
+`story/wardens_house.ts` follows the Warden script order: HM04 explanation after receipt, teeth trade, gave-teeth follow-up, then gibberish and YES/NO. The combined teeth program includes both FAR text children around `sound get_item1`, matching the ROM's missing terminator between them. The reward flag is set only after the received-item text; a full-bag result leaves the player able to retry.
+
+`overworld/boulder.ts` runs once at the start of each `RunMapScript`, before the standing-pass joypad read; continuations after a redraw or dust animation resume without trying a second time. The first eligible pass sets the tried flag; a later pass checks held directions, two-ahead terrain, the player-to-destination land pair, stairs, then every map sprite's map coordinates, including hidden item balls. Pikachu is part of the front-sprite lookup but not the collision list, matching `wNumSprites`. A successful push moves the boulder one square and plays the push sound. Dust holds sprite updates for 32 frames: four smoke-tile loads with no smoke visible, eight three-frame OAM steps, then four player-sprite-load frames with the last smoke still visible. The smoke is OAM 36-39, so `main.ts` draws it through `beforeActors`: over the map, behind the boulder. It then discards button presses, restores movement byte 2 to `$10`, and plays the cut sound. A map reload restores the boulder's starting position; the candy toggle persists.

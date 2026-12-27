@@ -19,7 +19,7 @@ import { loadGameText } from '../text/game_text';
 import { getMapScript, restoreFlags, restoreMapScripts } from '../events';
 import type { Direction, NpcData } from '../core';
 
-vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
+vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn(), joyHeldAtRead: vi.fn(() => 0), PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => true }));
 vi.mock('../audio', () => ({ playSFX: vi.fn(), isSfxPlaying: () => false }));
 vi.mock('../renderer', () => ({ loadSprite: vi.fn(async () => ({ height: 96 })), drawSprite: vi.fn(), drawExclamationBubble: vi.fn(), drawShadowUnderSprites: vi.fn() }));

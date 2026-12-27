@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { host, loadMainBattleRig, resetMainBattleRig, world, tick } from '../test/main_battle_rig';
 import { pinOverworldRandom } from '../test/overworld_random_pin';
-import { TILE_PAIR_COLLISIONS_LAND, landTilePairCollision } from './tile_pair_collision';
+import { TILE_PAIR_COLLISIONS_LAND, landTilePairCollision,
+  TILE_PAIR_COLLISIONS_WATER, waterTilePairCollision } from './tile_pair_collision';
 
 // constants/tileset_constants.asm, in id order.
 const TILESETS = ['OVERWORLD', 'REDS_HOUSE_1', 'MART', 'FOREST', 'REDS_HOUSE_2', 'DOJO', 'POKECENTER', 'GYM', 'HOUSE',
@@ -58,6 +59,17 @@ describe('TilePairCollisionsLand', () => {
   });
 });
 
+describe('TilePairCollisionsWater', () => {
+  it('holds the three ROM rows and blocks each direction only in its tileset', () => {
+    expect(hex(TILE_PAIR_COLLISIONS_WATER.flatMap(([tileset, a, b]) => [TILESETS.indexOf(tileset), a, b])) + ' ff').toBe(WATER_BYTES);
+    for (const [tileset, a, b] of TILE_PAIR_COLLISIONS_WATER) {
+      expect(waterTilePairCollision(tileset, a, b)).toBe(true);
+      expect(waterTilePairCollision(tileset, b, a)).toBe(true);
+      expect(waterTilePairCollision('OVERWORLD', a, b)).toBe(false);
+    }
+  });
+});
+
 // Addresses from pret origin/symbols:pokeyellow.sym at b452f2ab: TilePairCollisionsLand 00:0ada,
 // TilePairCollisionsWater 00:0afc, LoadCurrentMapView 00:0b06.
 describe.skipIf(!process.env.ROM_PATH)('CheckForTilePairCollisions over the ROM', () => {
@@ -66,8 +78,8 @@ describe.skipIf(!process.env.ROM_PATH)('CheckForTilePairCollisions over the ROM'
   beforeAll(() => { rom = readFileSync(resolve(process.env.ROM_PATH!)); });
 
   /** home/overworld.asm CheckForTilePairCollisions, instruction for instruction; hl starts at the land table. */
-  function routine(tileset: number, standing: number, front: number): { carry: boolean; last: number } {
-    let hl = LAND, last = LAND;
+  function routine(tileset: number, standing: number, front: number, start = LAND): { carry: boolean; last: number } {
+    let hl = start, last = start;
     const read = (address: number) => { last = Math.max(last, address); return rom[address]; };
     for (let guard = 0; guard < 4096; guard++) {
       const a = read(hl++);                       // ld a, [hli]
@@ -102,6 +114,17 @@ describe.skipIf(!process.env.ROM_PATH)('CheckForTilePairCollisions over the ROM'
     for (let id = 0; id < TILESETS.length; id++) {
       for (let s = 0; s < 256; s++) for (let f = 0; f < 256; f++) {
         if (routine(id, s, f).carry !== landTilePairCollision(TILESETS[id], s, f)) wrong.push(`${TILESETS[id]} ${s} ${f}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('answers as the water table over every ROM tileset and tile pair', () => {
+    const wrong: string[] = [];
+    for (let id = 0; id < TILESETS.length; id++) {
+      for (let s = 0; s < 256; s++) for (let f = 0; f < 256; f++) {
+        if (routine(id, s, f, WATER).carry !== waterTilePairCollision(TILESETS[id], s, f))
+          wrong.push(`${TILESETS[id]} ${s} ${f}`);
       }
     }
     expect(wrong).toEqual([]);

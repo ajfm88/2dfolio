@@ -894,12 +894,57 @@
       "y": 13,
       "name": "FUCHSIA CITY"
     },
+    "WardensHouse": {
+      "x": 8,
+      "y": 13,
+      "name": "FUCHSIA CITY"
+    },
     "SafariZoneGate": {
       "x": 8,
       "y": 12,
       "name": "SAFARI ZONE"
     },
+    "SafariZoneEast": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneNorth": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneWest": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
     "SafariZoneCenter": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneCenterRestHouse": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneSecretHouse": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneWestRestHouse": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneEastRestHouse": {
+      "x": 8,
+      "y": 12,
+      "name": "SAFARI ZONE"
+    },
+    "SafariZoneNorthRestHouse": {
       "x": 8,
       "y": 12,
       "name": "SAFARI ZONE"
@@ -1203,21 +1248,6 @@
       "x": 2,
       "y": 15,
       "name": " MANSION"
-    },
-    "SafariZoneEast": {
-      "x": 8,
-      "y": 12,
-      "name": "SAFARI ZONE"
-    },
-    "SafariZoneNorth": {
-      "x": 8,
-      "y": 12,
-      "name": "SAFARI ZONE"
-    },
-    "SafariZoneWest": {
-      "x": 8,
-      "y": 12,
-      "name": "SAFARI ZONE"
     },
     "CeruleanCave2F": {
       "x": 9,

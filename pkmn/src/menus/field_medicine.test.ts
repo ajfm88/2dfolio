@@ -1,3 +1,4 @@
+import { bindSfxChannel5, lowHealthAlarm, setLowHealthAlarm } from '../audio/low_health_alarm';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BagSession } from './bag';
 import { applyFieldMedicine } from './field_medicine';
@@ -217,6 +218,19 @@ beforeEach(() => {
 });
 
 describe('applyFieldMedicine', () => {
+  it('zeroes the alarm and channel 5 only when HP is healed (.notFullHP)', () => {
+    const cleared = vi.fn(); bindSfxChannel5(cleared);
+    const run = (item: string, hp: number, status: 'PSN' | null = null) => {
+      cleared.mockClear(); setLowHealthAlarm(0x85);
+      const target = mon('RATTATA', hp, 80, status);
+      applyFieldMedicine(item, target);
+      return [cleared.mock.calls.length, lowHealthAlarm()];
+    };
+    expect([run('POTION', 10), run('REVIVE', 0), run('POTION', 80), run('POTION', 0), run('ANTIDOTE', 10, 'PSN')])
+      .toEqual([[1, 0], [1, 0], [0, 0x85], [0, 0x85], [0, 0x85]]);
+    bindSfxChannel5(() => {}); setLowHealthAlarm(0);
+  });
+
   it('heals HP items and refuses the ones that cannot', () => {
     const potion = mon('RATTATA', 13, 39);
     expect(applyFieldMedicine('POTION', potion)).toMatchObject({ effect: 'hp', newHp: 33, program: 'PotionText', sound: 'heal_hp' });

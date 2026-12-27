@@ -218,43 +218,43 @@
     {
       "x": 0,
       "y": 10,
-      "destMap": "UnknownMap_219",
+      "destMap": "SafariZoneWest",
       "destWarpId": 4
     },
     {
       "x": 0,
       "y": 11,
-      "destMap": "UnknownMap_219",
+      "destMap": "SafariZoneWest",
       "destWarpId": 5
     },
     {
       "x": 14,
       "y": 0,
-      "destMap": "UnknownMap_218",
+      "destMap": "SafariZoneNorth",
       "destWarpId": 4
     },
     {
       "x": 15,
       "y": 0,
-      "destMap": "UnknownMap_218",
+      "destMap": "SafariZoneNorth",
       "destWarpId": 5
     },
     {
       "x": 29,
       "y": 10,
-      "destMap": "UnknownMap_217",
+      "destMap": "SafariZoneEast",
       "destWarpId": 2
     },
     {
       "x": 29,
       "y": 11,
-      "destMap": "UnknownMap_217",
+      "destMap": "SafariZoneEast",
       "destWarpId": 3
     },
     {
       "x": 17,
       "y": 19,
-      "destMap": "UnknownMap_221",
+      "destMap": "SafariZoneCenterRestHouse",
       "destWarpId": 0
     }
   ],

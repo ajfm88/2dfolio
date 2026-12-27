@@ -31,6 +31,7 @@ import {
   TRAINER_PIC_OFFSETS,
   PIKACHU_EMOTION_SPRITES,
   RED_BIKE_SPRITE,
+  SURFING_PIKACHU_SPRITE,
   SS_ANNE_SMOKE_PUFF_TILE,
   SLOT_MACHINE_MAP, SLOT_MACHINE_TILES_1, SLOT_MACHINE_TILES_2,
   RED_FISHING_TILES_FRONT, RED_FISHING_TILES_BACK, RED_FISHING_TILES_SIDE, RED_FISHING_ROD_TILES,
@@ -781,6 +782,7 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
 
   // RedBikeSprite is copied as two 12-tile halves by LoadPlayerSpriteGraphicsCommon.
   images['/gfx/sprites/red_bike.png'] = decode2bpp(rom.readBytes(RED_BIKE_SPRITE, 24 * 16), 2);
+  images['/gfx/sprites/surfing_pikachu.png'] = decode2bpp(rom.readBytes(SURFING_PIKACHU_SPRITE, 24 * 16), 2);
 
   // LoadSmokeTileFourTimes copies this one tile into OBJ tiles $FC–$FF.
   images['/gfx/overworld/smoke.png'] = decode2bpp(rom.readBytes(SS_ANNE_SMOKE_PUFF_TILE, 16), 1);

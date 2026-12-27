@@ -24,7 +24,7 @@ import { isSoundFinished, playSFX } from '../audio';
 import { YesNoMenu } from '../menus/yes_no_menu';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: () => false,
-  readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
+  readJoypad: vi.fn(), syncJoypadRead: vi.fn(), joyHeldAtRead: vi.fn(() => 0), PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 vi.mock('../audio', () => ({ playSFX: vi.fn(), isSoundFinished: vi.fn(() => true), playMusic: vi.fn(), isMusicChannelActive: () => false }));
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => true }));
 vi.mock('../renderer', () => ({ fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(),

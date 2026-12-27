@@ -46,6 +46,8 @@ import { resetListStateForEmptySlot,setPartyAndBillsSavedMenuItem } from '../lis
 import type { GameButton } from '../core';
 import type { ScriptCommand } from '../script';
 import type { OptionMenu } from '../menus/option_menu';
+import type { PartyMenu } from '../menus/party_menu';
+import { loadFieldMoveData } from '../menus/field_move_data';
 import type { NamingScreen } from '../menus/naming_screen';
 import type { Bag } from '../items';
 import type { BagSession } from '../menus/bag';
@@ -54,6 +56,8 @@ import type { BoxedPokemon } from '../pokemon_storage';
 export type Session=ReturnType<typeof createBattleSession>;
 export const host=(main as unknown as {mainTest:{
   reset():void;writeSave():void;loadSavedGame():Promise<void>;startNewGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
+  handleBlackoutWarp():void;lastBlackoutWarp:{destMap:string;destWarpId:number};
+  loadBoulderDustSmoke():Promise<void>; renderBoulderDustScene():void;
   renderTrade():void; renderOverworldScene(camX:number,camY:number,invertBg?:boolean,playerOffsetY?:number,picture?:{drawActors?:boolean}):void;
   drawUiLayer():void; readonly tradeLoading:boolean;
   textBox:TextBox; mapName:string; bagMenu:BagSession;
@@ -62,6 +66,7 @@ export const host=(main as unknown as {mainTest:{
   handleWarpLoad(name:string,warp:number,pos?:{x:number;y:number}):Promise<void>;
   overworldDeps():OverworldDeps;ow:OverworldState;state:string;session:Session|null;
   player:Player;gameMap:GameMap;pikachuFollower:PikachuFollower;playerParty:BattlePokemon[];
+  partyMenu:PartyMenu;
   readonly pageTicks:number;readonly random:BattleRandomState;readonly fade:number;money:number;
   readonly boxes:BoxedPokemon[][];currentPcBox:number;readonly namingScreen:NamingScreen;readonly bag:Bag;readonly optionMenu:OptionMenu;
   readonly battleEntry:{screen:{vblank():void}|null}|null;
@@ -85,6 +90,7 @@ export async function loadMainBattleRig(preloadVictories=true){
     injectRawImage('/gfx/'+file.replace(/\\/g,'/'),new ImageData(new Uint8ClampedArray(p.data),p.width,p.height));
   }
   await Promise.all([initTextSystem(),loadGameText(),loadTextPrograms(),loadMapSpriteSets(),loadBattleTransitionData(),
+    loadFieldMoveData(),
     loadSlotMachineData(async file=>({ok:true,json:async()=>JSON.parse(readFileSync(resolve(__dirname,'../../static/'+file),'utf8'))})),
     loadSlotMachinePaletteAssets(),renderer.loadEmoteSprite(),
     loadFishingData(async file=>({ok:true,status:200,json:async()=>JSON.parse(readFileSync(resolve(__dirname,'../../static/'+file),'utf8'))})),

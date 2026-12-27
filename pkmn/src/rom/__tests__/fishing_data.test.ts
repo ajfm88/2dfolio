@@ -27,7 +27,8 @@ it.skipIf(!ROM_PATH)('extracts GoodRodMons and all SuperRodFishingSlots rows in 
       { level: 35, pokemon: 'SEADRA' },
     ],
   });
-  expect(fishing.superRod.map(row => row.mapId)).toContain(0xd9); // Safari Zone rows stay even though those maps are not wired.
+  expect(fishing.superRod.filter(row => row.mapId >= 0xd9 && row.mapId <= 0xdc).map(row => row.mapId))
+    .toEqual([0xdc, 0xd9, 0xda, 0xdb]); // ROM order is Center, East, North, West; the houses have no Super Rod rows.
 });
 
 it.skipIf(!ROM_PATH)('fishingRodOam matches the ROM\'s FishingRodOAM bytes (1c:48b7: Y, X, tile, attributes)', async () => {

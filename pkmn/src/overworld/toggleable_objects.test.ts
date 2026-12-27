@@ -63,6 +63,11 @@ describe('TOGGLE constants', () => {
       ROCKET_HIDEOUT_B4F_ITEM_4: ['RocketHideoutB4F', 8],
       ROCKET_HIDEOUT_B4F_ITEM_5: ['RocketHideoutB4F', 9],
       SAFARI_ZONE_CENTER_ITEM: ['SafariZoneCenter', 1],
+      SAFARI_ZONE_EAST_ITEM_1: ['SafariZoneEast', 1], SAFARI_ZONE_EAST_ITEM_2: ['SafariZoneEast', 2],
+      SAFARI_ZONE_EAST_ITEM_3: ['SafariZoneEast', 3], SAFARI_ZONE_EAST_ITEM_4: ['SafariZoneEast', 4],
+      SAFARI_ZONE_NORTH_ITEM_1: ['SafariZoneNorth', 1], SAFARI_ZONE_NORTH_ITEM_2: ['SafariZoneNorth', 2],
+      SAFARI_ZONE_WEST_ITEM_1: ['SafariZoneWest', 1], SAFARI_ZONE_WEST_ITEM_2: ['SafariZoneWest', 2],
+      SAFARI_ZONE_WEST_ITEM_3: ['SafariZoneWest', 3], SAFARI_ZONE_WEST_ITEM_4: ['SafariZoneWest', 4],
       POKEMON_TOWER_2F_RIVAL: ['PokemonTower2F', 1],
       POKEMON_TOWER_3F_ITEM: ['PokemonTower3F', 4],
       POKEMON_TOWER_4F_ITEM_1: ['PokemonTower4F', 4],
@@ -76,6 +81,7 @@ describe('TOGGLE constants', () => {
       POKEMON_TOWER_7F_MR_FUJI: ['PokemonTower7F', 3],
       MR_FUJIS_HOUSE_MR_FUJI: ['MrFujisHouse', 5],
       CELADON_MANSION_EEVEE_GIFT: ['CeladonMansionRoofHouse', 2],
+      WARDENS_HOUSE_ITEM: ['WardensHouse', 2],
     };
     for (const [name, [map, object]] of Object.entries(rows)) {
       expect([name, toggleableObjectIndex(map, object)]).toEqual([name, TOGGLE[name as keyof typeof TOGGLE]]);
@@ -164,10 +170,10 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     ]);
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter',
-      'ViridianCity', 'ViridianForest']);
+      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
+      'ViridianCity', 'ViridianForest', 'WardensHouse']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(92);
+      + toggleableObjectList('PokemonTower7F').length).toBe(103);
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route12')).toEqual([
@@ -175,6 +181,17 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     ]);
     expect(toggleableObjectList('Route15')).toEqual([{ object: 11, index: TOGGLE.ROUTE_15_ITEM }]);
     expect(toggleableObjectList('SafariZoneCenter')).toEqual([{ object: 1, index: TOGGLE.SAFARI_ZONE_CENTER_ITEM }]);
+    expect(toggleableObjectList('SafariZoneEast')).toEqual([
+      { object: 1, index: TOGGLE.SAFARI_ZONE_EAST_ITEM_1 }, { object: 2, index: TOGGLE.SAFARI_ZONE_EAST_ITEM_2 },
+      { object: 3, index: TOGGLE.SAFARI_ZONE_EAST_ITEM_3 }, { object: 4, index: TOGGLE.SAFARI_ZONE_EAST_ITEM_4 },
+    ]);
+    expect(toggleableObjectList('SafariZoneNorth')).toEqual([
+      { object: 1, index: TOGGLE.SAFARI_ZONE_NORTH_ITEM_1 }, { object: 2, index: TOGGLE.SAFARI_ZONE_NORTH_ITEM_2 },
+    ]);
+    expect(toggleableObjectList('SafariZoneWest')).toEqual([
+      { object: 1, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_1 }, { object: 2, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_2 },
+      { object: 3, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_3 }, { object: 4, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_4 },
+    ]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
     expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
       ({ object: n + 8, index: 0x67 + n })));
@@ -327,6 +344,10 @@ describe('older saves (migration)', () => {
     arrived.push('RocketHideoutB4F:giovanni', 'RocketHideoutB4F:james', 'RocketHideoutB4F:jessie', 'RocketHideoutB4F:hp_up',
       'RocketHideoutB4F:tm_razor_wind', 'RocketHideoutB4F:iron', 'RocketHideoutB4F:silph_scope', 'RocketHideoutB4F:lift_key');
     arrived.push('SafariZoneCenter:nugget'); // The existing cartridge toggle row was absent from legacy saves.
+    arrived.push('SafariZoneEast:full_restore', 'SafariZoneEast:max_potion', 'SafariZoneEast:carbos', 'SafariZoneEast:tm_37',
+      'SafariZoneNorth:protein', 'SafariZoneNorth:tm_40', 'SafariZoneWest:max_potion', 'SafariZoneWest:tm_32',
+      'SafariZoneWest:max_revive', 'SafariZoneWest:gold_teeth'); // New Safari item-ball rows were not legacy keys.
+    arrived.push('WardensHouse:rare_candy'); // The new Warden map has no legacy hiddenObjects key.
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

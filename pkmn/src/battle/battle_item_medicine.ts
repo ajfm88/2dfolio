@@ -11,7 +11,7 @@ import { flagAction } from './battle_end_helpers';
 import { writeHpBarWord } from './battle_hp';
 import { waitForTextScrollButtonPress } from './battle_experience';
 import { delayFrames, type Program } from './battle_menu_context';
-import { resetLowHealthAlarm as resetBattleAlarm } from '../audio/low_health_alarm';
+import { clearAlarmForHeal } from '../audio/low_health_alarm';
 import { setPikachuSpawnState } from '../pikachu/pikachu_spawn';
 import { textBgTransfer } from '../text/bg_transfer';
 
@@ -77,7 +77,7 @@ function healHp(state: BattleState, slot: number): boolean {
     return cureStatus(state, slot);
   }
   // Any target, including reserves. This preserves the alarm's separate disabled flag.
-  resetBattleAlarm();
+  clearAlarmForHeal();
   writeHpBarWord(state, I.wHPBarMaxHP, maxHp);
   const amount = item === 0x3d ? 60 : item >= 0x3d ? 80 : item === 0x3c ? 50 :
     item < 0x13 ? 200 : item === 0x13 ? 50 : 20;

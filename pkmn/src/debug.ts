@@ -12,7 +12,7 @@ import { createPokemon, getAllSpeciesNames, getAllLoadedMoveIds, getMove } from 
 import { getPlayerId, getPlayerName } from './core/player_state';
 import { totalExpForLevel, expToNextLevel, initExperience } from './battle/experience';
 import { markOwned } from './pokedex_state';
-import { hasFlag, setFlag, clearFlag } from './events';
+import { hasFlag, setFlag, clearFlag, isSafariStepsFrozen, setSafariStepsFrozen } from './events';
 import { TOGGLE, hideObject, showObject } from './overworld/toggleable_objects';
 import { BADGE_FLAGS } from './menus';
 
@@ -64,6 +64,14 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Pokémon Fan Club', map: 'PokemonFanClub', warpId: 0, stepPos: { x: 2, y: 6 } },
   { label: 'Safari Zone Gate', map: 'SafariZoneGate', warpId: 0 },
   { label: 'Safari Zone Center', map: 'SafariZoneCenter', warpId: 0 },
+  { label: 'Safari Zone East', map: 'SafariZoneEast', warpId: 0 },
+  { label: 'Safari Zone North', map: 'SafariZoneNorth', warpId: 0 },
+  { label: 'Safari Zone West', map: 'SafariZoneWest', warpId: 0 },
+  { label: 'Safari Zone Center Rest House', map: 'SafariZoneCenterRestHouse', warpId: 0 },
+  { label: 'Safari Zone Secret House', map: 'SafariZoneSecretHouse', warpId: 0 },
+  { label: 'Safari Zone West Rest House', map: 'SafariZoneWestRestHouse', warpId: 0 },
+  { label: 'Safari Zone East Rest House', map: 'SafariZoneEastRestHouse', warpId: 0 },
+  { label: 'Safari Zone North Rest House', map: 'SafariZoneNorthRestHouse', warpId: 0 },
   { label: 'Pokémon Tower 1F', map: 'PokemonTower1F', warpId: 0 },
   { label: 'Pokémon Tower 2F', map: 'PokemonTower2F', warpId: 1 },
   { label: 'Pokémon Tower 3F', map: 'PokemonTower3F', warpId: 1 },
@@ -107,6 +115,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Fuchsia Pokecenter', map: 'FuchsiaPokecenter', warpId: 0 },
   { label: 'Fuchsia Meeting Room', map: 'FuchsiaMeetingRoom', warpId: 0 },
   { label: 'Fuchsia Good Rod House', map: 'FuchsiaGoodRodHouse', warpId: 0 },
+  { label: "Warden's House", map: 'WardensHouse', warpId: 0 },
   { label: 'Route 5 (north)', map: 'Route5', warpId: 0, stepPos: { x: 10, y: 2 } },
   { label: 'Route 5 Gate', map: 'Route5Gate', warpId: 0 },
   { label: 'Underground Path (Route 5)', map: 'UndergroundPathRoute5', warpId: 0 },
@@ -421,6 +430,18 @@ function rebuildPanel(): void {
   clipBtn.style.padding = '4px 8px';
   clipRow.appendChild(clipBtn);
   panel.appendChild(clipRow);
+
+  // Safari Zone step limit toggle (the ball count still ends the game)
+  const safariRow = row();
+  const safariBtn = btn(isSafariStepsFrozen() ? 'Safari step limit: OFF' : 'Safari step limit: ON', () => {
+    setSafariStepsFrozen(!isSafariStepsFrozen());
+    safariBtn.textContent = isSafariStepsFrozen() ? 'Safari step limit: OFF' : 'Safari step limit: ON';
+    safariBtn.style.background = isSafariStepsFrozen() ? '#833' : '#383';
+  });
+  safariBtn.style.background = isSafariStepsFrozen() ? '#833' : '#383';
+  safariBtn.style.padding = '4px 8px';
+  safariRow.appendChild(safariBtn);
+  panel.appendChild(safariRow);
 
   // Warp to location
   const warpRow = row();

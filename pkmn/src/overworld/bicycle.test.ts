@@ -39,18 +39,26 @@ describe('Bicycle state and map rules (item_effects.asm, overworld.asm, audio.as
 
   it('silently dismounts on an unsupported map and retains the bike across supported maps', () => {
     setWalkBikeSurfState(1);
-    expect(dismountBikeOnMap('CeruleanPokecenter', 'POKECENTER')).toBe(true);
+    expect(dismountBikeOnMap('CeruleanPokecenter', 'POKECENTER', false)).toBe(true);
     expect(getWalkBikeSurfState()).toBe(0);
     setWalkBikeSurfState(1);
-    expect(dismountBikeOnMap('CeruleanCity', 'OVERWORLD')).toBe(false);
+    expect(dismountBikeOnMap('CeruleanCity', 'OVERWORLD', true)).toBe(false);
     expect(getWalkBikeSurfState()).toBe(1);
+  });
+
+  it('clears Surf on the Safari gate tileset but keeps it on animated water tilesets', () => {
+    setWalkBikeSurfState(2);
+    expect(dismountBikeOnMap('Route21', 'OVERWORLD', true)).toBe(false);
+    expect(getWalkBikeSurfState()).toBe(2);
+    expect(dismountBikeOnMap('SafariZoneGate', 'GATE', false)).toBe(true);
+    expect(getWalkBikeSurfState()).toBe(0);
   });
 
   it('allows riding at Vermilion Dock and forces a dismount inside the ship', () => {
     expect(isBikeRidingAllowed('VermilionDock', 'SHIP_PORT')).toBe(true);
     expect(isBikeRidingAllowed('SSAnne1F', 'SHIP')).toBe(false);
     setWalkBikeSurfState(1);
-    expect(dismountBikeOnMap('SSAnne1F', 'SHIP')).toBe(true);
+    expect(dismountBikeOnMap('SSAnne1F', 'SHIP', false)).toBe(true);
     expect(getWalkBikeSurfState()).toBe(0);
   });
 

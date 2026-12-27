@@ -1,0 +1,75 @@
+{
+  "name": "SafariZoneNorthRestHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    3,
+    7,
+    77,
+    77,
+    59,
+    56,
+    0,
+    0,
+    59,
+    56,
+    17,
+    33,
+    0,
+    11,
+    8,
+    1
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "SafariZoneNorth",
+      "destWarpId": 8
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "SafariZoneNorth",
+      "destWarpId": 8
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "scientist",
+      "sprite": "scientist",
+      "x": 6,
+      "y": 3,
+      "movement": "walk",
+      "dialogue": "You can keep any\nitem you find on\nthe ground here.\fBut, you'll run\nout of time if\nyou try for all\nof them at once!",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "safari_zone_worker",
+      "sprite": "safari_zone_worker",
+      "x": 3,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "Go to the deepest\npart of the\nSAFARI ZONE. You\nwill win a prize!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 1,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "My EEVEE evolved\ninto FLAREON!\fBut, a friend's\nEEVEE turned into\na VAPOREON!\nI wonder why?",
+      "walkDir": "up_down"
+    }
+  ]
+}

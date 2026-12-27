@@ -8,7 +8,7 @@ import { BinaryReader } from '../binary_reader';
 import { extractTextPrograms } from '../extractors/text_programs';
 import type { TextOp, TextProgramsFile } from '../extractors/text_programs';
 import { TEXT_PROGRAM_SYMBOLS } from '../text_program_symbols';
-import { LATER_MAP_PROGRAMS, LATER_MAP_TABLES, without } from './fixtures/later_map_text';
+import { BOULDER_TEXT_PROGRAMS, LATER_MAP_PROGRAMS, LATER_MAP_TABLES, WARDEN_STRENGTH_PROGRAMS, without } from './fixtures/later_map_text';
 
 const frozen = JSON.parse(readFileSync(resolve(__dirname, 'fixtures/text_programs_a5b_baseline.json'), 'utf8')) as {
   programs: Record<string, string>; textPointers: string;
@@ -45,6 +45,8 @@ const evolution = ['EvolvedText', 'IntoText', 'StoppedEvolvingText', 'IsEvolving
   '_EvolvedText', '_IntoText', '_StoppedEvolvingText', '_IsEvolvingText'];
 const fieldPP = ['RaisePPWhichTechniqueText', '_RaisePPWhichTechniqueText',
   'PPMaxedOutText', '_PPMaxedOutText', 'PPIncreasedText', '_PPIncreasedText'];
+const surfText = ['SurfingGotOnText', 'SurfingNoPlaceToGetOffText', 'NoSurfingHereText',
+  'CurrentTooFastText', 'CyclingIsFunText'].flatMap(label => [label, `_${label}`]);
 const aide = ['Hi', 'UhOh', 'ComeBack', 'HereYouGo', 'GotItem', 'NoRoom'].flatMap(label =>
   [`OaksAide${label}Text`, `_OaksAide${label}Text`]);
 const digest = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -64,8 +66,9 @@ it('adds exactly 370 other non-map programs, alongside the evolution text roots'
   // DoYouWantToNicknameText and DontHavePokemonText with their two FAR children.
   // V3 checkpoint-01's 25 map programs are later map text (fixtures/later_map_text.ts), not battle programs.
   // C3 checkpoint-04 adds 17 Vermilion Gym map programs; D2 checkpoint-02 adds 20 Tower programs and checkpoint-03 adds 36 Channeler programs.
-  expect(Object.keys(committed.programs)).toHaveLength(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length + fishingText.length + evolution.length + fieldPP.length);
-  expect(Object.keys(committed.programs).filter(label => !(label in frozen.programs) && !LATER_MAP_PROGRAMS.includes(label) && !route12SuperRodHouse.includes(label) && !machine.includes(label) && !aide.includes(label) && !fieldPoison.includes(label) && !fieldRepel.includes(label) && !trades.includes(label) && !tradeMovie.includes(label) && !vitamin.includes(label) && !refusing.includes(label) && !bicycleText.includes(label) && !coinCase.includes(label) && !slots.includes(label) && !fishingText.includes(label) && !evolution.includes(label) && !fieldPP.includes(label))).toHaveLength(370);
+  expect(Object.keys(committed.programs)).toHaveLength(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length + fishingText.length + evolution.length + fieldPP.length + WARDEN_STRENGTH_PROGRAMS.length + BOULDER_TEXT_PROGRAMS.length + surfText.length);
+  const unclassified = Object.keys(committed.programs).filter(label => !(label in frozen.programs) && !LATER_MAP_PROGRAMS.includes(label) && !route12SuperRodHouse.includes(label) && !machine.includes(label) && !aide.includes(label) && !fieldPoison.includes(label) && !fieldRepel.includes(label) && !trades.includes(label) && !tradeMovie.includes(label) && !vitamin.includes(label) && !refusing.includes(label) && !bicycleText.includes(label) && !coinCase.includes(label) && !slots.includes(label) && !fishingText.includes(label) && !evolution.includes(label) && !fieldPP.includes(label) && !WARDEN_STRENGTH_PROGRAMS.includes(label) && !BOULDER_TEXT_PROGRAMS.includes(label) && !surfText.includes(label));
+  expect(unclassified).toHaveLength(370);
   for (const label of ['LinkBattleLostText', '_LinkBattleLostText', 'YouWinText', 'YouLoseText', 'DrawText']) {
     expect(committed.programs).not.toHaveProperty(label);
   }
@@ -118,6 +121,23 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
     expect(extracted.programs._MoveNameText[0]).toEqual({ op: 'ram', binding: 'stringBuffer' });
     expect(extracted.programs._ExpPointsText[0]).toEqual({ op: 'decimal', binding: 'expAmountGained', bytes: 2, digits: 4 });
   });
+  it('F2 checkpoint-03 includes the cartridge two-part teeth text and the five WardensHouse pointers', () => {
+    const bytes = readFileSync(process.env.ROM_PATH!);
+    const rom = new BinaryReader(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const at = 0x1d * 0x4000 + (0x499d & 0x3fff);
+    expect(Array.from({ length: 10 }, (_, i) => rom.readByte(at + i))).toEqual([
+      0x17, 0xf0, 0x46, 0x2c, 0x0b, 0x17, 0x17, 0x47, 0x2c, 0x50,
+    ]);
+    expect(extracted.programs.WardensHouseWardenGaveTheGoldTeethText).toEqual([
+      { op: 'far', program: '_WardensHouseWardenGaveTheGoldTeethText' },
+      { op: 'sound', sound: 'get_item1' },
+      { op: 'far', program: '_WardensHouseWardenTeethPoppedInHisTeethText' },
+    ]);
+    expect(extracted.textPointers.WardensHouse_TextPointers).toEqual([
+      { call: 'handler' }, { call: 'handler' }, { call: 'text', program: 'BoulderText' },
+      { call: 'handler' }, { call: 'handler' },
+    ]);
+  });
   it('takes all new symbol addresses from pret symbols, without duplicate addresses or labels', () => {
     const root = resolve(__dirname, '../../../..');
     const sym = execFileSync('git', ['-C', 'refs/pokeyellow', 'show', 'origin/symbols:pokeyellow.sym'],
@@ -125,18 +145,33 @@ describe.skipIf(!process.env.ROM_PATH)('battle text ROM contract', () => {
     const symbols = new Map([...sym.matchAll(/^([\da-f]+):([\da-f]+) (\S+)$/gmi)]
       .map(m => [m[3], [parseInt(m[1], 16), parseInt(m[2], 16)]]));
     const rows = TEXT_PROGRAM_SYMBOLS.filter(([label]) => !(label in frozen.programs));
-    expect(rows).toHaveLength(366 + cut.length + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + slots.length + fishingText.length + evolution.length + fieldPP.length);
+    expect(rows).toHaveLength(366 + cut.length + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + slots.length + fishingText.length + evolution.length + fieldPP.length + WARDEN_STRENGTH_PROGRAMS.length + BOULDER_TEXT_PROGRAMS.length + surfText.length);
     expect(rows.filter(([label]) => LATER_MAP_PROGRAMS.includes(label))).toHaveLength(LATER_MAP_PROGRAMS.length);
     // These pointer roots are named from their source text programs; pret exports the local script labels in its sym file.
     const localSymbolAliases: Record<string, string> = {
       CeladonGymErikaReceivedRainbowBadgeText: 'CeladonGymErikaText.ReceivedRainbowBadgeText',
       CeladonGymErikaPostBattleAdviceText: 'CeladonGymErikaText.PostBattleAdviceText',
       DaycareGentlemanAllRightThenText: 'DaycareGentlemanText.AllRightThenText',
+      SafariZoneSecretHouseFishingGuruYouHaveWonText: 'SafariZoneSecretHouseFishingGuruText.YouHaveWonText',
+      SafariZoneSecretHouseFishingGuruReceivedHM03Text: 'SafariZoneSecretHouseFishingGuruText.ReceivedHM03Text',
+      SafariZoneSecretHouseFishingGuruHM03ExplanationText: 'SafariZoneSecretHouseFishingGuruText.HM03ExplanationText',
+      SafariZoneSecretHouseFishingGuruHM03NoRoomText: 'SafariZoneSecretHouseFishingGuruText.HM03NoRoomText',
+      WardensHouseWardenGibberish1Text: 'WardensHouseWardenText.Gibberish1Text',
+      WardensHouseWardenGibberish2Text: 'WardensHouseWardenText.Gibberish2Text',
+      WardensHouseWardenGibberish3Text: 'WardensHouseWardenText.Gibberish3Text',
+      WardensHouseWardenGaveTheGoldTeethText: 'WardensHouseWardenText.GaveTheGoldTeethText',
+      WardensHouseWardenTeethPoppedInHisTeethText: 'WardensHouseWardenText.PoppedInHisTeethText',
+      WardensHouseWardenThanksText: 'WardensHouseWardenText.ThanksText',
+      WardensHouseWardenReceivedHM04Text: 'WardensHouseWardenText.ReceivedHM04Text',
+      WardensHouseWardenHM04ExplanationText: 'WardensHouseWardenText.HM04ExplanationText',
+      WardensHouseWardenHM04NoRoomText: 'WardensHouseWardenText.HM04NoRoomText',
+      WardensHouseDisplayPhotosAndFossilsText: 'WardensHouseDisplayText.PhotosAndFossilsText',
+      WardensHouseDisplayMerchandiseText: 'WardensHouseDisplayText.MerchandiseText',
     };
     for (const [label, bank, address] of rows)
       expect([bank, address], label).toEqual(symbols.get(localSymbolAliases[label] ?? label));
-    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([label]) => label)).size).toBe(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length + fishingText.length + evolution.length + fieldPP.length);
-    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size).toBe(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length + fishingText.length + evolution.length + fieldPP.length);
+    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([label]) => label)).size).toBe(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length + fishingText.length + evolution.length + fieldPP.length + WARDEN_STRENGTH_PROGRAMS.length + BOULDER_TEXT_PROGRAMS.length + surfText.length);
+    expect(new Set(TEXT_PROGRAM_SYMBOLS.map(([, bank, address]) => `${bank}:${address}`)).size).toBe(999 + LATER_MAP_PROGRAMS.length + route12SuperRodHouse.length + machine.length + aide.length + fieldPoison.length + fieldRepel.length + trades.length + tradeMovie.length + vitamin.length + refusing.length + bicycleText.length + coinCase.length + cut.length + slots.length + fishingText.length + evolution.length + fieldPP.length + WARDEN_STRENGTH_PROGRAMS.length + BOULDER_TEXT_PROGRAMS.length + surfText.length);
   });
   it.each([
     ['GreatlyRoseText', ['_GreatlyRoseText', '_RoseText']],

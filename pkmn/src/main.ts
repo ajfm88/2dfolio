@@ -8,6 +8,8 @@ import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
 import { MapBlockRedraw } from './overworld/map_block_redraw';
 import { FieldMoveReturn } from './overworld/field_move_return';
+import { BoulderDustAnimation, boulderDustTiles, drawBehindActors } from './overworld/boulder_dust';
+import { finishBoulderPushDust } from './overworld/boulder';
 import { safariZoneBlackoutReset, safariZoneCheckFrame, safariZoneGameOverScript } from './story/safari_zone';
 import { CutSequence } from './overworld/cut_sequence';
 import { loadCutData, getCutData, getTileInFrontOfPlayer } from './overworld/cut';
@@ -89,7 +91,7 @@ import { initAudio, resumeAudio, playMusic, stopMusic, tickAudio, playSFX, suspe
   stopAllMusic, playMusicSfx, isAudioChannelActive,
   setMasterVolume, setMuteAudioAndPauseMusic } from "./audio";
 import { isNoMapMusic, setNoMapMusic, setNoAudioFadeOut } from "./audio/audio_flags";
-import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, initTouchControls,
+import { updateInput, isPressed, isPassPressed, readJoypad, syncJoypadRead, discardButtonPresses, initTouchControls,
   forceJoypadDownIfIdle } from "./input";
 import { MapDialogue } from './text/map_dialogue';
 import { PassClock } from "./overworld/walk_pace";
@@ -98,7 +100,6 @@ import { GB_FPS, MIN_FPS, MAX_FPS, TickClock, stepFps } from "./core/tick_clock"
 import { GameMap, Player, Npc, loadNpcs } from "./overworld";
 import type { Direction } from "./core";
 import { UiEntry, overworldUiOpen, openOverworldUi, fontLoadedUpdateSprites } from "./overworld/ui_entry";
-import { spriteDrawOrder } from "./overworld/sprites";
 import { loadMapSpriteSets, currentMapCloseFrames } from './overworld/sprite_sets';
 import { CloseSequence } from './text/close_sequence';
 import { textBgTransfer } from './text/bg_transfer';
@@ -116,7 +117,10 @@ import { finishTrainerEngage, seenStartPressed, continueAfterWalkingPoison, cont
 import { setRepelSteps } from './overworld/repel';
 import type { WalkingPoisonEvent } from "./overworld/walking_poison";
 import { EmotionBubble } from "./overworld/emotion_bubble";
-import { updateSprites, setSpritesUpdateEnabled } from "./overworld/sprites";
+import { updateSprites, setSpritesUpdateEnabled, areSpritesUpdateEnabled, spriteDrawOrder, spriteTable } from "./overworld/sprites";
+import { spriteInFront } from './overworld/sprite_collision';
+import { isNextTileShoreOrWater } from './overworld/field_fishing';
+import { waterTilePairCollision } from './overworld/tile_pair_collision';
 import { setJoyIgnore } from "./input/joy_ignore";
 import { clearHalfSecondInputIgnore, setHalfSecondInputIgnore, tickHalfSecondInputIgnore } from './input/half_second_ignore';
 import type { OverworldAction, OverworldDeps } from "./overworld";
@@ -178,6 +182,7 @@ import type { StartReturn } from './menus/start_menu';
 import { saveGame, loadGame, restoreParty, restoreBoxes, restoreBag, restoreDaycare, hasSavedGame, type SaveData } from "./save";
 import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreMapScripts, getMapScript,
   getPikachuMapScriptFlags, restorePikachuMapScriptFlags, getStatusFlags1, restoreStatusFlags1,
+  setStrengthActive, resetMiscFlags,
   getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, getSecondLockTrashCanPair,
   restoreSecondLockTrashCanPair, getSafariSteps, getNumSafariBalls, setNumSafariBalls, getSafariZoneGameOver,
   restoreSafariState, resetSafariState, setNoNpcFacePlayer } from "./events";
@@ -263,7 +268,8 @@ type GameState =
   | "escape_rope"
   | "cut"
   | "gym_door_redraw"
-  | "map_block_redraw";
+  | "map_block_redraw"
+  | "boulder_dust";
 let state: GameState = "title_screen";
 let pikachuEmotionFromScript = false;
 let closeStartMenuAfterFluteEmotion = false;
@@ -278,7 +284,7 @@ let escapeRope: EscapeRopeAnimation | null = null;
 let escapeRopePreviousImageIndex: Player['imageIndexOverride'] | undefined;
 let escapeRopeSavedOffset: 0 | 6 = 0;
 let fieldMoveReturn: FieldMoveReturn | null = null;
-let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | null = null;
+let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null = null;
 let landingSpritesSuppressed = false;
 let cutSequence: CutSequence | null = null;
 let escapeRopeLoading = false;
@@ -286,6 +292,7 @@ let vermilionGymDoorRedraw: VermilionGymDoorRedraw | null = null;
 let vermilionGymDoorPassPending = false;
 let mapBlockRedraw: MapBlockRedraw | null = null;
 let mapBlockRedrawResume: 'script' | 'mapScript' | null = null;
+let boulderDust: { animation: BoulderDustAnimation; boulder: Npc; direction: Direction; spritesWereEnabled: boolean } | null = null;
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "p") {
@@ -563,6 +570,7 @@ function renderBattleEntry(): void {
 // Current map name (for save/defeated tracking)
 let currentMapName = "PalletTown";
 let dockDepartureSmoke: HTMLCanvasElement | null = null;
+let boulderDustSmoke: HTMLCanvasElement | null = null;
 
 /** Get the effective map name for story/defeated lookups. */
 function getMapName(): string {
@@ -601,6 +609,10 @@ function renderSplash(): void {
   ctx.textBaseline = 'alphabetic';
 }
 
+async function loadBoulderDustSmoke(): Promise<void> {
+  boulderDustSmoke = await loadSpriteMapped('/gfx/overworld/smoke.png', dmgShadeMapping(0xe4), 'ROUTE');
+}
+
 async function init(): Promise<void> {
   // All game data is plain static files (static/, the Vite publicDir) — the
   // browser never loads or needs a ROM (Hard rule #1).
@@ -613,12 +625,16 @@ async function init(): Promise<void> {
     ? Promise.resolve() // Node-only hosts never render the Dock's pixel overlay.
     : loadSpriteMapped('/gfx/overworld/smoke.png', dmgShadeMapping(0), 'VERMILION')
       .then(image => { dockDepartureSmoke = image; });
+  const boulderSmokeLoad = typeof Image === 'undefined'
+    ? Promise.resolve()
+    : loadBoulderDustSmoke();
   await Promise.all([
     initTextSystem(),
     loadBattleData(),
     loadTrainerData(),
     loadEmoteSprite(),
     smokeLoad,
+    boulderSmokeLoad,
     pikachuFollower.loadSprite(),
     loadPikachuMovementData(),
     titleScreen.load(),
@@ -696,6 +712,8 @@ function cartridgeInit(previous: (() => void) | null): void {
 
 /** EnterMap → CheckForceBikeOrSurf, after LoadMapData has placed the player. */
 function checkForcedBikeOrSurfOnMapEntry(): void {
+  pikachuFollower.surfDismountPending = false;
+  player.surfPikachuInParty = playerParty.some(mon => mon.species.id === 25 && mon.moves.some(move => move.id === 'SURF'));
   const mode = checkForceBikeOrSurf(currentMapName, player.mapStepX, player.mapStepY);
   if (!mode) return;
   player.syncBikeSprite(); // ForceBikeOrSurf → LoadPlayerSpriteGraphics
@@ -735,7 +753,7 @@ function writeSave(): void {
     getPikachuMapScriptFlags(),
     getStatusFlags1(),
     getFirstLockTrashCanIndex(),
-    getWalkBikeSurfState() === 1 ? 1 : 0,
+    getWalkBikeSurfState(),
     ow.destinationWarpId,
     getSecondLockTrashCanPair(),
     getMapPalOffset(),
@@ -747,6 +765,7 @@ function writeSave(): void {
     getSafariSteps(),
     getNumSafariBalls(),
     getSafariZoneGameOver(),
+    player.surfPlayerState,
   );
 }
 
@@ -778,8 +797,9 @@ async function loadSavedGame(): Promise<void> {
   await reloadBorderTiles();
   await gameMap.load(saved.mapName);
   setAlwaysOnBike(saved.alwaysOnBike ?? false); // optional bit 5 field; old saves mean clear
-  setWalkBikeSurfState(saved.walkBikeSurfState === 1 ? 1 : 0);
-  dismountBikeOnMap(saved.mapName, gameMap.mapData?.tileset ?? '');
+  setWalkBikeSurfState(saved.walkBikeSurfState ?? 0);
+  player.surfPlayerState = saved.surfPlayerState ?? 0;
+  dismountBikeOnMap(saved.mapName, gameMap.mapData?.tileset ?? '', gameMap.hasTileAnimation);
   Object.assign(ow, createOverworldState());
   ow.destinationWarpId = saved.destinationWarpId ?? 0; // optional field for saves written before 05a
   ow.warpOrigin = saved.warpOrigin ?? null;
@@ -794,13 +814,14 @@ async function loadSavedGame(): Promise<void> {
   player.x = Math.round(saved.playerX / 16) * 16;
   player.y = Math.round(saved.playerY / 16) * 16;
   player.direction = saved.playerDirection;
-  checkForcedBikeOrSurfOnMapEntry(); // EnterMap runs CheckForceBikeOrSurf on CONTINUE too.
 
   const restoredParty = restoreParty(saved);
   const restoredBoxes = restoreBoxes(saved);
   restoreDaycareState(restoreDaycare(saved));
   playerParty.length = 0;
   playerParty.push(...restoredParty);
+  checkForcedBikeOrSurfOnMapEntry(); // EnterMap checks the restored party before forced Surf.
+  player.syncBikeSprite();
 
   playerBag = restoreBag(saved);
   playerMoney = saved.money;
@@ -837,6 +858,8 @@ async function loadSavedGame(): Promise<void> {
   restoreSafariState(saved.safariSteps ?? 0, saved.numSafariBalls ?? 0, saved.safariZoneGameOver ?? 0);
   restorePikachuMapScriptFlags(saved.pikachuMapScriptFlags ?? 0);
   restoreStatusFlags1(saved.statusFlags1 ?? 0); // C1 checkpoint-01; absent in older saves means clear
+  setStrengthActive(false); // CONTINUE enters through EnterMap without the battle-over marker.
+  resetMiscFlags();
   restoreFirstLockTrashCanIndex(saved.firstLockTrashCanIndex ?? 0); // C1 checkpoint-03; absent in older saves means 0
   restoreSecondLockTrashCanPair(saved.secondLockTrashCanPair ?? [0, 0]); // C3 checkpoint-05; absent in older saves means [0, 0]
   // A save from before V5c checkpoint-03b has no flags: derive them from its keys and events (restored above).
@@ -923,6 +946,7 @@ async function startNewGame(): Promise<void> {
   resetSafariState();
   restorePikachuMapScriptFlags(0);
   restoreStatusFlags1(0);
+  resetMiscFlags();
   restoreFirstLockTrashCanIndex(0);
   restoreSecondLockTrashCanPair([0, 0]);
   initializeToggleableObjectFlags(); // init_player_data.asm: InitializeToggleableObjectsFlags
@@ -1162,6 +1186,8 @@ function resetOnBlackout(): void {
   player.resetPikachuCollisionCounter();
   clearAlwaysOnBike(); // DisplayPlayerBlackedOutText / HandlePlayerBlackOut clears bit 5 after the text.
   setWalkBikeSurfState(0);
+  setStrengthActive(false);
+  resetMiscFlags();
   player.syncBikeSprite();
   playerMoney = Math.floor(playerMoney / 2);
   for (const mon of playerParty) {
@@ -1426,8 +1452,17 @@ const MAP_MUSIC: Record<string, string> = {
   FuchsiaPokecenter: 'pokecenter',
   FuchsiaMeetingRoom: 'cities2',
   FuchsiaGoodRodHouse: 'cities2',
+  WardensHouse: 'cities2',
   SafariZoneGate: 'cities2',
   SafariZoneCenter: 'safarizone',
+  SafariZoneEast: 'safarizone',
+  SafariZoneNorth: 'safarizone',
+  SafariZoneWest: 'safarizone',
+  SafariZoneCenterRestHouse: 'safarizone',
+  SafariZoneSecretHouse: 'safarizone',
+  SafariZoneWestRestHouse: 'safarizone',
+  SafariZoneEastRestHouse: 'safarizone',
+  SafariZoneNorthRestHouse: 'safarizone',
   CeladonCity: 'celadon',
   GameCorner: 'gamecorner',
   RocketHideoutB1F: 'dungeon1',
@@ -1589,12 +1624,54 @@ export function getMapMusic(mapName: string): string | null {
 
 /** PlayDefaultMusic's bike override, except on CheckForNoBikingMusicMap destinations. */
 function getDefaultMapMusic(mapName: string): string | null {
+  if (getWalkBikeSurfState() === 2) return 'surfing';
   return isBikeRiding() && !isNoBikingMusicMap(mapName) ? 'bikeriding' : getMapMusic(mapName);
 }
 
 function playDefaultMapMusic(mapName: string): void {
   const track = getDefaultMapMusic(mapName);
   if (track) playDefaultMusic(track);
+}
+
+/** IsSurfingAllowed, before ItemUseSurfboard examines the tile. */
+function surfRefusal(): 'CyclingIsFunText' | 'CurrentTooFastText' | null {
+  if (isAlwaysOnBike()) return 'CyclingIsFunText';
+  if (currentMapName === 'SeafoamIslandsB4F' && player.mapStepX === 7 && player.mapStepY === 11
+    && !(hasFlag('EVENT_SEAFOAM4_BOULDER1_DOWN_HOLE') && hasFlag('EVENT_SEAFOAM4_BOULDER2_DOWN_HOLE')))
+    return 'CurrentTooFastText';
+  return null;
+}
+
+/** ItemUseSurfboard; the caller already checked the badge and IsSurfingAllowed. */
+function useSurf(starter: boolean): 'get-on' | 'get-off' | 'no-place' | 'failed' {
+  player.surfPikachuInParty = playerParty.some(mon => mon.species.id === 25 && mon.moves.some(move => move.id === 'SURF'));
+  player.surfPlayerState = starter ? 2 : 1;
+  const facing = player.getFacingTile();
+  const standing = gameMap.getTileAt(player.tileX, player.tileY + 1);
+  const ahead = gameMap.getTileAt(facing.tx, facing.ty + 1);
+  const pair = waterTilePairCollision(gameMap.mapData?.tileset, standing, ahead);
+  const noConnection = (facing.tx < 0 && !gameMap.getConnection('west'))
+    || (facing.tx >= gameMap.widthTiles && !gameMap.getConnection('east'))
+    || (facing.ty < 0 && !gameMap.getConnection('north'))
+    || (facing.ty >= gameMap.heightTiles && !gameMap.getConnection('south'));
+  if (getWalkBikeSurfState() !== 2) {
+    if (noConnection || pair || !isNextTileShoreOrWater(gameMap.mapData?.tileset ?? '', ahead)) {
+      player.surfPlayerState = 0;
+      return 'failed';
+    }
+    ow.surfStep = player.direction;
+    setWalkBikeSurfState(2);
+    pikachuFollower.visible = false;
+    return 'get-on';
+  }
+  if (noConnection || pair || spriteInFront(spriteTable(player, npcs, pikachuFollower), player.direction)
+    || !gameMap.isWalkable(facing.tx, facing.ty)) return 'no-place';
+  ow.surfStep = player.direction;
+  ow.pikachuDeferredSpawn = true;
+  pikachuFollower.surfDismountPending = true;
+  setWalkBikeSurfState(0);
+  setJoyIgnore('all');
+  return 'get-off';
 }
 
 /** PlayDefaultMusicFadeOutCurrent for the map: the cartridge's own same-song / bank rules decide
@@ -1688,7 +1765,7 @@ function prepareFieldWarpMove(move: 'DIG' | 'TELEPORT'): void {
 }
 
 /** StartMenu_Pokemon's successful field move leaves through .goBackToMap, then CloseTextDisplay. */
-function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH', prepared = false): void {
+function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF', prepared = false): void {
   const warp = move === 'DIG' || move === 'TELEPORT';
   if ((move === 'DIG' || move === 'TELEPORT') && !prepared) prepareFieldWarpMove(move);
   const n = currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY });
@@ -1698,6 +1775,11 @@ function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH', prepared = fal
     () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
   state = 'field_move_return';
 }
+
+player.onSurfWalkOff = () => {
+  ow.surfWalkOffPending = true;
+  pikachuFollower.surfDismountPending = true;
+};
 
 function restoreEscapeRopePlayerImage(): void {
   if (escapeRopePreviousImageIndex !== undefined) player.imageIndexOverride = escapeRopePreviousImageIndex;
@@ -1747,6 +1829,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
     );
     if (!result) throw new Error('Escape Rope destination map could not be loaded');
     currentMapName = destination.destMap;
+    setStrengthActive(false); // HandleFlyWarpOrDungeonWarp enters through EnterMap.
     checkForcedBikeOrSurfOnMapEntry();
     loadMapPalette();
     setSpritesUpdateEnabled(true);
@@ -1843,6 +1926,7 @@ async function blackoutEnterMap(): Promise<void> {
     return;
   }
   currentMapName = destMap;
+  setStrengthActive(false); // SpecialEnterMap clears STRENGTH after a blackout.
   checkForcedBikeOrSurfOnMapEntry();
   setSpritesUpdateEnabled(true);
   ow.destinationWarpId = 0xff; // LoadSpecialWarpData
@@ -2082,6 +2166,7 @@ async function handleWarpLoad(
     return;
   }
   currentMapName = destMapName;
+  setStrengthActive(false); // ordinary warp EnterMap, with no battle-over marker
   checkForcedBikeOrSurfOnMapEntry();
   if (sourceTileset !== undefined && previousOffset !== undefined) {
     if (isOutsideMap(sourceTileset) && destMapName === 'RockTunnel1F') setMapPalOffset(6);
@@ -2150,6 +2235,7 @@ const tickClock = new TickClock(targetFps);
 // audio and battles keep counting frames.
 const passClock = new PassClock();
 let spinnerPassContinuation: (() => void) | null = null;
+let surfWalkOffMusicPending = false;
 const PASS_STATES: ReadonlySet<GameState> = new Set<GameState>(["overworld", "script"]);
 
 function deferSpinnerPass(frames: number, continuation: () => void): void {
@@ -2276,6 +2362,11 @@ function restOfPassBody(deps: OverworldDeps): void {
     openStartMenu();
   } else {
     const action = runOverworld(deps, ow);
+    if (player.takeSurfWalkOffCopyRequest()) {
+      surfWalkOffMusicPending = true;
+      deferSpinnerPass(4, () => restOfPass(deps));
+      return;
+    }
     if (player.takeSpinnerCopyDelayRequest()) {
       deferSpinnerPass(4, () => restOfPass(deps));
       return;
@@ -2302,6 +2393,10 @@ function readOverworldJoypad(masked = false): void {
     forceJoypadDownIfIdle();
 }
 
+function surfInputMasked(): boolean {
+  return player.simulating || ow.surfStep !== null || ow.surfStepInProgress || ow.surfClearPass;
+}
+
 /** Run the overworld state body, including the pass that can follow a blackout reveal. */
 function runOverworldFrame(isPass: boolean): boolean {
   const debugWarp = consumeDebugWarp();
@@ -2320,17 +2415,18 @@ function runOverworldFrame(isPass: boolean): boolean {
     const mapAction = runMapScript(deps, ow);
     if (mapAction) {
       handleOverworldAction(mapAction);
-      if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage) player.cancelPrepared();
+      if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw'
+        && mapAction.type !== 'boulderDust' && !pendingEngage) player.cancelPrepared();
       return true;
     }
     if (player.takeSpinnerCopyDelayRequest()) {
       deferSpinnerPass(4, () => {
-        readOverworldJoypad(player.simulating);
+        readOverworldJoypad(surfInputMasked());
         restOfPass(deps);
       });
       return true;
     }
-    readOverworldJoypad(player.simulating);
+    readOverworldJoypad(surfInputMasked());
   }
   if (isPass) restOfPass(deps);
   return false;
@@ -2339,13 +2435,14 @@ function runOverworldFrame(isPass: boolean): boolean {
 /** Continue the same prepared pass after RedrawMapView's last DelayFrame. */
 function finishVermilionGymDoorPass(): void {
   const deps = overworldDeps();
-  const mapAction = player.mapScriptBoundary ? runMapScript(deps, ow) : null;
+  const mapAction = player.mapScriptBoundary ? runMapScript(deps, ow, false, false, false) : null;
   if (mapAction) {
     handleOverworldAction(mapAction);
-    if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage) player.cancelPrepared();
+    if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw'
+      && mapAction.type !== 'boulderDust' && !pendingEngage) player.cancelPrepared();
     return;
   }
-  readOverworldJoypad(player.simulating);
+  readOverworldJoypad(surfInputMasked());
   restOfPass(deps);
 }
 
@@ -2353,14 +2450,15 @@ function finishVermilionGymDoorPass(): void {
 function finishMapBlockRedrawPass(): void {
   state = 'overworld';
   const deps = overworldDeps();
-  const mapAction = runMapScript(deps, ow, true);
+  const mapAction = runMapScript(deps, ow, true, false, false);
   if (mapAction) {
     handleOverworldAction(mapAction);
-    if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw' && !pendingEngage)
+    if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw'
+      && mapAction.type !== 'boulderDust' && !pendingEngage)
       player.cancelPrepared();
     return;
   }
-  readOverworldJoypad(player.simulating);
+  readOverworldJoypad(surfInputMasked());
   restOfPass(deps);
 }
 
@@ -2525,14 +2623,19 @@ function gameTick(): void {
   const sessionOwnInput = state === 'dex' || state === 'slot_machine' || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
-  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'map_block_redraw' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
+  if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'map_block_redraw' && state !== 'boulder_dust' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
 
-  if (spinnerPassContinuation && passClock.delayRemaining === 0) {
+  if (spinnerPassContinuation && passClock.delayRemaining === 0 && (!surfWalkOffMusicPending || isSoundFinished())) {
+    if (surfWalkOffMusicPending) {
+      surfWalkOffMusicPending = false;
+      playDefaultMapMusic(currentMapName);
+    }
     const resume = spinnerPassContinuation;
     spinnerPassContinuation = null;
     resume();
     return;
   }
+  if (spinnerPassContinuation && surfWalkOffMusicPending) return;
 
   if (state === "splash") {
     // Waiting for mouse click — no game logic
@@ -2668,7 +2771,7 @@ function gameTick(): void {
         return;
       }
       state = "overworld";
-      readOverworldJoypad(player.simulating);
+      readOverworldJoypad(surfInputMasked());
       restOfPass(deps);
     }
   } else if (state === "start_menu") {
@@ -2795,6 +2898,11 @@ function gameTick(): void {
       mapName: gameMap.mapData?.name ?? currentMapName,
       tileset: gameMap.mapData?.tileset ?? '',
       tileInFront,
+      surfAllowed: surfRefusal,
+      useSurf,
+      surfSoundFinished: isSoundFinished,
+      surfStartMusic: () => playDefaultMapMusic(currentMapName),
+      surfReloadWalkingSheet: () => player.syncBikeSprite(),
     });
     const cutMonName = partyMenu.takeCutMonName();
     const fieldMoveSelected = partyMenu.takeFieldMoveSelected();
@@ -3080,6 +3188,10 @@ function gameTick(): void {
     battleReturn!.program.next();
   } else if (state === "walking_poison") {
     walkingPoison?.program.next();
+  } else if (state === 'boulder_dust') {
+    if (!boulderDust) throw new Error('boulder dust state has no animation');
+    boulderDust.animation.advance();
+    if (boulderDust.animation.complete) finishBoulderDustPass();
   } else if (state === "battle_transition") {
     tickBattleEntry();
   } else if (state === "battle") {
@@ -3507,6 +3619,8 @@ function gameLoop(now = 0): void {
     renderWalkingPoison();
   } else if (state === 'cut') {
     renderCutScene();
+  } else if (state === 'boulder_dust') {
+    renderBoulderDustScene();
   } else if (state === 'field_move_return') {
     renderFieldMoveReturn();
   } else if (state === 'gym_door_redraw') {
@@ -3663,9 +3777,8 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
     }
     if (stage === 'departed' || (!dockDeparture && hasFlag('SS_ANNE_LEFT'))) {
       renderDockDepartureMap(gameMap, camX, camY, stage === 'departed' ? dockDeparture?.model : undefined);
-      picture?.beforeActors?.();
-      if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY);
-      else applyOverworldBackgroundPalette(invertBg);
+      if (drawActors) renderFieldActors(camX, camY, invertBg, playerOffsetY, picture?.beforeActors);
+      else { applyOverworldBackgroundPalette(invertBg); picture?.beforeActors?.(); }
       return;
     }
   }
@@ -3685,9 +3798,8 @@ function renderOverworldScene(camX: number, camY: number, invertBg = false, play
       }
     },
     (x, y) => {
-      picture?.beforeActors?.();
-      if (drawActors) renderFieldActors(x, y, invertBg, playerOffsetY);
-      else applyOverworldBackgroundPalette(invertBg);
+      if (drawActors) renderFieldActors(x, y, invertBg, playerOffsetY, picture?.beforeActors);
+      else { applyOverworldBackgroundPalette(invertBg); picture?.beforeActors?.(); }
     },
     camX, camY, getElevatorBackgroundScrollY(),
   );
@@ -3698,12 +3810,12 @@ function applyOverworldBackgroundPalette(invertBg: boolean): void {
   if (bgp !== 0xe4) applyBgShades(getCtx(), bgp, getPaletteColors(getActivePalette()));
 }
 
-function renderFieldActors(camX: number, camY: number, invertBg = false, playerOffsetY = 0): void {
+function renderFieldActors(camX: number, camY: number, invertBg = false, playerOffsetY = 0, beforeActors?: () => void): void {
   const registers = getMapPaletteRegisters();
   const bgp = invertBg ? (walkingPoison?.bgp ?? registers.rBGP) : registers.rBGP;
   const colors = getPaletteColors(getActivePalette());
   const palette = bgp === 0xe4 ? null : colors;
-  if (palette) applyBgShades(getCtx(), bgp, palette);
+  const applyBackgroundPalette = (): void => { if (palette) applyBgShades(getCtx(), bgp, palette); };
   const fishingView = state === 'item_menu' ? bagMenu.fishingView : null;
   applyFishingPlayerOffset(player, fishingView);
   beginSpriteLog();
@@ -3736,8 +3848,10 @@ function renderFieldActors(camX: number, camY: number, invertBg = false, playerO
     drawActors();
     if (fishingView?.bubble) drawExclamationBubble(player.x - camX, player.y - camY - 4);
   };
-  if (registers.rOBP0 === 0xfe) withOverworldObjectPalette(registers.rOBP0, colors, drawScene);
-  else drawScene();
+  drawBehindActors(applyBackgroundPalette, beforeActors ?? (() => {}), () => {
+    if (registers.rOBP0 === 0xfe) withOverworldObjectPalette(registers.rOBP0, colors, drawScene);
+    else drawScene();
+  });
   const sprites = endSpriteLog();
   player.renderLedgeShadow(camX, camY);
   pikachuFollower.renderMovementShadow(camX, camY, sprites);
@@ -3746,6 +3860,25 @@ function renderFieldActors(camX: number, camY: number, invertBg = false, playerO
 function renderWalkingPoison(): void {
   clear();
   renderOverworldScene(player.getCameraX(), player.getCameraY(), true);
+}
+
+function renderBoulderDustScene(): void {
+  clear();
+  const camX = player.getCameraX(), camY = player.getCameraY();
+  // OAM slots 36-39: over the map, behind every actor (the boulder stands on this square).
+  renderOverworldScene(camX, camY, false, 0, { beforeActors: () => drawBoulderDust(camX, camY) });
+}
+
+function drawBoulderDust(camX: number, camY: number): void {
+  const dust = boulderDust;
+  if (!dust || !boulderDustSmoke || !dust.animation.smokeVisible) return;
+  // The source alternates OBP1 between $e4 and $80 after each one-pixel OAM update.
+  const palette = getPaletteColors(getActivePalette());
+  const sourcePalette = getPaletteColors('ROUTE');
+  // The player's sprite is drawn 4 px above the step square (Player.render), as renderCutScene passes it.
+  for (const tile of boulderDustTiles(dust.direction, dust.animation.step, player.x - camX, player.y - camY - 4))
+    drawTileRemapped(boulderDustSmoke, 0, tile.x, tile.y,
+      dust.animation.objectPalette, palette, sourcePalette);
 }
 
 /** The bubble has OAM priority over the map sprites; the portrait UI follows it. */
@@ -3771,6 +3904,37 @@ function beginMapBlockRedraw(x: number, y: number, block: number, sound: string 
   state = 'map_block_redraw';
 }
 
+function beginBoulderDust(boulder: Npc, direction: Direction): void {
+  if (boulderDust) throw new Error('boulder dust animation is already active');
+  boulderDust = { animation: new BoulderDustAnimation(), boulder, direction,
+    spritesWereEnabled: areSpritesUpdateEnabled() };
+  setSpritesUpdateEnabled(false); // AnimateBoulderDust saves and holds wUpdateSpritesEnabled.
+  state = 'boulder_dust';
+}
+
+/** Resume the standing pass after DoBoulderDustAnimation's last Delay3. */
+function finishBoulderDustPass(): void {
+  const dust = boulderDust;
+  if (!dust) throw new Error('boulder dust animation is missing');
+  boulderDust = null;
+  setSpritesUpdateEnabled(dust.spritesWereEnabled);
+  finishBoulderPushDust(dust.boulder); // reset dust/tried, set BIT_PUSHED_BOULDER, restore byte 2=$10
+  discardButtonPresses();
+  setJoyIgnore('none');
+  playSFX('cut');
+  state = 'overworld';
+  const deps = overworldDeps();
+  const action = runMapScript(deps, ow, true, false, false);
+  if (action) {
+    handleOverworldAction(action);
+    if (action.type !== 'vermilionGymDoorRedraw' && action.type !== 'mapBlockRedraw' && action.type !== 'boulderDust' && !pendingEngage)
+      player.cancelPrepared();
+    return;
+  }
+  readOverworldJoypad(surfInputMasked());
+  restOfPass(deps);
+}
+
 function handleOverworldAction(action: OverworldAction): void {
   switch (action.type) {
     case 'safariGameOver':
@@ -3784,6 +3948,9 @@ function handleOverworldAction(action: OverworldAction): void {
       break;
     case 'mapBlockRedraw':
       beginMapBlockRedraw(action.x, action.y, action.block, action.sound, action.resume === 'mapScript' ? 'mapScript' : 'script');
+      break;
+    case 'boulderDust':
+      beginBoulderDust(action.boulder, action.direction);
       break;
     case 'pikachuEmotion':
       startPikachuEmotion(playerParty, currentMapName, pikachuFollower.direction,

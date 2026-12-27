@@ -1,5 +1,8 @@
 // Main's actual state dispatch; Vitest alone exposes lexical bindings (see config).
 import { pinOverworldRandom } from './test/overworld_random_pin';
+import type { Direction } from './core';
+import { updateSprites, spriteTable } from './overworld/sprites';
+import { spriteInFront } from './overworld/sprite_collision';
 import { currentOverworldRandom } from './overworld/overworld_random';
 import { tickAudio } from './audio';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -55,7 +58,7 @@ import * as input from './input';
 import { EVENT_IN_SAFARI_ZONE, EVENT_SAFARI_GAME_OVER, getFirstLockTrashCanIndex, getMapScript, getNumSafariBalls,
   getNextSafariZoneGateScript, getSafariSteps, getSafariZoneGameOver, hasFlag, isNoNpcFacePlayer, restoreFlags, restoreSafariState,
   setFirstLockTrashCanIndex, setFlag, setMapScript, setNextSafariZoneGateScript, setNumSafariBalls,
-  setNoNpcFacePlayer, setSafariSteps } from './events';
+  setNoNpcFacePlayer, setSafariSteps, isStrengthActive, setStrengthActive } from './events';
 import { currentMapCloseFrames, loadMapSpriteSets } from './overworld/sprite_sets';
 import { loadBattleTransitionData } from './overworld/battle_transition_choice';
 import { noBattles, setNoBattles } from './overworld/no_battles';
@@ -106,11 +109,13 @@ import { pikachuEmotionPhase, pikachuEmotionNumber, pikachuEmotionBubble, clearP
 import { TextBox as RealTextBox } from './text/textbox';
 import * as partyIcons from './menus/party_icons';
 import { loadTileset } from './renderer';
-import { setPartyAndBillsSavedMenuItem } from './list_state';
-import { pikachuAnimScriptFor } from './pikachu/pikachu_happiness';
+import { getPartyAndBillsSavedMenuItem, setPartyAndBillsSavedMenuItem } from './list_state';
+import { getPikachuHappiness, pikachuAnimScriptFor, resetPikachuHappiness } from './pikachu/pikachu_happiness';
+import { staticHpBarPixels } from './menus/hp_bar';
+import { lowHealthAlarm, lowHealthChannel5, setLowHealthAlarm, setLowHealthChannel5 } from './audio/low_health_alarm';
 import { drawZzzBubble } from './renderer';
 import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
-import { clearAlwaysOnBike, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState } from './overworld/bicycle';
+import { clearAlwaysOnBike, isAlwaysOnBike, setAlwaysOnBike, setWalkBikeSurfState, getWalkBikeSurfState } from './overworld/bicycle';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -126,7 +131,7 @@ const host = (main as unknown as { mainTest: {
   connectToMap(map: string, direction: 'north' | 'south', offset: number): Promise<void>;
   finishFade(): Promise<void>; startScript(commands: ScriptCommand[]): void;
   readonly blackout: { phase: string; frame: number; pending: Promise<void> | null } | null;
-  state: string; readonly mapName: string; mainMenu: { update(): unknown }; readonly fade: number; readonly bag: Bag; session: ReturnType<typeof createBattleSession> | null; readonly boxes: import('./pokemon_storage').BoxedPokemon[][]; money: number;
+  state: string; mapName: string; mainMenu: { update(): unknown }; readonly fade: number; readonly bag: Bag; session: ReturnType<typeof createBattleSession> | null; readonly boxes: import('./pokemon_storage').BoxedPokemon[][]; money: number;
   startMenu: StartMenuSession; partyMenu: PartyMenu; bagMenu: BagSession;
   optionMenu: OptionMenu; pokedexMenu: PokedexMenu; trainerCard: TrainerCard; saveMenu: SaveSession;
   textBox: TextBox;
@@ -136,9 +141,11 @@ const host = (main as unknown as { mainTest: {
   readonly escapeRope: { phase: string } | null;
   mapNpcs: [];
   mapPalOffset: number; mapPaletteRegisters: { rBGP: number; rOBP0: number; rOBP1: number }; loadMapPalette(): void;
+  checkForcedBikeOrSurfOnMapEntry(): void;
   fieldEvolutionView: { readonly screen: { readonly cells: readonly unknown[] }; blankRows: number } | null;
   playerParty: BattlePokemon[]; player: Player; gameMap: GameMap; pikachuFollower: PikachuFollower;
-  ow: { doorExitStep: boolean; justWarped: boolean; standingOnWarp: boolean; curMapLoaded1: boolean; curMapLoaded2: boolean };
+  ow: { doorExitStep: boolean; justWarped: boolean; standingOnWarp: boolean; curMapLoaded1: boolean; curMapLoaded2: boolean;
+    surfStep: Direction | null; surfStepInProgress: boolean; surfClearPass: boolean; surfWalkOffPending: boolean };
 } }).mainTest;
 const buttons: GameButton[] = ['a', 'b', 'start', 'select', 'up', 'down', 'left', 'right'];
 beforeAll(async () => {
@@ -1652,6 +1659,20 @@ describe('Map-music CP3 through the real main paths (note 63 §10)', () => {
     expect(order(updateMusic6Times)).toBeLessThan(order(playDefaultMusicFadeOutCurrent));
   });
 
+  it('CONTINUE on water fades the title music into the surfing track', async () => {
+    await host.handleWarpLoad('PalletTown', 0); await host.finishFade(); host.state = 'overworld';
+    host.player.setTilePosition(14, 32);
+    host.playerParty.push(createPokemon('PIKACHU', 20)!);
+    setWalkBikeSurfState(2); host.player.surfPlayerState = 1;
+    host.writeSave();
+    host.state = 'main_menu';
+    vi.spyOn(host.mainMenu, 'update').mockReturnValue('continue');
+    host.gameTick();
+    await host.finishFade(); await new Promise(resolve => setTimeout(resolve, 0));
+    expect([host.mapName, getWalkBikeSurfState(), host.player.surfPlayerState]).toEqual(['PalletTown', 2, 1]);
+    expect(playDefaultMusicFadeOutCurrent).toHaveBeenCalledWith('surfing', false);
+  });
+
   it('the script restoreMapMusic command is PlayDefaultMusic for the map, with no fade request', () => {
     host.startScript([{ type: 'restoreMapMusic' }, { type: 'wait', frames: 1 }]);
     for (let i = 0; i < 4; i++) host.gameTick();
@@ -1700,12 +1721,12 @@ describe('C3 checkpoint-01 field menu through main', () => {
     r.wait(2); r.step(key);
   }
 
-  function assertFieldReturnAtR18(r: ReturnType<typeof driver>): void {
+  function assertFieldReturnAtR18(r: ReturnType<typeof driver>, to: 'list' | 'choose_user' = 'list'): void {
     const reads = r.read.mock.calls.length;
     expect(Reflect.get(host.partyMenu, 'state')).toBe('returning');
     r.wait(17); expect(r.read).toHaveBeenCalledTimes(reads);
     r.step(); expect(r.read).toHaveBeenCalledTimes(reads + 1);
-    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    expect(Reflect.get(host.partyMenu, 'state')).toBe(to);
   }
 
   it('B returns through GoBackToPartyMenu and reads at R+18', () => {
@@ -2028,36 +2049,617 @@ describe('C3 checkpoint-01 field menu through main', () => {
     setFlag(badge);
     const r = openFieldMenu(move);
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    if (move === 'STRENGTH') host.playerParty[0]!.nickname = 'PUSHER';
     firstSubmenuAction(r, 'a');
-    if (move === 'FLASH') {
+    if (move === 'STRENGTH') {
+      const selected = host.playerParty[0]!;
+      expect(isStrengthActive()).toBe(true);
+      expect(print).toHaveBeenCalledWith({ program: '_UsedStrengthText' }, { bindings: { nameBuffer: 'PUSHER' } });
+      expect(playCry).not.toHaveBeenCalled();
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 500 && !vi.mocked(playCry).mock.calls.length; frame++) r.step();
+      expect(box.isComplete).toBe(true); // PlayCry starts only after the first PrintText has returned.
+      expect(playCry).toHaveBeenCalledWith(POKEDEX_ORDER.indexOf(selected.species.id) + 1);
+      for (let frame = 0; frame < 500 && !print.mock.calls.some(([source]) =>
+        !!source && typeof source === 'object' && 'program' in source && source.program === '_CanMoveBouldersText'); frame++) r.step();
+      expect(print).toHaveBeenCalledWith({ program: '_CanMoveBouldersText' }, { bindings: { nameBuffer: 'PUSHER' } });
+      for (let frame = 0; frame < 100 && !box.saveScreen().buffer.join('').includes('PUSHER'); frame++) r.step();
+      expect(box.saveScreen().buffer.join('')).toContain('PUSHER');
+      for (let frame = 0; frame < 500 && !box.isWaitingForInput; frame++) r.step();
+      expect(box.isWaitingForInput).toBe(true);
+      r.wait(3); r.step('b');
+      expect(host.state).toBe('field_move_return');
+      const sequence = host.fieldMoveReturn!;
+      for (let age = 1; age <= 37; age++) r.step();
+      for (let frame = 1; frame <= sequence.closeFrames; frame++) r.step();
+      expect(host.state).toBe('overworld');
+      expect(isStrengthActive()).toBe(true);
+    } else if (move === 'FLASH') {
       expect(print).toHaveBeenCalledWith({ program: 'StartMenu_Pokemon.flashLightsAreaText' });
       const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
       for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
       expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
       expect(host.state).toBe('field_move_return');
+    } else if (move === 'SURF') {
+      expect(print).toHaveBeenCalledWith({ program: 'NoSurfingHereText' },
+        { bindings: { nameBuffer: host.playerParty[0]!.nickname } });
+      expect(host.state).toBe('party_menu');
     } else {
       expect(print).not.toHaveBeenCalled();
       assertFieldReturnAtR18(r);
     }
   });
 
-  it('Fuchsia Gym Soul Badge lets SURF reach its existing field-use return seam', async () => {
+  it('keeps Strength across a map connection and battle return, then clears it on warp, Continue and blackout', async () => {
+    await loadFieldMap('PalletTown');
+    host.player.setTilePosition(20, 0);
+    setStrengthActive(true);
+    await host.connectToMap('Route1', 'north', 0);
+    expect([host.mapName, isStrengthActive()]).toEqual(['Route1', true]);
+
+    host.startBattleReturn('overworld');
+    const r = driver();
+    for (let frame = 0; frame < 100 && host.state !== 'overworld'; frame++) r.step();
+    expect([host.state, isStrengthActive()]).toEqual(['overworld', true]);
+
+    await loadFieldMap('WardensHouse');
+    expect(isStrengthActive()).toBe(false);
+    setStrengthActive(true);
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+    expect(isStrengthActive()).toBe(false); // saved wStatusFlags1 is restored, then Continue enters through EnterMap.
+
+    setStrengthActive(true);
+    host.lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
+    host.handleBlackoutWarp(); await host.finishFade();
+    expect([host.state, host.mapName, isStrengthActive()]).toEqual(['overworld', 'PalletTown', false]);
+  });
+
+  it('Fuchsia Gym Soul Badge lets SURF check the tile and refuse dry land', async () => {
     await loadFieldMap('FuchsiaGym');
     setFlag('BADGE_5');
     const r = openFieldMenu('SURF');
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
     firstSubmenuAction(r, 'a');
-    expect(print).not.toHaveBeenCalled(); // No badge refusal or field action is ported at this seam.
-    assertFieldReturnAtR18(r);
-    expect([host.mapName, host.state]).toEqual(['FuchsiaGym', 'party_menu']);
+    expect(print).toHaveBeenCalledWith({ program: 'NoSurfingHereText' },
+      { bindings: { nameBuffer: host.playerParty[0]!.nickname } });
+    expect([host.mapName, host.state, getWalkBikeSurfState()]).toEqual(['FuchsiaGym', 'party_menu', 0]);
   });
 
-  it('SOFTBOILED leaves through .loop until checkpoint-03', () => {
+  it('uses SURF from the party menu, mounts from Pallet, and resumes with one simulated step', async () => {
+    await loadFieldMap('PalletTown');
+    setFlag('BADGE_5');
+    const r = openFieldMenu('SURF');
+    host.player.setTilePosition(16, 32); host.player.direction = 'left';
+    const before = host.player.x;
+    firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBeNull(); // PlayDefaultMusic waits for A's sound.
+    for (let frame = 0; frame < 100 && Reflect.get(host.partyMenu, 'fieldResultText') === null; frame++) r.step();
+    expect(Reflect.get(host.partyMenu, 'fieldResultText'),
+      JSON.stringify({ facing: host.player.getFacingTile(), standing: host.gameMap.getTileAt(16, 33),
+        front: host.gameMap.getTileAt(14, 33), tileset: host.gameMap.mapData?.tileset })).toBe('SurfingGotOnText');
+    expect(getWalkBikeSurfState()).toBe(2);
+    expect(playDefaultMusic).toHaveBeenCalledWith('surfing');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 500 && !box.isWaitingForInput; frame++) r.step();
+    expect(box.saveScreen().buffer.join('')).toContain('YELLOW got on');
+    r.wait(3); r.step('b');
+    for (let frame = 0; frame < 200 && (host.state !== 'overworld' || host.player.x === before || host.player.isMoving); frame++) r.step('left');
+    expect([host.state, host.player.x, getWalkBikeSurfState()]).toEqual(['overworld', before - 16, 2]);
+    expect(host.player.spriteSheet).not.toBe(host.player.walkingSpriteSheet);
+    expect(host.ow.surfStep).toBeNull();
+    expect(host.ow.surfStepInProgress).toBe(false);
+    r.step('left'); r.step('left');
+    expect([host.player.x, host.ow.surfClearPass]).toEqual([before - 16, false]);
+  });
+
+  it('blocks Surf mount text and music until the current sound ends', async () => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    const r = openFieldMenu('SURF');
+    host.player.setTilePosition(16, 32); host.player.direction = 'left';
+    vi.mocked(isSoundFinished).mockReturnValue(false);
+    vi.mocked(playDefaultMusic).mockClear();
+    firstSubmenuAction(r, 'a');
+    for (let i = 0; i < 18; i++) {
+      r.step('a');
+      expect([host.state, Reflect.get(host.partyMenu, 'fieldResultText')]).toEqual(['party_menu', null]);
+      expect(playDefaultMusic).not.toHaveBeenCalled();
+    }
+    vi.mocked(isSoundFinished).mockReturnValue(true);
+    r.step();
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('SurfingGotOnText');
+    expect(playDefaultMusic).toHaveBeenCalledExactlyOnceWith('surfing');
+  });
+
+  it('holds a quiet walk-off for four sheet-copy frames before music and the first 2 px', async () => {
+    await loadFieldMap('PalletTown');
+    host.ow.doorExitStep = false; host.ow.justWarped = false;
+    host.player.setTilePosition(14, 32); host.player.direction = 'right';
+    setWalkBikeSurfState(2); host.player.surfPlayerState = 1; host.player.syncBikeSprite(); // Dismount timing is under test.
+    vi.mocked(isSoundFinished).mockReturnValue(true);
+    vi.mocked(playDefaultMusic).mockClear();
+    const r = driver(), x = host.player.x;
+    for (let i = 0; i < 8 && getWalkBikeSurfState() === 2; i++) r.step('right');
+    expect([getWalkBikeSurfState(), host.player.x], JSON.stringify({ state: host.state, front: host.player.getFacingTile(),
+      tile: host.gameMap.getTileAt(16, 33), walkable: host.gameMap.isWalkable(16, 32), collision: host.player.justCollided })).toEqual([0, x]);
+    for (let i = 0; i < 3; i++) { r.step('right'); expect(host.player.x).toBe(x); expect(playDefaultMusic).not.toHaveBeenCalled(); }
+    r.step('right');
+    expect([host.player.x, vi.mocked(playDefaultMusic).mock.calls]).toEqual([x + 2, [['pallettown']]]);
+  });
+
+  it('keeps a walk-off still after four copies while collision sound is active', async () => {
+    await loadFieldMap('PalletTown');
+    host.ow.doorExitStep = false; host.ow.justWarped = false;
+    host.player.setTilePosition(14, 32); host.player.direction = 'right';
+    setWalkBikeSurfState(2); host.player.surfPlayerState = 1; host.player.syncBikeSprite();
+    const r = driver();
+    const x = host.player.x;
+    vi.mocked(isSoundFinished).mockReturnValue(false);
+    vi.mocked(playDefaultMusic).mockClear();
+    for (let i = 0; i < 12 && getWalkBikeSurfState() === 2; i++) r.step('right');
+    expect(getWalkBikeSurfState()).toBe(0);
+    for (let i = 0; i < 8; i++) {
+      expect(isSoundFinished()).toBe(false);
+      r.step('right');
+      expect(host.player.x, `wait frame ${i}, music=${JSON.stringify(vi.mocked(playDefaultMusic).mock.calls)}`).toBe(x);
+    }
+    expect(playDefaultMusic).not.toHaveBeenCalled();
+    vi.mocked(isSoundFinished).mockReturnValue(true); r.step('right');
+    expect([host.player.x, vi.mocked(playDefaultMusic).mock.calls]).toEqual([x + 2, [['pallettown']]]);
+  });
+
+  it('mounts onto an occupied water square because ItemUseSurfboard does not check sprites', async () => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    const r = openFieldMenu('SURF');
+    const npc = host.overworldDeps().npcs.find(candidate => candidate.data.id === 'fisher')!;
+    npc.x = 7 * 16; npc.y = 16 * 16;
+    host.player.setTilePosition(16, 32); host.player.direction = 'left';
+    updateSprites(host.overworldDeps().npcs, host.gameMap, host.player, host.pikachuFollower);
+    expect(npc.collisionSprite(host.player.x, host.player.y, 1).available).toBe(true);
+    expect(spriteInFront(spriteTable(host.player, host.overworldDeps().npcs, host.pikachuFollower), 'left')).not.toBeNull();
+    firstSubmenuAction(r, 'a');
+    for (let frame = 0; frame < 100 && Reflect.get(host.partyMenu, 'fieldResultText') === null; frame++) r.step();
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('SurfingGotOnText');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 200 && (host.state !== 'overworld' || host.ow.surfStep !== null || host.ow.surfStepInProgress); i++) r.step();
+    expect([host.player.mapStepX, host.player.mapStepY, getWalkBikeSurfState()]).toEqual([7, 16, 2]);
+  });
+
+  it.each([true, false])('chooses the surfing sheet from the selected species (starter %s)', async starter => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    const pika = createPokemon('PIKACHU', 5)!;
+    pika.moves = [{ id: 'SURF', pp: 10, maxPp: 10 }];
+    if (starter) host.playerParty.push(pika);
+    const r = openFieldMenu('SURF');
+    if (!starter) host.playerParty.push(pika);
+    host.player.setTilePosition(16, 32); host.player.direction = 'left';
+    firstSubmenuAction(r, 'a');
+    expect(host.player.surfPlayerState).toBe(starter ? 2 : 1);
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 200 && (host.state !== 'overworld' || host.ow.surfStep !== null || host.ow.surfStepInProgress); i++) r.step();
+    expect(host.player.spriteSheet).toBe(Reflect.get(host.player, starter ? 'surfPikachuSheet' : 'seelSheet'));
+  });
+
+  it('counts the one simulated mounting step against Safari time', async () => {
+    await loadFieldMap('SafariZoneCenter'); setFlag('BADGE_5'); setFlag(EVENT_IN_SAFARI_ZONE);
+    restoreSafariState(20, 5, 0);
+    const r = openFieldMenu('SURF');
+    host.player.setTilePosition(40, 28); host.player.direction = 'up';
+    firstSubmenuAction(r, 'a');
+    for (let frame = 0; frame < 100 && Reflect.get(host.partyMenu, 'fieldResultText') === null; frame++) r.step();
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('SurfingGotOnText');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 200 && (host.state !== 'overworld' || host.ow.surfStep !== null || host.ow.surfStepInProgress); i++) r.step();
+    expect([host.player.mapStepX, host.player.mapStepY, getSafariSteps()]).toEqual([20, 13, 19]);
+  });
+
+  it('refuses SURF on Cycling Road before checking the water tile', async () => {
+    await loadFieldMap('Route17');
+    setFlag('BADGE_5'); setAlwaysOnBike(true);
+    const r = openFieldMenu('SURF');
+    firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('CyclingIsFunText');
+    expect(getWalkBikeSurfState()).toBe(0);
+  });
+
+  it('stages Seafoam B4F stair refusal until both boulders are down', async () => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    host.mapName = 'SeafoamIslandsB4F';
+    host.player.setTilePosition(14, 22);
+    const r = openFieldMenu('SURF'); firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('CurrentTooFastText');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 30 && Reflect.get(host.partyMenu, 'state') !== 'list'; i++) r.step();
+    setFlag('EVENT_SEAFOAM4_BOULDER1_DOWN_HOLE'); setFlag('EVENT_SEAFOAM4_BOULDER2_DOWN_HOLE');
+    const r2 = openFieldMenu('SURF'); firstSubmenuAction(r2, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).not.toBe('CurrentTooFastText');
+  });
+
+  it.each([true, false])('refreshes the party Surf-Pikachu flag before Seafoam forced Surf (%s)', async knowsSurf => {
+    await loadFieldMap('PalletTown');
+    host.mapName = 'SeafoamIslandsB4F'; host.player.setTilePosition(8, 28);
+    if (knowsSurf) {
+      const pika = createPokemon('PIKACHU', 5)!;
+      pika.moves = [{ id: 'SURF', pp: 10, maxPp: 10 }];
+      host.playerParty.push(pika);
+    }
+    host.player.surfPikachuInParty = !knowsSurf; // stale value from previous map
+    host.checkForcedBikeOrSurfOnMapEntry();
+    expect([getWalkBikeSurfState(), host.player.surfPikachuInParty]).toEqual([2, knowsSurf]);
+    expect(host.player.spriteSheet).toBe(Reflect.get(host.player, knowsSurf ? 'surfPikachuSheet' : 'seelSheet'));
+  });
+
+  it('closes a failed get-off to the map, then walks off and restores map music', async () => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    const r = openFieldMenu('SURF');
+    host.player.setTilePosition(16, 32); host.player.direction = 'left';
+    firstSubmenuAction(r, 'a');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 200 && (host.state !== 'overworld' || host.ow.surfStep !== null || host.ow.surfStepInProgress); i++) r.step();
+    expect([host.player.mapStepX, host.player.mapStepY, getWalkBikeSurfState()]).toEqual([7, 16, 2]);
+
+    host.player.direction = 'left';
+    const off = openFieldMenu('SURF'); firstSubmenuAction(off, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('SurfingNoPlaceToGetOffText');
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) off.step();
+    off.wait(3); off.step('b');
+    for (let i = 0; i < 200 && host.state !== 'overworld'; i++) off.step();
+    expect([host.state, host.player.mapStepX, getWalkBikeSurfState()]).toEqual(['overworld', 7, 2]);
+
+    host.player.direction = 'right';
+    vi.mocked(playDefaultMusic).mockClear();
+    for (let i = 0; i < 50 && (host.player.mapStepX !== 8 || host.player.isMoving); i++) off.step('right');
+    expect([host.player.mapStepX, getWalkBikeSurfState()]).toEqual([8, 0]);
+    expect(playDefaultMusic).toHaveBeenCalledWith('pallettown');
+    expect(host.ow.surfWalkOffPending).toBe(false);
+  });
+
+  it.each(['wall', 'sprite'] as const)('refuses menu get-off into a %s and returns on the water', async obstruction => {
+    await loadFieldMap(obstruction === 'wall' ? 'Route21' : 'PalletTown'); setFlag('BADGE_5');
+    host.ow.doorExitStep = false; host.ow.justWarped = false;
+    host.player.setTilePosition(14, obstruction === 'wall' ? 178 : 32);
+    host.player.direction = obstruction === 'wall' ? 'down' : 'right';
+    setWalkBikeSurfState(2); host.player.surfPlayerState = 1; host.player.syncBikeSprite(); // Refusal is under test.
+    if (obstruction === 'sprite') {
+      const npc = host.overworldDeps().npcs.find(candidate => candidate.data.id === 'fisher')!;
+      npc.x = host.player.x + 16; npc.y = host.player.y;
+      updateSprites(host.overworldDeps().npcs, host.gameMap, host.player, host.pikachuFollower);
+    }
+    const before = [host.player.x, host.player.y];
+    const r = openFieldMenu('SURF'); firstSubmenuAction(r, 'a');
+    expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('SurfingNoPlaceToGetOffText');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 200 && host.state !== 'overworld'; i++) r.step();
+    expect([host.state, host.player.x, host.player.y, getWalkBikeSurfState()])
+      .toEqual(['overworld', ...before, 2]);
+  });
+
+  it('gets off from the party menu with one simulated land step and restores control', async () => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    const r = openFieldMenu('SURF');
+    host.player.setTilePosition(16, 32); host.player.direction = 'left';
+    firstSubmenuAction(r, 'a');
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let i = 0; i < 500 && !box.isWaitingForInput; i++) r.step();
+    r.wait(3); r.step('b');
+    for (let i = 0; i < 200 && (host.state !== 'overworld' || host.ow.surfStep !== null || host.ow.surfStepInProgress); i++) r.step();
+    expect([host.player.mapStepX, getWalkBikeSurfState()]).toEqual([7, 2]);
+    host.player.direction = 'right';
+    const off = openFieldMenu('SURF'); firstSubmenuAction(off, 'a');
+    for (let i = 0; i < 100 && host.state === 'party_menu'; i++) off.step();
+    expect([host.state, getWalkBikeSurfState()]).toEqual(['field_move_return', 0]);
+    for (let i = 0; i < 200 && (host.state !== 'overworld' || host.player.mapStepX !== 8 || host.player.isMoving); i++) off.step('right');
+    expect([host.state, host.player.mapStepX, getWalkBikeSurfState()]).toEqual(['overworld', 8, 0]);
+    expect(host.ow.surfStepInProgress).toBe(false);
+    expect(host.player.spriteSheet).toBe(host.player.walkingSpriteSheet);
+    expect(playDefaultMusic).toHaveBeenCalledWith('pallettown');
+    off.step('right'); off.step('right');
+    expect([host.player.mapStepX, host.ow.surfClearPass]).toEqual([8, false]);
+  });
+
+  it('waits for sound, then holds seven inner white frames before menu get-off return', async () => {
+    await loadFieldMap('PalletTown'); setFlag('BADGE_5');
+    host.ow.doorExitStep = false; host.ow.justWarped = false;
+    host.player.setTilePosition(14, 32); host.player.direction = 'right';
+    setWalkBikeSurfState(2); host.player.surfPlayerState = 1; host.player.syncBikeSprite(); // Menu dismount timing is under test.
+    const r = openFieldMenu('SURF');
+    vi.mocked(isSoundFinished).mockReturnValue(false);
+    vi.mocked(playDefaultMusic).mockClear();
+    firstSubmenuAction(r, 'a');
+    for (let i = 0; i < 18; i++) {
+      r.step('a');
+      expect(host.state).toBe('party_menu');
+      expect(playDefaultMusic).not.toHaveBeenCalled();
+    }
+    vi.mocked(isSoundFinished).mockReturnValue(true);
+    r.step();
+    expect([host.state, Reflect.get(host.partyMenu, 'state')]).toEqual(['party_menu', 'surf_whiteout']);
+    expect(playDefaultMusic).toHaveBeenCalledExactlyOnceWith('pallettown');
+    expect(host.player.spriteSheet).not.toBe(host.player.walkingSpriteSheet);
+    for (let i = 0; i < 6; i++) {
+      r.step(); expect(host.state).toBe('party_menu');
+      if (i === 2) expect(host.player.spriteSheet).toBe(host.player.walkingSpriteSheet);
+    }
+    r.step(); expect([host.state, host.fieldMoveReturn?.age]).toEqual(['field_move_return', 0]);
+    const closeFrames = host.fieldMoveReturn!.closeFrames;
+    let sharedFrames = 0;
+    while (host.state === 'field_move_return' && sharedFrames < 200) { r.step(); sharedFrames++; }
+    expect([sharedFrames, host.state]).toEqual([37 + closeFrames, 'overworld']);
+  });
+
+  it.each([1, 2] as const)('saves and continues on water with player sheet state %i', async surfPlayerState => {
+    await loadFieldMap('PalletTown');
+    host.playerParty.push(createPokemon('PIKACHU', 20)!);
+    host.player.setTilePosition(14, 32);
+    setWalkBikeSurfState(2); host.player.surfPlayerState = surfPlayerState;
+    host.player.syncBikeSprite();
+    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade();
+    expect([host.mapName, host.player.mapStepX, host.player.mapStepY, getWalkBikeSurfState(),
+      host.player.surfPlayerState]).toEqual(['PalletTown', 7, 16, 2, surfPlayerState]);
+    expect(host.player.spriteSheet).not.toBe(host.player.walkingSpriteSheet);
+  });
+
+  it('loads an old save without SURF fields as walking', async () => {
+    await loadFieldMap('PalletTown'); host.playerParty.push(createPokemon('PIKACHU', 20)!);
+    host.writeSave();
+    const old = JSON.parse(localStorage.getItem('p151-s')!);
+    delete old.walkBikeSurfState; delete old.surfPlayerState;
+    localStorage.setItem('p151-s', JSON.stringify(old));
+    setWalkBikeSurfState(2); host.player.surfPlayerState = 2;
+    await host.loadSavedGame(); await host.finishFade();
+    expect([getWalkBikeSurfState(), host.player.surfPlayerState]).toEqual([0, 0]);
+  });
+
+  it('SOFTBOILED opens the item-use chooser at R+18 with no text', () => {
     const r = openFieldMenu('SOFTBOILED');
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
     firstSubmenuAction(r, 'a');
     expect(print).not.toHaveBeenCalled();
+    assertFieldReturnAtR18(r, 'choose_user');
+  });
+
+  // F2 checkpoint-04b: SOFTBOILED (start_sub_menus.asm:272-311) and its ItemUseMedicine path (item_effects.asm:903-1373).
+  function openSoftboiledMenu(party: BattlePokemon[]) {
+    for (const mon of party) host.playerParty.push(mon);
+    setBattleAndStartSavedMenuItem(1);
+    const r = driver(); host.openStartMenu(); r.wait(23); r.step('a'); r.wait(24);
+    expect(host.state).toBe('party_menu');
+    r.step('a');
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
+    return r;
+  }
+  function openSoftboiledChooser(party: BattlePokemon[]) {
+    const r = openSoftboiledMenu(party);
+    firstSubmenuAction(r, 'a');
+    assertFieldReturnAtR18(r, 'choose_user');
+    return r;
+  }
+  function softboiledUser(hp: number, max: number): BattlePokemon {
+    const mon = createPokemon('CHANSEY', 20)!;
+    mon.maxHp = max; mon.currentHp = hp;
+    mon.moves = [{ id: 'SOFTBOILED', pp: 10, maxPp: 10 }];
+    return mon;
+  }
+  function softboiledPartyMon(hp: number, max: number, species = 'RATTATA'): BattlePokemon {
+    const mon = createPokemon(species, 20)!;
+    mon.maxHp = max; mon.currentHp = hp;
+    return mon;
+  }
+  function starterPikachu(owned: boolean, hp: number, max: number): BattlePokemon {
+    const mon = softboiledPartyMon(hp, max, 'PIKACHU');
+    mon.otId = getPlayerId(); mon.otName = owned ? getPlayerName() : 'RED';
+    return mon;
+  }
+  function softboiledPhase(): string | undefined {
+    return (Reflect.get(host.partyMenu, 'softboiled') as { phase: string } | null)?.phase;
+  }
+  function softboiledRows(): ({ shownHp: number; pixels: number } | null | undefined)[] {
+    return Reflect.get(host.partyMenu, 'hpOverride');
+  }
+  function healSoundCount(): number {
+    return vi.mocked(playSFX).mock.calls.filter(call => call[0] === 'heal_hp').length;
+  }
+  /** Row `index` from the chooser: DOWN moves the cursor one row at a time, then A picks. */
+  function chooseSoftboiledRow(r: ReturnType<typeof driver>, index: number): void {
+    for (let i = 0; i < index; i++) { r.step('down'); r.step(); }
+    r.step('a');
+  }
+  /** The bars run out, the message starts, and A ends it: the first button read is 64 frames after the bars. */
+  function finishSoftboiledHeal(r: ReturnType<typeof driver>): void {
+    for (let frame = 0; frame < 400 && softboiledPhase() !== 'message'; frame++) r.step();
+    expect(softboiledPhase()).toBe('message');
+    r.wait(63); r.step('a');
+  }
+  /** Dismiss a field text on its prompt, as the refusal tests do. */
+  function dismissFieldText(r: ReturnType<typeof driver>): void {
+    const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+    for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+    expect(box.isWaitingForInput).toBe(true);
+    r.wait(3); r.step('b');
+  }
+
+  it('SOFTBOILED at exactly 1/5 of max HP refuses with the text, and the list has control after it', () => {
+    const r = openSoftboiledMenu([softboiledUser(20, 100), softboiledPartyMon(10, 50)]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).toHaveBeenCalledWith({ program: 'StartMenu_Pokemon.notHealthyEnoughText' });
+    dismissFieldText(r);
     assertFieldReturnAtR18(r);
+    r.step('a');
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
+  });
+
+  it('SOFTBOILED one HP above 1/5 of max HP opens the chooser with no text', () => {
+    const r = openSoftboiledMenu([softboiledUser(21, 100), softboiledPartyMon(10, 50)]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    firstSubmenuAction(r, 'a');
+    expect(print).not.toHaveBeenCalled();
+    assertFieldReturnAtR18(r, 'choose_user');
+  });
+
+  it('the chooser shows PartyMenuItemUseText with no opening, no white frame, and its cursor on the user', () => {
+    openSoftboiledChooser([softboiledUser(100, 100), softboiledPartyMon(10, 50)]);
+    expect(Reflect.get(host.partyMenu, 'listMessage')).toBe('PartyMenuItemUseText');
+    expect(Reflect.get(host.partyMenu, 'opening')).toBeNull();
+    expect(host.partyMenu.paletteWhite).toBe(false);
+    expect(Reflect.get(host.partyMenu, 'cursor')).toBe(0);
+  });
+
+  it('a success pays first, then heals the target; each heal_hp waits while a sound channel is busy', () => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(10, 50);
+    const r = openSoftboiledChooser([user, target]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    setLowHealthAlarm(0x85); setLowHealthChannel5(0x87); // a live alarm and its CHAN5 sound
+    vi.mocked(isSoundFinished).mockReturnValue(false);
+    chooseSoftboiledRow(r, 1);
+    expect([lowHealthAlarm(), lowHealthChannel5()]).toEqual([0, 0]); // .notFullHP cleared both before the pay
+    r.wait(3);
+    expect(healSoundCount()).toBe(0); // channel 6 or 8 still busy (channel 5's A press doesn't count: main_softboiled.test.ts)
+    vi.mocked(isSoundFinished).mockReturnValue(true); r.step();
+    expect(healSoundCount()).toBe(1);
+    vi.mocked(isSoundFinished).mockReturnValue(false); // the first heal sound is still playing
+    for (let frame = 0; frame < 200 && softboiledPhase() !== 'target-sound'; frame++) r.step();
+    expect(softboiledPhase()).toBe('target-sound');
+    expect(softboiledRows()[0]?.shownHp).toBe(80); // the user's bar has finished
+    expect(softboiledRows()[1]?.shownHp).toBe(10); // the target's bar has not started
+    r.wait(5);
+    expect(healSoundCount()).toBe(1); // the second heal waits for the first
+    vi.mocked(isSoundFinished).mockReturnValue(true); r.step();
+    expect(healSoundCount()).toBe(2);
+    finishSoftboiledHeal(r);
+    expect(print).toHaveBeenCalledWith({ program: 'PotionText' },
+      { noDelay: true, bindings: { nameBuffer: target.nickname, hpDifference: 20 } });
+    assertFieldReturnAtR18(r);
+    expect([user.currentHp, target.currentHp]).toEqual([80, 30]);
+  });
+
+  it('a target that the cap stops gains only the room it has, and the text says that', () => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(45, 50);
+    const r = openSoftboiledChooser([user, target]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    chooseSoftboiledRow(r, 1);
+    finishSoftboiledHeal(r);
+    expect(print).toHaveBeenCalledWith({ program: 'PotionText' },
+      { noDelay: true, bindings: { nameBuffer: target.nickname, hpDifference: 5 } });
+    expect([user.currentHp, target.currentHp]).toEqual([80, 50]);
+    assertFieldReturnAtR18(r);
+  });
+
+  it('SOFTBOILED past 256 max HP: the user pays 60 of 300 and the target gains 60', () => {
+    const user = softboiledUser(300, 300); const target = softboiledPartyMon(100, 300);
+    const r = openSoftboiledChooser([user, target]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    chooseSoftboiledRow(r, 1);
+    finishSoftboiledHeal(r);
+    expect(print).toHaveBeenCalledWith({ program: 'PotionText' },
+      { noDelay: true, bindings: { nameBuffer: target.nickname, hpDifference: 60 } });
+    expect([user.currentHp, target.currentHp]).toEqual([240, 160]);
+    assertFieldReturnAtR18(r);
+  });
+
+  it('choosing the user reopens the chooser with no HP change, and a valid target then heals', () => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(10, 50);
+    const r = openSoftboiledChooser([user, target]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    r.step('a'); // the cursor is on the user
+    assertFieldReturnAtR18(r, 'choose_user');
+    expect(print).not.toHaveBeenCalled();
+    expect([user.currentHp, target.currentHp]).toEqual([100, 10]);
+    chooseSoftboiledRow(r, 1);
+    finishSoftboiledHeal(r);
+    expect([user.currentHp, target.currentHp]).toEqual([80, 30]);
+    assertFieldReturnAtR18(r);
+  });
+
+  it.each([['full', 50], ['fainted', 0]] as const)('a %s target gets the no-effect text, and neither HP changes', (_label, hp) => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(hp, 50);
+    const r = openSoftboiledChooser([user, target]);
+    const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
+    setLowHealthAlarm(0x85); setLowHealthChannel5(0x87); // no .notFullHP on this path, so both stay
+    chooseSoftboiledRow(r, 1);
+    // The live alarm ticks through these frames, so check that it is still armed rather than its exact timer.
+    expect(lowHealthAlarm() & 0x80).toBe(0x80);
+    expect(lowHealthChannel5()).not.toBe(0);
+    expect(print).toHaveBeenCalledWith({ program: 'ItemUseNoEffectText' });
+    dismissFieldText(r);
+    assertFieldReturnAtR18(r);
+    expect([user.currentHp, target.currentHp]).toEqual([100, hp]);
+    expect(Reflect.get(host.partyMenu, 'cursor')).toBe(0);
+    setLowHealthAlarm(0); setLowHealthChannel5(0);
+  });
+
+  it('B cancels to the list with the cursor on the user, and the list and START still respond', () => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(10, 50);
+    const r = openSoftboiledChooser([user, target]);
+    r.step('down'); r.step(); // the cursor moves to the target before B
+    r.step('b');
+    assertFieldReturnAtR18(r);
+    expect(Reflect.get(host.partyMenu, 'cursor')).toBe(0);
+    expect(getPartyAndBillsSavedMenuItem()).toBe(0);
+    expect([user.currentHp, target.currentHp]).toEqual([100, 10]);
+    r.step('a'); // the list has control again: A opens the submenu
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
+    firstSubmenuAction(r, 'b'); // B leaves the submenu for the list
+    assertFieldReturnAtR18(r);
+    r.step('b'); // B on the list closes the party menu
+    expect(host.state).toBe('start_menu');
+  });
+
+  it('a success leaves the PP and the bag alone', () => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(10, 50);
+    host.bag.items = [{ id: 'POTION', count: 1 }];
+    const r = openSoftboiledChooser([user, target]);
+    chooseSoftboiledRow(r, 1);
+    finishSoftboiledHeal(r);
+    assertFieldReturnAtR18(r);
+    expect(user.moves[0]).toEqual({ id: 'SOFTBOILED', pp: 10, maxPp: 10 });
+    expect(host.bag.items).toEqual([{ id: 'POTION', count: 1 }]);
+  });
+
+  it.each([
+    ['an owned starter Pikachu at full HP', true, 5],
+    ["another trainer's Pikachu at full HP", false, 0],
+  ] as const)('USEDITEM from SOFTBOILED on %s adds %i to happiness once', (_label, owned, delta) => {
+    resetPikachuHappiness();
+    const target = starterPikachu(owned, 35, 35);
+    const r = openSoftboiledChooser([softboiledUser(100, 100), target]);
+    chooseSoftboiledRow(r, 1);
+    expect(getPikachuHappiness()).toBe(90 + delta);
+    dismissFieldText(r);
+    assertFieldReturnAtR18(r);
+  });
+
+  it('a full-HP mon that is not the starter gets no happiness', () => {
+    resetPikachuHappiness();
+    const r = openSoftboiledChooser([softboiledUser(100, 100), softboiledPartyMon(35, 35)]);
+    chooseSoftboiledRow(r, 1);
+    expect(getPikachuHappiness()).toBe(90);
+    dismissFieldText(r);
+    assertFieldReturnAtR18(r);
+  });
+
+  it('inside each bar run, the other row still shows its drawn bar', () => {
+    const user = softboiledUser(100, 100); const target = softboiledPartyMon(10, 50);
+    const r = openSoftboiledChooser([user, target]);
+    chooseSoftboiledRow(r, 1);
+    r.step(); // the user's first bar frame
+    expect(softboiledPhase()).toBe('user-bar');
+    expect(softboiledRows()[1]).toMatchObject({ shownHp: 10, pixels: staticHpBarPixels(10, 50) });
+    for (let frame = 0; frame < 200 && softboiledPhase() !== 'target-sound'; frame++) r.step();
+    r.step(); // the second heal sound plays and the target's bar takes its first frame
+    expect(softboiledPhase()).toBe('target-bar');
+    expect(softboiledRows()[0]).toMatchObject({ shownHp: 80 });
   });
 
   it('DIG succeeds and enters the checkpoint-03 field return', async () => {
@@ -2427,6 +3029,7 @@ describe('C3 checkpoint-01 field menu through main', () => {
     const r = openFieldMenu(move);
     firstSubmenuAction(r, 'a');
     expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('StartMenu_Pokemon.newBadgeRequiredText');
+    if (move === 'STRENGTH') expect(isStrengthActive()).toBe(false);
     const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
     for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
     expect(box.isWaitingForInput).toBe(true); r.wait(3); r.step('b');
@@ -3154,6 +3757,20 @@ describe('F2 checkpoint-01 Safari Zone through real main frames', () => {
     const r = driver(); r.wait(20);
     expect(Array.from({ length: 7 }, (_, i) => host.startMenu.tiles.at(i + 1, 3)).join('')).toBe('BALL \u00d79');
   });
+
+  it.each(['SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
+    'SafariZoneCenterRestHouse', 'SafariZoneSecretHouse', 'SafariZoneWestRestHouse',
+    'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse'] as const)
+    ('START status shows Safari steps and balls in %s', async mapName => {
+      await host.handleWarpLoad(mapName, 0, { x: 3, y: 4 }); await host.finishFade(); host.state = 'overworld';
+      restoreSafariState(0x0190, 8, 0);
+      host.openStartMenu();
+      const r = driver(); r.wait(20);
+      expect([host.startMenu.tiles.at(1, 1), host.startMenu.tiles.at(2, 1), host.startMenu.tiles.at(3, 1),
+        host.startMenu.tiles.at(4, 1), host.startMenu.tiles.at(5, 1), host.startMenu.tiles.at(6, 1),
+        host.startMenu.tiles.at(7, 1)]).toEqual(['4', '0', '0', '/', '5', '0', '0']);
+      expect(Array.from({ length: 7 }, (_, i) => host.startMenu.tiles.at(i + 1, 3)).join('')).toBe('BALL ×8');
+    });
 
   it('draws the START status only on Safari maps and redraws after the bag returns', async () => {
     restoreSafariState(499, 30, 0);

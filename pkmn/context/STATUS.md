@@ -12,11 +12,10 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Next: Claude briefs F2 checkpoint-02, the rest of the Safari Zone** (note 381 §2: East, North, West, the rest houses, the Secret House and HM03). **checkpoint-01 (the Safari game) is complete and committed** (note 381 §14). **F2 is planned** (note 381, DECISIONS #219); old saves get town-visited flags from their story state (DECISIONS #220, for 05). **F1 is complete** (note 368 §34, DECISIONS #218). Browser looks use `tools/browser-driver.mjs` with a 30-minute cap.
-> Field SOFTBOILED waits for F2 (the user, DECISIONS #207).
-> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 387. Next decision number: 221.
+> **⚠ Next: Claude briefs F2 checkpoint-05 (FLY and the Route 16 Fly House).** Checkpoint-04 (SURF, field SOFTBOILED) is complete: Grok passed both halves (note 381 §35, §36). **Checkpoints 01, 02 and 03 are complete** (§14, §19, §26). Codex's usage was out on 2026-12-25: ask the user who implements 05. **F2 is planned** (note 381, DECISIONS #219); old saves get town-visited flags from their story state (DECISIONS #220, for 05). **F1 is complete** (note 368 §34, DECISIONS #218). Browser looks use `tools/browser-driver.mjs` with a 30-minute cap.
+> Before handing over a Luna or Grok prompt, remind the user to stop their 5173 dev server. Next free note number: 396. Next decision number: 221.
 
-**Last updated:** 2026-12-24 (local) · **Phase:** **F2 (the Safari Zone + HMs) planned** (note 381, DECISIONS #219); checkpoint-01 is next to brief. F1 is complete (note 368, DECISIONS #218; 25 of 36 milestones done). 150 runtime-wired maps, 150 extracted.
+**Last updated:** 2026-12-25 (local) · **Phase:** **F2 (the Safari Zone + HMs) under way** (note 381, DECISIONS #219); checkpoints 01–04 are done; 05 (FLY) is next. F1 is complete (note 368, DECISIONS #218; 25 of 36 milestones done). 161 runtime-wired maps, 161 extracted.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged; 12b2c2's reviewed timing code stays committed and unused.
 
 ---
@@ -44,7 +43,7 @@ co-author line. **Never push** — there is no remote and there must never be on
 
 ## Current phase
 
-**Phase F (Fuchsia + Safari Zone) is under way.** Phases R, V, A, B, C, D and E are complete, and F1 (Routes to Fuchsia + Koga) with them (25 of 36 milestones; `PROJECT.md` → *State*). F2 (the Safari Zone + HMs) is planned (note 381, DECISIONS #219).
+**Phase F (Fuchsia + Safari Zone) is under way.** Phases R, V, A, B, C, D and E are complete, and F1 (Routes to Fuchsia + Koga) with them (25 of 36 milestones; `PROJECT.md` → *State*). F2 (the Safari Zone + HMs) is under way: checkpoints 01–04 are done (note 381, DECISIONS #219).
 The opening's timing work (12b2c2 remainder, units 3–4) is parked to J2 (#171); the simple opening comes after the
 main game (#172, #174).
 
@@ -64,7 +63,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | JSON → `data/`, then `static/` (PNGs, tilemaps, the JSON mirror); counts in the row above. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **F1 closed (2026-12-24).** ROM 10,770/10,770, 500 files; no-ROM 10,044 pass / 726 skip, 473 files passed and 27 skipped. Typecheck and build clean. |
+| Tests | **F2 checkpoint-04 closed, debug Safari step switch added (2026-12-25).** ROM 10,941/10,941, 505 files; no-ROM 10,201 pass / 740 skip, 478 files passed and 27 skipped. Typecheck and build clean. |
 
 ### What the game has today (compacted 2026-12-22)
 
@@ -73,8 +72,8 @@ The detailed per-area table (as of C2, 2026-12-10) moved verbatim to `HISTORY.md
 | Area | State |
 | --- | --- |
 | Runtime | ✅ No ROM (R1b): `static/` only, plain `fetch()`/`<img>`. Vite `publicDir: 'static'`, `appType: 'mpa'`. Runs unfocused (worker ticker, #27). Game Boy rate 59.7275 Hz (#33); `-`/`+` change sim FPS, not the music |
-| Maps | **150 runtime-wired**, Pallet → Pewter → Mt. Moon → Cerulean → Vermilion and the S.S. Anne → Rock Tunnel → Lavender and the Tower → Celadon and the Rocket Hideout → Routes 12 and 16, Route 5's Daycare (E2), Routes 11, 13–15, 17 and 18 to Fuchsia, both paths, and Koga's Gym (F1). Unextracted doors fail safely |
-| Overworld | ✅ The ASM's 2-frame pass (A6), NPC movement and collisions, Pikachu's follow buffer and scripted moves, trainer sight, ledges, warps with the fade to black, CUT/FLASH/DIG/TELEPORT, the bicycle, spinners, tile animation. Cut trees regrow after every battle (Gen 1) |
+| Maps | **161 runtime-wired**, Pallet → Pewter → Mt. Moon → Cerulean → Vermilion and the S.S. Anne → Rock Tunnel → Lavender and the Tower → Celadon and the Rocket Hideout → Routes 12 and 16, Route 5's Daycare (E2), Routes 11, 13–15, 17 and 18 to Fuchsia, both paths, and Koga's Gym (F1), the whole Safari Zone and the Warden's House (F2). Unextracted doors fail safely |
+| Overworld | ✅ The ASM's 2-frame pass (A6), NPC movement and collisions, Pikachu's follow buffer and scripted moves, trainer sight, ledges, warps with the fade to black, CUT/FLASH/DIG/TELEPORT/STRENGTH/SURF, the bicycle, spinners, tile animation. Cut trees regrow after every battle (Gen 1) |
 | Battles | ✅ ASM-ported engine (A5c), audited through checkpoint-11 (note 141); move animations all 202 (#191); the cartridge's `Random`/`BattleRandom` everywhere (note 74) |
 | Text, menus, audio | ✅ Cartridge text programs and timing (A5a/A5b); Mart, bag, PCs, START, SAVE, StatusScreen, Pokédex; 46 music tracks, bank-aware SFX, cries (note 140) |
 | Items | ✅ Hidden items and balls, TMs/HMs, medicine, vitamins, Ethers/Elixers, stones, Rare Candy, Repel, Escape Rope, POKé FLUTE, COIN CASE. OLD/GOOD/SUPER ROD (E2 01, the GOOD ROD gift F1), field PP UP (E2 04), ITEMFINDER, EXP.ALL (F1) |
@@ -117,13 +116,13 @@ The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HIS
 
 ## In progress
 
-**F2 (the Safari Zone + HMs) is planned** (note 381, DECISIONS #219; Claude, 2026-12-24): 01 the Safari game (gate and Center), 02 the rest of the Safari Zone and HM03, 03 the Warden and STRENGTH, 04 SURF and SOFTBOILED, 05 FLY and the Route 16 Fly House, 06 the user's walkthrough. Twelve maps, 150 → 162. The user's answer to §1.7 call 1 is DECISIONS #220: saves made before F2 get their town-visited flags from their story state (05). **F1 is complete** (note 368 §34, DECISIONS #218). Earlier milestones' detail is in their plan notes and in `HISTORY.md` (*Archived STATUS In-progress paragraphs*, *Archived STATUS queue rows*).
+**F2 (the Safari Zone + HMs) is under way** (note 381, DECISIONS #219): 01 the Safari game (gate and Center; done 2026-12-25), 02 the rest of the Safari Zone and HM03 (done 2026-12-25), 03 the Warden and STRENGTH (done 2026-12-25), 04a SURF (done 2026-12-25, note 381 §27-§31), 04b field SOFTBOILED (done 2026-12-25, §32-§36), 05 FLY and the Route 16 Fly House, 06 the user's walkthrough. Twelve maps, 150 → 162. The user's answer to §1.7 call 1 is DECISIONS #220: saves made before F2 get their town-visited flags from their story state (05). **F1 is complete** (note 368 §34, DECISIONS #218). Earlier milestones' detail is in their plan notes and in `HISTORY.md` (*Archived STATUS In-progress paragraphs*, *Archived STATUS queue rows*).
 
 Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - in the field LearnMove, the forget box's bottom border sits under the text box (shared with TMs);
 - Safari Ball's field USE (F2).
 
-Roles (DECISIONS #219, as #217): Claude plans, briefs, checks and commits; Luna (max effort) implements; Grok (medium effort) reviews, with Nemotron when Grok's usage is out; the user relays and does the closing walkthrough. The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-24 from Chrome's storage after F1's closing walkthrough (FuchsiaCity, 6.74 h, ¥118,743, 114 trainers; SHA-256 `3ac99000…`). Agents test on spare ports such as 5179, never 5173.
+Roles (DECISIONS #219, as #217): Claude plans, briefs, checks and commits; Luna (max effort) implements most checkpoints, with Terra (medium or high) or Sol (medium) for a particularly intricate one (the user, 2026-12-25, after trying Sol on high for 04a: fast, but it uses up the Codex limit); Grok (medium effort) reviews, with Nemotron when Grok's usage is out. **For 04b, while Codex's usage is out, Haiku (max) implements and Grok or Nemotron reviews** (the user, 2026-12-25); the user relays and does the closing walkthrough. The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-24 from Chrome's storage after F1's closing walkthrough (FuchsiaCity, 6.74 h, ¥118,743, 114 trainers; SHA-256 `3ac99000…`). Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -140,7 +139,11 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | *Finished F1 rows* | Moved to `HISTORY.md` → *Archived STATUS queue rows: F1 (moved 2026-12-24)*. F1 complete 2026-12-24 (DECISIONS #218). |
 | — | ~~Plan F2: the Safari Zone + HMs~~ | Done 2026-12-24: `notes/381-f2-plan.md`, DECISIONS #219. |
 | — | ~~F2 checkpoint-01: the Safari game~~ | Done 2026-12-25 (note 381 §4–§14, prompts 382–386). Claude fixed the re-review's finding and a softlock directly (§14). |
-| 1 | **F2 checkpoint-02: the rest of the Safari Zone** (to brief) | Note 381 §2: East, North, West, the four rest houses, the Secret House, the items, the GOLD TEETH, HM03. |
+| — | ~~F2 checkpoint-02: the rest of the Safari Zone~~ | Done 2026-12-25 (note 381 §15–§19, prompts 387–388). |
+| — | ~~F2 checkpoint-03: the Warden and STRENGTH~~ | Done 2026-12-25 (note 381 §20–§26, prompts 389–391). Claude fixed the dust's layer and height directly (§24). |
+| — | ~~F2 checkpoint-04a: SURF~~ | Done 2026-12-25 (note 381 §27–§31, prompts 392–393; Sol). Grok passed it (§35). |
+| — | ~~F2 checkpoint-04b: field SOFTBOILED~~ | Done 2026-12-25 (note 381 §32–§36, prompts 394–395; Haiku max). Grok passed it (§35). |
+| 1 | **F2 checkpoint-05: FLY and the Route 16 Fly House** (Claude briefs it) | Note 381 §1.5, §3. DECISIONS #220: old saves' town-visited flags. |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
 | — | **Parked to J2** | PCM crackle fix (#173); opening 12b2c2 timing remainder (#171). |
@@ -227,6 +230,96 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
+### 2026-12-25 - Debug panel: Safari step limit switch (Claude)
+
+- At the user's request, the debug panel has a "Safari step limit" button under No-Clip. OFF freezes `wSafariSteps` and never ends the game on steps, even at 0; the ball limit still applies. It isn't saved, so a reload turns the limit back on.
+- The switch lives in `events.ts` beside the step counter (`isSafariStepsFrozen`), and `safariZoneCheckStep` reads it. Importing `debug.ts` from the story code pulls in the whole app and breaks 39 test files.
+- Gates: typecheck; no-ROM 10,201 pass / 740 skip; ROM 10,941/10,941, 505 files; build 381 modules. Next: unchanged, Claude briefs 05 (FLY).
+
+### 2026-12-25 - F2 checkpoint-04 closed (Claude)
+
+- Grok reviewed 04a (SURF) and 04b (field SOFTBOILED) together: PASS for both, eight mutations caught, gates equal to Claude's (note 381 §35).
+- Its two low notes (§36): one frame of music before the field's heal sound is parked to J2; the ledge hop at a walk-off can't happen. No code changed.
+- Next: Claude briefs 05 (FLY and the Route 16 Fly House). The user stopped here for the day.
+
+### 2026-12-25 - F2 checkpoint-04b checked (Claude)
+
+- Haiku (max) implemented prompt 394 (note 381 §33) in about 50 minutes: field SOFTBOILED, 15 tests, all gates green. Claude accepted it (§34).
+- Claude fixed three things directly: the first heal sound no longer waits 17 frames for the A press (the brief was wrong; the bag's and the battle's POTIONs had the same wait), the hollow cursor on the way back, and missing live tests. Four mutations caught.
+- Gates: typecheck clean; no-ROM 10,200 pass / 740 skip; ROM 10,940/10,940, 505 files; build 381 modules; diff check clean. Committed.
+- Next: the user hands prompt 395 to Grok (04a and 04b together).
+
+### 2026-12-25 - F2 checkpoint-04a closed, 04b briefed (Claude)
+
+- Sol's fix round (note 381 §30) answers all seven findings. Claude read it against the ASM, probed it live and accepted it (§31).
+- Claude fixed the leftovers directly: the selected icon bobbing during the A sound, one indent, and two tests that couldn't fail. Five mutations caught.
+- Gates: typecheck clean; no-ROM 10,181 pass / 740 skip; ROM 10,921/10,921, 504 files; build 379 modules; diff check clean. Committed.
+- Codex's usage is out: Haiku (max) implements 04b (the user), then Grok or Nemotron reviews 04a and 04b together. Wrote §32 and prompt 394. Next: Haiku runs prompt 394.
+
+### 2026-12-25 - F2 checkpoint-04a checked (Claude)
+
+- Sol (high effort) implemented prompt 392 (note 381 §28) and reported BLOCKED. It isn't: Route 4's LASS is reachable by land from Cerulean's island, and the errands it left unverified all work in a live run (§29.2).
+- Seven findings (§29.1). The visible one: after a map crossing, a battle or CONTINUE on the water, Pikachu appears on the shore during the get-off step. Also three missing waits and live tests that stop short.
+- Gates rerun and matching: typecheck clean; no-ROM 10,156 pass / 740 skip; ROM 10,896/10,896, 504 files; build 379 modules. Claude changed no code.
+- Uncommitted. Next: the user hands prompt 393 to Sol, then Claude checks it and writes Grok's review prompt.
+
+### 2026-12-25 - F2 checkpoint-04a briefed (Claude)
+
+- Split checkpoint-04: 04a is SURF, 04b is field SOFTBOILED. Wrote note 381 §27 from the ASM and prompt 392 for Luna. No new map.
+- Corrected the plan: Pallet -> Route 21 opens with SURF, because Route 21 is already extracted with its trainers (Cinnabar stays closed until H1). `MUSIC_SURFING_PIKACHU` belongs to the minigame only. "There's no place to get off!" closes the menu.
+- Searched the real blocks for what SURF opens (§27.8), and ran the water tile-pair routine over the ROM bytes.
+- No code changed and no tests run. Next: the user hands prompt 392 to Luna.
+
+### 2026-12-25 - F2 checkpoint-03 closed (Claude)
+
+- Grok passed it (note 381 §25) with two low notes. The first is right but can't happen in the Warden's House: after a battle the cartridge forgets the held keys before the first boulder check, and the port doesn't. Deferred to H1 (Seafoam), with a test (`notes/57`).
+- No code changed after Grok's gates: typecheck clean; no-ROM 10,133 pass / 739 skip; ROM 10,872/10,872, 503 files; build 379 modules; diff check clean.
+- Moved the F2 entries of 2026-12-24 to `HISTORY.md`. Committed. Next: Claude briefs checkpoint-04 (SURF and SOFTBOILED).
+
+### 2026-12-25 - F2 checkpoint-03's fix round checked (Claude)
+
+- Luna's fix round (note 381 §23) got the dust's length, the single push attempt and the face-player bit right. The smoke was still drawn over the boulder, and 4 px too low; its tests checked helpers, not what `main.ts` draws.
+- Claude fixed those two directly (§24) and added a pixel test through the real `main.ts`, plus a live test of standing still and then pressing. Four mutations caught.
+- Gates: typecheck clean; no-ROM 10,133 pass / 739 skip; ROM 10,872/10,872, 503 files; build 379 modules; diff check clean.
+- Uncommitted. Next: the user hands prompt 391 to Grok, then Claude closes out and commits.
+
+### 2026-12-25 - F2 checkpoint-03 checked: a fix round is needed (Claude)
+
+- Luna implemented prompt 389 (note 381 §21): the Warden's House, the GOLD TEETH, HM04, field STRENGTH and boulder pushing. The logic matches the ASM.
+- Sent back for the dust (§22): drawn 8 px right and 16 px low, over the boulder instead of behind it, and 8 frames short (the brief missed those frames). Also three low items: a second push attempt when a map script resumes, the face-player bit, and test gaps.
+- Gates rerun by Claude, matching the report: typecheck clean; no-ROM 10,127 pass / 739 skip; ROM 10,866/10,866, 503 files; build 379 modules; diff check clean.
+- Uncommitted; Claude changed no code. Next: the user hands prompt 390 to Luna, then Claude checks it and writes Grok's review prompt.
+
+### 2026-12-25 - F2 checkpoint-03 briefed (Claude)
+
+- Wrote note 381 §20 from the ASM and prompt 389 for Luna: the Warden's House (160 → 161 maps), the GOLD TEETH, HM04, field STRENGTH and general boulder pushing.
+- Corrected the plan: "The WARDEN popped in his teeth!" is shown, because the text before it has no `text_end`.
+- Searched the house's real blocks: the RARE CANDY can't be reached without a push; the shortest solution is one push right from (7,4).
+- No code changed after checkpoint-02's commit (`a3ca3f5`). Next: the user hands prompt 389 to Luna.
+
+### 2026-12-25 - F2 checkpoint-02 closed (Claude)
+
+- Grok passed it (note 381 §18). Its first note (a held DOWN goes back out of a house) is what the cartridge does: the outside door's step sets `BIT_STANDING_ON_WARP` and nothing clears it (§19).
+- Added the two tests its missed mutations asked for: HM03's name in the received text, and the game over on the forced step out of a house.
+- Gates: typecheck clean; no-ROM 10,108 pass / 736 skip; ROM 10,844/10,844, 501 files; build 376 modules; diff check clean.
+- Moved the F1 entries of 2026-12-24 to `HISTORY.md`. Committed. Next: checkpoint-03's brief.
+
+### 2026-12-25 - F2 checkpoint-02 checked before review (Claude)
+
+- Luna implemented prompt 387 (note 381 §16): eight maps, ten balls, the hidden REVIVE, HM03. Claude checked it against pret and accepted it (§17). No production code changed in the check.
+- Overruled one of Luna's corrections: leaving a Safari house does force a counted step down (FOREST door `$3a`). The engine already did it; there is now a test for all five houses, and the doc is corrected.
+- Restored the text census that a too-wide fixture pattern had loosened (four battle texts counted as map texts).
+- Ran the three §15.7 mutations Luna hadn't; all caught.
+- Gates: typecheck clean; no-ROM 10,107 pass / 736 skip; ROM 10,843/10,843, 501 files; build 376 modules; diff check clean.
+- Uncommitted. Next: the user hands prompt 388 to Grok.
+
+### 2026-12-25 - F2 checkpoint-02 briefed (Claude)
+
+- Wrote note 381 §15 from the ASM and prompt 387 for Luna: Safari Zone East, North and West, the four rest houses and the Secret House (152 → 160 maps), ten balls, the hidden REVIVE and HM03.
+- Claude searched the areas' real blocks for foot routes (§15.1). The Secret House is 287 steps from the entrance and as far back, so a straight HM03 run ends with the PA. The Center has no foot path to West. The Center's NUGGET needs SURF, so it goes to 04 (`notes/57`).
+- Fixed stale lines: this file's status, map and test rows, `PROJECT.md`, `CONVENTIONS.md`'s baseline, and `PLAN.md`'s "600 steps" (the cartridge sets 502).
+- No code changed and no tests run. Next: the user hands prompt 387 to Luna.
+
 ### 2026-12-25 - F2 checkpoint-01 closed out (Claude)
 
 - Grok's re-review (note 381 §13) failed it on one finding: a held UP warped the entry on the second step. At the user's request, Claude fixed it directly instead of running a third Luna/Grok round.
@@ -241,97 +334,3 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Deferred to the Seafoam checkpoint's brief: `BIT_FORCED_WARP` (only Seafoam B3F sets it), which isn't modelled yet.
 - Gates: typecheck clean; no-ROM 10,084 pass / 728 skip; ROM 10,812/10,812, 501 files; build 375 modules; diff check clean.
 - Prompt 386 for Grok's re-review (appends §13). Then Claude closes out and commits.
-
-### 2026-12-24 - F2 checkpoint-01 review checked (Claude)
-
-- Grok's review (note 381 §9) failed checkpoint-01 on three findings. Claude confirmed all three against the ASM (§10):
-  - `CheckWarpsNoCollision` re-reads `Joypad` under `wJoyIgnore`, so the entry warps on the third press's collision (with a bump), not the second step. Claude's §6.1 mechanism was wrong; the 500 count was right. Luna's gate-only `safariGateSimulation` hid it.
-  - The leaving-early NO leaves the gate script at 6 until the next visit; after a CONTINUE, the question isn't asked (a cartridge quirk to keep).
-  - `SafariZoneLowCostText1` prints into the open box.
-- Lows to fix: TELEPORT has no Safari reset; a unit test for the 29 cap; `wJoyIgnore` order at (3,2).
-- Deferred to each town's checkpoint: the Escape Rope rows for Cinnabar, Indigo Plateau and Saffron.
-- Prompt 385 for Luna, with a rule against map-name special cases in engine code. Next: Luna, then Grok re-reviews.
-
-### 2026-12-24 - F2 checkpoint-01 fix round checked (Claude)
-
-- Luna's four fixes accepted (note 381 §7–§8). Her BLOCKED was the known 1 ms render-timing flake, which passed in Claude's full run.
-- Her pushPlayer audit found the S.S. Anne Dock departure also crosses a warp, which corrects §6.1; its existing test still passes.
-- Claude replaced her `SafariZoneGate` map-name check on the collision warp with the cartridge's general rule: `ExtraWarpCheck` function 1 or 2 by tileset, through `usesFunction1WarpCheck()`. Inverting the choice fails the leaving-early NO test.
-- Gates: typecheck clean; no-ROM 10,079 pass / 728 skip; ROM 10,807/10,807, 501 files; build 375 modules; diff check clean.
-- Next: Grok reviews from prompt 384.
-
-### 2026-12-24 - F2 checkpoint-01 checked before review (Claude)
-
-- Luna's checkpoint-01 PASS (note 381 §5) reproduced: typecheck clean, ROM 10,805/10,805 in 501 files, no-ROM 10,077 pass / 728 skip. Her work is uncommitted.
-- Note 381 §6 lists four ASM departures, sent back with prompt 383 before Grok's review:
-  - `WarpFound2` sets `BIT_STANDING_ON_DOOR` on every warp, and `PlayerStepOutFromDoor` cancels the leftover simulated presses on a square that isn't a door, so the third entry press never runs and arrival is 500 (the port arrives at 499);
-  - the one-press "Good Luck!" step collides with the edge and warps through `CheckWarpsCollision` with no counted step;
-  - the fourth ¥0 attempt prints Text8 before the free-ball text;
-  - `SafariZoneGameOver` doesn't turn the player before the warp.
-- The brief was wrong on the "Good Luck!" count, and right on 500 but for the wrong reason.
-
-### 2026-12-24 - F2 checkpoint-01 briefed (Claude)
-
-- Wrote note 381 §4 from the ASM and prompt 382 for Luna: SafariZoneGate (`$9C`) and SafariZoneCenter (`$DC`), 150 → 152. Corrections to the plan: the START box shows on `$D9`–`$E1` (not the gate) and Safari battles happen on `$D9`–`$DC`, which `battle_init.ts:66` already tests; `SafariZoneCheckSteps` runs on simulated steps too (likely how 502 becomes the "/500" on arrival; Luna proves it); the gate trigger's index is 1-based (the step right is at (3,2)); the blackout zeroes event byte `$49` (both Safari events); the Escape Rope and DIG end the game; the Escape Rope table lacks Fuchsia's row (19,28); the PA plays through D3's `playMusicSfx`. `wNextSafariZoneGateScript` isn't saved. Next: the user relays prompt 382 to Luna.
-
-### 2026-12-24 - F2 planned (Claude)
-
-- Read the ASM for the Safari Zone, the three HM houses, STRENGTH, SURF, FLY and SOFTBOILED, and checked the port: the Safari battle is already ported but never selected (`battle_bridge.ts:169`); water encounters, the surfing music and the seel, bird and boulder sprites exist; the Safari game, boulder pushing, water movement, the FLY map and animations, field SOFTBOILED and the town-visited flags don't. Wrote note 381 (DECISIONS #219): twelve maps, 150 → 162; five checkpoints and the walkthrough. Yellow's low-cost Safari admission (under ¥500, and the ¥0 refusal count kept in `wSafariSteps`) is in 01. The user chose the recommendation on town-visited flags for old saves (DECISIONS #220): they come from the save's story state, once, in 05. Next: brief checkpoint-01.
-
-### 2026-12-24 - F1 walkthrough passed; F1 complete (user, Claude)
-
-- The user's walkthrough passed: both paths to Fuchsia, the GOOD ROD, Koga and the Soul Badge, the gate binoculars and the city. The five findings were fixed the same day (note 368 §29–§33). F1 is complete (§34, DECISIONS #218): 25 of 36 milestones. F1's queue rows and the session entries from 2026-12-23 back moved to HISTORY. Next: plan F2 (the Safari Zone + HMs).
-
-### 2026-12-24 - F1: text boxes no longer empty after the ARTICUNO binoculars (Claude)
-
-- After Route 15's left binoculars, the Fuchsia Gambler's box opened empty and locked the game. The binocular routine clears `hAutoBGTransferEnabled` (ported faithfully), and `DisplayTextIDInit` turns it back on for the next text (`display_text_id_init.asm:75-76`); the port's `TextBox.opening` never did. Fixed there (note 368 §33). The Route 15 live test now continues to the right binoculars and checks the transfer flag and the box's dark text pixels; each check alone fails without the fix. Gates: typecheck; no-ROM 10,044 pass / 726 skip; ROM 10,770/10,770; build. Next: the user resumes the F1 walkthrough.
-
-### 2026-12-24 - F1: ARTICUNO's binocular picture unscrambled mid-walkthrough (Claude)
-
-- Route 15 Gate 2F's left binoculars showed ARTICUNO scrambled: the pop-up hardcoded `dimensions: 0x66`, but the sprite is 7×7 tiles, so the renderer strode the sheet wrong. Fixed to `0x77` (note 368 §32). New `story/mon_sprite_popup_pictures.test.ts` checks all five pop-ups against their PNGs; the Route 15 pixel test, which had copied `0x66`, now uses the live command's picture. Gates: typecheck; no-ROM 10,044 pass / 726 skip; ROM 10,770/10,770; build. Next: the user resumes the F1 walkthrough.
-
-### 2026-12-24 - F1: the upstairs binoculars' text box fixed mid-walkthrough (Claude)
-
-- The user pressed A at Route 12 Gate 2F's binoculars: the player locked and nothing showed. E1's shared `GateUpstairsScript_PrintIfFacingUp` printed with `box: 'keep'`, but the routine calls `PrintText`, which opens its own `MESSAGE_BOX` even where `DisableAutoTextBoxDrawing` skips the first border; on those maps no box existed, so nothing was drawn. All ten upstairs binoculars were affected (not Route 15's hidden left one). Fixed (note 368 §31): `box: 'new'`. Three test files had asserted the text was borderless from the buffer alone; they now require the border, and the Route 16 test checks the box's pixels. Mutation (`'keep'`) fails four tests. Gates: typecheck; no-ROM 10,044 pass / 726 skip; ROM 10,770/10,770; build. Next: the user resumes the F1 walkthrough.
-
-### 2026-12-24 - Debug panel: five story reset buttons removed (Claude)
-
-- At the user's request, removed Reset Cerulean rival/Rocket, Reset Misty, Reset Nugget Bridge, Reset Route 25 and Reset Bill's event from `debug.ts`, with `main.ts`'s three reset callbacks and the two debug-only helpers (`resetCeruleanEncounter`, `resetBillsEventForDebug`) and their two tests. The user also asked for a switch to stop Safari Zone step counting, then dropped it: the Safari Zone's field side is F2's and isn't ported yet. Gates: typecheck; no-ROM 10,044 pass / 726 skip, 472 files passed, 27 skipped; ROM 10,770/10,770, 499 files; build. Next: the user resumes the F1 walkthrough.
-
-### 2026-12-24 - F1: the fishing pose's colours fixed mid-walkthrough (Claude)
-
-- The user saw Red's lower half turn green while fishing in Fuchsia. `loadFishingVisualAssets` coloured the fishing tiles once at startup, while Red's sheets are re-coloured on every map load, so the pasted lower half kept the startup palette. Fixed (note 368 §30): `Player.loadSprite` loads the fishing tiles with Red's sheets, in the same palette. New `overworld/fishing_visual.test.ts` checks every pasted pixel against each map's palette across three warps; the load-once guard back fails it. Gates: typecheck; no-ROM 10,041 pass / 726 skip, 472 files passed, 27 skipped; ROM 10,767/10,767, 499 files; build. Next: the user resumes the F1 walkthrough.
-
-### 2026-12-24 - F1: Cycling Road bike speed fixed mid-walkthrough (Claude)
-
-- The user found Route 17's bikers walking past them and off the map, and the bike stopping on nothing. Their save held `playerX` 258, two pixels off the grid. Cause: `DoBikeSpeedup` read the live keyboard every pass, where the cartridge reads `hJoyHeld`, written only between steps (`home/overworld.asm:45-53`). Changing LEFT/RIGHT/UP mid-step on Route 17 changed the step's speed partway and left the player off the grid; trainer walk-up counts then wrap (0x22 → 33 steps). Fixed (note 368 §29): `input.ts` latches `hJoyHeld` at each read (`joyHeldAtRead`); `player.ts` uses it; `loadSavedGame` rounds the saved position to whole squares, which repairs the user's save (replayed: biker 5 walks up one step). Five main-loop tests in `main_route17.test.ts`; both mutations caught. Gates: typecheck; no-ROM 10,040 pass / 726 skip; ROM 10,766/10,766; build. Next: the user resumes the F1 walkthrough.
-
-### 2026-12-24 - F1 checkpoint-05 closed (Claude)
-
-- Grok passed checkpoint-05 with no findings (note 368 §27): the map, the 36 invisible walls, 128 reachable squares, the 43-step path, the six trainers, Koga's win/loss/full-bag/re-talk, the Soul Badge's Speed boost under the DEFENSE text, and §26.1's live guide/statue test. Six mutations caught; restore hash matched. Gates (Grok, same tree as Claude's §26.1 run): typecheck; no-ROM 10,035 pass / 726 skip, 471 files passed, 27 skipped; ROM 10,761/10,761, 498 files; build. 150 maps. Closed in §28; baselines updated in CLAUDE.md, PROJECT and CONVENTIONS. Next: checkpoint-06, the user's closing walkthrough of F1.
-
-### 2026-12-24 - F1 checkpoint-05 implemented, review prompt written (Luna, Claude)
-
-- Luna implemented Koga's Gym (note 368 §26): FuchsiaGym (150 maps), 36 blocked floor-looking cells, 128 reachable squares, a 43-step path to Koga, the six trainers, Koga's win/loss/full-bag/re-talk paths, the Soul Badge (Speed, trainer card, obedience cap, SURF seam), Pikachu's GYMLEADER event; ten mutations caught. She reported BLOCKED: her live guide/statue probe never printed, and she removed it. Claude found the cause: it tapped A on even frames only, which the 2-frame overworld pass never reads (the same probe failed at Koga too). Claude added the live test with a held A, both branches, statue bindings checked; two mutations caught (§26.1). Gates (Claude): typecheck; no-ROM 10,035 pass / 726 skip, 471 files passed, 27 skipped; ROM 10,761/10,761, 498 files; build 374 modules. Wrote Grok's prompt 380. Uncommitted until the close. Next: the user hands prompt 380 to Grok.
-
-### 2026-12-24 - F1 checkpoint-05 briefed (Claude)
-
-- Wrote note 368 §25 from the ASM: FuchsiaGym `$9D` (149 → 150 maps), four jugglers and two tamers with their sight ranges and AI, the gym guide, Koga (VENONAT ×3, VENOMOTH; `wGymLeaderNo` 5), the post-battle win/loss/full-bag paths and the TM06 re-talk on Erika's pattern, the invisible walls to report. Two corrections to §1.5: the Soul Badge boosts Speed (`core.asm:6639-6661`, bits 0/2/4/6) while Koga's text says DEFENSE, a Gen 1 quirk kept; and the Gym has two statues (3,15)/(6,15). SURF's field use stays on its seam. Prompt 379 for Luna. No code changed. Next: the user hands prompt 379 to Luna.
-
-### 2026-12-24 - F1 checkpoint-04b closed (Claude)
-
-- Grok passed checkpoint-04b (note 368 §23). He found that Luna's out-of-brief multi-hit fix closed a live crash: with no bindings, any multi-hit move that didn't KO threw `missing text binding`. One low, fixed by Claude (§24): a missing or rejected save cleared the bit at the main menu, where the cartridge skips `TryLoadSaveFile` and leaves the byte alone; `restoreSavedSettings` now assigns it only from a version-2 record, and the no-save test expects that (the old line fails it). Gates (Claude, after the fix): typecheck; no-ROM 10,012 pass / 724 skip, 468 files passed, 27 skipped; ROM 10,736/10,736, 495 files; build. 149 maps. Next: brief checkpoint-05 (Koga's Gym).
-
-### 2026-12-24 - F1 checkpoint-04b implemented; review prompt (Claude)
-
-- Luna implemented checkpoint-04b (note 368 §22): 149 maps, Route 18 and both gate floors, one parameterized gate script shared with Route 16, SPIKE, Route 18's forced squares, the main menu assigning the bit from a valid save, Pikachu back at spawn state 4 after a gate's dismount, Fuchsia's west edge (no reachable water; fishing waits for Route 19). Outside the brief she fixed `MultiHitText`/`HitXTimesText` getting no hit count (`battle_execute.ts:192`); Grok is asked to check it. Gates (Luna): typecheck; no-ROM 10,012 pass / 724 skip, 468 files passed, 27 skipped; ROM 10,736/10,736, 495 files; build. Claude: typecheck and six touched test files, 320/320. Wrote Grok's prompt 378. Uncommitted until the close. Next: the user hands prompt 378 to Grok.
-
-### 2026-12-24 - F1 checkpoint-04b: Luna blocked; ruled (Claude)
-
-- Luna stopped on §21.6a's stop condition before any code: `wStatusFlags6` bits 0 (game timer) and 1 (debug) can be saved set. My wording was loose. Ruled in note 368 §21.13: model bit 5 only; bit 0 carried into NEW GAME (play time and the VBlank `Random` carry during Oak's speech) is below what a player notices and goes to J2 (`notes/57`); bit 1 is cleared by `StartNewGame`. Her tree is back to its prior state. Next: the user tells Luna to resume prompt 377 with §21.13.
-
-### 2026-12-24 - F1 checkpoint-04b briefed (Claude)
-
-- Wrote note 368 §21 from the ASM: Route 18 and both gate floors (146 → 149 maps), the three bird keepers, two signs, no hidden items, the EAST_WEST sprite split at x 34; Route 18 Gate 1F's clear and guard stops (4,3)–(4,6), to share E1's Route 16 gate script; the cook's SPIKE (index 5; §1.1 had a youngster) and both binoculars; Route 18's forced squares; Route 17 south and Fuchsia west opened, with the water check re-run from the west. Carry-ins: the main menu assigns the bit from a valid save as `TryLoadSaveFile` does (`PrepareOakSpeech` keeps `wStatusFlags6`; `hTileAnimations` is zeroed by `OakSpeech`), and Pikachu's return at spawn state 4 after the gate's dismount. Prompt 377 for Luna. Fixed stale map and test counts in STATUS, PROJECT and CONVENTIONS. No code changed. Next: the user hands prompt 377 to Luna.
-
-_Older session entries are in `HISTORY.md` → *Recent session archive*._

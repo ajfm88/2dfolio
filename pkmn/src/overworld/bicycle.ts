@@ -33,6 +33,7 @@ let alwaysOnBike = false;
 
 export function getWalkBikeSurfState(): WalkBikeSurfState { return walkBikeSurfState; }
 export function isBikeRiding(): boolean { return walkBikeSurfState === 1; }
+export function isBikeOrSurfing(): boolean { return walkBikeSurfState !== 0; }
 export function setWalkBikeSurfState(state: WalkBikeSurfState): void { walkBikeSurfState = state; }
 /** BIT_ALWAYS_ON_BIKE (bit 5 of wStatusFlags6); independent of whether the bike is currently drawn. */
 export function isAlwaysOnBike(): boolean { return alwaysOnBike; }
@@ -68,13 +69,19 @@ export function isNoBikingMusicMap(mapName: string): boolean {
 }
 
 /** LoadPlayerSpriteGraphics silently clears biking on any other map tileset. */
-export function dismountBikeOnMap(mapName: string, tileset: string): boolean {
+export function dismountBikeOnMap(mapName: string, tileset: string, hasTileAnimation: boolean): boolean {
+  if (walkBikeSurfState === 2) {
+    if (!hasTileAnimation) {
+      setWalkBikeSurfState(0);
+      return true;
+    }
+  }
   if (!isBikeRiding() || isBikeRidingAllowed(mapName, tileset)) return false;
   setWalkBikeSurfState(0);
   return true;
 }
 
-/** ItemUseBicycle's branch order. Surf state 2 is outside this checkpoint. */
+/** ItemUseBicycle's branch order. Surf state 2 always refuses Bicycle USE. */
 export function bicycleUseOutcome(input: {
   state: WalkBikeSurfState | 2;
   inBattle: boolean;

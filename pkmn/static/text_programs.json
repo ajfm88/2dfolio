@@ -352,6 +352,12 @@
         "program": "_BootedUpTMText"
       }
     ],
+    "BoulderText": [
+      {
+        "op": "far",
+        "program": "_BoulderText"
+      }
+    ],
     "BoxFullCannotThrowBallText": [
       {
         "op": "far",
@@ -1774,6 +1780,18 @@
       {
         "op": "far",
         "program": "_CriticalHitText"
+      }
+    ],
+    "CurrentTooFastText": [
+      {
+        "op": "far",
+        "program": "_CurrentTooFastText"
+      }
+    ],
+    "CyclingIsFunText": [
+      {
+        "op": "far",
+        "program": "_CyclingIsFunText"
       }
     ],
     "DaycareGentlemanAllRightThenText": [
@@ -4218,6 +4236,12 @@
       {
         "op": "far",
         "program": "_NoRunningText"
+      }
+    ],
+    "NoSurfingHereText": [
+      {
+        "op": "far",
+        "program": "_NoSurfingHereText"
       }
     ],
     "NoTrade1Text": [
@@ -10056,6 +10080,18 @@
         "program": "_SafariZoneAngryText"
       }
     ],
+    "SafariZoneCenterRestHouseGirlText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneCenterRestHouseGirlText"
+      }
+    ],
+    "SafariZoneCenterRestHouseScientistText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneCenterRestHouseScientistText"
+      }
+    ],
     "SafariZoneCenterRestHouseSignText": [
       {
         "op": "far",
@@ -10066,6 +10102,42 @@
       {
         "op": "far",
         "program": "_SafariZoneCenterTrainerTipsSignText"
+      }
+    ],
+    "SafariZoneEastRestHouseRockerText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneEastRestHouseRockerText"
+      }
+    ],
+    "SafariZoneEastRestHouseScientistText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneEastRestHouseScientistText"
+      }
+    ],
+    "SafariZoneEastRestHouseSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneEastRestHouseSignText"
+      }
+    ],
+    "SafariZoneEastRestHouseSilphWorkerMText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneEastRestHouseSilphWorkerMText"
+      }
+    ],
+    "SafariZoneEastSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneEastSignText"
+      }
+    ],
+    "SafariZoneEastTrainerTipsText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneEastTrainerTipsText"
       }
     ],
     "SafariZoneEatingText": [
@@ -10215,6 +10287,124 @@
       {
         "op": "far",
         "program": "_SafariZoneLowCostText8"
+      }
+    ],
+    "SafariZoneNorthRestHouseGentlemanText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthRestHouseGentlemanText"
+      }
+    ],
+    "SafariZoneNorthRestHouseSafariZoneWorkerText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthRestHouseSafariZoneWorkerText"
+      }
+    ],
+    "SafariZoneNorthRestHouseScientistText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthRestHouseScientistText"
+      }
+    ],
+    "SafariZoneNorthRestHouseSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthRestHouseSignText"
+      }
+    ],
+    "SafariZoneNorthSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthSignText"
+      }
+    ],
+    "SafariZoneNorthTrainerTips1Text": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthTrainerTips1Text"
+      }
+    ],
+    "SafariZoneNorthTrainerTips2Text": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthTrainerTips2Text"
+      }
+    ],
+    "SafariZoneNorthTrainerTips3Text": [
+      {
+        "op": "far",
+        "program": "_SafariZoneNorthTrainerTips3Text"
+      }
+    ],
+    "SafariZoneSecretHouseFishingGuruHM03ExplanationText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneSecretHouseFishingGuruHM03ExplanationText"
+      }
+    ],
+    "SafariZoneSecretHouseFishingGuruHM03NoRoomText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneSecretHouseFishingGuruHM03NoRoomText"
+      }
+    ],
+    "SafariZoneSecretHouseFishingGuruReceivedHM03Text": [
+      {
+        "op": "far",
+        "program": "_SafariZoneSecretHouseFishingGuruReceivedHM03Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "SafariZoneSecretHouseFishingGuruYouHaveWonText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneSecretHouseFishingGuruYouHaveWonText"
+      }
+    ],
+    "SafariZoneWestFindWardensTeethSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestFindWardensTeethSignText"
+      }
+    ],
+    "SafariZoneWestRestHouseCooltrainerMText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestRestHouseCooltrainerMText"
+      }
+    ],
+    "SafariZoneWestRestHouseScientistText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestRestHouseScientistText"
+      }
+    ],
+    "SafariZoneWestRestHouseSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestRestHouseSignText"
+      }
+    ],
+    "SafariZoneWestRestHouseSilphWorkerFText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestRestHouseSilphWorkerFText"
+      }
+    ],
+    "SafariZoneWestSignText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestSignText"
+      }
+    ],
+    "SafariZoneWestTrainerTipsText": [
+      {
+        "op": "far",
+        "program": "_SafariZoneWestTrainerTipsText"
       }
     ],
     "SaffronGateGuardGeeImThirstyText": [
@@ -10415,6 +10605,18 @@
       {
         "op": "far",
         "program": "_SuperEffectiveText"
+      }
+    ],
+    "SurfingGotOnText": [
+      {
+        "op": "far",
+        "program": "_SurfingGotOnText"
+      }
+    ],
+    "SurfingNoPlaceToGetOffText": [
+      {
+        "op": "far",
+        "program": "_SurfingNoPlaceToGetOffText"
       }
     ],
     "SwitchOnText": [
@@ -11624,6 +11826,94 @@
         "program": "_WannaTrade3Text"
       }
     ],
+    "WardensHouseDisplayMerchandiseText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseDisplayMerchandiseText"
+      }
+    ],
+    "WardensHouseDisplayPhotosAndFossilsText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseDisplayPhotosAndFossilsText"
+      }
+    ],
+    "WardensHouseDisplayText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "WardensHouseWardenGaveTheGoldTeethText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenGaveTheGoldTeethText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenTeethPoppedInHisTeethText"
+      }
+    ],
+    "WardensHouseWardenGibberish1Text": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenGibberish1Text"
+      }
+    ],
+    "WardensHouseWardenGibberish2Text": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenGibberish2Text"
+      }
+    ],
+    "WardensHouseWardenGibberish3Text": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenGibberish3Text"
+      }
+    ],
+    "WardensHouseWardenHM04ExplanationText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenHM04ExplanationText"
+      }
+    ],
+    "WardensHouseWardenHM04NoRoomText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenHM04NoRoomText"
+      }
+    ],
+    "WardensHouseWardenReceivedHM04Text": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenReceivedHM04Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "WardensHouseWardenTeethPoppedInHisTeethText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenTeethPoppedInHisTeethText"
+      }
+    ],
+    "WardensHouseWardenText": [
+      {
+        "op": "asm"
+      }
+    ],
+    "WardensHouseWardenThanksText": [
+      {
+        "op": "far",
+        "program": "_WardensHouseWardenThanksText"
+      }
+    ],
     "WasBlownAwayText": [
       {
         "op": "far",
@@ -12189,6 +12479,12 @@
         "text": "Booted up a TM!<PROMPT>"
       }
     ],
+    "_BoulderText": [
+      {
+        "op": "text",
+        "text": "This requires\nSTRENGTH to move!<DONE>"
+      }
+    ],
     "_BoxFullCannotThrowBallText": [
       {
         "op": "text",
@@ -12233,6 +12529,16 @@
       {
         "op": "text",
         "text": "But, it failed! <PROMPT>"
+      }
+    ],
+    "_CanMoveBouldersText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": " can\nmove boulders.<PROMPT>"
       }
     ],
     "_CannotFlyHereText": [
@@ -13619,6 +13925,18 @@
       {
         "op": "text",
         "text": "Critical hit!<PROMPT>"
+      }
+    ],
+    "_CurrentTooFastText": [
+      {
+        "op": "text",
+        "text": "The current is\nmuch too fast!<PROMPT>"
+      }
+    ],
+    "_CyclingIsFunText": [
+      {
+        "op": "text",
+        "text": "Cycling is fun!\nForget SURFing!<PROMPT>"
       }
     ],
     "_DaycareGentlemanAllRightThenText": [
@@ -16504,6 +16822,20 @@
       {
         "op": "text",
         "text": "No! There's no\nrunning from a\ntrainer battle!<PROMPT>"
+      }
+    ],
+    "_NoSurfingHereText": [
+      {
+        "op": "text",
+        "text": "No SURFing on\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": " here!<PROMPT>"
       }
     ],
     "_NoTrade1Text": [
@@ -22406,6 +22738,18 @@
         "text": "\nis angry!<PROMPT>"
       }
     ],
+    "_SafariZoneCenterRestHouseGirlText": [
+      {
+        "op": "text",
+        "text": "SARA: Where did\nmy boy friend,\nERIK, go?<DONE>"
+      }
+    ],
+    "_SafariZoneCenterRestHouseScientistText": [
+      {
+        "op": "text",
+        "text": "I'm catching\nPOKéMON to take\nhome as gifts!<DONE>"
+      }
+    ],
     "_SafariZoneCenterRestHouseSignText": [
       {
         "op": "text",
@@ -22416,6 +22760,42 @@
       {
         "op": "text",
         "text": "TRAINER TIPS\fPress the START\nButton to check\nremaining time!<DONE>"
+      }
+    ],
+    "_SafariZoneEastRestHouseRockerText": [
+      {
+        "op": "text",
+        "text": "I caught a\nCHANSEY!\fThat makes this\nall worthwhile!<DONE>"
+      }
+    ],
+    "_SafariZoneEastRestHouseScientistText": [
+      {
+        "op": "text",
+        "text": "How many did you\ncatch? I'm bushed\nfrom the work!<DONE>"
+      }
+    ],
+    "_SafariZoneEastRestHouseSignText": [
+      {
+        "op": "text",
+        "text": "REST HOUSE<DONE>"
+      }
+    ],
+    "_SafariZoneEastRestHouseSilphWorkerMText": [
+      {
+        "op": "text",
+        "text": "Whew! I'm tired\nfrom all the fun!<DONE>"
+      }
+    ],
+    "_SafariZoneEastSignText": [
+      {
+        "op": "text",
+        "text": "CENTER AREA\nNORTH: AREA 2<DONE>"
+      }
+    ],
+    "_SafariZoneEastTrainerTipsText": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fThe remaining time\ndeclines only\nwhile you walk!<DONE>"
       }
     ],
     "_SafariZoneEatingText": [
@@ -22568,6 +22948,128 @@
       {
         "op": "text",
         "text": "Read my lips, NO!\nGet it?<DONE>"
+      }
+    ],
+    "_SafariZoneNorthRestHouseGentlemanText": [
+      {
+        "op": "text",
+        "text": "My EEVEE evolved\ninto FLAREON!\fBut, a friend's\nEEVEE turned into\na VAPOREON!\nI wonder why?<DONE>"
+      }
+    ],
+    "_SafariZoneNorthRestHouseSafariZoneWorkerText": [
+      {
+        "op": "text",
+        "text": "Go to the deepest\npart of the\nSAFARI ZONE. You\nwill win a prize!<DONE>"
+      }
+    ],
+    "_SafariZoneNorthRestHouseScientistText": [
+      {
+        "op": "text",
+        "text": "You can keep any\nitem you find on\nthe ground here.\fBut, you'll run\nout of time if\nyou try for all\nof them at once!<DONE>"
+      }
+    ],
+    "_SafariZoneNorthRestHouseSignText": [
+      {
+        "op": "text",
+        "text": "REST HOUSE<DONE>"
+      }
+    ],
+    "_SafariZoneNorthSignText": [
+      {
+        "op": "text",
+        "text": "AREA 2<DONE>"
+      }
+    ],
+    "_SafariZoneNorthTrainerTips1Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fThe SECRET HOUSE\nis still ahead!<DONE>"
+      }
+    ],
+    "_SafariZoneNorthTrainerTips2Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fPOKéMON hide in\ntall grass!\fZigzag through\ngrassy areas to\nflush them out.<DONE>"
+      }
+    ],
+    "_SafariZoneNorthTrainerTips3Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fWin a free HM for\nfinding the\nSECRET HOUSE!<DONE>"
+      }
+    ],
+    "_SafariZoneSecretHouseFishingGuruHM03ExplanationText": [
+      {
+        "op": "text",
+        "text": "HM03 is SURF!\fPOKéMON will be\nable to ferry you\nacross water!\fAnd, this HM isn't\ndisposable! You\ncan use it over\nand over!\fYou're super lucky\nfor winning this\nfabulous prize!<DONE>"
+      }
+    ],
+    "_SafariZoneSecretHouseFishingGuruHM03NoRoomText": [
+      {
+        "op": "text",
+        "text": "You don't have\nroom for this\nfabulous prize!<DONE>"
+      }
+    ],
+    "_SafariZoneSecretHouseFishingGuruReceivedHM03Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_SafariZoneSecretHouseFishingGuruYouHaveWonText": [
+      {
+        "op": "text",
+        "text": "Ah! Finally!\fYou're the first\nperson to reach\nthe SECRET HOUSE!\fI was getting\nworried that no\none would win our\ncampaign prize.\fCongratulations!\nYou have won!<PROMPT>"
+      }
+    ],
+    "_SafariZoneWestFindWardensTeethSignText": [
+      {
+        "op": "text",
+        "text": "REQUEST NOTICE\fPlease find the\nSAFARI WARDEN's\nlost GOLD TEETH.\nThey're around\nhere somewhere.\fReward offered!\nContact: WARDEN<DONE>"
+      }
+    ],
+    "_SafariZoneWestRestHouseCooltrainerMText": [
+      {
+        "op": "text",
+        "text": "Using BAIT will\nmake POKéMON\neasier to catch.<DONE>"
+      }
+    ],
+    "_SafariZoneWestRestHouseScientistText": [
+      {
+        "op": "text",
+        "text": "Tossing ROCKs at\nPOKéMON might\nmake them run,\nbut they'll be\neasier to catch.<DONE>"
+      }
+    ],
+    "_SafariZoneWestRestHouseSignText": [
+      {
+        "op": "text",
+        "text": "REST HOUSE<DONE>"
+      }
+    ],
+    "_SafariZoneWestRestHouseSilphWorkerFText": [
+      {
+        "op": "text",
+        "text": "I hiked a lot, but\nI didn't see any\nPOKéMON I wanted.<DONE>"
+      }
+    ],
+    "_SafariZoneWestSignText": [
+      {
+        "op": "text",
+        "text": "AREA 3\nEAST: CENTER AREA<DONE>"
+      }
+    ],
+    "_SafariZoneWestTrainerTipsText": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fZone Exploration\nCampaign!\fThe Search for\nthe SECRET HOUSE!<DONE>"
       }
     ],
     "_SaffronGateGuardGeeImThirstyText": [
@@ -22760,6 +23262,26 @@
       {
         "op": "text",
         "text": "It's super\neffective!<PROMPT>"
+      }
+    ],
+    "_SurfingGotOnText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got on\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!<PROMPT>"
+      }
+    ],
+    "_SurfingNoPlaceToGetOffText": [
+      {
+        "op": "text",
+        "text": "There's no place\nto get off!<PROMPT>"
       }
     ],
     "_SwitchOnText": [
@@ -23226,6 +23748,16 @@
       {
         "op": "text",
         "text": "\nused "
+      }
+    ],
+    "_UsedStrengthText": [
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": " used\nSTRENGTH."
       }
     ],
     "_VendingMachineText1": [
@@ -24100,6 +24632,80 @@
         "text": "?<DONE>"
       }
     ],
+    "_WardensHouseDisplayMerchandiseText": [
+      {
+        "op": "text",
+        "text": "Old POKéMON\nmerchandise.<DONE>"
+      }
+    ],
+    "_WardensHouseDisplayPhotosAndFossilsText": [
+      {
+        "op": "text",
+        "text": "POKéMON photos\nand fossils.<DONE>"
+      }
+    ],
+    "_WardensHouseWardenGaveTheGoldTeethText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> gave the\nGOLD TEETH to the\nWARDEN!"
+      }
+    ],
+    "_WardensHouseWardenGibberish1Text": [
+      {
+        "op": "text",
+        "text": "WARDEN: Hif fuff\nhefifoo!\fHa lof ha feef ee\nhafahi ho. Heff\nhee fwee!<DONE>"
+      }
+    ],
+    "_WardensHouseWardenGibberish2Text": [
+      {
+        "op": "text",
+        "text": "Ah howhee ho hoo!\nEef ee hafahi ho!<DONE>"
+      }
+    ],
+    "_WardensHouseWardenGibberish3Text": [
+      {
+        "op": "text",
+        "text": "Ha? He ohay heh\nha hoo ee haheh!<DONE>"
+      }
+    ],
+    "_WardensHouseWardenHM04ExplanationText": [
+      {
+        "op": "text",
+        "text": "WARDEN: HM04\nteaches STRENGTH!\fIt lets POKéMON\nmove boulders\nwhen you're out-\nside of battle.\fOh yes, did you\nfind SECRET HOUSE\nin SAFARI ZONE?\fIf you do, you\nwin an HM!\fI hear it's the\nrare SURF HM.<DONE>"
+      }
+    ],
+    "_WardensHouseWardenHM04NoRoomText": [
+      {
+        "op": "text",
+        "text": "Your pack is\nstuffed full!<DONE>"
+      }
+    ],
+    "_WardensHouseWardenReceivedHM04Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_WardensHouseWardenTeethPoppedInHisTeethText": [
+      {
+        "op": "text",
+        "text": "\fThe WARDEN popped\nin his teeth!<PROMPT>"
+      }
+    ],
+    "_WardensHouseWardenThanksText": [
+      {
+        "op": "text",
+        "text": "WARDEN: Thanks,\nkid! No one could\nunderstand a word\nthat I said.\fI couldn't work\nthat way.\nLet me give you\nsomething for\nyour trouble.<PROMPT>"
+      }
+    ],
     "_WarpToLastPokemonCenterText": [
       {
         "op": "text",
@@ -24339,6 +24945,165 @@
       {
         "call": "text",
         "program": "SafariZoneCenterTrainerTipsSignText"
+      }
+    ],
+    "SafariZoneEast_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneEastRestHouseSignText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneEastTrainerTipsText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneEastSignText"
+      }
+    ],
+    "SafariZoneNorth_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthRestHouseSignText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthTrainerTips1Text"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthSignText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthTrainerTips2Text"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthTrainerTips3Text"
+      }
+    ],
+    "SafariZoneWest_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneWestRestHouseSignText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneWestFindWardensTeethSignText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneWestTrainerTipsText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneWestSignText"
+      }
+    ],
+    "SafariZoneCenterRestHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "SafariZoneCenterRestHouseGirlText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneCenterRestHouseScientistText"
+      }
+    ],
+    "SafariZoneSecretHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "SafariZoneWestRestHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "SafariZoneWestRestHouseScientistText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneWestRestHouseCooltrainerMText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneWestRestHouseSilphWorkerFText"
+      }
+    ],
+    "SafariZoneEastRestHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "SafariZoneEastRestHouseScientistText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneEastRestHouseRockerText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneEastRestHouseSilphWorkerMText"
+      }
+    ],
+    "SafariZoneNorthRestHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "SafariZoneNorthRestHouseScientistText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthRestHouseSafariZoneWorkerText"
+      },
+      {
+        "call": "text",
+        "program": "SafariZoneNorthRestHouseGentlemanText"
+      }
+    ],
+    "WardensHouse_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
       }
     ],
     "DiglettsCave_TextPointers": [],

@@ -94,6 +94,21 @@ export function resetLowHealthAlarm(): void {
   channel5 = 0;
 }
 
+let clearSfxChannel5: () => void = () => {};
+/** The SFX engine's side of wChannelSoundIDs + CHAN5. */
+export function bindSfxChannel5(clear: () => void): void { clearSfxChannel5 = clear; }
+
+/**
+ * ItemUseMedicine.notFullHP (item_effects.asm:1108-1111), for POTIONs and SOFTBOILED, in and out of battle: the alarm
+ * byte and CHAN5's sound ID are zeroed; the disabled flag stays. SFX_PRESS_AB plays on channel 5 alone, so the heal's
+ * PlaySoundWaitForCurrent doesn't wait for the A press.
+ */
+export function clearAlarmForHeal(): void {
+  byte = 0;
+  channel5 = 0;
+  clearSfxChannel5();
+}
+
 function play(regs: readonly number[]): void {
   synth?.writeSweep(regs[0]); // .copyLoop starts at rAUD1SWEEP with zero
   synth?.writePulse(0, regs[1], regs[2], regs[3], regs[4]);

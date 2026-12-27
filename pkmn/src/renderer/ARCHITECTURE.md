@@ -136,4 +136,9 @@ The slot screen renders both tile copies and the 20×12 map from the ROM extract
 
 ## Fuchsia palette (F1 checkpoint-03)
 
-Fuchsia City and its Mart, Bill's Grandpa's House, Pokécenter, Meeting Room and Good Rod House all resolve to the existing `FUCHSIA` palette. The city uses the overworld palette; the building maps inherit the same town palette through `mapPaletteByMap`. The Pokédex sign page is rendered by the field Pokédex renderer in `main.ts`, then the returning field state redraws the ordinary map.
+Fuchsia City and its Mart, Bill's Grandpa's House, Pokécenter, Meeting Room, Good Rod House and Warden's House all resolve to the existing `FUCHSIA` palette. The city uses the overworld palette; the building maps inherit the same town palette through `mapPaletteByMap`. The Pokédex sign page is rendered by the field Pokédex renderer in `main.ts`, then the returning field state redraws the ordinary map.
+
+The generic `drawTileRemapped` path can identify pixels in a canonical source palette
+and draw them through a different active map palette. Boulder dust uses this for
+OBP1's `$E4`/`$80` mappings, preserving the cartridge's palette flip instead of
+changing the puff's canvas alpha. The existing Dock smoke asset keeps its own mapping.

@@ -45,7 +45,7 @@ import { hideObject, showObject, toggleableObjectList } from '../overworld/toggl
 import { setJoyIgnore } from '../input/joy_ignore';
 import { SimulatedJoypad } from '../overworld/simulated_joypad';
 import { gbFadeFrames } from '../overworld/gb_fade';
-import { isBikeRiding } from '../overworld/bicycle';
+import { isBikeOrSurfing } from '../overworld/bicycle';
 import { playCry, playSFX, isSoundFinished, loadPikachuClip, playPikachuSoundClip } from '../audio';
 import type { Direction } from '../core';
 import { getPlayerId, getPlayerName } from '../core/player_state';
@@ -1719,7 +1719,7 @@ const mapStep = (o: { mapStepX: number; mapStepY: number }): { x: number; y: num
 function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMovement' }>['caller'],
   deps: ScriptDeps): { refresh: boolean } | null {
   const { player, pikachuFollower, playerParty, gameMap } = deps;
-  if (isBikeRiding() || !pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return null;
+  if (isBikeOrSurfing() || !pikachuFollower?.visible || !shouldPikachuFollow(playerParty)) return null;
   let program: PikachuMovementProgramId;
   let side: 'up' | 'down' | 'left' | 'right';
   if (caller === 'viridianStepAside') {

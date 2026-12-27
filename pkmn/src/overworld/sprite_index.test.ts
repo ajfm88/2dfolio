@@ -29,7 +29,8 @@ import { clearPikachuEmotion, startPikachuEmotion } from '../pikachu/pikachu_emo
 import { uiTiles } from '../renderer/ui_tiles';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: () => false,
-  isPassPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
+  isPassPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn(), joyHeldAtRead: vi.fn(() => 0),
+  PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => true }));
 vi.mock('../audio', () => ({ playSFX: vi.fn(), isSfxPlaying: () => false, isSoundFinished: () => true,
   playMusic: vi.fn(), stopMusic: vi.fn(), playMusicNew: vi.fn(async () => {}), preloadMusic: vi.fn(async () => {}),

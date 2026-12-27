@@ -71,7 +71,7 @@ Since V1d it is the catch demo shared with the Viridian old man (`BATTLE_TYPE_PI
 
 ### Bicycle visibility (C1 checkpoint-06)
 
-`PikachuFollower.visible` combines stored party eligibility with `isBikeRiding()`.
+`PikachuFollower.visible` combines stored party eligibility with the walking state (`wWalkBikeSurfState == 0`).
 The bike hides the rendered/collision sprite without discarding eligibility, so a
 temporary GotOn text state can restore the walking graphics and the next bike state
 hides Pikachu again. Getting off calls `spawnAtState(..., 0)`; an unsupported-map

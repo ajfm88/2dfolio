@@ -29,7 +29,9 @@ const CURRENT_MAPS = [
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
   'FuchsiaCity', 'FuchsiaGym', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
-  'SafariZoneGate', 'SafariZoneCenter',
+  'WardensHouse',
+  'SafariZoneGate', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter',
+  'SafariZoneCenterRestHouse', 'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse',
     'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
   'VermilionGym', 'CeladonGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
@@ -99,8 +101,17 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   FuchsiaPokecenter: ['nurse', 'rocker', 'cooltrainer_f', 'link_receptionist', 'chansey'],
   FuchsiaMeetingRoom: ['safari_zone_worker', 'safari_zone_worker', 'safari_zone_worker'],
   FuchsiaGoodRodHouse: ['fishing_guru'],
+  WardensHouse: ['warden', 'poke_ball', 'boulder'],
   SafariZoneGate: ['safari_zone_worker', 'safari_zone_worker'],
+  SafariZoneEast: ['poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
+  SafariZoneNorth: ['poke_ball', 'poke_ball'],
+  SafariZoneWest: ['poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
   SafariZoneCenter: ['poke_ball'],
+  SafariZoneCenterRestHouse: ['girl', 'scientist'],
+  SafariZoneSecretHouse: ['fishing_guru'],
+  SafariZoneWestRestHouse: ['scientist', 'cooltrainer_m', 'silph_worker_f'],
+  SafariZoneEastRestHouse: ['scientist', 'rocker', 'silph_worker_m'],
+  SafariZoneNorthRestHouse: ['scientist', 'safari_zone_worker', 'gentleman'],
   PewterNidoranHouse: ['monster', 'little_boy', 'middle_aged_man'],
   PewterMart: ['clerk', 'youngster', 'super_nerd'],
   PewterSpeechHouse: ['gambler', 'youngster'],
@@ -255,7 +266,10 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   Route13: 9, Route14: 9, Route15: 9, Route15Gate1F: 2, Route15Gate2F: 2,
   // F1 checkpoint-03: Fuchsia City uses its outdoor set; each building includes Pikachu plus distinct walking sprites.
   FuchsiaCity: 9, FuchsiaMart: 4, FuchsiaBillsGrandpasHouse: 4, FuchsiaPokecenter: 6, FuchsiaMeetingRoom: 2, FuchsiaGoodRodHouse: 2,
-  SafariZoneGate: 2, SafariZoneCenter: 1,
+  WardensHouse: 2,
+  SafariZoneGate: 2, SafariZoneEast: 1, SafariZoneNorth: 1, SafariZoneWest: 1, SafariZoneCenter: 1,
+  SafariZoneCenterRestHouse: 3, SafariZoneSecretHouse: 2, SafariZoneWestRestHouse: 4,
+  SafariZoneEastRestHouse: 4, SafariZoneNorthRestHouse: 4,
   Route12: 9, Route12Gate1F: 2, Route12Gate2F: 2, Route12SuperRodHouse: 2,
   CeladonMansion1F: 4, CeladonMansion2F: 1, CeladonMansion3F: 5, CeladonMansionRoof: 1, CeladonMansionRoofHouse: 2,
   // D3 checkpoint-04: Pikachu plus the distinct walking pictures on each store floor.
@@ -601,13 +615,12 @@ describe('A5b2 committed map sprite sets', () => {
     expect(INDOOR_OBJECTS.BluesHouse.length).toBe(3);
   });
 
-  it('charges the bike close for the same two 12-tile player copies as walking, and still rejects Surf', () => {
+  it('charges bike and Surf closes for the same two 12-tile player copies as walking', () => {
     for (const name of CURRENT_MAPS) {
       const step = { x: 10, y: 10 };
       expect(mapCloseFrames(file, name, step, 1), name).toBe(mapCloseFrames(file, name, step, 0));
+      expect(mapCloseFrames(file, name, step, 2), name).toBe(mapCloseFrames(file, name, step, 0));
     }
-    expect(() => mapCloseFrames(file, 'Route5', { x: 10, y: 10 }, 2))
-      .toThrow('text close requires walking or biking player graphics');
   });
 
   it('binds every sprite name used by current map JSON and showNpc', () => {

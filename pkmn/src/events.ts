@@ -51,6 +51,10 @@ export const EVENT_IN_SAFARI_ZONE = 'EVENT_IN_SAFARI_ZONE';
 
 export function getSafariSteps(): number { return safariSteps & 0xffff; }
 export function setSafariSteps(value: number): void { safariSteps = value & 0xffff; }
+/** The debug panel's switch, not the cartridge's: the steps stand still and never end the game. Not saved. */
+let safariStepsFrozen = false;
+export function isSafariStepsFrozen(): boolean { return safariStepsFrozen; }
+export function setSafariStepsFrozen(on: boolean): void { safariStepsFrozen = on; }
 /** SafariZoneGateLeavingSafariScript writes wSafariSteps twice, both times at the high byte. */
 export function setSafariStepsHighByte(value: number): void {
   safariSteps = ((value & 0xff) << 8) | (safariSteps & 0xff);
@@ -102,6 +106,36 @@ export function isStatusFlag1Set(bit: number): boolean { return (statusFlags1 & 
 export function setStatusFlag1(bit: number): void { statusFlags1 |= 1 << bit; }
 export function getStatusFlags1(): number { return statusFlags1; }
 export function restoreStatusFlags1(value: number): void { statusFlags1 = value & 0xff; }
+
+/** BIT_STRENGTH_ACTIVE (wStatusFlags1 bit 0, constants/ram_constants.asm). */
+export const BIT_STRENGTH_ACTIVE = 0;
+export function isStrengthActive(): boolean { return isStatusFlag1Set(BIT_STRENGTH_ACTIVE); }
+export function setStrengthActive(active: boolean): void {
+  if (active) setStatusFlag1(BIT_STRENGTH_ACTIVE);
+  else statusFlags1 &= ~(1 << BIT_STRENGTH_ACTIVE);
+}
+
+// wMiscFlags' boulder fields (constants/ram_constants.asm). This byte is transient WRAM;
+// only PUSHED_BOULDER is retained until a map script consumes it.
+const MISC_BOULDER_DUST = 1 << 1;
+const MISC_TRIED_PUSH_BOULDER = 1 << 6;
+const MISC_PUSHED_BOULDER = 1 << 7;
+let miscFlags = 0;
+export function isBoulderDustActive(): boolean { return (miscFlags & MISC_BOULDER_DUST) !== 0; }
+export function hasTriedPushingBoulder(): boolean { return (miscFlags & MISC_TRIED_PUSH_BOULDER) !== 0; }
+export function hasPushedBoulder(): boolean { return (miscFlags & MISC_PUSHED_BOULDER) !== 0; }
+export function setBoulderDustActive(active: boolean): void {
+  miscFlags = active ? miscFlags | MISC_BOULDER_DUST : miscFlags & ~MISC_BOULDER_DUST;
+}
+export function setTriedPushingBoulder(tried: boolean): void {
+  miscFlags = tried ? miscFlags | MISC_TRIED_PUSH_BOULDER : miscFlags & ~MISC_TRIED_PUSH_BOULDER;
+}
+export function resetBoulderPushFlags(): void { miscFlags &= ~(MISC_BOULDER_DUST | MISC_TRIED_PUSH_BOULDER); }
+export function finishBoulderDust(): void {
+  resetBoulderPushFlags();
+  miscFlags |= MISC_PUSHED_BOULDER;
+}
+export function resetMiscFlags(): void { miscFlags = 0; }
 
 /** wFirstLockTrashCanIndex (ram/wram.asm, inside wMainDataStart..wMainDataEnd): the even index 0-14 that
  *  Vermilion City rolls on entry (scripts/VermilionCity.asm .setFirstLockTrashCanIndex). One saved byte since C1

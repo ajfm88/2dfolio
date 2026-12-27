@@ -9,7 +9,8 @@ import { getWalkBikeSurfState, setWalkBikeSurfState } from './overworld/bicycle'
 import { joyIgnore } from './input/joy_ignore';
 import { reachable } from './test/route7_route8_test_helpers';
 import { landTilePairCollision } from './overworld/tile_pair_collision';
-import { isNextTileShoreOrWater } from './overworld/field_fishing';
+import { getFishingData, isNextTileShoreOrWater } from './overworld/field_fishing';
+import { restoreSafariState, setFlag } from './events';
 import * as renderer from './renderer';
 import * as audio from './audio';
 import type { FishingAnimationView } from './overworld/field_fishing';
@@ -297,6 +298,31 @@ describe('E2 field fishing through main.ts', () => {
     for (let frame = 0; frame < 700 && host.state !== 'battle'; frame++) tick();
     expect([host.session?.state.wCurOpponent, host.session?.state.wCurEnemyLevel])
       .toEqual([speciesInternalId('GOLDEEN'), 20]);
+  });
+
+  it('Super Rod starts a table-backed Safari battle from East and carries its field balls', async () => {
+    await world('SafariZoneEast', 1, 22, [mon()]);
+    restoreSafariState(250, 7, 0); setFlag('EVENT_IN_SAFARI_ZONE');
+    const reachableFaces = reachableFishingFaces([1, 22]);
+    expect(reachableFaces.length, 'Safari East shore reachable from its Center entrance').toBeGreaterThan(0);
+    const [position] = reachableFaces[0]!.split(':');
+    const [x, y, facingText] = position!.split(',');
+    const facing = facingText as 'up' | 'down' | 'left' | 'right';
+    await world('SafariZoneEast', Number(x), Number(y), [mon()]); host.player.direction = facing;
+    const row = getFishingData().superRod.find(candidate => candidate.mapName === 'SafariZoneEast');
+    expect(row, 'Safari East Super Rod row').toBeDefined();
+    if (!row) return;
+    const random = pinOverworldRandomSequence([0, 1]); // slot 0, then bite
+    await openRodUse('SUPER_ROD', facing);
+    waitUntil(() => getPikachuEmotionModifier() === 2);
+    expect(waitUntil(() => live.bagMenu.fishingView !== null)).toBe(90);
+    waitForTextPrompt(); expect(text().toLowerCase()).toContain('bite');
+    finishFishingText();
+    for (let frame = 0; frame < 700 && host.state !== 'battle'; frame++) tick();
+    expect(random.draws()).toBe(2);
+    expect([host.state, host.session?.state.wBattleType, host.session?.state.wNumSafariBalls,
+      host.session?.state.wCurOpponent, host.session?.state.wCurEnemyLevel])
+      .toEqual(['battle', 2, 7, speciesInternalId(row.slots[0]!.pokemon), row.slots[0]!.level]);
   });
 
   it('Super Rod draws Route 12 then bites, while the no-row Gym leaves Super Rod idle and Old Rod biting', async () => {

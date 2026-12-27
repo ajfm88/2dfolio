@@ -29,7 +29,8 @@ import { updateSprites } from '../overworld/sprites';
 import { createOverworldState, updateOverworld } from '../overworld/overworld_controller';
 import { loadPikachuMovementData } from '../pikachu/pikachu_movement_data';
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: () => false,
-  readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
+  readJoypad: vi.fn(), syncJoypadRead: vi.fn(), joyHeldAtRead: vi.fn(() => 0),
+  PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 // Map-music CP3: playMusicNew (PN) is the entry for the PkmnHealed jingle; the same mock keeps every playMusic assertion intact.
 vi.mock('../audio', () => { const playMusic = vi.fn(); return { playSFX: vi.fn(), isSoundFinished: () => true, playMusic, playMusicNew: playMusic, isMusicChannelActive: vi.fn(() => false), preloadMusic: vi.fn(), fadeOutAndStopMusic: vi.fn(), isAudioFadingOut: vi.fn(() => false) }; });
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => true }));

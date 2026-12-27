@@ -171,7 +171,7 @@ function delta(dir: Direction, px: number): { dx: number; dy: number } {
 // ── The player ───────────────────────────────────────────────────────────
 
 /** What the map says about a step (CollisionCheckOnLand / HandleLedges). */
-export type StepCheck = 'walk' | 'hop' | 'blocked';
+export type StepCheck = 'walk' | 'hop' | 'blocked' | 'surf-copy';
 
 /**
  * The player's walk as home/overworld.asm runs it, one call per pass. `updateSprites`
@@ -245,6 +245,7 @@ export class PlayerWalk {
   private simMove = false;
   /** HandleMidJump has run for this pass (main prepares the pass before RunMapScript). */
   private prepared = false;
+  private skipSpriteUpdateAfterSurfCopy = false;
 
   private distance = STEP_PX;
 
@@ -441,10 +442,15 @@ export class PlayerWalk {
     // .noDirectionChange
     this.movingDir = input;
     this.spriteUpdate();
-    updateSprites();
+    if (this.skipSpriteUpdateAfterSurfCopy) this.skipSpriteUpdateAfterSurfCopy = false;
+    else updateSprites();
     // CollisionCheckOnLand: the ledge flag skips every collision check, even after the
     // simulated presses are gone
     const result = this.ledge ? 'walk' : check(input);
+    if (result === 'surf-copy') {
+      this.skipSpriteUpdateAfterSurfCopy = true;
+      return;
+    }
     if (result === 'blocked') {
       this.collided = true;
       return;
@@ -506,6 +512,7 @@ export class PlayerWalk {
 
   /** Drop any movement (warps and connections reposition the player). */
   cancel(): void {
+    this.skipSpriteUpdateAfterSurfCopy = false;
     this.moving = false;
     this.hopping = false;
     this.hopArmed = false;

@@ -12,12 +12,15 @@ import { ScreenTiles } from './screen_tiles';
 import type { TextBindings } from '../text/text_runner';
 import type { Program } from '../battle/battle_menu_context';
 import { drawPartyIcon, loadPartyIcons } from './party_icons';
-import { playSFX } from '../audio';
+import { isSoundFinished, playSFX } from '../audio';
+import { clearAlarmForHeal } from '../audio/low_health_alarm';
 import type { BattlePokemon } from '../battle';
 import type { StatusCondition } from '../battle/types';
 import type { GameButton } from '../core';
 import { getTextPrograms } from '../text/program_data';
-import { formatHpFraction, PARTY_HP_FRACTION_COL } from './hp_bar';
+import { formatHpFraction, HpBarAnimation, PARTY_HP_FRACTION_COL } from './hp_bar';
+import { HealMessage, freezeRow, tickHealBar, type FrozenRow } from './heal_presentation';
+import { applySoftboiled, softboiledHappiness, softboiledRefused } from './field_softboiled';
 import { getPartyAndBillsSavedMenuItem, setPartyAndBillsSavedMenuItem } from '../list_state';
 import { StatusScreenSession, isFieldStatusStarter, type StatusScreenOptions } from './status_screen';
 import { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
@@ -30,15 +33,34 @@ import { getFieldMoveData } from './field_move_data';
 import { canCutTile, fieldMoveMenuLayout, fieldMovesFor, type FieldMoveEntry } from './field_move_menu';
 import { canUseEscapeRope, isOutsideMap } from '../overworld/escape_rope';
 import { nextPartyMenuRedrawFrame } from './party_menu_redraw';
+import { POKEDEX_ORDER } from '../battle/battle_state';
+import { setStrengthActive } from '../events';
 export { loadPartyTiles, drawTileHpBar, drawLevel } from './party_tiles';
 
-type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats' | 'field_text' | 'returning';
+type PartyState = 'list' | 'submenu' | 'switch_target' | 'stats' | 'field_text' | 'returning' | 'surf_sound_wait' | 'surf_whiteout'
+  | 'choose_user' | 'softboiled';
+
+/** One row of a SOFTBOILED heal: its slot, the picture the screen keeps, and the HP the heal moves it between. */
+interface SoftboiledBar { slot: number; frozen: FrozenRow; oldHp: number; newHp: number; maxHp: number }
+/** SOFTBOILED from START's submenu to the list's return. `user` is the saved cursor the menu returns to. */
+interface SoftboiledSession {
+  readonly user: number;
+  target: number;
+  phase: 'user-sound' | 'user-bar' | 'target-sound' | 'target-bar' | 'after-bars' | 'message';
+  bars: { user: SoftboiledBar; target: SoftboiledBar } | null;
+  anim: HpBarAnimation | null;
+}
 
 export interface PartyMenuFieldContext {
   hasBadge: (flag: string) => boolean;
   mapName: string;
   tileset: string;
   tileInFront: number;
+  surfAllowed?: () => 'CyclingIsFunText' | 'CurrentTooFastText' | null;
+  useSurf?: (starter: boolean) => 'get-on' | 'get-off' | 'no-place' | 'failed';
+  surfSoundFinished?: () => boolean;
+  surfStartMusic?: () => void;
+  surfReloadWalkingSheet?: () => void;
 }
 
 const ENTRY_HEIGHT = 16; // 2 tiles per Pokemon entry (matches assembly: 2 * SCREEN_WIDTH)
@@ -94,9 +116,21 @@ export class PartyMenu {
   private stats: StatusScreenSession | null = null;
   private opening: PartyMenuOpening | null = null;
   private readonly openingTextBox: TextBox;
+  /** The heal message's frames, shared with the bag's POTION (heal_presentation.ts). */
+  private readonly heal: HealMessage;
   constructor(textHost?: TextDisplayHost, private readonly statusVoice?: StatusScreenOptions['voice']) {
     this.openingTextBox = new TextBox(textHost);
+    this.heal = new HealMessage({ textBox: this.openingTextBox, transfer: textBgTransfer, partyMenu: this },
+      () => this.printSoftboiledMessage(), () => this.showSoftboiledRedraw());
   }
+  /** The SOFTBOILED use in progress, from the submenu's choice until the list's return. */
+  private softboiled: SoftboiledSession | null = null;
+  /** GoBackToPartyMenu's target: the list, or SOFTBOILED's chooser (its first read is R+18 too). */
+  private fieldReturnTo: 'list' | 'choose_user' = 'list';
+  /** The START submenu's box stays drawn through the first frames of a return that came from the submenu (the default). */
+  private fieldReturnSubmenuBox = false;
+  /** The row the redraw puts the cursor on; until it erases the old screen, the old cursor stays where it was drawn. */
+  private fieldReturnCursor: number | null = null;
   private sleepingText: TextBox | null = null;
   private fieldResultText: string | null = null;
   private fieldReturnAge: number | null = null;
@@ -104,19 +138,28 @@ export class PartyMenu {
   private fieldMoveEntries: FieldMoveEntry[] = [];
   private fieldMoveSelected: 'FLASH' | null = null;
   private cutMonName: string | null = null;
-  private fieldMoveSuccess: 'DIG' | 'TELEPORT' | 'FLASH' | null = null;
+  private fieldMoveSuccess: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null = null;
   private fieldMovePreparation: 'TELEPORT' | null = null;
-  private fieldResultMove: 'TELEPORT' | 'FLASH' | null = null;
+  private fieldResultMove: 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null = null;
   private fieldResultWait = 0;
   private fieldResultWaitStarted = false;
+  private surfPending: 'get-on' | 'get-off' | null = null;
+  private surfWhiteFrames = 0;
+  private strengthStage: 'primary' | 'cry' | 'delay' | 'secondary' | null = null;
+  private strengthCry: Program | null = null;
+  private strengthDelay = 0;
+  private strengthName = '';
+  private strengthSpecies = 0;
   takeCutMonName(): string | null { const name = this.cutMonName; this.cutMonName = null; return name; }
-  takeFieldMoveSuccess(): 'DIG' | 'TELEPORT' | 'FLASH' | null {
+  takeFieldMoveSuccess(): 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null {
     const move = this.fieldMoveSuccess;
     this.fieldMoveSuccess = null;
     if (move) {
       this.fieldResultText = null;
       this.fieldResultMove = null;
       this.openingTextBox.dismiss();
+      this.strengthStage = null;
+      this.strengthCry = null;
     }
     return move;
   }
@@ -153,7 +196,8 @@ export class PartyMenu {
   get statusScreenActive(): boolean { return this.stats !== null; }
   get ownsInput(): boolean {
     return this.statusScreenActive || this.opening !== null || this.sleepingText !== null
-      || (this.mode === 'overworld' && (this.state === 'submenu' || this.fieldResultText !== null || this.fieldReturnAge !== null));
+      || (this.mode === 'overworld' && (this.state === 'submenu' || this.state === 'softboiled'
+        || this.fieldResultText !== null || this.fieldReturnAge !== null));
   }
   get paletteWhite(): boolean { return this.opening?.paletteWhite ?? this.stats?.paletteWhite ?? false; }
 
@@ -166,7 +210,7 @@ export class PartyMenu {
   private choiceRedrawAge: number | null = null;
   private choiceTextActive = false;
   /** PartyMenuMessagePointers[wPartyMenuTypeOrMessageID] (party_menu.asm:237–243) for the list's own prompt. */
-  private listMessage: 'PartyMenuNormalText' | 'PartyMenuBattleText' = 'PartyMenuNormalText';
+  private listMessage: 'PartyMenuNormalText' | 'PartyMenuBattleText' | 'PartyMenuItemUseText' = 'PartyMenuNormalText';
   /** wCurrentMenuItem's source for the battle's USE_ITEM menu. */
   get itemCursor(): number { return this.cursor; }
   /** useItem: the chosen slot, or -1 when B cancelled. */
@@ -193,6 +237,10 @@ export class PartyMenu {
     this.sleepingText = null;
     this.fieldResultText = null;
     this.fieldReturnAge = null;
+    this.softboiled = null;
+    this.fieldReturnTo = 'list';
+    this.fieldReturnSubmenuBox = false;
+    this.fieldReturnCursor = null;
     this.fieldMoveEntries = [];
     this.fieldMoveSelected = null;
     this.cutMonName = null;
@@ -201,6 +249,13 @@ export class PartyMenu {
     this.fieldResultMove = null;
     this.fieldResultWait = 0;
     this.fieldResultWaitStarted = false;
+    this.surfPending = null;
+    this.surfWhiteFrames = 0;
+    this.strengthStage = null;
+    this.strengthCry = null;
+    this.strengthDelay = 0;
+    this.strengthName = '';
+    this.strengthSpecies = 0;
     this.fieldMenuInput = null;
     this.itemTextBox = null;
     this.machineAble = null;
@@ -361,10 +416,33 @@ export class PartyMenu {
    * the item-use menu passes its own Joypad read (isPassPressed); the others keep isPressed.
    */
   update(pressed: (button: GameButton) => boolean = isPressed, fieldContext?: PartyMenuFieldContext): 'close' | null {
+    if (this.state === 'surf_sound_wait') {
+      if (!fieldContext?.surfSoundFinished?.()) return null;
+      fieldContext.surfStartMusic?.();
+      if (this.surfPending === 'get-on') {
+        this.surfPending = null;
+        this.showFieldResult('SurfingGotOnText', { bindings: { nameBuffer: this.party[this.cursor].nickname }, success: 'SURF' });
+      } else {
+        this.surfPending = null;
+        this.surfWhiteFrames = 7; // GBPalWhiteOutWithDelay3, then four sprite-copy frames.
+        this.state = 'surf_whiteout';
+      }
+      return null;
+    }
+    if (this.state === 'surf_whiteout') {
+      this.surfWhiteFrames--;
+      if (this.surfWhiteFrames === 4) fieldContext?.surfReloadWalkingSheet?.();
+      if (this.surfWhiteFrames === 0) { this.fieldMoveSuccess = 'SURF'; this.state = 'list'; }
+      return null;
+    }
     if (this.sleepingText) {
       // The bag owns its shared TextBox tick; START's party owns its standalone tick.
       if (!this.itemTextBox) this.sleepingText.update();
       if (!this.sleepingText.isComplete) return null;
+      if (this.softboiled) { // SOFTBOILED's chooser: .loop after the text, which stays up until the redraw
+        this.sleepingText = null;
+        return this.endSoftboiled(true);
+      }
       this.sleepingText.dismiss();
       this.sleepingText = null;
       this.switchFrom = -1;
@@ -374,6 +452,31 @@ export class PartyMenu {
     if (this.fieldResultText !== null) {
       this.openingTextBox.update();
       if (!this.openingTextBox.isComplete) return null;
+      if (this.fieldResultMove === 'STRENGTH') {
+        if (this.strengthStage === 'primary') {
+          this.strengthStage = 'cry';
+          this.strengthCry = this.statusVoice?.cry(this.strengthSpecies) ?? null;
+          return null;
+        }
+        if (this.strengthStage === 'cry') {
+          if (this.strengthCry) {
+            if (!this.strengthCry.next().done) return null;
+            this.strengthCry = null;
+          }
+          this.strengthStage = 'delay';
+          this.strengthDelay = 3;
+          return null;
+        }
+        if (this.strengthStage === 'delay') {
+          if (--this.strengthDelay > 0) return null;
+          this.strengthStage = 'secondary';
+          this.openingTextBox.dismiss();
+          this.fieldResultText = '_CanMoveBouldersText';
+          this.openingTextBox.printStandalone({ program: '_CanMoveBouldersText' },
+            { bindings: { nameBuffer: this.strengthName } });
+          return null;
+        }
+      }
       if (this.fieldResultMove) {
         if (this.fieldResultWait > 0 && !this.fieldResultWaitStarted) {
           this.fieldResultWaitStarted = true;
@@ -388,6 +491,7 @@ export class PartyMenu {
         return null;
       }
       this.fieldResultText = null;
+      if (this.softboiled) return this.endSoftboiled(true); // SOFTBOILED's refusal and no-effect texts end in .loop
       this.beginFieldReturn(true);
       return null;
     }
@@ -408,6 +512,8 @@ export class PartyMenu {
       case 'stats': return this.updateStats();
       case 'field_text': return null;
       case 'returning': return this.updateFieldReturn();
+      case 'choose_user': return this.updateSoftboiledChooser(pressed);
+      case 'softboiled': return this.updateSoftboiled(readJoypad);
     }
   }
 
@@ -553,13 +659,37 @@ export class PartyMenu {
       this.showFieldResult('StartMenu_Pokemon.flashLightsAreaText', { success: 'FLASH' });
       return;
     }
-    // FLY, SURF, STRENGTH and SOFTBOILED remain on the checkpoint seam.
+    if (entry.moveName === 'STRENGTH') {
+      const mon = this.party[this.cursor];
+      setStrengthActive(true); // PrintStrengthText sets BIT_STRENGTH_ACTIVE before its first PrintText.
+      this.strengthName = mon.nickname;
+      this.strengthSpecies = POKEDEX_ORDER.indexOf(mon.species.id) + 1;
+      this.strengthCry = null;
+      this.strengthStage = 'primary';
+      this.showFieldResult('_UsedStrengthText', {
+        bindings: { nameBuffer: mon.nickname }, success: 'STRENGTH',
+      });
+      return;
+    }
+    if (entry.moveName === 'SURF') {
+      const refusal = context?.surfAllowed?.();
+      if (refusal) { this.showFieldResult(refusal); return; }
+      const result = context?.useSurf?.(this.party[this.cursor].species.id === 25) ?? 'failed';
+      if (result === 'failed') this.showFieldResult('NoSurfingHereText', {
+        bindings: { nameBuffer: this.party[this.cursor].nickname },
+      });
+      else if (result === 'no-place') this.showFieldResult('SurfingNoPlaceToGetOffText', { success: 'SURF' });
+      else { this.surfPending = result; this.state = 'surf_sound_wait'; }
+      return;
+    }
+    if (entry.moveName === 'SOFTBOILED') { this.beginSoftboiled(); return; }
+    // FLY remains on the checkpoint seam: its use is not ported yet, so the menu returns through .loop.
     this.beginFieldReturn();
   }
 
   private showFieldResult(program: string, options: {
     bindings?: TextBindings;
-    success?: 'TELEPORT' | 'FLASH';
+    success?: 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF';
     waitAfterText?: number;
   } = {}): void {
     this.fieldResultText = program;
@@ -573,10 +703,12 @@ export class PartyMenu {
     else this.openingTextBox.printStandalone({ program });
   }
 
-  private beginFieldReturn(refusal = false): void {
+  private beginFieldReturn(refusal = false, options: { to?: 'list' | 'choose_user'; submenuBox?: boolean } = {}): void {
     this.fieldResultText = null;
     this.fieldReturnAge = 0;
     this.fieldReturnRefusal = refusal;
+    this.fieldReturnTo = options.to ?? 'list';
+    this.fieldReturnSubmenuBox = options.submenuBox ?? true;
     this.state = 'returning';
     this.cursorGlyph = '\u25b7';
     this.cursorVisible = true;
@@ -591,7 +723,10 @@ export class PartyMenu {
     if (!held) textBgTransfer.tick();
     const frame = nextPartyMenuRedrawFrame(age);
     this.fieldReturnAge = frame.done ? null : frame.age;
-    if (frame.age === 7) this.cursorVisible = false;
+    if (frame.age === 7) {
+      this.cursorVisible = false;
+      if (this.fieldReturnCursor !== null) { this.cursor = this.fieldReturnCursor; this.fieldReturnCursor = null; }
+    }
     if (frame.age === 10) { if (this.fieldReturnRefusal) this.openingTextBox.dismiss(); this.promptVisible = false; }
     if (frame.age === 13) this.promptVisible = true;
     if (frame.age === 16) { this.cursorGlyph = '\u25b6'; this.cursorVisible = true; }
@@ -599,9 +734,152 @@ export class PartyMenu {
     if (frame.paletteCommand) holdVBlank();
     if (frame.enableTransfer) textBgTransfer.enabled = true;
     if (!frame.done) return null;
-    this.state = 'list';
     readJoypad(); // HandlePartyMenuInput's first read is R+18.
+    if (this.fieldReturnTo === 'choose_user') {
+      this.state = 'choose_user';
+      return this.updateSoftboiledChooser(isPassPressed);
+    }
+    this.state = 'list';
     return this.updateList(isPassPressed);
+  }
+
+  /**
+   * .softboiled (start_sub_menus.asm:272-311). Below 1/5 of max HP the refusal prints and returns to the list.
+   * Otherwise UseItem runs with a POTION as both item and pseudo-item, so the chooser is GoBackToPartyMenu:
+   * the list's redraw with PartyMenuItemUseText and no white opening, first read at R+18.
+   */
+  private beginSoftboiled(): void {
+    this.softboiled = { user: this.cursor, target: -1, phase: 'user-sound', bars: null, anim: null };
+    if (softboiledRefused(this.party[this.cursor])) {
+      this.showFieldResult('StartMenu_Pokemon.notHealthyEnoughText');
+      return;
+    }
+    this.listMessage = 'PartyMenuItemUseText';
+    this.beginFieldReturn(false, { to: 'choose_user' });
+  }
+
+  /** The chooser's keys are HandlePartyMenuInput's (updateItemUse). B cancels to .loop with no text. */
+  private updateSoftboiledChooser(pressed: (button: GameButton) => boolean): null {
+    if (!this.updateItemUse(pressed)) return null; // a sleeping starter's text owns the box
+    if (this.chosenIndex < 0) return this.endSoftboiled(false);
+    this.chooseSoftboiledTarget(this.chosenIndex);
+    return null;
+  }
+
+  /** ItemUseMedicine for the chosen row: the starter check, then the self check, then the effect checks. */
+  private chooseSoftboiledTarget(slot: number): void {
+    const session = this.softboiled;
+    if (!session) throw new Error('SOFTBOILED choice without a session');
+    const user = this.party[session.user];
+    const target = this.party[slot];
+    softboiledHappiness(target); // item_effects.asm:941, before the self check (:953) and every effect check
+    if (slot === session.user) { // jr z, ItemUseMedicine: the chooser again, no text and no submenu box
+      this.beginFieldReturn(false, { to: 'choose_user', submenuBox: false });
+      return;
+    }
+    if (target.currentHp <= 0 || target.currentHp >= target.maxHp) {
+      this.showFieldResult('ItemUseNoEffectText'); // .healingItemNoEffect and .compareCurrentHPToMaxHP
+      return;
+    }
+    clearAlarmForHeal(); // .notFullHP, before the user pays: the first heal sound doesn't wait for the A press
+    const frozenUser = freezeRow(user);
+    const frozenTarget = freezeRow(target);
+    const outcome = applySoftboiled(user, target);
+    if (outcome.effect !== 'heal') throw new Error('SOFTBOILED lost its effect after the checks');
+    session.target = slot;
+    session.bars = {
+      user: { slot: session.user, frozen: frozenUser, oldHp: outcome.user.oldHp, newHp: outcome.user.newHp, maxHp: outcome.user.maxHp },
+      target: { slot, frozen: frozenTarget, oldHp: outcome.target.oldHp, newHp: outcome.target.newHp, maxHp: outcome.target.maxHp },
+    };
+    // Both rows keep their drawn picture (bar color and status) until the message's redraw.
+    this.setHpOverride(session.user, { ...frozenUser, colorPixels: frozenUser.pixels });
+    this.setHpOverride(slot, { ...frozenTarget, colorPixels: frozenTarget.pixels });
+    session.phase = 'user-sound';
+    this.state = 'softboiled';
+  }
+
+  /** The heal, one frame at a time: the user pays and its bar runs, then the target heals, then the message. */
+  private updateSoftboiled(readJoypad: () => void): null {
+    const session = this.softboiled;
+    if (!session?.bars) throw new Error('SOFTBOILED heal without its bars');
+    // ReadJoypad runs every VBlank, so the message's A or B is this frame's edge (hJoyPressed), not a stale one.
+    readJoypad();
+    // A held VBlank (a palette command) moves no text or BG transfer, as in PartyMenuOpening.present().
+    if (!takeHeldFrame()) {
+      if (this.openingTextBox.active) this.openingTextBox.update();
+      else textBgTransfer.tick();
+    }
+    const { user, target } = session.bars;
+    switch (session.phase) {
+      case 'user-sound':
+        if (!isSoundFinished()) return null;
+        playSFX('heal_hp');
+        session.anim = new HpBarAnimation(user.oldHp, user.newHp, user.maxHp);
+        session.phase = 'user-bar';
+        return this.stepSoftboiledBar(session, user, 'target-sound');
+      case 'user-bar':
+        return this.stepSoftboiledBar(session, user, 'target-sound');
+      case 'target-sound':
+        // The second heal waits for the first one's sound (ItemUseMedicine's PlaySoundWaitForCurrent).
+        if (!isSoundFinished()) return null;
+        playSFX('heal_hp');
+        session.anim = new HpBarAnimation(target.oldHp, target.newHp, target.maxHp);
+        session.phase = 'target-bar';
+        return this.stepSoftboiledBar(session, target, 'after-bars');
+      case 'target-bar':
+        return this.stepSoftboiledBar(session, target, 'after-bars');
+      case 'after-bars':
+        this.heal.begin();
+        session.phase = 'message';
+        return null;
+      case 'message':
+        if (!this.heal.frame()) return null; // this frame's read above is the button wait's read
+        return this.endSoftboiled(true);
+    }
+  }
+
+  private stepSoftboiledBar(session: SoftboiledSession, bar: SoftboiledBar, next: SoftboiledSession['phase']): null {
+    const anim = session.anim;
+    if (anim && tickHealBar(anim, bar.frozen, override => this.setHpOverride(bar.slot, override))) session.phase = next;
+    return null;
+  }
+
+  /** .showHealingItemMessage's PrintText: the target's name and the HP it really gained, after the cap. */
+  private printSoftboiledMessage(): void {
+    const target = this.softboiled?.bars?.target;
+    if (!target) return;
+    this.openingTextBox.printStandalone({ program: 'PotionText' }, {
+      noDelay: true,
+      bindings: { nameBuffer: this.party[target.slot].nickname, hpDifference: target.newHp - target.oldHp },
+    });
+  }
+
+  /** The redraw becomes visible: both rows' new pictures, and no cursor (ErasePartyMenuCursors). */
+  private showSoftboiledRedraw(): void {
+    const bars = this.softboiled?.bars;
+    if (bars) {
+      this.setHpOverride(bars.user.slot, null);
+      this.setHpOverride(bars.target.slot, null);
+    }
+    this.cursorVisible = false;
+  }
+
+  /**
+   * `.softboiled` restores the saved cursor, then `jp .loop`: the list redraws with the cursor on the user.
+   * `refusal` is passed to beginFieldReturn: true when text is on screen to dismiss first (the sleeping starter's
+   * text, the refusal or no-effect text, or the heal's PotionText), false when the chooser itself is closing.
+   */
+  private endSoftboiled(refusal: boolean): null {
+    const session = this.softboiled;
+    if (!session) throw new Error('SOFTBOILED return without a session');
+    this.softboiled = null;
+    setPartyAndBillsSavedMenuItem(session.user); // pop af / ld [wPartyAndBillsPCSavedMenuItem], a
+    this.listMessage = 'PartyMenuNormalText';
+    const cursorShown = this.cursorVisible; // the message's redraw already erased it
+    this.beginFieldReturn(refusal, { submenuBox: false }); // the chooser or its text is on screen, never the submenu
+    this.cursorVisible = cursorShown;
+    this.fieldReturnCursor = session.user;
+    return null;
   }
 
   private updateSwitchTarget(): 'close' | null {
@@ -653,6 +931,7 @@ export class PartyMenu {
   }
 
   render(): void {
+    if (this.state === 'surf_whiteout') { drawFadeOverlay(1); return; }
     if (this.opening?.paletteWhite) { drawFadeOverlay(1); return; }
     if (this.state === 'stats') {
       this.stats!.render();
@@ -660,11 +939,12 @@ export class PartyMenu {
     }
     this.frameCounter++;
     this.renderList();
-    if (this.state === 'submenu' || (this.state === 'returning' && !this.fieldReturnRefusal && (this.fieldReturnAge ?? 0) <= 6)) {
+    if (this.state === 'submenu' || (this.state === 'returning' && this.fieldReturnSubmenuBox && !this.fieldReturnRefusal && (this.fieldReturnAge ?? 0) <= 6)) {
       this.renderSubmenu();
     }
     if (this.sleepingText && !this.itemTextBox) this.sleepingText.render();
-    if (this.fieldResultText !== null || (this.fieldReturnAge !== null && this.fieldReturnRefusal && this.fieldReturnAge <= 9)) this.openingTextBox.render();
+    if (this.fieldResultText !== null || this.state === 'softboiled'
+      || (this.fieldReturnAge !== null && this.fieldReturnRefusal && this.fieldReturnAge <= 9)) this.openingTextBox.render();
     if (this.mode === 'battle_choice' || this.mode === 'field_choice') {
       if (this.openingTextBox.active && !this.sleepingText) this.openingTextBox.render();
       for (let y = 0; y < 18; y++) for (let x = 0; x < 20; x++) {
@@ -687,7 +967,7 @@ export class PartyMenu {
 
       // Party icon — only the cursor-selected Pokemon animates
       const staticFieldSelection = this.mode === 'overworld'
-        && (this.state === 'submenu' || this.state === 'field_text'
+        && (this.state === 'submenu' || this.state === 'field_text' || this.state === 'surf_sound_wait' || this.state === 'softboiled'
           || (this.state === 'returning' && (this.fieldReturnAge ?? 0) < 16));
       const frame = i === this.cursor && !staticFieldSelection ? this.frameCounter : 0;
       const sleeping = isStarterPikachu(mon) && isPikachuFollowingDisabled();

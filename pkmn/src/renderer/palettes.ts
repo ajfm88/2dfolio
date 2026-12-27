@@ -167,10 +167,18 @@ const MAP_PALETTE: Record<string, string> = {
   FuchsiaPokecenter: 'FUCHSIA',
   FuchsiaMeetingRoom: 'FUCHSIA',
   FuchsiaGoodRodHouse: 'FUCHSIA',
-  // F2 checkpoint-01: the gate and forest center are in the indoor map range, so
-  // SetPal_Overworld uses their parent town's palette, Fuchsia.
+  WardensHouse: 'FUCHSIA',
+  // F2: all Safari maps inherit the Fuchsia overworld palette via wLastMap.
   SafariZoneGate: 'FUCHSIA',
   SafariZoneCenter: 'FUCHSIA',
+  SafariZoneEast: 'FUCHSIA',
+  SafariZoneNorth: 'FUCHSIA',
+  SafariZoneWest: 'FUCHSIA',
+  SafariZoneCenterRestHouse: 'FUCHSIA',
+  SafariZoneSecretHouse: 'FUCHSIA',
+  SafariZoneWestRestHouse: 'FUCHSIA',
+  SafariZoneEastRestHouse: 'FUCHSIA',
+  SafariZoneNorthRestHouse: 'FUCHSIA',
   CeruleanPokecenter: 'CERULEAN',
   CeruleanMart: 'CERULEAN',
   VermilionCity: 'VERMILION',

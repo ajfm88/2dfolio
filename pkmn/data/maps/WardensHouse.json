@@ -1,0 +1,94 @@
+{
+  "name": "WardensHouse",
+  "width": 5,
+  "height": 4,
+  "tileset": "LAB",
+  "connections": [],
+  "blocks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    41,
+    7,
+    32,
+    29,
+    30,
+    7,
+    7,
+    7,
+    7,
+    7,
+    13,
+    7,
+    12,
+    7,
+    14
+  ],
+  "borderBlock": 23,
+  "warps": [
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 3
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "destMap": "FuchsiaCity",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [
+    {
+      "textId": 4,
+      "x": 4,
+      "y": 3,
+      "text": ""
+    },
+    {
+      "textId": 5,
+      "x": 5,
+      "y": 3,
+      "text": ""
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "warden",
+      "sprite": "warden",
+      "x": 2,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "rare_candy",
+      "sprite": "poke_ball",
+      "x": 8,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "",
+      "object": true,
+      "item": "RARE_CANDY"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "boulder",
+      "sprite": "boulder",
+      "x": 8,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "",
+      "movementByte2": 16,
+      "object": true
+    }
+  ]
+}

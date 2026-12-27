@@ -43,7 +43,9 @@ it('keeps every inclusive dungeon boundary, and the cartridge missing-maps bug',
     for (let id = start; id <= end; id++) independentDungeonIds.add(id);
   for (let id = 0; id < 256; id++) expect(isDungeonMap(id, file), `map ${id}`).toBe(independentDungeonIds.has(id));
   expect(Object.keys(file.mapIds).filter(name => isDungeonMap(file.mapIds[name], file)))
-    .toEqual(['ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'SafariZoneCenter', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F',
+    .toEqual(['ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F',
+      'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter', 'SafariZoneCenterRestHouse',
+      'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F',
       'SSAnneB1F', 'SSAnneBow', 'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse',
       'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F']);

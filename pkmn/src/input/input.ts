@@ -107,6 +107,12 @@ export function joyHeldAtRead(): number {
   return heldAtRead;
 }
 
+/** DiscardButtonPresses: zero hJoyHeld/hJoyPressed/hJoyReleased without changing hJoyLast. */
+export function discardButtonPresses(): void {
+  heldAtRead = 0;
+  for (const k of Object.keys(readPressed) as GameButton[]) readPressed[k] = false;
+}
+
 /** Pressed at the overworld's last joypad read (use in the pass logic). */
 export function isPassPressed(button: GameButton): boolean {
   return readPressed[button];

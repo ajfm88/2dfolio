@@ -13,7 +13,9 @@ import { isPassPressed } from '../input';
 import type { BgTransfer } from '../text/bg_transfer';
 import type { TextBox } from '../text/textbox';
 import type { GameButton } from '../core';
-import { HpBarAnimation, staticHpBarPixels } from './hp_bar';
+import { clearAlarmForHeal } from '../audio/low_health_alarm';
+import { HpBarAnimation } from './hp_bar';
+import { HealMessage, freezeRow, tickHealBar, type FrozenRow } from './heal_presentation';
 import { PartyMenu } from './party_menu';
 import { PartyMenuOpening } from './party_menu_opening';
 import { holdVBlank } from '../core/vblank_hold';
@@ -43,9 +45,6 @@ import { fillRect } from '../renderer';
 
 /** HandleMenuInput_ watches A and B here; any other new key goes back to .loop1 (Delay3). */
 const UNWATCHED: readonly GameButton[] = ['up', 'down', 'left', 'right', 'start', 'select'];
-
-/** The target row as the screen last drew it, before ItemUseMedicine writes the party data. */
-interface FrozenRow { pixels: number; shownHp: number; status: StatusCondition }
 
 /** Items at or below CALCIUM. Full Heal and the Revives are past it, so they skip happiness. */
 const HAPPINESS_ITEMS = new Set([
@@ -110,6 +109,7 @@ export function applyFieldMedicine(itemId: string, mon: BattlePokemon): Medicine
     return none();
   }
 
+  clearAlarmForHeal(); // .notFullHP
   let newHp = mon.currentHp;
   if (itemId === 'REVIVE') newHp = mon.maxHp >> 1;
   else if (itemId === 'MAX_POTION' || itemId === 'FULL_RESTORE' || itemId === 'MAX_REVIVE') newHp = mon.maxHp;
@@ -133,7 +133,7 @@ export type MedicineStep = 'busy' | 'start-list' | 'run-list' | 'done';
 type Phase =
   | 'opening' | 'input-delay' | 'choose'
   | 'sound-wait' | 'animate' | 'after-anim'
-  | 'msg-clear' | 'msg-palette' | 'msg-text' | 'msg-show' | 'msg-hold' | 'msg-wait'
+  | 'message'
   | 'no-effect' | 'vitamin-text'
   | 'pp-prompt' | 'pp-move' | 'pp-maxed' | 'pp-result'
   | 'stone-cry' | 'stone-refuse' | 'stone-sound-wait' | 'stone-sound-finish'
@@ -159,6 +159,7 @@ export class FieldMedicine {
   private slot = 0;
   private listFrames = 0;
   private frozen: FrozenRow | null = null;
+  private readonly heal: HealMessage;
   private returnAge = 0;
   private vitaminReturn = false;
   private vitaminUsed = false;
@@ -193,6 +194,8 @@ export class FieldMedicine {
     else this.partyMenu.showForItem(party, textBox);
     this.partyMenu.promptVisible = false;
     this.opening = new PartyMenuOpening(textBox, transfer, 'PartyMenuItemUseText');
+    this.heal = new HealMessage({ textBox, transfer, partyMenu: this.partyMenu },
+      () => this.printHealMessage(), () => this.showHealRedraw());
   }
 
   frame(readJoypad: () => void, pressSound: () => void = () => {}): MedicineStep {
@@ -225,17 +228,8 @@ export class FieldMedicine {
         return this.animate();
       case 'after-anim':
         return this.beginMessage();
-      case 'msg-clear':
-      case 'msg-palette':
-      case 'msg-text':
-      case 'msg-show':
-        return this.message();
-      case 'msg-hold':
-        this.wait -= 1;
-        if (this.wait <= 0) { this.phase = 'msg-wait'; return this.waitPress(readJoypad); }
-        return 'busy';
-      case 'msg-wait':
-        return this.waitPress(readJoypad);
+      case 'message':
+        return this.messageFrame(readJoypad);
       case 'no-effect':
         return this.noEffect();
       case 'vitamin-text':
@@ -451,9 +445,7 @@ export class FieldMedicine {
     }
     // The screen keeps this row's picture (bar, color, number, status) until the result
     // redraw; UpdateHPBar2 changes only the bar tiles and the number (note 46 F-2).
-    const frozen: FrozenRow = {
-      pixels: staticHpBarPixels(mon.currentHp, mon.maxHp), shownHp: mon.currentHp, status: mon.status,
-    };
+    const frozen = freezeRow(mon);
     if (VITAMINS.includes(itemId as typeof VITAMINS[number])) {
       const oldMaxHp = mon.maxHp;
       const result = applyFieldVitamin(itemId, mon);
@@ -635,71 +627,46 @@ export class FieldMedicine {
   private animate(): MedicineStep {
     const anim = this.anim;
     if (!anim) return this.beginMessage();
-    const frame = anim.tick();
-    const frozen = this.frozen;
-    this.partyMenu.setHpOverride(this.slot, {
-      pixels: frame.pixels, shownHp: frame.shownHp,
-      colorPixels: frozen?.pixels ?? frame.pixels, status: frozen?.status ?? null,
-    });
-    if (frame.done) this.phase = 'after-anim';
+    if (tickHealBar(anim, this.frozen, override => this.partyMenu.setHpOverride(this.slot, override))) this.phase = 'after-anim';
     return 'busy';
   }
 
   /** .showHealingItemMessage: transfer off; the old screen stays until the redraw transfers. */
   private beginMessage(): MedicineStep {
-    this.transfer.enabled = false;
-    this.phase = 'msg-clear';
-    this.wait = 3;
+    this.heal.begin();
+    this.phase = 'message';
     return 'busy';
   }
 
-  private message(): MedicineStep {
-    this.wait -= 1;
-    if (this.wait > 0) return 'busy';
-    if (this.phase === 'msg-clear') {
-      this.phase = 'msg-palette';
-      // SET_PAL_PARTY_MENU: 2 held frames E+4..E+5, then CGB Delay3 E+6..E+8, before PrintText (#73).
-      holdVBlank();
-      this.wait = 5;
-    } else if (this.phase === 'msg-palette') {
-      this.phase = 'msg-text';
-      this.wait = 3;
-      // RedrawPartyMenu's PrintText: its box replaces the prompt.
-      this.partyMenu.promptVisible = false;
-      const outcome = this.outcome;
-      const mon = this.party[this.slot];
-      if (outcome) {
-        this.textBox.printStandalone({ program: outcome.program }, {
-          noDelay: true,
-          bindings: { nameBuffer: mon ? mon.nickname : '', hpDifference: outcome.newHp - outcome.oldHp },
-        });
-      }
-    } else if (this.phase === 'msg-text') {
-      this.phase = 'msg-show';
-      this.wait = 3;
-      this.transfer.enabled = true;
-      // The redraw becomes visible: the row's new HP, bar color and status, and no cursor
-      // (ErasePartyMenuCursors).
-      this.partyMenu.setHpOverride(this.slot, null);
-      this.partyMenu.cursorVisible = false;
-      this.frozen = null;
-    } else {
-      this.phase = 'msg-hold';
-      this.wait = 50;
+  /** The PrintText for the redraw: the target's name and the HP it really gained (after the cap). */
+  private printHealMessage(): void {
+    const outcome = this.outcome;
+    const mon = this.party[this.slot];
+    if (outcome) {
+      this.textBox.printStandalone({ program: outcome.program }, {
+        noDelay: true,
+        bindings: { nameBuffer: mon ? mon.nickname : '', hpDifference: outcome.newHp - outcome.oldHp },
+      });
     }
-    return 'busy';
+  }
+
+  /** The redraw becomes visible: the row's new HP, bar color and status, and no cursor (ErasePartyMenuCursors). */
+  private showHealRedraw(): void {
+    this.partyMenu.setHpOverride(this.slot, null);
+    this.partyMenu.cursorVisible = false;
+    this.frozen = null;
+  }
+
+  /** The heal message's frames, then its button wait (HealMessage) and the return. */
+  private messageFrame(readJoypad: () => void): MedicineStep {
+    if (!this.heal.frame(readJoypad)) return 'busy';
+    if (this.textBox.active) this.textBox.dismiss();
+    return this.beginReturn();
   }
 
   /** ItemUseNoEffectText's prompt. The bag's frame ticks the text box (note 46 F-3). */
   private noEffect(): MedicineStep {
     if (!this.textBox.isComplete) return 'busy';
-    return this.beginReturn();
-  }
-
-  private waitPress(readJoypad: () => void): MedicineStep {
-    readJoypad();
-    if (!isPassPressed('a') && !isPassPressed('b')) return 'busy';
-    if (this.textBox.active) this.textBox.dismiss();
     return this.beginReturn();
   }
 

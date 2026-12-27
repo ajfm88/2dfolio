@@ -29,7 +29,8 @@ import { loadBattleData } from '../battle/data';
 import type { Direction, MapData } from '../core';
 
 vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPressed: () => false,
-  isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn() }));
+  isPassPressed: vi.fn(() => false), syncJoypadRead: vi.fn(), readJoypad: vi.fn(), joyHeldAtRead: vi.fn(() => 0),
+  PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 vi.mock('../audio', () => ({ playSFX: vi.fn(), isSoundFinished: vi.fn(() => true), stopMusic: vi.fn(),
   playMusic: vi.fn(async () => {}), isMusicChannelActive: () => false }));
 vi.mock('../debug', () => ({ isNoClip: () => false }));

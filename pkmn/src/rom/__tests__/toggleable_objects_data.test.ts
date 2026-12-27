@@ -54,8 +54,9 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
     GameCorner: 70,
     Route16: 34, Route12: 30, Route15: 33, CeladonMansionRoofHouse: 69,
     PokemonTower2F: 57, PokemonTower3F: 58, PokemonTower4F: 59, PokemonTower5F: 62, PokemonTower6F: 63, PokemonTower7F: 65,
-    RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133, SafariZoneCenter: 210,
-    SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68 });
+    RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133,
+    SafariZoneEast: 200, SafariZoneNorth: 204, SafariZoneWest: 206, SafariZoneCenter: 210,
+    SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68, WardensHouse: 71 });
   const rows = (name: string) => {
     const first = file.mapFirst[name]!, id = EXTRACTABLE_MAPS[name];
     const out: [number, boolean][] = [];

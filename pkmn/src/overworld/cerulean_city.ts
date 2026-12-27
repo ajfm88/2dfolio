@@ -6,7 +6,7 @@ import type { TextHandlerContext } from '../story/text_handlers';
 import type { ScriptCommand } from '../script/types';
 import { getMapScript, hasFlag } from '../events';
 import { playMusic, stopAllMusic } from '../audio';
-import { isBikeRiding } from './bicycle';
+import { isBikeOrSurfing } from './bicycle';
 import { TOGGLE } from './toggleable_objects';
 import {
   BEAT_CERULEAN_RIVAL, BEAT_CERULEAN_ROCKET_THIEF, CERULEAN_CITY,
@@ -40,7 +40,7 @@ export function ceruleanCityScript(
       if (hasFlag(BEAT_CERULEAN_RIVAL) || !(on(player, 20, 6) || on(player, 21, 6))) return null;
       return action([
         // CeruleanCity.asm stops all music first when wWalkBikeSurfState is nonzero.
-        { type: 'callback', fn: () => { if (isBikeRiding()) stopAllMusic(); void playMusic('meetrival'); } },
+        { type: 'callback', fn: () => { if (isBikeOrSurfing()) stopAllMusic(); void playMusic('meetrival'); } },
         { type: 'joyIgnore', mask: 'dpad' }, // PAD_CTRL_PAD
         ...(player.mapStepX === 21 ? [{ type: 'callback' as const, fn: () => {
           const rival = npcs.find(n => n.data.id === 'rival');

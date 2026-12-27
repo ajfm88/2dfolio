@@ -201,7 +201,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | F1 ✅ | **Routes to Fuchsia + Koga** (done 2026-12-24, DECISIONS #218) — Routes 11-18 (both east and west paths; Route 11 also opens the Diglett's Cave east exit from V4), Fuchsia City + buildings, Koga (Soul Badge + TM06). Planned in note 368 (#217): Cycling Road's forced bicycle is F1's; the Safari Zone Gate, Warden's House and Fly House are F2's | walk both paths to Fuchsia; navigate invisible walls; beat Koga |
-| F2 ⬜ | **Safari Zone + HMs** (plan: note 381, DECISIONS #219; 01 the Safari game, 02 the rest of the Safari Zone and HM03, 03 the Warden and STRENGTH, 04 SURF and SOFTBOILED, 05 FLY, 06 the walkthrough) — Safari mechanics (500¥, 30 balls, 600 steps, Bait/Rock), all 4 areas, Gold Teeth → HM04 Strength, Secret House → HM03 Surf, Route 16 → HM02 Fly; field SOFTBOILED with TM41, behind SURF in Celadon (DECISIONS #207) | enter Safari; find HMs; Surf on water; push boulder; Fly to city |
+| F2 ⬜ | **Safari Zone + HMs** (plan: note 381, DECISIONS #219; 01 the Safari game, 02 the rest of the Safari Zone and HM03, 03 the Warden and STRENGTH, 04a SURF, 04b SOFTBOILED, 05 FLY, 06 the walkthrough) — Safari mechanics (500¥, 30 balls, 502 steps, Bait/Rock), all 4 areas, Gold Teeth → HM04 Strength, Secret House → HM03 Surf, Route 16 → HM02 Fly; field SOFTBOILED with TM41, behind SURF in Celadon (DECISIONS #207) | enter Safari; find HMs; Surf on water; push boulder; Fly to city |
 
 ## Phase G — Saffron (2 slices)
 

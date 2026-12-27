@@ -215,6 +215,7 @@ export class GameMap {
   private spinnerAnimationTiles: Uint8Array[] = [];
   private spinnerFacilityTiles = new Map<number, Uint8Array>();
   private tileAnimationFlags = 0;
+  get hasTileAnimation(): boolean { return this.tileAnimationFlags !== 0; }
   /** wOverworldMap replacements for this load, including connected-edge coordinates. */
   private replacedBlocks = new Map<string, number>();
   private viewRedraw: { left: number; top: number; cells: number[] } | null = null;

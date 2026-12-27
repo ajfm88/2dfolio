@@ -56,7 +56,7 @@ export async function performWarpLoad(
     return null;
   }
 
-  dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '');
+  dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '', gameMap.hasTileAnimation);
   await player.loadSprite();
   await pikachuFollower.loadSprite();
   const npcs = await loadNpcs(gameMap.mapData?.npcs ?? []);
@@ -131,7 +131,7 @@ export async function performMapConnection(
   const oldY = player.y;
 
   await gameMap.load(destMapName);
-  dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '');
+  dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '', gameMap.hasTileAnimation);
   await player.loadSprite();
   await pikachuFollower.loadSprite();
   const npcs = await loadNpcs(gameMap.mapData?.npcs ?? []);

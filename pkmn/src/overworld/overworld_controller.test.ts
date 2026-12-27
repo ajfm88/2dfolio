@@ -36,7 +36,7 @@ import * as daycareStateApi from '../daycare_state';
 import * as pikachuHappinessApi from '../pikachu/pikachu_happiness';
 import { pokemonToBoxed } from '../pokemon_storage';
 
-vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn() }));
+vi.mock('../input', () => ({ isHeld: vi.fn(() => false), isPassPressed: vi.fn(() => false), isPressed: vi.fn(() => false), readJoypad: vi.fn(), syncJoypadRead: vi.fn(), joyHeldAtRead: vi.fn(() => 0), PAD: { up: 0x40, down: 0x80, left: 0x20, right: 0x10 } }));
 vi.mock('../debug', () => ({ isNoClip: () => false, isNoEncounters: () => false }));
 // Map-music CP3: playMusicNew (PN) is the entry for the PkmnHealed jingle; the same mock keeps every playMusic assertion intact.
 vi.mock('../audio', () => { const playMusic = vi.fn(); return { playSFX: vi.fn(), isSfxPlaying: () => false, isSoundFinished: () => true, playMusic, playMusicNew: playMusic, isMusicChannelActive: vi.fn(() => false), preloadMusic: vi.fn(), fadeOutAndStopMusic: vi.fn(), isAudioFadingOut: vi.fn(() => false) }; });

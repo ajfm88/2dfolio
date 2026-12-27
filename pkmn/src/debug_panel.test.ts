@@ -6,7 +6,8 @@ import {updateDebugPanel,isDebugEnabled} from './debug';
 import {A,BattleState,PARTYMON_STRUCT_LENGTH} from './battle/battle_state';
 import {loadBattleData,createPokemon} from './battle/data';
 import {totalExpForLevel} from './battle/experience';
-import {restoreFlags} from './events';
+import {EVENT_IN_SAFARI_ZONE,getNumSafariBalls,getSafariSteps,restoreFlags,setFlag,setNumSafariBalls,setSafariSteps} from './events';
+import {safariZoneCheckFrame,safariZoneCheckStep} from './story/safari_zone';
 import {restorePlayerId, setPlayerName} from './core/player_state';
 
 // DOM output double only: callbacks and the byte/object models are production code.
@@ -96,4 +97,18 @@ it('Skip Intro, Add and Replace assign the current player ownership',()=>{
   edit.all().find(e=>e.placeholder==='Species')!.value='PIKACHU';
   button(edit,'OK').onclick!(); expect([party[0]!.otName,party[0]!.otId]).toEqual(['ASH',0x1234]);
   restorePlayerId(); setPlayerName('YELLOW');
+});
+
+it('the Safari step limit switch freezes the counter, even at 0, and leaves the ball limit alone',()=>{
+  restoreFlags(['GOT_POKEDEX']);setFlag(EVENT_IN_SAFARI_ZONE);setSafariSteps(2);setNumSafariBalls(30);
+  updateDebugPanel(null,null);
+  const step=()=>[safariZoneCheckStep(),getSafariSteps()];
+  expect(step()).toEqual([false,1]);
+  button(body,'Safari step limit: ON').onclick!();
+  expect([step(),step()]).toEqual([[false,1],[false,1]]);
+  setSafariSteps(0);expect(step()).toEqual([false,0]);
+  expect([safariZoneCheckFrame(),getNumSafariBalls()]).toEqual([false,30]);
+  setNumSafariBalls(0);expect(safariZoneCheckFrame()).toBe(true);
+  button(body,'Safari step limit: OFF').onclick!();
+  expect(step()).toEqual([true,0]);
 });

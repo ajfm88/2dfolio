@@ -10,6 +10,7 @@ export const ROM_SIZE = 1048576; // 1MB
 
 /** RedBikeSprite (gfx/sprites/red_bike.2bpp), 24 tiles loaded as two 12-tile halves. */
 export const RED_BIKE_SPRITE = symToOffset(0x05, 0x43f1);
+export const SURFING_PIKACHU_SPRITE = symToOffset(0x3f, 0x6def);
 /** SSAnneSmokePuffTile (engine/overworld/dust_smoke.asm; one 2bpp tile). */
 export const SS_ANNE_SMOKE_PUFF_TILE = symToOffset(0x1e, 0x618a);
 
@@ -512,6 +513,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeladonGym: { offset: symToOffset(0x12, 0x49bd), bank: 0x12, count: 11 },
   // F1 checkpoint-05 (scripts/FuchsiaGym.asm).
   FuchsiaGym: { offset: symToOffset(0x1d, 0x4c7d), bank: 0x1d, count: 11 },
+  // F2 checkpoint-03 (scripts/WardensHouse.asm).
+  WardensHouse: { offset: symToOffset(0x1d, 0x4911), bank: 0x1d, count: 5 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
   // F1 checkpoint-04a (scripts/Route17.asm).
   Route17: { offset: symToOffset(0x15, 0x5ba7), bank: 0x15, count: 16 },
@@ -547,6 +550,14 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   // F2 checkpoint-01 (scripts/SafariZoneGate.asm, scripts/SafariZoneCenter.asm).
   SafariZoneGate: { offset: symToOffset(0x1d, 0x4b55), bank: 0x1d, count: 6 },
   SafariZoneCenter: { offset: symToOffset(0x11, 0x5e09), bank: 0x11, count: 3 },
+  SafariZoneEast: { offset: symToOffset(0x11, 0x5ac2), bank: 0x11, count: 7 },
+  SafariZoneNorth: { offset: symToOffset(0x11, 0x5c02), bank: 0x11, count: 7 },
+  SafariZoneWest: { offset: symToOffset(0x12, 0x6369), bank: 0x12, count: 8 },
+  SafariZoneCenterRestHouse: { offset: symToOffset(0x11, 0x5f44), bank: 0x11, count: 2 },
+  SafariZoneSecretHouse: { offset: symToOffset(0x12, 0x64cb), bank: 0x12, count: 1 },
+  SafariZoneWestRestHouse: { offset: symToOffset(0x11, 0x5f82), bank: 0x11, count: 3 },
+  SafariZoneEastRestHouse: { offset: symToOffset(0x11, 0x5fcd), bank: 0x11, count: 3 },
+  SafariZoneNorthRestHouse: { offset: symToOffset(0x11, 0x6018), bank: 0x11, count: 3 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },

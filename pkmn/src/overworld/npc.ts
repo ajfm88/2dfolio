@@ -78,6 +78,8 @@ export class Npc {
   private mapPosition: { x: number; y: number } | null = null;
   /** BIT_FACE_PLAYER remains set when BIT_NO_NPC_FACE_PLAYER makes MakeNPCFacePlayer defer. */
   private facePlayerPending = false;
+  /** Raw nonstandard object-event movement byte 2, including BOULDER_MOVEMENT_BYTE_2. */
+  movementByte2: number;
 
   hidden = false;             // if true, skip rendering and updates
   useWalkFrame = false;       // if true, show walk frame (used for nurse bow)
@@ -87,6 +89,7 @@ export class Npc {
 
   constructor(data: NpcData) {
     this.data = data;
+    this.movementByte2 = data.movementByte2 ?? 0;
     // NPC coords are in 16px step units
     this.x = data.x * STEP_SIZE;
     this.y = data.y * STEP_SIZE;
@@ -139,6 +142,8 @@ export class Npc {
 
   /** IsSpriteInFrontOfPlayer sets BIT_FACE_PLAYER; UpdateNPCSprite services it in sprite order. */
   requestFacePlayer(): void { this.facePlayerPending = true; }
+  /** TryPushingBoulder clears BIT_FACE_PLAYER before checking the movement byte. */
+  clearFacePlayerRequest(): void { this.facePlayerPending = false; }
 
   /** A face request is waiting (BIT_FACE_PLAYER still set). */
   get facePlayerRequested(): boolean { return this.facePlayerPending; }
@@ -273,6 +278,12 @@ export class Npc {
   startScriptedMove(path: Direction[], modes?: NpcWalkMode[], options: boolean | NpcScriptOptions = false): void {
     const plan: NpcStepPlan[] = path.map((dir, i) => ({ dir, mode: modes?.[i] ?? 'normal' }));
     this.walk.startScript(plan, options);
+  }
+
+  /** MoveSprite's live movement bytes are $ff during the one-step boulder script. */
+  startBoulderMove(direction: Direction): void {
+    this.movementByte2 = 0xff;
+    this.startScriptedMove([direction]);
   }
 
   /** DoScriptedNPCMovement: walk `path` in step with the player (2 px a pass). */

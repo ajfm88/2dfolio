@@ -92,6 +92,21 @@ function labelBodies(): Map<string, string[]> {
     ['CeladonGymErikaReceivedRainbowBadgeText', 'CeladonGymErikaText.ReceivedRainbowBadgeText'],
     ['CeladonGymErikaPostBattleAdviceText', 'CeladonGymErikaText.PostBattleAdviceText'],
     ['DaycareGentlemanAllRightThenText', 'DaycareGentlemanText.AllRightThenText'],
+    ['SafariZoneSecretHouseFishingGuruYouHaveWonText', 'SafariZoneSecretHouseFishingGuruText.YouHaveWonText'],
+    ['SafariZoneSecretHouseFishingGuruReceivedHM03Text', 'SafariZoneSecretHouseFishingGuruText.ReceivedHM03Text'],
+    ['SafariZoneSecretHouseFishingGuruHM03ExplanationText', 'SafariZoneSecretHouseFishingGuruText.HM03ExplanationText'],
+    ['SafariZoneSecretHouseFishingGuruHM03NoRoomText', 'SafariZoneSecretHouseFishingGuruText.HM03NoRoomText'],
+    ['WardensHouseWardenGibberish1Text', 'WardensHouseWardenText.Gibberish1Text'],
+    ['WardensHouseWardenGibberish2Text', 'WardensHouseWardenText.Gibberish2Text'],
+    ['WardensHouseWardenGibberish3Text', 'WardensHouseWardenText.Gibberish3Text'],
+    ['WardensHouseWardenGaveTheGoldTeethText', 'WardensHouseWardenText.GaveTheGoldTeethText'],
+    ['WardensHouseWardenTeethPoppedInHisTeethText', 'WardensHouseWardenText.PoppedInHisTeethText'],
+    ['WardensHouseWardenThanksText', 'WardensHouseWardenText.ThanksText'],
+    ['WardensHouseWardenReceivedHM04Text', 'WardensHouseWardenText.ReceivedHM04Text'],
+    ['WardensHouseWardenHM04ExplanationText', 'WardensHouseWardenText.HM04ExplanationText'],
+    ['WardensHouseWardenHM04NoRoomText', 'WardensHouseWardenText.HM04NoRoomText'],
+    ['WardensHouseDisplayPhotosAndFossilsText', 'WardensHouseDisplayText.PhotosAndFossilsText'],
+    ['WardensHouseDisplayMerchandiseText', 'WardensHouseDisplayText.MerchandiseText'],
   ]) {
     const body = bodies.get(source);
     if (body) bodies.set(alias, body);

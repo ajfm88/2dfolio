@@ -1,0 +1,74 @@
+{
+  "name": "SafariZoneEastRestHouse",
+  "width": 4,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    3,
+    7,
+    77,
+    77,
+    59,
+    56,
+    0,
+    0,
+    59,
+    56,
+    17,
+    33,
+    0,
+    11,
+    8,
+    1
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "SafariZoneEast",
+      "destWarpId": 4
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "SafariZoneEast",
+      "destWarpId": 4
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "scientist",
+      "sprite": "scientist",
+      "x": 1,
+      "y": 3,
+      "movement": "walk",
+      "dialogue": "How many did you\ncatch? I'm bushed\nfrom the work!",
+      "walkDir": "up_down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "rocker",
+      "sprite": "rocker",
+      "x": 4,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "I caught a\nCHANSEY!\fThat makes this\nall worthwhile!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "silph_worker_m",
+      "sprite": "silph_worker_m",
+      "x": 5,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Whew! I'm tired\nfrom all the fun!"
+    }
+  ]
+}

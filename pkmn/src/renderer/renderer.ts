@@ -480,8 +480,9 @@ export function drawTileRemapped(
   destY: number,
   register: number,
   palette: ShadePalette,
+  sourcePalette: ShadePalette = palette,
 ): void {
-  if (register === 0xe4) {
+  if (register === 0xe4 && sourcePalette === palette) {
     drawTile(tileset, tileId, destX, destY);
     return;
   }
@@ -495,7 +496,7 @@ export function drawTileRemapped(
   offCtx.drawImage(tileset, srcX, srcY, TILE_SIZE, TILE_SIZE, 0, 0, TILE_SIZE, TILE_SIZE);
   const image = offCtx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
   const key = (r: number, g: number, b: number): number => (r << 16) | (g << 8) | b;
-  const indices = new Map(palette.map(([r, g, b], index) => [key(r, g, b), index]));
+  const indices = new Map(sourcePalette.map(([r, g, b], index) => [key(r, g, b), index]));
   const mapping = dmgShadeMapping(register);
   const data = image.data;
   for (let offset = 0; offset < data.length; offset += 4) {

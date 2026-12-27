@@ -28,6 +28,8 @@ export interface NpcData {
   x: number;           // tile x (in 2-tile units, same as map object coords)
   y: number;           // tile y
   movement: 'stay' | 'walk';
+  /** Nonstandard object-event movement byte 2 preserved by the ROM map extractor. */
+  movementByte2?: number;
   walkDir?: 'any' | 'up_down' | 'left_right';  // constraint for walk movement (default: 'any')
   direction?: Direction;
   dialogue: string;    // auto-wrapped to text box width
