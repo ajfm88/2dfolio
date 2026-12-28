@@ -44,6 +44,7 @@ it('keeps every inclusive dungeon boundary, and the cartridge missing-maps bug',
   for (let id = 0; id < 256; id++) expect(isDungeonMap(id, file), `map ${id}`).toBe(independentDungeonIds.has(id));
   expect(Object.keys(file.mapIds).filter(name => isDungeonMap(file.mapIds[name], file)))
     .toEqual(['ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F',
+      'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
       'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter', 'SafariZoneCenterRestHouse',
       'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F',
       'SSAnneB1F', 'SSAnneBow', 'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',

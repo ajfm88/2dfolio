@@ -73,6 +73,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   SS_ANNE_B1F_ROOMS: 'SSAnneB1FRooms',
   // C1 checkpoint-05: the two wall-picture popups (hidden_events.asm).
   POKEMON_FAN_CLUB: 'PokemonFanClub',
+  // G1 checkpoint-02a: the hidden ELIXER on Silph Co 5F.
+  SILPH_CO_5F: 'SilphCo5F',
   // D1 checkpoint-01: the Center bench and PC (hidden_events.asm:215-217).
   ROCK_TUNNEL_POKECENTER: 'RockTunnelPokecenter',
   ROUTE_9: 'Route9',
@@ -83,6 +85,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   ROUTE_17: 'Route17',
   // F1 checkpoint-03: Fuchsia Pokecenter PC and left-facing bench (hidden_events.asm:532-535).
   FUCHSIA_POKECENTER: 'FuchsiaPokecenter',
+  // G1 checkpoint-01: Saffron Pokecenter bench and PC (hidden_events.asm:317-320).
+  SAFFRON_POKECENTER: 'SaffronPokecenter',
   // D2 checkpoint-01: Lavender's Center bench/PC and Mr. Fuji's three magazine shelves.
   LAVENDER_POKECENTER: 'LavenderPokecenter',
   MR_FUJIS_HOUSE: 'MrFujisHouse',

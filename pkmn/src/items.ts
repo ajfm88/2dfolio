@@ -139,6 +139,7 @@ export const ITEM_USE_ROUTINE: Record<string, string> = {
   NUGGET: 'UnusableItem', ITEM_32: 'UnusableItem', COIN: 'UnusableItem',
   S_S_TICKET: 'UnusableItem', GOLD_TEETH: 'UnusableItem', SILPH_SCOPE: 'UnusableItem',
   LIFT_KEY: 'UnusableItem', EXP_ALL: 'UnusableItem',
+  CARD_KEY: 'ItemUseCardKey',
 };
 
 // Assembly: constants/menu_constants.asm

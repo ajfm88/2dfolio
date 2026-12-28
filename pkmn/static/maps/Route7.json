@@ -8,6 +8,11 @@
       "direction": "west",
       "mapName": "CeladonCity",
       "offset": -4
+    },
+    {
+      "direction": "east",
+      "mapName": "SaffronCity",
+      "offset": -4
     }
   ],
   "blocks": [

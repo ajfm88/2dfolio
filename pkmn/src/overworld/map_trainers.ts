@@ -19,6 +19,7 @@ export const TRAINER_MAPS: ReadonlySet<string> = new Set([
   'FuchsiaGym',
   'MtMoon1F', 'MtMoonB2F', 'RockTunnel1F', 'RockTunnelB1F', 'PokemonTower3F', 'PokemonTower4F',
   'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F',
+  'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
   'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',
 ]);
 

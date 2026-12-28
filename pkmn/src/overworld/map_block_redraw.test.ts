@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as audio from '../audio';
 import { frameNow, host, loadMainBattleRig, resetMainBattleRig, tick, world } from '../test/main_battle_rig';
 import { textBgTransfer } from '../text/bg_transfer';
 import { isReplaceTileBlockInRedrawRange, MapBlockRedraw } from './map_block_redraw';
@@ -89,5 +90,30 @@ describe('ReplaceTileBlock map redraw window', () => {
       for (let frame = 0; frame < 10 && host.state !== 'overworld'; frame++) tick();
       expect(host.state).toBe('overworld');
     }
+  });
+
+  it('plays soundAfter after the fourteenth visible redraw frame and immediately off-view', async () => {
+    const play = vi.spyOn(audio, 'playSFX').mockResolvedValue();
+    await world('GameCorner', 8, 4, []); // block (8,4) is the inclusive last visible address.
+    const visible = new MapBlockRedraw(host.gameMap, host.player, { x: 8, y: 4, block: 0x43, soundAfter: 'go_inside' });
+    expect(play).not.toHaveBeenCalled();
+    for (let frame = 1; frame < 14; frame++) {
+      visible.tick();
+      expect(play, `frame ${frame}`).not.toHaveBeenCalled();
+    }
+    expect(visible.tick()).toBe(true);
+    expect(visible.framesElapsed).toBe(14);
+    expect(play.mock.calls.map(([name]) => name)).toEqual(['go_inside']);
+
+    play.mockClear();
+    expect(isReplaceTileBlockInRedrawRange(host.player.mapStepX, host.player.mapStepY, host.gameMap.width, 9, 4)).toBe(false);
+    const offView = new MapBlockRedraw(host.gameMap, host.player, { x: 9, y: 4, block: 0x43, soundAfter: 'go_inside' });
+    expect(offView.done).toBe(true);
+    expect(play.mock.calls.map(([name]) => name)).toEqual(['go_inside']);
+
+    play.mockClear();
+    const cancelled = new MapBlockRedraw(host.gameMap, host.player, { x: 8, y: 4, block: 0x44, soundAfter: 'go_inside' });
+    cancelled.cancel();
+    expect(play).not.toHaveBeenCalled();
   });
 });

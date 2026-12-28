@@ -60,15 +60,22 @@ describe('static/ export: asset keys', () => {
   // F1 checkpoint-03 adds Fuchsia City and five in-scope buildings (+6).
   // F1 checkpoint-04a adds maps/Route17.json (+1); 04b adds Route18 and both gate floors (+3).
   // F1 checkpoint-05 adds FuchsiaGym (+1); F2 checkpoint-01/02 add the Safari maps and checkpoint-03 adds WardensHouse.
+  // G1 checkpoint-01 adds Saffron (477 -> 482); checkpoint-02a adds five Silph Co maps.
   it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 475 : 474);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 487 : 486);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     expect(extracted.jsonData).toHaveProperty('maps/Daycare.json');
     expect(extracted.jsonData).toHaveProperty('maps/CeladonGym.json');
     expect(extracted.jsonData).toHaveProperty('maps/FuchsiaGym.json');
     expect(extracted.jsonData).toHaveProperty('maps/WardensHouse.json');
+    expect(extracted.jsonData).toHaveProperty('maps/Route16FlyHouse.json');
+    for (const name of ['SaffronCity', 'SaffronPokecenter', 'SaffronMart', 'SaffronPidgeyHouse', 'MrPsychicsHouse'])
+      expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
+    for (const name of ['SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F'])
+      expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
+    expect(extracted.jsonData).toHaveProperty('audio/sfx/fly.json');
     expect(extracted.jsonData).toHaveProperty('maps/SafariZoneGate.json');
     expect(extracted.jsonData).toHaveProperty('maps/SafariZoneCenter.json');
     for (const name of ['SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenterRestHouse',
@@ -167,7 +174,7 @@ describe('static/ export: asset keys', () => {
     const binaryKeys = Object.keys(extracted.binaryData).sort();
     // Opening checkpoint-02 adds splash/copyright.png, gamefreak_presents.png, gamefreak_logo.png,
     // falling_star.png, title/nine.png and battle/move_anim_1.png → 533.
-    expect(imageKeys.length).toBe(562);
+    expect(imageKeys.length).toBe(563);
     expect(imageKeys).toContain('/gfx/sprites/surfing_pikachu.png');
     for (const index of [1, 2, 3]) expect(imageKeys).toContain(`/gfx/tilesets/flower/flower${index}.png`);
     for (const name of ['yellow_intro_1', 'yellow_intro_2', 'clouds']) expect(imageKeys).toContain(`/gfx/intro/${name}.png`);
@@ -184,6 +191,7 @@ describe('static/ export: asset keys', () => {
     expect(imageKeys).toContain('/gfx/pikachu/unknown_e6e6f.png');
     expect(imageKeys).toContain('/gfx/pikachu/unknown_e6fff.png');
     expect(imageKeys).toContain('/gfx/sprites/red_bike.png');
+    expect(imageKeys).toContain('/gfx/town_map/up_arrow.png');
     expect(imageKeys).toContain('/gfx/overworld/smoke.png');
     expect(imageKeys).toContain('/gfx/overworld/spinners.png');
     for (const name of ['fishing_front', 'fishing_back', 'fishing_side', 'fishing_rod'])

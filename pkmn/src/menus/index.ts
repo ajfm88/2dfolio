@@ -4,6 +4,7 @@ export { PartyMenu } from './party_menu';
 export { BagSession } from './bag';
 export { YesNoMenu } from './yes_no_menu';
 export { TownMap } from './town_map';
+export { FlyTownMap } from './fly_town_map';
 export { NUM_BOXES, MONS_PER_BOX, pokemonToBoxed } from '../pokemon_storage';
 export type { BoxedPokemon } from '../pokemon_storage';
 export { TrainerCard, BADGE_FLAGS } from './trainer_card';

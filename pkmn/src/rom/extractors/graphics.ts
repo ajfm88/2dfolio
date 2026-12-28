@@ -22,7 +22,7 @@ import {
   ZZZ_EMOTE,
   RED_PIC_FRONT, RED_PIC_BACK, PROF_OAK_PIC_BACK, OLD_MAN_PIC_BACK, GHOST_PIC, FOSSIL_KABUTOPS_PIC, FOSSIL_AERODACTYL_PIC, SHRINK_PIC_1, SHRINK_PIC_2,
   HEAL_MACHINE_GFX, LEDGE_HOPPING_SHADOW,
-  TOWN_MAP_TILES, TOWN_MAP_CURSOR, MON_NEST_ICON,
+  TOWN_MAP_TILES, TOWN_MAP_CURSOR, TOWN_MAP_UP_ARROW, MON_NEST_ICON,
   POKEDEX_TILES,
   TRAINER_INFO_GFX, CIRCLE_TILE, BADGE_NUMBERS_GFX, BADGE_GFX,
   BUG_ICON_FRAME1, PLANT_ICON_FRAME1, BUG_ICON_FRAME2, PLANT_ICON_FRAME2,
@@ -624,6 +624,11 @@ export function extractTownMapCursor(rom: BinaryReader): ImageData {
   return decode1bpp(data, 2);
 }
 
+/** TownMapUpArrow: one 1bpp tile used by ChooseFlyDestination. */
+export function extractTownMapUpArrow(rom: BinaryReader): ImageData {
+  return decode1bpp(rom.readBytes(TOWN_MAP_UP_ARROW, 8), 1);
+}
+
 /**
  * Extract mon_nest_icon.png (MonNestIcon).
  * 1bpp, 1 tile = 8x8px.
@@ -891,6 +896,7 @@ export function extractAllAdditionalGraphics(rom: BinaryReader): {
   // Town map
   images['/gfx/town_map/town_map.png'] = extractTownMapTiles(rom);
   images['/gfx/town_map/town_map_cursor.png'] = extractTownMapCursor(rom);
+  images['/gfx/town_map/up_arrow.png'] = extractTownMapUpArrow(rom);
   images['/gfx/town_map/mon_nest_icon.png'] = extractMonNestIcon(rom);
 
   // Pokedex

@@ -231,7 +231,7 @@ describe('E1 checkpoint-02 Route 16 gate extraction and texts', () => {
     ]);
     expect(resolveLastMap('Route16Gate1F')).toBe('Route16');
     expect(map('Route16').warps.slice(0, 8).every(w => w.destMap === 'Route16Gate1F')).toBe(true);
-    expect(map('Route16').warps[8]).toMatchObject({ x: 7, y: 5, destMap: 'UnknownMap_188' });
+    expect(map('Route16').warps[8]).toMatchObject({ x: 7, y: 5, destMap: 'Route16FlyHouse' });
     const debug = readFileSync('src/debug.ts', 'utf8');
     expect(debug).toContain("{ label: 'Route 16 Gate 1F', map: 'Route16Gate1F', warpId: 0 }");
     expect(debug).toContain("{ label: 'Route 16 Gate 2F', map: 'Route16Gate2F', warpId: 0 }");
@@ -434,7 +434,7 @@ describe('E1 checkpoint-02 live Route 16 gate', () => {
     expect(at()).toEqual(['Route16Gate1F', 7, 2]);
   });
 
-  it('opens Route 16 south into Route 17 and leaves the unextracted Fly House safe', async () => {
+  it('opens Route 16 south into Route 17 and walks through the Fly House door', async () => {
     expect(map('Route16').connections).toEqual([
       { direction: 'south', mapName: 'Route17', offset: 0 },
       { direction: 'east', mapName: 'CeladonCity', offset: -4 },
@@ -459,12 +459,36 @@ describe('E1 checkpoint-02 live Route 16 gate', () => {
     expect(host.player.mapStepY).toBeLessThan(36);
     setWalkBikeSurfState(0); host.player.syncBikeSprite();
 
-    await world('Route16', 8, 5, []);
+    // Start at the actual upper gate west door. Walk the route in the checkpoint brief to (7,5).
+    await world('Route16Gate1F', 1, 2, []);
     await step('left');
-    expect(host.gameMap.mapData?.name).toBe('Route16');
-    expect(host.state).toBe('overworld');
-    await step('right');
-    expect(host.gameMap.mapData?.name).toBe('Route16');
+    expect(at()).toEqual(['Route16', 17, 4]);
+    await step('left');
+    await step('down'); await step('down');
+    for (let i = 0; i < 9; i++) await step('left');
+    expect(at()).toEqual(['Route16', 7, 6]);
+    await step('up');
+    expect(at()).toEqual(['Route16FlyHouse', 2, 7]);
+    for (let i = 0; i < 3; i++) await step('up');
+    expect(at()).toEqual(['Route16FlyHouse', 2, 4]);
+    const capture = printedPrograms();
+    pressUntilRead('a'); // the girl, straight ahead
+    until(() => capture.programs.includes('Route16FlyHouseBrunetteGirlReceivedHM02Text'), pulse, 3000); // two pages of A
+    expect(capture.programs[0]).toBe('Route16FlyHouseBrunetteGirlText');
+    closeText();
+    until(() => !getActiveScript(), pulse, 1200);
+    expect([host.bag.getCount('HM02'), hasFlag('GOT_HM02')]).toEqual([1, true]);
+    for (let i = 0; i < 3; i++) await step('down'); // Down still held on the mat leaves at once
+    expect(at()).toEqual(['Route16', 7, 6]);
+  });
+
+  it('talks to the Fly House Fearow with A', async () => {
+    const capture = printedPrograms();
+    await world('Route16FlyHouse', 6, 5, []);
+    host.player.direction = 'up'; pressUntilRead('a');
+    waitForProgram(capture.programs, 'Route16FlyHouseFearowText');
+    until(() => host.textBox.isTextComplete, pulse, 1200);
+    expect(boxText()).toContain('FEAROW: Kyueen!');
   });
 
   it('saves and continues from the stable first-floor and second-floor gate states', async () => {

@@ -318,7 +318,7 @@ describe('D4 checkpoint-06a Rocket Hideout B4F', () => {
     expect([host.state, host.gameMap.mapData?.name]).toEqual(['overworld', 'CeladonCity']);
   });
 
-  it('re-arms the B4F loaded-map bit on menu reload without changing the visible map', async () => {
+  it('leaves the B4F loaded-map bit and the visible map alone on menu reload', async () => {
     await world('RocketHideoutB4F', 10, 10, []);
     const blocks = [...host.gameMap.mapData!.blocks];
     const visibleNpcs = host.overworldDeps().npcs.map(npc => [npc.data.id, npc.hidden]);
@@ -326,7 +326,7 @@ describe('D4 checkpoint-06a Rocket Hideout B4F', () => {
     vi.spyOn(live.trainerCard, 'update').mockReturnValue(true);
     host.state = 'trainer_card';
     tick();
-    expect(host.ow.curMapLoaded1).toBe(true);
+    expect(host.ow.curMapLoaded1).toBe(false);
     host.state = 'overworld';
     for (let frame = 0; frame < 40; frame++) tick();
     expect(host.gameMap.mapData?.blocks).toEqual(blocks);

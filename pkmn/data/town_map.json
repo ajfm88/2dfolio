@@ -864,6 +864,56 @@
       "y": 13,
       "name": "FUCHSIA CITY"
     },
+    "SaffronCity": {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
+    "SilphCo1F": {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
+    "SilphCo2F": {
+      "x": 10,
+      "y": 5,
+      "name": "SILPH CO."
+    },
+    "SilphCo3F": {
+      "x": 10,
+      "y": 5,
+      "name": "SILPH CO."
+    },
+    "SilphCo4F": {
+      "x": 10,
+      "y": 5,
+      "name": "SILPH CO."
+    },
+    "SilphCo5F": {
+      "x": 10,
+      "y": 5,
+      "name": "SILPH CO."
+    },
+    "SaffronPidgeyHouse": {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
+    "SaffronMart": {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
+    "SaffronPokecenter": {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
+    "MrPsychicsHouse": {
+      "x": 10,
+      "y": 5,
+      "name": "SAFFRON CITY"
+    },
     "FuchsiaGym": {
       "x": 8,
       "y": 13,
@@ -990,6 +1040,11 @@
       "name": "ROUTE 16"
     },
     "Route16Gate2F": {
+      "x": 4,
+      "y": 5,
+      "name": "ROUTE 16"
+    },
+    "Route16FlyHouse": {
       "x": 4,
       "y": 5,
       "name": "ROUTE 16"

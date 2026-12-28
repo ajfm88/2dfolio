@@ -45,6 +45,8 @@ import '../story/wardens_house';
 import '../story/vermilion_small_houses';
 import '../story/route12_super_rod_house';
 import '../story/fuchsia';
+import '../story/saffron';
+import { silphCo1FScript } from '../story/silph_co';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
 import '../story/celadon_gifts';
@@ -59,6 +61,7 @@ import '../story/fuchsia_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
 import '../story/route16_gate';
+import '../story/route16_fly_house';
 import '../story/route18_gate';
 import '../story/bills_house';
 import { billsHouseMapScript, route25ToggleBillsScript } from '../story/bills_house';
@@ -115,6 +118,8 @@ import { route16Script, ROUTE_16 } from '../story/route16';
 import { ROUTE16_GATE_1F, route16Gate1FScript } from '../story/route16_gate';
 import { ROUTE18_GATE_1F, route18Gate1FScript } from '../story/route18_gate';
 import { route12Script, ROUTE_12 } from '../story/route12';
+import { cardKeyDoorInFront, silphCoGateCallback } from './silph_co_doors';
+import type { SilphCoDoor } from './silph_co_doors';
 import '../story/route12_gate';
 import '../story/route11_gate';
 import '../story/route15_gate';
@@ -151,6 +156,10 @@ export interface OverworldState extends StepCounters, TrainerSightState {
    *  extra-check tile and clears it for a non-door warp tile (IsPlayerStandingOnDoorTileOrWarpTile). */
   warpStandingBit: boolean | null;
   interactedNpc: Npc | null;
+  /** wCardKeyDoor{X,Y}, retained until the loaded-map callback consumes the opened door. */
+  cardKeyDoor: SilphCoDoor | null;
+  /** Locked doors still queued for this floor's sequential loaded-map redraw. */
+  silphCoDoorsToClose: SilphCoDoor[];
 }
 
 /** Dependencies passed from main.ts each frame. */
@@ -174,7 +183,7 @@ export type OverworldAction =
   | { type: 'safariGameOver' }
   | { type: 'repelExpired' }
   | { type: 'vermilionGymDoorRedraw'; open: boolean }
-  | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; resume: 'mapScript' }
+  | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; soundAfter?: string; resume: 'mapScript' }
   | { type: 'boulderDust'; boulder: Npc; direction: Direction }
   | { type: 'pikachuEmotion' }
   | { type: 'textbox'; text: string; call?: 'text' | 'printText'; autoBox?: boolean; program?: string }
@@ -218,6 +227,8 @@ export function createOverworldState(): OverworldState {
     stepCounter: 0,
     encounterCooldown: 0,
     interactedNpc: null,
+    cardKeyDoor: null,
+    silphCoDoorsToClose: [],
     seenByTrainer: false,
     engagedNpc: null,
   };
@@ -446,11 +457,12 @@ function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItem
   const alternate = deps.currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2')
     : deps.currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL');
   const call = mapTextCall(deps.currentMapName, textId, undefined, alternate);
-  // A table entry that prints a text_far and then continues in text_asm (the PlayCry mons) is code too:
+  // A table entry that prints a text_far and then continues in text_asm or sound_cry_pidgeot is code too:
   // its registered handler runs the whole entry. So is a text_asm PrintText wrapper (the Bike Shop woman) on a
   // map with auto text boxes, where the textbox path below has no program. Without a handler, both keep that path.
-  const asmTail = call?.call === 'text' && getTextProgramData().programs[call.program]?.some(op => op.op === 'asm');
-  const handler = call?.call === 'handler' || call?.call === 'printText' || asmTail ? getTextHandler(deps.currentMapName, textId)
+  const hasCodeTail = call?.call === 'text'
+      && getTextProgramData().programs[call.program]?.some(op => op.op === 'asm' || op.op === 'cry');
+  const handler = call?.call === 'handler' || call?.call === 'printText' || hasCodeTail ? getTextHandler(deps.currentMapName, textId)
     : call?.call === 'script' ? getTextScript(call.script) : undefined;
   if (!handler) return null; // unmigrated/excluded callers retain their existing path
   return { type: 'script', commands: applyMapAutoTextBox(handler(textContext(deps, shopItems, undefined, undefined, textId)), deps.currentMapName) };
@@ -459,6 +471,20 @@ function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItem
 /** Handle a player interaction (NPC talk, sign read, item pickup, script trigger). */
 function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: OverworldState): OverworldAction | null {
   const { currentMapName } = deps;
+
+  if ('scriptId' in interaction && interaction.scriptId === 'CARD_KEY_DOOR') {
+    const door = cardKeyDoorInFront(deps.gameMap, currentMapName, deps.player);
+    if (!door) return null;
+    if (deps.playerBag.getCount('CARD_KEY') === 0)
+      return { type: 'script', commands: displayTextID([{ type: 'printText', program: 'CardKeyFailText', box: 'keep' }]) };
+
+    deps.player.clearMovingDirection();
+    return { type: 'script', commands: [
+      ...displayTextID([{ type: 'printText', program: 'CardKeySuccessText', box: 'keep' }]),
+      { type: 'redrawBlock', x: door.x, y: door.y, block: 0x0e, soundAfter: 'go_inside' },
+      { type: 'callback', fn: () => { ow.cardKeyDoor = door; ow.curMapLoaded1 = true; } },
+    ] };
+  }
 
   if ('npc' in interaction) {
     ow.interactedNpc = interaction.npc;
@@ -548,6 +574,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === 'PalletTown') {
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
+  silphCo1FScript(currentMapName, npcs, () => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   if (currentMapName === 'GameCorner') {
     if (ow.curMapLoaded2) {
       ow.curMapLoaded2 = false;
@@ -609,6 +636,8 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       }
     }
   }
+  const silphDoorAction = silphCoGateCallback(deps, ow, battleLost);
+  if (silphDoorAction) return silphDoorAction;
   if (ow.doorExitStep) return null;
   const elevator = elevatorConfig(currentMapName);
   if (elevator) {

@@ -23,7 +23,7 @@ vi.mock('./debug', () => ({ isNoClip: () => false, isNoEncounters: () => true, c
 const cutClip = vi.hoisted(() => vi.fn());
 vi.mock('./overworld/cut_picture_render', () => ({ loadCutPictureAssets: vi.fn(async () => {}), renderCutSprites: vi.fn() }));
 vi.mock('./renderer', () => ({
-  getMonsterPalette: () => 'YELLOWMON', clear: vi.fn(), drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
+  getMonsterPalette: () => 'YELLOWMON', clear: vi.fn(), drawFadeOverlay: vi.fn(), fillRect: vi.fn(), drawTile: vi.fn(), drawTileRemapped: vi.fn(), drawSprite: vi.fn(), getScale: () => 1,
   beginSpriteLog: vi.fn(), endSpriteLog: () => [], drawZzzBubble: vi.fn(),
   captureNative: (draw: () => void) => { draw(); return { width: 160, height: 144 } as HTMLCanvasElement; },
   getCtx: () => ({ drawImage() {}, save() {}, restore() {}, translate() {}, scale() {}, beginPath() {}, rect: cutClip, clip() {} }), getActivePalette: () => 'PALLET',
@@ -37,7 +37,8 @@ vi.mock('./renderer', () => ({
   withOverworldObjectPalette: (_register: number, _palette: unknown, draw: () => unknown) => draw(), applyBgShades: vi.fn(),
   loadSpriteMapped: async () => ({ width: 8, height: 16 }),
   obpMapping: (reg: number) => [0, 1, 2, 3].map(c => (reg >> (2 * c)) & 3),
-  loadSprite: async () => ({ width: 16, height: 96 }), loadBattleSprite: async () => ({ width: 56 }),
+  loadSprite: vi.fn(async (_url: string, _palette?: string) => ({ width: 16, height: 96 })),
+  loadBattleSprite: async () => ({ width: 56 }),
   captureUi: (draw: () => void) => { uiTiles.clear(); draw(); return () => {}; },
 }));
 vi.mock('./battle/battle_ui', async importOriginal => {
@@ -76,9 +77,14 @@ import { playSFX, isSoundFinished, playDefaultMusicFadeOutCurrent, playDefaultMu
   stopMusic, stopAllSounds, fadeOutAndStopMusic, isAudioFadingOut, playMusic, playCry, playMusicSfx, playPikachuSoundClip, stopAllMusic, isAudioChannelActive } from './audio';
 import { isNoMapMusic, setNoMapMusic } from './audio/audio_flags';
 import { BAG_ITEM_CAPACITY, Bag } from './items';
-import { TOGGLE, showObject } from './overworld/toggleable_objects';
+import { getTownVisitedFlags, hasTownBeenVisited, clearTownVisitedFlags, restoreTownVisitedFlags,
+  TOWN_MAPS } from './overworld/town_visited';
+import { FLY_WARP_SQUARES, flyWarpSquare } from './overworld/fly_warps';
+import { FLY_PATH_1, FLY_PATH_2, FLY_PATH_ARRIVAL } from './overworld/fly_animation';
+import { route16FlyHouseGirlText, route16FlyHouseFearowText } from './story/route16_fly_house';
+import { TOGGLE, showObject, hideObject, toggleableObjectIndex, initializeToggleableObjectFlags } from './overworld/toggleable_objects';
 import { uiTiles } from './renderer/ui_tiles';
-import { drawTile, fillRect, drawFadeOverlay, drawSprite } from './renderer';
+import { drawTile, fillRect, drawFadeOverlay, drawSprite, loadSprite, setActivePalette } from './renderer';
 import { getBattleAndStartSavedMenuItem, setBattleAndStartSavedMenuItem, setBagSavedMenuItem, setCurrentMenuItem, setListScrollOffset, setSavedListScrollOffset } from './list_state';
 import * as saves from './save';
 import type { GameButton } from './core';
@@ -122,7 +128,7 @@ import { resolve } from 'node:path';
 const host = (main as unknown as { mainTest: {
   gameTick(): void; checkUiEntry(): void; drawUiLayer(): void; renderCutScene(): void; renderEscapeRopeScene(): void; openStartMenu(): void;
   renderOverworldScene(camX: number, camY: number, invertBg?: boolean, playerOffsetY?: number, picture?: { drawActors?: boolean }): void;
-  renderPikachuEmotionScene(): void;
+  renderPikachuEmotionScene(): void; renderFlyAnimationScene(): void;
   restOfPass(deps: OverworldDeps): void; overworldDeps(): OverworldDeps; handleOverworldAction(action: OverworldAction): void;
   reset(): void; startNewGame(): Promise<void>; loadSavedGame(): Promise<void>; writeSave(): void;
   handleWarpLoad(map: string, warp: number, stepPos?: { x: number; y: number }): Promise<void>; handleBlackoutWarp(): void;
@@ -139,6 +145,10 @@ const host = (main as unknown as { mainTest: {
   readonly fieldMoveReturn: { age: number; closeFrames: number; closeElapsed: number; white: boolean; complete: boolean } | null;
   readonly menuClose: { frames: number; elapsed: number } | null;
   readonly escapeRope: { phase: string } | null;
+  readonly flyAnimation: { phase: string; direction: Direction; offsetX: number; offsetY: number;
+    white: number; walkingPicture: boolean; complete: boolean } | null;
+  readonly flyDestinationMap: string | null;
+  readonly flyTownMap: { render(): void };
   mapNpcs: [];
   mapPalOffset: number; mapPaletteRegisters: { rBGP: number; rOBP0: number; rOBP1: number }; loadMapPalette(): void;
   checkForcedBikeOrSurfOnMapEntry(): void;
@@ -160,6 +170,7 @@ beforeEach(() => {
   clearDaycareState();
   vi.mocked(isSoundFinished).mockReturnValue(true);
   vi.mocked(isAudioChannelActive).mockReturnValue(false);
+  vi.mocked(isAudioFadingOut).mockReturnValue(false);
   vi.mocked(playMusicSfx).mockImplementation(() => Promise.resolve());
   enablePikachuFollowing();
   clearPikachuEmotion(); setPartyAndBillsSavedMenuItem(0);
@@ -2045,7 +2056,8 @@ describe('C3 checkpoint-01 field menu through main', () => {
 
   it.each([
     ['FLY', 'BADGE_3'], ['SURF', 'BADGE_5'], ['STRENGTH', 'BADGE_4'], ['FLASH', 'BADGE_1'],
-  ] as const)('%s passes its %s gate when that badge is present', (move, badge) => {
+  ] as const)('%s passes its %s gate when that badge is present', async (move, badge) => {
+    if (move === 'FLY') await loadFieldMap('PalletTown');
     setFlag(badge);
     const r = openFieldMenu(move);
     const print = vi.spyOn(RealTextBox.prototype, 'printStandalone');
@@ -2084,6 +2096,9 @@ describe('C3 checkpoint-01 field menu through main', () => {
       expect(print).toHaveBeenCalledWith({ program: 'NoSurfingHereText' },
         { bindings: { nameBuffer: host.playerParty[0]!.nickname } });
       expect(host.state).toBe('party_menu');
+    } else if (move === 'FLY') {
+      expect(print).not.toHaveBeenCalled();
+      expect(host.state).toBe('fly_map');
     } else {
       expect(print).not.toHaveBeenCalled();
       assertFieldReturnAtR18(r);
@@ -2957,6 +2972,30 @@ describe('C3 checkpoint-01 field menu through main', () => {
     expect(getFirstLockTrashCanIndex() % 2).toBe(0);
   });
 
+  it.each([
+    ['DIG', 'VermilionCity', 0, 5, 11, 4], ['TELEPORT', 'VermilionCity', 0, 5, 11, 4],
+    ['DIG', 'SaffronCity', 6, 10, 9, 30], ['TELEPORT', 'SaffronCity', 6, 10, 9, 30],
+  ] as const)('%s lands on the FLY square of %s and marks it visited', async (move, town, destWarpId, townIndex, x, y) => {
+    await loadFieldMap(move === 'DIG' ? 'DiglettsCave' : 'PewterCity');
+    clearTownVisitedFlags();
+    host.lastBlackoutWarp = { destMap: town, destWarpId };
+    const r = openFieldMenu(move);
+    firstSubmenuAction(r, 'a');
+    if (move === 'TELEPORT') {
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 300 && !box.isComplete; frame++) r.step();
+      r.wait(59); r.step();
+    }
+    const closeFrames = host.fieldMoveReturn!.closeFrames;
+    for (let frame = 0; frame < 37 + closeFrames; frame++) r.step();
+    expect(host.state).toBe('escape_rope');
+    for (let frame = 0; frame < 1000 && host.state !== 'overworld'; frame++) {
+      r.step(); await Promise.resolve();
+    }
+    expect([host.state, host.mapName, host.player.mapStepX, host.player.mapStepY]).toEqual(['overworld', town, x, y]);
+    expect(hasTownBeenVisited(townIndex)).toBe(true);
+  });
+
   it.each(['escape_rope', 'blackout'] as const)('%s sets the Vermilion EnterMap bits and rolls the first trash can', async arrival => {
     await loadFieldMap('PewterCity');
     host.lastBlackoutWarp = { destMap: 'VermilionCity', destWarpId: 0 };
@@ -3051,6 +3090,484 @@ describe('C3 checkpoint-01 field menu through main', () => {
     expect(host.mapPalOffset).toBe(0);
     expect(host.state).toBe('party_menu'); // The success text is still on the party screen.
     expect(host.mapPaletteRegisters.rBGP).toBe(0xe4); // Party entry had already called GBPalNormal.
+  });
+});
+
+describe('F2 checkpoint-05 FLY through the real main loop', () => {
+  async function loadFieldMap(mapName: string): Promise<void> {
+    await host.handleWarpLoad(mapName, 0);
+    await host.finishFade();
+    host.state = 'overworld';
+  }
+
+  function openFlyFieldMenu(): ReturnType<typeof driver> {
+    const pikachu = createPokemon('PIKACHU', 5)!;
+    const user = createPokemon('RATTATA', 10)!;
+    user.moves = [{ id: 'FLY', pp: 15, maxPp: 15 }];
+    host.playerParty.push(pikachu, user);
+    setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+    setPartyAndBillsSavedMenuItem(1);
+    setBattleAndStartSavedMenuItem(1);
+    const r = driver();
+    host.openStartMenu(); r.wait(23); r.step('a'); r.wait(24);
+    expect(host.state).toBe('party_menu');
+    r.step('a');
+    expect(Reflect.get(host.partyMenu, 'cursor')).toBe(1);
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('submenu');
+    return r;
+  }
+
+  function chooseFly(r: ReturnType<typeof driver>): void {
+    r.wait(3); r.wait(2); r.step('a');
+  }
+
+  async function waitForFlyMapAssets(): Promise<void> {
+    for (let i = 0; i < 40 && !Reflect.get(host.flyTownMap, 'input'); i++) await Promise.resolve();
+    expect(Reflect.get(host.flyTownMap, 'data')).not.toBeNull();
+    expect(Reflect.get(host.flyTownMap, 'input')).not.toBeNull();
+  }
+
+  function finishFlyPartyReturn(r: ReturnType<typeof driver>): void {
+    const reads = r.read.mock.calls.length;
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('returning');
+    r.wait(17); expect(r.read).toHaveBeenCalledTimes(reads);
+    r.step(); expect(r.read).toHaveBeenCalledTimes(reads + 1);
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+  }
+
+  function flyMapRow(): number { return Reflect.get(host.flyTownMap, 'selectedRow') as number; }
+  function flyMapTownIds(): number[] { return Reflect.get(host.flyTownMap, 'selectedTownIndexes') as number[]; }
+
+  function tapFlyMap(r: ReturnType<typeof driver>, key: 'up' | 'down'): void {
+    r.step(key);
+    r.wait(15);
+    r.step();
+  }
+
+  async function beginFlight(r: ReturnType<typeof driver>, townIndex = 0): Promise<void> {
+    r.wait(50); // whiteout, map build, then the visible 15-frame list delay
+    expect(Reflect.get(host.flyTownMap, 'age')).toBe(50);
+    r.step(); // nothing read the joypad since FLY was chosen: this first read sees that A released
+    for (let index = 0; index < townIndex; index++) tapFlyMap(r, 'up');
+    expect(flyMapRow()).toBe(townIndex);
+    r.step('a'); // A is tested before the tink/Up/Down/B path.
+    expect(host.state).toBe('field_move_return');
+    expect(host.flyDestinationMap).toBe(TOWN_MAPS[townIndex].mapName);
+    const closeFrames = host.fieldMoveReturn!.closeFrames;
+    for (let frame = 0; frame < 37 + closeFrames; frame++) r.step();
+    expect(host.state).toBe('fly_animation');
+  }
+
+  async function flushAsyncLoads(): Promise<void> {
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+  }
+
+  async function finishFlight(r: ReturnType<typeof driver>, observe?: (frame: number, phaseBefore: string | null) => void): Promise<number> {
+    let frames = 0;
+    for (; frames < 600 && host.state === 'fly_animation'; frames++) {
+      const phaseBefore = host.flyAnimation?.phase ?? null;
+      r.step();
+      await flushAsyncLoads();
+      observe?.(frames + 1, phaseBefore);
+    }
+    expect(host.state).toBe('overworld');
+    return frames;
+  }
+
+  it('pins the three paths and all 13 FlyWarpData squares', () => {
+    expect(FLY_PATH_1).toEqual([
+      [0x3c, 0x48], [0x3c, 0x50], [0x3b, 0x58], [0x3a, 0x60], [0x39, 0x68], [0x37, 0x70],
+      [0x37, 0x78], [0x33, 0x80], [0x30, 0x88], [0x2d, 0x90], [0x2a, 0x98], [0x27, 0xa0],
+    ]);
+    expect(FLY_PATH_2).toEqual([
+      [0x1a, 0x90], [0x19, 0x80], [0x17, 0x70], [0x15, 0x60], [0x12, 0x50], [0x0f, 0x40],
+      [0x0c, 0x30], [0x09, 0x20], [0x05, 0x10], [0x00, 0x00], [0xf0, 0x00],
+    ]);
+    expect(FLY_PATH_ARRIVAL).toEqual([
+      [0x05, 0x98], [0x0f, 0x90], [0x18, 0x88], [0x20, 0x80], [0x27, 0x78], [0x2d, 0x70],
+      [0x32, 0x68], [0x36, 0x60], [0x39, 0x58], [0x3b, 0x50], [0x3c, 0x48], [0x3c, 0x40],
+    ]);
+    expect(FLY_WARP_SQUARES).toEqual([
+      { mapName: 'PalletTown', x: 5, y: 6 }, { mapName: 'ViridianCity', x: 23, y: 26 },
+      { mapName: 'PewterCity', x: 13, y: 26 }, { mapName: 'CeruleanCity', x: 19, y: 18 },
+      { mapName: 'LavenderTown', x: 3, y: 6 }, { mapName: 'VermilionCity', x: 11, y: 4 },
+      { mapName: 'CeladonCity', x: 41, y: 10 }, { mapName: 'FuchsiaCity', x: 19, y: 28 },
+      { mapName: 'CinnabarIsland', x: 11, y: 12 }, { mapName: 'IndigoPlateau', x: 9, y: 6 },
+      { mapName: 'SaffronCity', x: 9, y: 30 }, { mapName: 'Route4', x: 11, y: 6 },
+      { mapName: 'Route10', x: 11, y: 20 },
+    ]);
+    for (const row of FLY_WARP_SQUARES) expect(flyWarpSquare(row.mapName)).toEqual({ x: row.x, y: row.y });
+    expect(TOWN_MAPS.map(town => town.mapName)).toEqual([
+      'PalletTown', 'ViridianCity', 'PewterCity', 'CeruleanCity', 'LavenderTown', 'VermilionCity',
+      'CeladonCity', 'FuchsiaCity', 'CinnabarIsland', 'IndigoPlateau', 'SaffronCity',
+    ]);
+  });
+
+  it('opens from Pallet with its first row, skips unvisited towns, wraps both ways and does not blink', async () => {
+    await loadFieldMap('CeruleanCity');
+    restoreTownVisitedFlags((1 << 0) | (1 << 1) | (1 << 3) | (1 << 7));
+    setFlag('BADGE_3');
+    const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets();
+    expect(flyMapTownIds()).toEqual([0, 1, 3, 7]);
+    expect(flyMapRow()).toBe(0); // the screen always opens on Pallet, even while in Cerulean
+    const reads = r.read.mock.calls.length;
+    r.wait(50);
+    expect(r.read).toHaveBeenCalledTimes(reads);
+    expect(Reflect.get(host.flyTownMap, 'age')).toBe(50);
+    r.step();
+    expect(r.read).toHaveBeenCalledTimes(reads + 1); // first read follows the 15 visible frames
+
+    tapFlyMap(r, 'up'); expect(flyMapRow()).toBe(1); // Viridian
+    tapFlyMap(r, 'up'); expect(flyMapRow()).toBe(2); // skips unvisited Pewter
+    tapFlyMap(r, 'up'); expect(flyMapRow()).toBe(3); // skips unvisited Lavender, Vermilion, Celadon
+    tapFlyMap(r, 'up'); expect(flyMapRow()).toBe(0); // wraps after Fuchsia to Pallet
+    tapFlyMap(r, 'down'); expect(flyMapRow()).toBe(3); // wraps before Pallet to Fuchsia
+    tapFlyMap(r, 'down'); expect(flyMapRow()).toBe(2);
+    tapFlyMap(r, 'down'); expect(flyMapRow()).toBe(1);
+    tapFlyMap(r, 'down'); expect(flyMapRow()).toBe(0);
+    for (let frame = 0; frame < 60; frame++) r.step();
+    expect(Reflect.get(host.flyTownMap, 'blankArrow')).toBeNull();
+  });
+
+  it('holds the pressed arrow blank and repeats Up after 30 frames, then on the short interval', async () => {
+    await loadFieldMap('PalletTown');
+    restoreTownVisitedFlags(0xff); setFlag('BADGE_3');
+    const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets(); r.wait(50);
+    r.step('up');
+    expect(flyMapRow()).toBe(1);
+    expect(Reflect.get(host.flyTownMap, 'blankArrow')).toBe('up');
+    const reads = r.read.mock.calls.length;
+    r.wait(14);
+    expect(r.read).toHaveBeenCalledTimes(reads);
+    expect(Reflect.get(host.flyTownMap, 'blankArrow')).toBe('up');
+    r.step('up'); // selection delay's 15th frame; there is still no read
+    expect(r.read).toHaveBeenCalledTimes(reads);
+    expect(Reflect.get(host.flyTownMap, 'blankArrow')).toBeNull();
+    for (let frame = 0; frame < 14; frame++) { r.step('up'); expect(flyMapRow()).toBe(1); }
+    r.step('up'); expect(flyMapRow()).toBe(2); // 15 remaining frames after the redraw delay make 30 total
+    for (let frame = 0; frame < 15; frame++) { r.step('up'); expect(flyMapRow()).toBe(2); }
+    r.step('up'); expect(flyMapRow()).toBe(3); // short repeat timer expires during the redraw delay
+    for (let frame = 0; frame < 15; frame++) { r.step('up'); expect(flyMapRow()).toBe(3); }
+    r.step('up'); expect(flyMapRow()).toBe(4); // the short timer is counted through each 15-frame redraw
+  });
+
+  it.each([
+    ['PalletTown', 0, 5, 6, 'pallettown'], ['ViridianCity', 1, 23, 26, 'cities1'],
+    ['PewterCity', 2, 13, 26, 'cities1'], ['CeruleanCity', 3, 19, 18, 'cities2'],
+    ['LavenderTown', 4, 3, 6, 'lavender'], ['VermilionCity', 5, 11, 4, 'vermilion'],
+    ['CeladonCity', 6, 41, 10, 'celadon'], ['FuchsiaCity', 7, 19, 28, 'cities2'],
+  ] as const)('flies to %s at its FlyWarpData square and starts %s music', async (mapName, townIndex, x, y, music) => {
+    await loadFieldMap('PewterCity');
+    restoreTownVisitedFlags(0xff); setFlag('BADGE_3');
+    const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets();
+    vi.mocked(playDefaultMusic).mockClear();
+    await beginFlight(r, townIndex);
+    await finishFlight(r);
+    expect([host.state, host.mapName, host.player.mapStepX, host.player.mapStepY]).toEqual(['overworld', mapName, x, y]);
+    expect(playDefaultMusic).toHaveBeenCalledWith(music);
+    expect(hasTownBeenVisited(townIndex)).toBe(true);
+    expect(input.joyIgnore()).toBe('none');
+    expect(scriptModule.getActiveScript()).toBeNull();
+    expect(noBattles()).toBe(false);
+  });
+
+  it('B plays tink, whites out for 20 frames, then reopens the same party cursor with control', async () => {
+    await loadFieldMap('CeruleanCity'); restoreTownVisitedFlags(0x29); setFlag('BADGE_3');
+    setNoBattles(true);
+    const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets(); r.wait(50);
+    expect(noBattles()).toBe(false);
+    const beforeReads = r.read.mock.calls.length;
+    vi.mocked(playSFX).mockClear();
+    r.step('b');
+    expect(host.state).toBe('fly_party_return');
+    expect(host.flyAnimation).toBeNull(); expect(host.flyDestinationMap).toBeNull();
+    expect(host.mapName).toBe('CeruleanCity'); expect(noBattles()).toBe(false);
+    expect(playSFX).toHaveBeenCalledWith('tink');
+    expect(playSFX).not.toHaveBeenCalledWith('heal_ailment');
+    r.wait(19); expect(host.state).toBe('fly_party_return');
+    r.step(); expect(host.state).toBe('party_menu');
+    expect([Reflect.get(host.partyMenu, 'cursor'), host.partyMenu.cursorGlyph]).toEqual([1, '▶']);
+    const afterOpen = r.read.mock.calls.length;
+    r.wait(23); expect(r.read).toHaveBeenCalledTimes(afterOpen);
+    r.step(); expect(r.read).toHaveBeenCalledTimes(afterOpen + 1);
+    expect(r.read.mock.calls.length).toBeGreaterThan(beforeReads);
+    expect(Reflect.get(host.partyMenu, 'state')).toBe('list');
+    expect(host.mapName).toBe('CeruleanCity');
+  });
+
+  it.each(['RedsHouse2F', 'ViridianForest', 'SafariZoneNorth'] as const)
+    ('refuses FLY in %s with the selected nickname and returns to the party', async mapName => {
+      await loadFieldMap(mapName); setFlag('BADGE_3');
+      const r = openFlyFieldMenu(); host.playerParty[1]!.nickname = 'SKY';
+      r.wait(3); r.wait(2); r.step('a');
+      expect(Reflect.get(host.partyMenu, 'fieldResultText')).toBe('StartMenu_Pokemon.cannotFlyHereText');
+      expect(host.state).toBe('party_menu');
+      const box = Reflect.get(host.partyMenu, 'openingTextBox') as TextBox;
+      for (let frame = 0; frame < 300 && !box.isWaitingForInput; frame++) r.step();
+      expect(box.isWaitingForInput).toBe(true);
+      const shown = (Reflect.get(box, 'visible') as string[]).join('');
+      expect(shown).toContain("SKY can't"); expect(shown).toContain('FLY here.');
+      r.wait(3); r.step('b'); finishFlyPartyReturn(r);
+      expect(host.mapName).toBe(mapName);
+    });
+
+  it('uses the current player sheet on the FLY map: foot, bike, and Seel while surfing', async () => {
+    const cases = [
+      { map: 'PewterCity', state: 0 as const, surfState: 0 as const, sheet: '/gfx/sprites/red.png' },
+      { map: 'Route17', state: 1 as const, surfState: 0 as const, sheet: '/gfx/sprites/red_bike.png' },
+      { map: 'Route21', state: 2 as const, surfState: 1 as const, sheet: '/gfx/sprites/seel.png' },
+      { map: 'Route21', state: 2 as const, surfState: 2 as const, sheet: '/gfx/sprites/surfing_pikachu.png' },
+    ];
+    for (const row of cases) {
+      await loadFieldMap(row.map);
+      setWalkBikeSurfState(row.state); host.player.surfPlayerState = row.surfState; host.player.syncBikeSprite();
+      restoreTownVisitedFlags(1); setFlag('BADGE_3');
+      vi.mocked(loadSprite).mockClear();
+      const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets();
+      expect(loadSprite).toHaveBeenCalledWith(row.sheet, 'TOWNMAP');
+      expect(host.state).toBe('fly_map');
+      expect(getWalkBikeSurfState()).toBe(row.state);
+      r.step('b'); r.wait(20); // return to the party before the next sheet case
+    }
+  });
+
+  it.each(['up', 'left'] as const)('traces take-off and landing facing %s; the player faces left for the sound tail', async facing => {
+    await loadFieldMap('Route1'); host.player.setTilePosition(20, 14);
+    expect(host.gameMap.isGrassTile(host.player.tileX, host.player.tileY)).toBe(true);
+    restoreTownVisitedFlags(1); setFlag('BADGE_3');
+    host.lastBlackoutWarp = { destMap: 'VermilionCity', destWarpId: 6 };
+    const r = openFlyFieldMenu(); host.player.direction = facing;
+    vi.mocked(playSFX).mockImplementation(name => {
+      if (name === 'fly') menuAudio.sfx.play(sfxData('fly'));
+      return Promise.resolve();
+    });
+    vi.mocked(isSoundFinished).mockImplementation(() => !menuAudio.sfx.isChannelActive(3));
+    menuAudio.sfx.stop();
+    let fadeFramesRemaining = 0;
+    vi.mocked(fadeOutAndStopMusic).mockImplementation(() => { fadeFramesRemaining = 4; });
+    vi.mocked(isAudioFadingOut).mockImplementation(() => {
+      if (fadeFramesRemaining <= 0) return false;
+      fadeFramesRemaining--;
+      return true;
+    });
+    chooseFly(r); await waitForFlyMapAssets();
+    await beginFlight(r);
+    clearTownVisitedFlags(); // Pallet was in the selected list; the successful FLY load marks it again.
+    const birdFrames: { frame: number; phase: string; direction: Direction; walking: boolean; x: number; y: number;
+      white: number; soundActive: boolean }[] = [];
+    const flightFrames: { frame: number; phaseBefore: string | null; phase: string; direction: Direction; walking: boolean; x: number; y: number;
+      white: number; soundActive: boolean }[] = [];
+    const external = vi.spyOn(host.player, 'renderExternalSprite');
+    let afterPlayerCopyLeftFrames = 0;
+    let arrivalPlayerCopyStarted = false;
+    let mapLoadObserved = false;
+    let ridingStateAtLoad: number | null = null;
+    const grassOverlay = vi.spyOn(host.gameMap, 'renderGrassOverlay');
+    const landingSheets = new Set<unknown>();
+    vi.mocked(loadSprite).mockClear(); vi.mocked(setActivePalette).mockClear();
+    const copyGrassPasses: number[] = [];
+    const flapGrassPasses: number[] = [];
+    const pathGrassPasses: number[] = [];
+    await finishFlight(r, (frame, phaseBefore) => {
+      const animation = host.flyAnimation;
+      if (animation?.phase === 'load') { mapLoadObserved = true; ridingStateAtLoad = getWalkBikeSurfState(); }
+      if (animation && ['playerCopy', 'soundWait'].includes(animation.phase) && host.player.direction === 'left') {
+        arrivalPlayerCopyStarted = true;
+        afterPlayerCopyLeftFrames++;
+      }
+      external.mockClear();
+      grassOverlay.mockClear();
+      host.renderFlyAnimationScene();
+      const call = external.mock.calls[external.mock.calls.length - 1];
+      const animationNow = host.flyAnimation;
+      if (animationNow?.phase === 'arrivalPath') landingSheets.add(call?.[0]);
+      const playerGrassCalls = grassOverlay.mock.calls.filter(([x, y]) => x === host.player.x && y === host.player.y).length;
+      if (animationNow?.phase === 'spriteCopy' && frame < 40) copyGrassPasses.push(playerGrassCalls);
+      if (animationNow?.phase === 'flap') flapGrassPasses.push(playerGrassCalls);
+      if (animationNow?.phase === 'path1') pathGrassPasses.push(playerGrassCalls);
+      flightFrames.push({ frame, phaseBefore, phase: animationNow?.phase ?? 'done', direction: host.player.direction,
+        walking: animationNow?.walkingPicture ?? false, x: animationNow?.offsetX ?? 0, y: animationNow?.offsetY ?? 0,
+        white: animationNow?.white ?? 0, soundActive: menuAudio.sfx.isChannelActive(3) });
+      if (call) {
+        birdFrames.push({ frame, phase: animationNow?.phase ?? 'done', direction: call[1], walking: call[2],
+          x: call[3], y: call[4], white: animationNow?.white ?? 0, soundActive: menuAudio.sfx.isChannelActive(3) });
+      }
+    });
+    external.mockRestore();
+    grassOverlay.mockRestore();
+    expect(mapLoadObserved).toBe(true);
+    // The landing bird is drawn from a sheet built after the town's palette was set, not from the take-off's.
+    const birdLoads = vi.mocked(loadSprite).mock.calls.flatMap(([url, palette], i) => url === '/gfx/sprites/bird.png' ? [{ i, palette }] : []);
+    expect(birdLoads.map(load => load.palette)).toEqual([undefined]);
+    expect(vi.mocked(loadSprite).mock.invocationCallOrder[birdLoads[0].i])
+      .toBeGreaterThan(Math.max(...vi.mocked(setActivePalette).mock.invocationCallOrder));
+    expect([...landingSheets]).toEqual([await vi.mocked(loadSprite).mock.results[birdLoads[0].i].value]);
+    expect([...landingSheets][0]).toBe(await vi.mocked(loadSprite).mock.results[birdLoads[0].i].value);
+    expect(ridingStateAtLoad).toBe(0); // StopBikeSurf is after the take-off animation, before LoadMapData.
+    expect(arrivalPlayerCopyStarted).toBe(true);
+    expect(afterPlayerCopyLeftFrames).toBe(13); // 4 sprite-copy frames plus the 9-frame SFX_FLY tail, measured by menuAudio.
+    expect(birdFrames.slice(0, 4).every(frame => frame.direction === facing)).toBe(true);
+    expect(birdFrames.some(frame => frame.phase === 'flap' && frame.direction === 'right' && frame.walking)).toBe(true);
+    expect(birdFrames.some(frame => frame.phase === 'path1' && frame.direction === 'right')).toBe(true);
+    expect(birdFrames.some(frame => frame.phase === 'path2' && frame.direction === 'left')).toBe(true);
+    expect(birdFrames.some(frame => frame.phase === 'arrivalPath' && frame.direction === 'left')).toBe(true);
+    expect(birdFrames[birdFrames.length - 1]?.phase).toBe('arrivalPath');
+    expect(birdFrames.filter(frame => frame.phase === 'path1').slice(0, 5).map(frame => [frame.x, frame.y]))
+      .toEqual([[0, 0], [0, 0], [0, 0], [0, 0], [8, 0]]);
+    const path1Frames = birdFrames.filter(frame => frame.phase === 'path1');
+    expect(path1Frames[path1Frames.length - 1]).toMatchObject({ x: 88, y: -18 });
+    expect(birdFrames.filter(frame => frame.phase === 'path2').slice(0, 5).map(frame => [frame.x, frame.y]))
+      .toEqual([[96, -21], [96, -21], [96, -21], [96, -21], [80, -34]]);
+    const path2Frames = birdFrames.filter(frame => frame.phase === 'path2');
+    expect(path2Frames[path2Frames.length - 1]).toMatchObject({ x: -64, y: -60 });
+    expect(birdFrames.filter(frame => frame.phase === 'arrivalPath').slice(0, 5).map(frame => [frame.x, frame.y]))
+      .toEqual([[0, 176], [0, 176], [0, 176], [0, 176], [88, -55]]);
+    const arrivalBirdFrames = birdFrames.filter(frame => frame.phase === 'arrivalPath');
+    expect(arrivalBirdFrames[arrivalBirdFrames.length - 1]).toMatchObject({ x: 8, y: 0 });
+    expect(birdFrames.filter(frame => frame.phase === 'path1').map(frame => frame.walking).slice(0, 6))
+      .toEqual([false, true, true, true, false, false]);
+    expect(birdFrames.filter(frame => frame.phase === 'arrivalPath').map(frame => frame.walking).slice(0, 6))
+      .toEqual([true, true, true, true, false, false]);
+    expect(copyGrassPasses).toEqual([2, 2, 2]); // the grass already covers the bird while its tiles load
+    expect(flapGrassPasses).toHaveLength(24);
+    expect(flapGrassPasses.every(calls => calls === 2)).toBe(true); // map overlay and the second overlay over the bird
+    expect(pathGrassPasses.every(calls => calls === 1)).toBe(true); // no grass overlay after take-off
+    const phaseCount = (phase: string) => flightFrames.filter(frame => frame.phaseBefore === phase).length;
+    expect(['prelude', 'music', 'spriteCopy', 'flap', 'path1', 'wait40', 'path2', 'fadeOut', 'load', 'entryDelay',
+      'fadeIn', 'arrivalPath', 'playerCopy', 'soundWait'].map(phaseCount))
+      .toEqual([5, 5, 7, 24, 36, 40, 33, 24, 1, 32, 24, 36, 4, 9]);
+    expect(vi.mocked(fadeOutAndStopMusic)).toHaveBeenCalledTimes(1);
+    expect(flightFrames.filter(frame => frame.phaseBefore === 'fadeOut').map(frame => frame.white))
+      .toEqual([...Array(8).fill(1 / 3), ...Array(8).fill(2 / 3), ...Array(8).fill(1)]);
+    expect(flightFrames.filter(frame => frame.phaseBefore === 'entryDelay').every(frame => frame.white === 1)).toBe(true);
+    expect(flightFrames.filter(frame => frame.phaseBefore === 'fadeIn').map(frame => Math.round((1 - frame.white) * 3)))
+      .toEqual([...Array(8).fill(1), ...Array(8).fill(2), ...Array(8).fill(3)]);
+    const arrivalSoundFrames = flightFrames.filter(frame => frame.frame >= 220 && frame.soundActive);
+    expect([arrivalSoundFrames[0]?.frame, arrivalSoundFrames[arrivalSoundFrames.length - 1]?.frame,
+      arrivalSoundFrames.length]).toEqual([231, 279, 49]);
+    expect([host.player.direction, host.player.mapStepX, host.player.mapStepY]).toEqual(['down', 5, 6]);
+    expect(hasTownBeenVisited(0)).toBe(true);
+    expect(host.lastBlackoutWarp).toEqual({ destMap: 'VermilionCity', destWarpId: 6 });
+    expect(host.pikachuFollower.visible).toBe(true);
+    expect([host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY, getPikachuSpawnState()]).toEqual([6, 6, 0]);
+    expect(playDefaultMusic).toHaveBeenCalledWith('pallettown');
+    expect(input.joyIgnore()).toBe('none'); expect(scriptModule.getActiveScript()).toBeNull();
+    expect(noBattles()).toBe(false);
+    const landing = { x: host.player.mapStepX, y: host.player.mapStepY };
+    expect(host.gameMap.isWalkable(landing.x - 1, landing.y)).toBe(true);
+    for (let frame = 0; frame < 40; frame++) r.step('left'); // held through the facing pass and the next walking pass
+    expect([host.player.mapStepX, host.player.mapStepY]).not.toEqual([landing.x, landing.y]);
+  });
+
+  it.each([
+    ['PewterCity', 1], ['Route17', 1], ['Route21', 2],
+  ] as const)('keeps bike or surf state on %s until the post-take-off map load', async (sourceMap, mode) => {
+    await loadFieldMap(sourceMap); setWalkBikeSurfState(mode); host.player.surfPlayerState = mode === 2 ? 1 : 0;
+    host.player.syncBikeSprite(); restoreTownVisitedFlags(1); setFlag('BADGE_3');
+    const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets(); r.wait(51); r.step('a');
+    const closeFrames = host.fieldMoveReturn!.closeFrames;
+    for (let frame = 0; frame < 37 + closeFrames; frame++) r.step();
+    expect(host.state).toBe('fly_animation');
+    expect(getWalkBikeSurfState()).toBe(mode);
+    for (let frame = 0; frame < 250 && host.flyAnimation?.phase !== 'load'; frame++) r.step();
+    expect(host.flyAnimation?.phase).toBe('load');
+    expect(getWalkBikeSurfState()).toBe(0);
+    await finishFlight(r);
+    expect([getWalkBikeSurfState(), host.player.showsBikeSheet, host.player.surfPlayerState]).toEqual([0, false, 0]);
+    expect(host.mapName).toBe('PalletTown');
+    expect(playDefaultMusic).toHaveBeenCalledWith('pallettown');
+  });
+
+  it('marks towns only after successful loads, and saves/loads zero without migration', async () => {
+    clearTownVisitedFlags();
+    await loadFieldMap('ViridianCity');
+    expect(hasTownBeenVisited(1)).toBe(true); // door/warp LoadMapData
+    await host.connectToMap('CeladonCity', 'north', 0);
+    expect(hasTownBeenVisited(6)).toBe(true); // connected map LoadMapData
+    await loadFieldMap('Route4');
+    expect(getTownVisitedFlags() & (1 << 1)).toBeTruthy(); // routes do not get town bits
+    const beforeFailed = getTownVisitedFlags();
+    await host.handleWarpLoad('NotAnExtractedMap', 0);
+    expect(getTownVisitedFlags()).toBe(beforeFailed);
+
+    clearTownVisitedFlags();
+    host.lastBlackoutWarp = { destMap: 'LavenderTown', destWarpId: 0 };
+    host.handleBlackoutWarp(); await host.finishFade();
+    expect(hasTownBeenVisited(4)).toBe(true); // blackout's successful special map load
+
+    clearTownVisitedFlags();
+    await loadFieldMap('PewterCity'); restoreTownVisitedFlags(0);
+    host.writeSave(); host.reset(); await host.loadSavedGame();
+    expect(hasTownBeenVisited(2)).toBe(true); // CONTINUE marks the saved map after it loads
+
+    restoreTownVisitedFlags(0);
+    host.mapName = 'RedsHouse2F'; await host.gameMap.load('RedsHouse2F');
+    host.writeSave();
+    expect(saves.loadGame()?.townVisitedFlags).toBe(0);
+    host.reset(); await host.loadSavedGame();
+    expect(getTownVisitedFlags()).toBe(0);
+    restoreTownVisitedFlags(0x7ff);
+    await host.startNewGame();
+    expect(getTownVisitedFlags()).toBe(0);
+  });
+
+  it('migrates an old CONTINUE save into the FLY map, but never migrates a present zero field', async () => {
+    const storage = globalThis.localStorage;
+    try {
+      initializeToggleableObjectFlags();
+      hideObject(toggleableObjectIndex('WardensHouse', 2)!); // the Fuchsia item ball is explicit old-save evidence
+      host.mapName = 'RedsHouse2F'; await host.gameMap.load('RedsHouse2F'); host.writeSave();
+      const raw = JSON.parse(localStorage.getItem('p151-s')!) as Record<string, unknown>;
+      delete raw.townVisitedFlags; localStorage.setItem('p151-s', JSON.stringify(raw));
+      host.reset(); await host.loadSavedGame();
+      expect(getTownVisitedFlags()).toBe((1 << 0) | (1 << 7)); // proven Fuchsia, plus Pallet
+      await loadFieldMap('PalletTown');
+      host.state = 'overworld'; setFlag('BADGE_3'); setFlag('GOT_POKEDEX');
+      const r = openFlyFieldMenu(); chooseFly(r); await waitForFlyMapAssets();
+      expect(flyMapTownIds()).toEqual([0, 7]);
+      r.step('b'); r.wait(20);
+
+      saves.saveGame('FuchsiaCity', 32, 32, 'down', [], new Bag(), 0, new Set(), []);
+      const explicitZero = JSON.parse(localStorage.getItem('p151-s')!) as Record<string, unknown>;
+      explicitZero.townVisitedFlags = 0; localStorage.setItem('p151-s', JSON.stringify(explicitZero));
+      host.reset(); await host.loadSavedGame();
+      expect(getTownVisitedFlags()).toBe(1 << 7); // CONTINUE marks Fuchsia, but the present zero skips migration.
+    } finally { globalThis.localStorage = storage; }
+  });
+
+  it('gives HM02 only when there is room, sets GOT_HM02 before the received text and plays its jingle', () => {
+    const r = driver();
+    const girl = () => route16FlyHouseGirlText({ hasFlag, bag: host.bag, ownedCount: 0,
+      facing: host.player.direction, step: { x: host.player.mapStepX, y: host.player.mapStepY }, party: host.playerParty });
+    host.bag.items = Array.from({ length: BAG_ITEM_CAPACITY }, (_, i) => ({ id: `FILL_${i}`, count: 1 }));
+    host.startScript(girl()); waitForTextPrompt(r, 'secret retreat');
+    r.step('a'); finishTextDisplay(r);
+    expect(hasFlag('GOT_HM02')).toBe(false); expect(host.bag.getCount('HM02')).toBe(0);
+    host.bag.items.pop();
+    host.startScript(girl()); waitForTextPrompt(r, 'secret retreat');
+    let flagAtJingle: boolean | null = null;
+    vi.mocked(playSFX).mockClear().mockImplementation(async name => { if (name === 'get_key_item') flagAtJingle = hasFlag('GOT_HM02'); });
+    r.wait(3); r.step('a'); waitForTextPrompt(r, 'make it up');
+    r.wait(3); r.step('a'); waitForTextPrompt(r, 'received');
+    vi.mocked(playSFX).mockImplementation(async () => {});
+    expect(flagAtJingle).toBe(true); // SetEvent comes before the received text and its sound
+    expect(playSFX).toHaveBeenCalledWith('get_key_item');
+    expect(host.bag.getCount('HM02')).toBe(1); expect(hasFlag('GOT_HM02')).toBe(true);
+    waitForTextPrompt(r, 'received');
+    finishTextDisplay(r);
+    host.startScript(girl());
+    for (let frame = 0; frame < 1200 && !host.textBox.isComplete; frame++) r.step();
+    expect(visibleBoxText().toLowerCase()).toContain('hm02 is fly');
+    finishTextDisplay(r);
+  });
+
+  it('runs Fearow text then the FEAROW cry through the main script controller', () => {
+    const r = driver(); vi.mocked(playCry).mockClear();
+    host.startScript(route16FlyHouseFearowText());
+    for (let frame = 0; frame < 1200 && !vi.mocked(playCry).mock.calls.length; frame++) r.step();
+    expect(visibleBoxText()).toContain('FEAROW');
+    expect(playCry).toHaveBeenCalledWith(0x23);
+    finishTextDisplay(r);
   });
 });
 

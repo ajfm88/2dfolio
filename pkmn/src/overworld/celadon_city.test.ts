@@ -54,7 +54,10 @@ describe('D3 checkpoint-02 Celadon maps and walking', () => {
       { direction: 'west', mapName: 'Route16', offset: 4 },
       { direction: 'east', mapName: 'Route7', offset: 4 },
     ]);
-    expect(map('Route7').connections).toEqual([{ direction: 'west', mapName: 'CeladonCity', offset: -4 }]);
+    expect(map('Route7').connections).toEqual([
+      { direction: 'west', mapName: 'CeladonCity', offset: -4 },
+      { direction: 'east', mapName: 'SaffronCity', offset: -4 },
+    ]);
     expect(map('CeladonCity').warps.filter(w => ['CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel'].includes(w.destMap)))
       .toEqual([
         { x: 41, y: 9, destMap: 'CeladonPokecenter', destWarpId: 0 },

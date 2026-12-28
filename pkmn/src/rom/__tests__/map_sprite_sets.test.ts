@@ -28,11 +28,14 @@ const CURRENT_MAPS = [
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
-  'FuchsiaCity', 'FuchsiaGym', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
+  'FuchsiaCity', 'SaffronCity',
+  'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
+  'SaffronPidgeyHouse', 'SaffronMart', 'SaffronPokecenter', 'MrPsychicsHouse',
+  'FuchsiaGym', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
   'WardensHouse',
   'SafariZoneGate', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter',
   'SafariZoneCenterRestHouse', 'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse',
-    'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
+    'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse', 'Route16Gate1F', 'Route16Gate2F', 'Route16FlyHouse', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
   'VermilionGym', 'CeladonGym', 'VermilionDock', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F', 'SSAnneB1F', 'SSAnneBow',
   'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
   'VermilionPokecenter', 'VermilionMart',
@@ -95,6 +98,17 @@ const SPLIT_MAPS: { mapId: number; split: number }[] = [
 
 /** Cartridge object pictures, duplicates and still objects included. Indoor maps only. */
 const INDOOR_OBJECTS: Record<string, readonly string[]> = {
+  // G1 checkpoint-02a: exact object_event picture order for the five Silph floors.
+  SilphCo1F: ['link_receptionist'],
+  SilphCo2F: ['silph_worker_f', 'scientist', 'scientist', 'rocket', 'rocket'],
+  SilphCo3F: ['silph_worker_m', 'rocket', 'scientist', 'poke_ball'],
+  SilphCo4F: ['silph_worker_m', 'rocket', 'scientist', 'rocket', 'poke_ball', 'poke_ball', 'poke_ball'],
+  SilphCo5F: ['silph_worker_m', 'rocket', 'scientist', 'rocker', 'rocket', 'poke_ball', 'poke_ball', 'poke_ball', 'clipboard', 'clipboard', 'clipboard'],
+  // G1 checkpoint-01: indoor Saffron buildings' complete object_event picture order.
+  SaffronPokecenter: ['nurse', 'beauty', 'gentleman', 'link_receptionist', 'chansey'],
+  SaffronMart: ['clerk', 'super_nerd', 'cooltrainer_f'],
+  SaffronPidgeyHouse: ['brunette_girl', 'bird', 'youngster', 'paper'],
+  MrPsychicsHouse: ['fishing_guru'],
   // F1 checkpoint-03: each Fuchsia building's object_event picture order, including repeated Safari workers.
   FuchsiaMart: ['clerk', 'middle_aged_man', 'cooltrainer_f'],
   FuchsiaBillsGrandpasHouse: ['middle_aged_woman', 'gambler', 'youngster'],
@@ -102,6 +116,7 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   FuchsiaMeetingRoom: ['safari_zone_worker', 'safari_zone_worker', 'safari_zone_worker'],
   FuchsiaGoodRodHouse: ['fishing_guru'],
   WardensHouse: ['warden', 'poke_ball', 'boulder'],
+  Route16FlyHouse: ['brunette_girl', 'bird'],
   SafariZoneGate: ['safari_zone_worker', 'safari_zone_worker'],
   SafariZoneEast: ['poke_ball', 'poke_ball', 'poke_ball', 'poke_ball'],
   SafariZoneNorth: ['poke_ball', 'poke_ball'],
@@ -261,11 +276,15 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   CeruleanMelaniesHouse: 5, BikeShop: 4,
   // C1 checkpoint-03: Vermilion City is outdoors; its two buildings are indoors (their objects are INDOOR_OBJECTS).
   VermilionCity: 9, CeladonCity: 9, GameCorner: 9, RocketHideoutB1F: 2, RocketHideoutB2F: 2, RocketHideoutB3F: 2, RocketHideoutB4F: 5, RocketHideoutElevator: 1, GameCornerPrizeRoom: 3, Route16: 9, Route17: 9,
-  Route16Gate1F: 3, Route16Gate2F: 3, Route18: 9, Route18Gate1F: 2, Route18Gate2F: 2,
+  Route16Gate1F: 3, Route16Gate2F: 3, Route16FlyHouse: 3, Route18: 9, Route18Gate1F: 2, Route18Gate2F: 2,
   Route11: 9, Route11Gate1F: 2, Route11Gate2F: 3,
   Route13: 9, Route14: 9, Route15: 9, Route15Gate1F: 2, Route15Gate2F: 2,
   // F1 checkpoint-03: Fuchsia City uses its outdoor set; each building includes Pikachu plus distinct walking sprites.
   FuchsiaCity: 9, FuchsiaMart: 4, FuchsiaBillsGrandpasHouse: 4, FuchsiaPokecenter: 6, FuchsiaMeetingRoom: 2, FuchsiaGoodRodHouse: 2,
+  // G1 checkpoint-01: each entry counts the walking copies extracted from the map's object_event sprites.
+  SaffronCity: 9, SaffronPokecenter: 6, SaffronMart: 4, SaffronPidgeyHouse: 4, MrPsychicsHouse: 2,
+  // G1 checkpoint-02a: Silph's indoor allocator includes Pikachu and walking object pictures only.
+  SilphCo1F: 2, SilphCo2F: 4, SilphCo3F: 4, SilphCo4F: 4, SilphCo5F: 5,
   WardensHouse: 2,
   SafariZoneGate: 2, SafariZoneEast: 1, SafariZoneNorth: 1, SafariZoneWest: 1, SafariZoneCenter: 1,
   SafariZoneCenterRestHouse: 3, SafariZoneSecretHouse: 2, SafariZoneWestRestHouse: 4,

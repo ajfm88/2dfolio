@@ -136,6 +136,7 @@ describe('ExtraWarpCheck function 1 (IsPlayerFacingEdgeOfMap)', () => {
       gameMap.blockset = readJson<Blockset>(`data/blockset_${blocksetFile(data.tileset)}.json`);
       if (!gameMap.usesFunction1WarpCheck()) continue;
       for (const warp of data.warps) {
+        if (data.name === 'SilphCo1F' && warp.x === 16 && warp.y === 10) continue; // ROM warp 5 is not on a $01 tile, so it never fires.
         const edge = warp.x === 0 || warp.y === 0
           || warp.x === data.width * 2 - 1 || warp.y === data.height * 2 - 1;
         expect(edge || gameMap.isInstantWarpTile(warp.x * 2, warp.y * 2), `${data.name} warp ${warp.x},${warp.y}`).toBe(true);

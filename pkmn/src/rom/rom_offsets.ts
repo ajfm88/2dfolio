@@ -407,6 +407,7 @@ export const TOWN_MAP_ORDER_END = symToOffset(0x1c, 0x4fc4);  // TownMapOrderEnd
 export const TOWN_MAP_EXTERNAL_ENTRIES = symToOffset(0x1c, 0x539c); // ExternalMapEntries
 export const TOWN_MAP_INTERNAL_ENTRIES = symToOffset(0x1c, 0x540b); // InternalMapEntries
 export const TOWN_MAP_NAMES_BANK = 0x1c;
+export const TOWN_MAP_UP_ARROW   = symToOffset(0x1c, 0x511e); // TownMapUpArrow, one 1bpp tile
 
 // Pokedex
 export const POKEDEX_TILES      = symToOffset(0x04, 0x5018);  // PokedexTileGraphics — 2bpp, 18 tiles
@@ -525,6 +526,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   // E1 checkpoint-02 (scripts/Route16Gate{1,2}F.asm).
   Route16Gate1F: { offset: symToOffset(0x12, 0x56f1), bank: 0x12, count: 3 },
   Route16Gate2F: { offset: symToOffset(0x12, 0x57a5), bank: 0x12, count: 4 },
+  // F2 checkpoint-05 (scripts/Route16FlyHouse.asm).
+  Route16FlyHouse: { offset: symToOffset(0x07, 0x5f05), bank: 0x07, count: 2 },
   // E1 checkpoint-03 (scripts/Route12.asm and Route12Gate{1,2}F.asm).
   Route12: { offset: symToOffset(0x16, 0x5511), bank: 0x16, count: 14 },
   Route12Gate1F: { offset: symToOffset(0x12, 0x549e), bank: 0x12, count: 1 },
@@ -547,6 +550,18 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   FuchsiaPokecenter: { offset: symToOffset(0x1d, 0x48ae), bank: 0x1d, count: 5 },
   FuchsiaMeetingRoom: { offset: symToOffset(0x1d, 0x4e8f), bank: 0x1d, count: 3 },
   FuchsiaGoodRodHouse: { offset: symToOffset(0x15, 0x616f), bank: 0x15, count: 1 },
+  // G1 checkpoint-01 (Saffron City and four ordinary buildings).
+  SaffronCity: { offset: symToOffset(0x14, 0x4c03), bank: 0x14, count: 25 },
+  SaffronPokecenter: { offset: symToOffset(0x17, 0x5431), bank: 0x17, count: 5 },
+  SaffronMart: { offset: symToOffset(0x17, 0x5302), bank: 0x17, count: 3 },
+  SaffronPidgeyHouse: { offset: symToOffset(0x07, 0x56ea), bank: 0x07, count: 4 },
+  MrPsychicsHouse: { offset: symToOffset(0x07, 0x5749), bank: 0x07, count: 1 },
+  // G1 checkpoint-02a (scripts/SilphCo1F.asm through SilphCo5F.asm).
+  SilphCo1F: { offset: symToOffset(0x17, 0x535f), bank: 0x17, count: 1 },
+  SilphCo2F: { offset: symToOffset(0x16, 0x5d21), bank: 0x16, count: 5 },
+  SilphCo3F: { offset: symToOffset(0x16, 0x5f5f), bank: 0x16, count: 4 },
+  SilphCo4F: { offset: symToOffset(0x06, 0x5eaa), bank: 0x06, count: 7 },
+  SilphCo5F: { offset: symToOffset(0x06, 0x60c6), bank: 0x06, count: 11 },
   // F2 checkpoint-01 (scripts/SafariZoneGate.asm, scripts/SafariZoneCenter.asm).
   SafariZoneGate: { offset: symToOffset(0x1d, 0x4b55), bank: 0x1d, count: 6 },
   SafariZoneCenter: { offset: symToOffset(0x11, 0x5e09), bank: 0x11, count: 3 },

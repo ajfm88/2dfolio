@@ -142,3 +142,7 @@ The generic `drawTileRemapped` path can identify pixels in a canonical source pa
 and draw them through a different active map palette. Boulder dust uses this for
 OBP1's `$E4`/`$80` mappings, preserving the cartridge's palette flip instead of
 changing the puff's canvas alpha. The existing Dock smoke asset keeps its own mapping.
+
+## Saffron palette (G1 checkpoint-01)
+
+`palettes.ts` maps Saffron City and its four new buildings to the existing `SAFFRON` palette. The maps reuse the extracted OVERWORLD, POKECENTER, MART and HOUSE tilesets and sprites; no renderer asset or palette row was added.

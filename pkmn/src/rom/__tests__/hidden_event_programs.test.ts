@@ -97,6 +97,18 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(event!.program).toBeUndefined();
           continue;
         }
+        if (map.name === 'SaffronPokecenter' && label === 'PrintBenchGuyText') {
+          const benchProgram = 'SaffronCityPokecenterBenchGuyText';
+          expect(predef).toBe(benchProgram);
+          const body = routine(benchProgram);
+          expect(body).toMatch(/\btext_asm\b/);
+          expect([...body.matchAll(/ld hl, (\w+)/g)].map(match => match[1])).toEqual([
+            'SaffronCityPokecenterBenchGuyText2', 'SaffronCityPokecenterBenchGuyText1',
+          ]);
+          expect(event!.scriptId).toBe('SAFFRON_POKECENTER_BENCH_GUY');
+          expect(event!.program).toBeUndefined();
+          continue;
+        }
         if (label === 'BillsHousePC') {
           // Three branch targets; checkpoint-06 runs only the monitor result.
           expect(predef).toBeNull();

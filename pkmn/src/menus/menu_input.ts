@@ -30,24 +30,27 @@ export interface MenuInputConfig {
   watchOutOfBounds?: boolean;
   /** hJoy7 = 1 and hJoy6 = 0. Default off: new presses only. */
   repeat?: boolean;
+  /** Delay3 after PlaceMenuCursor. 0 for the FLY map: it has no cursor, and its loop reads on every frame. */
+  cursorDelay?: 0 | 3;
 }
 
 export class MenuInput {
   item: number;
-  private delay = 3;
+  private delay: number;
   private repeatCounter = 0;
   private placedItem: number;
 
   constructor(readonly config: MenuInputConfig) {
     this.item = config.item ?? 0;
     this.placedItem = this.item;
+    this.delay = config.cursorDelay ?? 3;
   }
 
   /** wLastMenuItem, written by PlaceMenuCursor before input moves wCurrentMenuItem. */
   get lastItem(): number { return this.placedItem; }
 
   /** The list loop calls HandleMenuInput again. Delay3 restarts; hFrameCounter does not. */
-  restart(): void { this.placedItem = this.item; this.delay = 3; }
+  restart(): void { this.placedItem = this.item; this.delay = this.config.cursorDelay ?? 3; }
 
   /** One VBlank of hFrameCounter, including frames spent inside Delay3. */
   elapse(): void {

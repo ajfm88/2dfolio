@@ -9,8 +9,8 @@ const read = (path: string) => readFileSync(resolve(refs, path), 'utf8');
 const normalize = (name: string) => name.replace(/_/g, '').toLowerCase();
 
 describe('numeric sound identity from cartridge header layout', () => {
-  // A5c2 CP2: RUN adds one ID and has no bank-1-suffixed symbol; 05a adds the S.S. Anne horn; D4 03a adds three Audio 3 slot sounds.
-  it.skipIf(!existsSync(refs))('all 49 music identities and 40 SFX IDs match independent ASM header counts and banks', () => {
+  // A5c2 CP2: RUN adds one ID and has no bank-1-suffixed symbol; 05a adds the S.S. Anne horn; D4 03a adds three Audio 3 slot sounds; F2 05 adds FLY.
+  it.skipIf(!existsSync(refs))('all 49 music identities and 41 SFX IDs match independent ASM header counts and banks', () => {
     const layout = new Map<number, number>(); let bank = 0;
     for (const raw of read('layout.link').split('\n')) {
       const line = raw.split(';')[0].trim();
@@ -47,7 +47,7 @@ describe('numeric sound identity from cartridge header layout', () => {
         : `sfx${normalize(name)}${audio3Only.includes(name) || name === 'safari_zone_pa' || name === 'pokeflute' ? '' : '1'}`));
     expect(SFX_IDS.run).toBe(0x97);
     expect([SFX_IDS.intro_crash, SFX_IDS.intro_whoosh, SFX_IDS.shooting_star]).toEqual([0xbc, 0xbd, 0xc2]);
-    expect(Object.keys(SFX_IDS)).toHaveLength(42); // D5 checkpoint-03 adds Audio 1 SFX_Pokeflute ($b8).
+    expect(Object.keys(SFX_IDS)).toHaveLength(43); // D5 adds Audio 1 SFX_Pokeflute ($b8); F2 05 adds SFX_Fly ($a4).
   });
 
   it('covers committed header-backed music and keeps the direct Flute routine separate', () => {
@@ -102,7 +102,7 @@ describe('the SFX an id plays in each audio bank (V5g1 checkpoint-02, note 103)'
     const field = Object.entries(SFX_IDS).filter(([name]) => name !== 'run' && !audio3Only.includes(name));
     for (const [name, id] of field) expect(sfxNameForSound(id, 0x02), name).toBe(name);
     const shared = field.filter(([name]) => !['save', 'turn_on_pc', 'enter_pc', 'safari_zone_pa', 'pokeflute', 'switch', 'go_inside'].includes(name));
-    expect(shared).toHaveLength(28);
+    expect(shared).toHaveLength(29);
     for (const [name, id] of shared) expect(sfxNameForSound(id, 0x1f), name).toBe(name);
   });
 

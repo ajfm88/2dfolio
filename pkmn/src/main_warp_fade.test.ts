@@ -7,6 +7,7 @@ import { restoreFlags } from './events';
 import { getTileAnimationState } from './overworld/tile_animation';
 import { setWalkBikeSurfState } from './overworld/bicycle';
 import { updateSprites } from './overworld/sprites';
+import { getLoadedRawImageData } from './renderer';
 import type { TransitionCapture } from './overworld/transition_screen_render';
 import type { TransitionScreen } from './overworld/transition_screen';
 import { FADE_TO_BLACK } from './overworld/gb_fade';
@@ -311,6 +312,33 @@ it('captures every extracted map with all map objects visible and uses the bike 
   host.startBattle(mon(19, 3));
   await drive(); await drive();
   expect(live.battleEntry?.capture?.sprites.find(sprite => sprite.slot === 0)?.indices).toEqual(bike.indices);
+});
+
+// BattleTransition and GBFadeOutToBlack never call LoadPlayerSpriteGraphics: the ridden sprite stays in OAM slot 0.
+it.each([['seel', 1], ['surfing_pikachu', 2]] as const)('keeps the %s sprite while surfing into a battle or a warp', async (sheet, surfPlayerState) => {
+  const surf = async () => {
+    host.reset();
+    await world('Route21', 7, 1, [mon()]);
+    setWalkBikeSurfState(2); host.player.surfPlayerState = surfPlayerState;
+    host.player.syncBikeSprite(); host.player.direction = 'down';
+  };
+  const raw = getLoadedRawImageData(`/gfx/sprites/${sheet}.png`);
+  const art = Array.from({ length: 256 }, (_, i) => {
+    const offset = (Math.floor(i / 16) * raw.width + i % 16) * 4, gray = raw.data[offset];
+    return raw.data[offset + 3] === 0 || gray >= 192 ? 0 : gray >= 128 ? 1 : gray >= 64 ? 2 : 3;
+  });
+  const slot0 = (capture: TransitionCapture | null | undefined) => Array.from(capture!.sprites.find(sprite => sprite.slot === 0)!.indices);
+
+  await surf();
+  host.startBattle(mon(72, 5));
+  await drive(); await drive();
+  expect(slot0(live.battleEntry?.capture)).toEqual(art);
+
+  await surf();
+  live.warpToMap('RedsHouse1F', 0, false, { x: 2, y: 7 });
+  live.renderWarpTransition();
+  expect(slot0(live.warpTransition!.capture)).toEqual(art);
+  setWalkBikeSurfState(0);
 });
 
 it('plays GO_INSIDE for Oak’s scripted warp action', async () => {

@@ -306,6 +306,12 @@ export function interactionDisplay(
         { type: 'printText', box: 'new',
           program: (ctx.step.x & 1) === 1 ? 'IndigoPlateauStatuesText2' : 'IndigoPlateauStatuesText3' },
       ]);
+    case 'SAFFRON_POKECENTER_BENCH_GUY':
+      return displayTextID([{
+        type: 'printText', box: 'new',
+        program: ctx.hasFlag('EVENT_BEAT_SILPH_CO_GIOVANNI')
+          ? 'SaffronCityPokecenterBenchGuyText2' : 'SaffronCityPokecenterBenchGuyText1',
+      }]);
     case 'REDSHOUSE1F_TV': {
       const handler = getTextHandler('RedsHouse1F', 2);
       return handler ? handler(ctx) : null;

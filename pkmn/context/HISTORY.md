@@ -15,6 +15,124 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-25 - Debug panel: Safari step limit switch (Claude)
+
+- At the user's request, the debug panel has a "Safari step limit" button under No-Clip. OFF freezes `wSafariSteps` and never ends the game on steps, even at 0; the ball limit still applies. It isn't saved, so a reload turns the limit back on.
+- The switch lives in `events.ts` beside the step counter (`isSafariStepsFrozen`), and `safariZoneCheckStep` reads it. Importing `debug.ts` from the story code pulls in the whole app and breaks 39 test files.
+- Gates: typecheck; no-ROM 10,201 pass / 740 skip; ROM 10,941/10,941, 505 files; build 381 modules. Next: unchanged, Claude briefs 05 (FLY).
+
+### 2026-12-25 - F2 checkpoint-04 closed (Claude)
+
+- Grok reviewed 04a (SURF) and 04b (field SOFTBOILED) together: PASS for both, eight mutations caught, gates equal to Claude's (note 381 §35).
+- Its two low notes (§36): one frame of music before the field's heal sound is parked to J2; the ledge hop at a walk-off can't happen. No code changed.
+- Next: Claude briefs 05 (FLY and the Route 16 Fly House). The user stopped here for the day.
+
+### 2026-12-25 - F2 checkpoint-04b checked (Claude)
+
+- Haiku (max) implemented prompt 394 (note 381 §33) in about 50 minutes: field SOFTBOILED, 15 tests, all gates green. Claude accepted it (§34).
+- Claude fixed three things directly: the first heal sound no longer waits 17 frames for the A press (the brief was wrong; the bag's and the battle's POTIONs had the same wait), the hollow cursor on the way back, and missing live tests. Four mutations caught.
+- Gates: typecheck clean; no-ROM 10,200 pass / 740 skip; ROM 10,940/10,940, 505 files; build 381 modules; diff check clean. Committed.
+- Next: the user hands prompt 395 to Grok (04a and 04b together).
+
+### 2026-12-25 - F2 checkpoint-04a closed, 04b briefed (Claude)
+
+- Sol's fix round (note 381 §30) answers all seven findings. Claude read it against the ASM, probed it live and accepted it (§31).
+- Claude fixed the leftovers directly: the selected icon bobbing during the A sound, one indent, and two tests that couldn't fail. Five mutations caught.
+- Gates: typecheck clean; no-ROM 10,181 pass / 740 skip; ROM 10,921/10,921, 504 files; build 379 modules; diff check clean. Committed.
+- Codex's usage is out: Haiku (max) implements 04b (the user), then Grok or Nemotron reviews 04a and 04b together. Wrote §32 and prompt 394. Next: Haiku runs prompt 394.
+
+### 2026-12-25 - F2 checkpoint-04a checked (Claude)
+
+- Sol (high effort) implemented prompt 392 (note 381 §28) and reported BLOCKED. It isn't: Route 4's LASS is reachable by land from Cerulean's island, and the errands it left unverified all work in a live run (§29.2).
+- Seven findings (§29.1). The visible one: after a map crossing, a battle or CONTINUE on the water, Pikachu appears on the shore during the get-off step. Also three missing waits and live tests that stop short.
+- Gates rerun and matching: typecheck clean; no-ROM 10,156 pass / 740 skip; ROM 10,896/10,896, 504 files; build 379 modules. Claude changed no code.
+- Uncommitted. Next: the user hands prompt 393 to Sol, then Claude checks it and writes Grok's review prompt.
+
+### 2026-12-25 - F2 checkpoint-04a briefed (Claude)
+
+- Split checkpoint-04: 04a is SURF, 04b is field SOFTBOILED. Wrote note 381 §27 from the ASM and prompt 392 for Luna. No new map.
+- Corrected the plan: Pallet -> Route 21 opens with SURF, because Route 21 is already extracted with its trainers (Cinnabar stays closed until H1). `MUSIC_SURFING_PIKACHU` belongs to the minigame only. "There's no place to get off!" closes the menu.
+- Searched the real blocks for what SURF opens (§27.8), and ran the water tile-pair routine over the ROM bytes.
+- No code changed and no tests run. Next: the user hands prompt 392 to Luna.
+
+### 2026-12-25 - F2 checkpoint-03 closed (Claude)
+
+- Grok passed it (note 381 §25) with two low notes. The first is right but can't happen in the Warden's House: after a battle the cartridge forgets the held keys before the first boulder check, and the port doesn't. Deferred to H1 (Seafoam), with a test (`notes/57`).
+- No code changed after Grok's gates: typecheck clean; no-ROM 10,133 pass / 739 skip; ROM 10,872/10,872, 503 files; build 379 modules; diff check clean.
+- Moved the F2 entries of 2026-12-24 to `HISTORY.md`. Committed. Next: Claude briefs checkpoint-04 (SURF and SOFTBOILED).
+
+### 2026-12-25 - F2 checkpoint-03's fix round checked (Claude)
+
+- Luna's fix round (note 381 §23) got the dust's length, the single push attempt and the face-player bit right. The smoke was still drawn over the boulder, and 4 px too low; its tests checked helpers, not what `main.ts` draws.
+- Claude fixed those two directly (§24) and added a pixel test through the real `main.ts`, plus a live test of standing still and then pressing. Four mutations caught.
+- Gates: typecheck clean; no-ROM 10,133 pass / 739 skip; ROM 10,872/10,872, 503 files; build 379 modules; diff check clean.
+- Uncommitted. Next: the user hands prompt 391 to Grok, then Claude closes out and commits.
+
+### 2026-12-25 - F2 checkpoint-03 checked: a fix round is needed (Claude)
+
+- Luna implemented prompt 389 (note 381 §21): the Warden's House, the GOLD TEETH, HM04, field STRENGTH and boulder pushing. The logic matches the ASM.
+- Sent back for the dust (§22): drawn 8 px right and 16 px low, over the boulder instead of behind it, and 8 frames short (the brief missed those frames). Also three low items: a second push attempt when a map script resumes, the face-player bit, and test gaps.
+- Gates rerun by Claude, matching the report: typecheck clean; no-ROM 10,127 pass / 739 skip; ROM 10,866/10,866, 503 files; build 379 modules; diff check clean.
+- Uncommitted; Claude changed no code. Next: the user hands prompt 390 to Luna, then Claude checks it and writes Grok's review prompt.
+
+### 2026-12-25 - F2 checkpoint-03 briefed (Claude)
+
+- Wrote note 381 §20 from the ASM and prompt 389 for Luna: the Warden's House (160 → 161 maps), the GOLD TEETH, HM04, field STRENGTH and general boulder pushing.
+- Corrected the plan: "The WARDEN popped in his teeth!" is shown, because the text before it has no `text_end`.
+- Searched the house's real blocks: the RARE CANDY can't be reached without a push; the shortest solution is one push right from (7,4).
+- No code changed after checkpoint-02's commit (`a3ca3f5`). Next: the user hands prompt 389 to Luna.
+
+### 2026-12-25 - F2 checkpoint-02 closed (Claude)
+
+- Grok passed it (note 381 §18). Its first note (a held DOWN goes back out of a house) is what the cartridge does: the outside door's step sets `BIT_STANDING_ON_WARP` and nothing clears it (§19).
+- Added the two tests its missed mutations asked for: HM03's name in the received text, and the game over on the forced step out of a house.
+- Gates: typecheck clean; no-ROM 10,108 pass / 736 skip; ROM 10,844/10,844, 501 files; build 376 modules; diff check clean.
+- Moved the F1 entries of 2026-12-24 to `HISTORY.md`. Committed. Next: checkpoint-03's brief.
+
+### 2026-12-25 - F2 checkpoint-02 checked before review (Claude)
+
+- Luna implemented prompt 387 (note 381 §16): eight maps, ten balls, the hidden REVIVE, HM03. Claude checked it against pret and accepted it (§17). No production code changed in the check.
+- Overruled one of Luna's corrections: leaving a Safari house does force a counted step down (FOREST door `$3a`). The engine already did it; there is now a test for all five houses, and the doc is corrected.
+- Restored the text census that a too-wide fixture pattern had loosened (four battle texts counted as map texts).
+- Ran the three §15.7 mutations Luna hadn't; all caught.
+- Gates: typecheck clean; no-ROM 10,107 pass / 736 skip; ROM 10,843/10,843, 501 files; build 376 modules; diff check clean.
+- Uncommitted. Next: the user hands prompt 388 to Grok.
+
+### 2026-12-25 - F2 checkpoint-02 briefed (Claude)
+
+- Wrote note 381 §15 from the ASM and prompt 387 for Luna: Safari Zone East, North and West, the four rest houses and the Secret House (152 → 160 maps), ten balls, the hidden REVIVE and HM03.
+- Claude searched the areas' real blocks for foot routes (§15.1). The Secret House is 287 steps from the entrance and as far back, so a straight HM03 run ends with the PA. The Center has no foot path to West. The Center's NUGGET needs SURF, so it goes to 04 (`notes/57`).
+- Fixed stale lines: this file's status, map and test rows, `PROJECT.md`, `CONVENTIONS.md`'s baseline, and `PLAN.md`'s "600 steps" (the cartridge sets 502).
+- No code changed and no tests run. Next: the user hands prompt 387 to Luna.
+
+### 2026-12-25 - F2 checkpoint-01 closed out (Claude)
+
+- Grok's re-review (note 381 §13) failed it on one finding: a held UP warped the entry on the second step. At the user's request, Claude fixed it directly instead of running a third Luna/Grok round.
+- A Sonnet subagent review found a softlock with the same root cause: the gate's walks ran inside the text box, and a `wJoyIgnore` store after the walk locked the player in the Center. Every gate walk now runs after the box closes, with the mask first (§14). A new test and three mutations cover it.
+- Gates: typecheck clean; no-ROM 10,085 pass / 728 skip; ROM 10,813/10,813, 501 files; build 375 modules; diff check clean.
+- Committed. Next: the checkpoint-02 brief.
+
+### 2026-12-25 - F2 checkpoint-01 second fix round checked (Claude)
+
+- Luna's second fix round (note 381 §11) accepted in §12. The step-end warp check now needs a held direction under `wJoyIgnore` for every step, with no gate-only or ship-only exception. All three entries reach the Center at 500 with the collision sound, then the map change.
+- The S.S. Anne Dock now crosses on the third UP's collision, not the second step. Claude checked it against `VermilionDock.asm` (`wJoyIgnore` $FF) and Vermilion's exit-ship callback. §7's second-press finding came from the old synthetic held direction.
+- Deferred to the Seafoam checkpoint's brief: `BIT_FORCED_WARP` (only Seafoam B3F sets it), which isn't modelled yet.
+- Gates: typecheck clean; no-ROM 10,084 pass / 728 skip; ROM 10,812/10,812, 501 files; build 375 modules; diff check clean.
+- Prompt 386 for Grok's re-review (appends §13). Then Claude closes out and commits.
+
+### Archived STATUS queue rows: F2 (moved 2026-12-26)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| — | ~~Plan F2: the Safari Zone + HMs~~ | Done 2026-12-24: `notes/381-f2-plan.md`, DECISIONS #219. |
+| — | ~~F2 checkpoint-01: the Safari game~~ | Done 2026-12-25 (note 381 §4–§14, prompts 382–386). Claude fixed the re-review's finding and a softlock directly (§14). |
+| — | ~~F2 checkpoint-02: the rest of the Safari Zone~~ | Done 2026-12-25 (note 381 §15–§19, prompts 387–388). |
+| — | ~~F2 checkpoint-03: the Warden and STRENGTH~~ | Done 2026-12-25 (note 381 §20–§26, prompts 389–391). Claude fixed the dust's layer and height directly (§24). |
+| — | ~~F2 checkpoint-04a: SURF~~ | Done 2026-12-25 (note 381 §27–§31, prompts 392–393; Sol). Grok passed it (§35). |
+| — | ~~F2 checkpoint-04b: field SOFTBOILED~~ | Done 2026-12-25 (note 381 §32–§36, prompts 394–395; Haiku max). Grok passed it (§35). |
+| — | ~~F2 checkpoint-05: FLY and the Route 16 Fly House~~ | Done 2026-12-26 (note 381 §37–§41, prompts 396–397; Luna max). Grok passed it (§40). |
+| — | ~~F2 checkpoint-06: the user's closing walkthrough~~ | Passed 2026-12-26 (note 381 §41.1–§42). One finding, fixed the same day (§41.2). |
+
 ### 2026-12-24 - F2 checkpoint-01 review checked (Claude)
 
 - Grok's review (note 381 §9) failed checkpoint-01 on three findings. Claude confirmed all three against the ASM (§10):

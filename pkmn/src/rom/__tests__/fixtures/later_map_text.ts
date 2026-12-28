@@ -694,6 +694,14 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SafariZone(?:Gate|Center|East|North|West|SecretHouse|LowCost|EntranceGiveOneBall)|TimesUpText|GameOverText)/.test(label)).map(([label]) => label),
   // F2 checkpoint-03: WardensHouse programs only.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?WardensHouse/.test(label)).map(([label]) => label),
+  // F2 checkpoint-05: Route 16 Fly House's five pointer targets and their far children.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?Route16FlyHouse/.test(label)).map(([label]) => label),
+  // G1 checkpoint-01: all five Saffron maps' text_far roots and children, including the bench and TM29 texts.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SaffronCity|SaffronPokecenter|SaffronMart|SaffronPidgeyHouse|MrPsychicsHouse)/.test(label))
+    .map(([label]) => label),
+  // G1 checkpoint-02a: exact Silph floor prefixes plus the CardKey roots and their FAR children.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SilphCo[1-5]F/.test(label)
+    || /^_?CardKey(?:SuccessText\d*|FailText)$/.test(label)).map(([label]) => label),
 ];
 
 export const WARDEN_STRENGTH_PROGRAMS: readonly string[] = [
@@ -745,7 +753,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SafariZoneGate_TextPointers', 'SafariZoneCenter_TextPointers', 'SafariZoneEast_TextPointers',
   'SafariZoneNorth_TextPointers', 'SafariZoneWest_TextPointers', 'SafariZoneCenterRestHouse_TextPointers',
   'SafariZoneSecretHouse_TextPointers', 'SafariZoneWestRestHouse_TextPointers', 'SafariZoneEastRestHouse_TextPointers',
-  'SafariZoneNorthRestHouse_TextPointers', 'WardensHouse_TextPointers'];
+  'SafariZoneNorthRestHouse_TextPointers', 'WardensHouse_TextPointers', 'Route16FlyHouse_TextPointers',
+  'SaffronCity_TextPointers', 'SaffronPokecenter_TextPointers', 'SaffronMart_TextPointers',
+  'SaffronPidgeyHouse_TextPointers', 'MrPsychicsHouse_TextPointers',
+  'SilphCo1F_TextPointers', 'SilphCo2F_TextPointers', 'SilphCo3F_TextPointers', 'SilphCo4F_TextPointers', 'SilphCo5F_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

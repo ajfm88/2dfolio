@@ -27,6 +27,8 @@ export interface MapBlockRedrawOptions {
   block: number;
   /** PlaySound before ReplaceTileBlock; it does not wait for the SFX. */
   sound?: string;
+  /** PlaySound after the final RedrawMapView frame, or immediately after an off-view replacement. */
+  soundAfter?: string;
 }
 
 /** An in-range block change copies the map view in nine two-row VBlank updates. */
@@ -36,14 +38,17 @@ export class MapBlockRedraw {
   private completed: boolean;
   private restoreAnimations: (() => void) | null = null;
   private readonly previousBgTransfer: boolean;
+  private readonly soundAfter: string | undefined;
 
   constructor(private readonly map: GameMap, player: Player, options: MapBlockRedrawOptions) {
+    this.soundAfter = options.soundAfter;
     if (options.sound) void playSFX(options.sound);
     this.previousBgTransfer = textBgTransfer.enabled;
     const cameraX = player.getCameraX(), cameraY = player.getCameraY();
     if (!isReplaceTileBlockInRedrawRange(player.mapStepX, player.mapStepY, map.width, options.x, options.y)) {
       map.replaceBlock(options.x, options.y, options.block);
       this.completed = true;
+      if (this.soundAfter) void playSFX(this.soundAfter);
       return; // ReplaceTileBlock returns without RedrawMapView when the address is outside its window.
     }
 
@@ -71,14 +76,15 @@ export class MapBlockRedraw {
     return true;
   }
 
-  cancel(): void { this.finish(); }
+  cancel(): void { this.finish(false); }
 
-  private finish(): void {
+  private finish(playAfter = true): void {
     if (this.completed) return;
     this.map.endViewRedraw();
     textBgTransfer.enabled = this.previousBgTransfer;
     this.restoreAnimations?.();
     this.restoreAnimations = null;
     this.completed = true;
+    if (playAfter && this.soundAfter) void playSFX(this.soundAfter);
   }
 }

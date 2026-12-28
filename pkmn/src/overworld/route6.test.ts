@@ -32,8 +32,11 @@ function walkUpTo(row: number, limit = 40): void {
 }
 
 describe('extracted data and wiring', () => {
-  it('connects one extracted map: Vermilion City to the south at offset -5 (C1 checkpoint-03); Saffron City is not extracted', () => {
-    expect(map('Route6').connections).toEqual([{ direction: 'south', mapName: 'VermilionCity', offset: -5 }]);
+  it('connects Saffron north at -5 before Vermilion south at -5', () => {
+    expect(map('Route6').connections).toEqual([
+      { direction: 'north', mapName: 'SaffronCity', offset: -5 },
+      { direction: 'south', mapName: 'VermilionCity', offset: -5 },
+    ]);
     for (const name of ROUTE_6_MAPS.filter(n => n !== 'Route6')) expect(map(name).connections, name).toEqual([]);
   });
 
@@ -120,10 +123,12 @@ describe('extracted data and wiring', () => {
 });
 
 describe('live overworld', () => {
-  it('loads Vermilion City as the south connection on Route 6 (Saffron is not extracted)', async () => {
+  it('loads Saffron north and Vermilion south as Route 6 connections', async () => {
     await world('Route6', 10, 12, []);
     const connected = (host.gameMap as unknown as { connectedMaps: { direction: string; offset: number; mapData: MapData }[] }).connectedMaps;
-    expect(connected.map(c => [c.direction, c.offset, c.mapData.name])).toEqual([['south', -5, 'VermilionCity']]);
+    expect(connected.map(c => [c.direction, c.offset, c.mapData.name])).toEqual([
+      ['north', -5, 'SaffronCity'], ['south', -5, 'VermilionCity'],
+    ]);
   });
 
   it('the gate trigger with no drink: the guard turns the player RIGHT, says he is thirsty, and one DOWN press moves the player to (3,3)', async () => {

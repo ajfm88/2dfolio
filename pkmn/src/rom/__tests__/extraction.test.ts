@@ -1195,6 +1195,12 @@ describe('Map extraction', () => {
     'SafariZoneCenterRestHouse', 'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse',
     // F2 checkpoint-03: Warden's House.
     'WardensHouse',
+    // F2 checkpoint-05: Route 16 Fly House.
+    'Route16FlyHouse',
+    // G1 checkpoint-01: Saffron City and its four ordinary buildings.
+    'SaffronCity', 'SaffronPokecenter', 'SaffronMart', 'SaffronPidgeyHouse', 'MrPsychicsHouse',
+    // G1 checkpoint-02a: Silph Co 1F through 5F.
+    'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1233,7 +1239,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 161 maps', () => {
+  it('should extract all 172 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

@@ -457,3 +457,17 @@ The handler follows `scripts/SafariZoneSecretHouse.asm`: the win text precedes `
 ## Warden's House and HM04 (F2 checkpoint-03)
 
 `wardens_house.ts` follows `scripts/WardensHouse.asm`: `GOT_HM04` selects the explanation first, GOLD TEETH selects the trade next, and `GAVE_GOLD_TEETH` selects the thanks path before the initial gibberish. The trade's single text program includes both FAR children with `sound get_item1` between them; the source bytes have no text terminator after the sound. The teeth are removed and `GAVE_GOLD_TEETH` is set after that text. `GiveItem HM_STRENGTH` sets `GOT_HM04` only after the received-item text; no room leaves it clear, so the thanks branch can retry. Live tests cover the YES/NO/B choices, full bag, save/continue retry, and explanation.
+
+## Route 16 Fly House and HM02 (F2 checkpoint-05)
+
+`route16_fly_house.ts` registers the brunette girl as text 1 and Fearow as text 2. The girl checks `GOT_HM02` first. Before receipt, she prints the retreat text and attempts HM02; a full bag prints the no-room text without setting the flag. Success sets `GOT_HM02` before the received-item text, whose extracted program plays `get_key_item`. Later talks select the explanation. Fearow prints its extracted text, plays species `$23`'s cry and waits for the cry through the shared script controller. The extracted `Route16FlyHouse` map uses the Route 16 return warp and the celadon song.
+
+## Saffron stories (G1 checkpoint-01)
+
+`saffron.ts` registers Pidgeot and Pidgey with their extracted child text in a retained box, followed by one `playCry` for PIDGEOT `$97` or PIDGEY `$24`. `handlerAction`'s generic `cry` tail detection routes these entries through the handler, so the parent's extracted cry operation does not run a second time. The shared script controller waits for the cry before the ordinary display close and input wait.
+
+Mr. Psychic's handler checks `GOT_TM29`, prints the initial prompt, then tries to give TM29. Success runs the receipt text and sets the flag afterward; a full bag prints the no-room line and leaves the flag clear for retry. `hidden_events.ts` selects the Saffron Center bench's first or second extracted text from `EVENT_BEAT_SILPH_CO_GIOVANNI`, using a new text box. The Saffron Center registers the same Chansey cry handler used by the other Centers.
+
+## Silph Co story handlers (G1 checkpoint-02a)
+
+`silph_co.ts` registers the 2F, 3F, 4F and 5F worker texts. The three post-Giovanni workers choose between their two extracted texts using `EVENT_BEAT_SILPH_CO_GIOVANNI`. The 2F worker prompts for TM36, gives it once, sets `GOT_TM36` before the received-item text, and leaves the flag clear when the bag has no room. `silphCo1FScript` runs on every 1F pass, as `SilphCo1F_Script` does: once Giovanni is beaten it shows the receptionist one time, in the toggle and the live NPC, and ends in `updateSprites` like `ShowObject`. `story/silph_co.test.ts` checks the gift branches and worker text selection, while `main_silph.test.ts` checks receptionist visibility and interaction through the game loop.

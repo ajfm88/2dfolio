@@ -2621,6 +2621,26 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      with no proof stay unset. Saves written after F2 always carry the field. Not a gameplay change: it restores
      the state the cartridge would hold. FLY's checkpoint (05) implements it.
 
+221. **F2 (the Safari Zone + HMs) is complete, and with it Phase F** (user, 2026-12-26; note 381 §42). Every
+     checkpoint passed review after Claude's close-outs: 01 the Safari game (the gate and the Center); 02 the rest of
+     the Safari Zone, its four rest houses, the Secret House and HM03; 03 the Warden, the GOLD TEETH, HM04, field
+     STRENGTH and boulder pushing; 04a SURF; 04b field SOFTBOILED; 05 FLY, the Route 16 Fly House with HM02, and the
+     town-visited flags with the old saves' migration (#220). 162 runtime-wired maps. The user's walkthrough passed with
+     one finding, fixed the same day (§41.2): battle transitions and warp fades keep the surfing sprite. Still out:
+     Route 19 and every map past a water edge, Seafoam's boulders and current (H), Victory Road (I).
+
+222. **G1 keeps F2's roles; four checkpoints and the walkthrough** (Claude, 2026-12-26; note 398).
+     (1) **Roles:** as #219, with the user's word of 2026-12-26: Luna (max) implements, Terra (medium or high) or Sol
+     (medium) for a particularly intricate checkpoint, Grok (medium) reviews. (2) **Bar:** #206, frame-level (#198).
+     (3) **Scope:** seventeen maps (Saffron City, its Pokécenter, Mart, Pidgey House and Mr. Psychic's House, Silph Co
+     1F–11F and its elevator; 162 → 179); the CARD KEY's twenty doors; the warp pads' own departure and landing,
+     including an Escape Rope or DIG used on a pad; TM29 and TM36; 29 trainers; the rival, LAPRAS, Jessie & James,
+     Giovanni, the MASTER BALL, and the Rockets leaving Silph Co and Saffron. (4) **Path (Claude):** 01 Saffron City
+     and its four buildings; 02 Silph Co 1F–5F with the doors and pads (may split 02a/02b); 03 6F–10F and the elevator;
+     04 11F and the aftermath; 05 the user's walkthrough. (5) **Out of G1:** Sabrina's Gym, the Fighting Dojo and
+     Copycat's House, whose doors fail safely until G2. (6) **Kept:** 11F's `EVENT_782` stays set after a loss to Jessie
+     & James, so Giovanni's trigger and ROCKET 40's sight wait until they are beaten.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

@@ -331,6 +331,17 @@ describe('StartMenu_Item', () => {
     vi.mocked(isHeld).mockReturnValue(true); menu.frame(); vi.mocked(isHeld).mockReturnValue(false);
     expect(menu.frame()).toBe('open');
   });
+  it('uses CARD KEY only as ItemUseNotTimeText and returns to the item list', () => {
+    const menu = rig([{ id: 'CARD_KEY', count: 1 }]);
+    menu.session.open(menu.bag, [], { mapName: 'SilphCo2F', tileset: 'FACILITY', onEscapeRopeStart: vi.fn() });
+    menu.frames(15); menu.press('a'); menu.frame(); menu.frames(2); menu.press('a'); menu.frame();
+    waitForTextPrompt(menu);
+    expect(menu.textBox.saveScreen().buffer.join('').replace(/\s+/g, ' ').toLowerCase()).toContain("this isn't the");
+    expect(menu.bag.items).toEqual([{ id: 'CARD_KEY', count: 1 }]);
+    pressTextPrompt(menu);
+    expect(menu.frame()).toBe('open');
+    expect(menu.bag.items).toEqual([{ id: 'CARD_KEY', count: 1 }]);
+  });
   it('waits 30 frames after Escape Rope starts, consumes one, and signals START close', () => {
     const menu = rig([{ id: 'ESCAPE_ROPE', count: 2 }]);
     const start = vi.fn();

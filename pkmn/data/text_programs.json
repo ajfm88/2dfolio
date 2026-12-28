@@ -442,6 +442,26 @@
         "program": "_CantTakeMonText"
       }
     ],
+    "CardKeyFailText": [
+      {
+        "op": "far",
+        "program": "_CardKeyFailText"
+      }
+    ],
+    "CardKeySuccessText": [
+      {
+        "op": "far",
+        "program": "_CardKeySuccessText1"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CardKeySuccessText2"
+      }
+    ],
     "CeladonChiefHouseChiefText": [
       {
         "op": "far",
@@ -3647,6 +3667,34 @@
       {
         "op": "far",
         "program": "_MrFujisHouseSuperNerdMrFujiIsntHereText"
+      }
+    ],
+    "MrPsychicsHouseMrPsychicText.ReceivedTM29Text": [
+      {
+        "op": "far",
+        "program": "_MrPsychicsHouseMrPsychicReceivedTM29Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "MrPsychicsHouseMrPsychicText.TM29ExplanationText": [
+      {
+        "op": "far",
+        "program": "_MrPsychicsHouseMrPsychicTM29ExplanationText"
+      }
+    ],
+    "MrPsychicsHouseMrPsychicText.TM29NoRoomText": [
+      {
+        "op": "far",
+        "program": "_MrPsychicsHouseMrPsychicTM29NoRoomText"
+      }
+    ],
+    "MrPsychicsHouseMrPsychicText.YouWantedThisText": [
+      {
+        "op": "far",
+        "program": "_MrPsychicsHouseMrPsychicYouWantedThisText"
       }
     ],
     "MtMoon1FBewareZubatSign": [
@@ -7811,6 +7859,40 @@
         "program": "_Route16CyclingRoadSignText"
       }
     ],
+    "Route16FlyHouseBrunetteGirlHM02ExplanationText": [
+      {
+        "op": "far",
+        "program": "_Route16FlyHouseBrunetteGirlHM02ExplanationText"
+      }
+    ],
+    "Route16FlyHouseBrunetteGirlHM02NoRoomText": [
+      {
+        "op": "far",
+        "program": "_Route16FlyHouseBrunetteGirlHM02NoRoomText"
+      }
+    ],
+    "Route16FlyHouseBrunetteGirlReceivedHM02Text": [
+      {
+        "op": "far",
+        "program": "_Route16FlyHouseBrunetteGirlReceivedHM02Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      }
+    ],
+    "Route16FlyHouseBrunetteGirlText": [
+      {
+        "op": "far",
+        "program": "_Route16FlyHouseBrunetteGirlText"
+      }
+    ],
+    "Route16FlyHouseFearowText": [
+      {
+        "op": "far",
+        "program": "_Route16FlyHouseFearowText"
+      }
+    ],
     "Route16Gate1FGamblerText": [
       {
         "op": "far",
@@ -10407,6 +10489,160 @@
         "program": "_SafariZoneWestTrainerTipsText"
       }
     ],
+    "SaffronCityFightingDojoSignText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityFightingDojoSignText"
+      }
+    ],
+    "SaffronCityGentlemanText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityGentlemanText"
+      }
+    ],
+    "SaffronCityGymSignText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityGymSignText"
+      }
+    ],
+    "SaffronCityMrPsychicsHouseSignText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityMrPsychicsHouseSignText"
+      }
+    ],
+    "SaffronCityPidgeotText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityPidgeotText"
+      },
+      {
+        "op": "cry",
+        "species": "PIDGEOT"
+      }
+    ],
+    "SaffronCityPokecenterBenchGuyText1": [
+      {
+        "op": "far",
+        "program": "_SaffronCityPokecenterGuyText1"
+      }
+    ],
+    "SaffronCityPokecenterBenchGuyText2": [
+      {
+        "op": "far",
+        "program": "_SaffronCityPokecenterGuyText2"
+      }
+    ],
+    "SaffronCityRockerText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRockerText"
+      }
+    ],
+    "SaffronCityRocket1Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket1Text"
+      }
+    ],
+    "SaffronCityRocket2Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket2Text"
+      }
+    ],
+    "SaffronCityRocket3Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket3Text"
+      }
+    ],
+    "SaffronCityRocket4Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket4Text"
+      }
+    ],
+    "SaffronCityRocket5Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket5Text"
+      }
+    ],
+    "SaffronCityRocket6Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket6Text"
+      }
+    ],
+    "SaffronCityRocket7Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket7Text"
+      }
+    ],
+    "SaffronCityRocket8Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket8Text"
+      }
+    ],
+    "SaffronCityRocket9Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityRocket9Text"
+      }
+    ],
+    "SaffronCityScientistText": [
+      {
+        "op": "far",
+        "program": "_SaffronCityScientistText"
+      }
+    ],
+    "SaffronCitySignText": [
+      {
+        "op": "far",
+        "program": "_SaffronCitySignText"
+      }
+    ],
+    "SaffronCitySilphCoLatestProductSignText": [
+      {
+        "op": "far",
+        "program": "_SaffronCitySilphCoLatestProductSignText"
+      }
+    ],
+    "SaffronCitySilphCoSignText": [
+      {
+        "op": "far",
+        "program": "_SaffronCitySilphCoSignText"
+      }
+    ],
+    "SaffronCitySilphWorkerFText": [
+      {
+        "op": "far",
+        "program": "_SaffronCitySilphWorkerFText"
+      }
+    ],
+    "SaffronCitySilphWorkerMText": [
+      {
+        "op": "far",
+        "program": "_SaffronCitySilphWorkerMText"
+      }
+    ],
+    "SaffronCityTrainerTips1Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityTrainerTips1Text"
+      }
+    ],
+    "SaffronCityTrainerTips2Text": [
+      {
+        "op": "far",
+        "program": "_SaffronCityTrainerTips2Text"
+      }
+    ],
     "SaffronGateGuardGeeImThirstyText": [
       {
         "op": "far",
@@ -10431,6 +10667,57 @@
       {
         "op": "far",
         "program": "_SaffronGateGuardThanksForTheDrinkText"
+      }
+    ],
+    "SaffronMartCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_SaffronMartCooltrainerFText"
+      }
+    ],
+    "SaffronMartSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_SaffronMartSuperNerdText"
+      }
+    ],
+    "SaffronPidgeyHouseBrunetteGirlText": [
+      {
+        "op": "far",
+        "program": "_SaffronPidgeyHouseBrunetteGirlText"
+      }
+    ],
+    "SaffronPidgeyHousePaperText": [
+      {
+        "op": "far",
+        "program": "_SaffronPidgeyHousePaperText"
+      }
+    ],
+    "SaffronPidgeyHousePidgeyText": [
+      {
+        "op": "far",
+        "program": "_SaffronPidgeyHousePidgeyText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SaffronPidgeyHouseYoungsterText": [
+      {
+        "op": "far",
+        "program": "_SaffronPidgeyHouseYoungsterText"
+      }
+    ],
+    "SaffronPokecenterBeautyText": [
+      {
+        "op": "far",
+        "program": "_SaffronPokecenterBeautyText"
+      }
+    ],
+    "SaffronPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_SaffronPokecenterGentlemanText"
       }
     ],
     "SaveOptionText": [
@@ -10476,6 +10763,334 @@
       {
         "op": "far",
         "program": "_ShroudedInMistText"
+      }
+    ],
+    "SilphCo1FLinkReceptionistText": [
+      {
+        "op": "far",
+        "program": "_SilphCo1FLinkReceptionistText"
+      }
+    ],
+    "SilphCo2FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo2FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FRocket1BattleText"
+      }
+    ],
+    "SilphCo2FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo2FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo2FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FRocket2BattleText"
+      }
+    ],
+    "SilphCo2FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo2FScientist1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FScientist1AfterBattleText"
+      }
+    ],
+    "SilphCo2FScientist1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FScientist1BattleText"
+      }
+    ],
+    "SilphCo2FScientist1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FScientist1EndBattleText"
+      }
+    ],
+    "SilphCo2FScientist2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FScientist2AfterBattleText"
+      }
+    ],
+    "SilphCo2FScientist2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FScientist2BattleText"
+      }
+    ],
+    "SilphCo2FScientist2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FScientist2EndBattleText"
+      }
+    ],
+    "SilphCo2FSilphWorkerFPleaseTakeThisText": [
+      {
+        "op": "text",
+        "text": "Eeek!\nNo! Stop! Help!\fOh, you're not\nwith TEAM ROCKET.\nI thought...\nI'm sorry. Here,\nplease take this!<PROMPT>"
+      }
+    ],
+    "SilphCo2FSilphWorkerFText.PleaseTakeThisText": [
+      {
+        "op": "far",
+        "program": "SilphCo2FSilphWorkerFPleaseTakeThisText"
+      }
+    ],
+    "SilphCo2FSilphWorkerFText.ReceivedTM36Text": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FSilphWorkerFReceivedTM36Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "SilphCo2FSilphWorkerFText.TM36ExplanationText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FSilphWorkerFTM36ExplanationText"
+      }
+    ],
+    "SilphCo2FSilphWorkerFText.TM36NoRoomText": [
+      {
+        "op": "far",
+        "program": "_SilphCo2FSilphWorkerFTM36NoRoomText"
+      }
+    ],
+    "SilphCo3FRocketAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FRocketAfterBattleText"
+      }
+    ],
+    "SilphCo3FRocketBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FRocketBattleText"
+      }
+    ],
+    "SilphCo3FRocketEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FRocketEndBattleText"
+      }
+    ],
+    "SilphCo3FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo3FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FScientistBattleText"
+      }
+    ],
+    "SilphCo3FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FScientistEndBattleText"
+      }
+    ],
+    "SilphCo3FSilphWorkerMText.WhatShouldIDoText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FSilphWorkerMWhatShouldIDoText"
+      }
+    ],
+    "SilphCo3FSilphWorkerMText.YouSavedUsText": [
+      {
+        "op": "far",
+        "program": "_SilphCo3FSilphWorkerMYouSavedUsText"
+      }
+    ],
+    "SilphCo4FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo4FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FRocket1BattleText"
+      }
+    ],
+    "SilphCo4FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo4FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo4FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FRocket2BattleText"
+      }
+    ],
+    "SilphCo4FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo4FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo4FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FScientistBattleText"
+      }
+    ],
+    "SilphCo4FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FScientistEndBattleText"
+      }
+    ],
+    "SilphCo4FSilphWorkerMText.ImHidingText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FSilphWorkerMImHidingText"
+      }
+    ],
+    "SilphCo4FSilphWorkerMText.TeamRocketIsGoneText": [
+      {
+        "op": "far",
+        "program": "_SilphCo4FSilphWorkerMTeamRocketIsGoneText"
+      }
+    ],
+    "SilphCo5FPokemonReport1Text": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FPokemonReport1Text"
+      }
+    ],
+    "SilphCo5FPokemonReport2Text": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FPokemonReport2Text"
+      }
+    ],
+    "SilphCo5FPokemonReport3Text": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FPokemonReport3Text"
+      }
+    ],
+    "SilphCo5FRockerAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRockerAfterBattleText"
+      }
+    ],
+    "SilphCo5FRockerBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRockerBattleText"
+      }
+    ],
+    "SilphCo5FRockerEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRockerEndBattleText"
+      }
+    ],
+    "SilphCo5FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo5FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRocket1BattleText"
+      }
+    ],
+    "SilphCo5FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo5FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo5FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRocket2BattleText"
+      }
+    ],
+    "SilphCo5FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo5FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo5FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FScientistBattleText"
+      }
+    ],
+    "SilphCo5FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FScientistEndBattleText"
+      }
+    ],
+    "SilphCo5FSilphWorkerMText.ThatsYouRightText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FSilphWorkerMThatsYouRightText"
+      }
+    ],
+    "SilphCo5FSilphWorkerMText.YoureOurHeroText": [
+      {
+        "op": "far",
+        "program": "_SilphCo5FSilphWorkerMYoureOurHeroText"
       }
     ],
     "SkyAttackGlowingText": [
@@ -12601,6 +13216,24 @@
       {
         "op": "text",
         "text": "You can't take\nany more POKéMON.\fDeposit POKéMON\nfirst.<PROMPT>"
+      }
+    ],
+    "_CardKeyFailText": [
+      {
+        "op": "text",
+        "text": "Darn! It needs a\nCARD KEY!<DONE>"
+      }
+    ],
+    "_CardKeySuccessText1": [
+      {
+        "op": "text",
+        "text": "Bingo!"
+      }
+    ],
+    "_CardKeySuccessText2": [
+      {
+        "op": "text",
+        "text": "\nThe CARD KEY\nopened the door!<DONE>"
       }
     ],
     "_CeladonChiefHouseChiefText": [
@@ -16182,6 +16815,38 @@
       {
         "op": "text",
         "text": "That's odd, MR.FUJI\nisn't here.\nWhere'd he go?<DONE>"
+      }
+    ],
+    "_MrPsychicsHouseMrPsychicReceivedTM29Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_MrPsychicsHouseMrPsychicTM29ExplanationText": [
+      {
+        "op": "text",
+        "text": "TM29 is PSYCHIC!\fIt can lower the\ntarget's SPECIAL\nabilities.<DONE>"
+      }
+    ],
+    "_MrPsychicsHouseMrPsychicTM29NoRoomText": [
+      {
+        "op": "text",
+        "text": "Where do you plan\nto put this?<DONE>"
+      }
+    ],
+    "_MrPsychicsHouseMrPsychicYouWantedThisText": [
+      {
+        "op": "text",
+        "text": "...Wait! Don't\nsay a word!\fYou wanted this!<PROMPT>"
       }
     ],
     "_MtMoon1FBewareZubatSign": [
@@ -20478,6 +21143,36 @@
         "text": "Enjoy the slope!\nCYCLING ROAD<DONE>"
       }
     ],
+    "_Route16FlyHouseBrunetteGirlHM02ExplanationText": [
+      {
+        "op": "text",
+        "text": "HM02 is FLY.\nIt will take you\nback to any town.\fPut it to good\nuse!<DONE>"
+      }
+    ],
+    "_Route16FlyHouseBrunetteGirlHM02NoRoomText": [
+      {
+        "op": "text",
+        "text": "You don't have any\nroom for this.<DONE>"
+      }
+    ],
+    "_Route16FlyHouseBrunetteGirlReceivedHM02Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nHM02!"
+      }
+    ],
+    "_Route16FlyHouseBrunetteGirlText": [
+      {
+        "op": "text",
+        "text": "Oh, you found my\nsecret retreat!\fPlease don't tell\nanyone I'm here.\nI'll make it up\nto you with this!<PROMPT>"
+      }
+    ],
+    "_Route16FlyHouseFearowText": [
+      {
+        "op": "text",
+        "text": "FEAROW: Kyueen!<DONE>"
+      }
+    ],
     "_Route16Gate1FGamblerText": [
       {
         "op": "text",
@@ -23072,6 +23767,156 @@
         "text": "TRAINER TIPS\fZone Exploration\nCampaign!\fThe Search for\nthe SECRET HOUSE!<DONE>"
       }
     ],
+    "_SaffronCityFightingDojoSignText": [
+      {
+        "op": "text",
+        "text": "FIGHTING DOJO<DONE>"
+      }
+    ],
+    "_SaffronCityGentlemanText": [
+      {
+        "op": "text",
+        "text": "I flew here on my\nPIDGEOT when I\nread about SILPH.\fIt's already over?\nI missed the\nmedia action.<DONE>"
+      }
+    ],
+    "_SaffronCityGymSignText": [
+      {
+        "op": "text",
+        "text": "SAFFRON CITY\nPOKéMON GYM\nLEADER: SABRINA\fThe Master of\nPsychic POKéMON!<DONE>"
+      }
+    ],
+    "_SaffronCityMrPsychicsHouseSignText": [
+      {
+        "op": "text",
+        "text": "MR.PSYCHIC's\nHOUSE<DONE>"
+      }
+    ],
+    "_SaffronCityPidgeotText": [
+      {
+        "op": "text",
+        "text": "PIDGEOT: Bi bibii!"
+      }
+    ],
+    "_SaffronCityPokecenterGuyText1": [
+      {
+        "op": "text",
+        "text": "It would be great\nif the ELITE FOUR\ncame and stomped\nTEAM ROCKET!<DONE>"
+      }
+    ],
+    "_SaffronCityPokecenterGuyText2": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET took\noff! We can go\nout safely again!\nThat's great!<DONE>"
+      }
+    ],
+    "_SaffronCityRockerText": [
+      {
+        "op": "text",
+        "text": "I saw ROCKET\nBOSS escaping\nSILPH's building.<DONE>"
+      }
+    ],
+    "_SaffronCityRocket1Text": [
+      {
+        "op": "text",
+        "text": "What do you want?\nGet lost!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket2Text": [
+      {
+        "op": "text",
+        "text": "BOSS said he'll\ntake this town!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket3Text": [
+      {
+        "op": "text",
+        "text": "Get out of the\nway!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket4Text": [
+      {
+        "op": "text",
+        "text": "SAFFRON belongs\nto TEAM ROCKET!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket5Text": [
+      {
+        "op": "text",
+        "text": "Being evil makes\nme feel so alive!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket6Text": [
+      {
+        "op": "text",
+        "text": "Ow! Watch where\nyou're walking!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket7Text": [
+      {
+        "op": "text",
+        "text": "With SILPH under\ncontrol, we can\nexploit POKéMON\naround the world!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket8Text": [
+      {
+        "op": "text",
+        "text": "I'm a security\nguard.\fSuspicious kids I\ndon't allow in!<DONE>"
+      }
+    ],
+    "_SaffronCityRocket9Text": [
+      {
+        "op": "text",
+        "text": "...\nSnore...\fHah! He's taking\na snooze!<DONE>"
+      }
+    ],
+    "_SaffronCityScientistText": [
+      {
+        "op": "text",
+        "text": "You beat TEAM\nROCKET all alone?\nThat's amazing!<DONE>"
+      }
+    ],
+    "_SaffronCitySignText": [
+      {
+        "op": "text",
+        "text": "SAFFRON CITY\nShining, Golden\nLand of Commerce<DONE>"
+      }
+    ],
+    "_SaffronCitySilphCoLatestProductSignText": [
+      {
+        "op": "text",
+        "text": "SILPH's latest\nproduct!\fRelease to be\ndetermined...<DONE>"
+      }
+    ],
+    "_SaffronCitySilphCoSignText": [
+      {
+        "op": "text",
+        "text": "SILPH CO.\nOFFICE BUILDING<DONE>"
+      }
+    ],
+    "_SaffronCitySilphWorkerFText": [
+      {
+        "op": "text",
+        "text": "People should be\nflocking back to\nSAFFRON now.<DONE>"
+      }
+    ],
+    "_SaffronCitySilphWorkerMText": [
+      {
+        "op": "text",
+        "text": "Yeah! TEAM ROCKET\nis gone!\nIt's safe to go\nout again!<DONE>"
+      }
+    ],
+    "_SaffronCityTrainerTips1Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fFULL HEAL cures\nall ailments like\nsleep and burns.\fIt costs a bit\nmore, but it's\nmore convenient.<DONE>"
+      }
+    ],
+    "_SaffronCityTrainerTips2Text": [
+      {
+        "op": "text",
+        "text": "TRAINER TIPS\fNew GREAT BALL\noffers improved\ncapture rates.\fTry it on those\nhard-to-catch\nPOKéMON.<DONE>"
+      }
+    ],
     "_SaffronGateGuardGeeImThirstyText": [
       {
         "op": "text",
@@ -23094,6 +23939,54 @@
       {
         "op": "text",
         "text": "\f...\nGlug, glug...\n...\nGulp...\nIf you want to go\nto SAFFRON CITY...\n...\nYou can go on\nthrough. I'll\nshare this with\nthe other guards!<DONE>"
+      }
+    ],
+    "_SaffronMartCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "REVIVE is costly,\nbut it revives\nfainted POKéMON!<DONE>"
+      }
+    ],
+    "_SaffronMartSuperNerdText": [
+      {
+        "op": "text",
+        "text": "MAX REPEL lasts\nlonger than SUPER\nREPEL for keeping\nweaker POKéMON\naway!<DONE>"
+      }
+    ],
+    "_SaffronPidgeyHouseBrunetteGirlText": [
+      {
+        "op": "text",
+        "text": "Thank you for\nwriting. I hope\nto see you soon!\fHey! Don't look\nat my letter!<DONE>"
+      }
+    ],
+    "_SaffronPidgeyHousePaperText": [
+      {
+        "op": "text",
+        "text": "I was given a PP\nUP as a gift.\fIt's used for\nincreasing the PP\nof techniques!<DONE>"
+      }
+    ],
+    "_SaffronPidgeyHousePidgeyText": [
+      {
+        "op": "text",
+        "text": "PIDGEY: Kurukkoo!"
+      }
+    ],
+    "_SaffronPidgeyHouseYoungsterText": [
+      {
+        "op": "text",
+        "text": "The COPYCAT is\ncute! I'm getting\nher a POKé DOLL!<DONE>"
+      }
+    ],
+    "_SaffronPokecenterBeautyText": [
+      {
+        "op": "text",
+        "text": "POKéMON growth\nrates differ from\nspecie to specie.<DONE>"
+      }
+    ],
+    "_SaffronPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "SILPH CO. is very\nfamous. That's\nwhy it attracted\nTEAM ROCKET!<DONE>"
       }
     ],
     "_SaveOptionText": [
@@ -23156,6 +24049,326 @@
       {
         "op": "text",
         "text": "<USER>'s\nshrouded in mist!<PROMPT>"
+      }
+    ],
+    "_SilphCo1FLinkReceptionistText": [
+      {
+        "op": "text",
+        "text": "Welcome!\fThe PRESIDENT is\nin the boardroom\non 11F!<DONE>"
+      }
+    ],
+    "_SilphCo2FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Diamond-shaped\ntiles are\nteleport blocks!\fThey're hi-tech\ntransporters!<DONE>"
+      }
+    ],
+    "_SilphCo2FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "No kids are\nallowed in here!<DONE>"
+      }
+    ],
+    "_SilphCo2FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Tough!<PROMPT>"
+      }
+    ],
+    "_SilphCo2FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "SILPH CO. will\nbe merged with\nTEAM ROCKET!<DONE>"
+      }
+    ],
+    "_SilphCo2FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "Hey kid! What are\nyou doing here?<DONE>"
+      }
+    ],
+    "_SilphCo2FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I goofed!<PROMPT>"
+      }
+    ],
+    "_SilphCo2FScientist1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I work for both\nSILPH and TEAM\nROCKET!<DONE>"
+      }
+    ],
+    "_SilphCo2FScientist1BattleText": [
+      {
+        "op": "text",
+        "text": "Help! I'm a SILPH\nemployee.<DONE>"
+      }
+    ],
+    "_SilphCo2FScientist1EndBattleText": [
+      {
+        "op": "text",
+        "text": "How\ndid you know I\nwas a ROCKET?<PROMPT>"
+      }
+    ],
+    "_SilphCo2FScientist2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Can you solve the\nmaze in here?<DONE>"
+      }
+    ],
+    "_SilphCo2FScientist2BattleText": [
+      {
+        "op": "text",
+        "text": "It's off limits\nhere! Go home!<DONE>"
+      }
+    ],
+    "_SilphCo2FScientist2EndBattleText": [
+      {
+        "op": "text",
+        "text": "You're\ngood.<PROMPT>"
+      }
+    ],
+    "_SilphCo2FSilphWorkerFReceivedTM36Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_SilphCo2FSilphWorkerFTM36ExplanationText": [
+      {
+        "op": "text",
+        "text": "TM36 is\nSELFDESTRUCT!\fIt's powerful, but\nthe POKéMON that\nuses it faints!\nBe careful.<DONE>"
+      }
+    ],
+    "_SilphCo2FSilphWorkerFTM36NoRoomText": [
+      {
+        "op": "text",
+        "text": "You don't have any\nroom for this.<DONE>"
+      }
+    ],
+    "_SilphCo3FRocketAfterBattleText": [
+      {
+        "op": "text",
+        "text": "A hint? You can\nopen doors with a\nCARD KEY!<DONE>"
+      }
+    ],
+    "_SilphCo3FRocketBattleText": [
+      {
+        "op": "text",
+        "text": "Quit messing with\nus, kid!<DONE>"
+      }
+    ],
+    "_SilphCo3FRocketEndBattleText": [
+      {
+        "op": "text",
+        "text": "I give\nup!<PROMPT>"
+      }
+    ],
+    "_SilphCo3FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Humph...\fTEAM ROCKET said\nthat if I helped\nthem, they'd let\nme study POKéMON!<DONE>"
+      }
+    ],
+    "_SilphCo3FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "I support TEAM\nROCKET more than\nI support SILPH!<DONE>"
+      }
+    ],
+    "_SilphCo3FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nreally got me!<PROMPT>"
+      }
+    ],
+    "_SilphCo3FSilphWorkerMWhatShouldIDoText": [
+      {
+        "op": "text",
+        "text": "I work for SILPH.\nWhat should I do?<DONE>"
+      }
+    ],
+    "_SilphCo3FSilphWorkerMYouSavedUsText": [
+      {
+        "op": "text",
+        "text": "<PLAYER>! You and\nyour POKéMON\nsaved us!<DONE>"
+      }
+    ],
+    "_SilphCo4FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Fwahahaha!\nMy BOSS has been\nafter this place!<DONE>"
+      }
+    ],
+    "_SilphCo4FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET has\ntaken command of\nSILPH CO.!<DONE>"
+      }
+    ],
+    "_SilphCo4FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Arrgh!<PROMPT>"
+      }
+    ],
+    "_SilphCo4FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I better tell the\nBOSS on 11F!<DONE>"
+      }
+    ],
+    "_SilphCo4FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "Intruder spotted!<DONE>"
+      }
+    ],
+    "_SilphCo4FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Who\nare you?<PROMPT>"
+      }
+    ],
+    "_SilphCo4FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "The doors are\nelectronically\nlocked! A CARD\nKEY opens them!<DONE>"
+      }
+    ],
+    "_SilphCo4FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "My POKéMON are my\nloyal soldiers!<DONE>"
+      }
+    ],
+    "_SilphCo4FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "Darn!\nYou weak POKéMON!<PROMPT>"
+      }
+    ],
+    "_SilphCo4FSilphWorkerMImHidingText": [
+      {
+        "op": "text",
+        "text": "Sssh! Can't you\nsee I'm hiding?<DONE>"
+      }
+    ],
+    "_SilphCo4FSilphWorkerMTeamRocketIsGoneText": [
+      {
+        "op": "text",
+        "text": "Huh? TEAM ROCKET\nis gone?<DONE>"
+      }
+    ],
+    "_SilphCo5FPokemonReport1Text": [
+      {
+        "op": "text",
+        "text": "It's a POKéMON\nREPORT!\fPOKéMON LAB\ncreated PORYGON,\nthe first virtual\nreality POKéMON.<DONE>"
+      }
+    ],
+    "_SilphCo5FPokemonReport2Text": [
+      {
+        "op": "text",
+        "text": "It's a POKéMON\nREPORT!\fOver 160 POKéMON\ntechniques have\nbeen confirmed.<DONE>"
+      }
+    ],
+    "_SilphCo5FPokemonReport3Text": [
+      {
+        "op": "text",
+        "text": "It's a POKéMON\nREPORT!\f4 POKéMON evolve\nonly when traded\nby link-cable.<DONE>"
+      }
+    ],
+    "_SilphCo5FRockerAfterBattleText": [
+      {
+        "op": "text",
+        "text": "You're only on 5F.\nIt's a long way\nto my BOSS!<DONE>"
+      }
+    ],
+    "_SilphCo5FRockerBattleText": [
+      {
+        "op": "text",
+        "text": "Whaaat? There\nshouldn't be any\nchildren here!<DONE>"
+      }
+    ],
+    "_SilphCo5FRockerEndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh\ngoodness!<PROMPT>"
+      }
+    ],
+    "_SilphCo5FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "It's not smart\nto pick a fight\nwith TEAM ROCKET!<DONE>"
+      }
+    ],
+    "_SilphCo5FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "I heard a kid was\nwandering around.<DONE>"
+      }
+    ],
+    "_SilphCo5FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Boom!<PROMPT>"
+      }
+    ],
+    "_SilphCo5FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Which reminds me.\fKOFFING evolves\ninto WEEZING!<DONE>"
+      }
+    ],
+    "_SilphCo5FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "Show TEAM ROCKET\na little respect!<DONE>"
+      }
+    ],
+    "_SilphCo5FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Cough...\nCough...<PROMPT>"
+      }
+    ],
+    "_SilphCo5FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "We worked on the\nultimate POKé\nBALL which would\ncatch anything!<DONE>"
+      }
+    ],
+    "_SilphCo5FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "We study POKé\nBALL technology\non this floor!<DONE>"
+      }
+    ],
+    "_SilphCo5FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "Dang!\nBlast it!<PROMPT>"
+      }
+    ],
+    "_SilphCo5FSilphWorkerMThatsYouRightText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET is\nin an uproar over\nsome intruder.\nThat's you right?<DONE>"
+      }
+    ],
+    "_SilphCo5FSilphWorkerMYoureOurHeroText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET took\noff! You're our\nhero! Thank you!<DONE>"
       }
     ],
     "_SkyAttackGlowingText": [
@@ -25042,6 +26255,14 @@
       }
     ],
     "SafariZoneSecretHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "Route16FlyHouse_TextPointers": [
+      {
+        "call": "handler"
+      },
       {
         "call": "handler"
       }
@@ -27988,6 +29209,264 @@
     "FuchsiaGoodRodHouse_TextPointers": [
       {
         "call": "handler"
+      }
+    ],
+    "SaffronCity_TextPointers": [
+      {
+        "call": "text",
+        "program": "SaffronCityRocket1Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket2Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket3Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket4Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket5Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket6Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket7Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityScientistText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCitySilphWorkerMText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCitySilphWorkerFText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityGentlemanText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityPidgeotText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRockerText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket8Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityRocket9Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCitySignText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityFightingDojoSignText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityGymSignText"
+      },
+      {
+        "call": "text",
+        "program": "MartSignText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityTrainerTips1Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityTrainerTips2Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCitySilphCoSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCityMrPsychicsHouseSignText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronCitySilphCoLatestProductSignText"
+      }
+    ],
+    "SaffronPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "SaffronPokecenterBeautyText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronPokecenterGentlemanText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SaffronMart_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "SaffronMartSuperNerdText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronMartCooltrainerFText"
+      }
+    ],
+    "SaffronPidgeyHouse_TextPointers": [
+      {
+        "call": "text",
+        "program": "SaffronPidgeyHouseBrunetteGirlText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronPidgeyHousePidgeyText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronPidgeyHouseYoungsterText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronPidgeyHousePaperText"
+      }
+    ],
+    "MrPsychicsHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "SilphCo1FLinkReceptionistText"
+      }
+    ],
+    "SilphCo2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo4F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo5F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo5FPokemonReport1Text"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo5FPokemonReport2Text"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo5FPokemonReport3Text"
       }
     ],
     "CeladonMansion1F_TextPointers": [

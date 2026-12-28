@@ -129,6 +129,7 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   trade_machine:    { bank: 0x02, addr: 0x41c8 }, // SFX_Trade_Machine_1
   poisoned:         { bank: 0x02, addr: 0x41c5 }, // SFX_Poisoned_1
   denied:           { bank: 0x02, addr: 0x41ef }, // SFX_Denied_1
+  fly:              { bank: 0x02, addr: 0x41ec }, // SFX_Fly_1; Audio 3's SFX_Fly_3 is byte-identical
   press_ab:         { bank: 0x02, addr: 0x41b0 },
   start_menu:       { bank: 0x02, addr: 0x41ad },
   // A5b7c2: SFX_Heal_HP_1 / SFX_Heal_Ailment_1, just before SFX_Start_Menu_1.

@@ -31,10 +31,6 @@ const live = host as typeof host & { textBox: TextBox; defeatedTrainers: Set<str
 const pulse = (): GameButton[] => frameNow() % 8 < 4 ? ['a'] : [];
 const at = () => [host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY];
 
-async function walk(dir: 'up' | 'down' | 'left' | 'right', frames: number): Promise<void> {
-  for (let i = 0; i < frames; i++) { tick([dir]); await Promise.resolve(); }
-}
-
 function installMemorySave(): () => void {
   const previous = globalThis.localStorage;
   let saved: string | null = null;
@@ -68,8 +64,14 @@ describe('D3 checkpoint-01 extracted data and wiring', () => {
     expect(map('UndergroundPathRoute7')).toMatchObject({ width: 4, height: 4, tileset: 'GATE', borderBlock: 0x0a });
     expect(map('UndergroundPathRoute8')).toMatchObject({ width: 4, height: 4, tileset: 'GATE', borderBlock: 0x0a });
     expect(map('UndergroundPathWestEast')).toMatchObject({ width: 25, height: 4, tileset: 'UNDERGROUND', borderBlock: 1 });
-    expect(map('Route7').connections).toEqual([{ direction: 'west', mapName: 'CeladonCity', offset: -4 }]);
-    expect(map('Route8').connections).toEqual([{ direction: 'east', mapName: 'LavenderTown', offset: 0 }]);
+    expect(map('Route7').connections).toEqual([
+      { direction: 'west', mapName: 'CeladonCity', offset: -4 },
+      { direction: 'east', mapName: 'SaffronCity', offset: -4 },
+    ]);
+    expect(map('Route8').connections).toEqual([
+      { direction: 'west', mapName: 'SaffronCity', offset: -4 },
+      { direction: 'east', mapName: 'LavenderTown', offset: 0 },
+    ]);
     expect(map('LavenderTown').connections).toEqual([
       { direction: 'north', mapName: 'Route10', offset: 0 },
       { direction: 'south', mapName: 'Route12', offset: 0 },
@@ -86,7 +88,7 @@ describe('D3 checkpoint-01 extracted data and wiring', () => {
     expect(EXTRACTABLE_MAPS).not.toHaveProperty('Route7GateCopy');
     expect(EXTRACTABLE_MAPS).not.toHaveProperty('UndergroundPathRoute7Copy');
     expect(EXTRACTABLE_MAPS.CeladonCity).toBe(0x06);
-    expect(EXTRACTABLE_MAPS).not.toHaveProperty('SaffronCity');
+    expect(EXTRACTABLE_MAPS.SaffronCity).toBe(0x0a);
     expect(resolveLastMap('UndergroundPathRoute7')).toBe('Route7');
     expect(resolveLastMap('UndergroundPathRoute8')).toBe('Route8');
   });
@@ -210,18 +212,18 @@ describe('D3 checkpoint-01 live main runtime', () => {
     }
   });
 
-  it('keeps Route 7 east and Route 8 west shut with control at each edge', async () => {
-    for (const [name, x, y, dir, edge] of [
-      ['Route7', 18, 8, 'right', 19], ['Route8', 1, 8, 'left', 0],
+  it('crosses Route 7 east and Route 8 west into Saffron and gets control back on the route', async () => {
+    for (const [name, x, y, dir, cityX, cityY, back, routeX] of [
+      ['Route7', 19, 8, 'right', 0, 16, 'left', 19], ['Route8', 0, 8, 'left', 39, 16, 'right', 0],
     ] as const) {
       await world(name, x, y, []);
-      await walk(dir, 100);
+      await step(dir);
       expect(host.state).toBe('overworld');
-      expect(host.gameMap.mapData?.name).toBe(name);
-      if (dir === 'left') expect(host.player.mapStepX).toBeLessThanOrEqual(edge + 1);
-      else expect(host.player.mapStepX).toBeGreaterThanOrEqual(edge - 1);
-      tick();
-      expect(host.state).toBe('overworld');
+      expect(at()).toEqual(['SaffronCity', cityX, cityY]);
+      await step(back);
+      expect(at()).toEqual([name, routeX, y]);
+      for (let frame = 0; frame < 4; frame++) tick();
+      expect([host.state, getActiveScript()]).toEqual(['overworld', null]);
     }
   });
 
@@ -435,20 +437,24 @@ describe('D3 checkpoint-01 live main runtime', () => {
 });
 
 describe('D3 checkpoint-01 on foot (Claude\'s check, note 305)', () => {
-  it('stops at every open row of the Saffron and Celadon edges, then walks back', async () => {
-    for (const [name, x, y, out, back, inner] of [
-      ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15].map(row => ['Route7', 19, row, 'right', 'left', 18] as const),
-      ['Route8', 0, 8, 'left', 'right', 1], ['Route8', 0, 9, 'left', 'right', null], ['Route8', 0, 10, 'left', 'right', null],
-    ] as const) {
+  it('crosses every open Route 7 and Route 8 row into Saffron, then walks back', async () => {
+    const crossings = [
+      ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15]
+        .map(y => ['Route7', 19, y, 'right', 'left', 0, y + 8] as const),
+      ...[8, 9, 10].map(y => ['Route8', 0, y, 'left', 'right', 39, y + 8] as const),
+    ] as const;
+    for (const [name, x, y, out, back, cityX, cityY] of crossings) {
       resetMainBattleRig();
-      await world(name, x, y);
+      const trace: string[] = [];
+      await world(name, x, y, []);
       expect(host.gameMap.isWalkable(2 * x, 2 * y), `${name} ${x},${y} is open ground`).toBe(true);
-      await walk(out, 60);
-      expect(at(), `${name} ${x},${y}`).toEqual([name, x, y]);
+      await step(out);
+      trace.push(`${name} (${x},${y}) ${out} -> ${at().join(',')}`);
+      expect(at(), trace.join('\n')).toEqual(['SaffronCity', cityX, cityY]);
       expect(host.state).toBe('overworld');
-      if (inner === null || (name === 'Route7' && (y === 9 || y === 10))) continue; // the next square is the gate's door
       await step(back);
-      expect(at()).toEqual([name, inner, y]);
+      trace.push(`SaffronCity (${cityX},${cityY}) ${back} -> ${at().join(',')}`);
+      expect(at(), trace.join('\n')).toEqual([name, x, y]);
     }
   });
 

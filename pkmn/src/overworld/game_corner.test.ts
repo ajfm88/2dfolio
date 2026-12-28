@@ -172,27 +172,21 @@ describe('D4 checkpoint-01 Game Corner map', () => {
     a.mockRestore();
   });
 
-  it('re-arms only the stair wall when a menu reloads the map (SetMapSpecificScriptFlagsOnMapReload)', async () => {
+  it('does not rerun the stair wall when a menu reloads the map (ReloadMapData sets no map-loaded bit)', async () => {
     await world('GameCorner', 5, 8, []);
     host.ow.curMapLoaded1 = false;
     host.ow.curMapLoaded2 = false;
     vi.spyOn((host as unknown as { trainerCard: { update(): boolean } }).trainerCard, 'update').mockReturnValue(true);
     host.state = 'trainer_card';
     tick();
-    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2]).toEqual([true, false]);
-    host.gameMap.replaceBlock(8, 2, 0x43);
+    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2]).toEqual([false, false]);
+    host.gameMap.replaceBlock(8, 2, 0x43); // A rerun of the callback would put $2a back.
     host.state = 'overworld';
-    for (let frame = 0; frame < 20 && host.state !== 'map_block_redraw'; frame++) tick();
-    expect(host.state).toBe('map_block_redraw');
-    for (let frame = 0; frame < 14; frame++) tick();
-    expect(host.state).toBe('overworld');
-    expect(host.gameMap.getBlock(8, 2)).toBe(0x2a);
-
-    await world('CeladonCity', 28, 20, []);
-    host.ow.curMapLoaded1 = false;
-    host.state = 'trainer_card';
-    tick();
-    expect(host.ow.curMapLoaded1).toBe(false); // Bit5Maps: only listed maps re-arm.
+    for (let frame = 0; frame < 20; frame++) {
+      tick();
+      expect(host.state).toBe('overworld');
+    }
+    expect(host.gameMap.getBlock(8, 2)).toBe(0x43);
   });
 
   it.each([[0, 1], [6, 1], [7, 0], [8, 1], [255, 31]])(

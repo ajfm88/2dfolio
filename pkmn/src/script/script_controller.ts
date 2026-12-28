@@ -101,7 +101,7 @@ export interface ScriptDeps {
 
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
-  | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string }
+  | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; soundAfter?: string }
   | { type: 'slotMachine'; chance: number }
   | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: FieldScreenSnapshot }
   | { type: 'restoreTradePartyScreen'; saved: FieldScreenSnapshot; finish(): void }
@@ -1253,7 +1253,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     case 'redrawBlock':
       advanceScript(activeScript);
       return { type: 'mapBlockRedraw', x: cmd.x, y: cmd.y, block: cmd.block,
-        ...(cmd.sound ? { sound: cmd.sound } : {}) };
+        ...(cmd.sound ? { sound: cmd.sound } : {}), ...(cmd.soundAfter ? { soundAfter: cmd.soundAfter } : {}) };
 
     case 'pushPlayer':
       player.cancelMovement();

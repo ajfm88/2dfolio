@@ -540,6 +540,9 @@ export class PlayerWalk {
     return this.hopping && this.hopPass >= 0 ? HOP_Y_OFFSETS[this.hopPass] : 0;
   }
 
+  /** PrintCardKeyText clears wPlayerMovingDirection, leaving LastStopDirection untouched. */
+  clearMovingDirection(): void { this.movingDir = null; }
+
   /**
    * A script turns the player by writing wPlayerMovingDirection. When the step that started the script has left a press
    * there, replace it too, or the next standing update would turn the player back (note 296 §9, Claude's check).

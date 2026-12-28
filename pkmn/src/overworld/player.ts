@@ -22,6 +22,7 @@ import { isNextTileShoreOrWater } from './field_fishing';
 import { decodeRle, SimulatedJoypad } from './simulated_joypad';
 import { rotateSpinnerFacing } from './spinners';
 import { loadFishingVisualAssets } from './fishing_visual';
+import { cardKeyDoorInFront } from './silph_co_doors';
 
 // Sprite frame layout in red.png (16x96):
 // y=0:  Standing Down    y=48: Walking Down
@@ -60,6 +61,8 @@ function bookshelfInteraction(predef: string | null): Interaction | null {
   if (predef) return { program: predef, preDialogue: true };
   return null;
 }
+
+type PlayerSheetName = 'red' | 'red_bike' | 'seel' | 'surfing_pikachu';
 
 /**
  * The player. Movement runs once per overworld pass (two frames) through PlayerWalk,
@@ -149,13 +152,32 @@ export class Player {
   syncBikeSprite(): void {
     if (getWalkBikeSurfState() === 0) this.surfPlayerState = 0; // LoadWalkingPlayerSpriteGraphics
     this.bikeSheetShown = isBikeRiding();
-    this.spriteSheet = getWalkBikeSurfState() === 2
-      ? (this.surfPlayerState === 2 || (this.surfPlayerState === 0 && this.surfPikachuInParty)
-        ? this.surfPikachuSheet : this.seelSheet)
-      : this.bikeSheetShown ? this.bikeSheet : this.walkingSheet;
+    this.shownSheetName = this.selectedSheetName;
+    this.spriteSheet = { red: this.walkingSheet, red_bike: this.bikeSheet, seel: this.seelSheet,
+      surfing_pikachu: this.surfPikachuSheet }[this.shownSheetName];
   }
 
+  /** The sheet LoadPlayerSpriteGraphics picks for the current state. */
+  private get selectedSheetName(): PlayerSheetName {
+    if (getWalkBikeSurfState() === 2)
+      return this.surfPlayerState === 2 || (this.surfPlayerState === 0 && this.surfPikachuInParty) ? 'surfing_pikachu' : 'seel';
+    return this.bikeSheetShown ? 'red_bike' : 'red';
+  }
+  private shownSheetName: PlayerSheetName = 'red';
+  /** The art file of the sheet on screen. Battle transitions and warp fades recolour its raw pixels. */
+  get sheetName(): PlayerSheetName { return this.shownSheetName; }
+
   get walkingSpriteSheet(): HTMLCanvasElement | null { return this.walkingSheet; }
+  /** The same sheet LoadPlayerSpriteGraphics selected, recoloured for the FLY town-map palette. */
+  get townMapSpritePath(): string { return `/gfx/sprites/${this.selectedSheetName}.png`; }
+
+  /** Draw a scripted field sprite at the player's screen anchor (the FLY bird uses this). */
+  renderExternalSprite(sheet: HTMLCanvasElement, direction: Direction, walking: boolean,
+    offsetX: number, offsetY: number, cameraX: number, cameraY: number): void {
+    const frame = FRAMES[direction];
+    const frameY = walking ? frame.walk : frame.stand;
+    drawSprite(sheet, 0, frameY, this.x - cameraX + offsetX, this.y - cameraY - 4 + offsetY, direction === 'right');
+  }
   setFishingYOffset(value: 0 | 1): void { this.fishingYOffset = value; }
   setFishingAnimationActive(active: boolean): void { this.fishingAnimationActive = active; }
   get isFishingAnimationActive(): boolean { return this.fishingAnimationActive; }
@@ -168,6 +190,9 @@ export class Player {
     this.x = tileX * TILE_SIZE;
     this.y = tileY * TILE_SIZE;
   }
+
+  /** PrintCardKeyText clears only wPlayerMovingDirection. */
+  clearMovingDirection(): void { this.walk.clearMovingDirection(); }
 
   get isMoving(): boolean { return this.walk.moving; }
   get isLanding(): boolean { return this.walk.landingPending; }
@@ -346,11 +371,14 @@ export class Player {
           return { scriptId: 'REDSHOUSE1F_TV' };
         return { text: hiddenEvent.text, preDialogue: true };
       }
-    } else if (this.direction === 'up') {
-      // PrintBookshelfText: facing up only, the one tile at screen (8,7) — directly above
-      // the player's step. The second tile up is screen (8,6), BookOrSculptureText's Diglett check.
-      const shelf = bookshelfInteraction(gameMap.getBookshelfPredef(this.tileX, this.tileY - 1));
-      if (shelf) return shelf;
+    } else {
+      if (this.direction === 'up') {
+        // PrintBookshelfText: facing up only, the one tile at screen (8,7) — directly above
+        // the player's step. The second tile up is screen (8,6), BookOrSculptureText's Diglett check.
+        const shelf = bookshelfInteraction(gameMap.getBookshelfPredef(this.tileX, this.tileY - 1));
+        if (shelf) return shelf;
+      }
+      if (cardKeyDoorInFront(gameMap, gameMap.mapData?.name ?? '', this)) return { scriptId: 'CARD_KEY_DOOR' };
     }
     setSpriteIndex(0); // IsSpriteOrSignInFrontOfPlayer, after hidden events/bookshelves
     const sign = gameMap.mapData?.signs.find(entry => entry.x === stepX && entry.y === stepY);

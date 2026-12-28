@@ -5,6 +5,11 @@
   "tileset": "OVERWORLD",
   "connections": [
     {
+      "direction": "west",
+      "mapName": "SaffronCity",
+      "offset": -4
+    },
+    {
       "direction": "east",
       "mapName": "LavenderTown",
       "offset": 0

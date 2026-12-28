@@ -168,6 +168,17 @@ const MAP_PALETTE: Record<string, string> = {
   FuchsiaMeetingRoom: 'FUCHSIA',
   FuchsiaGoodRodHouse: 'FUCHSIA',
   WardensHouse: 'FUCHSIA',
+  // G1 checkpoint-01: the four buildings inherit Saffron City's palette.
+  SaffronCity: 'SAFFRON',
+  SaffronPokecenter: 'SAFFRON',
+  SaffronMart: 'SAFFRON',
+  SaffronPidgeyHouse: 'SAFFRON',
+  MrPsychicsHouse: 'SAFFRON',
+  SilphCo1F: 'SAFFRON',
+  SilphCo2F: 'SAFFRON',
+  SilphCo3F: 'SAFFRON',
+  SilphCo4F: 'SAFFRON',
+  SilphCo5F: 'SAFFRON',
   // F2: all Safari maps inherit the Fuchsia overworld palette via wLastMap.
   SafariZoneGate: 'FUCHSIA',
   SafariZoneCenter: 'FUCHSIA',

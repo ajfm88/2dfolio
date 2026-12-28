@@ -45,7 +45,7 @@ export type ScriptCommand = (
   /** ShakeElevator's frame-by-frame map-script routine. */
   | { type: 'elevatorShake' }
   /** ReplaceTileBlock followed by the cartridge's visible-view redraw. */
-  | { type: 'redrawBlock'; x: number; y: number; block: number; sound?: string }
+  | { type: 'redrawBlock'; x: number; y: number; block: number; sound?: string; soundAfter?: string }
   | { type: 'pc'; mode: 'direct' | 'generic' }
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[]; returnScreen?: 'trade' | 'field' }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }

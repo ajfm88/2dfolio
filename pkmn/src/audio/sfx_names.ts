@@ -4,7 +4,7 @@
  * sfx_jingles.test.ts keeps this list equal to data/audio/sfx/.
  */
 export const EXTRACTED_SFX: readonly string[] = [
-  'collision', 'cut', 'denied', 'enter_pc', 'get_item1', 'get_item2', 'get_key_item',
+  'collision', 'cut', 'denied', 'enter_pc', 'fly', 'get_item1', 'get_item2', 'get_key_item',
   'go_inside', 'go_outside', 'heal_ailment', 'heal_hp', 'healing_machine', 'poisoned', 'press_ab', 'purchase', 'run', 'save', 'shrink', 'start_menu', 'swap',
   'teleport_exit1', 'teleport_enter1', 'teleport_exit2', 'teleport_enter2',
   'turn_off_pc', 'turn_on_pc', 'withdraw_deposit', 'ss_anne_horn', 'push_boulder', 'safari_zone_pa', 'pokeflute',

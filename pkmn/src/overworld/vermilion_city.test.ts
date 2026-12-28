@@ -74,8 +74,11 @@ describe('C1 checkpoint-03 Vermilion City: extracted data', () => {
     ]);
   });
 
-  it('gives Route 6 exactly one new connection, south to VermilionCity at offset -5', () => {
-    expect(map('Route6').connections).toEqual([{ direction: 'south', mapName: 'VermilionCity', offset: -5 }]);
+  it('keeps Route 6 north to Saffron and south to VermilionCity at offset -5', () => {
+    expect(map('Route6').connections).toEqual([
+      { direction: 'north', mapName: 'SaffronCity', offset: -5 },
+      { direction: 'south', mapName: 'VermilionCity', offset: -5 },
+    ]);
   });
 
   it('keeps nine doors in ROM order, including the extracted S.S. Anne Dock', () => {

@@ -5,6 +5,10 @@ import { mapChangeSound } from './overworld/map_change_sound';
 import { elevatorConfig, renderElevatorScene, selectElevatorFloor } from './overworld/elevator';
 import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse, isOutsideMap } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
+import { FlyAnimation } from './overworld/fly_animation';
+import { flyWarpSquare } from './overworld/fly_warps';
+import { clearTownVisitedFlags, getTownVisitedFlags, markTownVisited, migrateTownVisitedFlags,
+  restoreTownVisitedFlags, townIndexForMapLabel } from './overworld/town_visited';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
 import { MapBlockRedraw } from './overworld/map_block_redraw';
 import { FieldMoveReturn } from './overworld/field_move_return';
@@ -57,6 +61,7 @@ import {
   loadEmoteSprite,
   getCtx,
   getScale,
+  loadSprite,
   captureUi,
   captureNative,
   beginSpriteLog,
@@ -115,6 +120,7 @@ import {
 } from "./overworld";
 import { finishTrainerEngage, seenStartPressed, continueAfterWalkingPoison, continueAfterRepel } from "./overworld/overworld_controller";
 import { setRepelSteps } from './overworld/repel';
+import { setNoBattles } from './overworld/no_battles';
 import type { WalkingPoisonEvent } from "./overworld/walking_poison";
 import { EmotionBubble } from "./overworld/emotion_bubble";
 import { updateSprites, setSpritesUpdateEnabled, areSpritesUpdateEnabled, spriteDrawOrder, spriteTable } from "./overworld/sprites";
@@ -161,6 +167,7 @@ import {
   PartyMenu,
   BagSession,
   TownMap,
+  FlyTownMap,
   TrainerCard,
   BADGE_FLAGS,
   OptionMenu,
@@ -174,6 +181,7 @@ import {
 } from "./menus";
 import { NUM_BOXES, isFieldStatusStarter, type BoxedPokemon } from "./pokemon_storage";
 import { clearDaycareState, getDaycareState, restoreDaycareState } from './daycare_state';
+import type { MapData } from './core';
 import { ClearSaveDialogue } from "./menus/clear_save_dialogue";
 import { Boot } from "./menus/boot";
 import { setFastTextDelay, setNoTextDelay } from "./text/text_flags";
@@ -187,6 +195,7 @@ import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreM
   restoreSecondLockTrashCanPair, getSafariSteps, getNumSafariBalls, setNumSafariBalls, getSafariZoneGameOver,
   restoreSafariState, resetSafariState, setNoNpcFacePlayer } from "./events";
 import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, getToggleableObjectCount, restoreToggleableObjectFlags,
+  toggleableObjectIndex,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
 import { loadPrizeRoomData } from './story/prize_room_data';
@@ -253,6 +262,9 @@ type GameState =
   | "item_menu"
   | "script"
   | "town_map"
+  | "fly_map"
+  | "fly_party_return"
+  | "fly_animation"
   | "trainer_card"
   | "option_menu"
   | "save_menu"
@@ -284,10 +296,17 @@ let escapeRope: EscapeRopeAnimation | null = null;
 let escapeRopePreviousImageIndex: Player['imageIndexOverride'] | undefined;
 let escapeRopeSavedOffset: 0 | 6 = 0;
 let fieldMoveReturn: FieldMoveReturn | null = null;
-let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null = null;
+let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | 'FLY' | null = null;
 let landingSpritesSuppressed = false;
 let cutSequence: CutSequence | null = null;
 let escapeRopeLoading = false;
+let flyTownMap = new FlyTownMap();
+let flyAnimation: FlyAnimation | null = null;
+let flyDestinationMap: string | null = null;
+let flyBirdSheet: HTMLCanvasElement | null = null;
+let flyLoading = false;
+let flySavedMapPalOffset: 0 | 6 = 0;
+let flyPartyReturnFrames = 0;
 let vermilionGymDoorRedraw: VermilionGymDoorRedraw | null = null;
 let vermilionGymDoorPassPending = false;
 let mapBlockRedraw: MapBlockRedraw | null = null;
@@ -460,7 +479,7 @@ function captureOverworldTransition(): TransitionCapture {
     render: source.render.bind(source), rawSheet: getLoadedRawImageData(`/gfx/sprites/${sprite}.png`),
   });
   return captureTransitionScene(gameMap, player.getCameraX(), player.getCameraY(), {
-    player: actor(player, player.showsBikeSheet ? 'red_bike' : 'red'),
+    player: actor(player, player.sheetName),
     npcs: [...npcs, ...getScriptNpcs()].map(npc => ({ ...actor(npc, npc.data.sprite), data: npc.data })),
     pikachu: actor(pikachuFollower, 'pikachu'),
   }, data.mapObjectCounts[name]);
@@ -766,7 +785,52 @@ function writeSave(): void {
     getNumSafariBalls(),
     getSafariZoneGameOver(),
     player.surfPlayerState,
+    getTownVisitedFlags(),
   );
+}
+
+/** Build only old-save evidence from its own town-map labels, item-ball toggles and hidden-event flags. */
+async function inferLegacyTownVisitedFlags(saved: SaveData): Promise<number> {
+  const response = await fetch('town_map.json');
+  if (!response.ok) throw new Error(`town map migration: HTTP ${response.status}`);
+  const townMap = await response.json() as { entries: Record<string, { name: string }> };
+  const mapNames = Object.entries(townMap.entries)
+    .filter(([, location]) => townIndexForMapLabel(location.name) !== null)
+    .map(([mapName]) => mapName);
+  const savedEvents = new Set(saved.eventFlags ?? []);
+  const initialToggleFlags = legacyToggleableObjectFlags([], hasFlag);
+  const currentToggleFlags = getToggleableObjectFlags();
+  const isSet = (bytes: readonly number[], index: number): boolean =>
+    ((bytes[index >> 3] ?? 0) & (1 << (index & 7))) !== 0;
+  const hiddenItemMaps: string[] = [];
+  const itemBallMaps: string[] = [];
+  const maps = await Promise.all(mapNames.map(async mapName => {
+    const mapResponse = await fetch(`maps/${mapName}.json`);
+    if (!mapResponse.ok) return null;
+    return { mapName, mapData: await mapResponse.json() as MapData };
+  }));
+  for (const row of maps) {
+    if (!row) continue;
+    if (row.mapData.hiddenEvents?.some(event => event.flag !== undefined && savedEvents.has(event.flag)))
+      hiddenItemMaps.push(row.mapName);
+    if (row.mapData.npcs.some(npc => {
+      if (!npc.item || npc.objectId === undefined) return false;
+      const index = toggleableObjectIndex(row.mapName, npc.objectId);
+      return index !== null && isSet(currentToggleFlags, index) && !isSet(initialToggleFlags, index);
+    }))
+      itemBallMaps.push(row.mapName);
+  }
+  const legacyBlackout = saved.lastBlackoutWarp?.destMap ?? (saved as SaveData & { lastBlackoutMap?: string }).lastBlackoutMap;
+  return migrateTownVisitedFlags({
+    mapName: saved.mapName,
+    warpOriginMapName: saved.warpOrigin?.mapName,
+    defeatedTrainers: saved.defeatedTrainers,
+    lastBlackoutMapName: legacyBlackout,
+    eventFlags: saved.eventFlags ?? [],
+    statusFlags1: saved.statusFlags1 ?? 0,
+    hiddenItemMaps,
+    itemBallMaps,
+  }, townMap.entries);
 }
 
 /** MainMenu loads options before either CONTINUE or NEW GAME (main_menu.asm:1-12). */
@@ -889,6 +953,12 @@ async function loadSavedGame(): Promise<void> {
     lastBlackoutWarp = { destMap: 'PalletTown', destWarpId: 0 };
   }
 
+  clearTownVisitedFlags();
+  if (saved.townVisitedFlags === undefined)
+    restoreTownVisitedFlags(await inferLegacyTownVisitedFlags(saved));
+  else restoreTownVisitedFlags(saved.townVisitedFlags);
+  markTownVisited(saved.mapName); // CONTINUE's LoadMapData succeeded above.
+
   applyDefeated();
   applyStory();
 
@@ -904,6 +974,7 @@ async function loadSavedGame(): Promise<void> {
 /** Start a new game — place player in Red's bedroom. */
 async function startNewGame(): Promise<void> {
   clearHalfSecondInputIgnore();
+  clearTownVisitedFlags(); // PrepareOakSpeech initializes wTownVisitedFlag.
   resetMapPalette();
   clearDockDepartureVisual();
   // PrepareOakSpeech preserves wStatusFlags6. Keep BIT_ALWAYS_ON_BIKE here for its NEW GAME bug.
@@ -944,6 +1015,7 @@ async function startNewGame(): Promise<void> {
   restoreCompletedTradeFlags();
   restoreMapScripts({});      // init_player_data.asm clears wGameProgressFlags
   resetSafariState();
+  clearTownVisitedFlags(); // Red's house is not one of the eleven town maps.
   restorePikachuMapScriptFlags(0);
   restoreStatusFlags1(0);
   resetMiscFlags();
@@ -1453,6 +1525,17 @@ const MAP_MUSIC: Record<string, string> = {
   FuchsiaMeetingRoom: 'cities2',
   FuchsiaGoodRodHouse: 'cities2',
   WardensHouse: 'cities2',
+  // G1 checkpoint-01: Saffron City and its four ordinary buildings (data/maps/songs.asm).
+  SaffronCity: 'cities1',
+  SaffronPokecenter: 'pokecenter',
+  SaffronMart: 'pokecenter',
+  SaffronPidgeyHouse: 'cities1',
+  MrPsychicsHouse: 'cities1',
+  SilphCo1F: 'silphco',
+  SilphCo2F: 'silphco',
+  SilphCo3F: 'silphco',
+  SilphCo4F: 'silphco',
+  SilphCo5F: 'silphco',
   SafariZoneGate: 'cities2',
   SafariZoneCenter: 'safarizone',
   SafariZoneEast: 'safarizone',
@@ -1515,6 +1598,7 @@ const MAP_MUSIC: Record<string, string> = {
   // data/maps/songs.asm: both Route 16 Gate floors use MUSIC_CITIES1.
   Route16Gate1F: 'cities1',
   Route16Gate2F: 'cities1',
+  Route16FlyHouse: 'celadon',
   Route18Gate1F: 'cities1',
   Route18Gate2F: 'cities1',
   Route12Gate1F: 'cities1',
@@ -1756,6 +1840,73 @@ function beginEscapeRope(hideDepartureSprites = false): void {
   state = 'escape_rope';
 }
 
+/** ChooseFlyDestination's successful A path, after its field-move return. */
+function beginFlyDeparture(): void {
+  if (!flyDestinationMap) {
+    state = 'overworld';
+    loadMapPalette();
+    return;
+  }
+  clearAlwaysOnBike(); // HandleFlyWarpOrDungeonWarp clears BIT_ALWAYS_ON_BIKE, not the riding state.
+  flySavedMapPalOffset = getMapPalOffset();
+  setMapPalOffset(0);
+  cancelPendingMapMusic();
+  pikachuFollower.visible = false; // EnableHidePikachuWhileLeavingMap.
+  updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
+  flyAnimation = new FlyAnimation(player.direction);
+  flyLoading = false;
+  state = 'fly_animation';
+}
+
+/** LoadSpecialWarpData for the selected FLY square. StopBikeSurf happens after LeaveMapAnim. */
+async function loadFlyDestination(): Promise<void> {
+  const destination = flyDestinationMap;
+  if (!destination) throw new Error('FLY destination is missing');
+  const stepPos = flyWarpSquare(destination);
+  if (!stepPos) throw new Error(`FLY destination ${destination} has no FlyWarpData square`);
+  flyLoading = true;
+  setWalkBikeSurfState(0); // StopBikeSurf, after the departure bird has left the screen.
+  try {
+    setSpritesUpdateEnabled(true);
+    const result = await performWarpLoad(
+      destination, 0, gameMap, player, pikachuFollower, playerParty, defeatedTrainers, stepPos,
+    );
+    if (!result) throw new Error('FLY destination map could not be loaded');
+    flyBirdSheet = await loadSprite('/gfx/sprites/bird.png'); // LoadBirdSpriteGraphics uses the destination map palette.
+    currentMapName = destination;
+    setStrengthActive(false); // HandleFlyWarpOrDungeonWarp enters through EnterMap.
+    checkForcedBikeOrSurfOnMapEntry();
+    loadMapPalette();
+    setSpritesUpdateEnabled(true);
+    ow.destinationWarpId = 0xff; // LoadSpecialWarpData.
+    npcs = result.npcs;
+    Object.assign(ow, enterMapCounters(ow));
+    ow.justWarped = false;
+    ow.doorExitStep = false;
+    ow.standingOnWarp = false;
+    ow.curMapLoaded1 = true;
+    ow.curMapLoaded2 = true;
+    setNoNpcFacePlayer(false);
+    ow.pikachuDeferredSpawn = false;
+    player.direction = 'down'; // SpecialEnterMap's ResetPlayerSpriteData.
+    pikachuFollower.visible = false; // EnterMapAnim re-enables Pikachu after the landing.
+    flyAnimation?.loaded();
+    flyLoading = false;
+  } catch (error) {
+    console.error('FLY warp failed', error);
+    if (flyAnimation) player.direction = flyAnimation.direction;
+    flyAnimation = null;
+    flyLoading = false;
+    fadeAlpha = 0;
+    restoreMapPalOffset(flySavedMapPalOffset);
+    loadMapPalette();
+    pikachuFollower.visible = shouldPikachuFollow(playerParty);
+    flyDestinationMap = null;
+    state = 'overworld';
+    loadMapMusic(currentMapName);
+  }
+}
+
 /** Successful DIG and TELEPORT set their fly/escape flags after the move text. */
 function prepareFieldWarpMove(move: 'DIG' | 'TELEPORT'): void {
   pikachuFollower.visible = false; // EnableHidePikachuWhileLeavingMap
@@ -1765,8 +1916,8 @@ function prepareFieldWarpMove(move: 'DIG' | 'TELEPORT'): void {
 }
 
 /** StartMenu_Pokemon's successful field move leaves through .goBackToMap, then CloseTextDisplay. */
-function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF', prepared = false): void {
-  const warp = move === 'DIG' || move === 'TELEPORT';
+function beginFieldMoveReturn(move: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | 'FLY', prepared = false): void {
+  const warp = move === 'DIG' || move === 'TELEPORT' || move === 'FLY';
   if ((move === 'DIG' || move === 'TELEPORT') && !prepared) prepareFieldWarpMove(move);
   const n = currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY });
   const closeFrames = Math.max(1, n - (warp ? 4 : 0)); // BIT_FLY_WARP skips LoadPlayerSpriteGraphics.
@@ -2282,11 +2433,13 @@ function overworldDeps(): OverworldDeps {
   };
 }
 
-/** ReloadMapData's SetMapSpecificScriptFlagsOnMapReload (specific_script_flags.asm). */
+/**
+ * ReloadMapData (home/reload_tiles.asm:2-14): tile patterns and the map view, nothing else. It sets no map-loaded bit, so
+ * no door callback reruns. SetMapSpecificScriptFlagsOnMapReload (Bit5Maps) is only reached from the Game Boy Printer and
+ * the Surfing minigame (FinishReloadingMap, home/overworld.asm:2019), which the port doesn't have.
+ */
 function reloadMapDataForMenu(): void {
   gameMap.reloadTilePatterns();
-  if (currentMapName === 'VermilionGym') ow.curMapLoaded2 = true;
-  else if (currentMapName === 'GameCorner' || currentMapName === 'RocketHideoutB1F' || currentMapName === 'RocketHideoutB4F') ow.curMapLoaded1 = true;
 }
 
 /**
@@ -2620,7 +2773,8 @@ function gameTick(): void {
   const isPass = inPassState && !movementBlocking && passClock.tick();
   if (state === 'overworld' && isPass && landingSpritesSuppressed) landingSpritesSuppressed = false;
   // EmotionBubble's DelayFrames read nothing. item_menu owns its own joypad read.
-  const sessionOwnInput = state === 'dex' || state === 'slot_machine' || (state === 'party_menu' && partyMenu.ownsInput)
+  const sessionOwnInput = state === 'dex' || state === 'slot_machine' || state === 'fly_map'
+    || (state === 'party_menu' && partyMenu.ownsInput)
     || (state === 'pikachu_emotion' && pikachuEmotionPhase() !== 'portrait');
   // ChangeBGPalColor0_4Frames does not read the joypad. The faint text's own PrintLetterDelay still does.
   if (!inPassState && state !== "emotion_bubble" && state !== 'menu_closing' && state !== 'field_move_return' && state !== 'escape_rope' && state !== 'gym_door_redraw' && state !== 'map_block_redraw' && state !== 'boulder_dust' && state !== 'oak_speech' && state !== 'clear_save' && state !== 'intro_entry' && state !== 'intro_exit' && state !== 'item_menu' && state !== 'start_menu' && state !== 'save_menu' && state !== 'battle' && state !== 'cut' && state !== 'walking_poison' && !blackout && !warpTransition && !sessionOwnInput && !textBox.active && !titleNoVBlank) syncJoypadRead();
@@ -2916,6 +3070,12 @@ function gameTick(): void {
         () => currentMapCloseFrames(currentMapName, { x: player.mapStepX, y: player.mapStepY }),
         () => { player.syncBikeSprite(); updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower); });
       state = 'cut';
+    } else if (fieldMove === 'FLY') {
+      setNoBattles(false); // ChooseFlyDestination clears BIT_NO_BATTLES as the map opens.
+      flyDestinationMap = null;
+      gbPalNormal();
+      void flyTownMap.show(currentMapName, getTownVisitedFlags(), player.townMapSpritePath);
+      state = 'fly_map';
     } else if (fieldMove !== null) {
       beginFieldMoveReturn(fieldMove, fieldMove === 'TELEPORT');
     } else if (partyResult === "close") {
@@ -2937,7 +3097,55 @@ function gameTick(): void {
       fieldMoveReturn = null;
       fieldMoveReturnMove = null;
       if (move === 'DIG' || move === 'TELEPORT') beginEscapeRope(true);
+      else if (move === 'FLY') beginFlyDeparture();
       else { loadMapPalette(); landingSpritesSuppressed = true; state = 'overworld'; }
+    }
+  } else if (state === 'fly_map') {
+    const result = flyTownMap.frame(readJoypad);
+    if (flyTownMap.departureBird) flyBirdSheet = flyTownMap.departureBird;
+    if (result.kind === 'back') {
+      flyPartyReturnFrames = 20; // GBPalWhiteOutWithDelay3 + LoadFontTilePatterns (17 frames).
+      state = 'fly_party_return';
+    } else if (result.kind === 'fly') {
+      if (!result.mapName) {
+        flyPartyReturnFrames = 20;
+        state = 'fly_party_return';
+      } else {
+        flyDestinationMap = result.mapName;
+        pikachuFollower.visible = false;
+        beginFieldMoveReturn('FLY'); // The map's final Delay3 is this return's first three frames.
+      }
+    }
+  } else if (state === 'fly_party_return') {
+    if (--flyPartyReturnFrames <= 0) {
+      gbPalNormal();
+      partyMenu.reopenAfterFly();
+      state = 'party_menu';
+    }
+  } else if (state === 'fly_animation') {
+    const animation = flyAnimation;
+    if (!animation) throw new Error('FLY animation state is missing');
+    const phaseBeforeTick = animation.phase;
+    animation.tick(isAudioFadingOut(), isSoundFinished());
+    if (phaseBeforeTick !== 'fadeOut' && animation.phase === 'fadeOut') gbPalNormal();
+    if (animation.takeStopMusic()) fadeOutAndStopMusic(4); // after LeaveMapAnim's 5-frame prelude.
+    const sound = animation.takeSound();
+    if (sound) void playSFX(sound);
+    player.direction = animation.direction;
+    fadeAlpha = animation.white;
+    if (animation.loading && !flyLoading) void loadFlyDestination();
+    if (animation.complete && isSoundFinished()) {
+      flyAnimation = null;
+      flyDestinationMap = null;
+      fadeAlpha = 0;
+      player.direction = 'down';
+      pikachuFollower.visible = shouldPikachuFollow(playerParty);
+      if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, 1);
+      enablePikachuFollowing();
+      setJoyIgnore('none');
+      state = 'overworld';
+      playDefaultMapMusic(currentMapName);
+      checkMapEntryScripts();
     }
   } else if (state === "item_menu") {
     const paletteWasLit = bagMenuPaletteIsLit();
@@ -3328,7 +3536,8 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
   if (scriptAction) {
     switch (scriptAction.type) {
       case 'mapBlockRedraw':
-        beginMapBlockRedraw(scriptAction.x, scriptAction.y, scriptAction.block, scriptAction.sound, 'script');
+        beginMapBlockRedraw(scriptAction.x, scriptAction.y, scriptAction.block, scriptAction.sound,
+          scriptAction.soundAfter, 'script');
         break;
       case 'overworldStep': {
         const action = handleStepComplete(overworldDeps(), ow, true);
@@ -3662,6 +3871,13 @@ function gameLoop(now = 0): void {
   } else if (state === "town_map") {
     clear();
     townMap.render();
+  } else if (state === 'fly_map') {
+    flyTownMap.render();
+  } else if (state === 'fly_party_return') {
+    clear();
+    drawFadeOverlay(1);
+  } else if (state === 'fly_animation') {
+    renderFlyAnimationScene();
   } else if (state === "pikachu_emotion") {
     clear();
     renderPikachuEmotionScene();
@@ -3750,6 +3966,27 @@ function renderEscapeRopeScene(): void {
   clear();
   renderOverworldScene(player.getCameraX(), player.getCameraY(), false, escapeRope?.offsetY ?? 0,
     { drawActors: !escapeRope?.hideDepartureSprites });
+}
+
+function renderFlyAnimationScene(): void {
+  const animation = flyAnimation;
+  clear();
+  if (!animation) return;
+  const camX = player.getCameraX(), camY = player.getCameraY();
+  const oldDisabled = player.imageDisabled;
+  player.imageDisabled = animation.birdVisible || animation.phase === 'fadeOut' || animation.phase === 'load'
+    || animation.phase === 'entryDelay' || animation.phase === 'fadeIn';
+  try { renderOverworldScene(camX, camY); }
+  finally { player.imageDisabled = oldDisabled; }
+  if (animation.birdVisible && flyBirdSheet) {
+    player.renderExternalSprite(flyBirdSheet, animation.direction, animation.walkingPicture,
+      animation.offsetX, animation.offsetY, camX, camY);
+    if (animation.grassOverBird)
+      gameMap.renderGrassOverlay(player.x, player.y, camX, camY,
+        (tileset, tileId, x, y) => drawTileRemapped(tileset, tileId, x, y,
+          getMapPaletteRegisters().rBGP, getPaletteColors(getActivePalette())));
+  }
+  if (animation.white > 0) drawFadeOverlay(animation.white);
 }
 
 /**
@@ -3897,9 +4134,10 @@ function renderPikachuEmotionScene(): void {
 }
 
 /** Handle an action returned by the overworld controller. */
-function beginMapBlockRedraw(x: number, y: number, block: number, sound: string | undefined,
+function beginMapBlockRedraw(x: number, y: number, block: number, sound: string | undefined, soundAfter: string | undefined,
   resume: 'script' | 'mapScript'): void {
-  mapBlockRedraw = new MapBlockRedraw(gameMap, player, { x, y, block, ...(sound ? { sound } : {}) });
+  mapBlockRedraw = new MapBlockRedraw(gameMap, player, { x, y, block,
+    ...(sound ? { sound } : {}), ...(soundAfter ? { soundAfter } : {}) });
   mapBlockRedrawResume = resume;
   state = 'map_block_redraw';
 }
@@ -3947,7 +4185,8 @@ function handleOverworldAction(action: OverworldAction): void {
       state = 'gym_door_redraw';
       break;
     case 'mapBlockRedraw':
-      beginMapBlockRedraw(action.x, action.y, action.block, action.sound, action.resume === 'mapScript' ? 'mapScript' : 'script');
+      beginMapBlockRedraw(action.x, action.y, action.block, action.sound, action.soundAfter,
+        action.resume === 'mapScript' ? 'mapScript' : 'script');
       break;
     case 'boulderDust':
       beginBoulderDust(action.boulder, action.direction);

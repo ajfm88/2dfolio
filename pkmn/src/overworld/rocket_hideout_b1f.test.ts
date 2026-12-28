@@ -220,12 +220,14 @@ describe('D4 checkpoint-04 Rocket Hideout B1F', () => {
     vi.spyOn(live.trainerCard, 'update').mockReturnValue(true);
     host.state = 'trainer_card';
     tick();
-    expect(host.ow.curMapLoaded1).toBe(true); // Bit5Maps re-arms B1F.
+    expect(host.ow.curMapLoaded1).toBe(false); // ReloadMapData sets no map-loaded bit, so GO_INSIDE doesn't repeat.
     host.state = 'overworld';
-    runFloorCallback(); // A map reload re-arms the floor script; its next pass repeats GO_INSIDE.
-    await finishMapBlockRedraw();
+    for (let frame = 0; frame < 20; frame++) {
+      tick();
+      expect(host.state).toBe('overworld');
+    }
     expect(host.gameMap.getBlock(12, 8)).toBe(0x0e);
-    expect(soundIds).toHaveLength(1);
+    expect(soundIds).toEqual([]);
   });
 
   it('sets Rocket 5’s event during end text, then redraws the open door as dungeon music starts', async () => {

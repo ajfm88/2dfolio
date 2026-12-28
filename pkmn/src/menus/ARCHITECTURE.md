@@ -819,3 +819,13 @@ START's party menu runs SOFTBOILED from the field-move list (`start_sub_menus.as
 
 Known gap: `field_medicine.ts` gates the bag path's happiness with the species-only `isStarterPikachu`, where the ASM also
 checks the OT ID and name. No other Pikachu can be had in the port yet (`notes/57`).
+
+## FLY and its town map (F2 checkpoint-05)
+
+`PartyMenu` checks FLY after the Thunder Badge gate and requires `isOutsideMap` (OVERWORLD or PLATEAU). The indoor refusal (`cannotFlyHereText`) uses the selected nickname and returns to the list. Success prints no move text, clears `NO_BATTLES` while opening the dedicated `FlyTownMap`, and preserves the current foot, bike or surf player sheet. `fly_town_map.ts` leaves the bag's Town Map unchanged. Its list is the visited towns in ID order and starts at Pallet; Up and Down skip unvisited towns and wrap. The screen stays non-blinking, and shows the destination bird. Counting the A press as tick 0, it is white on ticks 0-10, shows the bare map on 11-34, the list on 35-49 and the arrows from 50. It reads no joypad while it loads; the first read is on tick 51. Input checks A first; otherwise it plays TINK, then checks Up, Down and B. A redraw shows the new name and moves the bird at once; the pressed arrow is blank for 15 frames, with no input read, while the repeat timer continues.
+
+B plays the ordinary TINK, returns through 20 white frames, then starts the full party-menu opening with the same selected Pokémon and a fresh ▶. A plays the heal-ailment sound and hands off to `FieldMoveReturn` with the FLY warp close timing; the map's final three-frame delay is part of that return. The selected destination uses the shared `FlyWarpData` row. FLY is allowed while biking and surfing, and those states persist through the departure animation until the destination load.
+
+## CARD KEY field use (G1 checkpoint-02a)
+
+`ItemUseCardKey` compares a byte of its own code instead of the tile ahead (a cartridge bug), so the field bag always answers with `ItemUseNotTimeText` and the ordinary item-list loop. The door interaction itself is owned by the overworld controller, so selecting USE in the bag never opens a door or consumes the key. `bag.test.ts` covers the field response and retained item; `main_silph.test.ts` covers opening a door from the map.

@@ -8,6 +8,11 @@
       "direction": "north",
       "mapName": "CeruleanCity",
       "offset": -5
+    },
+    {
+      "direction": "south",
+      "mapName": "SaffronCity",
+      "offset": -5
     }
   ],
   "blocks": [

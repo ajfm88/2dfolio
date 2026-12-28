@@ -138,7 +138,7 @@ export class PartyMenu {
   private fieldMoveEntries: FieldMoveEntry[] = [];
   private fieldMoveSelected: 'FLASH' | null = null;
   private cutMonName: string | null = null;
-  private fieldMoveSuccess: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null = null;
+  private fieldMoveSuccess: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | 'FLY' | null = null;
   private fieldMovePreparation: 'TELEPORT' | null = null;
   private fieldResultMove: 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null = null;
   private fieldResultWait = 0;
@@ -151,7 +151,7 @@ export class PartyMenu {
   private strengthName = '';
   private strengthSpecies = 0;
   takeCutMonName(): string | null { const name = this.cutMonName; this.cutMonName = null; return name; }
-  takeFieldMoveSuccess(): 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | null {
+  takeFieldMoveSuccess(): 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | 'FLY' | null {
     const move = this.fieldMoveSuccess;
     this.fieldMoveSuccess = null;
     if (move) {
@@ -279,6 +279,14 @@ export class PartyMenu {
   open(party: BattlePokemon[]): void {
     this.show(party);
     this.beginOpening();
+  }
+
+  /** LoadTownMap_Fly's B path: jp StartMenu_Pokemon runs a full opening on the retained party/cursor. */
+  reopenAfterFly(): void {
+    this.cursorGlyph = '\u25b6'; // DisplayPartyMenu places the menu cursor afresh
+    this.state = 'list';
+    this.beginOpening();
+    this.suspendTileAnimationsForList();
   }
 
   /** Battle hand-off: the shared C+24 opening, with the battle owning its palette frames.
@@ -654,6 +662,17 @@ export class PartyMenu {
       });
       return;
     }
+    if (entry.moveName === 'FLY') {
+      if (!context || !isOutsideMap(context.tileset)) {
+        this.showFieldResult('StartMenu_Pokemon.cannotFlyHereText', {
+          bindings: { nameBuffer: this.party[this.cursor].nickname },
+        });
+        return;
+      }
+      this.fieldMoveSuccess = 'FLY';
+      this.state = 'list'; // ChooseFlyDestination owns the map; success prints no field-move text.
+      return;
+    }
     if (entry.moveName === 'FLASH') {
       this.fieldMoveSelected = 'FLASH';
       this.showFieldResult('StartMenu_Pokemon.flashLightsAreaText', { success: 'FLASH' });
@@ -683,7 +702,6 @@ export class PartyMenu {
       return;
     }
     if (entry.moveName === 'SOFTBOILED') { this.beginSoftboiled(); return; }
-    // FLY remains on the checkpoint seam: its use is not ported yet, so the menu returns through .loop.
     this.beginFieldReturn();
   }
 

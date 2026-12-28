@@ -333,6 +333,23 @@ describe('Vermilion Gym door redraw', () => {
     expect(visible.framesElapsed).toBe(14);
   });
 
+  it('does not redraw the door when a menu reloads the map (ReloadMapData sets no map-loaded bit)', async () => {
+    await stand(4, 6);
+    settleEntryDoor();
+    const { trainerCard } = host as unknown as { trainerCard: { update(): boolean } };
+    vi.spyOn(trainerCard, 'update').mockReturnValue(true);
+    host.state = 'trainer_card';
+    tick();
+    expect(host.state).toBe('start_menu');
+    expect([host.ow.curMapLoaded1, host.ow.curMapLoaded2]).toEqual([true, false]); // LOADED_1 is still the arrival's.
+    host.state = 'overworld';
+    for (let frame = 0; frame < 20; frame++) {
+      tick();
+      expect(host.state).toBe('overworld');
+    }
+    expect(host.gameMap.getBlock(2, 2)).toBe(0x24);
+  });
+
   it('keeps the closed block impassable from the Gym side', async () => {
     await stand(4, 6, 'up');
     settleEntryDoor();

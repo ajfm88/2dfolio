@@ -415,7 +415,8 @@ export class BagSession {
       this.machine = new FieldMachine(this.textBox, this.transfer, this.tiles, this.bag, this.party, selected.index);
       return 'open';
     }
-    if (isBall(id) || ITEM_USE_ROUTINE[id] === 'UnusableItem') {
+    // ItemUseCardKey compares a byte of its own code instead of the tile ahead, so it always ends in ItemUseNotTime.
+    if (isBall(id) || ITEM_USE_ROUTINE[id] === 'UnusableItem' || ITEM_USE_ROUTINE[id] === 'ItemUseCardKey') {
       this.print('ItemUseNotTimeText', 'loop');
       return 'open';
     }

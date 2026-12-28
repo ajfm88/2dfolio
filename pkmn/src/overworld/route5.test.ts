@@ -34,7 +34,10 @@ function walkUpTo(row: number, limit = 40): void {
 
 describe('extracted data and wiring', () => {
   it('connects Route 5 north to Cerulean, with the mirror offset on Cerulean south', () => {
-    expect(map('Route5').connections).toEqual([{ direction: 'north', mapName: 'CeruleanCity', offset: -5 }]);
+    expect(map('Route5').connections).toEqual([
+      { direction: 'north', mapName: 'CeruleanCity', offset: -5 },
+      { direction: 'south', mapName: 'SaffronCity', offset: -5 },
+    ]);
     expect(map('CeruleanCity').connections).toContainEqual({ direction: 'south', mapName: 'Route5', offset: 5 });
     expect(map('Route5Gate').connections).toEqual([]);
     expect(map('UndergroundPathRoute5').connections).toEqual([]);
@@ -96,10 +99,10 @@ describe('extracted data and wiring', () => {
 });
 
 describe('live overworld', () => {
-  it('loads Cerulean as the only connected map on Route 5 (Saffron City is not extracted)', async () => {
+  it('loads Cerulean and Saffron as Route 5 connections', async () => {
     await world('Route5', 10, 12, []);
     const loaded = (host.gameMap as unknown as { connectedMaps: { mapData: { name: string } }[] }).connectedMaps;
-    expect(loaded.map(c => c.mapData.name)).toEqual(['CeruleanCity']);
+    expect(loaded.map(c => c.mapData.name)).toEqual(['CeruleanCity', 'SaffronCity']);
   });
 
   it('the gate trigger with no drink: the thirsty line, one UP push, then rest', async () => {
@@ -185,7 +188,7 @@ describe('live overworld', () => {
     const route5 = host.gameMap;
     expect(route5.isWalkable(-2, 24)).toBe(false); // west: no ROM connection, walkable border tiles
     expect(route5.isWalkable(40, 24)).toBe(false); // east: same
-    expect(route5.isWalkable(20, 72)).toBe(false); // south: ROM connection to unextracted Saffron City
+    expect(route5.isWalkable(20, 72)).toBe(true); // south: Saffron's Route 5 opening at map step (10,36)
     await world('Route5Gate', 1, 1, []);
     const gate = host.gameMap;
     for (let x = 0; x < 8; x++) { expect(gate.isWalkable(2 * x, -2)).toBe(false); expect(gate.isWalkable(2 * x, 12)).toBe(false); }

@@ -74,6 +74,8 @@ interface SaveFields {
   walkBikeSurfState?: 0 | 1 | 2;
   /** wPlayerState, optional for saves made before field SURF. */
   surfPlayerState?: 0 | 1 | 2;
+  /** wTownVisitedFlag; absent on saves made before F2 checkpoint-05. No version bump. */
+  townVisitedFlags?: number;
   /** BIT_ALWAYS_ON_BIKE, bit 5 of wStatusFlags6; absent in older saves means clear. No version bump. */
   alwaysOnBike?: boolean;
   /** wSafariSteps, optional since F2 checkpoint-01; older saves restore zero. */
@@ -196,6 +198,7 @@ export function saveGame(
   numSafariBalls = 0,
   safariZoneGameOver = 0,
   surfPlayerState: 0 | 1 | 2 = 0,
+  townVisitedFlags = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -234,6 +237,7 @@ export function saveGame(
     firstLockTrashCanIndex,
     walkBikeSurfState,
     surfPlayerState,
+    townVisitedFlags,
     alwaysOnBike,
     safariSteps,
     numSafariBalls,

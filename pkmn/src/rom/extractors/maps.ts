@@ -66,6 +66,18 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xB9: 'Route15Gate2F',
   // F1 checkpoint-03 (Fuchsia City and the five buildings in scope).
   0x07: 'FuchsiaCity',
+  // G1 checkpoint-01 (Saffron City and its four ordinary buildings).
+  0x0A: 'SaffronCity',
+  // G1 checkpoint-02a (Silph Co 1F–5F).
+  0xB5: 'SilphCo1F',
+  0xCF: 'SilphCo2F',
+  0xD0: 'SilphCo3F',
+  0xD1: 'SilphCo4F',
+  0xD2: 'SilphCo5F',
+  0xB3: 'SaffronPidgeyHouse',
+  0xB4: 'SaffronMart',
+  0xB6: 'SaffronPokecenter',
+  0xB7: 'MrPsychicsHouse',
   // F1 checkpoint-05: Koga's Gym.
   0x9D: 'FuchsiaGym',
   0x98: 'FuchsiaMart',
@@ -190,6 +202,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   // E1 checkpoint-02 (scripts/Route16Gate1F.asm and Route16Gate2F.asm).
   0xBA: 'Route16Gate1F',
   0xBB: 'Route16Gate2F',
+  0xBC: 'Route16FlyHouse',
   // E1 checkpoint-03 (scripts/Route12.asm and Route12Gate{1,2}F.asm).
   0x57: 'Route12Gate1F',
   0xC3: 'Route12Gate2F',
@@ -1136,6 +1149,76 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'seel' }, { id: 'fossil' },
     ],
   },
+  SaffronCity: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x6827), symToOffset(0x2d, 0x6856), symToOffset(0x2d, 0x6865),
+      symToOffset(0x26, 0x40d2), symToOffset(0x2d, 0x68a8), symToOffset(0x2d, 0x6917),
+      symToOffset(0x2d, 0x6977), symToOffset(0x26, 0x40fc), symToOffset(0x2d, 0x6992),
+      symToOffset(0x2d, 0x69a5),
+    ],
+    npcs: [
+      { id: 'rocket1' }, { id: 'rocket2' }, { id: 'rocket3' }, { id: 'rocket4' },
+      { id: 'rocket5' }, { id: 'rocket6' }, { id: 'rocket7' }, { id: 'scientist' },
+      { id: 'silph_worker_m' }, { id: 'silph_worker_f' }, { id: 'gentleman' }, { id: 'pidgeot' },
+      { id: 'rocker' }, { id: 'rocket8' },
+    ],
+  },
+  // G1 checkpoint-02a (data/maps/objects/SilphCo1F.asm through SilphCo5F.asm).
+  SilphCo1F: { signTextOffsets: [], npcs: [{ id: 'link_receptionist' }] },
+  SilphCo2F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'silph_worker_f', scripted: true }, { id: 'scientist1' }, { id: 'scientist2' },
+      { id: 'rocket1' }, { id: 'rocket2' },
+    ],
+  },
+  SilphCo3F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'silph_worker_m', scripted: true }, { id: 'rocket' }, { id: 'scientist' },
+      { id: 'hyper_potion', scripted: true },
+    ],
+  },
+  SilphCo4F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'silph_worker_m', scripted: true }, { id: 'rocket1' }, { id: 'scientist' }, { id: 'rocket2' },
+      { id: 'full_heal', scripted: true }, { id: 'max_revive', scripted: true }, { id: 'escape_rope', scripted: true },
+    ],
+  },
+  SilphCo5F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 12, y: 3, item: 'ELIXER', flag: 'HIDDEN_ITEM_SILPH_CO_5F_ELIXER' }],
+    npcs: [
+      { id: 'silph_worker_m', scripted: true }, { id: 'rocket1' }, { id: 'scientist' }, { id: 'rocker' },
+      { id: 'rocket2' }, { id: 'tm_take_down', scripted: true }, { id: 'protein', scripted: true },
+      { id: 'card_key', scripted: true }, { id: 'pokemon_report1', object: true },
+      { id: 'pokemon_report2', object: true }, { id: 'pokemon_report3', object: true },
+    ],
+  },
+  SaffronPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', scriptId: 'SAFFRON_POKECENTER_BENCH_GUY' },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', scripted: true }, { id: 'beauty' }, { id: 'gentleman' },
+      { id: 'link_receptionist', scripted: true }, { id: 'chansey', scripted: true },
+    ],
+  },
+  SaffronMart: {
+    signTextOffsets: [],
+    npcs: [{ id: 'clerk' }, { id: 'super_nerd' }, { id: 'cooltrainer_f' }],
+  },
+  SaffronPidgeyHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'brunette_girl' }, { id: 'pidgey' }, { id: 'youngster' }, { id: 'paper' }],
+  },
+  MrPsychicsHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'mr_psychic', scripted: true }],
+  },
   FuchsiaMart: {
     signTextOffsets: [],
     npcs: [{ id: 'clerk' }, { id: 'middle_aged_man' }, { id: 'cooltrainer_f' }],
@@ -1242,6 +1325,10 @@ const MAP_METADATA: Record<string, MapMeta> = {
   Route16Gate2F: {
     signTextOffsets: [symToOffset(0x28, 0x6094), symToOffset(0x28, 0x60ca)],
     npcs: [{ id: 'little_boy' }, { id: 'little_girl' }],
+  },
+  Route16FlyHouse: {
+    signTextOffsets: [],
+    npcs: [{ id: 'brunette_girl', scripted: true }, { id: 'bird' }],
   },
   Route18Gate1F: { signTextOffsets: [], npcs: [{ id: 'guard', scripted: true }] },
   Route18Gate2F: {
@@ -1981,6 +2068,18 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Route15Gate2F: 0xB9,
   // F1 checkpoint-03.
   FuchsiaCity: 0x07,
+  // G1 checkpoint-01: Saffron City and its four buildings.
+  SaffronCity: 0x0A,
+  // G1 checkpoint-02a: Silph Co 1F–5F.
+  SilphCo1F: 0xB5,
+  SilphCo2F: 0xCF,
+  SilphCo3F: 0xD0,
+  SilphCo4F: 0xD1,
+  SilphCo5F: 0xD2,
+  SaffronPidgeyHouse: 0xB3,
+  SaffronMart: 0xB4,
+  SaffronPokecenter: 0xB6,
+  MrPsychicsHouse: 0xB7,
   // F1 checkpoint-05.
   FuchsiaGym: 0x9D,
   FuchsiaMart: 0x98,
@@ -2010,6 +2109,7 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Route12SuperRodHouse: 0xBD,
   Route16Gate1F: 0xBA,
   Route16Gate2F: 0xBB,
+  Route16FlyHouse: 0xBC,
   CeladonPokecenter: 0x85,
   CeladonDiner: 0x8A,
   CeladonChiefHouse: 0x8B,
@@ -2642,6 +2742,7 @@ export function resolveLastMap(mapName: string): string {
     // Route16Gate1F's eight LAST_MAP doors return to Route 16's matching warps.
     Route16Gate1F: 'Route16',
     Route16Gate2F: 'Route16',
+    Route16FlyHouse: 'Route16',
     Route18Gate1F: 'Route18',
     Route18Gate2F: 'Route18',
     Route15Gate1F: 'Route15',
@@ -2651,6 +2752,11 @@ export function resolveLastMap(mapName: string): string {
     FuchsiaMeetingRoom: 'FuchsiaCity',
     FuchsiaGoodRodHouse: 'FuchsiaCity',
     WardensHouse: 'FuchsiaCity',
+    SaffronPidgeyHouse: 'SaffronCity',
+    SaffronMart: 'SaffronCity',
+    SaffronPokecenter: 'SaffronCity',
+    MrPsychicsHouse: 'SaffronCity',
+    SilphCo1F: 'SaffronCity',
     SafariZoneGate: 'FuchsiaCity',
     SafariZoneEast: 'FuchsiaCity',
     SafariZoneNorth: 'FuchsiaCity',

@@ -18,6 +18,7 @@ import { reloadBorderTiles } from '../text';
 import { clearScriptNpcs } from '../script';
 import { applyDefeatedTrainers, applyStoryNpcState } from './story_state';
 import { dismountBikeOnMap } from './bicycle';
+import { markTownVisited } from './town_visited';
 
 /** Result of loading a warp destination. null means the map failed to load. */
 export interface WarpLoadResult {
@@ -55,6 +56,7 @@ export async function performWarpLoad(
     console.warn(`Map "${destMapName}" not found, staying on current map`);
     return null;
   }
+  markTownVisited(destMapName); // LoadMapHeader marks only town map IDs, after the load succeeds.
 
   dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '', gameMap.hasTileAnimation);
   await player.loadSprite();
@@ -131,6 +133,7 @@ export async function performMapConnection(
   const oldY = player.y;
 
   await gameMap.load(destMapName);
+  markTownVisited(destMapName);
   dismountBikeOnMap(destMapName, gameMap.mapData?.tileset ?? '', gameMap.hasTileAnimation);
   await player.loadSprite();
   await pikachuFollower.loadSprite();
