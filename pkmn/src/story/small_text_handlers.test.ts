@@ -321,6 +321,18 @@ describe('small handlers from the cartridge branches', () => {
       for (let textId = firstItem; textId <= lastItem; textId++)
         excluded[`${mapName}:${textId}`] = 'G1 checkpoint-02a item ball uses the shared pickup path';
     }
+    // G1 checkpoint-03: the new floors' trainer headers and item balls use their shared engine paths.
+    for (const [mapName, trainers, firstItem, lastItem] of [
+      ['SilphCo6F', [6, 7, 8], 9, 10], ['SilphCo7F', [5, 6, 7, 8], 10, 11],
+      ['SilphCo8F', [2, 3, 4], 0, -1], ['SilphCo9F', [2, 3, 4], 0, -1],
+      ['SilphCo10F', [1, 2], 4, 6],
+    ] as const) {
+      for (const textId of trainers)
+        excluded[`${mapName}:${textId}`] = 'G1 checkpoint-03 trainer header is handled by TRAINER_MAPS';
+      for (let textId = firstItem; textId <= lastItem; textId++)
+        excluded[`${mapName}:${textId}`] = 'G1 checkpoint-03 item ball uses the shared pickup path';
+    }
+    excluded['SilphCo11F:5'] = 'G1 checkpoint-04 trainer header is handled by TRAINER_MAPS';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
     for (let textId = 2; textId <= 8; textId++) excluded[`CeladonGym:${textId}`] = 'D3 generic Gym trainer header';
     for (let textId = 2; textId <= 7; textId++) excluded[`FuchsiaGym:${textId}`] = 'F1 checkpoint-05 generic Gym trainer header';
@@ -357,12 +369,19 @@ describe('small handlers from the cartridge branches', () => {
     // F1 checkpoint-05 adds Koga, six trainer headers and the guide (421 -> 429).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(477); // G1 checkpoint-02a adds five 2F, four 3F, seven 4F and eight 5F calls.
+    expect(seen).toHaveLength(514); // G1 checkpoint-04 adds the 11F president handler and Rocket trainer header (512 -> 514).
     expect(seen.filter(key => key.startsWith('SilphCo')).sort()).toEqual([
       ...Array.from({ length: 5 }, (_, index) => `SilphCo2F:${index + 1}`),
       ...Array.from({ length: 4 }, (_, index) => `SilphCo3F:${index + 1}`),
       ...Array.from({ length: 7 }, (_, index) => `SilphCo4F:${index + 1}`),
       ...Array.from({ length: 8 }, (_, index) => `SilphCo5F:${index + 1}`),
+      ...Array.from({ length: 10 }, (_, index) => `SilphCo6F:${index + 1}`),
+      ...Array.from({ length: 11 }, (_, index) => `SilphCo7F:${index + 1}`).filter(key => key !== 'SilphCo7F:9'),
+      ...Array.from({ length: 4 }, (_, index) => `SilphCo8F:${index + 1}`),
+      ...Array.from({ length: 4 }, (_, index) => `SilphCo9F:${index + 1}`),
+      ...Array.from({ length: 6 }, (_, index) => `SilphCo10F:${index + 1}`),
+      'SilphCo11F:1', 'SilphCo11F:5',
+      'SilphCoElevator:1',
     ].sort());
     expect(seen.filter(key => key.startsWith('Route11:')).sort()).toEqual(
       Array.from({ length: 10 }, (_, index) => `Route11:${index + 1}`).sort());

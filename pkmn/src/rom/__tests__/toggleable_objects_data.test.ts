@@ -53,6 +53,7 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
     OaksLab: 43, Museum1F: 51, CeruleanMelaniesHouse: 52, ViridianForest: 100, Route4: 28, MtMoon1F: 103, MtMoonB2F: 109,
     GameCorner: 70, SaffronCity: 11,
     SilphCo1F: 76, SilphCo2F: 141, SilphCo3F: 146, SilphCo4F: 149, SilphCo5F: 155,
+    SilphCo6F: 162, SilphCo7F: 167, SilphCo8F: 175, SilphCo9F: 178, SilphCo10F: 181, SilphCo11F: 187,
     Route16: 34, Route12: 30, Route15: 33, CeladonMansionRoofHouse: 69,
     PokemonTower2F: 57, PokemonTower3F: 58, PokemonTower4F: 59, PokemonTower5F: 62, PokemonTower6F: 63, PokemonTower7F: 65,
     RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133,

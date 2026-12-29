@@ -699,9 +699,12 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   // G1 checkpoint-01: all five Saffron maps' text_far roots and children, including the bench and TM29 texts.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SaffronCity|SaffronPokecenter|SaffronMart|SaffronPidgeyHouse|MrPsychicsHouse)/.test(label))
     .map(([label]) => label),
-  // G1 checkpoint-02a: exact Silph floor prefixes plus the CardKey roots and their FAR children.
-  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SilphCo[1-5]F/.test(label)
+  // G1 checkpoint-03/04: exact Silph floor prefixes plus CardKey and 11F roots with their FAR children.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SilphCo(?:[1-9]|10|11)F/.test(label)
     || /^_?CardKey(?:SuccessText\d*|FailText)$/.test(label)).map(([label]) => label),
+  // 11F's scripted pair text roots and children omit the floor number in the cartridge labels.
+  'SilphCoJessieJamesText2', '_SilphCoJessieJamesText1', '_SilphCoJessieJamesText2',
+  'SilphCoJessieJamesText3', '_SilphCoJessieJamesText3', 'SilphCoJessieJamesText4', '_SilphCoJessieJamesText4',
 ];
 
 export const WARDEN_STRENGTH_PROGRAMS: readonly string[] = [
@@ -756,7 +759,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SafariZoneNorthRestHouse_TextPointers', 'WardensHouse_TextPointers', 'Route16FlyHouse_TextPointers',
   'SaffronCity_TextPointers', 'SaffronPokecenter_TextPointers', 'SaffronMart_TextPointers',
   'SaffronPidgeyHouse_TextPointers', 'MrPsychicsHouse_TextPointers',
-  'SilphCo1F_TextPointers', 'SilphCo2F_TextPointers', 'SilphCo3F_TextPointers', 'SilphCo4F_TextPointers', 'SilphCo5F_TextPointers'];
+  'SilphCo1F_TextPointers', 'SilphCo2F_TextPointers', 'SilphCo3F_TextPointers', 'SilphCo4F_TextPointers', 'SilphCo5F_TextPointers',
+  'SilphCo6F_TextPointers', 'SilphCo7F_TextPointers', 'SilphCo8F_TextPointers', 'SilphCo9F_TextPointers', 'SilphCo10F_TextPointers',
+  'SilphCo11F_TextPointers',
+  'SilphCoElevator_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

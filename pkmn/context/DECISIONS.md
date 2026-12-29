@@ -2641,6 +2641,14 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      Copycat's House, whose doors fail safely until G2. (6) **Kept:** 11F's `EVENT_782` stays set after a loss to Jessie
      & James, so Giovanni's trigger and ROCKET 40's sight wait until they are beaten.
 
+223. **G1 (Saffron City + Silph Co) is complete** (user, 2026-12-28; note 398 §29). Every checkpoint passed review
+     after Claude's checks: 01 Saffron City and four buildings; 02a Silph Co 1F–5F and the CARD KEY doors; 02b the warp
+     pads and the exact white fades; 03 6F–10F with the rival, LAPRAS, the nurse and the elevator; 04 11F with Jessie &
+     James, Giovanni and the MASTER BALL, and Team Rocket leaving. 179 runtime-wired maps. Two older faults were fixed
+     in 04 (lit frames inside black fades, CONTINUE on a door mat). The user's walkthrough passed with two findings,
+     fixed the same day: a save converted twice (§28), and people unseen while a scene's first text is open (§28.2).
+     Still out: Sabrina's Gym, the Fighting Dojo and Copycat's House (G2).
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

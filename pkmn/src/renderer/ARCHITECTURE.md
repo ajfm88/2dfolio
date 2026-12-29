@@ -45,6 +45,8 @@ MEWMON's #191919 remains a separate exact input. Unknown or ambiguous colours th
 preserving normal font pixels. `applyBgShades` applies this to the native canvas once, before OBJ drawing.
 Other fades keep their existing renderer paths.
 
+When a script `gbFade` runs while a text box is open, `main.ts` passes that fade's BGP to `captureUi` so the captured window and fixed font ink follow the map. During a script's held-white gap, it passes `$00`. The 9F nurse is the first such sequence: the box stays visible across the out, white-hold and in phases. The live pixel checks use `gameLoop` in `main_silph_upper.test.ts`; the text ink must follow the selected shade at each fade frame and palette 0 during the hold.
+
 ## Rock Tunnel map palette (D1 checkpoint-04, note 287 §15)
 
 `overworld/map_palette.ts` owns the saved 0/6 map selector separately from the displayed BGP/OBP registers. The
@@ -146,3 +148,7 @@ changing the puff's canvas alpha. The existing Dock smoke asset keeps its own ma
 ## Saffron palette (G1 checkpoint-01)
 
 `palettes.ts` maps Saffron City and its four new buildings to the existing `SAFFRON` palette. The maps reuse the extracted OVERWORLD, POKECENTER, MART and HOUSE tilesets and sprites; no renderer asset or palette row was added.
+
+## The held black fade (G1 checkpoint-04)
+
+`GBFadeOutToBlack` leaves the palettes black, and nothing writes them again before `GBFadeInFromBlack`. `script_controller.ts` keeps which palette a finished fade out left (`scriptGbFadeHold`: white, black or none) until the fade in ends or the script is replaced. Until the fade in starts, `renderScriptGbFade` draws the held capture through `$ff`, and `captureCurrentUi` does the same for an open text box. The fade in takes a new capture, because the script has hidden people in between. Before this, the map flashed at full brightness in the gap. `main_silph_11f.test.ts` reads every pixel of the gap in all seven scenes that use the black fade: Mt. Moon, Pokémon Tower 7F, Rocket Hideout B4F (two), Cerulean's TM28 Rocket and 11F (two). The gap is a few frames longer than the cartridge's in some of them (J2).

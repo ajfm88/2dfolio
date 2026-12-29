@@ -119,6 +119,8 @@ import { ROUTE16_GATE_1F, route16Gate1FScript } from '../story/route16_gate';
 import { ROUTE18_GATE_1F, route18Gate1FScript } from '../story/route18_gate';
 import { route12Script, ROUTE_12 } from '../story/route12';
 import { cardKeyDoorInFront, silphCoGateCallback } from './silph_co_doors';
+import { silphCo7FScript } from './silph_co_7f';
+import { silphCo11FScript } from './silph_co_11f';
 import type { SilphCoDoor } from './silph_co_doors';
 import '../story/route12_gate';
 import '../story/route11_gate';
@@ -481,7 +483,7 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
     deps.player.clearMovingDirection();
     return { type: 'script', commands: [
       ...displayTextID([{ type: 'printText', program: 'CardKeySuccessText', box: 'keep' }]),
-      { type: 'redrawBlock', x: door.x, y: door.y, block: 0x0e, soundAfter: 'go_inside' },
+      { type: 'redrawBlock', x: door.x, y: door.y, block: door.openBlock ?? 0x0e, soundAfter: 'go_inside' },
       { type: 'callback', fn: () => { ow.cardKeyDoor = door; ow.curMapLoaded1 = true; } },
     ] };
   }
@@ -650,6 +652,8 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       return { type: 'script', commands: [{ type: 'elevatorShake' }] };
     }
   }
+  if (currentMapName === 'SilphCo7F') return silphCo7FScript(player, npcs, ow, battleLost);
+  if (currentMapName === 'SilphCo11F') return silphCo11FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'RocketHideoutB4F') return rocketHideoutB4FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
     ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.

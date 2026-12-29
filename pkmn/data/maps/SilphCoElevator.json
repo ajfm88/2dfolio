@@ -1,0 +1,37 @@
+{
+  "name": "SilphCoElevator",
+  "width": 2,
+  "height": 2,
+  "tileset": "LOBBY",
+  "connections": [],
+  "blocks": [
+    42,
+    43,
+    40,
+    41
+  ],
+  "borderBlock": 15,
+  "warps": [
+    {
+      "x": 1,
+      "y": 3,
+      "destMap": "UnknownMap_237",
+      "destWarpId": 0
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "destMap": "UnknownMap_237",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 1,
+      "x": 3,
+      "y": 0,
+      "text": ""
+    }
+  ],
+  "npcs": []
+}

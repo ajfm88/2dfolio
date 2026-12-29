@@ -562,6 +562,15 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   SilphCo3F: { offset: symToOffset(0x16, 0x5f5f), bank: 0x16, count: 4 },
   SilphCo4F: { offset: symToOffset(0x06, 0x5eaa), bank: 0x06, count: 7 },
   SilphCo5F: { offset: symToOffset(0x06, 0x60c6), bank: 0x06, count: 11 },
+  // G1 checkpoint-03 (scripts/SilphCo6F.asm through SilphCoElevator.asm).
+  SilphCo6F: { offset: symToOffset(0x06, 0x6300), bank: 0x06, count: 10 },
+  SilphCo7F: { offset: symToOffset(0x14, 0x5d68), bank: 0x14, count: 15 },
+  SilphCo8F: { offset: symToOffset(0x15, 0x65af), bank: 0x15, count: 4 },
+  SilphCo9F: { offset: symToOffset(0x17, 0x5796), bank: 0x17, count: 4 },
+  SilphCo10F: { offset: symToOffset(0x16, 0x6121), bank: 0x16, count: 6 },
+  // G1 checkpoint-04 (scripts/SilphCo11F.asm).
+  SilphCo11F: { offset: symToOffset(0x18, 0x6476), bank: 0x18, count: 10 },
+  SilphCoElevator: { offset: symToOffset(0x11, 0x5a87), bank: 0x11, count: 1 },
   // F2 checkpoint-01 (scripts/SafariZoneGate.asm, scripts/SafariZoneCenter.asm).
   SafariZoneGate: { offset: symToOffset(0x1d, 0x4b55), bank: 0x1d, count: 6 },
   SafariZoneCenter: { offset: symToOffset(0x11, 0x5e09), bank: 0x11, count: 3 },

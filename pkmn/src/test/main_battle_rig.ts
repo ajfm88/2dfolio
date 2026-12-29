@@ -55,7 +55,7 @@ import type { BoxedPokemon } from '../pokemon_storage';
 
 export type Session=ReturnType<typeof createBattleSession>;
 export const host=(main as unknown as {mainTest:{
-  reset():void;writeSave():void;loadSavedGame():Promise<void>;startNewGame():Promise<void>;gameTick():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
+  reset():void;writeSave():void;loadSavedGame():Promise<void>;startNewGame():Promise<void>;gameTick():void;gameLoop(now:number):void;resetGameLoopClock():void;mainMenu:{show(saved:boolean):void;update():unknown};checkUiEntry():void;renderLiveBattle():void;init():Promise<void>;
   handleBlackoutWarp():void;lastBlackoutWarp:{destMap:string;destWarpId:number};
   loadBoulderDustSmoke():Promise<void>; renderBoulderDustScene():void;
   renderTrade():void; renderOverworldScene(camX:number,camY:number,invertBg?:boolean,playerOffsetY?:number,picture?:{drawActors?:boolean}):void;
@@ -118,6 +118,12 @@ export function tick(pressed:GameButton[]=[]){
   now+=1000/59.7275+0.001;frame++;
   keys.forEach(k=>input.setKey(k,pressed.includes(k)));input.updateInput();host.gameTick();host.checkUiEntry();
 }
+/** One real page-loop frame: `gameLoop` advances main and draws the retained UI over the map. */
+export function gameLoopFrame(pressed:GameButton[]=[]){
+  now+=1000/59.7275+0.001;frame++;
+  keys.forEach(k=>input.setKey(k,pressed.includes(k)));host.gameLoop(now);
+}
+export function resetGameLoopClock(){host.resetGameLoopClock();}
 export function frameNow(){return frame;}
 export const mon=(id=25,level=20)=>{const m=createPokemon(id,level,undefined,{atk:9,def:8,spd:8,spc:8})!;m.moves=[{id:'TACKLE',pp:35,maxPp:35}];return m;};
 export async function world(map='Route1',x=5,y=5,party=[mon()]){

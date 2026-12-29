@@ -13,6 +13,7 @@ import { getActiveScript } from './script/script_controller';
 import { TextBox } from './text/textbox';
 import { host, loadMainBattleRig, resetMainBattleRig, tick, frameNow, world, mon } from './test/main_battle_rig';
 import { joyIgnore } from './input/joy_ignore';
+import { halfSecondInputFramesRemaining } from './input/half_second_ignore';
 import { MapBlockRedraw } from './overworld/map_block_redraw';
 import { SILPH_CO_DOORS, type SilphCoDoor } from './overworld/silph_co_doors';
 import { hideObject, initializeToggleableObjectFlags, isObjectHidden, toggleableObjectIndex } from './overworld/toggleable_objects';
@@ -20,10 +21,14 @@ import type { Direction } from './core';
 
 type Button = 'a' | 'b' | 'up' | 'down' | 'left' | 'right';
 const pulseA = (): Button[] => frameNow() % 4 === 0 ? ['a'] : [];
-const battlePulse = (): Button[] => {
+const battlePulse = (win = true): Button[] => {
   if (frameNow() % 4) return [];
   const session = host.session;
   if (!session) return ['a' as const];
+  // Battles roll real dice, and B can't leave the party menu a fainted lead opens: keep the lead up, and the enemy a hit from the end.
+  const { state } = session;
+  if (win && state.wBattleMonHP > 0 && state.wBattleMonHP < 150) state.wBattleMonHP = 190;
+  if (win && state.wEnemyMonHP > 1) state.wEnemyMonHP = 1;
   const row = (y: number) => session.screen.cells.slice(y * 20, y * 20 + 20).join('');
   if (session.foreground === 'party') return ['b' as const];
   if (row(14).includes('FIGHT') && !session.video.textBox.active) {
@@ -100,7 +105,8 @@ async function untilAsync(predicate: () => boolean, limit = 10000, press: () => 
 function waitForIdle(limit = 12000): void {
   for (let i = 0; i < 2; i++) tick(); // run the EnterMap callback on the first live overworld pass.
   const idle = () => host.state === 'overworld' && !getActiveScript() && !liveHost.textBox.active
-    && !host.player.isMoving && !host.ow.doorExitStep;
+    && !host.player.isMoving && !host.ow.doorExitStep && joyIgnore() === 'none'
+    && halfSecondInputFramesRemaining() === 0;
   for (let frame = 0; frame < limit && !idle(); frame++) {
     if (liveHost.textBox.isWaitingForInput) tap('a');
     else tick();
@@ -223,6 +229,11 @@ function expectedDoorRedraws(door: SilphCoDoor, approach: SilphCoDoor['approache
   if (door.flag === 'EVENT_SILPH_CO_4_UNLOCKED_DOOR1') return 2;
   if (door.flag === 'EVENT_SILPH_CO_4_UNLOCKED_DOOR2') return approach.y === 9 ? 2 : 1;
   if (door.flag === 'EVENT_SILPH_CO_5_UNLOCKED_DOOR2' || door.flag === 'EVENT_SILPH_CO_5_UNLOCKED_DOOR3') return 2;
+  if (door.flag === 'EVENT_SILPH_CO_7_UNLOCKED_DOOR1' || door.flag === 'EVENT_SILPH_CO_7_UNLOCKED_DOOR2') return 2;
+  if (door.flag === 'EVENT_SILPH_CO_9_UNLOCKED_DOOR1') return 4;
+  if (door.flag === 'EVENT_SILPH_CO_9_UNLOCKED_DOOR2') return approach.y === 3 ? 1 : 2;
+  if (door.flag === 'EVENT_SILPH_CO_9_UNLOCKED_DOOR3') return approach.y === 11 ? 3 : 4;
+  if (door.flag === 'EVENT_SILPH_CO_9_UNLOCKED_DOOR4') return 2;
   return 1;
 }
 
@@ -291,7 +302,7 @@ it('enters and exits from Saffron and walks the 1F–5F stairs and back with Pik
     'SilphCo3F -> SilphCo2F', 'SilphCo2F -> SilphCo1F']);
 });
 
-it('walks 1F stairs, 2F stairs and the 3F pad to the CARD KEY, fighting the one trainer on the route', async () => {
+it('walks the 1F stairs and 5F/9F pad to the CARD KEY, fighting the one trainer on the route', async () => {
   const trace: string[] = [];
   await world('SilphCo5F', 24, 3, []); unbeatTrainers();
   await world('SilphCo1F', 10, 16, [mon(25, 100)]);
@@ -301,8 +312,15 @@ it('walks 1F stairs, 2F stairs and the 3F pad to the CARD KEY, fighting the one 
   expect(at()[0]).toBe('SilphCo3F'); trace.push(`SilphCo2F stairs -> ${at().join(',')}`);
   await walkTo(3, 2, false); await oneStep('down');
   expect(at()).toEqual(['SilphCo5F', 11, 5]); trace.push('SilphCo3F pad -> SilphCo5F (11,5)');
+  waitForIdle();
   await walkTo(9, 14, false); await oneStep('down');
-  expect(at()).toEqual(['SilphCo5F', 9, 15]); // the unextracted 9F warp fails in place.
+  expect(at()).toEqual(['SilphCo9F', 17, 15]); trace.push('SilphCo5F (9,15) pad -> SilphCo9F (17,15)');
+  waitForIdle(); // two frames after the landing the floor's callback redraws its closed doors, and no step is read until it ends.
+  await oneStep('up');
+  expect(at()).toEqual(['SilphCo9F', 17, 14]);
+  await oneStep('down');
+  expect(at()).toEqual(['SilphCo5F', 9, 15]); trace.push('SilphCo9F (17,15) pad -> SilphCo5F (9,15)');
+  waitForIdle();
   await oneStep('down');
   expect(at()).toEqual(['SilphCo5F', 9, 16]);
   until(() => host.state === 'battle', 5000);
@@ -328,10 +346,11 @@ it('walks 1F stairs, 2F stairs and the 3F pad to the CARD KEY, fighting the one 
   expect(isObjectHidden('SilphCo5F', 8)).toBe(true);
   trace.push('SilphCo5F (20,16) -> CARD KEY');
   expect(trace).toEqual(['SilphCo1F stairs -> SilphCo2F,24,1', 'SilphCo2F stairs -> SilphCo3F,26,1',
-    'SilphCo3F pad -> SilphCo5F (11,5)', 'SilphCo5F Rocket 1 defeated at (9,16)', 'SilphCo5F (20,16) -> CARD KEY']);
+    'SilphCo3F pad -> SilphCo5F (11,5)', 'SilphCo5F (9,15) pad -> SilphCo9F (17,15)',
+    'SilphCo9F (17,15) pad -> SilphCo5F (9,15)', 'SilphCo5F Rocket 1 defeated at (9,16)', 'SilphCo5F (20,16) -> CARD KEY']);
 });
 
-it('fails all nine CARD KEY doors without a key, with closed blocks, no flag or sound, and blocked steps', async () => {
+it('fails all nineteen CARD KEY doors without a key, with closed blocks, no flag or sound, and blocked steps', async () => {
   const firstLetters: number[] = [];
   for (const door of SILPH_CO_DOORS) {
     restoreFlags([]); host.gameMap.clearReplacedBlocks();
@@ -370,11 +389,12 @@ it('opens every door from every table square, then walks through and preserves t
     expect(sfx.mock.calls.map(call => String(call[0])).filter(name => name === 'go_inside')).toHaveLength(1);
     expect(redraws.starts, `${door.mapName} ${door.flag} from ${approach.x},${approach.y}`).toHaveLength(expectedDoorRedraws(door, approach));
     expect(redraws.calls).toHaveLength(expectedDoorRedraws(door, approach) * 14);
-    expect(block(door)).toBe(0x0e);
+    expect(block(door)).toBe(door.openBlock ?? 0x0e);
     expect(hasFlag(door.flag), `${door.mapName} ${door.x},${door.y} from ${approach.x},${approach.y}`).toBe(true);
     expect(flagSnapshot().map((flag, index) => flag !== before[index]).filter(Boolean)).toHaveLength(1);
     expect(host.bag.getCount('CARD_KEY')).toBe(1);
     const [dx, dy] = delta[approach.direction];
+    if (door.mapName === 'SilphCo11F') setFlag('EVENT_BEAT_SILPH_CO_GIOVANNI'); // (6,13) and (7,12) start his scene: main_silph_11f.test.ts
     await oneStep(approach.direction); await oneStep(approach.direction);
     expect([host.player.mapStepX, host.player.mapStepY]).toEqual([approach.x + 2 * dx, approach.y + 2 * dy]);
     expect([getActiveScript(), host.ow.doorExitStep, joyIgnore()]).toEqual([null, false, 'none']);
@@ -597,7 +617,7 @@ it('blacks out safely after losing to the 5F Rocket with one 1 HP Pokémon', asy
   await oneStep('down');
   until(() => liveHost.textBox.active || host.state === 'battle', 5000, () => []);
   await untilAsync(() => host.state === 'battle', 5000);
-  await untilAsync(() => host.state === 'overworld' && (host.mapName === 'SaffronCity' || host.mapName === 'PalletTown'), 30000, battlePulse);
+  await untilAsync(() => host.state === 'overworld' && (host.mapName === 'SaffronCity' || host.mapName === 'PalletTown'), 30000, () => battlePulse(false));
   expect(['SaffronCity','PalletTown']).toContain(host.mapName);
   expect([getActiveScript(), joyIgnore(), host.ow.doorExitStep]).toEqual([null,'none',false]);
   expect(liveHost.lastBlackoutWarp.destMap).toMatch(/SaffronCity|PalletTown/);
@@ -864,23 +884,27 @@ it('walks onto and off 1F (16,10) from all four sides without a warp', async () 
   }
 });
 
-it('leaves the unextracted stair, elevator and pad in control, including after CONTINUE', async () => {
-  const save=storage();
-  const failures=[['SilphCo5F',24,1,'up',24,0],['SilphCo2F',20,1,'up',20,0],['SilphCo3F',11,10,'down',11,11]] as const;
-  for (const [mapName,x,y,direction,expectX,expectY] of failures) {
-    await world(mapName,x,y,[]); await settleMap(); await oneStep(direction);
-    expect(at()).toEqual([mapName,expectX,expectY]);
+it('arrives on the 11F stairs and pad with control, including after CONTINUE, then walks off both arrivals', async () => {
+  const save = storage();
+  const arrivals = [
+    { from: 'SilphCo10F', x: 10, y: 1, direction: 'up' as const, expect: ['SilphCo11F', 9, 1] as const, exit: 'down' as const },
+    { from: 'SilphCo7F', x: 4, y: 7, direction: 'right' as const, expect: ['SilphCo11F', 3, 2] as const, exit: 'right' as const },
+  ];
+  for (const arrival of arrivals) {
+    await world(arrival.from, arrival.x, arrival.y, []); await settleMap(); await oneStep(arrival.direction); waitForIdle();
+    expect(at()).toEqual(arrival.expect);
     expect([host.ow.doorExitStep,getActiveScript(),joyIgnore()]).toEqual([false,null,'none']);
     host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade(); host.state='overworld'; waitForIdle();
-    expect(at()).toEqual([mapName,expectX,expectY]);
-    await oneStep(direction === 'up' ? 'down' : 'up');
-    expect(at()[0]).toBe(mapName);
+    expect(at()).toEqual(arrival.expect);
+    expect([host.ow.doorExitStep,getActiveScript(),joyIgnore()]).toEqual([false,null,'none']);
+    await oneStep(arrival.exit); waitForIdle();
+    expect(at()[0]).toBe('SilphCo11F');
     expect([getActiveScript(),host.ow.doorExitStep,joyIgnore()]).toEqual([null,false,'none']);
   }
   expect(save.size).toBeGreaterThan(0);
 });
 
-it('uses all four ordinary pad pairs both ways without a door-exit step', async () => {
+it('uses all four pad pairs both ways without a door-exit step', async () => {
   const pairs=[
     ['SilphCo2F',3,4,'up','SilphCo3F',27,3,'SilphCo3F',27,2,'down','SilphCo2F',3,3],
     ['SilphCo3F',23,12,'up','SilphCo3F',27,15,'SilphCo3F',27,14,'down','SilphCo3F',23,11],

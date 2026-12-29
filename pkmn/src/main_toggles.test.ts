@@ -68,6 +68,27 @@ it('CONTINUE migrates a pre-06a 231-row save, retaining later map bits and the B
     isToggledOff(0x8c), isToggledOff(238)]).toEqual([239, false, true, true, false, false, false, true, true, true]);
 });
 
+// The user's save, 2026-12-28 (note 398 §28): 239-row flags without a count, converted once more.
+it.each([[false], [true]])('CONTINUE repairs flags that were converted twice (Giovanni beaten: %s), and leaves a sound save alone', async giovanni => {
+  await world('ViridianForest', 5, 5);
+  if (giovanni) setFlag('EVENT_BEAT_SILPH_CO_GIOVANNI');
+  initializeToggleableObjectFlags();
+  restoreToggleableObjectFlags(getToggleableObjectFlags(), 231);
+  const silph = [0x8e, 0x8f, 0x93, 0x94];
+  expect(toggleChanges()).toEqual({ hidden: [...silph, 0xe6, 0xeb, 0xec], shown: [0xde, 0xe1, 0xe2, 0xe3, 0xe4, 0xe7, 0xe8, 0xed] });
+  const played = [0x64, 0x85, 0x9f, 0xb8, 0xc8, 0xd1]; // taken or beaten since: they stay so
+  for (const index of played) hideObject(index);
+  for (const index of [TOGGLE.ROCKET_HIDEOUT_B4F_ITEM_4]) showObject(index);
+  const repaired = { hidden: [...played, ...giovanni ? [0x8e, 0x8f, 0x93] : []].sort((a, b) => a - b), shown: [TOGGLE.ROCKET_HIDEOUT_B4F_ITEM_4] };
+  main.writeSave(); await main.loadSavedGame();
+  expect(toggleChanges()).toEqual(repaired);
+  // The next save is sound. From there the four rows are the game's own again.
+  for (const index of silph) hideObject(index);
+  const flags = getToggleableObjectFlags();
+  main.writeSave(); initializeToggleableObjectFlags(); await main.loadSavedGame();
+  expect(getToggleableObjectFlags()).toEqual(flags);
+});
+
 it('a save from before 03b: its keys and events become the flags, and the next save is in the new form', async () => {
   await world('ViridianForest', 5, 5);
   main.writeSave();

@@ -75,6 +75,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   POKEMON_FAN_CLUB: 'PokemonFanClub',
   // G1 checkpoint-02a: the hidden ELIXER on Silph Co 5F.
   SILPH_CO_5F: 'SilphCo5F',
+  SILPH_CO_9F: 'SilphCo9F',
+  SILPH_CO_11F: 'SilphCo11F',
   // D1 checkpoint-01: the Center bench and PC (hidden_events.asm:215-217).
   ROCK_TUNNEL_POKECENTER: 'RockTunnelPokecenter',
   ROUTE_9: 'Route9',

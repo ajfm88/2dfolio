@@ -140,7 +140,7 @@ let scriptFade: { direction: 'out' | 'in'; frames: number; elapsed: number } | n
 // GBFadeOutToBlack / GBFadeInFromBlack (overworld/gb_fade.ts): the live state object, so the renderer can key its capture to it.
 export interface ScriptGbFade { readonly direction: 'out' | 'in'; readonly palette: 'black' | 'white'; elapsed: number }
 let scriptGbFade: ScriptGbFade | null = null;
-let scriptGbFadeWhiteHold = false;
+let scriptGbFadeHold: ScriptGbFade['palette'] | null = null;
 let scriptAsyncPending = false;
 let scriptBattlePending = false;
 let lastBattleWon = true; // wBattleResult == 0 for the most recent battle
@@ -279,7 +279,12 @@ export function getScriptGbFade(): ScriptGbFade | null {
 
 /** A completed white-out remains over the captured field until its white-in starts or completes. */
 export function isScriptGbFadeWhiteHeld(): boolean {
-  return scriptGbFadeWhiteHold;
+  return scriptGbFadeHold === 'white';
+}
+
+/** GBFadeOutToBlack leaves the palettes black: nothing writes them again before GBFadeInFromBlack. */
+export function isScriptGbFadeBlackHeld(): boolean {
+  return scriptGbFadeHold === 'black';
 }
 
 /** Find an NPC by ID (checks both map NPCs and script-created NPCs). */
@@ -323,7 +328,7 @@ export function initScript(commands: ScriptCommand[]): void {
   scriptAsyncPending = false;
   scriptFade = null;
   scriptGbFade = null;
-  scriptGbFadeWhiteHold = false;
+  scriptGbFadeHold = null;
   scriptWhiteCleared = scriptWhite; // a replaced script must not leave the screen white
   scriptWhite = false;
   scriptAwaitInteraction = null;
@@ -571,8 +576,8 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     if (completedFade.elapsed >= gbFadeFrames(completedFade.palette)) {
       scriptGbFade = null;
       advanceScript(activeScript);
+      scriptGbFadeHold = completedFade.direction === 'out' ? completedFade.palette : null;
       if (completedFade.palette === 'white') {
-        scriptGbFadeWhiteHold = completedFade.direction === 'out';
         // GBFadeOutToWhite returns into Delay3 on the same CPU tick. GBFadeInFromWhite
         // returns into DisplayTextID on its final DelayFrames tick.
         return runScript(deps, isPass, displayAdvanced);

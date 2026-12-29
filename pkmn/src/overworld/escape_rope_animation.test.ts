@@ -113,10 +113,86 @@ it('runs the CGB ordinary-tile exit and entry in cartridge sound order, then res
   expect(entryDirections).toEqual(['down', 'left', 'up', 'right', 'down', 'left', 'up', 'down']);
   expect(sounds.slice(-2)).toEqual(['teleport_enter1', 'teleport_enter2']);
   expect(fallFrames.slice(1).map((frame, i) => frame - fallFrames[i])).toEqual([2, 2, 2, 2]);
-  expect(enter1Frame - fadeInFirst + 1).toBe(24);
+  expect(enter1Frame - fadeInFirst + 1).toBe(25);
   for (const [index, expected] of [[0, 2 / 3], [8, 1 / 3], [16, 0]])
     expect(entryWhites[index]).toBeCloseTo(expected);
   expect(completeFrame - enter2Frame).toBe(28);
+});
+
+it('runs the pad rise on entry, enters directly, keeps facing, and returns at TELEPORT_ENTER_2', () => {
+  const animation = new EscapeRopeAnimation('left', false, 'warp-pad');
+  const departure: number[] = [];
+  const sounds: string[] = [];
+  let fadeOutElapsed = 0;
+  expect(animation.phase).toBe('rise');
+  for (let frame = 0; frame <= 31 && !animation.loading; frame++) {
+    const before = animation.offsetY;
+    animation.tick();
+    const sound = animation.takeSound(); if (sound) sounds.push(sound);
+    if (animation.offsetY !== before && animation.offsetY < 0) departure.push(frame);
+    if (frame === 0) {
+      expect(animation.offsetY).toBe(-16);
+      expect(sound).toBe('teleport_exit1');
+      expect(animation.takeStartMusic()).toBe(false);
+    }
+    if (animation.phase === 'fadeOut')
+      expect(animation.whiteFade).toEqual({ direction: 'out', elapsed: ++fadeOutElapsed });
+  }
+  expect(departure).toEqual([0, 2, 4, 6, 8]);
+  expect(animation.loading).toBe(true);
+  expect(fadeOutElapsed).toBe(23); // the 24th palette hold is the load frame, with solid white drawn by the owner
+  expect(sounds).toEqual(['teleport_exit1']);
+
+  animation.loaded(true);
+  expect(animation.offsetY).toBe(-80);
+  for (let frame = 0; frame < 12; frame++) {
+    animation.tick();
+    expect(animation.white).toBe(1);
+  }
+  expect(animation.phase).toBe('fadeIn');
+  const fadeFrames: number[] = [];
+  for (let frame = 0; frame < 24; frame++) {
+    animation.tick();
+    fadeFrames.push(animation.whiteFade?.elapsed ?? -1);
+  }
+  expect(fadeFrames).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
+  expect(animation.phase).toBe('fall');
+  expect(animation.offsetY).toBe(-80);
+  expect(animation.whiteFade).toEqual({ direction: 'in', elapsed: 24 });
+
+  const fallOffsets: number[] = [];
+  for (let frame = 0; frame < 9; frame++) {
+    const before = animation.offsetY;
+    animation.tick();
+    if (animation.offsetY !== before) fallOffsets.push(animation.offsetY);
+    const sound = animation.takeSound(); if (sound) sounds.push(sound);
+  }
+  expect(fallOffsets).toEqual([-64, -48, -32, -16, 0]);
+  expect(sounds.slice(-2)).toEqual(['teleport_enter1', 'teleport_enter2']);
+  expect(animation.complete).toBe(true);
+  expect([animation.direction, animation.landsOnWarpPad]).toEqual(['left', true]);
+});
+
+it('uses the ordinary entry ending if a pad departure loads a non-pad tile', () => {
+  const animation = new EscapeRopeAnimation('up', false, 'warp-pad');
+  while (!animation.loading) animation.tick();
+  animation.loaded(false);
+  for (let frame = 0; frame < 12; frame++) animation.tick();
+  for (let frame = 0; frame < 24; frame++) animation.tick();
+  expect(animation.phase).toBe('fall');
+  for (let frame = 0; frame < 100 && !animation.complete; frame++) animation.tick();
+  expect([animation.complete, animation.direction, animation.offsetY, animation.landsOnWarpPad]).toEqual([true, 'down', 0, false]);
+});
+
+it('keeps the five Escape Rope prelude ticks on a pad and rises on tick five without music', () => {
+  const animation = new EscapeRopeAnimation('right', true, 'pad-item');
+  for (let frame = 0; frame < 4; frame++) {
+    animation.tick(true);
+    expect([animation.offsetY, animation.takeStartMusic()]).toEqual([0, false]);
+  }
+  animation.tick(true);
+  expect([animation.offsetY, animation.takeSound(), animation.takeStartMusic()])
+    .toEqual([-16, 'teleport_exit1', false]);
 });
 
 const live = host as typeof host & {

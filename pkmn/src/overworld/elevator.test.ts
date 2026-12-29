@@ -51,11 +51,36 @@ async function startElevatorPanel(sourceFloor = 'CeladonMart1F', savedOffset?: n
   await frames(20); // ListMenu's open and first print delays.
 }
 
+async function startSilphPanel(): Promise<void> {
+  await world('SilphCoElevator', 3, 1, [mon()]);
+  host.player.direction = 'up';
+  await tapUntil('a', () => getActiveScript() !== null);
+  for (let i = 0; i < 60 && !getNoTextDelay(); i++) await frames(1);
+  expect(getNoTextDelay()).toBe(true);
+  await frames(20);
+}
+
+async function chooseSilphRow(row: number): Promise<void> {
+  for (let current = 0; current < row; current++)
+    await tapUntil('down', () => getListScrollOffset() + getCurrentMenuItem() === current + 1);
+  await tapUntil('a', () => host.ow.elevatorShakeArmed);
+  await finishElevatorShake();
+}
+
 async function finishElevatorShake(): Promise<void> {
   for (let i = 0; i < 1800 && (host.state !== 'overworld' || host.ow.elevatorShakeArmed || getActiveScript() !== null); i++) await frames(1);
   expect(host.state).toBe('overworld');
   expect(host.ow.elevatorShakeArmed).toBe(false);
   expect(getActiveScript()).toBeNull();
+}
+
+async function waitForIdle(limit = 2000): Promise<void> {
+  for (let i = 0; i < limit; i++) {
+    if (i >= 2 && host.state === 'overworld' && getActiveScript() === null && !host.player.isMoving
+      && !host.ow.doorExitStep && !host.ow.curMapLoaded1) return;
+    await frames(1);
+  }
+  throw new Error(`elevator idle timeout: ${host.gameMap.mapData?.name} ${host.player.mapStepX},${host.player.mapStepY}, ${host.state}`);
 }
 
 describe('D3 checkpoint-05 Celadon Dept Store elevator', () => {
@@ -350,6 +375,151 @@ describe('D3 checkpoint-05 Celadon Dept Store elevator', () => {
     } finally {
       vi.stubGlobal('localStorage', previousStorage);
     }
+  });
+});
+
+describe('G1 checkpoint-03 Silph Co elevator', () => {
+  const silphFloors = ELEVATORS.SilphCoElevator!.floors;
+  const landing = (row: number) => {
+    const warp = mapData(silphFloors[row]!.destination.destMap).warps[silphFloors[row]!.destination.destWarpId]!;
+    return { x: warp.x, y: warp.y + 1 };
+  };
+
+  it('pins the eleven floor rows, shared mats and extracted lobby sign', () => {
+    expect(ELEVATORS.SilphCoElevator).toMatchObject({ mapName: 'SilphCoElevator', matWarpIndices: [0,1], shakePreludeFrames: 12 });
+    expect(silphFloors.map(floor => [floor.label,floor.destination.destMap,floor.destination.destWarpId])).toEqual([
+      ['1F','SilphCo1F',3],['2F','SilphCo2F',2],['3F','SilphCo3F',2],['4F','SilphCo4F',2],
+      ['5F','SilphCo5F',2],['6F','SilphCo6F',2],['7F','SilphCo7F',2],['8F','SilphCo8F',2],
+      ['9F','SilphCo9F',2],['10F','SilphCo10F',2],['11F','SilphCo11F',1],
+    ]);
+    expect(mapData('SilphCoElevator')).toMatchObject({width:2,height:2,tileset:'LOBBY',borderBlock:0x0f,
+      signs:[{x:3,y:0,textId:1,text:''}],npcs:[],warps:[
+        {x:1,y:3,destMap:'UnknownMap_237',destWarpId:0},{x:2,y:3,destMap:'UnknownMap_237',destWarpId:0},
+      ]});
+  });
+
+  it.each(silphFloors.slice(0,10).map((floor,row)=>[floor.label,row] as const))(
+    'takes the live panel to %s and lands on that floor’s exact elevator warp', async (_label,row) => {
+      await startSilphPanel();
+      expect(host.textBox.saveScreen().buffer.join('').replace(/\s+/g,' ')).toContain('Which floor do you want?');
+      await chooseSilphRow(row);
+      const floor = silphFloors[row]!;
+      const destination = {destMap:floor.destination.destMap,destWarpId:floor.destination.destWarpId};
+      expect([host.gameMap.getWarpByIndex(0),host.gameMap.getWarpByIndex(1)]).toEqual([
+        {x:1,y:3,...destination},{x:2,y:3,...destination},
+      ]);
+      await step('down'); await step('left'); await step('down');
+      const warp = landing(row);
+      expect([host.gameMap.mapData?.name,host.player.mapStepX,host.player.mapStepY]).toEqual([destination.destMap,warp.x,warp.y]);
+      expect([host.state,host.ow.elevatorShakeArmed,getActiveScript()]).toEqual(['overworld',false,null]);
+    },
+  );
+
+  it('starts the live shake twelve frames after the choice, then the announcement and the floor song', async () => {
+    await startSilphPanel();
+    const events: { frame: number; kind: string }[] = [];
+    const names: Record<number, string> = { 0xff: 'stop', [ELEVATOR_ANNOUNCEMENT_ID]: 'announcement' };
+    const { banks } = audio.getBattleAudioEngines();
+    const playSound = banks.playSound.bind(banks);
+    vi.spyOn(banks, 'playSound').mockImplementation(id => {
+      events.push({ frame: frameNow(), kind: names[id] ?? 'collision' });
+      return playSound(id);
+    });
+    vi.spyOn(audio, 'playDefaultMusic').mockImplementation(async name => { events.push({ frame: frameNow(), kind: `music ${name}` }); });
+    await tapUntil('a', () => host.ow.elevatorShakeArmed);
+    events.length = 0;
+    while (host.ow.elevatorShakeArmed) await frames(1);
+    const start = frameNow(); // the pass that reads BIT_ELEVATOR_SHAKE; its first Delay3 frame is the next one
+    await finishElevatorShake();
+    const seen = events.map(event => `${event.kind} ${event.frame - start}`);
+    expect(seen).toEqual(['stop 12', ...Array.from({ length: 100 }, (_, i) => `collision ${12 + 2 * i}`),
+      'stop 212', 'announcement 212', 'music silphco 302']);
+  });
+
+  it.each(['b','cancel'] as const)('leaves both Silph mats unchanged on %s', async result => {
+    await startSilphPanel();
+    const before=[host.gameMap.getWarpByIndex(0),host.gameMap.getWarpByIndex(1)];
+    if(result==='b') await tapUntil('b',()=>!getNoTextDelay());
+    else {
+      for(let row=0;row<11;row++) await tapUntil('down',()=>getListScrollOffset()+getCurrentMenuItem()===row+1);
+      await tapUntil('a',()=>!getNoTextDelay());
+    }
+    await frames(40);
+    expect([host.gameMap.getWarpByIndex(0),host.gameMap.getWarpByIndex(1)]).toEqual(before);
+    expect([host.ow.elevatorShakeArmed,getActiveScript()]).toEqual([false,null]);
+  });
+
+  it('leaves 11F on the right mat with control, then chooses 3F on the same visit', async () => {
+    await startSilphPanel();
+    await chooseSilphRow(10);
+    await waitForIdle(); // 11F closes the Card Key door before the player's next step.
+    expect([host.gameMap.getWarpByIndex(0),host.gameMap.getWarpByIndex(1)]).toEqual([
+      {x:1,y:3,destMap:'SilphCo11F',destWarpId:1},{x:2,y:3,destMap:'SilphCo11F',destWarpId:1},
+    ]);
+    await step('down'); await step('left'); await step('down');
+    expect([host.gameMap.mapData?.name,host.player.mapStepX,host.player.mapStepY,host.state,getActiveScript()])
+      .toEqual(['SilphCo11F',13,1,'overworld',null]);
+    await waitForIdle();
+    await step('up');
+    expect([host.gameMap.mapData?.name,host.player.mapStepX,host.player.mapStepY]).toEqual(['SilphCoElevator',1,3]);
+    await step('up'); await step('right'); await step('right'); await step('up');
+    expect([host.player.mapStepX,host.player.mapStepY]).toEqual([3,1]);
+    host.player.direction='up';
+    await tapUntil('a',()=>getActiveScript()!==null);
+    for(let i=0;i<60&&!getNoTextDelay();i++)await frames(1);
+    await frames(20);
+    await chooseSilphRow(2);
+    await step('down'); await step('left'); await step('down');
+    const warp=landing(2);
+    expect([host.gameMap.mapData?.name,host.player.mapStepX,host.player.mapStepY]).toEqual(['SilphCo3F',warp.x,warp.y]);
+  });
+
+  it('enters the elevator from 1F, 6F and 10F and walks straight back to each source floor', async () => {
+    for(const [map,x,y,warpId] of [
+      ['SilphCo1F',20,1,3],['SilphCo6F',18,1,2],['SilphCo10F',12,1,2],
+    ] as const) {
+      await world(map,x,y,[mon()]);
+      host.player.direction='up';
+      await step('up');
+      expect([host.gameMap.mapData?.name,host.player.mapStepX,host.player.mapStepY,host.ow.warpOrigin])
+        .toEqual(['SilphCoElevator',1,3,{mapName:map,warpId}]);
+      await step('down');
+      const rawSourceWarp=mapData(map).warps[warpId]!;
+      const sourceWarp={x:rawSourceWarp.x,y:rawSourceWarp.y+1};
+      expect([host.gameMap.mapData?.name,host.player.mapStepX,host.player.mapStepY])
+        .toEqual([map,sourceWarp.x,sourceWarp.y]);
+    }
+  });
+
+  it('continues inside before and after floor selection with the saved source mats restored', async () => {
+    const previousStorage=globalThis.localStorage;
+    const savedValues=new Map<string,string>();
+    vi.stubGlobal('localStorage',{
+      getItem:(key:string)=>savedValues.get(key)??null,
+      setItem:(key:string,value:string)=>{savedValues.set(key,value);},
+      removeItem:(key:string)=>{savedValues.delete(key);},
+    });
+    const continueGame=async()=>{await host.loadSavedGame();await host.finishFade();host.state='overworld';await frames(2);};
+    try {
+      await world('SilphCo6F',18,1,[mon()]);
+      host.player.direction='up';await step('up');
+      host.writeSave();
+      expect(JSON.parse(localStorage.getItem('p151-s')!).warpOrigin).toEqual({mapName:'SilphCo6F',warpId:2});
+      await continueGame();
+      expect([host.gameMap.mapData?.name,host.gameMap.getWarpByIndex(0),host.gameMap.getWarpByIndex(1)])
+        .toEqual(['SilphCoElevator',
+          {x:1,y:3,destMap:'SilphCo6F',destWarpId:2},{x:2,y:3,destMap:'SilphCo6F',destWarpId:2}]);
+      await step('right');await step('right');await step('up');await step('up');
+      host.player.direction='up';await tapUntil('a',()=>getActiveScript()!==null);
+      for(let i=0;i<60&&!getNoTextDelay();i++)await frames(1);await frames(20);
+      await chooseSilphRow(8);
+      expect(host.gameMap.getWarpByIndex(0)).toMatchObject({destMap:'SilphCo9F',destWarpId:2});
+      host.writeSave();
+      await continueGame();
+      expect([host.gameMap.mapData?.name,host.gameMap.getWarpByIndex(0),host.gameMap.getWarpByIndex(1)])
+        .toEqual(['SilphCoElevator',
+          {x:1,y:3,destMap:'SilphCo6F',destWarpId:2},{x:2,y:3,destMap:'SilphCo6F',destWarpId:2}]);
+    } finally { vi.stubGlobal('localStorage',previousStorage); }
   });
 });
 

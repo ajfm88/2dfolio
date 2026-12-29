@@ -84,6 +84,13 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Silph Co 3F', map: 'SilphCo3F', warpId: 0 },
   { label: 'Silph Co 4F', map: 'SilphCo4F', warpId: 0 },
   { label: 'Silph Co 5F', map: 'SilphCo5F', warpId: 0 },
+  { label: 'Silph Co 6F', map: 'SilphCo6F', warpId: 0 },
+  { label: 'Silph Co 7F', map: 'SilphCo7F', warpId: 0 },
+  { label: 'Silph Co 8F', map: 'SilphCo8F', warpId: 0 },
+  { label: 'Silph Co 9F', map: 'SilphCo9F', warpId: 0 },
+  { label: 'Silph Co 10F', map: 'SilphCo10F', warpId: 0 },
+  { label: 'Silph Co 11F', map: 'SilphCo11F', warpId: 0 },
+  { label: 'Silph Co elevator', map: 'SilphCoElevator', warpId: 0 },
   // Routes
   { label: 'Route 1',        map: 'Route1',        warpId: 0, stepPos: { x: 5, y: 17 } },
   { label: 'Route 3', map: 'Route3', warpId: 0, stepPos: { x: 4, y: 9 } },

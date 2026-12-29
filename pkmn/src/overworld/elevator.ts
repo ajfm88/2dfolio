@@ -39,6 +39,24 @@ export const ELEVATORS: Readonly<Record<string, ElevatorConfig>> = {
       { label: 'B4F', destination: { destMap: 'RocketHideoutB4F', destWarpId: 2 } },
     ],
   },
+  SilphCoElevator: {
+    mapName: 'SilphCoElevator',
+    matWarpIndices: [0, 1],
+    shakePreludeFrames: 12,
+    floors: [
+      { label: '1F', destination: { destMap: 'SilphCo1F', destWarpId: 3 } },
+      { label: '2F', destination: { destMap: 'SilphCo2F', destWarpId: 2 } },
+      { label: '3F', destination: { destMap: 'SilphCo3F', destWarpId: 2 } },
+      { label: '4F', destination: { destMap: 'SilphCo4F', destWarpId: 2 } },
+      { label: '5F', destination: { destMap: 'SilphCo5F', destWarpId: 2 } },
+      { label: '6F', destination: { destMap: 'SilphCo6F', destWarpId: 2 } },
+      { label: '7F', destination: { destMap: 'SilphCo7F', destWarpId: 2 } },
+      { label: '8F', destination: { destMap: 'SilphCo8F', destWarpId: 2 } },
+      { label: '9F', destination: { destMap: 'SilphCo9F', destWarpId: 2 } },
+      { label: '10F', destination: { destMap: 'SilphCo10F', destWarpId: 2 } },
+      { label: '11F', destination: { destMap: 'SilphCo11F', destWarpId: 1 } },
+    ],
+  },
 };
 
 export interface ElevatorWarpOrigin { mapName: string; warpId: number }

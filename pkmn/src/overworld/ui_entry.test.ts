@@ -5,8 +5,9 @@ import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import type { Direction } from '../core';
 import { Player } from './player';
 import { GameMap } from './map';
+import { Npc } from './npc';
 import { PikachuFollower } from '../pikachu/pikachu_follower';
-import { UiEntry, overworldUiOpen, fontLoadedUpdateSprites, openOverworldUi } from './ui_entry';
+import { UiEntry, overworldUiOpen, fontLoadedUpdateSprites, openOverworldUi, setOpeningSpriteUpdates } from './ui_entry';
 import {
   renderPikachuEmotionBox, startPikachuEmotion, clearPikachuEmotion, pikachuEmotionPhase,
   pikachuEmotionNumber, tickPikachuEmotionEntry, EMOTION_MOVEMENTS,
@@ -280,5 +281,32 @@ describe("the emotion's movement prelude (A6e)", () => {
     const busy = session(180, 128, 3);
     expect(busy.trace).toEqual(quiet.trace);
     expect(busy.frames).toBe(quiet.frames);
+  });
+});
+
+describe('NPCs as a box opens (CheckSpriteAvailability, then NotYetMoving)', () => {
+  const shown = (npc: Npc): boolean => npc.collisionSprite(0, 0, 1).available;
+  // Fresh from their constructor they have no picture, like one the player's last step brought into the window.
+  const open = (x: number, y: number, prepare: (npc: Npc) => void = () => {}): Npc => {
+    const s = scene('down'), npc = new Npc({ id: 'n', sprite: 'giovanni', x, y, movement: 'stay', dialogue: '', direction: 'left' } as never);
+    prepare(npc);
+    openOverworldUi('textbox', s.player, s.gameMap, undefined, () => {}, [npc]);
+    return npc;
+  };
+  it.each([[8, 4, true], [8, 12, true], [4, 8, true], [13, 8, true], [8, 3, false], [8, 13, false], [3, 8, false], [14, 8, false]])(
+    'player on (8,8): the sprite on (%i,%i) gets a picture: %s', (x, y, seen) => {
+      expect(shown(open(x, y))).toBe(seen);
+    });
+  it('one that left the window loses its picture, a hidden one is left alone, and an asked-for turn waits', () => {
+    expect(shown(open(8, 3, npc => npc.showStandingImage('down')))).toBe(false);
+    const hidden = open(8, 7, npc => { npc.hidden = true; }); hidden.hidden = false;
+    expect(shown(hidden)).toBe(false);
+    const asked = open(8, 7, npc => npc.requestFacePlayer());
+    expect([shown(asked), asked.facePlayerRequested]).toEqual([true, true]);
+  });
+  it('without the opening update nothing appears', () => {
+    setOpeningSpriteUpdates(false);
+    expect(shown(open(8, 7))).toBe(false);
+    expect(shown(open(8, 7))).toBe(true);
   });
 });

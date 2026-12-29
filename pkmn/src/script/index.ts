@@ -4,7 +4,7 @@ export {
   initScript, updateScript, getActiveScript, cancelRemainingPushPlayerCommandsAfterWarp,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript,
   setLastBattleWon, wasLastBattleWon, setLastBattleResult, getLastBattleResult,
-  getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
+  getScriptNpcs, clearScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, isScriptGbFadeBlackHeld, lookupNpc,
   isScriptMenuFullScreen,
   getElevatorBackgroundScrollY,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderScriptMenuOverText, renderMenuSession,

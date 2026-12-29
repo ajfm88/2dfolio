@@ -1201,6 +1201,7 @@ describe('Map extraction', () => {
     'SaffronCity', 'SaffronPokecenter', 'SaffronMart', 'SaffronPidgeyHouse', 'MrPsychicsHouse',
     // G1 checkpoint-02a: Silph Co 1F through 5F.
     'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
+    'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'SilphCoElevator',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {

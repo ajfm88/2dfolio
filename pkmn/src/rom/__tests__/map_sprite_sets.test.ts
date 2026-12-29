@@ -30,6 +30,7 @@ const CURRENT_MAPS = [
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
   'FuchsiaCity', 'SaffronCity',
   'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
+  'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'SilphCoElevator',
   'SaffronPidgeyHouse', 'SaffronMart', 'SaffronPokecenter', 'MrPsychicsHouse',
   'FuchsiaGym', 'FuchsiaMart', 'FuchsiaBillsGrandpasHouse', 'FuchsiaPokecenter', 'FuchsiaMeetingRoom', 'FuchsiaGoodRodHouse',
   'WardensHouse',
@@ -98,12 +99,20 @@ const SPLIT_MAPS: { mapId: number; split: number }[] = [
 
 /** Cartridge object pictures, duplicates and still objects included. Indoor maps only. */
 const INDOOR_OBJECTS: Record<string, readonly string[]> = {
-  // G1 checkpoint-02a: exact object_event picture order for the five Silph floors.
+  // G1 checkpoint-02a: exact object_event picture order for Silph Co 1F-5F.
   SilphCo1F: ['link_receptionist'],
   SilphCo2F: ['silph_worker_f', 'scientist', 'scientist', 'rocket', 'rocket'],
   SilphCo3F: ['silph_worker_m', 'rocket', 'scientist', 'poke_ball'],
   SilphCo4F: ['silph_worker_m', 'rocket', 'scientist', 'rocket', 'poke_ball', 'poke_ball', 'poke_ball'],
   SilphCo5F: ['silph_worker_m', 'rocket', 'scientist', 'rocker', 'rocket', 'poke_ball', 'poke_ball', 'poke_ball', 'clipboard', 'clipboard', 'clipboard'],
+  // G1 checkpoint-03: exact object_event picture order, including still item balls.
+  SilphCo6F: ['silph_worker_m', 'silph_worker_m', 'silph_worker_f', 'silph_worker_f', 'silph_worker_m', 'rocket', 'scientist', 'rocket', 'poke_ball', 'poke_ball'],
+  SilphCo7F: ['silph_worker_m', 'silph_worker_m', 'silph_worker_m', 'silph_worker_f', 'rocket', 'scientist', 'rocket', 'rocket', 'blue', 'poke_ball', 'poke_ball'],
+  SilphCo8F: ['silph_worker_m', 'rocket', 'scientist', 'rocket'],
+  SilphCo9F: ['nurse', 'rocket', 'scientist', 'rocket'],
+  SilphCo10F: ['rocket', 'scientist', 'silph_worker_f', 'poke_ball', 'poke_ball', 'poke_ball'],
+  SilphCo11F: ['silph_president', 'beauty', 'giovanni', 'james', 'rocket', 'jessie'],
+  SilphCoElevator: [],
   // G1 checkpoint-01: indoor Saffron buildings' complete object_event picture order.
   SaffronPokecenter: ['nurse', 'beauty', 'gentleman', 'link_receptionist', 'chansey'],
   SaffronMart: ['clerk', 'super_nerd', 'cooltrainer_f'],
@@ -285,6 +294,8 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   SaffronCity: 9, SaffronPokecenter: 6, SaffronMart: 4, SaffronPidgeyHouse: 4, MrPsychicsHouse: 2,
   // G1 checkpoint-02a: Silph's indoor allocator includes Pikachu and walking object pictures only.
   SilphCo1F: 2, SilphCo2F: 4, SilphCo3F: 4, SilphCo4F: 4, SilphCo5F: 5,
+  // G1 checkpoint-03: Pikachu plus the distinct walking pictures (still object pictures excluded).
+  SilphCo6F: 5, SilphCo7F: 6, SilphCo8F: 4, SilphCo9F: 4, SilphCo10F: 4, SilphCo11F: 7, SilphCoElevator: 1,
   WardensHouse: 2,
   SafariZoneGate: 2, SafariZoneEast: 1, SafariZoneNorth: 1, SafariZoneWest: 1, SafariZoneCenter: 1,
   SafariZoneCenterRestHouse: 3, SafariZoneSecretHouse: 2, SafariZoneWestRestHouse: 4,

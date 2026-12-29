@@ -109,6 +109,13 @@
     "SilphCo3F": 208,
     "SilphCo4F": 209,
     "SilphCo5F": 210,
+    "SilphCo6F": 211,
+    "SilphCo7F": 212,
+    "SilphCo8F": 213,
+    "SilphCo9F": 233,
+    "SilphCo10F": 234,
+    "SilphCo11F": 235,
+    "SilphCoElevator": 236,
     "SaffronPidgeyHouse": 179,
     "SaffronMart": 180,
     "SaffronPokecenter": 182,
@@ -834,6 +841,60 @@
       76,
       76
     ],
+    "SilphCo6F": [
+      44,
+      44,
+      27,
+      27,
+      44,
+      24,
+      32,
+      24,
+      71,
+      71
+    ],
+    "SilphCo7F": [
+      44,
+      44,
+      44,
+      27,
+      24,
+      32,
+      24,
+      24,
+      2,
+      71,
+      71
+    ],
+    "SilphCo8F": [
+      44,
+      24,
+      32,
+      24
+    ],
+    "SilphCo9F": [
+      41,
+      24,
+      32,
+      24
+    ],
+    "SilphCo10F": [
+      24,
+      32,
+      27,
+      71,
+      71,
+      71
+    ],
+    "SilphCo11F": [
+      43,
+      15,
+      23,
+      70,
+      24,
+      69
+    ],
+    "SilphCoElevator": [],
     "SaffronPidgeyHouse": [
       29,
       9,

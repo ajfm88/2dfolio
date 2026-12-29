@@ -166,11 +166,16 @@ export class Npc {
   /** SetSpriteFacingDirection: live facing without repainting IMAGEINDEX. */
   setLiveFacing(dir: Direction): void { this.walk.facing = dir; }
   /**
-   * UpdateNPCSprite with BIT_FONT_LOADED set (movement.asm NotYetMoving, UpdateSpriteImage): nothing moves, and the picture
-   * becomes the standing frame of the live facing. A pending face-player turn keeps its own service.
+   * UpdateNPCSprite with BIT_FONT_LOADED set (movement.asm CheckSpriteAvailability, NotYetMoving, UpdateSpriteImage): nothing
+   * moves, and a sprite in the window gets the standing frame of its live facing. That includes one the player's last step
+   * brought into the window, which had no picture during the step: 11F's Giovanni shows as his box opens. A pending
+   * face-player turn keeps its own service. The box's own covering of sprites stays at render.
    */
-  fontLoadedUpdate(): void {
-    if (this.facePlayerPending) return;
+  fontLoadedUpdate(playerMapStep: { x: number; y: number }): void {
+    if (this.hidden) return;
+    const available = inSpriteWindow(this.mapStepX, this.mapStepY, playerMapStep.x, playerMapStep.y, this.walk.scripted);
+    this.visibility.update(available, false);
+    if (!available || this.facePlayerPending) return;
     this.imageDirection = this.direction;
     this.imageFrame = 0;
   }

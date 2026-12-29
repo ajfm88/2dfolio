@@ -74,6 +74,15 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xD0: 'SilphCo3F',
   0xD1: 'SilphCo4F',
   0xD2: 'SilphCo5F',
+  // G1 checkpoint-03 (Silph Co 6F–10F and the elevator).
+  0xD3: 'SilphCo6F',
+  0xD4: 'SilphCo7F',
+  0xD5: 'SilphCo8F',
+  0xE9: 'SilphCo9F',
+  0xEA: 'SilphCo10F',
+  // G1 checkpoint-04: Silph Co 11F.
+  0xEB: 'SilphCo11F',
+  0xEC: 'SilphCoElevator',
   0xB3: 'SaffronPidgeyHouse',
   0xB4: 'SaffronMart',
   0xB6: 'SaffronPokecenter',
@@ -1196,6 +1205,51 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'pokemon_report2', object: true }, { id: 'pokemon_report3', object: true },
     ],
   },
+  SilphCo6F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'silph_worker_m1', scripted: true }, { id: 'silph_worker_m2', scripted: true },
+      { id: 'silph_worker_f1', scripted: true }, { id: 'silph_worker_f2', scripted: true },
+      { id: 'silph_worker_m3', scripted: true }, { id: 'rocket1' }, { id: 'scientist' }, { id: 'rocket2' },
+      { id: 'hp_up', scripted: true }, { id: 'x_accuracy', scripted: true },
+    ],
+  },
+  SilphCo7F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'silph_worker_m1', scripted: true }, { id: 'silph_worker_m2', scripted: true },
+      { id: 'silph_worker_m3', scripted: true }, { id: 'silph_worker_m4', scripted: true },
+      { id: 'rocket1' }, { id: 'scientist' }, { id: 'rocket2' }, { id: 'rocket3' },
+      { id: 'rival', scripted: true }, { id: 'calcium', scripted: true }, { id: 'tm_swords_dance', scripted: true },
+    ],
+  },
+  SilphCo8F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'silph_worker_m', scripted: true }, { id: 'rocket1' }, { id: 'scientist' }, { id: 'rocket2' },
+    ],
+  },
+  SilphCo9F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 2, y: 15, item: 'MAX_POTION', flag: 'HIDDEN_ITEM_SILPH_CO_9F_MAX_POTION' }],
+    npcs: [{ id: 'nurse', scripted: true }, { id: 'rocket1' }, { id: 'scientist' }, { id: 'rocket2' }],
+  },
+  SilphCo10F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'rocket' }, { id: 'scientist' }, { id: 'silph_worker_f', scripted: true },
+      { id: 'tm_earthquake', scripted: true }, { id: 'rare_candy', scripted: true }, { id: 'carbos', scripted: true },
+    ],
+  },
+  SilphCo11F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 10, y: 12, scriptId: 'POKECENTER_PC', facing: 'up' }],
+    npcs: [
+      { id: 'silph_president', scripted: true }, { id: 'beauty' }, { id: 'giovanni', scripted: true },
+      { id: 'james', scripted: true }, { id: 'rocket' }, { id: 'jessie', scripted: true },
+    ],
+  },
+  SilphCoElevator: { signTextOffsets: [], scriptSignTextIds: [1], npcs: [] },
   SaffronPokecenter: {
     signTextOffsets: [],
     hiddenEvents: [
@@ -2076,6 +2130,13 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   SilphCo3F: 0xD0,
   SilphCo4F: 0xD1,
   SilphCo5F: 0xD2,
+  SilphCo6F: 0xD3,
+  SilphCo7F: 0xD4,
+  SilphCo8F: 0xD5,
+  SilphCo9F: 0xE9,
+  SilphCo10F: 0xEA,
+  SilphCo11F: 0xEB,
+  SilphCoElevator: 0xEC,
   SaffronPidgeyHouse: 0xB3,
   SaffronMart: 0xB4,
   SaffronPokecenter: 0xB6,
@@ -2757,6 +2818,7 @@ export function resolveLastMap(mapName: string): string {
     SaffronPokecenter: 'SaffronCity',
     MrPsychicsHouse: 'SaffronCity',
     SilphCo1F: 'SaffronCity',
+    SilphCo11F: 'SaffronCity',
     SafariZoneGate: 'FuchsiaCity',
     SafariZoneEast: 'FuchsiaCity',
     SafariZoneNorth: 'FuchsiaCity',

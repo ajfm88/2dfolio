@@ -12,13 +12,14 @@ export default defineConfig({
 let directWarpEntryPending = false;
 export const mainTest = {
   gameTick, runTick, checkUiEntry, drawUiLayer, renderCutScene, renderFieldMoveReturn, renderEscapeRopeScene, renderFlyAnimationScene, renderOverworldScene, renderPikachuEmotionScene, renderSlotMachineState, openStartMenu, restOfPass, overworldDeps, startScript,
+  resetGameLoopClock() { tickClock.reset(performance.now()); },
   writeSave, startNewGame, loadSavedGame,
   async handleWarpLoad(map: string, warp: number, stepPos?: { x: number; y: number }, forceStepDown = false) {
     await handleWarpLoad(map, warp, stepPos, forceStepDown);
     if (!warpTransition && currentMapName === map) directWarpEntryPending = true;
   },
   handleBlackoutWarp, connectToMap, beginBicycleUse, completeBicycleUseText, checkForcedBikeOrSurfOnMapEntry,
-  beginEscapeRope, get escapeRope() { return escapeRope; }, get flyAnimation() { return flyAnimation; }, get flyTownMap() { return flyTownMap; },
+  beginEscapeRope, get escapeRope() { return escapeRope; }, get escapeRopePending() { return escapeRopePending; }, get escapeRopeTransitionCapture() { return escapeRopeTransitionCapture; }, get pendingWarpMusic() { return pendingWarpMusic; }, get flyAnimation() { return flyAnimation; }, get flyTownMap() { return flyTownMap; },
   get flyDestinationMap() { return flyDestinationMap; }, get menuClose() { return menuClose; }, get cutSequence() { return cutSequence; }, get fieldMoveReturn() { return fieldMoveReturn; }, startBattleReturn,
   startWalkingPoison, resetOnBlackout,
   get lastBlackoutWarp() { return lastBlackoutWarp; },
@@ -79,6 +80,8 @@ export const mainTest = {
     if (currentSession && !currentSession.done) currentSession.abort();
     state = 'overworld'; currentSession = null; battleInput = null; menuClose = null; closingSave = false;
     closeForEscapeRope = false; escapeRope = null; escapeRopePreviousImageIndex = undefined; escapeRopeLoading = false;
+    escapeRopeWarpPadTarget = null; escapeRopeTransitionCapture = null;
+    escapeRopePending = null;
     flyAnimation = null; flyDestinationMap = null; flyLoading = false; flyPartyReturnFrames = 0; flyBirdSheet = null;
     clearTownVisitedFlags();
     pendingFishingEncounter = null;

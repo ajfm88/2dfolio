@@ -376,7 +376,7 @@ describe('ASM interaction priority', () => {
     expect(face).not.toHaveBeenCalled();
   });
   it('all 172 maps have no overlapping hidden events, signs and NPCs', () => {
-    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(172); // G1 checkpoint-02a adds five Silph Co maps.
+    const files = readdirSync(resolve(DATA, 'maps')); expect(files).toHaveLength(179); // G1 checkpoint-04 adds SilphCo11F.
     for (const file of files) {
       const map = JSON.parse(readFileSync(resolve(DATA, 'maps', file), 'utf8')) as MapData;
       const groups = [map.hiddenEvents ?? [], map.signs, map.npcs];

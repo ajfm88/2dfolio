@@ -15,6 +15,109 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-27 - G1 checkpoint-02b built and checked (Luna, Claude)
+
+- Luna built the warp pads (note 398 §15). Claude's check (§16) accepted them after five fixes in `main.ts`; Luna's tests passed with all five faults in place.
+- Fixed: the old white overlay still lay over the new exact fades; an Escape Rope to a map with another palette threw an error while loading; water and flowers stood still during the fades; people appeared too early after every ordinary door (Claude's own mistake, brief §14.8); a pad's landing updated people twice.
+- Tests: three new ones, all through the real `gameLoop`. Several of Luna's checks could not fail, because the test access never exposed the fade's capture; it does now. 17 mutations: 16 caught, one that changes nothing.
+- Gates: typecheck clean; no-ROM 10,325 pass / 752 skip; ROM 11,077/11,077, 515 files; build 389 modules; diff check clean. A short muted browser look at one pad. Committed. Next: DeepSeek's review (prompt 404).
+
+### 2026-12-27 - G1 checkpoint-02b briefed (Claude)
+
+- Wrote 02b's brief (note 398 §14) and Luna's prompt (note 403): the warp pads' rise, white fade and landing, and an Escape Rope or DIG used on a pad. No new maps, no extraction. Docs only; no suite was run in the repo.
+- Measured with a prototype in a throwaway copy: the pad's frames, the rope and DIG from a pad, a button held through a landing, a pad that leads nowhere yet. The whole no-ROM suite ran there in two halves: three existing expectations change. One more test failed only because the copy isn't a git repository. The ROM-gated tests were not run on the prototype.
+- 19 pads exist so far, all on Silph 2F–5F: 8 work now, 11 lead to floors that 03 and 04 add.
+- Found for the brief: the pads must not touch the song; a failed pad has to give the facing back; on the stairs into 5F, people appear only after the doors have redrawn (from 02a, fixed in 02b).
+- The Escape Rope, DIG and TELEPORT also get the exact white fade and a one-frame correction, because they share the code. Three smaller differences, FLY's fade among them, went to the backlog for J2.
+
+### 2026-12-27 - G1 checkpoint-02a closed (DeepSeek, Claude)
+
+- DeepSeek's review (note 398 §12): PASS, three low findings, all right, all fixed (§13).
+- One was a real difference from the cartridge, and Claude's brief had asked for it: closing the trainer card, the Pokédex and other menus that reload the map redrew the doors. `ReloadMapData` sets no map-loaded bit. Fixed on Silph Co 2F–5F and on four older maps with the same mistake: Vermilion Gym, the Game Corner, Hideout B1F and B4F. The wrong lines in notes 318 and 398 are marked, so 6F–11F won't repeat it.
+- The other two were missing tests: saving after 2F's failed warp, and TM36 into a full bag that already holds one.
+- Nine mutations, all caught.
+- Gates: typecheck clean; no-ROM 10,309 pass / 752 skip; ROM 11,061/11,061, 514 files; build 389 modules; diff check clean. Committed. Next: brief checkpoint-02b (the warp pads).
+
+### 2026-12-27 - G1 checkpoint-02a built and checked (Luna, Claude)
+
+- Luna built Silph Co 1F–5F (note 398 §10): 167 → 172 maps, 13 trainers, TM36, the items, 1F's receptionist, and the nine CARD KEY doors with their closing on every arrival, battle and menu reload. `MapBlockRedraw` gained `soundAfter`; the field bag now answers the CARD KEY with OAK's text.
+- Claude's check (§11): accepted, no product defect. Three checks in the 13-trainer test could not fail; Claude rewrote it, and tightened the tests for the receptionist, the no-key text, music and palettes. Luna's two uncaught mutations are settled: one is now caught, the other (the battle-loss guard) can't make a difference.
+- Twelve mutations, all caught. A short muted browser look: 3F, the pad to 2F, a closed door and its text.
+- Backlog: beaten trainers stay on the cached map data; matters only once the soft reset exists.
+- Gates: typecheck clean; no-ROM 10,307 pass / 752 skip; ROM 11,059/11,059, 514 files; build 389 modules; diff check clean. Committed. Next: DeepSeek's review (prompt 402).
+
+### 2026-12-27 - G1 checkpoint-02a's review prompt prepared (Claude)
+
+While Luna works on 02a, the user asked for the review prompt in advance; DeepSeek reviews this one, its first review here. Prompt 402 is
+written from the brief (note 398 §9), and tells the reviewer to stop if Luna's evidence (§10), Claude's check (§11) or the commit is missing. Docs only;
+no suite was run. **Next:** Luna's report, then Claude's check (§11, with a "Gates" line, which prompt 402 points to). Add to prompt 402 anything that check turns up.
+
+### 2026-12-26 - G1 checkpoint-02a briefed (Claude)
+
+- Split checkpoint-02: 02a is Silph Co 1F–5F with the CARD KEY doors, 02b the warp pads. Wrote 02a's brief (note 398 §9) and Luna's prompt (note 401). Docs only.
+- Built a throwaway copy of the port with the five maps and a prototype of the doors, to measure what the brief asks for: the frames of opening and closing a door, the redraws on all 31 arrivals of 2F–5F, a won and a lost battle, the trainer card and CONTINUE. The new totals and the 26 existing tests that change come from both suites run there. The copy is deleted; none of its code is in the repo.
+- Found for the brief: the door's sound plays after the redraw, which `MapBlockRedraw` can't do yet (new `soundAfter`); the field bag's USE on the CARD KEY says nothing today (OAK's text on the cartridge); TM36 sets its flag before its text, the reverse of TM29; 1F's warp (16,10) never fires.
+- Checked every warp, object, sight range and stored door block in the brief against the extracted maps, and which door each person and item needs.
+
+### 2026-12-26 - G1 checkpoint-01 closed (Grok, Claude)
+
+- Grok's review (note 398 §7): PASS, no product defect, three low notes, all missing tests. Claude added them (§8): TM29 into a full bag that already holds one, saving on a door that leads nowhere yet, and TELEPORT and DIG to Saffron. No game code changed.
+- Three mutations, all caught, including the one Grok's run missed.
+- Gates: typecheck clean; no-ROM 10,283 pass / 747 skip; ROM 11,030/11,030, 511 files; build 387 modules; diff check clean. Committed. Next: brief checkpoint-02 (Silph Co 1F–5F).
+
+### 2026-12-26 - G1 checkpoint-01 built and checked (Luna, Claude)
+
+- Luna built Saffron City, its Pokécenter, Mart, Pidgey House and Mr. Psychic's House with TM29 (note 398 §5): 162 → 167 maps, open to Routes 5–8. One engine change: a text program with a `cry` op now reaches its handler, so Pidgeot cries.
+- Claude's check (§6): accepted, no product defect. Four tests proved less than the evidence said (the gate walks, two failed doors, the signs' squares, leaving the buildings); Claude tightened them.
+- Eight mutations, all caught. A short muted browser look, TM29 included, and the four city edges drawn by the real renderer: all as expected.
+- Gates: typecheck clean; no-ROM 10,279 pass / 747 skip; ROM 11,026/11,026, 511 files; build 387 modules; diff check clean. Committed. Next: Grok's review (prompt 400).
+
+### 2026-12-26 - G1 checkpoint-01 briefed (Claude)
+
+- Wrote the brief for Saffron City and its four buildings (note 398 §4) and Luna's prompt (note 399). Every address in it was checked by script against pret's symbols; every door, sign and person's square comes from a search over the ROM's blocks.
+- Found two texts today's code would play wrong. Pidgeot's text would print with no cry, because `handlerAction` only looks for a handler when the program holds an `asm` op. The Pokécenter's bench guy would show an empty box, because his entry is code that picks one of two texts. The brief gives both fixes.
+- Ran the four gates' city-side doors in the real port with a temporary test (removed): all four work, and Route 7's (18,9) and Route 8's (1,9) do nothing, as on the cartridge.
+- Logged in `notes/57`: Vermilion's Pidgey and Machop start their text three frames late (measured, 24 against 21).
+- Corrected note 398 §3: the Pidgey's cry is `text_asm`, not a text command. Docs only: no code changed, and the full suites were not run.
+
+### 2026-12-26 - G1 planned (Claude)
+
+- Wrote the G1 plan (note 398) and DECISIONS #222: seventeen maps, 162 → 179; four checkpoints and the user's walkthrough. New systems: the CARD KEY doors and the warp pads. The elevator, block redraws, gate guards, Jessie & James and gift patterns already exist.
+- Searched every Silph Co floor from the ROM's block files: the CARD KEY is reachable with all twenty doors locked, the story needs only two of them (3F's (8,4) and 11F's (3,6)), and no other square triggers the key.
+- Corrected this file: Saffron's Escape Rope row is not missing; FLY's table already serves it. Read-only check: the user's backup save is ready for G1 (Mr. Fuji rescued, the guards have their drink).
+- Docs only: no code changed and no tests run. Next: brief checkpoint-01.
+
+### 2026-12-26 - F2 walkthrough passed; F2 complete (user, Claude)
+
+- The user's walkthrough passed every browser check: the Safari Zone, HM02, HM03 and HM04, the boulder, surfing, FLY and SOFTBOILED. Its one finding, the surfing sprite at battle start, was fixed the same day (note 381 §41.2). F2 is complete (§42, DECISIONS #221), and with it Phase F: 26 of 36 milestones, 162 runtime-wired maps.
+- Updated all the context files. F2's queue rows and the session entries of 2026-12-25 moved to HISTORY. No code changed since `15c0655`, whose gates were green. Next: plan G1 (Saffron City + Silph Co).
+
+### 2026-12-26 - F2 checkpoint-06: surfing sprite kept into battle (Claude)
+
+- The user's walkthrough: the Safari Zone passed. Found: starting a battle while surfing drew Red on the water. Fixed (note 381 §41.2): transitions and fades now use the sheet the player is showing.
+- Two new test cases (Seel and surfing Pikachu, battle and warp); both fail with the old line.
+- Gates: typecheck clean; no-ROM 10,259 pass / 742 skip; ROM 11,001/11,001, 508 files; build 386 modules; diff check clean. Committed. Next: the rest of the walkthrough (§41.1).
+
+### 2026-12-26 - F2 checkpoint-05 closed (Claude)
+
+- Grok's review (note 381 §40): PASS, no product defect, three low notes. Claude fixed all three (§41): two unread frames after Left, Right, Start or Select on the FLY map, two claims no test proved, and one wrong map name in a test.
+- Grok's two uncaught mutations are now caught, and so is the frame fix. The Fly House test now talks to the girl and the Fearow with A.
+- Gates: typecheck clean; no-ROM 10,257 pass / 742 skip; ROM 10,999/10,999, 508 files; build 386 modules; diff check clean. Committed. Next: the user's walkthrough of F2 (§41.1).
+
+### 2026-12-26 - F2 checkpoint-05 checked (Claude)
+
+- Luna (max) implemented prompt 396 (note 381 §38): the Fly House and HM02, the town flags with the old-save migration, FLY's map, and the flight. Claude accepted it after seven direct fixes (§39).
+- The fixes are in the party menu and the FLY map: the refusal showed TELEPORT's text, the label was "TO", the map stayed white 24 frames too long, the name went blank after Up and Down, held keys were lost while it loads, the cursor stayed hollow after B, and the grass flickered at take-off. Some tests expected the wrong behaviour. Five mutations caught.
+- Checked separately: the flight against the ROM's coordinates, and the user's backup save (all eight towns, Pallet to Fuchsia). Looked at the whole flow in a muted browser.
+- Gates: typecheck clean; no-ROM 10,252 pass / 742 skip; ROM 10,994/10,994, 508 files; build 386 modules; diff check clean. Committed. Next: the user hands prompt 397 to Grok.
+
+### 2026-12-26 - F2 checkpoint-05 briefed (Claude)
+
+- The user named Luna to implement it. Wrote note 381 §37 from the ASM and prompt 396 (max effort): the Fly House and HM02, the town-visited flags with the old-save proofs, the FLY town map, and the bird's take-off and landing frame by frame.
+- Corrected the plan: `SFX_FLY` and the town map's up arrow were never extracted; nothing blinks on the FLY map; its list starts at Pallet; B reopens the whole party menu. FLY's `BIT_NO_BATTLES` site is `ChooseFlyDestination`; the backlog had TELEPORT's line.
+- Checked read-only: the user's backup save proves all eight towns from Pallet to Fuchsia. The flight's coordinates and the 13 fly squares match the ROM's bytes.
+- No code changed and no tests run. Next: the user hands prompt 396 to Luna.
+
 ### 2026-12-25 - Debug panel: Safari step limit switch (Claude)
 
 - At the user's request, the debug panel has a "Safari step limit" button under No-Clip. OFF freezes `wSafariSteps` and never ends the game on steps, even at 0; the ball limit still applies. It isn't saved, so a reload turns the limit back on.
@@ -119,6 +222,18 @@ Newest first.
 - Deferred to the Seafoam checkpoint's brief: `BIT_FORCED_WARP` (only Seafoam B3F sets it), which isn't modelled yet.
 - Gates: typecheck clean; no-ROM 10,084 pass / 728 skip; ROM 10,812/10,812, 501 files; build 375 modules; diff check clean.
 - Prompt 386 for Grok's re-review (appends §13). Then Claude closes out and commits.
+
+### Archived STATUS queue rows: G1 (moved 2026-12-28)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| — | ~~Plan G1: Saffron City + Silph Co~~ | Done 2026-12-26: `notes/398-g1-plan.md`, DECISIONS #222. |
+| 1 | ~~**G1 checkpoint-01: Saffron City**~~ ✅ 2026-12-26 | Saffron City, its Pokécenter, Mart, Pidgey House and Mr. Psychic's House (TM29); the four route connections. Reviewed and closed: note 398 §4–§8. |
+| 2a | ~~**G1 checkpoint-02a: Silph Co 1F–5F and the CARD KEY doors**~~ ✅ 2026-12-27 | Five floors (→ 172 maps), 13 trainers, TM36, the items, nine doors. Reviewed and closed: note 398 §9–§13. |
+| 2b | ~~**G1 checkpoint-02b: the warp pads**~~ ✅ 2026-12-27 | The pads' own animation, sounds and white fade; Escape Rope and DIG from a pad; the exact white fade for the Escape Rope, DIG and TELEPORT. No new maps. Reviewed and closed: note 398 §14–§18. |
+| 3 | ~~**G1 checkpoint-03: Silph Co 6F–10F and the elevator**~~ ✅ 2026-12-27 | Six maps (→ 178), the rival, LAPRAS, the nurse, 15 trainers, ten doors, the elevator. Reviewed and closed: note 398 §19–§22. |
+| 4 | ~~**G1 checkpoint-04: Silph Co 11F and the aftermath**~~ ✅ 2026-12-27 | One map (→ 179): Jessie & James, Giovanni, the MASTER BALL, the PC, Saffron freed; and two older faults: the lit frames inside black fades, and CONTINUE on a door mat. Reviewed and closed: note 398 §23–§27. |
+| 5 | ~~**G1 checkpoint-05: the user's closing walkthrough**~~ ✅ 2026-12-28 | Passed; two findings, fixed the same day: note 398 §27.1–§29. |
 
 ### Archived STATUS queue rows: F2 (moved 2026-12-26)
 

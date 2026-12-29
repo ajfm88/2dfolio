@@ -86,6 +86,8 @@ interface SaveFields {
   safariZoneGameOver?: number;
   /** wDestinationWarpID; absent in older saves means the initialized value 0. */
   destinationWarpId?: number;
+  /** BIT_STANDING_ON_WARP; absent in older saves means clear. */
+  standingOnWarp?: boolean;
   /** WarpFound2's last walking source; absent in saves made before the elevator port. */
   warpOrigin?: { mapName: string; warpId: number };
   /** wMapPalOffset; absent in older saves means a lit map. */
@@ -199,6 +201,7 @@ export function saveGame(
   safariZoneGameOver = 0,
   surfPlayerState: 0 | 1 | 2 = 0,
   townVisitedFlags = 0,
+  standingOnWarp = false,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -238,6 +241,7 @@ export function saveGame(
     walkBikeSurfState,
     surfPlayerState,
     townVisitedFlags,
+    standingOnWarp: standingOnWarp || undefined,
     alwaysOnBike,
     safariSteps,
     numSafariBalls,

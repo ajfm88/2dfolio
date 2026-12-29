@@ -94,6 +94,13 @@ const INSTANT_WARP_TILES: Record<string, number[]> = {
   CAVERN:       [0x18, 0x1A, 0x22],
 };
 
+// IsPlayerStandingOnWarpPadOrHole (data/tilesets/warp_pad_hole_tile_ids.asm):
+// only the value-1 rows are warp pads. The two hole tiles keep their ordinary path.
+const WARP_PAD_TILES: Record<string, number[]> = {
+  FACILITY: [0x20],
+  INTERIOR: [0x55],
+};
+
 // ExtraWarpCheck's function 2 tilesets (home/overworld.asm). The named map exceptions
 // also use function 2; keep the list together so later maps do not inherit function 1.
 const FUNCTION_2_WARP_TILESETS: ReadonlySet<string> = new Set(['OVERWORLD', 'SHIP', 'SHIP_PORT', 'PLATEAU']);
@@ -743,6 +750,14 @@ export class GameMap {
     if (!tiles) return false;
     const tile = this.getTileAt(tileX, tileY + 1);
     return tiles.includes(tile);
+  }
+
+  /** Whether the lower-left tile of the player's square is a warp pad. */
+  isWarpPad(tileX: number, tileY: number): boolean {
+    if (!this.mapData) return false;
+    const tiles = WARP_PAD_TILES[this.mapData.tileset];
+    if (!tiles) return false;
+    return tiles.includes(this.getTileAt(tileX, tileY + 1));
   }
 
   /** Whether this map uses the existing ship-specific warpStandingBit path. Keep separate from function 1 selection. */

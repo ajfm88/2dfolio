@@ -194,7 +194,7 @@ import { hasFlag, setFlag, getAllFlags, restoreFlags, getAllMapScripts, restoreM
   getFirstLockTrashCanIndex, restoreFirstLockTrashCanIndex, getSecondLockTrashCanPair,
   restoreSecondLockTrashCanPair, getSafariSteps, getNumSafariBalls, setNumSafariBalls, getSafariZoneGameOver,
   restoreSafariState, resetSafariState, setNoNpcFacePlayer } from "./events";
-import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, getToggleableObjectCount, restoreToggleableObjectFlags,
+import { TOGGLE, loadToggleableObjects, initializeToggleableObjectFlags, getToggleableObjectFlags, getToggleableObjectCount, restoreToggleableObjectFlags, repairTwiceMigratedFlags,
   toggleableObjectIndex,
   legacyToggleableObjectFlags, hideObject, showObject } from "./overworld/toggleable_objects";
 import { VIRIDIAN_CITY, initialViridianScript, martSpawnsOldMan } from "./story/viridian_city";
@@ -212,7 +212,7 @@ import {
   initScript, updateScript as runScript, getActiveScript,
   cancelRemainingPushPlayerCommandsAfterWarp,
   isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon, setLastBattleResult,
-  getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, lookupNpc,
+  getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, isScriptGbFadeBlackHeld, lookupNpc,
   isScriptMenuFullScreen,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderScriptMenuOverText, renderMenuSession,
   getElevatorBackgroundScrollY,
@@ -295,6 +295,9 @@ let pendingFishingEncounter: FishingEncounter | null = null;
 let escapeRope: EscapeRopeAnimation | null = null;
 let escapeRopePreviousImageIndex: Player['imageIndexOverride'] | undefined;
 let escapeRopeSavedOffset: 0 | 6 = 0;
+let escapeRopeWarpPadTarget: { mapName: string; warpId: number; sourceTileset: string } | null = null;
+let escapeRopeTransitionCapture: { direction: 'out' | 'in'; capture: TransitionCapture; screen: TransitionScreen } | null = null;
+let escapeRopePending: Promise<void> | null = null;
 let fieldMoveReturn: FieldMoveReturn | null = null;
 let fieldMoveReturnMove: 'DIG' | 'TELEPORT' | 'FLASH' | 'STRENGTH' | 'SURF' | 'FLY' | null = null;
 let landingSpritesSuppressed = false;
@@ -473,15 +476,16 @@ function snapshotBattleWorld(encounter: LiveBattleEncounter) {
       pcBoxes:pcBoxes.map((box,index)=>index===currentPcBox?[...box]:box),currentPcBox},encounter);
 }
 
-function captureOverworldTransition(): TransitionCapture {
+function captureOverworldTransition(options: { player?: boolean; pikachu?: boolean } = {}): TransitionCapture {
   const data = getBattleTransitionData(), name = getMapName();
   const actor = (source: { render(x: number, y: number): void }, sprite: string) => ({
     render: source.render.bind(source), rawSheet: getLoadedRawImageData(`/gfx/sprites/${sprite}.png`),
   });
+  const invisible = (sprite: string) => ({ render: () => {}, rawSheet: getLoadedRawImageData(`/gfx/sprites/${sprite}.png`) });
   return captureTransitionScene(gameMap, player.getCameraX(), player.getCameraY(), {
-    player: actor(player, player.sheetName),
+    player: options.player === false ? invisible(player.sheetName) : actor(player, player.sheetName),
     npcs: [...npcs, ...getScriptNpcs()].map(npc => ({ ...actor(npc, npc.data.sprite), data: npc.data })),
-    pikachu: actor(pikachuFollower, 'pikachu'),
+    pikachu: options.pikachu === false ? undefined : actor(pikachuFollower, 'pikachu'),
   }, data.mapObjectCounts[name]);
 }
 
@@ -786,6 +790,7 @@ function writeSave(): void {
     getSafariZoneGameOver(),
     player.surfPlayerState,
     getTownVisitedFlags(),
+    ow.standingOnWarp,
   );
 }
 
@@ -867,6 +872,7 @@ async function loadSavedGame(): Promise<void> {
   Object.assign(ow, createOverworldState());
   ow.destinationWarpId = saved.destinationWarpId ?? 0; // optional field for saves written before 05a
   ow.warpOrigin = saved.warpOrigin ?? null;
+  ow.standingOnWarp = saved.standingOnWarp ?? false;
   player.cancelMovement(); // no stale hop, press or joy lock from the previous game
   await player.loadSprite();
   await pikachuFollower.loadSprite();
@@ -932,6 +938,7 @@ async function loadSavedGame(): Promise<void> {
     // Older V2 saves have 231 rows with no count; keep their existing later-map bits in place.
     restoreToggleableObjectFlags(saved.toggleableObjectFlags,
       saved.toggleableObjectCount ?? getToggleableObjectCount() - 8);
+    repairTwiceMigratedFlags(hasFlag);
   } else {
     restoreToggleableObjectFlags(legacyToggleableObjectFlags(saved.hiddenObjects ?? [], hasFlag));
   }
@@ -1536,6 +1543,13 @@ const MAP_MUSIC: Record<string, string> = {
   SilphCo3F: 'silphco',
   SilphCo4F: 'silphco',
   SilphCo5F: 'silphco',
+  SilphCo6F: 'silphco',
+  SilphCo7F: 'silphco',
+  SilphCo8F: 'silphco',
+  SilphCo9F: 'silphco',
+  SilphCo10F: 'silphco',
+  SilphCo11F: 'silphco',
+  SilphCoElevator: 'silphco',
   SafariZoneGate: 'cities2',
   SafariZoneCenter: 'safarizone',
   SafariZoneEast: 'safarizone',
@@ -1832,12 +1846,34 @@ function beginEscapeRope(hideDepartureSprites = false): void {
   setMapPalOffset(0); // HandleFlyWarpOrDungeonWarp clears the selector without reloading registers.
   closeForEscapeRope = false;
   cancelPendingMapMusic();
+  escapeRopeWarpPadTarget = null;
+  escapeRopeTransitionCapture = null;
+  escapeRopePending = null;
+  const onWarpPad = gameMap.isWarpPad(player.tileX, player.tileY);
   // The bike stays on through LeaveMapAnim: StopBikeSurf runs after the spin (loadEscapeRopeDestination).
   updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
   if (escapeRopePreviousImageIndex === undefined) escapeRopePreviousImageIndex = player.imageIndexOverride;
-  escapeRope = new EscapeRopeAnimation(player.direction, hideDepartureSprites);
+  escapeRope = new EscapeRopeAnimation(player.direction, hideDepartureSprites, onWarpPad ? 'pad-item' : 'ordinary');
+  if (onWarpPad) pikachuFollower.visible = false;
   escapeRopeLoading = false;
   state = 'escape_rope';
+}
+
+/** WarpFound2's pad branch starts LeaveMapAnim on the pass that steps onto the tile. */
+function beginWarpPadDeparture(mapName: string, warpId: number): void {
+  closeForEscapeRope = false;
+  escapeRopeSavedOffset = getMapPalOffset();
+  cancelPendingMapMusic();
+  escapeRopeWarpPadTarget = { mapName, warpId, sourceTileset: gameMap.mapData?.tileset ?? '' };
+  escapeRopeTransitionCapture = null;
+  escapeRopePending = null;
+  if (escapeRopePreviousImageIndex === undefined) escapeRopePreviousImageIndex = player.imageIndexOverride;
+  pikachuFollower.visible = false;
+  escapeRope = new EscapeRopeAnimation(player.direction, false, 'warp-pad');
+  escapeRopeLoading = false;
+  fadeAlpha = 0;
+  state = 'escape_rope';
+  tickEscapeRope(); // The first rise and TELEPORT_EXIT_1 are part of the pad step's tick.
 }
 
 /** ChooseFlyDestination's successful A path, after its field-move return. */
@@ -1996,7 +2032,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
     ow.pikachuDeferredSpawn = false;
     player.direction = 'down'; // SpecialEnterMap -> ResetPlayerSpriteData before EnterMapAnim.
     pikachuFollower.visible = false; // EnterMapAnim re-enables it after the spin
-    escapeRope?.loaded();
+    escapeRope?.loaded(gameMap.isWarpPad(player.tileX, player.tileY));
     escapeRopeLoading = false;
   } catch (error) {
     console.error('Escape Rope warp failed', error);
@@ -2011,6 +2047,40 @@ async function loadEscapeRopeDestination(): Promise<void> {
     state = 'overworld';
     loadMapMusic(currentMapName);
   }
+}
+
+/** Pad warp's EnterMap path: no SpecialEnterMap wait, input lock, or map-music request. */
+async function loadWarpPadDestination(): Promise<void> {
+  const target = escapeRopeWarpPadTarget;
+  const animation = escapeRope;
+  if (!target || !animation) return;
+  escapeRopeLoading = true;
+  player.direction = animation.departureDirection; // RestoreFacingDirectionAndYScreenPos before EnterMap.
+  let loaded = false;
+  try {
+    loaded = await handleWarpLoad(target.mapName, target.warpId, undefined, false,
+      target.sourceTileset, escapeRopeSavedOffset, false, true);
+  } catch (error) {
+    console.error('Warp pad load failed', error);
+  }
+  escapeRopeLoading = false;
+  if (loaded) {
+    pikachuFollower.visible = false; // performWarpLoad places Pikachu; EnterMapAnim keeps him hidden until landing.
+    animation.loaded(gameMap.isWarpPad(player.tileX, player.tileY));
+    return;
+  }
+  // The destination isn't extracted yet: hand everything back on the pad.
+  player.direction = animation.departureDirection;
+  restoreEscapeRopePlayerImage();
+  escapeRope = null;
+  escapeRopeWarpPadTarget = null;
+  escapeRopeTransitionCapture = null;
+  fadeAlpha = 0;
+  restoreMapPalOffset(escapeRopeSavedOffset);
+  loadMapPalette();
+  pikachuFollower.visible = shouldPikachuFollow(playerParty);
+  setJoyIgnore('none');
+  state = 'overworld';
 }
 
 /** FadePal4 → FadePal1, home/fade.asm:49-74; each triple is held for eight frames. */
@@ -2035,7 +2105,7 @@ interface WarpTransition {
   loadComplete: boolean;
   sound: string | null;
   soundAtFadeEnd: boolean;
-  load(): Promise<void>;
+  load(): Promise<boolean>;
 }
 let warpTransition: WarpTransition | null = null;
 // Simulated pushPlayer streams continue after door step-out, but a non-door warp cancels the remainder.
@@ -2221,9 +2291,10 @@ let scriptGbCapture: { owner: ScriptGbFade; capture: TransitionCapture; screen: 
 function renderScriptGbFade(): boolean {
   const fade = getScriptGbFade();
   if (!fade) {
-    if (isScriptGbFadeWhiteHeld() && scriptGbCapture) {
+    if ((isScriptGbFadeWhiteHeld() || isScriptGbFadeBlackHeld()) && scriptGbCapture) {
       const { capture, screen } = scriptGbCapture;
-      drawOverworldTransitionPalette(capture, screen, [0x00, 0x00, 0x00], false);
+      const held = isScriptGbFadeBlackHeld() ? 0xff : 0x00;
+      drawOverworldTransitionPalette(capture, screen, [held, held, held], false);
       return true;
     }
     scriptGbCapture = null;
@@ -2299,7 +2370,9 @@ async function handleWarpLoad(
   forceStepDown = false,
   sourceTileset?: string,
   previousOffset?: 0 | 6,
-): Promise<void> {
+  requestMapMusic = true,
+  deferEntryPostAnimation = false,
+): Promise<boolean> {
   const carriedStandingBit = ow.warpStandingBit;
   ow.warpStandingBit = null;
   setSpritesUpdateEnabled(true);
@@ -2314,25 +2387,25 @@ async function handleWarpLoad(
       loadMapPalette();
     }
     state = 'overworld';
-    return;
+    return false;
   }
   currentMapName = destMapName;
   setStrengthActive(false); // ordinary warp EnterMap, with no battle-over marker
-  checkForcedBikeOrSurfOnMapEntry();
+  if (!deferEntryPostAnimation) checkForcedBikeOrSurfOnMapEntry();
   if (sourceTileset !== undefined && previousOffset !== undefined) {
     if (isOutsideMap(sourceTileset) && destMapName === 'RockTunnel1F') setMapPalOffset(6);
     else if (!isOutsideMap(sourceTileset) && isOutsideMap(gameMap.mapData?.tileset ?? '')) setMapPalOffset(0);
   }
   setSpritesUpdateEnabled(true);
   ow.destinationWarpId = destWarpId;
-  setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER before map scripts run.
+  if (!deferEntryPostAnimation) setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER before map scripts run.
   npcs = result.npcs;
   Object.assign(ow, enterMapCounters(ow));
   ow.curMapLoaded1 = true; // EnterMap
   ow.curMapLoaded2 = true; // EnterMap
   setJoyIgnore('none'); // EnterMap ends with wJoyIgnore = 0
   enablePikachuFollowing(); // SchedulePikachuSpawnForAfterText: enable unless BIT_BATTLE_OVER_OR_BLACKOUT
-  pendingWarpMusic = destMapName; // after the door sound (DECISIONS #68)
+  if (requestMapMusic) pendingWarpMusic = destMapName; // after the door sound (DECISIONS #68)
   ow.justWarped = true;
   ow.doorExitStep = result.doorExitStep || forceStepDown;
   // Between two ExtraWarpCheck maps the bit is the cartridge's own (see OverworldState.warpStandingBit);
@@ -2348,6 +2421,7 @@ async function handleWarpLoad(
     ow.pikachuDeferredSpawn = true;
   }
   // warpToMap owns the remaining black ticks and the first map pass.
+  return true;
 }
 
 /** Transition to a connected map (walking off map edge). */
@@ -2492,7 +2566,10 @@ function captureCurrentUi(draw: () => void): () => void {
   if (state === 'start_menu' && startMenu.paletteWhite) dark = false;
   const portraitRegion = dark && state === 'pikachu_emotion' && pikachuEmotionPhase() === 'portrait'
     ? [{ x: 56, y: 48, width: 40, height: 40, palette: getPaletteColors('PIKACHU_PORTRAIT') }] : [];
-  return captureUi(draw, dark ? getMapPaletteRegisters().rBGP : 0xe4, portraitRegion);
+  const scriptFade = getScriptGbFade();
+  const uiShade = scriptFade ? gbFadeTriple(scriptFade.direction, scriptFade.elapsed, scriptFade.palette)[0]
+    : isScriptGbFadeWhiteHeld() ? 0x00 : isScriptGbFadeBlackHeld() ? 0xff : dark ? getMapPaletteRegisters().rBGP : 0xe4;
+  return captureUi(draw, uiShade, portraitRegion);
 }
 
 /** Finish a pass after the map script/read, including a resumed spotting pass. */
@@ -2717,6 +2794,49 @@ function renderSlotMachineState(): void {
 }
 
 /** One game tick — all update logic (no rendering). */
+function tickEscapeRope(): void {
+  const animation = escapeRope;
+  if (!animation) throw new Error('Escape Rope animation state is missing');
+  animation.tick(isAudioFadingOut());
+  if (animation.takeStartMusic()) fadeOutAndStopMusic(4); // after UpdateSprites + Delay3
+  player.direction = animation.direction;
+  player.imageIndexOverride = animation.standingDownPicture ? 0 : escapeRopePreviousImageIndex ?? null;
+  // The fades are palette steps (renderEscapeRopeScene). The overlay is only the solid white between them.
+  fadeAlpha = animation.whiteFade ? 0 : animation.white;
+  const sound = animation.takeSound();
+  if (sound) void playSFX(sound);
+  if (animation.loading && !escapeRopeLoading) {
+    if (escapeRopeWarpPadTarget) player.direction = animation.departureDirection;
+    const pending = escapeRopeWarpPadTarget ? loadWarpPadDestination() : loadEscapeRopeDestination();
+    escapeRopePending = pending;
+    void pending.finally(() => { if (escapeRopePending === pending) escapeRopePending = null; });
+  }
+  // EnterMapAnim waits for its sound on ordinary landings; a pad returns at TELEPORT_ENTER_2.
+  if (animation.complete && (animation.landsOnWarpPad || isSoundFinished())) {
+    const landsOnWarpPad = animation.landsOnWarpPad, leftByWarpPad = escapeRopeWarpPadTarget !== null;
+    escapeRope = null;
+    escapeRopeWarpPadTarget = null;
+    escapeRopeTransitionCapture = null;
+    restoreEscapeRopePlayerImage();
+    fadeAlpha = 0;
+    pikachuFollower.visible = shouldPikachuFollow(playerParty);
+    if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, landsOnWarpPad ? 0 : 1);
+    enablePikachuFollowing();
+    if (leftByWarpPad) { // the rest of EnterMap, which handleWarpLoad left for after the animation
+      setNoBattles(false);
+      checkForcedBikeOrSurfOnMapEntry();
+      setNoNpcFacePlayer(false);
+      // EnterMap calls UpdateSprites twice here (home/overworld.asm:23, :36). The first only initialises the
+      // people, which the Npc constructor has already done; this is the second, which draws them.
+      updateSprites([...npcs, ...getScriptNpcs()], gameMap, player, pikachuFollower);
+    }
+    setJoyIgnore('none');
+    state = 'overworld';
+    if (!landsOnWarpPad) playDefaultMapMusic(currentMapName);
+    checkMapEntryScripts();
+  }
+}
+
 function gameTick(): void {
   // Waiting for committed assets costs no cartridge VBlanks, RNG draws or audio updates.
   if (state === 'trade' && tradeLoading) {
@@ -3217,33 +3337,7 @@ function gameTick(): void {
       else finishMapBlockRedrawPass();
     }
   } else if (state === 'escape_rope') {
-    const animation = escapeRope;
-    if (!animation) throw new Error('Escape Rope animation state is missing');
-    const phaseBeforeTick = animation.phase;
-    animation.tick(isAudioFadingOut());
-    if (phaseBeforeTick !== 'fadeOut' && animation.phase === 'fadeOut') gbPalNormal();
-    if (animation.takeStartMusic()) fadeOutAndStopMusic(4); // after UpdateSprites + Delay3
-    player.direction = animation.direction;
-    player.imageIndexOverride = animation.standingDownPicture ? 0 : escapeRopePreviousImageIndex ?? null;
-    fadeAlpha = animation.white;
-    const sound = animation.takeSound();
-    if (sound) void playSFX(sound);
-    if (animation.loading && !escapeRopeLoading) void loadEscapeRopeDestination();
-    // EnterMapAnim's PlayDefaultMusic waits for CHAN5/6/8 to finish after the
-    // visible spin; keep controls locked while TELEPORT_ENTER_1 rings out.
-    if (animation.complete && isSoundFinished()) {
-      escapeRope = null;
-      restoreEscapeRopePlayerImage();
-      fadeAlpha = 0;
-      pikachuFollower.visible = shouldPikachuFollow(playerParty);
-      // EnterMapAnim chooses PIKACHU_SPAWN_RIGHT after the ordinary-tile spin.
-      if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, 1);
-      enablePikachuFollowing();
-      setJoyIgnore('none');
-      state = 'overworld';
-      playDefaultMapMusic(currentMapName);
-      checkMapEntryScripts();
-    }
+    tickEscapeRope();
   } else if (state === "trainer_card") {
     if (trainerCard.update()) {
       trainerCard.close();
@@ -3963,9 +4057,28 @@ function renderOptionMenu(): void {
 }
 
 function renderEscapeRopeScene(): void {
+  const animation = escapeRope;
+  const whiteFade = animation?.whiteFade ?? null;
+  if (whiteFade) {
+    if (!escapeRopeTransitionCapture || escapeRopeTransitionCapture.direction !== whiteFade.direction) {
+      // The player is off the screen and Pikachu hidden. After the load no one has a picture yet, so none is taken.
+      const capture = captureOverworldTransition({ player: false, pikachu: false });
+      escapeRopeTransitionCapture = { direction: whiteFade.direction, capture,
+        screen: new TransitionScreen(capture.slots, getSpriteIndex()) };
+    }
+    clear();
+    const { capture, screen } = escapeRopeTransitionCapture;
+    // The actors stay as captured; the map view is taken again, so water and flowers keep moving.
+    drawOverworldTransitionPalette(capture, screen, gbFadeTriple(whiteFade.direction, whiteFade.elapsed - 1, 'white'), true);
+    return;
+  }
+  escapeRopeTransitionCapture = null;
   clear();
-  renderOverworldScene(player.getCameraX(), player.getCameraY(), false, escapeRope?.offsetY ?? 0,
-    { drawActors: !escapeRope?.hideDepartureSprites });
+  // Solid white between the fades (render's overlay). Nothing goes under it: while the load runs, the old map's
+  // tiles are already paired with the new map's palette.
+  if (animation?.white === 1) return;
+  renderOverworldScene(player.getCameraX(), player.getCameraY(), false, animation?.offsetY ?? 0,
+    { drawActors: !animation?.hideDepartureSprites });
 }
 
 function renderFlyAnimationScene(): void {
@@ -4216,9 +4329,13 @@ function handleOverworldAction(action: OverworldAction): void {
       if (state === 'script' && activeScript?.commands[activeScript.index]?.type === 'pushPlayer') {
         resumePushPlayerAfterWarp = true;
       }
-      // PlayMapChangeSound: the tile under the player on the warp square picks the sound (V5g3 checkpoint-01).
-      warpToMap(action.destMap, action.destWarpId, false, undefined,
-        mapChangeSound(gameMap.mapData?.tileset ?? '', gameMap.getTileAt(player.tileX, player.tileY)));
+      if (gameMap.isWarpPad(player.tileX, player.tileY)) {
+        beginWarpPadDeparture(action.destMap, action.destWarpId);
+      } else {
+        // PlayMapChangeSound: the tile under the player on the warp square picks the sound (V5g3 checkpoint-01).
+        warpToMap(action.destMap, action.destWarpId, false, undefined,
+          mapChangeSound(gameMap.mapData?.tileset ?? '', gameMap.getTileAt(player.tileX, player.tileY)));
+      }
       break;
     case 'connectToMap':
       connectToMap(action.destMap, action.dir, action.offset);

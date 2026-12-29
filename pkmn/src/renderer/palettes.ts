@@ -179,6 +179,13 @@ const MAP_PALETTE: Record<string, string> = {
   SilphCo3F: 'SAFFRON',
   SilphCo4F: 'SAFFRON',
   SilphCo5F: 'SAFFRON',
+  SilphCo6F: 'SAFFRON',
+  SilphCo7F: 'SAFFRON',
+  SilphCo8F: 'SAFFRON',
+  SilphCo9F: 'SAFFRON',
+  SilphCo10F: 'SAFFRON',
+  SilphCo11F: 'SAFFRON',
+  SilphCoElevator: 'SAFFRON',
   // F2: all Safari maps inherit the Fuchsia overworld palette via wLastMap.
   SafariZoneGate: 'FUCHSIA',
   SafariZoneCenter: 'FUCHSIA',

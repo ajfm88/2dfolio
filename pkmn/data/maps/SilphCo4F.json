@@ -158,31 +158,31 @@
     {
       "x": 20,
       "y": 0,
-      "destMap": "UnknownMap_236",
+      "destMap": "SilphCoElevator",
       "destWarpId": 0
     },
     {
       "x": 11,
       "y": 7,
-      "destMap": "UnknownMap_234",
+      "destMap": "SilphCo10F",
       "destWarpId": 3
     },
     {
       "x": 17,
       "y": 3,
-      "destMap": "UnknownMap_211",
+      "destMap": "SilphCo6F",
       "destWarpId": 3
     },
     {
       "x": 3,
       "y": 15,
-      "destMap": "UnknownMap_234",
+      "destMap": "SilphCo10F",
       "destWarpId": 4
     },
     {
       "x": 17,
       "y": 11,
-      "destMap": "UnknownMap_234",
+      "destMap": "SilphCo10F",
       "destWarpId": 5
     }
   ],

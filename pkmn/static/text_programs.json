@@ -10765,6 +10765,133 @@
         "program": "_ShroudedInMistText"
       }
     ],
+    "SilphCo10FRocketAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FRocketAfterBattleText"
+      }
+    ],
+    "SilphCo10FRocketBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FRocketBattleText"
+      }
+    ],
+    "SilphCo10FRocketEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FRocketEndBattleText"
+      }
+    ],
+    "SilphCo10FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo10FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FScientistBattleText"
+      }
+    ],
+    "SilphCo10FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FScientistEndBattleText"
+      }
+    ],
+    "SilphCo10FSilphWorkerFText.ImScaredText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FSilphWorkerFImScaredText"
+      }
+    ],
+    "SilphCo10FSilphWorkerFText.QuietAboutMyCryingText": [
+      {
+        "op": "far",
+        "program": "_SilphCo10FSilphWorkerFQuietAboutMyCryingText"
+      }
+    ],
+    "SilphCo11FBeautyText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FBeautyText"
+      }
+    ],
+    "SilphCo11FGiovanniILostAgainText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FGiovanniILostAgainText"
+      }
+    ],
+    "SilphCo11FGiovanniText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FGiovanniText"
+      }
+    ],
+    "SilphCo11FGiovanniYouRuinedOurPlansText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FGiovanniYouRuinedOurPlansText"
+      }
+    ],
+    "SilphCo11FJessieJamesText": [
+      {
+        "op": "far",
+        "program": "_SilphCoJessieJamesText1"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SilphCo11FRocketAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo11FRocketBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FRocket2BattleText"
+      }
+    ],
+    "SilphCo11FRocketEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo11FSilphPresidentText.MasterBallDescriptionText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FSilphPresidentMasterBallDescriptionText"
+      }
+    ],
+    "SilphCo11FSilphPresidentText.NoRoomText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FSilphPresidentNoRoomText"
+      }
+    ],
+    "SilphCo11FSilphPresidentText.ReceivedMasterBallText": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FSilphPresidentReceivedMasterBallText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      }
+    ],
+    "SilphCo11FSilphPresidentText.Text": [
+      {
+        "op": "far",
+        "program": "_SilphCo11FSilphPresidentText"
+      }
+    ],
     "SilphCo1FLinkReceptionistText": [
       {
         "op": "far",
@@ -11091,6 +11218,459 @@
       {
         "op": "far",
         "program": "_SilphCo5FSilphWorkerMYoureOurHeroText"
+      }
+    ],
+    "SilphCo6FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo6FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FRocket1BattleText"
+      }
+    ],
+    "SilphCo6FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo6FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo6FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FRocket2BattleText"
+      }
+    ],
+    "SilphCo6FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo6FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo6FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FScientistBattleText"
+      }
+    ],
+    "SilphCo6FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FScientistEndBattleText"
+      }
+    ],
+    "SilphCo6FSilphWorkerF1Text.HaveToMarryHimText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerF1HaveToMarryHimText"
+      }
+    ],
+    "SilphCo6FSilphWorkerF1Text.SuchACowardText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerF1SuchACowardText"
+      }
+    ],
+    "SilphCo6FSilphWorkerF2Text.TeamRocketConquerWorldText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerF2TeamRocketConquerWorldText"
+      }
+    ],
+    "SilphCo6FSilphWorkerF2Text.TeamRocketRanText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerF2TeamRocketRanText"
+      }
+    ],
+    "SilphCo6FSilphWorkerM1Text.BackToWorkText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerM1BackToWorkText"
+      }
+    ],
+    "SilphCo6FSilphWorkerM1Text.TookOverTheBuildingText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerM1TookOverTheBuildingText"
+      }
+    ],
+    "SilphCo6FSilphWorkerM2Text.HelpMePleaseText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerMHelpMePleaseText"
+      }
+    ],
+    "SilphCo6FSilphWorkerM2Text.WeGotEngagedText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerMWeGotEngagedText"
+      }
+    ],
+    "SilphCo6FSilphWorkerM3Text.TargetedSilphText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerM3TargetedSilphText"
+      }
+    ],
+    "SilphCo6FSilphWorkerM3Text.WorkForSilphText": [
+      {
+        "op": "far",
+        "program": "_SilphCo6FSilphWorkerM3WorkForSilphText"
+      }
+    ],
+    "SilphCo7FRivalDefeatedText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRivalDefeatedText"
+      }
+    ],
+    "SilphCo7FRivalGoodLuckToYouText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRivalGoodLuckToYouText"
+      }
+    ],
+    "SilphCo7FRivalText.Text": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRivalText"
+      }
+    ],
+    "SilphCo7FRivalVictoryText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRivalVictoryText"
+      }
+    ],
+    "SilphCo7FRivalWaitedHereText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRivalWaitedHereText"
+      }
+    ],
+    "SilphCo7FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo7FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket1BattleText"
+      }
+    ],
+    "SilphCo7FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo7FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo7FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket2BattleText"
+      }
+    ],
+    "SilphCo7FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo7FRocket3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket3AfterBattleText"
+      }
+    ],
+    "SilphCo7FRocket3BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket3BattleText"
+      }
+    ],
+    "SilphCo7FRocket3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FRocket3EndBattleText"
+      }
+    ],
+    "SilphCo7FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo7FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FScientistBattleText"
+      }
+    ],
+    "SilphCo7FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FScientistEndBattleText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM1Text.HaveThisPokemonText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM1HaveThisPokemonText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM1Text.IsOurPresidentOkText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM1IsOurPresidentOkText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM1Text.LaprasDescriptionText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM1LaprasDescriptionText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM1Text.SavedText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM1SavedText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM2Text.AfterTheMasterBallText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM2AfterTheMasterBallText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM2Text.CancelledTheMasterBallText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM2CancelledMasterBallText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM3Text.ItWouldBeBadText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM3ItWouldBeBadText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM3Text.YouChasedOffTeamRocketText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM3YouChasedOffTeamRocketText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM4Text.ItsReallyDangerousHereText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM4ItsReallyDangerousHereText"
+      }
+    ],
+    "SilphCo7FSilphWorkerM4Text.SafeAtLastText": [
+      {
+        "op": "far",
+        "program": "_SilphCo7FSilphWorkerM4SafeAtLastText"
+      }
+    ],
+    "SilphCo8FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo8FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FRocket1BattleText"
+      }
+    ],
+    "SilphCo8FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo8FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo8FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FRocket2BattleText"
+      }
+    ],
+    "SilphCo8FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo8FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo8FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FScientistBattleText"
+      }
+    ],
+    "SilphCo8FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FScientistEndBattleText"
+      }
+    ],
+    "SilphCo8FSilphWorkerMText.SilphIsFinishedText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FSilphWorkerMSilphIsFinishedText"
+      }
+    ],
+    "SilphCo8FSilphWorkerMText.ThanksForSavingUsText": [
+      {
+        "op": "far",
+        "program": "_SilphCo8FSilphWorkerMThanksForSavingUsText"
+      }
+    ],
+    "SilphCo9FNurseDontGiveUpText": [
+      {
+        "op": "text",
+        "text": "Don't give up!<DONE>"
+      }
+    ],
+    "SilphCo9FNurseText.DontGiveUpText": [
+      {
+        "op": "far",
+        "program": "SilphCo9FNurseDontGiveUpText"
+      }
+    ],
+    "SilphCo9FNurseText.ThankYouText": [
+      {
+        "op": "far",
+        "program": "SilphCo9FNurseThankYouText"
+      }
+    ],
+    "SilphCo9FNurseText.YouLookTiredText": [
+      {
+        "op": "far",
+        "program": "SilphCo9FNurseYouLookTiredText"
+      }
+    ],
+    "SilphCo9FNurseThankYouText": [
+      {
+        "op": "text",
+        "text": "Thank you so\nmuch!<DONE>"
+      }
+    ],
+    "SilphCo9FNurseYouLookTiredText": [
+      {
+        "op": "text",
+        "text": "You look tired!\nYou should take a\nquick nap!<PROMPT>"
+      }
+    ],
+    "SilphCo9FRocket1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FRocket1AfterBattleText"
+      }
+    ],
+    "SilphCo9FRocket1BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FRocket1BattleText"
+      }
+    ],
+    "SilphCo9FRocket1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FRocket1EndBattleText"
+      }
+    ],
+    "SilphCo9FRocket2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FRocket2AfterBattleText"
+      }
+    ],
+    "SilphCo9FRocket2BattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FRocket2BattleText"
+      }
+    ],
+    "SilphCo9FRocket2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FRocket2EndBattleText"
+      }
+    ],
+    "SilphCo9FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FScientistAfterBattleText"
+      }
+    ],
+    "SilphCo9FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FScientistBattleText"
+      }
+    ],
+    "SilphCo9FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_SilphCo9FScientistEndBattleText"
+      }
+    ],
+    "SilphCoJessieJamesText2": [
+      {
+        "op": "far",
+        "program": "_SilphCoJessieJamesText2"
+      }
+    ],
+    "SilphCoJessieJamesText3": [
+      {
+        "op": "far",
+        "program": "_SilphCoJessieJamesText3"
+      }
+    ],
+    "SilphCoJessieJamesText4": [
+      {
+        "op": "far",
+        "program": "_SilphCoJessieJamesText4"
+      },
+      {
+        "op": "asm"
       }
     ],
     "SkyAttackGlowingText": [
@@ -24051,6 +24631,128 @@
         "text": "<USER>'s\nshrouded in mist!<PROMPT>"
       }
     ],
+    "_SilphCo10FRocketAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Nice try, but the\nboardroom is up\none more floor!<DONE>"
+      }
+    ],
+    "_SilphCo10FRocketBattleText": [
+      {
+        "op": "text",
+        "text": "Welcome to the\n10F! So good of\nyou to join me!<DONE>"
+      }
+    ],
+    "_SilphCo10FRocketEndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nstunned!<PROMPT>"
+      }
+    ],
+    "_SilphCo10FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Are you satisfied\nwith beating me?\nThen go on home!<DONE>"
+      }
+    ],
+    "_SilphCo10FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "Enough of your\nsilly games!<DONE>"
+      }
+    ],
+    "_SilphCo10FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "No\ncontinues left!<PROMPT>"
+      }
+    ],
+    "_SilphCo10FSilphWorkerFImScaredText": [
+      {
+        "op": "text",
+        "text": "Waaaaa!\nI'm scared!<DONE>"
+      }
+    ],
+    "_SilphCo10FSilphWorkerFQuietAboutMyCryingText": [
+      {
+        "op": "text",
+        "text": "Please keep quiet\nabout my crying!<DONE>"
+      }
+    ],
+    "_SilphCo11FBeautyText": [
+      {
+        "op": "text",
+        "text": "SECRETARY: Thank\nyou for rescuing\nall of us!\fWe admire your\ncourage.<DONE>"
+      }
+    ],
+    "_SilphCo11FGiovanniILostAgainText": [
+      {
+        "op": "text",
+        "text": "Arrgh!!\nI lost again!?<PROMPT>"
+      }
+    ],
+    "_SilphCo11FGiovanniText": [
+      {
+        "op": "text",
+        "text": "Ah, <PLAYER>!\nSo we meet again!\fThe PRESIDENT and\nI are discussing\na vital business\nproposition.\fKeep your nose\nout of grown-up\nmatters...\for, experience a\nworld of pain!<DONE>"
+      }
+    ],
+    "_SilphCo11FGiovanniYouRuinedOurPlansText": [
+      {
+        "op": "text",
+        "text": "Blast it all!\nYou ruined our\nplans for SILPH!\fBut, TEAM ROCKET\nwill never fall!\f<PLAYER>! Never\nforget that all\nPOKéMON exist\nfor TEAM ROCKET!\fI must go, but I\nshall return!<DONE>"
+      }
+    ],
+    "_SilphCo11FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Watch your step,\nmy BOSS likes his\nPOKéMON tough!<DONE>"
+      }
+    ],
+    "_SilphCo11FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "Halt! Do you have\nan appointment\nwith my BOSS?<DONE>"
+      }
+    ],
+    "_SilphCo11FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Gaah!\nDemolished!<PROMPT>"
+      }
+    ],
+    "_SilphCo11FSilphPresidentMasterBallDescriptionText": [
+      {
+        "op": "text",
+        "text": "PRESIDENT: You\ncan't buy that\nanywhere!\fIt's our secret\nprototype MASTER\nBALL!\fIt will catch any\nPOKéMON without\nfail!\fYou should be\nquiet about using\nit, though.<DONE>"
+      }
+    ],
+    "_SilphCo11FSilphPresidentNoRoomText": [
+      {
+        "op": "text",
+        "text": "You have no\nroom for this.<DONE>"
+      }
+    ],
+    "_SilphCo11FSilphPresidentReceivedMasterBallText": [
+      {
+        "op": "text",
+        "text": "<PLAYER> got a\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_SilphCo11FSilphPresidentText": [
+      {
+        "op": "text",
+        "text": "PRESIDENT: Thank\nyou for saving\nSILPH!\fI will never\nforget you saved\nus in our moment\nof peril!\fI have to thank\nyou in some way!\fBecause I am rich,\nI can give you\nanything!\fHere, maybe this\nwill do!<PROMPT>"
+      }
+    ],
     "_SilphCo1FLinkReceptionistText": [
       {
         "op": "text",
@@ -24369,6 +25071,426 @@
       {
         "op": "text",
         "text": "TEAM ROCKET took\noff! You're our\nhero! Thank you!<DONE>"
+      }
+    ],
+    "_SilphCo6FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "No matter!\nMy brothers will\navenge me!<DONE>"
+      }
+    ],
+    "_SilphCo6FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "I am one of the 4\nROCKET BROTHERS!<DONE>"
+      }
+    ],
+    "_SilphCo6FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Flame\nout!<PROMPT>"
+      }
+    ],
+    "_SilphCo6FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If you stand for\njustice, you\nbetray evil!<DONE>"
+      }
+    ],
+    "_SilphCo6FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "You dare betray\nTEAM ROCKET?<DONE>"
+      }
+    ],
+    "_SilphCo6FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\ntraitor!<PROMPT>"
+      }
+    ],
+    "_SilphCo6FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "TIKSI BRANCH?\nIt's in Russian\nno man's land!<DONE>"
+      }
+    ],
+    "_SilphCo6FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "That rotten\nPRESIDENT!\fHe shouldn't have\nsent me to the\nTIKSI BRANCH!<DONE>"
+      }
+    ],
+    "_SilphCo6FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "Shoot!<PROMPT>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerF1HaveToMarryHimText": [
+      {
+        "op": "text",
+        "text": "I feel so sorry\nfor him, I have\nto marry him!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerF1SuchACowardText": [
+      {
+        "op": "text",
+        "text": "Look at him! He's\nsuch a coward!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerF2TeamRocketConquerWorldText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET is\ntrying to conquer\nthe world with\nPOKéMON!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerF2TeamRocketRanText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET ran\nbecause of you!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerM1BackToWorkText": [
+      {
+        "op": "text",
+        "text": "Well, better get\nback to work!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerM1TookOverTheBuildingText": [
+      {
+        "op": "text",
+        "text": "The ROCKETs came\nand took over the\nbuilding!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerM3TargetedSilphText": [
+      {
+        "op": "text",
+        "text": "They must have\ntargeted SILPH\nfor our POKéMON\nproducts.<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerM3WorkForSilphText": [
+      {
+        "op": "text",
+        "text": "Come work for\nSILPH when you\nget older!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerMHelpMePleaseText": [
+      {
+        "op": "text",
+        "text": "Oh dear, oh dear.\nHelp me please!<DONE>"
+      }
+    ],
+    "_SilphCo6FSilphWorkerMWeGotEngagedText": [
+      {
+        "op": "text",
+        "text": "We got engaged!\nHeheh!<DONE>"
+      }
+    ],
+    "_SilphCo7FRivalDefeatedText": [
+      {
+        "op": "text",
+        "text": "Oh-oh!\nSo, you are ready\nfor BOSS ROCKET!<PROMPT>"
+      }
+    ],
+    "_SilphCo7FRivalGoodLuckToYouText": [
+      {
+        "op": "text",
+        "text": "Well, <PLAYER>!\fI'm moving on up\nand ahead!\fBy checking my\nPOKéDEX, I'm\nstarting to see\nwhat's strong and\nhow they evolve!\fI'm going to the\nPOKéMON LEAGUE\nto boot out the\nELITE FOUR!\fI'll become the\nworld's most\npowerful trainer!\f<PLAYER>, well\ngood luck to you!\nDon't sweat it!\nSmell ya!<DONE>"
+      }
+    ],
+    "_SilphCo7FRivalText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: What\nkept you <PLAYER>?<DONE>"
+      }
+    ],
+    "_SilphCo7FRivalVictoryText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: How can\nI put this?\fYou're not good\nenough to play\nwith us big boys!<PROMPT>"
+      }
+    ],
+    "_SilphCo7FRivalWaitedHereText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Hahaha!\nI thought you'd\nturn up if I\nwaited here!\fI guess TEAM\nROCKET slowed you\ndown! Not that I\ncare!\fI saw you in\nSAFFRON, so I\ndecided to see if\nyou got better!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You won't find my\nBOSS by just\nscurrying around!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "Aha! I smell a\nlittle rat!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Lights\nout!<PROMPT>"
+      }
+    ],
+    "_SilphCo7FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Doesn't matter.\nMy brothers will\nrepay the favor!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "I am one of the 4\nROCKET BROTHERS!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Aack!\nBrothers, I lost!<PROMPT>"
+      }
+    ],
+    "_SilphCo7FRocket3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Go on home\nbefore my BOSS\ngets ticked off!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket3BattleText": [
+      {
+        "op": "text",
+        "text": "A child intruder?\nThat must be you!<DONE>"
+      }
+    ],
+    "_SilphCo7FRocket3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Fine!\nI lost!<PROMPT>"
+      }
+    ],
+    "_SilphCo7FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Despite your age,\nyou are a skilled\ntrainer!<DONE>"
+      }
+    ],
+    "_SilphCo7FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "Heheh!\fYou mistook me for\na SILPH worker?<DONE>"
+      }
+    ],
+    "_SilphCo7FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\ndone!<PROMPT>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM1HaveThisPokemonText": [
+      {
+        "op": "text",
+        "text": "Oh! Hi! You're\nnot a ROCKET! You\ncame to save us?\nWhy, thank you!\fI want you to\nhave this POKéMON\nfor saving us.<PROMPT>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM1IsOurPresidentOkText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET's\nBOSS went to the\nboardroom! Is our\nPRESIDENT OK?<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM1LaprasDescriptionText": [
+      {
+        "op": "text",
+        "text": "It's LAPRAS. It's\nvery intelligent.\fWe kept it in our\nlab, but it will\nbe much better\noff with you!\fI think you will\nbe a good trainer\nfor LAPRAS!\fIt's a good\nswimmer. It'll\ngive you a lift!<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM1SavedText": [
+      {
+        "op": "text",
+        "text": "Saved at last!\nThank you!<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM2AfterTheMasterBallText": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET was\nafter the MASTER\nBALL which will\ncatch any POKéMON!<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM2CancelledMasterBallText": [
+      {
+        "op": "text",
+        "text": "We canceled the\nMASTER BALL\nproject because\nof TEAM ROCKET.<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM3ItWouldBeBadText": [
+      {
+        "op": "text",
+        "text": "It would be bad\nif TEAM ROCKET\ntook over SILPH\nor our POKéMON!<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM3YouChasedOffTeamRocketText": [
+      {
+        "op": "text",
+        "text": "Wow! You chased\noff TEAM ROCKET\nall by yourself?<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM4ItsReallyDangerousHereText": [
+      {
+        "op": "text",
+        "text": "You! It's really\ndangerous here!\nYou came to save\nme? You can't!<DONE>"
+      }
+    ],
+    "_SilphCo7FSilphWorkerM4SafeAtLastText": [
+      {
+        "op": "text",
+        "text": "Safe at last!\nOh thank you!<DONE>"
+      }
+    ],
+    "_SilphCo8FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If you don't turn\nback, I'll call\nfor backup!<DONE>"
+      }
+    ],
+    "_SilphCo8FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "That's as far as\nyou'll go!<DONE>"
+      }
+    ],
+    "_SilphCo8FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Not\nenough grit!<PROMPT>"
+      }
+    ],
+    "_SilphCo8FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'll leave you up\nto my brothers!<DONE>"
+      }
+    ],
+    "_SilphCo8FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "I am one of the 4\nROCKET BROTHERS!<DONE>"
+      }
+    ],
+    "_SilphCo8FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Whoo!\nOh brothers!<PROMPT>"
+      }
+    ],
+    "_SilphCo8FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "So, what do you\nthink of SILPH\nBUILDING's maze?<DONE>"
+      }
+    ],
+    "_SilphCo8FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "You're causing us\nproblems!<DONE>"
+      }
+    ],
+    "_SilphCo8FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "Huh?\nI lost?<PROMPT>"
+      }
+    ],
+    "_SilphCo8FSilphWorkerMSilphIsFinishedText": [
+      {
+        "op": "text",
+        "text": "I wonder if SILPH\nis finished...<DONE>"
+      }
+    ],
+    "_SilphCo8FSilphWorkerMThanksForSavingUsText": [
+      {
+        "op": "text",
+        "text": "Thanks for saving\nus!<DONE>"
+      }
+    ],
+    "_SilphCo9FRocket1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If I had started\nas a trainer at\nyour age...<DONE>"
+      }
+    ],
+    "_SilphCo9FRocket1BattleText": [
+      {
+        "op": "text",
+        "text": "Your POKéMON seem\nto adore you, kid!<DONE>"
+      }
+    ],
+    "_SilphCo9FRocket1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ghaaah!<PROMPT>"
+      }
+    ],
+    "_SilphCo9FRocket2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My brothers will\navenge me!<DONE>"
+      }
+    ],
+    "_SilphCo9FRocket2BattleText": [
+      {
+        "op": "text",
+        "text": "I am one of the 4\nROCKET BROTHERS!<DONE>"
+      }
+    ],
+    "_SilphCo9FRocket2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Warg!\nBrothers, I lost!<PROMPT>"
+      }
+    ],
+    "_SilphCo9FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Exploiting weak\nspots does work!\nThink about\nelement types!<DONE>"
+      }
+    ],
+    "_SilphCo9FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "Your POKéMON have\nweak points! I\ncan nail them!<DONE>"
+      }
+    ],
+    "_SilphCo9FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "You\nhammered me!<PROMPT>"
+      }
+    ],
+    "_SilphCoJessieJamesText1": [
+      {
+        "op": "text",
+        "text": "Hold it right\nthere, brat!"
+      }
+    ],
+    "_SilphCoJessieJamesText2": [
+      {
+        "op": "text",
+        "text": "Our BOSS is in a\nmeeting!\fYou better not\ndisturb him!<DONE>"
+      }
+    ],
+    "_SilphCoJessieJamesText3": [
+      {
+        "op": "text",
+        "text": "Like\nalways...<PROMPT>"
+      }
+    ],
+    "_SilphCoJessieJamesText4": [
+      {
+        "op": "text",
+        "text": "TEAM ROCKET, blast\noff at the speed\nof light!\fAgain..."
       }
     ],
     "_SkyAttackGlowingText": [
@@ -29467,6 +30589,182 @@
       {
         "call": "text",
         "program": "SilphCo5FPokemonReport3Text"
+      }
+    ],
+    "SilphCo6F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo7F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "printText",
+        "program": "SilphCo7FRivalText.Text"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo7FRivalWaitedHereText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo7FRivalDefeatedText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo7FRivalGoodLuckToYouText"
+      }
+    ],
+    "SilphCo8F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo9F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo10F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "SilphCo11F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo11FBeautyText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo11FGiovanniText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo11FJessieJamesText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo11FJessieJamesText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo11FGiovanniYouRuinedOurPlansText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCo11FJessieJamesText"
+      },
+      {
+        "call": "text",
+        "program": "SilphCoJessieJamesText2"
+      },
+      {
+        "call": "text",
+        "program": "SilphCoJessieJamesText4"
+      }
+    ],
+    "SilphCoElevator_TextPointers": [
+      {
+        "call": "handler"
       }
     ],
     "CeladonMansion1F_TextPointers": [

@@ -8,6 +8,7 @@ import type { WalkingPoisonEvent } from './overworld/walking_poison';
 import * as audio from './audio';
 import { clear, drawSprite, loadSprite, withOverworldObjectPalette } from './renderer';
 import { getPaletteColors } from './renderer/palettes';
+import { FADE_TO_WHITE } from './overworld/gb_fade';
 import { setBattleAndStartSavedMenuItem } from './list_state';
 import { getTrainerClass } from './battle';
 import { disablePikachuFollowing } from './pikachu/pikachu_following';
@@ -441,16 +442,19 @@ it('keeps the whole Escape Rope spin dark, starts its fade with lit registers, a
   live.mapPalOffset = 6; live.loadMapPalette();
   live.beginEscapeRope();
   let sawFadeOut = false;
+  let fadeOutFrames = 0;
   for (let frame = 0; frame < 1200 && host.state !== 'overworld'; frame++) {
     if (live.escapeRope?.phase === 'fadeOut') {
       sawFadeOut = true;
-      expect(live.mapPaletteRegisters).toEqual({ rBGP: 0xe4, rOBP0: 0xd0, rOBP1: 0xf8 });
       clear(); live.renderEscapeRopeScene();
+      const elapsed = ++fadeOutFrames;
+      const [rBGP, rOBP0, rOBP1] = FADE_TO_WHITE[Math.floor((elapsed - 1) / 8)]!;
+      expect(live.mapPaletteRegisters).toEqual({ rBGP, rOBP0, rOBP1 });
       const cave = getPaletteColors('CAVE');
       const seen = new Set<string>();
       for (let i = 0; i < output.pixels.length; i += 4) seen.add(output.pixels.subarray(i, i + 3).join(','));
-      expect(seen.has(cave[0].join(','))).toBe(true);
-      expect(seen.has(cave[1].join(','))).toBe(true);
+      const caveShades = [0, 1, 2, 3].filter(shade => seen.has(cave[shade]!.join(',')));
+      expect(caveShades).toEqual(elapsed <= 8 ? [0, 1, 2] : elapsed <= 16 ? [0, 1] : [0]);
     } else if (live.escapeRope?.phase === 'exitSpin') {
       expect(live.mapPaletteRegisters).toEqual({ rBGP: 0xfe, rOBP0: 0xfe, rOBP1: 0xf8 });
     }

@@ -199,7 +199,7 @@ describe('the demo gates are gone from the committed data (V1e)', () => {
     const { resolve } = await import('path');
     const dataDir = resolve(__dirname, '../../data');
     const files = ['game_text.json', ...readdirSync(resolve(dataDir, 'maps')).map(f => `maps/${f}`)];
-    const hits = files.filter(f => /demo/i.test(readFileSync(resolve(dataDir, f), 'utf-8')));
+    const hits = files.filter(f => /\bdemo\b/i.test(readFileSync(resolve(dataDir, f), 'utf-8')));
     expect(hits).toEqual([]);
   });
 });

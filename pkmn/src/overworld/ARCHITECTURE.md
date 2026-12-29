@@ -559,6 +559,12 @@ Ordinary warps use the cartridge black fade-out, then reveal the loaded map at f
 - The ordinary warp input lock starts after map loading. Its 30 serviced-frame count accounts for the three palette-command service frames and four player graphics-copy frames in the remaining 23. Those load frames themselves stay with J2. The counter is separate from `wJoyIgnore` and masks real input without losing raw button history.
 - `handleWarpLoad()` remains a map-state load only. Unknown `UnknownMap_*` destinations leave the source map in control with no entry scripts, music request, or input lock.
 
+Warp pads and the white field-warp fades use the Yellow animation path (`home/overworld.asm:480-517`, `engine/overworld/player_animations.asm:1-124`):
+- `GameMap.isWarpPad(tileX, tileY)` checks the player's lower-left tile (`tileY + 1`): FACILITY `$20` and INTERIOR `$55`. It has no map or coordinate exceptions; FACILITY `$11` and CAVERN `$22` remain holes. The 19 extracted Silph pads and their eight reciprocal working pairs are exercised through the live controller in `main_warp_pad.test.ts`.
+- The pad's own warp reuses `EscapeRopeAnimation` in `escape_rope` state. Its finishing step immediately begins the 16-pixel rise and `teleport_exit1`; the next rises are two frames apart. The retained outgoing capture has the people but omits the off-screen player and hidden Pikachu; the map view under it is captured again for every render, as in the black fade, so water and flowers keep moving. The palette triples are `[0x90,0x80,0x90]`, `[0x40,0x40,0x40]`, `[0,0,0]`, held eight frames each. On the 24th tick the state is already `load`, so the retained fade registers cover 23 frames and solid white covers the load frame. `render()` lays `fadeAlpha` over every state, so `tickEscapeRope` sets it only for the solid white, never during a fade; and nothing is drawn under the solid white, because while the load runs the old map's tiles are already paired with the new map's palette (`remapBgShades` would throw). `main_warp_pad.test.ts` draws and checks every retained fade frame.
+- After loading, a pad has 12 white ticks, then the three `[0x40,0x40,0x40]`, `[0x90,0x80,0x90]`, `[0xe4,0xd0,0xe0]` palettes for eight frames each. The incoming capture has no actor sprites: no one has a picture before `EnterMap`'s second `UpdateSprites`. The fall begins on fade-in frame 25, plays `teleport_enter1` with its first step, then `teleport_enter2` with the last. Pad landing restores the approach facing and Pikachu on the player's tile. `main_warp_pad.test.ts` checks the T+32..78 trace, the landing's one `updateSprites`, and `BIT_NO_BATTLES` clearing. Missing destinations restore the source-facing, image override, Pikachu location/visibility and palette, and return control with no music request.
+- Ordinary Escape Rope, Dig and Teleport keep their departure spin and 10-frame wait. Their white fades now use the exact palette triples above through retained actor captures. The first fall is on fade-in frame 25 because `EnterMapAnim` plays `teleport_enter1` after `GBFadeInFromWhite` finishes. `escape_rope_animation.test.ts` pins the class timing and `main_map_palette.test.ts` checks the registers after each draw.
+
 Walking across a map edge has no fade. D1 checkpoint-04 (`map_palette.ts`, note 287 §15) keeps the saved map selector
 (`wMapPalOffset`, 0/6) separate from the displayed BGP/OBP registers. `LoadGBPal` runs before each overworld pass
 and after text closes. Outside→Rock Tunnel 1F sets 6 at tick 0, starts the ordinary 32-frame fade without its door
@@ -617,6 +623,27 @@ two-transition `battle_transitions.ts` is gone.
   trash-can roll therefore runs after all three moves and blackout. Bicycle riding continues
   through departure and dismounts on arrival. Neither field move heals or changes money;
   the bag still waits 30 frames and consumes one Escape Rope.
+- On a warp pad, Escape Rope and Dig use the same class with the five prelude ticks intact;
+  tick five starts the rise and `teleport_exit1`. The pad path skips music fade/stop, the
+  exit spin and the extra 10-frame wait. Dig still suppresses sprites for its two setup
+  frames. Its town landing remains the ordinary 32-white-frame path with the entry spin;
+  the Silph song continues until one `playDefaultMapMusic` call, with no `updateMusic6Times`
+  pass. `main_warp_pad.test.ts` checks the sound/music trace and control return for Escape
+  Rope and Dig, then checks the ordinary departure one square off the pad.
+- `handleOverworldAction` recognizes a pad only from the lower-left tile and routes it
+  through the shared animation. `handleWarpLoad` can omit the queued map-music request for
+  this path. A pad's landing then runs the rest of `EnterMap`: it clears `BIT_NO_BATTLES`, does the
+  bike/surf and NPC-facing steps, and calls `updateSprites` once (see the next entry);
+  `justWarped` remains set. Missing destinations do not run the landing branch, leave the
+  song untouched and restore control on the source pad. The eleven failed pads, including
+  save/CONTINUE and step-off, are checked item by item in `main_warp_pad.test.ts`.
+- **When people first appear after an arrival.** A sprite's first `UpdateSprites` only initialises it and leaves it
+  invisible (`InitializeSpriteStatus`, `movement.asm:397-409`); the second gives it a picture. The `Npc` constructor
+  stands in for the first. An ordinary warp's `EnterMap` calls `UpdateSprites` once (`home/overworld.asm:36`), so the port
+  must **not** call `updateSprites` as the black ends: on the stairs into 5F nobody is on screen until the doors have
+  redrawn. A pad, the Escape Rope, DIG, TELEPORT and FLY call it twice (`:23` and `:36`), so a pad's landing calls the
+  port's `updateSprites` once, and 5F's people are there before its doors redraw. The other four still lack that call
+  (backlog, J2). `main_warp_pad.test.ts` checks both arrivals.
 - **A warp to a map that isn't extracted** fails gracefully: the player stays put (see
   the Diglett's Cave entrance before V4). Before the catch, `performWarpLoad` selects the destination palette and reloads the text border; on failure it restores the captured active palette and awaits `reloadBorderTiles` before returning null (V4 checkpoint-02). That is the port's missing-map support, used by DiglettsCaveRoute11's two Route11 exits. **A connection to one would hang**, because
   `performMapConnection` doesn't catch the load error — so the extractor never emits one.
@@ -754,7 +781,7 @@ Beyond `load()`, `render()`, `isWalkable()`, and the getters (`width`, `height`,
 | `simulated_joypad.ts` | — | Raw RLE decoding, PewterGuys prefix overwrite, backwards input and independent NPC encoding (V2b CP2). Pure |
 | `sprite_collision.ts` | — | Screen basis, collision mask, screen edge, sprite in front, the Pikachu counter rule (A6c, pure) |
 | `sprites.ts` | — | `spriteTable()`, `updateSprites()` in slot order, `recordStepForPikachu()` (A6a, A6c) |
-| `ui_entry.ts` | — | A text box or menu opening over the map: `overworldUiOpen()`, `UiEntry`, `fontLoadedUpdateSprites()` (DisplayTextIDInit's UpdateSprites; A6c review R-2). Each NPC's picture takes its live facing there too (`Npc.fontLoadedUpdate`), so a script's `faceNpc` with `write: 'live'` shows when the box opens |
+| `ui_entry.ts` | — | A text box or menu opening over the map: `overworldUiOpen()`, `UiEntry`, `fontLoadedUpdateSprites()` (DisplayTextIDInit's UpdateSprites; A6c review R-2). Each NPC in the window gets its picture there too, with its live facing (`Npc.fontLoadedUpdate`), so a script's `faceNpc` with `write: 'live'` shows when the box opens, and so does someone the player's last step brought into view (note 398 §28.2) |
 | `sprite_visibility.ts` | — | The sprite window, NPC and Pikachu UI footprints (`spriteCovered`, `pikachuCovered`), the image latch |
 | `player.ts` | — | Player input, collision, rendering; movement via `PlayerWalk` |
 | `npc.ts` | — | NPC sprites, dialogue, trainer detection, the beaten-trainer hook; movement via `NpcWalk` |
@@ -923,7 +950,7 @@ Giovanni's text handler starts his evil meet tune after the opening text and bef
 
 `RocketHideoutElevator` (`$CB`) rewrites both return mats from `warpOrigin` on entry. Its rows select B1F warp index 4, B2F index 4 and B4F index 2; Hideout rides use a 12-frame shake prelude while Celadon's elevator keeps its nine-frame prelude. The selected rows land on (25,19) in B1F/B2F or (25,15) in B4F. Walking back out without a ride returns to the exact entering door mat on each floor. The shake requests `collision` and `safari_zone_pa` from bank `$02`.
 
-The eight B4F toggle rows are inserted at global index `$85`. A save row count distinguishes the current 239-row layout from pre-06a 231-row saves; migration shifts old indices `$85` and above by eight and initializes the inserted B4F flags from their ROM defaults. The 32-byte flag storage stays the same size.
+The eight B4F toggle rows are inserted at global index `$85`. A save row count distinguishes the current 239-row layout from pre-06a 231-row saves; migration shifts old indices `$85` and above by eight and initializes the inserted B4F flags from their ROM defaults. `repairTwiceMigratedFlags` then undoes a second conversion of the same save (note 398 §28): it hid Silph Co 2F's scientists, 3F's scientist and 3F's HYPER POTION. The 32-byte flag storage stays the same size.
 
 ## Route 12 (E1 checkpoint-03/04)
 
@@ -1011,3 +1038,9 @@ The map extractor now names Saffron City and its Pokecenter, Mart, Pidgey House 
 `silph_co_doors.ts` is the single table for the nine doors on 2F through 5F: map, block coordinates, closed block, event flag and every interaction square. `handleInteraction` checks that table before using the CARD KEY, clears only the player's current moving direction, keeps the key, shows the success text and redraws the opened block. `soundAfter` plays GO_INSIDE after the final visible redraw frame; off-view block replacement plays it immediately.
 
 The map callback consumes the opened door on the next loaded-map pass, sets only its flag and queues the still-locked doors for that floor in table order. It redraws in-view doors one at a time and replaces off-view blocks immediately. Battle-loss passes skip the callback, preserving the blackout path. Closing a menu does not rerun the callback, the Trainer Card included. 1F has no CARD KEY door callback. Arrival redraw ranges and the back-to-back pass spacing are covered through `main.ts` in `main_silph.test.ts`; table/data and command tests live in `silph_co.test.ts`.
+
+G1 checkpoint-03 adds the extracted 6F-10F object and warp rows, and appends the ten upper-floor doors to this same table without changing the callback. The ordinary trainer loop covers all fifteen new header trainers. 7F checks `(3,2)` and `(3,3)` before `trainerMapScript`; its three map-script states own the rival's approach, RIVAL2 battle, post-win walk and HideObject, while a loss to him resets to state 0 with the object visible. A loss to one of the floor's ordinary trainers is in script 2 and goes through `trainerMapScript`, like every other floor's. The shared Silph elevator config rewrites both mats. `main_silph_upper.test.ts` drives the stair route, trainers, pickups, rival and elevator through `main.ts`; `overworld/silph_co.test.ts` pins the extracted object and door rows and `elevator.test.ts` checks every elevator row and landing.
+
+G1 checkpoint-04 adds 11F as map 179 and the last row of `SILPH_CO_DOORS`. That door opens to block `$03` (the row's `openBlock`; `$0e` when absent), and only on 11F does tile `$5e` count as a CARD KEY door. `silph_co_11f.ts` follows `SilphCo11F_ScriptPointers` one pass at a time, as `silph_co_7f.ts` does: a state that waits for a walk returns `null` until it ends. One long script with `moveNpc`, `restNpc` or a leading `joyIgnore` runs 4 to 10 frames late here. The default state checks Jessie & James first, then `EVENT_782`, then Giovanni's flag and his two squares, then the trainer header. `EVENT_782` stays set after a loss to the pair, so ROCKET 40 ignores the player until they are beaten; that is the cartridge. Giovanni's win hides the 41 rows of `SilphCo11FTeamRocketLeavesScript` and shows Saffron's six townspeople, in its order. `main_silph_11f.test.ts` holds the frame tables for both scenes, the losses, the aftermath and the walk from 7F's pad.
+
+`OverworldState.standingOnWarp` (`BIT_STANDING_ON_WARP`) is saved, because `wMovementFlags` is inside the cartridge's saved block: after CONTINUE on a mat, holding its exit walks straight out. Saves without the field load it as `false`. `main_silph_11f.test.ts` checks four mats.

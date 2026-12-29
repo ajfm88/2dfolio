@@ -47,8 +47,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 172 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(172); // G1 checkpoint-02a adds 28 visible people and objects.
+it('every NPC of all 179 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(179); // G1 checkpoint-04 adds SilphCo11F.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +60,7 @@ it('every NPC of all 172 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(701); // G1 checkpoint-02a adds 28 visible people and objects.
+  expect(npcs).toBe(742); // G1 checkpoint-04 adds six SilphCo11F people.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -99,7 +99,7 @@ it('each current-map toggle row finds its object by objectId', () => {
       (npc ? found : missing).push(`${map.name}:${toggles.states[i].object}${npc ? `=${npc.id}` : ''}`);
     }
   }
-  expect(missing).toEqual(['SaffronCity:15']); // Yellow keeps Rocket 9's toggle row but has no object.
+  expect(missing.sort()).toEqual(['SaffronCity:15', 'SilphCo7F:12']); // Yellow keeps these unused toggle rows without objects.
   expect(found.sort()).toEqual([
     'BillsHouse:1=bill_pokemon', 'BillsHouse:2=bill1', 'BillsHouse:3=bill2',
     'BluesHouse:1=daisy', 'BluesHouse:2=daisy_walking', 'BluesHouse:3=town_map',
@@ -145,6 +145,14 @@ it('each current-map toggle row finds its object by objectId', () => {
     'SilphCo4F:5=full_heal', 'SilphCo4F:6=max_revive', 'SilphCo4F:7=escape_rope',
     'SilphCo5F:2=rocket1', 'SilphCo5F:3=scientist', 'SilphCo5F:4=rocker', 'SilphCo5F:5=rocket2',
     'SilphCo5F:6=tm_take_down', 'SilphCo5F:7=protein', 'SilphCo5F:8=card_key',
+    'SilphCo6F:6=rocket1', 'SilphCo6F:7=scientist', 'SilphCo6F:8=rocket2', 'SilphCo6F:9=hp_up', 'SilphCo6F:10=x_accuracy',
+    'SilphCo7F:5=rocket1', 'SilphCo7F:6=scientist', 'SilphCo7F:7=rocket2', 'SilphCo7F:8=rocket3', 'SilphCo7F:9=rival',
+    'SilphCo7F:10=calcium', 'SilphCo7F:11=tm_swords_dance',
+    'SilphCo8F:2=rocket1', 'SilphCo8F:3=scientist', 'SilphCo8F:4=rocket2',
+    'SilphCo9F:2=rocket1', 'SilphCo9F:3=scientist', 'SilphCo9F:4=rocket2',
+    'SilphCo10F:1=rocket', 'SilphCo10F:2=scientist', 'SilphCo10F:3=silph_worker_f',
+    'SilphCo10F:4=tm_earthquake', 'SilphCo10F:5=rare_candy', 'SilphCo10F:6=carbos',
+    'SilphCo11F:3=giovanni', 'SilphCo11F:4=james', 'SilphCo11F:5=rocket', 'SilphCo11F:6=jessie',
     'WardensHouse:2=rare_candy',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',
     'ViridianForest:7=potion1', 'ViridianForest:8=potion2', 'ViridianForest:9=poke_ball',

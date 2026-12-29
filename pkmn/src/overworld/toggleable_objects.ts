@@ -30,6 +30,11 @@ export const TOGGLE = {
   GAME_CORNER_ROCKET: 0x46,
   WARDENS_HOUSE_ITEM: 0x47,
   SILPH_CO_1F_RECEPTIONIST: 0x4c,
+  SILPH_CO_11F_1: 0xbb,
+  SILPH_CO_11F_JAMES: 0xbc,
+  SILPH_CO_11F_2: 0xbd,
+  SILPH_CO_11F_JESSIE: 0xbe,
+  SILPH_CO_7F_RIVAL: 0xab,
   CELADON_MANSION_EEVEE_GIFT: 0x45,
   SS_ANNE_2F_RIVAL: 0x73,
   ROUTE_12_SNORLAX: 0x1e,
@@ -191,6 +196,24 @@ export function restoreToggleableObjectFlags(saved: readonly number[], savedCoun
     write(migrated, newIndex, test(savedBytes, oldIndex));
   }
   flags.set(migrated);
+}
+
+/** Migration, not cartridge behaviour: a save whose flags went through the 231-row conversion above twice (they were
+ *  already in the 239-row layout, but the save had no count). New Game's marks for B4F's James, Jessie, SILPH SCOPE
+ *  and LIFT KEY then landed eight rows later, on Silph Co 2F's two scientists, 3F's scientist and its HYPER POTION,
+ *  and every row after the Safari Zone's moved by eight too. Those last rows, all of them exactly so, are the sign:
+ *  no play makes them. Runs on the live flags, after restoreToggleableObjectFlags. */
+export function repairTwiceMigratedFlags(hasFlag: (flag: string) => boolean): void {
+  const newGame = initial();
+  const first = TOGGLE.SAFARI_ZONE_CENTER_ITEM + 1;
+  const count = getToggleableObjectCount();
+  for (let index = first; index < count; index++) {
+    if (test(flags, index) !== test(newGame, index - 8)) return;
+  }
+  for (let index = first; index < count; index++) write(flags, index, test(newGame, index));
+  // The scientists were never there to fight, and leave with the others once Giovanni is beaten. The item was never there to take.
+  for (const scientist of [0x8e, 0x8f, 0x93]) write(flags, scientist, hasFlag('EVENT_BEAT_SILPH_CO_GIOVANNI'));
+  write(flags, 0x94, false);
 }
 
 /** Saves made before checkpoint-03b keep hidden objects as `Map:npcId` keys (A1b). Each key's toggle index. */

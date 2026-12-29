@@ -38,6 +38,9 @@ describe('TOGGLE constants', () => {
       PALLET_TOWN_OAK: ['PalletTown', 1], LYING_OLD_MAN: ['ViridianCity', 5], OLD_MAN_1: ['ViridianCity', 7],
       OLD_MAN_2: ['ViridianCity', 8], MUSEUM_GUY: ['PewterCity', 3], GYM_GUY: ['PewterCity', 5],
       SILPH_CO_1F_RECEPTIONIST: ['SilphCo1F', 1],
+      SILPH_CO_11F_1: ['SilphCo11F', 3], SILPH_CO_11F_JAMES: ['SilphCo11F', 4],
+      SILPH_CO_11F_2: ['SilphCo11F', 5], SILPH_CO_11F_JESSIE: ['SilphCo11F', 6],
+      SILPH_CO_7F_RIVAL: ['SilphCo7F', 9],
       CERULEAN_RIVAL: ['CeruleanCity', 1], CERULEAN_ROCKET: ['CeruleanCity', 2],
       CERULEAN_GUARD_1: ['CeruleanCity', 6], CERULEAN_CAVE_GUY: ['CeruleanCity', 10],
       CERULEAN_GUARD_2: ['CeruleanCity', 11],
@@ -169,12 +172,16 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
       { object: 5, index: 0x88 }, { object: 6, index: 0x89 }, { object: 7, index: 0x8a },
       { object: 8, index: 0x8b }, { object: 9, index: 0x8c },
     ]);
+    expect(toggleableObjectList('SilphCo11F')).toEqual([
+      { object: 3, index: 0xbb }, { object: 4, index: 0xbc }, { object: 5, index: 0xbd }, { object: 6, index: 0xbe },
+    ]);
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
       'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
-      'SaffronCity', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F', 'ViridianCity', 'ViridianForest', 'WardensHouse']);
+      'SaffronCity', 'SilphCo10F', 'SilphCo11F', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
+      'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'ViridianCity', 'ViridianForest', 'WardensHouse']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(140);
+      + toggleableObjectList('PokemonTower7F').length).toBe(169); // G1 checkpoint-04: four 11F rows (165 -> 169)
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route12')).toEqual([
@@ -361,7 +368,13 @@ describe('older saves (migration)', () => {
       'SilphCo2F:silph_worker_f', 'SilphCo2F:scientist1', 'SilphCo2F:scientist2', 'SilphCo2F:rocket1', 'SilphCo2F:rocket2',
       'SilphCo3F:rocket', 'SilphCo3F:scientist', 'SilphCo3F:hyper_potion',
       'SilphCo4F:rocket1', 'SilphCo4F:scientist', 'SilphCo4F:rocket2', 'SilphCo4F:full_heal', 'SilphCo4F:max_revive', 'SilphCo4F:escape_rope',
-      'SilphCo5F:rocket1', 'SilphCo5F:scientist', 'SilphCo5F:rocker', 'SilphCo5F:rocket2', 'SilphCo5F:tm_take_down', 'SilphCo5F:protein', 'SilphCo5F:card_key'); // New Silph maps were absent from old hiddenObjects saves.
+      'SilphCo5F:rocket1', 'SilphCo5F:scientist', 'SilphCo5F:rocker', 'SilphCo5F:rocket2', 'SilphCo5F:tm_take_down', 'SilphCo5F:protein', 'SilphCo5F:card_key',
+      'SilphCo6F:rocket1', 'SilphCo6F:scientist', 'SilphCo6F:rocket2', 'SilphCo6F:hp_up', 'SilphCo6F:x_accuracy',
+      'SilphCo7F:rocket1', 'SilphCo7F:scientist', 'SilphCo7F:rocket2', 'SilphCo7F:rocket3', 'SilphCo7F:rival', 'SilphCo7F:calcium', 'SilphCo7F:tm_swords_dance',
+      'SilphCo8F:rocket1', 'SilphCo8F:scientist', 'SilphCo8F:rocket2',
+      'SilphCo9F:rocket1', 'SilphCo9F:scientist', 'SilphCo9F:rocket2',
+      'SilphCo10F:rocket', 'SilphCo10F:scientist', 'SilphCo10F:silph_worker_f', 'SilphCo10F:tm_earthquake', 'SilphCo10F:rare_candy', 'SilphCo10F:carbos',
+      'SilphCo11F:giovanni', 'SilphCo11F:james', 'SilphCo11F:rocket', 'SilphCo11F:jessie'); // New Silph maps were absent from old hiddenObjects saves.
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

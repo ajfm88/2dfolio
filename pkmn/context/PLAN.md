@@ -207,7 +207,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 
 | ID | Slice | Verify |
 |---|---|---|
-| G1 ⬜ | **Silph Co** (plan: note 398, DECISIONS #222; 01 Saffron City, 02 Silph Co 1F–5F with the CARD KEY doors and warp pads, 03 6F–10F and the elevator, 04 11F and the aftermath, 05 the walkthrough) — Saffron City + buildings (guards cleared), Silph Co all 11 floors: Card Key, warp tiles, Rockets, Rival, Giovanni → Master Ball + Lapras gift | navigate warp tiles; beat Rival + Giovanni → Master Ball; talk NPC → Lapras |
+| G1 ✅ | **Silph Co** (done 2026-12-28, DECISIONS #223; plan: note 398, DECISIONS #222; 01 Saffron City, 02 Silph Co 1F–5F with the CARD KEY doors and warp pads, 03 6F–10F and the elevator, 04 11F and the aftermath, 05 the walkthrough) — Saffron City + buildings (guards cleared), Silph Co all 11 floors: Card Key, warp tiles, Rockets, Rival, Giovanni → Master Ball + Lapras gift | navigate warp tiles; beat Rival + Giovanni → Master Ball; talk NPC → Lapras |
 | G2 ⬜ | **Sabrina + Fighting Dojo** — Sabrina's Gym (teleporter puzzle), Marsh Badge + TM46; Fighting Dojo (5 trainers, Hitmonlee/Hitmonchan choice); Copycat → Poke Doll trade | navigate teleporters; beat Sabrina; choose fighting Pokemon |
 
 ## Phase H — Sea Routes + Cinnabar (2 slices)

@@ -465,5 +465,6 @@ it.each(['out', 'in'] as const)('a script GB fade (%s) still draws its own four 
     expect(colorAt(x, y), `${direction} step ${step}`).toEqual([...player.palette[(obp0 >> 2) & 3], 255]);
     for (let frame = 0; frame < 8; frame++) await drive();
   }
-  expect(live.renderScriptGbFade()).toBe(false);
+  expect(live.renderScriptGbFade()).toBe(direction === 'out');
+  if (direction === 'out') expect(colorAt(x, y)).toEqual([...player.palette[3]!, 255]);
 });
