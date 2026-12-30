@@ -113,6 +113,10 @@ const MAP_PALETTE: Record<string, string> = {
 
   // Routes
   Route1: 'ROUTE',
+  // H1 checkpoint-01: routes and BEACH_HOUSE all use PAL_ROUTE.
+  Route19: 'ROUTE',
+  Route20: 'ROUTE',
+  SummerBeachHouse: 'ROUTE',
 
   // Viridian City area
   ViridianCity: 'VIRIDIAN',
@@ -174,6 +178,10 @@ const MAP_PALETTE: Record<string, string> = {
   SaffronMart: 'SAFFRON',
   SaffronPidgeyHouse: 'SAFFRON',
   MrPsychicsHouse: 'SAFFRON',
+  CopycatsHouse1F: 'SAFFRON',
+  CopycatsHouse2F: 'SAFFRON',
+  FightingDojo: 'SAFFRON',
+  SaffronGym: 'SAFFRON',
   SilphCo1F: 'SAFFRON',
   SilphCo2F: 'SAFFRON',
   SilphCo3F: 'SAFFRON',

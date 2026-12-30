@@ -61,11 +61,15 @@ describe('static/ export: asset keys', () => {
   // F1 checkpoint-04a adds maps/Route17.json (+1); 04b adds Route18 and both gate floors (+3).
   // F1 checkpoint-05 adds FuchsiaGym (+1); F2 checkpoint-01/02 add the Safari maps and checkpoint-03 adds WardensHouse.
   // G1 checkpoint-01 adds Saffron (477 -> 482); checkpoint-02a adds five Silph Co maps; checkpoint-03 adds six.
+  // G2 checkpoint-01 adds CopycatsHouse1F, CopycatsHouse2F and FightingDojo (+3).
+  // H1 checkpoint-01 adds maps/Route19, Route20 and SummerBeachHouse (+3).
   it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 494 : 493);
+    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 502 : 501);
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
+    for (const name of ['Route19', 'Route20', 'SummerBeachHouse'])
+      expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     expect(extracted.jsonData).toHaveProperty('maps/Daycare.json');
     expect(extracted.jsonData).toHaveProperty('maps/CeladonGym.json');
     expect(extracted.jsonData).toHaveProperty('maps/FuchsiaGym.json');
@@ -73,6 +77,10 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('maps/Route16FlyHouse.json');
     for (const name of ['SaffronCity', 'SaffronPokecenter', 'SaffronMart', 'SaffronPidgeyHouse', 'MrPsychicsHouse'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
+    for (const name of ['CopycatsHouse1F', 'CopycatsHouse2F', 'FightingDojo'])
+      expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
+    expect(extracted.jsonData).toHaveProperty('maps/SaffronGym.json');
+    expect(extracted.jsonData).toHaveProperty('audio/sfx/ball_poof_noise.json');
     for (const name of ['SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);
     for (const name of ['SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'SilphCoElevator'])
@@ -149,7 +157,7 @@ describe('static/ export: asset keys', () => {
     expect(extracted.jsonData).toHaveProperty('audio/sfx/healing_machine.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/shrink.json');
     expect(extracted.jsonData).toHaveProperty('audio/sfx/run.json');
-    for (const name of ['level_up', 'faint_fall', 'faint_thud', 'damage', 'not_very_effective', 'super_effective', 'trainer_appeared', 'ball_poof'])
+    for (const name of ['level_up', 'faint_fall', 'faint_thud', 'damage', 'not_very_effective', 'super_effective', 'trainer_appeared', 'ball_poof', 'ball_poof_noise'])
       expect(extracted.jsonData).toHaveProperty(`audio/sfx/${name}.json`);
     for (const name of ['PewterCity', 'PewterPokecenter', 'PewterMart', 'PewterNidoranHouse', 'PewterSpeechHouse'])
       expect(extracted.jsonData).toHaveProperty(`maps/${name}.json`);

@@ -23,8 +23,9 @@ export class RasterCanvas {
     clearRect: (x: number, y: number, w: number, h: number): void => { this.rect(x, y, w, h, [0, 0, 0, 0]); },
     fillRect: (x: number, y: number, w: number, h: number): void => {
       const fill = this.context.fillStyle;
-      const rgb = fill.startsWith('#') ? [1, 3, 5].map(offset => parseInt(fill.slice(offset, offset + 2), 16))
-        : fill.match(/\d+/g)!.map(Number);
+      const rgb = fill === 'white' ? [255, 255, 255]
+        : fill.startsWith('#') ? [1, 3, 5].map(offset => parseInt(fill.slice(offset, offset + 2), 16))
+          : fill.match(/\d+/g)!.map(Number);
       this.rect(x, y, w, h, [...rgb, 255]);
     },
     getImageData: (x: number, y: number, w: number, h: number): ImageData => {

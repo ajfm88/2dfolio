@@ -208,13 +208,13 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | G1 ✅ | **Silph Co** (done 2026-12-28, DECISIONS #223; plan: note 398, DECISIONS #222; 01 Saffron City, 02 Silph Co 1F–5F with the CARD KEY doors and warp pads, 03 6F–10F and the elevator, 04 11F and the aftermath, 05 the walkthrough) — Saffron City + buildings (guards cleared), Silph Co all 11 floors: Card Key, warp tiles, Rockets, Rival, Giovanni → Master Ball + Lapras gift | navigate warp tiles; beat Rival + Giovanni → Master Ball; talk NPC → Lapras |
-| G2 ⬜ | **Sabrina + Fighting Dojo** — Sabrina's Gym (teleporter puzzle), Marsh Badge + TM46; Fighting Dojo (5 trainers, Hitmonlee/Hitmonchan choice); Copycat → Poke Doll trade | navigate teleporters; beat Sabrina; choose fighting Pokemon |
+| G2 ✅ | **Sabrina + Fighting Dojo** (done 2026-12-28, DECISIONS #225; plan: note 409, DECISIONS #224; 01 Copycat's House and the Dojo, 02 Sabrina's Gym, 03 the walkthrough) — Sabrina's Gym (teleporter puzzle), Marsh Badge + TM46; Fighting Dojo (5 trainers, Hitmonlee/Hitmonchan choice); Copycat → TM31 for a Poke Doll | navigate teleporters; beat Sabrina; choose fighting Pokemon |
 
 ## Phase H — Sea Routes + Cinnabar (2 slices)
 
 | ID | Slice | Verify |
 |---|---|---|
-| H1 ⬜ | **Sea routes + Seafoam** — Routes 19-20 (Surf south from Fuchsia), swimmers; Seafoam Islands all floors, Strength boulder puzzles, Articuno | Surf south; push boulders; battle/catch Articuno |
+| H1 ⬜ | **Sea routes + Seafoam** (planned 2026-12-28; plan: note 414, DECISIONS #226; 01 the sea routes and the Summer Beach House, 02 the five floors, the holes and the fall, 03 the current and Articuno, 04 the walkthrough) — Routes 19-20 (Surf south from Fuchsia), swimmers; the Summer Beach House (its surfing minigame is J2's); Seafoam Islands all floors, Strength boulder puzzles, Articuno | Surf south; push boulders; battle/catch Articuno |
 | H2 ⬜ | **Cinnabar** — Route 21, Cinnabar Island + buildings, Pokemon Mansion (4 floors, switch puzzles, Secret Key), Blaine (Volcano Badge + TM38), Fossil Lab (revival) | find Secret Key; beat Blaine; revive fossil |
 
 ## Phase I — Victory Road + Champion (2 slices)
@@ -229,7 +229,7 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | J1 ⬜ | **Legendary caves** — Cerulean Cave (3 floors, unlocked after Champion), Mewtwo; Power Plant (Surf from Route 10), Zapdos | enter caves; battle/catch Mewtwo and Zapdos |
-| J2 ⬜ | **Full audit** — Town Map location tracking, Pokedex area/rating, Options menu (Pokémon cries moved to their own slice right after the opening, DECISIONS #141); decide with the user which of upstream's non-vanilla additions stay (Skip-intro prompt, FPS keys, debug overlay, touch controls — `STATUS.md` → *Notes for later*); full playthrough Pallet → credits → postgame; document any gaps | play start to finish; every gap logged and fixed |
+| J2 ⬜ | **Full audit** — Town Map location tracking, Pokedex area/rating, Options menu (Pokémon cries moved to their own slice right after the opening, DECISIONS #141); decide with the user which of upstream's non-vanilla additions stay (Skip-intro prompt, FPS keys, debug overlay, touch controls — `STATUS.md` → *Notes for later*); every map drawn 4 px too high (F-1, `notes/57`) and the Summer Beach House's surfing minigame (note 414 §1.3), both placed here by the user (DECISIONS #226); full playthrough Pallet → credits → postgame; document any gaps | play start to finish; every gap logged and fixed |
 
 ## Phase X — Extras (2 slices, DEAD LAST — optional, year two)
 

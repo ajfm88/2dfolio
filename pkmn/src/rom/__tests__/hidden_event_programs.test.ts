@@ -75,7 +75,8 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(event!.scriptId).toBe(map.name === 'CeruleanGym' ? 'CERULEAN_GYM_STATUES' :
             map.name === 'VermilionGym' ? 'VERMILION_GYM_STATUES' :
               map.name === 'CeladonGym' ? 'CELADON_GYM_STATUES' :
-                map.name === 'FuchsiaGym' ? 'FUCHSIA_GYM_STATUES' : 'PEWTER_GYM_STATUES');
+              map.name === 'FuchsiaGym' ? 'FUCHSIA_GYM_STATUES' :
+                map.name === 'SaffronGym' ? 'SAFFRON_GYM_STATUES' : 'PEWTER_GYM_STATUES');
           continue;
         }
         if (label === 'AerodactylFossil' || label === 'KabutopsFossil') {
@@ -126,7 +127,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         checked++;
       }
     }
-    expect(checked).toBe(26); // F1 checkpoint-03 adds Fuchsia Pokecenter's bench; earlier additions include Lavender/Fuji and Celadon's Center/Hotel benches.
+    expect(checked).toBe(30); // G2 checkpoint-01 adds four Fighting Dojo hidden-event programs.
   });
 
   it('every committed hidden-event program and every bookshelf predef target is extracted', () => {

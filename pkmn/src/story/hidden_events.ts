@@ -291,6 +291,9 @@ export function interactionDisplay(
     case 'FUCHSIA_GYM_STATUES':
       return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_5') ? 'GymStatueText2' : 'GymStatueText1',
         bindings: { gymCityName: 'FUCHSIA CITY', gymLeaderName: 'KOGA' } }]);
+    case 'SAFFRON_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_6') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'SAFFRON CITY', gymLeaderName: 'SABRINA' } }]);
     case 'OAKS_LAB_RIGHT_POSTER':
       // CountSetBits(wPokedexOwned); cp 2; jr c keeps SaveOptionText.
       return displayTextID([{ type: 'printText', box: 'keep',

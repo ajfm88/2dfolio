@@ -142,7 +142,7 @@ export const SFX_FILES: Readonly<Record<0x02 | 0x08 | 0x1f | 0x20, Readonly<Reco
   },
   0x08: {
     0x86: 'level_up', 0x89: 'get_item2', 0x8c: 'tink', 0x8d: 'heal_hp', 0x8e: 'heal_ailment', 0x8f: 'start_menu', 0x90: 'press_ab',
-    0x97: 'run', 0x98: 'dex_page_added', 0x9a: 'caught_mon', 0x9e: 'faint_fall',
+    0x94: 'ball_poof_noise', 0x97: 'run', 0x98: 'dex_page_added', 0x9a: 'caught_mon', 0x9e: 'faint_fall',
   },
   0x1f: {
     0x86: 'get_item1', 0x89: 'get_item2', 0x8c: 'tink', 0x8d: 'heal_hp', 0x8e: 'heal_ailment', 0x8f: 'start_menu', 0x90: 'press_ab',

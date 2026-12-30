@@ -392,19 +392,19 @@
     {
       "x": 7,
       "y": 5,
-      "destMap": "UnknownMap_175",
+      "destMap": "CopycatsHouse1F",
       "destWarpId": 0
     },
     {
       "x": 26,
       "y": 3,
-      "destMap": "UnknownMap_177",
+      "destMap": "FightingDojo",
       "destWarpId": 0
     },
     {
       "x": 34,
       "y": 3,
-      "destMap": "UnknownMap_178",
+      "destMap": "SaffronGym",
       "destWarpId": 0
     },
     {

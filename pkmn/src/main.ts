@@ -1538,6 +1538,10 @@ const MAP_MUSIC: Record<string, string> = {
   SaffronMart: 'pokecenter',
   SaffronPidgeyHouse: 'cities1',
   MrPsychicsHouse: 'cities1',
+  CopycatsHouse1F: 'cities1',
+  CopycatsHouse2F: 'cities1',
+  FightingDojo: 'cities1',
+  SaffronGym: 'gym',
   SilphCo1F: 'silphco',
   SilphCo2F: 'silphco',
   SilphCo3F: 'silphco',
@@ -1623,6 +1627,10 @@ const MAP_MUSIC: Record<string, string> = {
   Route11Gate2F: 'vermilion',
   // Note 249 (data/maps/songs.asm:35): Route 21, the strip Pallet's south edge shows, is MUSIC_ROUTES3.
   Route21: 'routes3',
+  // H1 checkpoint-01: the sea routes and the Summer Beach House use MUSIC_ROUTES3.
+  Route19: 'routes3',
+  Route20: 'routes3',
+  SummerBeachHouse: 'routes3',
   // C1 checkpoint-01 (data/maps/songs.asm:19,73,74): Route 5 and its gate and Underground Path
   Route5: 'routes3',
   Daycare: 'cities1',
@@ -3578,6 +3586,13 @@ function gameTick(): void {
   }
 }
 
+function setTrainerBeaten(npcId: string): void {
+  const npc = npcs.find(n => n.data.id === npcId);
+  if (!npc) throw new Error(`missing trainer ${npcId}`);
+  npc.data.defeated = true;
+  markDefeated(npcId);
+}
+
 function updateScriptState(isPass: boolean, displayAdvanced = false): void {
   const scriptDeps: ScriptDeps = {
     textBox, player, gameMap, npcs, playerParty, playerBag,
@@ -3597,12 +3612,7 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
       else playDefaultMusic(track);
     },
     resetPassClock: () => passClock.reset(),
-    setTrainerBeaten: npcId => {
-      const npc = npcs.find(n => n.data.id === npcId);
-      if (!npc) throw new Error(`missing trainer ${npcId}`);
-      npc.data.defeated = true;
-      markDefeated(npcId);
-    },
+    setTrainerBeaten,
     setAutoBGTransfer: enabled => {
       textBgTransfer.enabled = enabled;
     },
@@ -3961,7 +3971,7 @@ function gameLoop(now = 0): void {
     const camX = player.getCameraX();
     const camY = player.getCameraY();
     clear();
-    renderOverworldScene(camX, camY);
+    renderOverworldScene(camX, camY, false, 0, { drawActors: false });
   } else if (state === "town_map") {
     clear();
     townMap.render();
@@ -4403,6 +4413,7 @@ function startScript(commands: ScriptCommand[]): void {
         pcItems,
         getMoney: () => playerMoney, setMoney: amount => { playerMoney = amount; },
         getCoins: () => playerCoins, setCoins: amount => { playerCoins = amount; },
+        setTrainerBeaten,
         resetPassClock: () => passClock.reset(),
       }, false);
     } while (getActiveScript() && getActiveScript()!.index !== index);

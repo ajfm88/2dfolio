@@ -107,6 +107,8 @@ const SFX_NAMES = [
   'damage', 'trainer_appeared',
   // A5e checkpoint-05 (note 80): Audio 2 only. The battle session preloads it (checkpoint-07).
   'ball_poof',
+  // G2 checkpoint-02: Audio 2's second SFX_Ball_Poof header, the Sabrina badge-text sound.
+  'ball_poof_noise',
   // A5f checkpoint-01 (note 87): Audio 2 only.
   'ball_toss',
   // Move animations checkpoint-01b: Audio 2 battle sounds, unused until checkpoint-02.

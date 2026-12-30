@@ -25,6 +25,7 @@ it('extracts Fuchsia and the complete Safari Zone map graph with both connected 
   expect(map('FuchsiaCity')).toMatchObject({
     width: 20, height: 18, tileset: 'OVERWORLD',
     connections: [
+      { direction: 'south', mapName: 'Route19', offset: 5 },
       { direction: 'west', mapName: 'Route18', offset: 4 },
       { direction: 'east', mapName: 'Route15', offset: 4 },
     ],

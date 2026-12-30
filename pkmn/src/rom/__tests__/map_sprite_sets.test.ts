@@ -24,11 +24,11 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route19', 'Route20', 'SummerBeachHouse', 'Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
-  'FuchsiaCity', 'SaffronCity',
+  'FuchsiaCity', 'SaffronCity', 'CopycatsHouse1F', 'CopycatsHouse2F', 'FightingDojo', 'SaffronGym',
   'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
   'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'SilphCoElevator',
   'SaffronPidgeyHouse', 'SaffronMart', 'SaffronPokecenter', 'MrPsychicsHouse',
@@ -99,6 +99,8 @@ const SPLIT_MAPS: { mapId: number; split: number }[] = [
 
 /** Cartridge object pictures, duplicates and still objects included. Indoor maps only. */
 const INDOOR_OBJECTS: Record<string, readonly string[]> = {
+  // H1 checkpoint-01.
+  SummerBeachHouse: ['fishing_guru', 'pikachu'],
   // G1 checkpoint-02a: exact object_event picture order for Silph Co 1F-5F.
   SilphCo1F: ['link_receptionist'],
   SilphCo2F: ['silph_worker_f', 'scientist', 'scientist', 'rocket', 'rocket'],
@@ -118,6 +120,11 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   SaffronMart: ['clerk', 'super_nerd', 'cooltrainer_f'],
   SaffronPidgeyHouse: ['brunette_girl', 'bird', 'youngster', 'paper'],
   MrPsychicsHouse: ['fishing_guru'],
+  // G2 checkpoint-01: both Copycat floors and the Dojo's full source object lists.
+  CopycatsHouse1F: ['middle_aged_woman', 'middle_aged_man', 'chansey'],
+  CopycatsHouse2F: ['brunette_girl', 'bird', 'monster', 'bird', 'fairy'],
+  FightingDojo: ['hiker', 'hiker', 'hiker', 'hiker', 'hiker', 'poke_ball', 'poke_ball'],
+  SaffronGym: ['cooltrainer_f', 'channeler', 'youngster', 'channeler', 'youngster', 'channeler', 'youngster', 'youngster', 'gym_guide'],
   // F1 checkpoint-03: each Fuchsia building's object_event picture order, including repeated Safari workers.
   FuchsiaMart: ['clerk', 'middle_aged_man', 'cooltrainer_f'],
   FuchsiaBillsGrandpasHouse: ['middle_aged_woman', 'gambler', 'youngster'],
@@ -279,7 +286,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   UndergroundPathWestEast: 1,
   // Note 249: Route 21 is an outdoor map on SPRITESET_PALLET_VIRIDIAN (data/maps/sprite_sets.asm: ROUTE_21), the set Pallet
   // uses, so its walking half holds Pallet's nine copies.
-  Route21: 9, RockTunnelPokecenter: 6,
+  Route21: 9, Route19: 9, Route20: 9, SummerBeachHouse: 2, RockTunnelPokecenter: 6,
   CeruleanCity: 9, CeruleanPokecenter: 6, CeruleanMart: 4,
   CeruleanTrashedHouse: 3, CeruleanBadgeHouse: 2,
   CeruleanMelaniesHouse: 5, BikeShop: 4,
@@ -292,6 +299,8 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   FuchsiaCity: 9, FuchsiaMart: 4, FuchsiaBillsGrandpasHouse: 4, FuchsiaPokecenter: 6, FuchsiaMeetingRoom: 2, FuchsiaGoodRodHouse: 2,
   // G1 checkpoint-01: each entry counts the walking copies extracted from the map's object_event sprites.
   SaffronCity: 9, SaffronPokecenter: 6, SaffronMart: 4, SaffronPidgeyHouse: 4, MrPsychicsHouse: 2,
+  CopycatsHouse1F: 4, CopycatsHouse2F: 5, FightingDojo: 2,
+  SaffronGym: 5,
   // G1 checkpoint-02a: Silph's indoor allocator includes Pikachu and walking object pictures only.
   SilphCo1F: 2, SilphCo2F: 4, SilphCo3F: 4, SilphCo4F: 4, SilphCo5F: 5,
   // G1 checkpoint-03: Pikachu plus the distinct walking pictures (still object pictures excluded).

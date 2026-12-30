@@ -92,7 +92,8 @@ export function loadBattleSessionData(decode: PictureDecoder = decodeBattleSessi
     const pictures = loadBattleRenderTiles(async file => {
       const image = await decode(file); if (file === 'gfx/battle/balls.png') balls = image; return image;
     });
-    const names = [...new Set([...Object.keys(HOST_SOUNDS), ...Object.values(MOVE_SFX_FILES), 'level_up', 'get_item1', 'get_item2'])];
+    const names = [...new Set([...Object.keys(HOST_SOUNDS), ...Object.values(MOVE_SFX_FILES), 'level_up', 'get_item1', 'get_item2',
+      'ball_poof_noise'])];
     // Committed map JSON supplies tilesets without changing BattleWorld or duplicating its map inventory.
     const maps = loadBattleBridgeData().then(() => Promise.all(battleMapNames().map(async name => {
       const response = await fetch(`maps/${name}.json`);

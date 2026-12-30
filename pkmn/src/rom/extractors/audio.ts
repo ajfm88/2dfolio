@@ -229,6 +229,8 @@ export const SFX_HEADERS: Record<string, { bank: number; addr: number }> = {
   battle_36:           { bank: 0x08, addr: 0x42b2 }, // SFX_Battle_36, $E6, 3 channels
   // A5e checkpoint-05 (note 80): Audio 2 only, sfxheaders2.asm:345-348. The battle session preloads it (checkpoint-07).
   ball_poof:           { bank: 0x08, addr: 0x41b9 }, // SFX_Ball_Poof, $93, channels 5 and 8
+  // G2 checkpoint-02: SFX_Ball_Poof's second channel (sfxheaders2.asm:348) read as a header by Sabrina's badge text.
+  ball_poof_noise:     { bank: 0x08, addr: 0x41bc }, // SFX_Ball_Poof_Ch8, $94, channel 8
   // A5f checkpoint-01 (note 87): Audio 2, sfxheaders2.asm:320-322,340-343. DoBallTossSpecialEffects and
   // DoBallShakeSpecialEffects play them in battle. SFX_Tink_2 matches SFX_Tink_1 byte for byte (apart from labels).
   ball_toss:           { bank: 0x08, addr: 0x41b3 }, // SFX_Ball_Toss, $91, channels 5 and 6

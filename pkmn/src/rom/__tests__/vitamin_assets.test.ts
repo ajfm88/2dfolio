@@ -18,7 +18,7 @@ const decode = (bytes: number[]) => bytes.slice(0, bytes.indexOf(0x50)).map(b =>
 describe('B1 checkpoint-07a1 committed assets', () => {
   const programs = (JSON.parse(readFileSync('data/text_programs.json', 'utf8')) as TextProgramsFile).programs;
   it('adds only the two vitamin roots and their children, with RAM bindings and prompt endings', () => {
-      expect(Object.keys(programs)).toHaveLength(4205); // G1 checkpoint-04 adds 15 roots and 15 FAR children.
+      expect(Object.keys(programs)).toHaveLength(4471); // H1 checkpoint-01 adds 68 map roots and 68 children.
     expect(programs.VitaminStatRoseText).toEqual([{ op: 'far', program: '_VitaminStatRoseText' }]);
     expect(programs.VitaminNoEffectText).toEqual([{ op: 'far', program: '_VitaminNoEffectText' }]);
     expect(programs._VitaminStatRoseText).toEqual([

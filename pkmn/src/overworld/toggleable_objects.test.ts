@@ -70,6 +70,7 @@ describe('TOGGLE constants', () => {
       SAFARI_ZONE_EAST_ITEM_1: ['SafariZoneEast', 1], SAFARI_ZONE_EAST_ITEM_2: ['SafariZoneEast', 2],
       SAFARI_ZONE_EAST_ITEM_3: ['SafariZoneEast', 3], SAFARI_ZONE_EAST_ITEM_4: ['SafariZoneEast', 4],
       SAFARI_ZONE_NORTH_ITEM_1: ['SafariZoneNorth', 1], SAFARI_ZONE_NORTH_ITEM_2: ['SafariZoneNorth', 2],
+      FIGHTING_DOJO_GIFT_1: ['FightingDojo', 6], FIGHTING_DOJO_GIFT_2: ['FightingDojo', 7],
       SAFARI_ZONE_WEST_ITEM_1: ['SafariZoneWest', 1], SAFARI_ZONE_WEST_ITEM_2: ['SafariZoneWest', 2],
       SAFARI_ZONE_WEST_ITEM_3: ['SafariZoneWest', 3], SAFARI_ZONE_WEST_ITEM_4: ['SafariZoneWest', 4],
       POKEMON_TOWER_2F_RIVAL: ['PokemonTower2F', 1],
@@ -175,13 +176,16 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('SilphCo11F')).toEqual([
       { object: 3, index: 0xbb }, { object: 4, index: 0xbc }, { object: 5, index: 0xbd }, { object: 6, index: 0xbe },
     ]);
+    expect(toggleableObjectList('FightingDojo')).toEqual([
+      { object: 6, index: TOGGLE.FIGHTING_DOJO_GIFT_1 }, { object: 7, index: TOGGLE.FIGHTING_DOJO_GIFT_2 },
+    ]);
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
-    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
+    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'FightingDojo', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
       'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
       'SaffronCity', 'SilphCo10F', 'SilphCo11F', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
       'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'ViridianCity', 'ViridianForest', 'WardensHouse']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(169); // G1 checkpoint-04: four 11F rows (165 -> 169)
+      + toggleableObjectList('PokemonTower7F').length).toBe(171); // G2 checkpoint-01 adds the two Dojo gift rows.
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route12')).toEqual([
@@ -360,6 +364,7 @@ describe('older saves (migration)', () => {
       'SafariZoneNorth:protein', 'SafariZoneNorth:tm_40', 'SafariZoneWest:max_potion', 'SafariZoneWest:tm_32',
       'SafariZoneWest:max_revive', 'SafariZoneWest:gold_teeth'); // New Safari item-ball rows were not legacy keys.
     arrived.push('WardensHouse:rare_candy'); // The new Warden map has no legacy hiddenObjects key.
+    arrived.push('FightingDojo:hitmonlee_ball', 'FightingDojo:hitmonchan_ball'); // The new Dojo map has no legacy hiddenObjects keys.
     arrived.push('SaffronCity:rocket1', 'SaffronCity:rocket2', 'SaffronCity:rocket3', 'SaffronCity:rocket4',
       'SaffronCity:rocket5', 'SaffronCity:rocket6', 'SaffronCity:rocket7', 'SaffronCity:scientist',
       'SaffronCity:silph_worker_m', 'SaffronCity:silph_worker_f', 'SaffronCity:gentleman', 'SaffronCity:pidgeot',

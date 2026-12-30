@@ -38,8 +38,9 @@ function pretObjects(name: string): PretObject[] {
 }
 
 function expectFacing(npc: MapNpc, object: PretObject): void {
-  const fixed = ['UP', 'DOWN', 'LEFT', 'RIGHT'].includes(object.range) ? object.range.toLowerCase() : undefined;
-  const axis = object.range === 'UP_DOWN' || object.range === 'LEFT_RIGHT' ? object.range.toLowerCase() : undefined;
+  const range = object.range === '1' ? 'UP_DOWN' : object.range; // SummerBeachHouse.asm:24 writes the number, not the name.
+  const fixed = ['UP', 'DOWN', 'LEFT', 'RIGHT'].includes(range) ? range.toLowerCase() : undefined;
+  const axis = range === 'UP_DOWN' || range === 'LEFT_RIGHT' ? range.toLowerCase() : undefined;
   expect([npc.movement, npc.direction, npc.walkDir]).toEqual([
     object.movement === 'WALK' ? 'walk' : 'stay',
     object.movement === 'STAY' ? fixed : undefined,
@@ -47,8 +48,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 179 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(179); // G1 checkpoint-04 adds SilphCo11F.
+it('every NPC of all 186 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(186); // H1 checkpoint-01 adds Route19, Route20 and SummerBeachHouse.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -60,7 +61,7 @@ it('every NPC of all 179 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(742); // G1 checkpoint-04 adds six SilphCo11F people.
+  expect(npcs).toBe(788); // H1 checkpoint-01 adds 20 route trainers and the house guru/Pikachu.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -106,7 +107,8 @@ it('each current-map toggle row finds its object by objectId', () => {
     'CeladonMansionRoofHouse:2=eevee', 'Museum1F:5=old_amber',
     'CeruleanCity:1=rival', 'CeruleanCity:2=rocket', 'CeruleanCity:6=guard1',
     'CeruleanCity:10=super_nerd3', 'CeruleanCity:11=guard2',
-    'CeruleanMelaniesHouse:2=bulbasaur', 'GameCorner:11=rocket', 'MrFujisHouse:5=mr_fuji',
+    'CeruleanMelaniesHouse:2=bulbasaur', 'FightingDojo:6=hitmonlee_ball', 'FightingDojo:7=hitmonchan_ball',
+    'GameCorner:11=rocket', 'MrFujisHouse:5=mr_fuji',
     'OaksLab:1=rival', 'OaksLab:2=item_ball', 'OaksLab:3=prof', 'OaksLab:4=pokedex1', 'OaksLab:5=pokedex2',
     'MtMoon1F:8=potion1', 'MtMoon1F:9=moon_stone', 'MtMoon1F:10=rare_candy',
     'MtMoon1F:11=escape_rope', 'MtMoon1F:12=potion2', 'MtMoon1F:13=tm_water_gun',

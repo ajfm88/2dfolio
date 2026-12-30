@@ -106,6 +106,7 @@ const MAP_CONSTANTS: Record<string, string> = {
   ROCKET_HIDEOUT_B4F: 'RocketHideoutB4F',
   // F2 checkpoint-01: the inaccessible hidden Nugget remains at its ROM coordinate outside the Gate map.
   SAFARI_ZONE_GATE: 'SafariZoneGate',
+  COPYCATS_HOUSE_2F: 'CopycatsHouse2F', FIGHTING_DOJO: 'FightingDojo', SAFFRON_GYM: 'SaffronGym',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};
@@ -263,6 +264,9 @@ describe('CheckForHiddenEvent', () => {
     expect(press(fuchsia, 3, 16, 'up')).toEqual({ scriptId: 'FUCHSIA_GYM_STATUES' });
     expect(press(fuchsia, 6, 16, 'up')).toEqual({ scriptId: 'FUCHSIA_GYM_STATUES' });
     expect(pressFacing(fuchsia, 3, 15, 'right')).toBeNull();
+    const saffron = await scene('SaffronGym');
+    expect(press(saffron, 9, 16, 'up')).toEqual({ scriptId: 'SAFFRON_GYM_STATUES' });
+    expect(press(saffron, 8, 15, 'right')).toBeNull();
   });
 
   it.each(['ViridianPokecenter', 'PewterPokecenter'])('%s: the bench guy answers from the right; no other side can be stood on', async map => {

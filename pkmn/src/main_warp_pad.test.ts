@@ -162,8 +162,14 @@ function syntheticMap(name: string, tileset: string, tile: number): GameMap {
   return result;
 }
 
-it('detects all 34 distinct warp pad coordinates by their tile and uses the bottom-left tile', () => {
+it('detects all 64 distinct warp pad coordinates by their tile and uses the bottom-left tile', () => {
   const expected = [
+    'SaffronGym 1,11', 'SaffronGym 1,15', 'SaffronGym 1,17', 'SaffronGym 1,3', 'SaffronGym 1,5', 'SaffronGym 1,9',
+    'SaffronGym 11,11', 'SaffronGym 11,15', 'SaffronGym 11,3', 'SaffronGym 11,5',
+    'SaffronGym 15,11', 'SaffronGym 15,15', 'SaffronGym 15,17', 'SaffronGym 15,3', 'SaffronGym 15,5', 'SaffronGym 15,9',
+    'SaffronGym 19,11', 'SaffronGym 19,15', 'SaffronGym 19,17', 'SaffronGym 19,3', 'SaffronGym 19,5', 'SaffronGym 19,9',
+    'SaffronGym 5,11', 'SaffronGym 5,15', 'SaffronGym 5,17', 'SaffronGym 5,3', 'SaffronGym 5,5', 'SaffronGym 5,9',
+    'SaffronGym 9,3', 'SaffronGym 9,5',
     'SilphCo2F 3,3', 'SilphCo2F 13,3', 'SilphCo2F 27,15', 'SilphCo2F 9,15',
     'SilphCo3F 23,11', 'SilphCo3F 27,15', 'SilphCo3F 27,3', 'SilphCo3F 3,3', 'SilphCo3F 3,11', 'SilphCo3F 11,11', 'SilphCo3F 3,15',
     'SilphCo4F 17,3', 'SilphCo4F 11,7', 'SilphCo4F 17,11', 'SilphCo4F 3,15',

@@ -2649,6 +2649,34 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      fixed the same day: a save converted twice (§28), and people unseen while a scene's first text is open (§28.2).
      Still out: Sabrina's Gym, the Fighting Dojo and Copycat's House (G2).
 
+224. **G2 keeps G1's roles; two checkpoints and the walkthrough** (Claude, 2026-12-28; note 409).
+     (1) **Roles:** as #222, with the user's word of 2026-12-27 (Luna implements, Grok reviews, DeepSeek then Nemotron as
+     backups), until the user names others. (2) **Bar:** #206, frame-level (#198). (3) **Scope:** four maps (Copycat's House
+     1F and 2F, the Fighting Dojo, Sabrina's Gym; 179 → 183); TM31 for a POKé DOLL; the Karate Master and four Blackbelts,
+     and the HITMONLEE or HITMONCHAN gift; the Gym's 30 pads, seven trainers, Sabrina, the MARSHBADGE and TM46. (4) **Path
+     (Claude):** 01 Copycat's House and the Dojo (may split 01a/01b); 02 Sabrina's Gym; 03 the user's walkthrough.
+     (5) **Kept:** Sabrina's badge text plays only `SFX_Ball_Poof`'s noise channel, because Audio 2 is loaded in battle; a
+     full bag refuses TM31 although handing over the doll would free a slot. (6) **Out of G2:** F-1, the port's maps drawn
+     4 px too high (`notes/57`); Claude recommends J2, and the placement stays the user's.
+
+225. **G2 (Copycat's House, the Fighting Dojo, Sabrina's Gym) is complete, and with it Phase G** (user, 2026-12-28;
+     note 409 §14). Both checkpoints passed Grok's review with no findings, after Claude's checks: 01 Copycat's House with
+     TM31 for a POKé DOLL, and the Dojo with its Karate Master, four Blackbelts and the HITMONLEE or HITMONCHAN gift; 02
+     Sabrina's Gym with 30 pads, seven trainers, the MARSHBADGE and TM46. 183 runtime-wired maps. The user's walkthrough
+     passed with no findings. F-1 (maps drawn 4 px too high) still waits for the user to place it.
+
+226. **H1 keeps G2's roles; three checkpoints and the walkthrough** (Claude, 2026-12-28; note 414).
+     (1) **Roles:** as #224 (Luna implements, Grok reviews, DeepSeek then Nemotron as backups), confirmed by the user for H1
+     on 2026-12-28. (2) **Bar:** #206, frame-level (#198). (3) **Scope:** eight maps (Routes 19 and 20, the Summer Beach
+     House, the Seafoam Islands 1F–B4F; 183 → 191); twenty trainers; boulders that fall through holes, and the player falling
+     after them; Route 20's reset; the current on B3F and B4F; ARTICUNO; three hidden items. (4) **Path (Claude):** 01 the
+     sea routes and the Beach House; 02 the five floors, the holes and the fall (may split 02a/02b); 03 the current and
+     ARTICUNO; 04 the user's walkthrough. Falling through a hole, and a Pokémon that stands on the map, are shared modules,
+     because H2, I1 and J1 need them too. (5) **Kept:** leaving the islands puts unsolved boulders back but never clears
+     their events, so drops on separate visits add up; ARTICUNO leaves for good after a win, a catch or an escape; it is met
+     with the male trainer's jingle. (6) **Out of H1, to J2 (user, 2026-12-28):** the surfing minigame with the Beach House's
+     other texts, which normal play can't reach; and F-1, every map drawn 4 px too high, which this places.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

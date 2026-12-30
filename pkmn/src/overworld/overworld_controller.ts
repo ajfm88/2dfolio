@@ -37,6 +37,7 @@ import { beginWalkingPoison } from './walking_poison';
 import type { WalkingPoisonPending } from './walking_poison';
 import '../story/small_text_handlers';
 import '../story/cerulean_small_buildings';
+import '../story/summer_beach_house';
 import '../story/vermilion_city';
 import '../story/ss_anne_kitchen';
 import '../story/ss_anne';
@@ -46,6 +47,8 @@ import '../story/vermilion_small_houses';
 import '../story/route12_super_rod_house';
 import '../story/fuchsia';
 import '../story/saffron';
+import '../story/copycats_house';
+import { FIGHTING_DOJO } from '../story/fighting_dojo';
 import { silphCo1FScript } from '../story/silph_co';
 import '../story/magikarp_salesman';
 import '../story/machine_gifts';
@@ -58,6 +61,7 @@ import '../story/pewter_gym';
 import '../story/cerulean_gym';
 import '../story/celadon_gym';
 import '../story/fuchsia_gym';
+import '../story/saffron_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
 import '../story/route16_gate';
@@ -84,6 +88,7 @@ import { PEWTER_GYM, pewterGymBrockPostBattle } from '../story/pewter_gym';
 import { CERULEAN_GYM, ceruleanGymMistyPostBattle } from '../story/cerulean_gym';
 import { CELADON_GYM, celadonGymErikaPostBattle } from '../story/celadon_gym';
 import { FUCHSIA_GYM, fuchsiaGymKogaPostBattle } from '../story/fuchsia_gym';
+import { SAFFRON_GYM, saffronGymSabrinaPostBattle } from '../story/saffron_gym';
 import { ROUTE_24, ROUTE24_AFTER_ROCKET, ROUTE24_PLAYER_MOVING, route24RocketText, route24RocketWon } from '../story/route24';
 import { SAFFRON_GATES, SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING, saffronGatePlayerMovingEnd, saffronGateTrigger }
   from '../story/saffron_gate';
@@ -121,6 +126,7 @@ import { route12Script, ROUTE_12 } from '../story/route12';
 import { cardKeyDoorInFront, silphCoGateCallback } from './silph_co_doors';
 import { silphCo7FScript } from './silph_co_7f';
 import { silphCo11FScript } from './silph_co_11f';
+import { fightingDojoScript } from './fighting_dojo';
 import type { SilphCoDoor } from './silph_co_doors';
 import '../story/route12_gate';
 import '../story/route11_gate';
@@ -654,6 +660,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   }
   if (currentMapName === 'SilphCo7F') return silphCo7FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'SilphCo11F') return silphCo11FScript(player, npcs, ow, battleLost);
+  if (currentMapName === FIGHTING_DOJO) return fightingDojoScript(player, npcs, ow, battleLost);
   if (currentMapName === 'RocketHideoutB4F') return rocketHideoutB4FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'VermilionGym' && ow.curMapLoaded2) {
     ow.curMapLoaded2 = false; // VermilionGym_Script clears BIT_CUR_MAP_LOADED_2 before ReplaceTileBlock.
@@ -709,6 +716,14 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       return null;
     }
     return { type: 'script', commands: fuchsiaGymKogaPostBattle() };
+  }
+  if (currentMapName === SAFFRON_GYM && getMapScript(SAFFRON_GYM) === TRAINER_SCRIPT.SABRINA_POST_BATTLE) {
+    if (battleLost) {
+      setJoyIgnore('none');
+      setMapScript(SAFFRON_GYM, TRAINER_SCRIPT.DEFAULT);
+      return null;
+    }
+    return { type: 'script', commands: saffronGymSabrinaPostBattle() };
   }
 
   // Route5/6/7/8GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's

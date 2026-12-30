@@ -15,6 +15,69 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-28 - G1 walkthrough passed; G1 complete (user, Claude)
+
+- The user's walkthrough passed every browser check. Its two findings were fixed the same day (the two entries below). G1 is complete (note 398 §29, DECISIONS #223): 27 of 36 milestones, 179 maps.
+- Updated all the context files. G1's queue rows and older session entries moved to HISTORY. Refreshed the user's save backup from Chrome. No code changed since `9184cec`, whose gates were green.
+- Refreshed `refs/` at the user's request: pret's one new commit (`30b5c7d3`) only moves RGBDS to 1.0.5. Nothing to port, no test run needed.
+- Next: plan G2. Note 398 §29.1 has what I skimmed from the ASM and what G1 taught us.
+
+### 2026-12-28 - G1 walkthrough: people appear as a text box opens (user, Claude)
+
+- The user heard Giovanni on 11F before seeing him. On the cartridge, opening a box refreshes everyone in view; the port only refreshed their facing, so anyone brought into view by the step that starts a scene stayed invisible until the text closed. Fixed for every scene (note 398 §28.2).
+- Gates: typecheck clean; ROM 11,164/11,164; no-ROM 10,405 pass / 759 skip; build 391 modules. Next: the rest of the walkthrough.
+- For later, with the user: the port draws every map 4 px too high (`notes/57`, F-1), a slice of its own.
+
+### 2026-12-28 - G1 walkthrough: a damaged save repaired (user, Claude)
+
+- The user found 3F without its scientist and HYPER POTION. The map was right: their save had been through D4 06a's toggle conversion twice, which hid those two and 2F's two scientists. CONTINUE now repairs exactly that damage (note 398 §28).
+- Checked with a copy of the user's latest save, read from Chrome without touching it. My check in §27 had skipped 2F and 3F.
+- Gates: typecheck clean; ROM 11,153/11,153; no-ROM 10,394 pass / 759 skip; build 391 modules. Next: the rest of the walkthrough.
+
+### 2026-12-27 - G1 checkpoint-04 closed (Grok, Claude)
+
+- Grok's review (note 398 §26): PASS, no product defect, one low test gap: Jessie & James's goodbye text could close early without failing a test. Its length is pinned now (84 frames), and Grok's mutation fails. No game code changed. **Checkpoint-04 is complete** (§27), and with it all of G1's build work.
+- Ran a copy of the user's backup save through the new maps in a throwaway tree: it loads, Saffron and Silph Co show the right people, and it goes from 7F's last pad through Giovanni and the MASTER BALL to a freed Saffron, also after CONTINUE.
+- Gates: typecheck clean; ROM 11,151/11,151, 517 files; no-ROM 10,392 pass / 759 skip. Next: the user's walkthrough (§27.1).
+
+### 2026-12-27 - G1 checkpoint-04 built and checked (Luna, Claude)
+
+- Luna built 11F and stopped at PARTIAL with five failing tests. **All five were wrong tests, not the game.** Claude finished the work (note 398 §25).
+- One real fault: Giovanni and the player faced the wrong way, and Luna's test expected it. Jessie & James's and Giovanni's scenes also ran 4 to 10 frames late, so the scene script is rewritten pass by pass; every frame now matches §23's measurements.
+- Both older faults are fixed: black fades stay black between fade out and fade in (all seven scenes that use one), and after CONTINUE on a mat, holding the exit walks straight out.
+- Taken out: a change that made every blackout in the game drop its script, which was only there to help a test.
+- Tests: `main_silph_11f.test.ts` (32), both scenes frame by frame, both losses, the aftermath, every pixel of the black gaps, four mats. 24 mutations, all caught.
+- Gates: typecheck clean; ROM 11,151/11,151, 517 files; no-ROM 10,392 pass / 759 skip; build 391 modules; diff check clean. No browser look: that is the walkthrough (05).
+- For the next checks: the brief's own numbers can be wrong when they come from a hand-written command list instead of the real scene (Hideout Giovanni's fade).
+
+### 2026-12-27 - G1 checkpoint-03 closed, checkpoint-04 briefed (Grok, Claude)
+
+- Grok's review of 03 (note 398 §21): PASS, one low test gap: nothing failed if 10F's worker stood still. `overworld/silph_co.test.ts` checks it now, and fails with her set to `stay`. No game code changed. **Checkpoint-03 is complete** (§22).
+- Wrote 04's brief (§23) and Luna's prompt (note 407): one map (178 → 179) with the last CARD KEY door, ROCKET 40, Jessie & James from three squares, Giovanni from two, the president's MASTER BALL, the PC, and Team Rocket leaving Silph Co and Saffron.
+- Measured with a prototype in a throwaway copy: every scene frame by frame, both losses, the door, the president with a full bag, all arrivals, Escape Rope and DIG, CONTINUE, a whole walk from 7F's pad to Giovanni, and the full suite with the ROM (every failure is an expectation listed in §23.8, or my own scratch files).
+- **Two older faults found, not fixed yet; both are in 04 (§23.7).** (a) In the middle of every black script fade the map shows at full brightness for 1 to 8 frames (Mt. Moon, Tower 7F, Hideout B4F twice, Cerulean). (b) After CONTINUE on a door or elevator mat, holding the exit direction does nothing until the player steps off and back on.
+- §1.6 overstates one quirk: after a loss to Jessie & James, `EVENT_782` only shows on ROCKET 40, because nobody can reach Giovanni then.
+- Gates: only `silph_co.test.ts` was rerun in the repo (2/2); the last full suites are 03's.
+
+_Older session entries are in `HISTORY.md` → *Recent session archive*._
+
+### 2026-12-27 - G1 checkpoint-03 built and checked (Luna, Claude)
+
+- Luna built 6F–10F and the elevator and stopped at PARTIAL, blocked on the CARD KEY walk. **The game was right; the test let go of the key** while 9F's doors were closing. Four other tests had wrong expectations (one of them from the brief). Claude finished the work instead of sending it back (note 398 §20).
+- Two faults in the code, fixed: losing to an ordinary 7F trainer left that map's script unreset, and LAPRAS's conversation closed twice, a frame late.
+- Tests added: the rival frame by frame from both squares and from all six sides, after a win, a return and CONTINUE; LAPRAS's texts in order and the closing button; every colour of the nurse's fade; the loss; the elevator's timing in play. 20 mutations: 19 caught, and the other can't show in the game.
+- `battlePulse`, the test helper, could hang when Pikachu fainted, so 02a's tests could also fail at random. Fixed in both files.
+- Gates: typecheck clean; ROM 11,115/11,115; no-ROM 10,357 pass / 758 skip; build 390 modules. No browser look.
+- For the next checks: a landing on a floor with closed doors in view needs `waitForIdle()` before the next step, and a test that must win a battle can't depend on the dice.
+
+### 2026-12-27 - G1 checkpoint-02b closed, checkpoint-03 briefed (Grok, Claude)
+
+- Grok's review of 02b (note 398 §17): PASS, one low finding: no test fails if a pad load leaves `justWarped` clear. True, but nothing in the game can show it, because no pad has another warp beside it. No code changed (§18). **Checkpoint-02 is complete.**
+- Wrote 03's brief (§19) and Luna's prompt (note 405): six maps (172 → 178), 15 trainers, ten doors, ten workers, LAPRAS, the 9F nurse, the rival on 7F, and the elevator. One checkpoint: the doors, pads, elevator and rival scenes reuse what is there. Docs only; no suite was run in the repo.
+- Measured with a prototype in a throwaway copy: the rival's scene from both squares, LAPRAS with room, with a full party and with a full box, the nurse, a ride to 3F and the failed 11F row, all ten doors from all 40 squares, every trainer's farthest square, and the whole suite with the ROM (every failure is either an expectation listed in §19.7 or the copy lacking git history and notes).
+- Found for the brief: a text box open during a white fade stays at full strength in the port (the nurse is the first case; the fix is in §19.4); 5F's pad at (9,15) now carries the player to 9F and back on the way to the CARD KEY, as on the cartridge, so 02a's walk test changes; a trainer facing down with sight 4 sees only three squares, which the port already does.
+- Roles: Grok reviews 03 and 04, with DeepSeek as backup (the user).
+
 ### 2026-12-27 - G1 checkpoint-02b built and checked (Luna, Claude)
 
 - Luna built the warp pads (note 398 §15). Claude's check (§16) accepted them after five fixes in `main.ts`; Luna's tests passed with all five faults in place.
@@ -222,6 +285,15 @@ no suite was run. **Next:** Luna's report, then Claude's check (§11, with a "Ga
 - Deferred to the Seafoam checkpoint's brief: `BIT_FORCED_WARP` (only Seafoam B3F sets it), which isn't modelled yet.
 - Gates: typecheck clean; no-ROM 10,084 pass / 728 skip; ROM 10,812/10,812, 501 files; build 375 modules; diff check clean.
 - Prompt 386 for Grok's re-review (appends §13). Then Claude closes out and commits.
+
+### Archived STATUS queue rows: G2 (moved 2026-12-28)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| — | ~~Plan G2: Copycat's House, the Fighting Dojo, Sabrina's Gym~~ | Done 2026-12-28: `notes/409-g2-plan.md`, DECISIONS #224. |
+| 1 | ~~**G2 checkpoint-01: Copycat's House and the Fighting Dojo**~~ ✅ 2026-12-28 | Three maps (179 → 182): TM31 for a POKé DOLL, the hidden NUGGET, the Karate Master and four Blackbelts, the HITMONLEE or HITMONCHAN gift. Reviewed and closed: note 409 §4-§8. |
+| 2 | ~~**G2 checkpoint-02: Sabrina's Gym**~~ ✅ 2026-12-28 | One map (182 → 183): 30 pads, seven trainers, Sabrina, the MARSHBADGE and its odd sound, TM46. Reviewed and closed: note 409 §9-§13. |
+| 3 | ~~**G2 checkpoint-03: the user's closing walkthrough**~~ ✅ 2026-12-28 | Passed with no findings: note 409 §13.1–§14. |
 
 ### Archived STATUS queue rows: G1 (moved 2026-12-28)
 

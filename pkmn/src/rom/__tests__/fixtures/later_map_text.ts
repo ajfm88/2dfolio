@@ -29,6 +29,8 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   // Note 249 (Pallet's south edge): Route 21's nine trainers, three texts each (each root and its far child).
   ...['Fisher1', 'Fisher2', 'Swimmer1', 'Swimmer2', 'Swimmer3', 'Swimmer4', 'Swimmer5', 'Fisher3', 'Fisher4'].flatMap(who =>
     ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(text => [`Route21${who}${text}`, `_Route21${who}${text}`])),
+  // H1 checkpoint-01: every Route19, Route20 and SummerBeachHouse symbol root and far child.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:Route19|Route20|SummerBeachHouse)/.test(label)).map(([label]) => label),
   // C1 checkpoint-03: Vermilion City's Beauty, Gamblers, Sailors and Machop texts (text_far roots and their children), the
   // five farcall signs' printers' `.text` roots, Officer Jenny's five texts, the Pokecenter's fishing guru, sailor and bench guy,
   // and the Mart's two plain NPCs. Each root and its far child.
@@ -699,12 +701,19 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   // G1 checkpoint-01: all five Saffron maps' text_far roots and children, including the bench and TM29 texts.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:SaffronCity|SaffronPokecenter|SaffronMart|SaffronPidgeyHouse|MrPsychicsHouse)/.test(label))
     .map(([label]) => label),
+  // G2 checkpoint-02: Sabrina's Gym, all seven trainer triples, the guide and the TM46 explanation child.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SaffronGym/.test(label)).map(([label]) => label),
+  '_TM46ExplanationText',
   // G1 checkpoint-03/04: exact Silph floor prefixes plus CardKey and 11F roots with their FAR children.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SilphCo(?:[1-9]|10|11)F/.test(label)
     || /^_?CardKey(?:SuccessText\d*|FailText)$/.test(label)).map(([label]) => label),
   // 11F's scripted pair text roots and children omit the floor number in the cartridge labels.
   'SilphCoJessieJamesText2', '_SilphCoJessieJamesText1', '_SilphCoJessieJamesText2',
   'SilphCoJessieJamesText3', '_SilphCoJessieJamesText3', 'SilphCoJessieJamesText4', '_SilphCoJessieJamesText4',
+  // G2 checkpoint-01: both Copycat house floors and the Fighting Dojo text roots and children.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:CopycatsHouse|FightingDojo)/.test(label)).map(([label]) => label),
+  'EnemiesOnEverySideText', '_EnemiesOnEverySideText',
+  'WhatGoesAroundComesAroundText', '_WhatGoesAroundComesAroundText',
 ];
 
 export const WARDEN_STRENGTH_PROGRAMS: readonly string[] = [
@@ -723,6 +732,7 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'CeruleanMelaniesHouse_TextPointers', 'BikeShop_TextPointers',
   'Route5_TextPointers', 'Daycare_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
   'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers', 'Route21_TextPointers',
+  'Route19_TextPointers', 'Route20_TextPointers', 'SummerBeachHouse_TextPointers',
   'VermilionCity_TextPointers', 'VermilionGym_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
   'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',
   'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
@@ -762,7 +772,7 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SilphCo1F_TextPointers', 'SilphCo2F_TextPointers', 'SilphCo3F_TextPointers', 'SilphCo4F_TextPointers', 'SilphCo5F_TextPointers',
   'SilphCo6F_TextPointers', 'SilphCo7F_TextPointers', 'SilphCo8F_TextPointers', 'SilphCo9F_TextPointers', 'SilphCo10F_TextPointers',
   'SilphCo11F_TextPointers',
-  'SilphCoElevator_TextPointers'];
+  'SilphCoElevator_TextPointers', 'CopycatsHouse1F_TextPointers', 'CopycatsHouse2F_TextPointers', 'FightingDojo_TextPointers', 'SaffronGym_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

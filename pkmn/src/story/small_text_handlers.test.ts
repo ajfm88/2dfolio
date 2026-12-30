@@ -308,6 +308,8 @@ describe('small handlers from the cartridge branches', () => {
     for (let textId = 1; textId <= 10; textId++) excluded[`Route11:${textId}`] = 'F1 checkpoint-01 Route 11 trainer header is handled by trainer battle state';
     for (let textId = 1; textId <= 10; textId++) excluded[`Route17:${textId}`] = 'F1 checkpoint-04a Route 17 trainer header is handled by trainer battle state';
     for (let textId = 1; textId <= 3; textId++) excluded[`Route18:${textId}`] = 'F1 checkpoint-04b Route 18 trainer header is handled by trainer battle state';
+    for (const route of ['Route19', 'Route20'])
+      for (let textId = 1; textId <= 10; textId++) excluded[`${route}:${textId}`] = 'H1 checkpoint-01 route trainer header is handled by trainer battle state';
     for (const route of ['Route13', 'Route14', 'Route15'])
       for (let textId = 1; textId <= 10; textId++) excluded[`${route}:${textId}`] = 'F1 checkpoint-02 route trainer header is handled by trainer battle state';
     excluded['Route15:11'] = 'F1 checkpoint-02 TM RAGE uses the shared item pickup path';
@@ -333,6 +335,8 @@ describe('small handlers from the cartridge branches', () => {
         excluded[`${mapName}:${textId}`] = 'G1 checkpoint-03 item ball uses the shared pickup path';
     }
     excluded['SilphCo11F:5'] = 'G1 checkpoint-04 trainer header is handled by TRAINER_MAPS';
+    for (let textId = 2; textId <= 5; textId++) excluded[`FightingDojo:${textId}`] = 'G2 checkpoint-01 Blackbelt trainer header is handled by TRAINER_MAPS';
+    for (let textId = 2; textId <= 8; textId++) excluded[`SaffronGym:${textId}`] = 'G2 checkpoint-02 Gym trainer header is handled by TRAINER_MAPS';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
     for (let textId = 2; textId <= 8; textId++) excluded[`CeladonGym:${textId}`] = 'D3 generic Gym trainer header';
     for (let textId = 2; textId <= 7; textId++) excluded[`FuchsiaGym:${textId}`] = 'F1 checkpoint-05 generic Gym trainer header';
@@ -369,7 +373,7 @@ describe('small handlers from the cartridge branches', () => {
     // F1 checkpoint-05 adds Koga, six trainer headers and the guide (421 -> 429).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(514); // G1 checkpoint-04 adds the 11F president handler and Rocket trainer header (512 -> 514).
+    expect(seen).toHaveLength(558); // H1 checkpoint-01 adds 20 trainer headers and six house handlers.
     expect(seen.filter(key => key.startsWith('SilphCo')).sort()).toEqual([
       ...Array.from({ length: 5 }, (_, index) => `SilphCo2F:${index + 1}`),
       ...Array.from({ length: 4 }, (_, index) => `SilphCo3F:${index + 1}`),
@@ -409,7 +413,9 @@ describe('small handlers from the cartridge branches', () => {
       'FuchsiaGym:6', 'FuchsiaGym:7', 'FuchsiaGym:8', 'FuchsiaMart:1', 'FuchsiaPokecenter:1', 'FuchsiaPokecenter:4',
       'FuchsiaPokecenter:5']);
     expect(seen.filter(key => key.startsWith('Saffron') || key.startsWith('MrPsychics')).sort()).toEqual([
-      'MrPsychicsHouse:1', 'SaffronMart:1', 'SaffronPokecenter:1', 'SaffronPokecenter:4', 'SaffronPokecenter:5',
+      'MrPsychicsHouse:1',
+      'SaffronGym:1', 'SaffronGym:2', 'SaffronGym:3', 'SaffronGym:4', 'SaffronGym:5', 'SaffronGym:6', 'SaffronGym:7', 'SaffronGym:8', 'SaffronGym:9',
+      'SaffronMart:1', 'SaffronPokecenter:1', 'SaffronPokecenter:4', 'SaffronPokecenter:5',
     ]);
     expect(seen.filter(key => key.startsWith('SSAnne')).sort()).toEqual([
       'SSAnne2F:2', 'SSAnneCaptainsRoom:1',

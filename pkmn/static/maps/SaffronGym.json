@@ -1,0 +1,467 @@
+{
+  "name": "SaffronGym",
+  "width": 10,
+  "height": 9,
+  "tileset": "FACILITY",
+  "connections": [],
+  "blocks": [
+    65,
+    65,
+    65,
+    64,
+    65,
+    65,
+    66,
+    65,
+    65,
+    65,
+    47,
+    14,
+    47,
+    68,
+    47,
+    47,
+    70,
+    47,
+    14,
+    47,
+    47,
+    14,
+    47,
+    68,
+    47,
+    47,
+    70,
+    47,
+    14,
+    47,
+    65,
+    65,
+    65,
+    64,
+    65,
+    65,
+    66,
+    65,
+    65,
+    65,
+    47,
+    14,
+    47,
+    68,
+    14,
+    14,
+    70,
+    47,
+    14,
+    47,
+    47,
+    14,
+    47,
+    68,
+    14,
+    47,
+    70,
+    47,
+    14,
+    47,
+    65,
+    65,
+    65,
+    64,
+    65,
+    65,
+    66,
+    65,
+    65,
+    65,
+    47,
+    14,
+    47,
+    68,
+    69,
+    47,
+    70,
+    47,
+    14,
+    47,
+    47,
+    14,
+    47,
+    68,
+    44,
+    14,
+    70,
+    47,
+    14,
+    47
+  ],
+  "borderBlock": 46,
+  "warps": [
+    {
+      "x": 8,
+      "y": 17,
+      "destMap": "SaffronCity",
+      "destWarpId": 2
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "destMap": "SaffronCity",
+      "destWarpId": 2
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "destMap": "SaffronGym",
+      "destWarpId": 22
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "destMap": "SaffronGym",
+      "destWarpId": 15
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "destMap": "SaffronGym",
+      "destWarpId": 18
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "destMap": "SaffronGym",
+      "destWarpId": 8
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "destMap": "SaffronGym",
+      "destWarpId": 27
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "destMap": "SaffronGym",
+      "destWarpId": 16
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "destMap": "SaffronGym",
+      "destWarpId": 5
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "destMap": "SaffronGym",
+      "destWarpId": 13
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "destMap": "SaffronGym",
+      "destWarpId": 23
+    },
+    {
+      "x": 5,
+      "y": 15,
+      "destMap": "SaffronGym",
+      "destWarpId": 30
+    },
+    {
+      "x": 1,
+      "y": 17,
+      "destMap": "SaffronGym",
+      "destWarpId": 17
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "destMap": "SaffronGym",
+      "destWarpId": 9
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "destMap": "SaffronGym",
+      "destWarpId": 26
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "destMap": "SaffronGym",
+      "destWarpId": 3
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "destMap": "SaffronGym",
+      "destWarpId": 7
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "destMap": "SaffronGym",
+      "destWarpId": 12
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "destMap": "SaffronGym",
+      "destWarpId": 4
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "destMap": "SaffronGym",
+      "destWarpId": 31
+    },
+    {
+      "x": 15,
+      "y": 3,
+      "destMap": "SaffronGym",
+      "destWarpId": 24
+    },
+    {
+      "x": 19,
+      "y": 3,
+      "destMap": "SaffronGym",
+      "destWarpId": 28
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "destMap": "SaffronGym",
+      "destWarpId": 2
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "destMap": "SaffronGym",
+      "destWarpId": 10
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "destMap": "SaffronGym",
+      "destWarpId": 20
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "destMap": "SaffronGym",
+      "destWarpId": 29
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "destMap": "SaffronGym",
+      "destWarpId": 14
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "destMap": "SaffronGym",
+      "destWarpId": 6
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "destMap": "SaffronGym",
+      "destWarpId": 21
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "destMap": "SaffronGym",
+      "destWarpId": 25
+    },
+    {
+      "x": 15,
+      "y": 17,
+      "destMap": "SaffronGym",
+      "destWarpId": 11
+    },
+    {
+      "x": 19,
+      "y": 17,
+      "destMap": "SaffronGym",
+      "destWarpId": 19
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "sabrina",
+      "sprite": "cooltrainer_f",
+      "x": 9,
+      "y": 8,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "channeler1",
+      "sprite": "channeler",
+      "x": 10,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "SABRINA is younger\nthan I, but I\nrespect her!",
+      "direction": "down",
+      "trainerClass": "CHANNELER",
+      "trainerParty": 21,
+      "sightRange": 3,
+      "endBattleText": "Not\ngood enough!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymChanneler1EndBattleText",
+        "lose": "SaffronGymChanneler1EndBattleText"
+      },
+      "afterBattleText": "In a battle of\nequals, the one\nwith the stronger\nwill wins!\fIf you wish\nto beat SABRINA,\nfocus on winning!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "youngster1",
+      "sprite": "youngster",
+      "x": 17,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "Does our unseen\npower scare you?",
+      "direction": "down",
+      "trainerClass": "PSYCHIC_TR",
+      "trainerParty": 0,
+      "sightRange": 3,
+      "endBattleText": "I never\nforesaw this!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymYoungster1EndBattleText",
+        "lose": "SaffronGymYoungster1EndBattleText"
+      },
+      "afterBattleText": "Psychic POKéMON\nfear only bugs!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "channeler2",
+      "sprite": "channeler",
+      "x": 3,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "POKéMON take on\nthe appearance of\ntheir trainers.\fYour POKéMON must\nbe tough, then!",
+      "direction": "down",
+      "trainerClass": "CHANNELER",
+      "trainerParty": 22,
+      "sightRange": 3,
+      "endBattleText": "I knew\nit!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymChanneler2EndBattleText",
+        "lose": "SaffronGymChanneler2EndBattleText"
+      },
+      "afterBattleText": "I must teach\nbetter techniques\nto my POKéMON!"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "youngster2",
+      "sprite": "youngster",
+      "x": 17,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "You know that\npower alone isn't\nenough!",
+      "direction": "down",
+      "trainerClass": "PSYCHIC_TR",
+      "trainerParty": 1,
+      "sightRange": 3,
+      "endBattleText": "I don't\nbelieve this!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymYoungster2EndBattleText",
+        "lose": "SaffronGymYoungster2EndBattleText"
+      },
+      "afterBattleText": "SABRINA just wiped\nout the KARATE\nMASTER next door!"
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "channeler3",
+      "sprite": "channeler",
+      "x": 3,
+      "y": 13,
+      "movement": "stay",
+      "dialogue": "You and I, our\nPOKéMON shall\nfight!",
+      "direction": "down",
+      "trainerClass": "CHANNELER",
+      "trainerParty": 23,
+      "sightRange": 3,
+      "endBattleText": "I lost\nafter all!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymChanneler3EndBattleText",
+        "lose": "SaffronGymChanneler3EndBattleText"
+      },
+      "afterBattleText": "I knew that this\nwas going to take\nplace."
+    },
+    {
+      "textId": 7,
+      "objectId": 7,
+      "id": "youngster3",
+      "sprite": "youngster",
+      "x": 17,
+      "y": 13,
+      "movement": "stay",
+      "dialogue": "SABRINA is young,\nbut she's also\nour LEADER!\fYou won't reach\nher easily!",
+      "direction": "down",
+      "trainerClass": "PSYCHIC_TR",
+      "trainerParty": 2,
+      "sightRange": 3,
+      "endBattleText": "I lost\nmy concentration!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymYoungster3EndBattleText",
+        "lose": "SaffronGymYoungster3EndBattleText"
+      },
+      "afterBattleText": "There used to be\n2 POKéMON GYMs in\nSAFFRON.\fThe FIGHTING DOJO\nnext door lost\nits GYM status\nwhen we went and\ncreamed them!"
+    },
+    {
+      "textId": 8,
+      "objectId": 8,
+      "id": "youngster4",
+      "sprite": "youngster",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "SAFFRON POKéMON\nGYM is famous for\nits psychics!\fYou want to see\nSABRINA!\nI can tell!",
+      "direction": "down",
+      "trainerClass": "PSYCHIC_TR",
+      "trainerParty": 3,
+      "sightRange": 3,
+      "endBattleText": "Arrrgh!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "SaffronGymYoungster4EndBattleText",
+        "lose": "SaffronGymYoungster4EndBattleText"
+      },
+      "afterBattleText": "That's right! I\nused telepathy to\nread your mind!"
+    },
+    {
+      "textId": 9,
+      "objectId": 9,
+      "id": "gym_guide",
+      "sprite": "gym_guide",
+      "x": 10,
+      "y": 15,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 9,
+      "y": 15,
+      "scriptId": "SAFFRON_GYM_STATUES",
+      "facing": "up"
+    }
+  ]
+}

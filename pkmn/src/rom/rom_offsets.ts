@@ -514,6 +514,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CeladonGym: { offset: symToOffset(0x12, 0x49bd), bank: 0x12, count: 11 },
   // F1 checkpoint-05 (scripts/FuchsiaGym.asm).
   FuchsiaGym: { offset: symToOffset(0x1d, 0x4c7d), bank: 0x1d, count: 11 },
+  // G2 checkpoint-02 (scripts/SaffronGym.asm).
+  SaffronGym: { offset: symToOffset(0x17, 0x4fa1), bank: 0x17, count: 12 },
   // F2 checkpoint-03 (scripts/WardensHouse.asm).
   WardensHouse: { offset: symToOffset(0x1d, 0x4911), bank: 0x1d, count: 5 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
@@ -556,6 +558,10 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   SaffronMart: { offset: symToOffset(0x17, 0x5302), bank: 0x17, count: 3 },
   SaffronPidgeyHouse: { offset: symToOffset(0x07, 0x56ea), bank: 0x07, count: 4 },
   MrPsychicsHouse: { offset: symToOffset(0x07, 0x5749), bank: 0x07, count: 1 },
+  // G2 checkpoint-01 (scripts/CopycatsHouse1F.asm, CopycatsHouse2F.asm, FightingDojo.asm).
+  CopycatsHouse1F: { offset: symToOffset(0x1d, 0x5755), bank: 0x1d, count: 3 },
+  CopycatsHouse2F: { offset: symToOffset(0x17, 0x4b6a), bank: 0x17, count: 7 },
+  FightingDojo: { offset: symToOffset(0x17, 0x4cf9), bank: 0x17, count: 8 },
   // G1 checkpoint-02a (scripts/SilphCo1F.asm through SilphCo5F.asm).
   SilphCo1F: { offset: symToOffset(0x17, 0x535f), bank: 0x17, count: 1 },
   SilphCo2F: { offset: symToOffset(0x16, 0x5d21), bank: 0x16, count: 5 },
@@ -584,6 +590,10 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   SafariZoneNorthRestHouse: { offset: symToOffset(0x11, 0x6018), bank: 0x11, count: 3 },
   // Note 249 (Pallet's south edge): Route 21's nine TextPointers, one trainer header each (scripts/Route21.asm).
   Route21: { offset: symToOffset(0x15, 0x5ef4), bank: 0x15, count: 9 },
+  // H1 checkpoint-01 (scripts/Route19.asm, Route20.asm and SummerBeachHouse.asm).
+  Route19: { offset: symToOffset(0x15, 0x5d71), bank: 0x15, count: 11 },
+  Route20: { offset: symToOffset(0x14, 0x4d22), bank: 0x14, count: 12 },
+  SummerBeachHouse: { offset: symToOffset(0x3c, 0x621e), bank: 0x3c, count: 6 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
   Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
   BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },

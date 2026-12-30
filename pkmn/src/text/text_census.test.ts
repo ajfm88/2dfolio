@@ -12,6 +12,7 @@ import '../story/vermilion_small_houses';
 import '../story/celadon_gifts';
 import '../story/celadon_mansion';
 import '../story/saffron';
+import '../story/copycats_house';
 import '../story/silph_co';
 import { getTextHandler } from '../story/text_handlers';
 import type { MapData } from '../core/types';

@@ -1169,7 +1169,7 @@ describe('Map extraction', () => {
     'VermilionCity',
     // D3 checkpoint-02: Celadon City, four buildings, and Route 16 scenery.
     'CeladonCity', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
-    'Route16', 'Route16Gate1F', 'Route16Gate2F', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse',
+    'Route16', 'Route16Gate1F', 'Route16Gate2F', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route19', 'Route20', 'Route11', 'Route11Gate1F', 'Route11Gate2F', 'Route12', 'Route12Gate1F', 'Route12Gate2F', 'Route12SuperRodHouse',
     'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F', 'CeladonPokecenter', 'CeladonDiner', 'CeladonChiefHouse', 'CeladonHotel',
     // D3 checkpoint-06: Celadon Gym.
     'CeladonGym',
@@ -1198,7 +1198,11 @@ describe('Map extraction', () => {
     // F2 checkpoint-05: Route 16 Fly House.
     'Route16FlyHouse',
     // G1 checkpoint-01: Saffron City and its four ordinary buildings.
-    'SaffronCity', 'SaffronPokecenter', 'SaffronMart', 'SaffronPidgeyHouse', 'MrPsychicsHouse',
+    'SaffronCity', 'SaffronPokecenter', 'SaffronMart', 'SaffronPidgeyHouse', 'MrPsychicsHouse', 'SaffronGym',
+    // G2 checkpoint-01: Copycat's House and the Fighting Dojo.
+    'CopycatsHouse1F', 'CopycatsHouse2F', 'FightingDojo',
+    // H1 checkpoint-01: the house on Route 19.
+    'SummerBeachHouse',
     // G1 checkpoint-02a: Silph Co 1F through 5F.
     'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
     'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'SilphCoElevator',
@@ -1240,7 +1244,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 172 maps', () => {
+  it('should extract all 186 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

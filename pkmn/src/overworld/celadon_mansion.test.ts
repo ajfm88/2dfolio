@@ -345,7 +345,7 @@ describe('D3 checkpoint-03 on foot and by button (Claude\'s check, note 305)', (
       if (person || !gameMap.isWalkable(2 * landing.x, 2 * landing.y + 2)) found.add(`${warp.destMap} ${landing.x},${landing.y}`);
     }
     expect([...found].sort()).toEqual(['CeladonMansion1F 2,1', 'CeladonMansion2F 2,1', 'CeladonMansion2F 4,1',
-      'CeladonMansion3F 2,1', 'CeladonMansion3F 4,1', 'CeruleanCity 27,11', 'SaffronCity 13,11', 'SaffronCity 18,21']);
+      'CeladonMansion3F 2,1', 'CeladonMansion3F 4,1', 'CeruleanCity 27,11', 'SaffronCity 13,11', 'SaffronCity 18,21', 'SaffronCity 34,3', 'SaffronCity 7,5']);
   });
 
   it('takes Eevee only from beside its table: HOUSE has no counter tiles to reach over', async () => {

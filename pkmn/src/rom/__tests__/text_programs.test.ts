@@ -53,7 +53,7 @@ function statements(): { lines: string[]; at: Map<string, number> } {
   for (const file of ['text', 'data/text', 'data/items', 'scripts', 'engine', 'home'].flatMap(asmFiles)) {
     let global = '';
     for (const l of retail(file)) {
-      const lab = /^(\.?\w+)(::?)?$/.exec(l);
+      const lab = /^([\w.]+)(::?)?$/.exec(l);
       if (lab && (lab[2] || lab[1].startsWith('.'))) {
         if (!lab[1].startsWith('.')) global = lab[1];
         const name = lab[1].startsWith('.') ? global + lab[1] : lab[1];
@@ -75,7 +75,7 @@ function labelBodies(): Map<string, string[]> {
     let global = '';
     let cur: string[] | null = null;
     for (const l of retail(file)) {
-      const lab = /^(\.?\w+)(::?)?$/.exec(l);
+      const lab = /^([\w.]+)(::?)?$/.exec(l);
       if (lab && (lab[2] || lab[1].startsWith('.'))) {
         if (!lab[1].startsWith('.')) global = lab[1];
         const name = lab[1].startsWith('.') ? global + lab[1] : lab[1];
@@ -325,7 +325,7 @@ describe('Text programs (A5b1): every listed program against its ASM', () => {
       for (let i = at.get(table)! + 1; /^(def_text_pointers|dw|dw_const|const_def)\b/.test(lines[i]); i++) {
         const def = /^const_def (\d+)$/.exec(lines[i]);
         if (def) expect(labels.length, table).toBe(Number(def[1]) - 1);
-        const m = /^dw(?:_const)? (\w+)/.exec(lines[i]);
+        const m = /^dw(?:_const)? ([\w.]+)/.exec(lines[i]);
         if (m) labels.push(m[1]);
       }
       expect(labels.length, table).toBe(count);

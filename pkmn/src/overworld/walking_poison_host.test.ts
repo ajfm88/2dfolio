@@ -503,7 +503,7 @@ describe('battle-loss blackout uses the same reset and still ends the trainer', 
     const wild = readdirSync('data/wild').filter(name => maps.has(name)).sort();
     expect(wild).toEqual(['DiglettsCave.json', 'MtMoon1F.json', 'MtMoonB1F.json', 'MtMoonB2F.json', 'PokemonTower3F.json', 'PokemonTower4F.json', 'PokemonTower5F.json', 'PokemonTower6F.json', 'PokemonTower7F.json',
       'RockTunnel1F.json', 'RockTunnelB1F.json', 'Route1.json',
-      'Route10.json', 'Route11.json', 'Route12.json', 'Route13.json', 'Route14.json', 'Route15.json', 'Route16.json', 'Route17.json', 'Route18.json', 'Route2.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
+      'Route10.json', 'Route11.json', 'Route12.json', 'Route13.json', 'Route14.json', 'Route15.json', 'Route16.json', 'Route17.json', 'Route18.json', 'Route19.json', 'Route2.json', 'Route20.json', 'Route21.json', 'Route22.json', 'Route24.json', 'Route25.json', 'Route3.json', 'Route4.json', 'Route5.json',
       'Route6.json', 'Route7.json', 'Route8.json', 'Route9.json', 'SafariZoneCenter.json', 'SafariZoneEast.json',
       'SafariZoneNorth.json', 'SafariZoneWest.json', 'ViridianForest.json']); // F2 adds all four Safari wild maps; F1 adds Route17 and Route18; earlier checkpoints added Route11, Routes 13-16 and Route12.
   });

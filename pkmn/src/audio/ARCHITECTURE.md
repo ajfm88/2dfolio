@@ -309,3 +309,7 @@ The poster reads Audio 3 `switch_3` (`$9d`) and then `go_inside_3` (`$ad`); the 
 ## Rocket Hideout spinner sound (D4 checkpoint-05)
 
 `arrow_tiles` has SFX ID `$a7`. Its Audio 3 header is `1f:$41f5`; Audio 1 has the same header address at `02:$41f5`. Both `dungeon1` and the spinner sound use the current music bank through `PlaySound`; the Audio 3 copy is selected when the dungeon track has installed bank `$1f`. The ROM-gated spinner test decodes both headers, checks that their channel bodies match, and compares the Audio 3 copy with the extracted JSON. The real-loop test checks the requested sound ID and bank; its short fixture still has bank `$02` active at spin start.
+
+## Saffron Gym badge text (G2 checkpoint-02)
+
+`ball_poof_noise` is the second channel of `SFX_Ball_Poof`, bank `$08` header `$94` at `08:$41bc`: one CHAN8 `noise_note 15, 10, 2, 34`, then `sound_ret`. The normal field `get_key_item` remains the first header's jingle. Battle loading includes this bank-sensitive body so Sabrina's `sound_get_key_item` executes the cartridge's wrong-bank sound without an unsupported-state error. `main_saffron_gym.test.ts` checks the loaded bank, exclusive CHAN8 activity, the 16-frame sound and the prompt 17 frames after it starts. The sound starts when `PrintLetterDelay` ends after the last letter: 1, 3 or 5 frames by text speed, or 1 with A or B held (note 409 §11).

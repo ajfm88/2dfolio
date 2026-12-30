@@ -86,6 +86,8 @@ const SFX_NAMES = [
   'caught_mon', 'dex_page_added',
   'damage', 'trainer_appeared',
   'ball_poof',
+  // G2 checkpoint-02: the single channel reached by Sabrina's badge-text sound in battle.
+  'ball_poof_noise',
   // A5f checkpoint-01 (note 87): Audio 2 only.
   'ball_toss',
   // Move animations checkpoint-01b: Audio 2 battle sounds, unused until checkpoint-02.

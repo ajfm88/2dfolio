@@ -173,7 +173,7 @@ describe('the SFX preload list', () => {
     // A3 checkpoint-03: poisoned is preloaded; the field plays it after the palette flash.
     const cries = Array.from({ length: 38 }, (_, base) => `cry${base.toString(16).padStart(2, '0')}`);
     const unused = [
-      'ball_poof', 'ball_toss',
+      'ball_poof', 'ball_poof_noise', 'ball_toss',
       'caught_mon', ...cries, 'dex_page_added', 'faint_thud',
       'level_up', 'pokeflute_in_battle', 'trade_machine',
     ];

@@ -376,7 +376,7 @@ it('reaches every live Fuchsia door, returns through the same door, connects bot
   const westLanding = [host.player.mapStepX, host.player.mapStepY] as const;
   await world('Route18', westLanding[0], westLanding[1], []); await step('right');
   expect(host.gameMap.mapData?.name).toBe('FuchsiaCity');
-  expect(map('FuchsiaCity').connections.map(row => row.direction)).toEqual(['west', 'east']);
+  expect(map('FuchsiaCity').connections.map(row => row.direction)).toEqual(['south', 'west', 'east']);
 });
 
 it('walks the Fuchsia and Center doors through the Gate, preserving Pikachu placement', async () => {

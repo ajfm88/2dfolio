@@ -1,0 +1,190 @@
+{
+  "name": "FightingDojo",
+  "width": 5,
+  "height": 6,
+  "tileset": "DOJO",
+  "connections": [],
+  "blocks": [
+    73,
+    74,
+    103,
+    73,
+    74,
+    75,
+    81,
+    5,
+    80,
+    76,
+    75,
+    5,
+    5,
+    5,
+    76,
+    75,
+    5,
+    5,
+    5,
+    76,
+    75,
+    50,
+    5,
+    49,
+    76,
+    82,
+    70,
+    4,
+    70,
+    111
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 4,
+      "y": 11,
+      "destMap": "SaffronCity",
+      "destWarpId": 1
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "destMap": "SaffronCity",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "karate_master",
+      "sprite": "hiker",
+      "x": 5,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "blackbelt1",
+      "sprite": "hiker",
+      "x": 3,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "Hoargh! Take your\nshoes off!",
+      "direction": "right",
+      "trainerClass": "BLACKBELT",
+      "trainerParty": 1,
+      "sightRange": 4,
+      "endBattleText": "I give\nup!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FightingDojoBlackbelt1EndBattleText",
+        "lose": "FightingDojoBlackbelt1EndBattleText"
+      },
+      "afterBattleText": "You wait 'til you\nsee our Master!\fI'm a small fry\ncompared to him!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "blackbelt2",
+      "sprite": "hiker",
+      "x": 3,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "I hear you're\ngood! Show me!",
+      "direction": "right",
+      "trainerClass": "BLACKBELT",
+      "trainerParty": 2,
+      "sightRange": 4,
+      "endBattleText": "Judge!\n1 point!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FightingDojoBlackbelt2EndBattleText",
+        "lose": "FightingDojoBlackbelt2EndBattleText"
+      },
+      "afterBattleText": "Our Master is a\npro fighter!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "blackbelt3",
+      "sprite": "hiker",
+      "x": 5,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "Nothing tough\nfrightens me!\fI break boulders\nfor training!",
+      "direction": "left",
+      "trainerClass": "BLACKBELT",
+      "trainerParty": 3,
+      "sightRange": 3,
+      "endBattleText": "Yow!\nStubbed fingers!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FightingDojoBlackbelt3EndBattleText",
+        "lose": "FightingDojoBlackbelt3EndBattleText"
+      },
+      "afterBattleText": "The only thing\nthat frightens us\nis psychic power!"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "blackbelt4",
+      "sprite": "hiker",
+      "x": 5,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "Hoohah!\fYou're trespassing\nin our FIGHTING\nDOJO!",
+      "direction": "left",
+      "trainerClass": "BLACKBELT",
+      "trainerParty": 4,
+      "sightRange": 3,
+      "endBattleText": "Oof!\nI give up!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "FightingDojoBlackbelt4EndBattleText",
+        "lose": "FightingDojoBlackbelt4EndBattleText"
+      },
+      "afterBattleText": "The prime fighters\nacross the land\ntrain here."
+    },
+    {
+      "textId": 6,
+      "objectId": 6,
+      "id": "hitmonlee_ball",
+      "sprite": "poke_ball",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 7,
+      "objectId": 7,
+      "id": "hitmonchan_ball",
+      "sprite": "poke_ball",
+      "x": 5,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": ""
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 3,
+      "y": 9,
+      "program": "FightingDojoText"
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "program": "FightingDojoText"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "program": "EnemiesOnEverySideText"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "program": "WhatGoesAroundComesAroundText"
+    }
+  ]
+}

@@ -1796,6 +1796,101 @@
         "program": "_ConvertedTypeText"
       }
     ],
+    "CopycatsHouse1FChanseyText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse1FChanseyText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CopycatsHouse1FMiddleAgedManText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse1FMiddleAgedManText"
+      }
+    ],
+    "CopycatsHouse1FMiddleAgedWomanText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse1FMiddleAgedWomanText"
+      }
+    ],
+    "CopycatsHouse2FCopycatText.DoYouLikePokemonText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FCopycatDoYouLikePokemonText"
+      }
+    ],
+    "CopycatsHouse2FCopycatText.ReceivedTM31Text": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FCopycatReceivedTM31Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FCopycatTM31Explanation1Text"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CopycatsHouse2FCopycatText.TM31Explanation2Text": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FCopycatTM31Explanation2Text"
+      }
+    ],
+    "CopycatsHouse2FCopycatText.TM31NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FCopycatTM31NoRoomText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CopycatsHouse2FCopycatText.TM31PreReceiveText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FCopycatTM31PreReceiveText"
+      }
+    ],
+    "CopycatsHouse2FDoduoText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FDoduoText"
+      }
+    ],
+    "CopycatsHouse2FPCText.CantSeeText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FPCCantSeeText"
+      }
+    ],
+    "CopycatsHouse2FPCText.MySecretsText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FPCMySecretsText"
+      }
+    ],
+    "CopycatsHouse2FRareDollText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FRareDollText"
+      }
+    ],
+    "CopycatsHouse2FSNESText": [
+      {
+        "op": "far",
+        "program": "_CopycatsHouse2FSNESText"
+      }
+    ],
     "CriticalHitText": [
       {
         "op": "far",
@@ -1967,6 +2062,12 @@
         "program": "_EndUsedMove5Text"
       }
     ],
+    "EnemiesOnEverySideText": [
+      {
+        "op": "far",
+        "program": "_EnemiesOnEverySideText"
+      }
+    ],
     "EnemyAppearedText": [
       {
         "op": "far",
@@ -2085,6 +2186,126 @@
       {
         "op": "far",
         "program": "_FellText"
+      }
+    ],
+    "FightingDojoBetterNotGetGreedyText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBetterNotGetGreedyText"
+      }
+    ],
+    "FightingDojoBlackbelt1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt1AfterBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt1BattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt1BattleText"
+      }
+    ],
+    "FightingDojoBlackbelt1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt1EndBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt2AfterBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt2BattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt2BattleText"
+      }
+    ],
+    "FightingDojoBlackbelt2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt2EndBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt3AfterBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt3BattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt3BattleText"
+      }
+    ],
+    "FightingDojoBlackbelt3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt3EndBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt4AfterBattleText"
+      }
+    ],
+    "FightingDojoBlackbelt4BattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt4BattleText"
+      }
+    ],
+    "FightingDojoBlackbelt4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoBlackbelt4EndBattleText"
+      }
+    ],
+    "FightingDojoHitmonchanPokeBallText.Text": [
+      {
+        "op": "far",
+        "program": "_FightingDojoHitmonchanPokeBallText"
+      }
+    ],
+    "FightingDojoHitmonleePokeBallText.Text": [
+      {
+        "op": "far",
+        "program": "_FightingDojoHitmonleePokeBallText"
+      }
+    ],
+    "FightingDojoKarateMasterText.DefeatedText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoKarateMasterDefeatedText"
+      }
+    ],
+    "FightingDojoKarateMasterText.IWillGiveYouAPokemonText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoKarateMasterIWillGiveYouAPokemonText"
+      }
+    ],
+    "FightingDojoKarateMasterText.StayAndTrainWithUsText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoKarateMasterStayAndTrainWithUsText"
+      }
+    ],
+    "FightingDojoKarateMasterText.Text": [
+      {
+        "op": "far",
+        "program": "_FightingDojoKarateMasterText"
+      }
+    ],
+    "FightingDojoText": [
+      {
+        "op": "far",
+        "program": "_FightingDojoText"
       }
     ],
     "FileDataDestroyedText": [
@@ -8304,6 +8525,192 @@
         "program": "_Route18SignText"
       }
     ],
+    "Route19CooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19CooltrainerM1AfterBattleText"
+      }
+    ],
+    "Route19CooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19CooltrainerM1BattleText"
+      }
+    ],
+    "Route19CooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19CooltrainerM1EndBattleText"
+      }
+    ],
+    "Route19CooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19CooltrainerM2AfterBattleText"
+      }
+    ],
+    "Route19CooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19CooltrainerM2BattleText"
+      }
+    ],
+    "Route19CooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19CooltrainerM2EndBattleText"
+      }
+    ],
+    "Route19SignText": [
+      {
+        "op": "far",
+        "program": "_Route19SignText"
+      }
+    ],
+    "Route19Swimmer1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer1AfterBattleText"
+      }
+    ],
+    "Route19Swimmer1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer1BattleText"
+      }
+    ],
+    "Route19Swimmer1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer1EndBattleText"
+      }
+    ],
+    "Route19Swimmer2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer2AfterBattleText"
+      }
+    ],
+    "Route19Swimmer2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer2BattleText"
+      }
+    ],
+    "Route19Swimmer2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer2EndBattleText"
+      }
+    ],
+    "Route19Swimmer3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer3AfterBattleText"
+      }
+    ],
+    "Route19Swimmer3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer3BattleText"
+      }
+    ],
+    "Route19Swimmer3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer3EndBattleText"
+      }
+    ],
+    "Route19Swimmer4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer4AfterBattleText"
+      }
+    ],
+    "Route19Swimmer4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer4BattleText"
+      }
+    ],
+    "Route19Swimmer4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer4EndBattleText"
+      }
+    ],
+    "Route19Swimmer5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer5AfterBattleText"
+      }
+    ],
+    "Route19Swimmer5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer5BattleText"
+      }
+    ],
+    "Route19Swimmer5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer5EndBattleText"
+      }
+    ],
+    "Route19Swimmer6AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer6AfterBattleText"
+      }
+    ],
+    "Route19Swimmer6BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer6BattleText"
+      }
+    ],
+    "Route19Swimmer6EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer6EndBattleText"
+      }
+    ],
+    "Route19Swimmer7AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer7AfterBattleText"
+      }
+    ],
+    "Route19Swimmer7BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer7BattleText"
+      }
+    ],
+    "Route19Swimmer7EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer7EndBattleText"
+      }
+    ],
+    "Route19Swimmer8AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer8AfterBattleText"
+      }
+    ],
+    "Route19Swimmer8BattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer8BattleText"
+      }
+    ],
+    "Route19Swimmer8EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route19Swimmer8EndBattleText"
+      }
+    ],
     "Route1PrintSignText.text": [
       {
         "op": "far",
@@ -8342,6 +8749,192 @@
       {
         "op": "far",
         "program": "_Route1Youngster2Text"
+      }
+    ],
+    "Route20CooltrainerMAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20CooltrainerMAfterBattleText"
+      }
+    ],
+    "Route20CooltrainerMBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20CooltrainerMBattleText"
+      }
+    ],
+    "Route20CooltrainerMEndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20CooltrainerMEndBattleText"
+      }
+    ],
+    "Route20SeafoamIslandsSignText": [
+      {
+        "op": "far",
+        "program": "_Route20SeafoamIslandsSignText"
+      }
+    ],
+    "Route20Swimmer1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer1AfterBattleText"
+      }
+    ],
+    "Route20Swimmer1BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer1BattleText"
+      }
+    ],
+    "Route20Swimmer1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer1EndBattleText"
+      }
+    ],
+    "Route20Swimmer2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer2AfterBattleText"
+      }
+    ],
+    "Route20Swimmer2BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer2BattleText"
+      }
+    ],
+    "Route20Swimmer2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer2EndBattleText"
+      }
+    ],
+    "Route20Swimmer3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer3AfterBattleText"
+      }
+    ],
+    "Route20Swimmer3BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer3BattleText"
+      }
+    ],
+    "Route20Swimmer3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer3EndBattleText"
+      }
+    ],
+    "Route20Swimmer4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer4AfterBattleText"
+      }
+    ],
+    "Route20Swimmer4BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer4BattleText"
+      }
+    ],
+    "Route20Swimmer4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer4EndBattleText"
+      }
+    ],
+    "Route20Swimmer5AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer5AfterBattleText"
+      }
+    ],
+    "Route20Swimmer5BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer5BattleText"
+      }
+    ],
+    "Route20Swimmer5EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer5EndBattleText"
+      }
+    ],
+    "Route20Swimmer6AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer6AfterBattleText"
+      }
+    ],
+    "Route20Swimmer6BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer6BattleText"
+      }
+    ],
+    "Route20Swimmer6EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer6EndBattleText"
+      }
+    ],
+    "Route20Swimmer7AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer7AfterBattleText"
+      }
+    ],
+    "Route20Swimmer7BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer7BattleText"
+      }
+    ],
+    "Route20Swimmer7EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer7EndBattleText"
+      }
+    ],
+    "Route20Swimmer8AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer8AfterBattleText"
+      }
+    ],
+    "Route20Swimmer8BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer8BattleText"
+      }
+    ],
+    "Route20Swimmer8EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer8EndBattleText"
+      }
+    ],
+    "Route20Swimmer9AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer9AfterBattleText"
+      }
+    ],
+    "Route20Swimmer9BattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer9BattleText"
+      }
+    ],
+    "Route20Swimmer9EndBattleText": [
+      {
+        "op": "far",
+        "program": "_Route20Swimmer9EndBattleText"
       }
     ],
     "Route21Fisher1AfterBattleText": [
@@ -10669,6 +11262,195 @@
         "program": "_SaffronGateGuardThanksForTheDrinkText"
       }
     ],
+    "SaffronGymChanneler1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler1AfterBattleText"
+      }
+    ],
+    "SaffronGymChanneler1BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler1BattleText"
+      }
+    ],
+    "SaffronGymChanneler1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler1EndBattleText"
+      }
+    ],
+    "SaffronGymChanneler2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler2AfterBattleText"
+      }
+    ],
+    "SaffronGymChanneler2BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler2BattleText"
+      }
+    ],
+    "SaffronGymChanneler2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler2EndBattleText"
+      }
+    ],
+    "SaffronGymChanneler3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler3AfterBattleText"
+      }
+    ],
+    "SaffronGymChanneler3BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler3BattleText"
+      }
+    ],
+    "SaffronGymChanneler3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymChanneler3EndBattleText"
+      }
+    ],
+    "SaffronGymGymGuideText.BeatSabrinaText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymGuideBeatSabrinaText"
+      }
+    ],
+    "SaffronGymGymGuideText.ChampInMakingText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymGuideChampInMakingText"
+      }
+    ],
+    "SaffronGymSabrinaMarshBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymSabrinaMarshBadgeInfoText"
+      }
+    ],
+    "SaffronGymSabrinaReceivedTM46Text": [
+      {
+        "op": "far",
+        "program": "_SaffronGymSabrinaReceivedTM46Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_TM46ExplanationText"
+      }
+    ],
+    "SaffronGymSabrinaTM46NoRoomText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymSabrinaTM46NoRoomText"
+      }
+    ],
+    "SaffronGymSabrinaText.PostBattleAdviceText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymSabrinaPostBattleAdviceText"
+      }
+    ],
+    "SaffronGymSabrinaText.ReceivedMarshBadgeText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymSabrinaReceivedMarshBadgeText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "promptButton"
+      }
+    ],
+    "SaffronGymSabrinaText.Text": [
+      {
+        "op": "far",
+        "program": "_SaffronGymSabrinaText"
+      }
+    ],
+    "SaffronGymYoungster1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster1AfterBattleText"
+      }
+    ],
+    "SaffronGymYoungster1BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster1BattleText"
+      }
+    ],
+    "SaffronGymYoungster1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster1EndBattleText"
+      }
+    ],
+    "SaffronGymYoungster2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster2AfterBattleText"
+      }
+    ],
+    "SaffronGymYoungster2BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster2BattleText"
+      }
+    ],
+    "SaffronGymYoungster2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster2EndBattleText"
+      }
+    ],
+    "SaffronGymYoungster3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster3AfterBattleText"
+      }
+    ],
+    "SaffronGymYoungster3BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster3BattleText"
+      }
+    ],
+    "SaffronGymYoungster3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster3EndBattleText"
+      }
+    ],
+    "SaffronGymYoungster4AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster4AfterBattleText"
+      }
+    ],
+    "SaffronGymYoungster4BattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster4BattleText"
+      }
+    ],
+    "SaffronGymYoungster4EndBattleText": [
+      {
+        "op": "far",
+        "program": "_SaffronGymYoungster4EndBattleText"
+      }
+    ],
     "SaffronMartCooltrainerFText": [
       {
         "op": "far",
@@ -11794,6 +12576,45 @@
       {
         "op": "far",
         "program": "_SuckedHealthText"
+      }
+    ],
+    "SummerBeachHousePikachuText.SummerBeachHousePikachuText": [
+      {
+        "op": "far",
+        "program": "_SummerBeachHousePikachuText"
+      }
+    ],
+    "SummerBeachHousePoster1Text.SummerBeachHousePoster1Text2": [
+      {
+        "op": "far",
+        "program": "_SummerBeachHousePoster1Text2"
+      }
+    ],
+    "SummerBeachHousePoster2Text.SummerBeachHousePoster2Text2": [
+      {
+        "op": "far",
+        "program": "_SummerBeachHousePoster2Text2"
+      }
+    ],
+    "SummerBeachHousePoster3Text.SummerBeachHousePoster3Text2": [
+      {
+        "op": "far",
+        "program": "_SummerBeachHousePoster3Text2"
+      }
+    ],
+    "SummerBeachHousePrinterText.SummerBeachHousePrinterText1": [
+      {
+        "op": "far",
+        "program": "_SummerBeachHousePrinterText1"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "SummerBeachHouseSurfinDudeText.SurfinDudeText4": [
+      {
+        "op": "far",
+        "program": "_SummerBeachHouseSurfinDudeText4"
       }
     ],
     "SuperEffectiveText": [
@@ -13125,6 +13946,12 @@
       {
         "op": "far",
         "program": "_WhatDoYouWantText"
+      }
+    ],
+    "WhatGoesAroundComesAroundText": [
+      {
+        "op": "far",
+        "program": "_WhatGoesAroundComesAroundText"
       }
     ],
     "WhatText": [
@@ -15134,6 +15961,98 @@
         "text": "Converted type to\n<TARGET>'s!<PROMPT>"
       }
     ],
+    "_CopycatsHouse1FChanseyText": [
+      {
+        "op": "text",
+        "text": "CHANSEY: Chaaan\nsey!"
+      }
+    ],
+    "_CopycatsHouse1FMiddleAgedManText": [
+      {
+        "op": "text",
+        "text": "My daughter likes\nto mimic people.\fHer mimicry has\nearned her the\nnickname COPYCAT\naround here!<DONE>"
+      }
+    ],
+    "_CopycatsHouse1FMiddleAgedWomanText": [
+      {
+        "op": "text",
+        "text": "My daughter is so\nself-centered.\nShe only has a\nfew friends.<DONE>"
+      }
+    ],
+    "_CopycatsHouse2FCopycatDoYouLikePokemonText": [
+      {
+        "op": "text",
+        "text": "<PLAYER>: Hi! Do\nyou like POKéMON?\f<PLAYER>: Uh no, I\njust asked you.\f<PLAYER>: Huh?\nYou're strange!\fCOPYCAT: Hmm?\nQuit mimicking?\fBut, that's my\nfavorite hobby!<PROMPT>"
+      }
+    ],
+    "_CopycatsHouse2FCopycatReceivedTM31Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CopycatsHouse2FCopycatTM31Explanation1Text": [
+      {
+        "op": "text",
+        "text": "\fTM31 contains my\nfavorite, MIMIC!\fUse it on a good\nPOKéMON!"
+      }
+    ],
+    "_CopycatsHouse2FCopycatTM31Explanation2Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER>: Hi!\nThanks for TM31!\f<PLAYER>: Pardon?\f<PLAYER>: Is it\nthat fun to mimic\nmy every move?\fCOPYCAT: You bet!\nIt's a scream!<DONE>"
+      }
+    ],
+    "_CopycatsHouse2FCopycatTM31NoRoomText": [
+      {
+        "op": "text",
+        "text": "Don't you want\nthis?"
+      }
+    ],
+    "_CopycatsHouse2FCopycatTM31PreReceiveText": [
+      {
+        "op": "text",
+        "text": "Oh wow!\nA POKé DOLL!\fFor me?\nThank you!\fYou can have\nthis, then!<PROMPT>"
+      }
+    ],
+    "_CopycatsHouse2FDoduoText": [
+      {
+        "op": "text",
+        "text": "DODUO: Giiih!\fMIRROR MIRROR ON\nTHE WALL, WHO IS\nTHE FAIREST ONE\nOF ALL?<DONE>"
+      }
+    ],
+    "_CopycatsHouse2FPCCantSeeText": [
+      {
+        "op": "text",
+        "text": "Huh? Can't see!<DONE>"
+      }
+    ],
+    "_CopycatsHouse2FPCMySecretsText": [
+      {
+        "op": "text",
+        "text": "...\fMy Secrets!\fSkill: Mimicry!\nHobby: Collecting\ndolls!\nFavorite POKéMON:\nCLEFAIRY!<DONE>"
+      }
+    ],
+    "_CopycatsHouse2FRareDollText": [
+      {
+        "op": "text",
+        "text": "This is a rare\nPOKéMON! Huh?\nIt's only a doll!<DONE>"
+      }
+    ],
+    "_CopycatsHouse2FSNESText": [
+      {
+        "op": "text",
+        "text": "A game with MARIO\nwearing a bucket\non his head!<DONE>"
+      }
+    ],
     "_CriticalHitText": [
       {
         "op": "text",
@@ -15442,6 +16361,12 @@
         "text": "!<DONE>"
       }
     ],
+    "_EnemiesOnEverySideText": [
+      {
+        "op": "text",
+        "text": "Enemies on every\nside!<DONE>"
+      }
+    ],
     "_EnemyAppearedText": [
       {
         "op": "ram",
@@ -15560,6 +16485,126 @@
       {
         "op": "text",
         "text": " fell!<PROMPT>"
+      }
+    ],
+    "_FightingDojoBetterNotGetGreedyText": [
+      {
+        "op": "text",
+        "text": "Better not get\ngreedy...<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You wait 'til you\nsee our Master!\fI'm a small fry\ncompared to him!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt1BattleText": [
+      {
+        "op": "text",
+        "text": "Hoargh! Take your\nshoes off!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt1EndBattleText": [
+      {
+        "op": "text",
+        "text": "I give\nup!<PROMPT>"
+      }
+    ],
+    "_FightingDojoBlackbelt2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Our Master is a\npro fighter!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt2BattleText": [
+      {
+        "op": "text",
+        "text": "I hear you're\ngood! Show me!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Judge!\n1 point!<PROMPT>"
+      }
+    ],
+    "_FightingDojoBlackbelt3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The only thing\nthat frightens us\nis psychic power!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt3BattleText": [
+      {
+        "op": "text",
+        "text": "Nothing tough\nfrightens me!\fI break boulders\nfor training!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Yow!\nStubbed fingers!<PROMPT>"
+      }
+    ],
+    "_FightingDojoBlackbelt4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The prime fighters\nacross the land\ntrain here.<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt4BattleText": [
+      {
+        "op": "text",
+        "text": "Hoohah!\fYou're trespassing\nin our FIGHTING\nDOJO!<DONE>"
+      }
+    ],
+    "_FightingDojoBlackbelt4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oof!\nI give up!<PROMPT>"
+      }
+    ],
+    "_FightingDojoHitmonchanPokeBallText": [
+      {
+        "op": "text",
+        "text": "You want the\npiston-punching\nHITMONCHAN?<DONE>"
+      }
+    ],
+    "_FightingDojoHitmonleePokeBallText": [
+      {
+        "op": "text",
+        "text": "You want the\nhard-kicking\nHITMONLEE?<DONE>"
+      }
+    ],
+    "_FightingDojoKarateMasterDefeatedText": [
+      {
+        "op": "text",
+        "text": "Hwa!\nArrgh! Beaten!<PROMPT>"
+      }
+    ],
+    "_FightingDojoKarateMasterIWillGiveYouAPokemonText": [
+      {
+        "op": "text",
+        "text": "Indeed, I have\nlost!\fBut, I beseech\nyou, do not take\nour emblem as\nyour trophy!\fIn return, I will\ngive you a prized\nfighting POKéMON!\fChoose whichever\none you like!<DONE>"
+      }
+    ],
+    "_FightingDojoKarateMasterStayAndTrainWithUsText": [
+      {
+        "op": "text",
+        "text": "Ho!\fStay and train at\nKarate with us!<DONE>"
+      }
+    ],
+    "_FightingDojoKarateMasterText": [
+      {
+        "op": "text",
+        "text": "Grunt!\fI am the KARATE\nMASTER! I am the\nLEADER here!\fYou wish to\nchallenge us?\nExpect no mercy!\fFwaaa!<DONE>"
+      }
+    ],
+    "_FightingDojoText": [
+      {
+        "op": "text",
+        "text": "FIGHTING DOJO<DONE>"
       }
     ],
     "_FileDataDestroyedText": [
@@ -22143,6 +23188,192 @@
         "text": "ROUTE 18\nCELADON CITY -\nFUCHSIA CITY<DONE>"
       }
     ],
+    "_Route19CooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Thanks, kid! I'm\nready for a swim!<DONE>"
+      }
+    ],
+    "_Route19CooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "Have to warm up\nbefore my swim!<DONE>"
+      }
+    ],
+    "_Route19CooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "All\nwarmed up!<PROMPT>"
+      }
+    ],
+    "_Route19CooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Watch out for\nTENTACOOL!<DONE>"
+      }
+    ],
+    "_Route19CooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "Wait! You'll have\na heart attack!<DONE>"
+      }
+    ],
+    "_Route19CooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ooh!\nThat's chilly!<PROMPT>"
+      }
+    ],
+    "_Route19SignText": [
+      {
+        "op": "text",
+        "text": "SEA ROUTE 19\nFUCHSIA CITY -\nSEAFOAM ISLANDS<DONE>"
+      }
+    ],
+    "_Route19Swimmer1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I can beat POKéMON\nat swimming!<DONE>"
+      }
+    ],
+    "_Route19Swimmer1BattleText": [
+      {
+        "op": "text",
+        "text": "I love swimming!\nWhat about you?<DONE>"
+      }
+    ],
+    "_Route19Swimmer1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Belly\nflop!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I see a couple of\nislands!<DONE>"
+      }
+    ],
+    "_Route19Swimmer2BattleText": [
+      {
+        "op": "text",
+        "text": "What's beyond the\nhorizon?<DONE>"
+      }
+    ],
+    "_Route19Swimmer2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Glub!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You have to fish\nfor sea POKéMON!<DONE>"
+      }
+    ],
+    "_Route19Swimmer3BattleText": [
+      {
+        "op": "text",
+        "text": "I tried diving\nfor POKéMON, but\nit was a no go!<DONE>"
+      }
+    ],
+    "_Route19Swimmer3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Help!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm looking at the\nsea to forget!<DONE>"
+      }
+    ],
+    "_Route19Swimmer4BattleText": [
+      {
+        "op": "text",
+        "text": "I look at the\nsea to forget!<DONE>"
+      }
+    ],
+    "_Route19Swimmer4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ooh!\nTraumatic!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "It's still a long\nway to go to\nSEAFOAM ISLANDS.<DONE>"
+      }
+    ],
+    "_Route19Swimmer5BattleText": [
+      {
+        "op": "text",
+        "text": "Oh, I just love\nyour ride! Can I\nhave it if I win?<DONE>"
+      }
+    ],
+    "_Route19Swimmer5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh!\nI lost!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My boy friend\nwanted to swim to\nSEAFOAM ISLANDS.<DONE>"
+      }
+    ],
+    "_Route19Swimmer6BattleText": [
+      {
+        "op": "text",
+        "text": "Swimming's great!\nSunburns aren't!<DONE>"
+      }
+    ],
+    "_Route19Swimmer6EndBattleText": [
+      {
+        "op": "text",
+        "text": "Shocker!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer7AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I got a cramp!\nGlub, glub...<DONE>"
+      }
+    ],
+    "_Route19Swimmer7BattleText": [
+      {
+        "op": "text",
+        "text": "These waters are\ntreacherous!<DONE>"
+      }
+    ],
+    "_Route19Swimmer7EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ooh!\nDangerous!<PROMPT>"
+      }
+    ],
+    "_Route19Swimmer8AfterBattleText": [
+      {
+        "op": "text",
+        "text": "LAPRAS is so big,\nit must keep you\ndry on water.<DONE>"
+      }
+    ],
+    "_Route19Swimmer8BattleText": [
+      {
+        "op": "text",
+        "text": "I swam here, but\nI'm tired.<DONE>"
+      }
+    ],
+    "_Route19Swimmer8EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nexhausted...<PROMPT>"
+      }
+    ],
     "_Route1SignText": [
       {
         "op": "text",
@@ -22185,6 +23416,192 @@
       {
         "op": "text",
         "text": "See those ledges\nalong the road?\fIt's a bit scary,\nbut you can jump\nfrom them.\fYou can get back\nto PALLET TOWN\nquicker that way.<DONE>"
+      }
+    ],
+    "_Route20CooltrainerMAfterBattleText": [
+      {
+        "op": "text",
+        "text": "My birds can't\nFLY me back!<DONE>"
+      }
+    ],
+    "_Route20CooltrainerMBattleText": [
+      {
+        "op": "text",
+        "text": "I rode my bird\nPOKéMON here!<DONE>"
+      }
+    ],
+    "_Route20CooltrainerMEndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh\nno!<PROMPT>"
+      }
+    ],
+    "_Route20SeafoamIslandsSignText": [
+      {
+        "op": "text",
+        "text": "SEAFOAM ISLANDS<DONE>"
+      }
+    ],
+    "_Route20Swimmer1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wish I could\nride my POKéMON.<DONE>"
+      }
+    ],
+    "_Route20Swimmer1BattleText": [
+      {
+        "op": "text",
+        "text": "The water is\nshallow here.<DONE>"
+      }
+    ],
+    "_Route20Swimmer1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Splash!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "There's a huge\ncavern underneath\nthis island.<DONE>"
+      }
+    ],
+    "_Route20Swimmer2BattleText": [
+      {
+        "op": "text",
+        "text": "SEAFOAM is a\nquiet getaway!<DONE>"
+      }
+    ],
+    "_Route20Swimmer2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Quit it!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Want to float\nwith me?<DONE>"
+      }
+    ],
+    "_Route20Swimmer3BattleText": [
+      {
+        "op": "text",
+        "text": "I love floating\nwith the fishes!<DONE>"
+      }
+    ],
+    "_Route20Swimmer3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Yowch!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "SEAFOAM used to\nbe one island!<DONE>"
+      }
+    ],
+    "_Route20Swimmer4BattleText": [
+      {
+        "op": "text",
+        "text": "Are you on\nvacation too?<DONE>"
+      }
+    ],
+    "_Route20Swimmer4EndBattleText": [
+      {
+        "op": "text",
+        "text": "No\nmercy at all!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I should've been\nbuffing up my\nPOKéMON, not me!<DONE>"
+      }
+    ],
+    "_Route20Swimmer5BattleText": [
+      {
+        "op": "text",
+        "text": "Check out my buff\nphysique!<DONE>"
+      }
+    ],
+    "_Route20Swimmer5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Wimpy!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Riding a POKéMON\nsure looks fun!<DONE>"
+      }
+    ],
+    "_Route20Swimmer6BattleText": [
+      {
+        "op": "text",
+        "text": "Why are you\nriding a POKéMON?\nCan't you swim?<DONE>"
+      }
+    ],
+    "_Route20Swimmer6EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ouch!\nTorpedoed!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer7AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Will my pearls\ngrow bigger\ninside CLOYSTER?<DONE>"
+      }
+    ],
+    "_Route20Swimmer7BattleText": [
+      {
+        "op": "text",
+        "text": "My boy friend gave\nme big pearls!<DONE>"
+      }
+    ],
+    "_Route20Swimmer7EndBattleText": [
+      {
+        "op": "text",
+        "text": "Don't\ntouch my pearls!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer8AfterBattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON have\ntaken over an\nabandoned mansion\non CINNABAR!<DONE>"
+      }
+    ],
+    "_Route20Swimmer8BattleText": [
+      {
+        "op": "text",
+        "text": "I swam here from\nCINNABAR ISLAND!<DONE>"
+      }
+    ],
+    "_Route20Swimmer8EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nso disappointed!<PROMPT>"
+      }
+    ],
+    "_Route20Swimmer9AfterBattleText": [
+      {
+        "op": "text",
+        "text": "CINNABAR is a \nvolcanic island!<DONE>"
+      }
+    ],
+    "_Route20Swimmer9BattleText": [
+      {
+        "op": "text",
+        "text": "CINNABAR, in the\nwest, has a LAB\nfor POKéMON.<DONE>"
+      }
+    ],
+    "_Route20Swimmer9EndBattleText": [
+      {
+        "op": "text",
+        "text": "Wait!<PROMPT>"
       }
     ],
     "_Route21Fisher1AfterBattleText": [
@@ -24521,6 +25938,180 @@
         "text": "\f...\nGlug, glug...\n...\nGulp...\nIf you want to go\nto SAFFRON CITY...\n...\nYou can go on\nthrough. I'll\nshare this with\nthe other guards!<DONE>"
       }
     ],
+    "_SaffronGymChanneler1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "In a battle of\nequals, the one\nwith the stronger\nwill wins!\fIf you wish\nto beat SABRINA,\nfocus on winning!<DONE>"
+      }
+    ],
+    "_SaffronGymChanneler1BattleText": [
+      {
+        "op": "text",
+        "text": "SABRINA is younger\nthan I, but I\nrespect her!<DONE>"
+      }
+    ],
+    "_SaffronGymChanneler1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Not\ngood enough!<PROMPT>"
+      }
+    ],
+    "_SaffronGymChanneler2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I must teach\nbetter techniques\nto my POKéMON!<DONE>"
+      }
+    ],
+    "_SaffronGymChanneler2BattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON take on\nthe appearance of\ntheir trainers.\fYour POKéMON must\nbe tough, then!<DONE>"
+      }
+    ],
+    "_SaffronGymChanneler2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I knew\nit!<PROMPT>"
+      }
+    ],
+    "_SaffronGymChanneler3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I knew that this\nwas going to take\nplace.<DONE>"
+      }
+    ],
+    "_SaffronGymChanneler3BattleText": [
+      {
+        "op": "text",
+        "text": "You and I, our\nPOKéMON shall\nfight!<DONE>"
+      }
+    ],
+    "_SaffronGymChanneler3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I lost\nafter all!<PROMPT>"
+      }
+    ],
+    "_SaffronGymGuideBeatSabrinaText": [
+      {
+        "op": "text",
+        "text": "Psychic power,\nhuh?\fIf I had that,\nI'd make a bundle\nat the slots!<DONE>"
+      }
+    ],
+    "_SaffronGymGuideChampInMakingText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fSABRINA's POKéMON\nuse psychic power\ninstead of force!\fFighting POKéMON\nare weak against\npsychic POKéMON!\fThey get creamed\nbefore they can\neven aim a punch!<DONE>"
+      }
+    ],
+    "_SaffronGymSabrinaMarshBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "The MARSHBADGE\nmakes POKéMON up\nto L70 obey you!\fStronger POKéMON\nwill become wild,\nignoring your\norders in battle!\fJust don't raise\nyour POKéMON too\nmuch!\fWait, please take\nthis TM with you!<DONE>"
+      }
+    ],
+    "_SaffronGymSabrinaPostBattleAdviceText": [
+      {
+        "op": "text",
+        "text": "Everyone has\npsychic power!\nPeople just don't\nrealize it!<DONE>"
+      }
+    ],
+    "_SaffronGymSabrinaReceivedMarshBadgeText": [
+      {
+        "op": "text",
+        "text": "I'm\nshocked!\nBut, a loss is a\nloss.\fI admit I didn't\nwork hard enough\nto win!\fYou earned the\nMARSHBADGE!"
+      }
+    ],
+    "_SaffronGymSabrinaReceivedTM46Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nTM46!"
+      }
+    ],
+    "_SaffronGymSabrinaTM46NoRoomText": [
+      {
+        "op": "text",
+        "text": "Your pack is full\nof other items!<DONE>"
+      }
+    ],
+    "_SaffronGymSabrinaText": [
+      {
+        "op": "text",
+        "text": "I had a vision of\nyour arrival!\fI have had psychic\npowers since I\nwas a child.\fI first learned\nto bend spoons\nwith my mind.\fI dislike fight-\ning, but if you\nwish, I will show\nyou my powers!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Psychic POKéMON\nfear only bugs!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster1BattleText": [
+      {
+        "op": "text",
+        "text": "Does our unseen\npower scare you?<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster1EndBattleText": [
+      {
+        "op": "text",
+        "text": "I never\nforesaw this!<PROMPT>"
+      }
+    ],
+    "_SaffronGymYoungster2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "SABRINA just wiped\nout the KARATE\nMASTER next door!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster2BattleText": [
+      {
+        "op": "text",
+        "text": "You know that\npower alone isn't\nenough!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I don't\nbelieve this!<PROMPT>"
+      }
+    ],
+    "_SaffronGymYoungster3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "There used to be\n2 POKéMON GYMs in\nSAFFRON.\fThe FIGHTING DOJO\nnext door lost\nits GYM status\nwhen we went and\ncreamed them!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster3BattleText": [
+      {
+        "op": "text",
+        "text": "SABRINA is young,\nbut she's also\nour LEADER!\fYou won't reach\nher easily!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I lost\nmy concentration!<PROMPT>"
+      }
+    ],
+    "_SaffronGymYoungster4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "That's right! I\nused telepathy to\nread your mind!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster4BattleText": [
+      {
+        "op": "text",
+        "text": "SAFFRON POKéMON\nGYM is famous for\nits psychics!\fYou want to see\nSABRINA!\nI can tell!<DONE>"
+      }
+    ],
+    "_SaffronGymYoungster4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Arrrgh!<PROMPT>"
+      }
+    ],
     "_SaffronMartCooltrainerFText": [
       {
         "op": "text",
@@ -25593,6 +27184,42 @@
         "text": "Sucked health from\n<TARGET>!<PROMPT>"
       }
     ],
+    "_SummerBeachHousePikachuText": [
+      {
+        "op": "text",
+        "text": "PIKACHU: Pikaa<DONE>"
+      }
+    ],
+    "_SummerBeachHousePoster1Text2": [
+      {
+        "op": "text",
+        "text": "30 years of waves!\nSURFIN' DUDE<DONE>"
+      }
+    ],
+    "_SummerBeachHousePoster2Text2": [
+      {
+        "op": "text",
+        "text": "SUMMER BEACH HOUSE\nPOKéMON welcome!<DONE>"
+      }
+    ],
+    "_SummerBeachHousePoster3Text2": [
+      {
+        "op": "text",
+        "text": "The sea unites\nall in surfdom!<DONE>"
+      }
+    ],
+    "_SummerBeachHousePrinterText1": [
+      {
+        "op": "text",
+        "text": "It's some sort of\na machine..."
+      }
+    ],
+    "_SummerBeachHouseSurfinDudeText4": [
+      {
+        "op": "text",
+        "text": "Dogs and burgers\non special today!<DONE>"
+      }
+    ],
     "_SuperEffectiveText": [
       {
         "op": "text",
@@ -25641,6 +27268,12 @@
       {
         "op": "text",
         "text": "\fA TM contains a\ntechnique that\ncan be taught to\nPOKéMON!\fA TM is good only\nonce! So when you\nuse one to teach\na new technique,\npick the POKéMON\ncarefully!\fTM34 contains\nBIDE!\fYour POKéMON will\nabsorb damage in\nbattle then pay\nit back double!<DONE>"
+      }
+    ],
+    "_TM46ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM46 is PSYWAVE!\nIt uses powerful\npsychic waves to\ninflict damage!<DONE>"
       }
     ],
     "_TeachMachineMoveText": [
@@ -27065,6 +28698,12 @@
         "text": "What do you want\nto do?<DONE>"
       }
     ],
+    "_WhatGoesAroundComesAroundText": [
+      {
+        "op": "text",
+        "text": "What goes around\ncomes around!<DONE>"
+      }
+    ],
     "_WhatText": [
       {
         "op": "text",
@@ -28460,6 +30099,102 @@
       {
         "call": "handler"
       },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "Route19_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route19SignText"
+      }
+    ],
+    "Route20_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route20SeafoamIslandsSignText"
+      },
+      {
+        "call": "text",
+        "program": "Route20SeafoamIslandsSignText"
+      }
+    ],
+    "SummerBeachHouse_TextPointers": [
       {
         "call": "handler"
       },
@@ -30491,6 +32226,116 @@
     "MrPsychicsHouse_TextPointers": [
       {
         "call": "handler"
+      }
+    ],
+    "CopycatsHouse1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "CopycatsHouse1FMiddleAgedWomanText"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse1FMiddleAgedManText"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse1FChanseyText"
+      }
+    ],
+    "CopycatsHouse2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse2FDoduoText"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse2FRareDollText"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse2FRareDollText"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse2FRareDollText"
+      },
+      {
+        "call": "text",
+        "program": "CopycatsHouse2FSNESText"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "FightingDojo_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "FightingDojoKarateMasterText.IWillGiveYouAPokemonText"
+      }
+    ],
+    "SaffronGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGymSabrinaMarshBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGymSabrinaReceivedTM46Text"
+      },
+      {
+        "call": "text",
+        "program": "SaffronGymSabrinaTM46NoRoomText"
       }
     ],
     "SilphCo1F_TextPointers": [

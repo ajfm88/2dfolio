@@ -54,6 +54,9 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x88: 'CeladonMart5F',
   0x1B: 'Route16',
   0x1C: 'Route17',
+  // H1 checkpoint-01: Routes 19–20 and the Summer Beach House.
+  0x1E: 'Route19',
+  0x1F: 'Route20',
   // F1 checkpoint-04b: Cycling Road's east end and its two gate floors.
   0x1D: 'Route18',
   0xBE: 'Route18Gate1F',
@@ -68,6 +71,11 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x07: 'FuchsiaCity',
   // G1 checkpoint-01 (Saffron City and its four ordinary buildings).
   0x0A: 'SaffronCity',
+  // G2 checkpoint-01 (Copycat's House and the Fighting Dojo).
+  0xAF: 'CopycatsHouse1F',
+  0xB0: 'CopycatsHouse2F',
+  0xB1: 'FightingDojo',
+  0xB2: 'SaffronGym',
   // G1 checkpoint-02a (Silph Co 1F–5F).
   0xB5: 'SilphCo1F',
   0xCF: 'SilphCo2F',
@@ -184,6 +192,7 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xA3: 'VermilionOldRodHouse',
   0xC4: 'VermilionTradeHouse',
   0xE6: 'CeruleanBadgeHouse',
+  0xF8: 'SummerBeachHouse',
   // D2 checkpoint-01: Lavender's Pokecenter, houses and Mart. Pokemon Tower ($8E) remains unnamed until CP2.
   0x8D: 'LavenderPokecenter',
   0x95: 'MrFujisHouse',
@@ -1172,6 +1181,52 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'rocker' }, { id: 'rocket8' },
     ],
   },
+  // G2 checkpoint-01 (scripts/CopycatsHouse1F.asm, CopycatsHouse2F.asm and FightingDojo.asm).
+  CopycatsHouse1F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'middle_aged_woman', textOffset: symToOffset(0x2c, 0x6400) },
+      { id: 'middle_aged_man', textOffset: symToOffset(0x2c, 0x643e) },
+      { id: 'chansey', scripted: true },
+    ],
+  },
+  CopycatsHouse2F: {
+    signTextOffsets: [symToOffset(0x2c, 0x66c7), symToOffset(0x2c, 0x66f8)],
+    hiddenEvents: [{ x: 1, y: 1, item: 'NUGGET', flag: 'HIDDEN_ITEM_COPYCATS_HOUSE_2F_NUGGET' }],
+    npcs: [
+      { id: 'copycat', scripted: true },
+      { id: 'doduo', textOffset: symToOffset(0x2c, 0x6652) },
+      { id: 'monster_doll', textOffset: symToOffset(0x2c, 0x669b) },
+      { id: 'bird_doll', textOffset: symToOffset(0x2c, 0x669b) },
+      { id: 'fairy_doll', textOffset: symToOffset(0x2c, 0x669b) },
+    ],
+  },
+  FightingDojo: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      // hidden_event's final byte is a routine argument; these Print* routines ignore SPRITE_FACING_UP.
+      { x: 3, y: 9, program: 'FightingDojoText' },
+      { x: 6, y: 9, program: 'FightingDojoText' },
+      { x: 4, y: 0, program: 'EnemiesOnEverySideText' },
+      { x: 5, y: 0, program: 'WhatGoesAroundComesAroundText' },
+    ],
+    npcs: [
+      { id: 'karate_master', scripted: true },
+      { id: 'blackbelt1' }, { id: 'blackbelt2' }, { id: 'blackbelt3' }, { id: 'blackbelt4' },
+      { id: 'hitmonlee_ball', scripted: true }, { id: 'hitmonchan_ball', scripted: true },
+    ],
+  },
+  // G2 checkpoint-02 (scripts/SaffronGym.asm, data/maps/objects/SaffronGym.asm).
+  SaffronGym: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 9, y: 15, scriptId: 'SAFFRON_GYM_STATUES', facing: 'up' }],
+    npcs: [
+      { id: 'sabrina', scripted: true },
+      { id: 'channeler1' }, { id: 'youngster1' }, { id: 'channeler2' }, { id: 'youngster2' },
+      { id: 'channeler3' }, { id: 'youngster3' }, { id: 'youngster4' },
+      { id: 'gym_guide', scripted: true },
+    ],
+  },
   // G1 checkpoint-02a (data/maps/objects/SilphCo1F.asm through SilphCo5F.asm).
   SilphCo1F: { signTextOffsets: [], npcs: [{ id: 'link_receptionist' }] },
   SilphCo2F: {
@@ -1432,6 +1487,30 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'fisher1' }, { id: 'fisher2' }, { id: 'swimmer1' }, { id: 'swimmer2' }, { id: 'swimmer3' },
       { id: 'swimmer4' }, { id: 'swimmer5' }, { id: 'fisher3' }, { id: 'fisher4' },
     ] },
+  // H1 checkpoint-01. Route20's west connection is Cinnabar (H2), so keep only its east seam to Route19.
+  // Route19 retains both its north Fuchsia connection and west Route20 seam. Route20_Script's Seafoam reset
+  // belongs to checkpoint-02; this checkpoint uses only the standard trainer script and its text pointers.
+  Route19: {
+    signTextOffsets: [symToOffset(0x29, 0x6276)],
+    npcs: [
+      { id: 'cooltrainer_m1' }, { id: 'cooltrainer_m2' },
+      { id: 'swimmer1' }, { id: 'swimmer2' }, { id: 'swimmer3' }, { id: 'swimmer4' },
+      { id: 'swimmer5' }, { id: 'swimmer6' }, { id: 'swimmer7' }, { id: 'swimmer8' },
+    ],
+  },
+  Route20: {
+    connectionFilter: ['east'],
+    signTextOffsets: [symToOffset(0x29, 0x65e1), symToOffset(0x29, 0x65e1)],
+    npcs: [
+      { id: 'swimmer1' }, { id: 'swimmer2' }, { id: 'swimmer3' }, { id: 'swimmer4' }, { id: 'swimmer5' },
+      { id: 'swimmer6' }, { id: 'cooltrainer_m' }, { id: 'swimmer7' }, { id: 'swimmer8' }, { id: 'swimmer9' },
+    ],
+  },
+  SummerBeachHouse: {
+    signTextOffsets: [symToOffset(0x28, 0x63eb), symToOffset(0x28, 0x645a),
+      symToOffset(0x28, 0x64b4), symToOffset(0x28, 0x64d4)],
+    npcs: [{ id: 'surfin_dude', scripted: true }, { id: 'pikachu', scripted: true }],
+  },
   // C1 checkpoint-03: Vermilion City's seven objects. The five farcall signs print the bank-3C `.text` roots, whose
   // text_far children (bank 2D) are the signs' text; the Mart and Pokecenter signs are the shared MartSignText and
   // PokeCenterSignText. The Machop's text_far is followed by its cry (a handler); the Gambler1, Sailor1 and Jenny
@@ -2052,6 +2131,9 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   RockTunnel1F: 0x52,
   RockTunnelB1F: 0xE8,
   Route21: 0x20,
+  Route19: 0x1E,
+  Route20: 0x1F,
+  SummerBeachHouse: 0xF8,
   Route5: 0x10,
   // E2 checkpoint-03 (scripts/Daycare.asm).
   Daycare: 0x48,
@@ -2124,6 +2206,11 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   FuchsiaCity: 0x07,
   // G1 checkpoint-01: Saffron City and its four buildings.
   SaffronCity: 0x0A,
+  // G2 checkpoint-01.
+  CopycatsHouse1F: 0xAF,
+  CopycatsHouse2F: 0xB0,
+  FightingDojo: 0xB1,
+  SaffronGym: 0xB2,
   // G1 checkpoint-02a: Silph Co 1F–5F.
   SilphCo1F: 0xB5,
   SilphCo2F: 0xCF,
@@ -2788,6 +2875,7 @@ export function resolveLastMap(mapName: string): string {
     CeruleanTrashedHouse: 'CeruleanCity',
     CeruleanBadgeHouse: 'CeruleanCity',
     CeruleanMelaniesHouse: 'CeruleanCity',
+    SummerBeachHouse: 'Route19',
     BikeShop: 'CeruleanCity',
     BillsHouse: 'Route25',
     // home/overworld.asm updates wLastMap only when leaving an outside map;
@@ -2817,6 +2905,9 @@ export function resolveLastMap(mapName: string): string {
     SaffronMart: 'SaffronCity',
     SaffronPokecenter: 'SaffronCity',
     MrPsychicsHouse: 'SaffronCity',
+    CopycatsHouse1F: 'SaffronCity',
+    FightingDojo: 'SaffronCity',
+    SaffronGym: 'SaffronCity',
     SilphCo1F: 'SaffronCity',
     SilphCo11F: 'SaffronCity',
     SafariZoneGate: 'FuchsiaCity',

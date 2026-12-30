@@ -47,6 +47,9 @@
     "RockTunnel1F": 82,
     "RockTunnelB1F": 232,
     "Route21": 32,
+    "Route19": 30,
+    "Route20": 31,
+    "SummerBeachHouse": 248,
     "Route5": 16,
     "Daycare": 72,
     "Route5Gate": 70,
@@ -104,6 +107,10 @@
     "Route15Gate2F": 185,
     "FuchsiaCity": 7,
     "SaffronCity": 10,
+    "CopycatsHouse1F": 175,
+    "CopycatsHouse2F": 176,
+    "FightingDojo": 177,
+    "SaffronGym": 178,
     "SilphCo1F": 181,
     "SilphCo2F": 207,
     "SilphCo3F": 208,
@@ -458,6 +465,34 @@
       47,
       47
     ],
+    "Route19": [
+      7,
+      7,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34
+    ],
+    "Route20": [
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      7,
+      34,
+      34,
+      34
+    ],
+    "SummerBeachHouse": [
+      39,
+      61
+    ],
     "Route5": [],
     "Daycare": [
       16
@@ -802,6 +837,38 @@
       9,
       33,
       24
+    ],
+    "CopycatsHouse1F": [
+      28,
+      10,
+      68
+    ],
+    "CopycatsHouse2F": [
+      29,
+      9,
+      5,
+      9,
+      56
+    ],
+    "FightingDojo": [
+      14,
+      14,
+      14,
+      14,
+      14,
+      71,
+      71
+    ],
+    "SaffronGym": [
+      6,
+      25,
+      4,
+      25,
+      4,
+      25,
+      4,
+      4,
+      36
     ],
     "SilphCo1F": [
       42

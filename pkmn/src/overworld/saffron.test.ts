@@ -35,7 +35,7 @@ it('extracts the five Saffron maps, reciprocal route links and original building
   expect(map('Route7').connections).toContainEqual({ direction: 'east', mapName: 'SaffronCity', offset: -4 });
   expect(map('Route8').connections).toContainEqual({ direction: 'west', mapName: 'SaffronCity', offset: -4 });
   expect(map('SaffronCity').warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
-    [7, 5, 'UnknownMap_175', 0], [26, 3, 'UnknownMap_177', 0], [34, 3, 'UnknownMap_178', 0],
+    [7, 5, 'CopycatsHouse1F', 0], [26, 3, 'FightingDojo', 0], [34, 3, 'SaffronGym', 0],
     [13, 11, 'SaffronPidgeyHouse', 0], [25, 11, 'SaffronMart', 0], [18, 21, 'SilphCo1F', 0],
     [9, 29, 'SaffronPokecenter', 0], [29, 29, 'MrPsychicsHouse', 0],
   ]);
@@ -50,6 +50,96 @@ it('extracts the five Saffron maps, reciprocal route links and original building
   ]);
   expect(map('MrPsychicsHouse').warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
     [2, 7, 'SaffronCity', 7], [3, 7, 'SaffronCity', 7],
+  ]);
+});
+
+it('extracts both Copycat floors and the Fighting Dojo from their map headers and object tables', () => {
+  const rows = [
+    ['CopycatsHouse1F', 0xaf, 4, 4, 'REDS_HOUSE_1', 10],
+    ['CopycatsHouse2F', 0xb0, 4, 4, 'REDS_HOUSE_2', 10],
+    ['FightingDojo', 0xb1, 5, 6, 'DOJO', 3],
+  ] as const;
+  for (const [name, id, width, height, tileset, borderBlock] of rows) {
+    expect(EXTRACTABLE_MAPS[name], `${name} map id`).toBe(id);
+    expect(map(name)).toMatchObject({ name, width, height, tileset, borderBlock, connections: [] });
+  }
+  expect(map('CopycatsHouse1F').warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
+    [2, 7, 'SaffronCity', 0], [3, 7, 'SaffronCity', 0], [7, 1, 'CopycatsHouse2F', 0],
+  ]);
+  expect(map('CopycatsHouse2F').warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([[7, 1, 'CopycatsHouse1F', 2]]);
+  expect(map('CopycatsHouse1F').npcs.map(n => [n.textId, n.objectId, n.id, n.x, n.y, n.direction])).toEqual([
+    [1, 1, 'middle_aged_woman', 2, 2, 'down'], [2, 2, 'middle_aged_man', 5, 4, 'left'],
+    [3, 3, 'chansey', 1, 4, undefined],
+  ]);
+  const house2 = map('CopycatsHouse2F');
+  expect(house2.npcs.map(n => [n.textId, n.objectId, n.id, n.x, n.y, n.movement, n.direction, n.walkDir])).toEqual([
+    [1, 1, 'copycat', 4, 3, 'walk', undefined, undefined], [2, 2, 'doduo', 4, 6, 'walk', undefined, 'left_right'],
+    [3, 3, 'monster_doll', 5, 1, 'stay', 'down', undefined], [4, 4, 'bird_doll', 2, 0, 'stay', 'down', undefined],
+    [5, 5, 'fairy_doll', 1, 6, 'stay', 'right', undefined],
+  ]);
+  expect(house2.signs.map(s => [s.textId, s.x, s.y])).toEqual([[6, 3, 5], [7, 0, 1]]);
+  expect(house2.hiddenEvents).toEqual([{ x: 1, y: 1, item: 'NUGGET', flag: 'HIDDEN_ITEM_COPYCATS_HOUSE_2F_NUGGET' }]);
+  const dojo = map('FightingDojo');
+  expect(dojo.warps.map(w => [w.x, w.y, w.destMap, w.destWarpId])).toEqual([
+    [4, 11, 'SaffronCity', 1], [5, 11, 'SaffronCity', 1],
+  ]);
+  expect(dojo.npcs.map(n => [n.textId, n.objectId, n.id, n.x, n.y, n.trainerClass, n.trainerParty, n.sightRange])).toEqual([
+    [1, 1, 'karate_master', 5, 3, undefined, undefined, undefined],
+    [2, 2, 'blackbelt1', 3, 4, 'BLACKBELT', 1, 4], [3, 3, 'blackbelt2', 3, 6, 'BLACKBELT', 2, 4],
+    [4, 4, 'blackbelt3', 5, 5, 'BLACKBELT', 3, 3], [5, 5, 'blackbelt4', 5, 7, 'BLACKBELT', 4, 3],
+    [6, 6, 'hitmonlee_ball', 4, 1, undefined, undefined, undefined],
+    [7, 7, 'hitmonchan_ball', 5, 1, undefined, undefined, undefined],
+  ]);
+  expect(dojo.hiddenEvents).toEqual([
+    { x: 3, y: 9, program: 'FightingDojoText' }, { x: 6, y: 9, program: 'FightingDojoText' },
+    { x: 4, y: 0, program: 'EnemiesOnEverySideText' }, { x: 5, y: 0, program: 'WhatGoesAroundComesAroundText' },
+  ]);
+  const toggles = JSON.parse(readFileSync('data/toggleable_objects.json', 'utf8')) as {
+    mapFirst: Record<string, number | null>; states: { map: number; object: number; on: boolean }[];
+  };
+  expect(toggles.mapFirst.FightingDojo).toBe(74);
+  expect(toggles.states.slice(74, 76)).toEqual([{ map: 0xb1, object: 6, on: true }, { map: 0xb1, object: 7, on: true }]);
+});
+
+it('extracts Sabrina Gym header, reciprocal pads, trainer order and the statue facing', () => {
+  const gym = map('SaffronGym');
+  expect(EXTRACTABLE_MAPS.SaffronGym).toBe(0xb2);
+  expect(gym).toMatchObject({ name: 'SaffronGym', width: 10, height: 9, tileset: 'FACILITY', borderBlock: 0x2e, connections: [] });
+  expect(gym.signs).toEqual([]);
+  expect(gym.warps).toEqual([
+    { x: 8, y: 17, destMap: 'SaffronCity', destWarpId: 2 }, { x: 9, y: 17, destMap: 'SaffronCity', destWarpId: 2 },
+    { x: 1, y: 3, destMap: 'SaffronGym', destWarpId: 22 }, { x: 5, y: 3, destMap: 'SaffronGym', destWarpId: 15 },
+    { x: 1, y: 5, destMap: 'SaffronGym', destWarpId: 18 }, { x: 5, y: 5, destMap: 'SaffronGym', destWarpId: 8 },
+    { x: 1, y: 9, destMap: 'SaffronGym', destWarpId: 27 }, { x: 5, y: 9, destMap: 'SaffronGym', destWarpId: 16 },
+    { x: 1, y: 11, destMap: 'SaffronGym', destWarpId: 5 }, { x: 5, y: 11, destMap: 'SaffronGym', destWarpId: 13 },
+    { x: 1, y: 15, destMap: 'SaffronGym', destWarpId: 23 }, { x: 5, y: 15, destMap: 'SaffronGym', destWarpId: 30 },
+    { x: 1, y: 17, destMap: 'SaffronGym', destWarpId: 17 }, { x: 5, y: 17, destMap: 'SaffronGym', destWarpId: 9 },
+    { x: 9, y: 3, destMap: 'SaffronGym', destWarpId: 26 }, { x: 11, y: 3, destMap: 'SaffronGym', destWarpId: 3 },
+    { x: 9, y: 5, destMap: 'SaffronGym', destWarpId: 7 }, { x: 11, y: 5, destMap: 'SaffronGym', destWarpId: 12 },
+    { x: 11, y: 11, destMap: 'SaffronGym', destWarpId: 4 }, { x: 11, y: 15, destMap: 'SaffronGym', destWarpId: 31 },
+    { x: 15, y: 3, destMap: 'SaffronGym', destWarpId: 24 }, { x: 19, y: 3, destMap: 'SaffronGym', destWarpId: 28 },
+    { x: 15, y: 5, destMap: 'SaffronGym', destWarpId: 2 }, { x: 19, y: 5, destMap: 'SaffronGym', destWarpId: 10 },
+    { x: 15, y: 9, destMap: 'SaffronGym', destWarpId: 20 }, { x: 19, y: 9, destMap: 'SaffronGym', destWarpId: 29 },
+    { x: 15, y: 11, destMap: 'SaffronGym', destWarpId: 14 }, { x: 19, y: 11, destMap: 'SaffronGym', destWarpId: 6 },
+    { x: 15, y: 15, destMap: 'SaffronGym', destWarpId: 21 }, { x: 19, y: 15, destMap: 'SaffronGym', destWarpId: 25 },
+    { x: 15, y: 17, destMap: 'SaffronGym', destWarpId: 11 }, { x: 19, y: 17, destMap: 'SaffronGym', destWarpId: 19 },
+  ]);
+  expect(gym.npcs.map(n => [n.textId, n.objectId, n.id, n.x, n.y, n.trainerClass, n.trainerParty, n.sightRange])).toEqual([
+    [1, 1, 'sabrina', 9, 8, undefined, undefined, undefined], [2, 2, 'channeler1', 10, 1, 'CHANNELER', 21, 3],
+    [3, 3, 'youngster1', 17, 1, 'PSYCHIC_TR', 0, 3], [4, 4, 'channeler2', 3, 7, 'CHANNELER', 22, 3],
+    [5, 5, 'youngster2', 17, 7, 'PSYCHIC_TR', 1, 3], [6, 6, 'channeler3', 3, 13, 'CHANNELER', 23, 3],
+    [7, 7, 'youngster3', 17, 13, 'PSYCHIC_TR', 2, 3], [8, 8, 'youngster4', 3, 1, 'PSYCHIC_TR', 3, 3],
+    [9, 9, 'gym_guide', 10, 15, undefined, undefined, undefined],
+  ]);
+  expect(gym.hiddenEvents).toEqual([{ x: 9, y: 15, scriptId: 'SAFFRON_GYM_STATUES', facing: 'up' }]);
+  const pointers = (JSON.parse(readFileSync('data/text_programs.json', 'utf8')) as TextProgramsFile).textPointers.SaffronGym_TextPointers;
+  expect(pointers).toHaveLength(12);
+  expect(pointers[0]).toEqual({ call: 'handler' });
+  expect(pointers[8]).toEqual({ call: 'handler' });
+  expect(pointers.slice(9)).toEqual([
+    { call: 'text', program: 'SaffronGymSabrinaMarshBadgeInfoText' },
+    { call: 'text', program: 'SaffronGymSabrinaReceivedTM46Text' },
+    { call: 'text', program: 'SaffronGymSabrinaTM46NoRoomText' },
   ]);
 });
 

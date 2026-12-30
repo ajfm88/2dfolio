@@ -1,0 +1,81 @@
+{
+  "name": "CopycatsHouse1F",
+  "width": 4,
+  "height": 4,
+  "tileset": "REDS_HOUSE_1",
+  "connections": [],
+  "blocks": [
+    4,
+    9,
+    5,
+    7,
+    15,
+    15,
+    15,
+    15,
+    15,
+    1,
+    2,
+    15,
+    15,
+    11,
+    15,
+    15
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "SaffronCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "SaffronCity",
+      "destWarpId": 0
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "destMap": "CopycatsHouse2F",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "middle_aged_woman",
+      "sprite": "middle_aged_woman",
+      "x": 2,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "My daughter is so\nself-centered.\nShe only has a\nfew friends.",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "middle_aged_man",
+      "sprite": "middle_aged_man",
+      "x": 5,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "My daughter likes\nto mimic people.\fHer mimicry has\nearned her the\nnickname COPYCAT\naround here!",
+      "direction": "left"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "chansey",
+      "sprite": "chansey",
+      "x": 1,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": ""
+    }
+  ]
+}

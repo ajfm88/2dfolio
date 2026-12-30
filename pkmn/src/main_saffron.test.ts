@@ -539,51 +539,62 @@ it('keeps Pidgey House and Silph blocked by their live toggle rows, then opens t
   await proveControlAndStep();
 });
 
-it('lets the unextracted Copycat, Dojo, Gym and Silph doors fail without trapping the player', async () => {
-  const trace: string[] = [];
-  const failedDoors = [
-    ['SaffronCity', 26, 4, 'up', 26, 3, 'Dojo, state B'],
-    ['SaffronCity', 7, 6, 'up', 7, 5, 'Copycat, state C'],
-    ['SaffronCity', 34, 4, 'up', 34, 3, 'Gym, state C'],
-  ] as const;
-  hideObject(toggle('SaffronCity', 14)); showObject(toggle('SaffronCity', 15));
-  for (const [name, x, y, direction, expectedX, expectedY, label] of failedDoors.slice(0, 1)) {
-    await world(name, x, y, []); host.player.direction = direction;
-    const before = at(); await step(direction); trace.push(`${label}: ${before.join(',')} -> ${at().join(',')}`);
-    expect(at(), trace.join('\n')).toEqual(['SaffronCity', expectedX, expectedY]);
-    expect(getActiveScript()).toBeNull(); tick(); tick(); tick(); tick(); expect(input.joyHeldAtRead()).toBe(0);
-    await proveControlAndStep();
-    expect(at()[0]).toBe('SaffronCity');
-  }
+it('enters and exits Sabrina Gym at its two door mats with gym palette, music and sound', async () => {
   for (let objectId = 1; objectId <= 7; objectId++) hideObject(toggle('SaffronCity', objectId));
   for (let objectId = 8; objectId <= 13; objectId++) showObject(toggle('SaffronCity', objectId));
   hideObject(toggle('SaffronCity', 14)); hideObject(toggle('SaffronCity', 15));
-  for (const [name, x, y, direction, expectedX, expectedY, label] of failedDoors.slice(1)) {
-    await world(name, x, y, []); host.player.direction = direction;
-    const before = at(); await step(direction); trace.push(`${label}: ${before.join(',')} -> ${at().join(',')}`);
-    expect(at(), trace.join('\n')).toEqual(['SaffronCity', expectedX, expectedY]);
-    expect(getActiveScript()).toBeNull(); tick(); tick(); tick(); tick(); expect(input.joyHeldAtRead()).toBe(0);
-    await proveControlAndStep();
-    expect(at()[0]).toBe('SaffronCity');
-  }
+  await world('SaffronCity', 34, 4, [mon()]); host.player.direction = 'up';
+  const sfx = vi.spyOn(audio, 'playSFX');
+  const songs = vi.spyOn(audio, 'playDefaultMusicFadeOutCurrent');
+  const song = () => songs.mock.calls[songs.mock.calls.length - 1]?.[0];
+  await holdUntilMap('up', 'SaffronGym');
+  expect([...at(), host.player.direction, song()]).toEqual(['SaffronGym', 8, 17, 'up', 'gym']);
+  expect([host.pikachuFollower.visible, host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY]).toEqual([true, 9, 17]);
+  expect(getMapPalette('SaffronGym')).toBe('SAFFRON');
+  expect(sfx.mock.calls.map(([name]) => name)).toEqual(['go_inside']);
+  await holdUntilMap('down', 'SaffronCity');
+  expect([...at(), host.player.direction, song()]).toEqual(['SaffronCity', 34, 4, 'down', 'cities1']);
+  expect(getActiveScript()).toBeNull();
+  expect(input.joyHeldAtRead()).toBe(0);
+  await holdUntilMap('up', 'SaffronGym');
+  expect(at()).toEqual(['SaffronGym', 8, 17]);
+  await step('right');
+  expect(at()).toEqual(['SaffronGym', 9, 17]);
+  await holdUntilMap('down', 'SaffronCity');
+  expect([...at(), host.player.direction, song()]).toEqual(['SaffronCity', 34, 4, 'down', 'cities1']);
+  expect(sfx.mock.calls.filter(([name]) => name === 'go_inside')).toHaveLength(2);
+  expect(sfx.mock.calls.filter(([name]) => name === 'go_outside')).toHaveLength(2);
+  expect(getActiveScript()).toBeNull();
+  expect(input.joyHeldAtRead()).toBe(0);
+  await proveControlAndStep();
 });
 
-it('saves on each door that leads nowhere yet, and CONTINUE stands there with control', async () => {
-  hideObject(toggle('SaffronCity', 14)); showObject(toggle('SaffronCity', 15));
-  for (const [x, y] of [[26, 3], [7, 5], [34, 3]] as const) {
-    if (x === 7) {
-      for (let objectId = 1; objectId <= 7; objectId++) hideObject(toggle('SaffronCity', objectId));
-      for (let objectId = 8; objectId <= 13; objectId++) showObject(toggle('SaffronCity', objectId));
-      hideObject(toggle('SaffronCity', 15));
-    }
-    await world('SaffronCity', x, y + 1, [mon()]); host.player.direction = 'up'; await step('up');
-    expect(at(), 'on the door').toEqual(['SaffronCity', x, y]);
-    host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade(); host.state = 'overworld';
-    for (let frame = 0; frame < 60; frame++) { tick(); await Promise.resolve(); }
-    expect(at(), 'after CONTINUE').toEqual(['SaffronCity', x, y]);
-    await proveControlAndStep();
-    expect(at()).toEqual(['SaffronCity', x, y + 1]);
-  }
+it.each([[8, 17], [15, 5], [9, 9]] as const)(
+  'saves at the Gym square (%i,%i), and CONTINUE restores it with control', async (x, y) => {
+  await world('SaffronGym', x, y, [mon()]);
+  expect(at()).toEqual(['SaffronGym', x, y]);
+  host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade(); host.state = 'overworld';
+  for (let frame = 0; frame < 60; frame++) { tick(); await Promise.resolve(); }
+  expect(at(), 'after CONTINUE').toEqual(['SaffronGym', x, y]);
+  expect(host.state).toBe('overworld');
+  expect(getMapPalette('SaffronGym')).toBe('SAFFRON');
+  expect(getMapMusic('SaffronGym')).toBe('gym');
+  await proveControlAndStep();
+});
+
+it('continues a pre-checkpoint save on Saffron City (34,3), then goes down, up and into the Gym', async () => {
+  for (let objectId = 1; objectId <= 7; objectId++) hideObject(toggle('SaffronCity', objectId));
+  for (let objectId = 8; objectId <= 13; objectId++) showObject(toggle('SaffronCity', objectId));
+  hideObject(toggle('SaffronCity', 14)); hideObject(toggle('SaffronCity', 15));
+  await world('SaffronCity', 34, 3, [mon()]); host.player.direction = 'up';
+  host.writeSave(); host.reset(); await host.loadSavedGame(); await host.finishFade(); host.state = 'overworld';
+  for (let frame = 0; frame < 60; frame++) { tick(); await Promise.resolve(); }
+  expect(at(), 'after CONTINUE').toEqual(['SaffronCity', 34, 3]);
+  await step('down');
+  expect(at()).toEqual(['SaffronCity', 34, 4]);
+  await holdUntilMap('up', 'SaffronGym');
+  expect(at()[0]).toBe('SaffronGym');
+  await proveControlAndStep();
 });
 
 it('heals at the Saffron Center, cries with Chansey, opens and closes the PC, and reads both bench texts', async () => {

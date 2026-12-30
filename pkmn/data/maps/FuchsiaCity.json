@@ -5,6 +5,11 @@
   "tileset": "OVERWORLD",
   "connections": [
     {
+      "direction": "south",
+      "mapName": "Route19",
+      "offset": 5
+    },
+    {
       "direction": "west",
       "mapName": "Route18",
       "offset": 4
