@@ -464,23 +464,20 @@ it('starts water encounters and SUPER ROD bites on both routes, but refuses the 
   await leaveMenus(); assertReleased();
 });
 
-it('fails at both Seafoam doors and Route20 west edge with CONTINUE, warning, and restored input', async () => {
+it('walks through both Seafoam doors and surfs over the Route20 west seam onto Cinnabar', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const sfx = vi.spyOn(audio, 'playSFX');
-  for (const [x, y] of [[48, 6], [58, 10]] as const) {
+  // H1 checkpoint-02a: both cave doors are open; each arrives on the 1F warp its destWarpId names (warps 1 and 3).
+  for (const [x, y, arrival] of [[48, 6, [4, 17]], [58, 10, [26, 17]]] as const) {
     await world('Route20', x, y, [mon()]); quietTrainers();
-    for (let visit = 0; visit < 2; visit++) { // on, off, on again
-      warn.mockClear(); sfx.mockClear();
-      await step('up');
-      expect([at(), warn.mock.calls.length > 0, sfx.mock.calls.map(([name]) => name)]).toEqual([['Route20', x, y - 1], true, ['go_outside']]);
-      assertReleased();
-      if (visit === 0) { await step('down'); expect(at()).toEqual(['Route20', x, y]); }
-    }
-    await saveAndContinue();
-    expect(at()).toEqual(['Route20', x, y - 1]); await step('down'); expect(at()).toEqual(['Route20', x, y]); assertReleased();
+    warn.mockClear(); sfx.mockClear();
+    await step('up');
+    expect([at(), warn.mock.calls.length, sfx.mock.calls.map(([name]) => name)]).toEqual([['SeafoamIslands1F', ...arrival], 0, ['go_outside']]);
+    assertReleased();
   }
-  for (const y of [8, 15]) {
+  // H2 checkpoint-01: SURF ends on the island's shore at row 8 and goes on over the water at row 15.
+  for (const [y, surfState] of [[8, 0], [15, 2]] as const) {
     await world('Route20', 0, y, [mon()]); quietTrainers(); surf(); await step('left');
-    expect(at()).toEqual(['Route20', 0, y]); await step('right'); expect(at()).toEqual(['Route20', 1, y]); assertReleased();
+    expect([at(), getWalkBikeSurfState()]).toEqual([['CinnabarIsland', 19, y], surfState]); assertReleased();
   }
 });
 
@@ -556,9 +553,10 @@ it('plays the sea route walk in one live main loop, from Fuchsia through the hou
   await step('down'); expect(at()).toEqual(['Route20', 52, 6]);
   for (let i = 0; i < 4; i++) await step('left');
   expect(at()).toEqual(['Route20', 48, 6]); await step('up');
-  expect(at()).toEqual(['Route20', 48, 5]); expect(warnings).toHaveBeenCalled();
+  // H1 checkpoint-02a: the cave door opens onto SeafoamIslands1F's warp 1 at (4,17), with no warning.
+  expect(at()).toEqual(['SeafoamIslands1F', 4, 17]); expect(warnings).not.toHaveBeenCalled();
   gameLoopFrame();
   expect(path).toEqual([['FuchsiaCity', 18, 34], ['FuchsiaCity', 18, 35], ['Route19', 8, 0],
     ['Route19', 8, 2], ['Route19', 8, 4], ['Route19', 8, 6], ['Route19', 8, 7]]);
-  expect(at()).toEqual(['Route20', 48, 5]); assertReleased();
+  expect(at()).toEqual(['SeafoamIslands1F', 4, 17]); assertReleased();
 });

@@ -599,6 +599,66 @@
       "y": 15,
       "name": "SEA ROUTE 19"
     },
+    "CinnabarIsland": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "CinnabarPokecenter": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "CinnabarMart": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "CinnabarLab": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "CinnabarLabTradeRoom": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "CinnabarLabMetronomeRoom": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "CinnabarLabFossilRoom": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "SeafoamIslands1F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB1F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB2F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB3F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
+    "SeafoamIslandsB4F": {
+      "x": 5,
+      "y": 15,
+      "name": "SEAFOAM ISLANDS"
+    },
     "Route5": {
       "x": 10,
       "y": 3,
@@ -1309,35 +1369,10 @@
       "y": 4,
       "name": "VICTORY ROAD"
     },
-    "SeafoamIslandsB1F": {
-      "x": 5,
-      "y": 15,
-      "name": "SEAFOAM ISLANDS"
-    },
-    "SeafoamIslandsB2F": {
-      "x": 5,
-      "y": 15,
-      "name": "SEAFOAM ISLANDS"
-    },
-    "SeafoamIslandsB3F": {
-      "x": 5,
-      "y": 15,
-      "name": "SEAFOAM ISLANDS"
-    },
-    "SeafoamIslandsB4F": {
-      "x": 5,
-      "y": 15,
-      "name": "SEAFOAM ISLANDS"
-    },
     "PokemonMansion1F": {
       "x": 2,
       "y": 15,
       "name": " MANSION"
-    },
-    "SeafoamIslands1F": {
-      "x": 5,
-      "y": 15,
-      "name": "SEAFOAM ISLANDS"
     },
     "VictoryRoad2F": {
       "x": 0,

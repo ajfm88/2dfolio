@@ -1,3 +1,5 @@
+import { setMapScript } from '../events';
+
 /** The Bicycle's share of wWalkBikeSurfState (engine/items/item_effects.asm). */
 export type WalkBikeSurfState = 0 | 1 | 2;
 
@@ -30,6 +32,7 @@ const NO_BIKE_MUSIC_MAPS = new Set([
 
 let walkBikeSurfState: WalkBikeSurfState = 0;
 let alwaysOnBike = false;
+let forcedWarp = false;
 
 export function getWalkBikeSurfState(): WalkBikeSurfState { return walkBikeSurfState; }
 export function isBikeRiding(): boolean { return walkBikeSurfState === 1; }
@@ -39,6 +42,13 @@ export function setWalkBikeSurfState(state: WalkBikeSurfState): void { walkBikeS
 export function isAlwaysOnBike(): boolean { return alwaysOnBike; }
 export function setAlwaysOnBike(value: boolean): void { alwaysOnBike = value; }
 export function clearAlwaysOnBike(): void { alwaysOnBike = false; }
+/** BIT_FORCED_WARP (wStatusFlags7): set by B3F's currents, cleared by B4F's script 0. Not saved (notes/414 §19.4). */
+export function isForcedWarp(): boolean { return forcedWarp; }
+export function setForcedWarp(value: boolean): void { forcedWarp = value; }
+export function clearForcedWarp(): void { forcedWarp = false; }
+
+/** The Seafoam scripts' MOVE_OBJECT number (SeafoamIslandsB3F.asm and B4F.asm: script 2). */
+const SEAFOAM_MOVE_OBJECT = 2;
 
 /** CheckForceBikeOrSurf. An already-set bit suppresses every row, including the surf rows. */
 export function checkForceBikeOrSurf(mapName: string, x: number, y: number): ForcedBikeOrSurfMode | null {
@@ -46,6 +56,10 @@ export function checkForceBikeOrSurf(mapName: string, x: number, y: number): For
   const row = FORCED_BIKE_OR_SURF_MAPS.find(candidate =>
     candidate.mapName === mapName && candidate.x === x && candidate.y === y);
   if (!row) return null;
+  // Both writes come before the branch (player_state.asm:50-66): B3F's script to 2 on every row, Cycling Road's four
+  // included; B4F's to 2 on every row that is not on B3F.
+  setMapScript('SeafoamIslandsB3F', SEAFOAM_MOVE_OBJECT);
+  if (mapName !== 'SeafoamIslandsB3F') setMapScript('SeafoamIslandsB4F', SEAFOAM_MOVE_OBJECT);
   if (row.mode === 'bike') alwaysOnBike = true;
   setWalkBikeSurfState(row.mode === 'bike' ? 1 : 2);
   return row.mode;

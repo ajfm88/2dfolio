@@ -15,6 +15,95 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-28 - H1 checkpoint-01 closed (Grok, Claude)
+
+- Grok reviewed 01: PASS, no findings, eight mutations caught (note 414 §7). It confirms that the seam's rows 36–39 are blocked, and it ran DIG on the three maps: refused on each.
+- No code changed, so no gates were rerun; Grok's match Claude's (ROM 11,227/11,227; no-ROM 10,461 pass / 766 skip).
+- The user stopped here for the day. Nothing is half done.
+- Next: Claude briefs checkpoint-02, the Seafoam floors and the holes.
+
+### 2026-12-28 - H1 checkpoint-01 built and checked (Luna, Claude)
+
+- Luna built Routes 19–20 and the Summer Beach House (186 maps): Fuchsia's south edge, the seam, twenty trainers, the house's six plain texts (note 414 §5). The generated files are identical to Claude's prototype's. They marked it PARTIAL over a mutation nothing can catch: Route 20's connection filter does nothing until H2 extracts Cinnabar, and H2 has to remove it.
+- Luna reported two more differences from the brief; neither is one (§6). The seam's rows 36–39 are blocked: the test had stood the player on rock. The two blind spots are where the brief says.
+- Claude changed no game code, only comments. Tests tightened: the seam from squares a player can stand on, the songs really asked for, CONTINUE through the main menu, both ends of every sight.
+- 25 mutations, 24 caught; the other is the filter. Nobody has looked at it in a browser.
+- Gates: typecheck clean; ROM 11,227/11,227; no-ROM 10,461 pass / 766 skip; build 396 modules.
+- Next: Grok's review (note 416), then 02's brief.
+
+### 2026-12-28 - H1 checkpoint-01 briefed (Claude)
+
+- Wrote the brief for Routes 19–20 and the Summer Beach House (note 414 §4) and Luna's prompt (note 415). Docs only; no game code changed in the repo, and no suite was run on it.
+- Built a prototype in a throwaway copy and measured it through the real `main.ts`: all twenty trainers won, three battles lost, both edges, the seam, the doors, SURF, the rods, a water battle on each route, CONTINUE, and every text in the house. Both suites pass there with the new counts (ROM 11,211; no-ROM 10,445 / 766 skipped).
+- No engine file needs a change. Two of Route 19's trainers don't see the player at their full distance; that is the cartridge's own quirk.
+- Backlog: "Counter talk is looser than the ROM" was already fixed in D3 checkpoint-03; note 57 now says so.
+- Next: Luna builds 01.
+
+### 2026-12-28 - H1 planned (Claude)
+
+- Wrote H1's plan (note 414, DECISIONS #226): eight maps (183 → 191) in three build checkpoints, 01 Routes 19–20 and the Summer Beach House, 02 the five Seafoam floors with the holes and the fall, 03 the current and ARTICUNO, then the user's walkthrough. Docs only; no game code changed and no suite was run.
+- The user settled the open points: the Summer Beach House is in H1 and its surfing minigame in J2; F-1 (maps drawn 4 px too high) is in J2; roles stay as in G2.
+- Read the eight maps in pret and searched the ROM's block files for every walk, push and ride. Route 20 is two seas joined only through the cave; ARTICUNO needs only B3F's own two boulders; no arrangement of boulders shuts the player in. A second script replayed the routes written in §3.
+- The user's save is ready (SURF, STRENGTH and their badges, 98 MASTER BALLs). Its party is full, so ARTICUNO would go to Box 1.
+- Next: the user's go-ahead, then checkpoint-01's brief.
+
+### 2026-12-28 - G2 walkthrough passed; G2 and Phase G complete (user, Claude)
+
+- The user's walkthrough passed every browser check, with no findings: Copycat's House and TM31, the Dojo and its gift, Sabrina's Gym, the MARSHBADGE and TM46. G2 is complete (note 409 §14, DECISIONS #225), and with it Phase G: 28 of 36 milestones, 183 runtime-wired maps.
+- Skimmed H1 for the next agent (§14.1): seven maps, plus a house with the surfing minigame that `PLAN.md` doesn't mention. The boulder holes, falling and the current are new; pushing, forced surfing and one refusal text are already in.
+- G2's queue rows and G1's session entries moved to `HISTORY.md`.
+- Docs only: no code changed and no suite was run. The last gates are checkpoint-02's (§11), and Grok's match them.
+- Next: plan H1.
+
+### 2026-12-28 - G2 checkpoint-02 closed; walkthrough ready (Grok, Claude)
+
+- Grok reviewed 02: PASS, no findings, eight mutations caught (note 409 §12). It read the ASM before the brief, because Luna's code had turned out the same as Claude's prototype.
+- A copy of the user's save went through all four maps with their own party, battles fought for real: Copycat with and without a doll, the Dojo and its gift, all seven Gym trainers, Sabrina, and CONTINUE along the way. Everything worked (§13).
+- No code changed, so no gates were rerun; Grok's match Claude's.
+- Next: the user's walkthrough (§13.1).
+
+### 2026-12-28 - G2 checkpoint-02 built and checked (Luna, Claude)
+
+- Luna built Sabrina's Gym (183 maps): 30 pads, seven trainers, Sabrina, the MARSHBADGE, TM46, and the one new sound (note 409 §10). They marked it PARTIAL over one number: the badge sound starts 1 frame after the last letter in the brief and 2 in the test.
+- Neither is fixed: the wait is the text speed (1, 3 or 5 frames), or 1 with A or B held. The game was right (§11).
+- Claude checked the code and changed nothing in how it behaves. It is the same as the prototype's, so Grok's prompt asks for a reading of the ASM before the brief.
+- Tests tightened: "all seven beaten" could pass on an old mark; the walk now also leaves Sabrina's room; the doors, pads and trainers check what the brief asked for.
+- 25 mutations, 24 caught; the other can't show in the game. Nine pictures drawn with the real renderer look right; nobody has played it in a browser.
+- Gates: typecheck clean; ROM 11,208/11,208; no-ROM 10,445 pass / 763 skip; build 395 modules.
+- Next: Grok's review (note 413), then the walkthrough.
+
+### 2026-12-28 - G2 checkpoint-01 closed, checkpoint-02 briefed (Grok, Claude)
+
+- Grok reviewed 01: PASS, no findings, eight mutations caught (note 409 §7). Its two thin spots are now tested in the real game: "Stay and train" with the flags a player really has, and the Karate Master talked to from (6,3) and (5,2). One of the Dojo's tests depended on the computer's speed; fixed. No game code changed (§8).
+- Wrote the brief for Sabrina's Gym (§9) and Luna's prompt (note 412). A prototype in a throwaway copy measured the doors, all 30 pads, a way to Sabrina that nobody sees, the seven trainers, her battle won, lost and with a full bag, the badge sound, the Escape Rope and CONTINUE. Both suites pass there with the new counts (§9.6).
+- The Gym needs one new sound: without it, beating Sabrina would crash the game. On the cartridge it is a bug (a short noise instead of the key-item jingle), and we keep it.
+- Gates: typecheck clean; ROM 11,189/11,189; no-ROM 10,427 pass / 762 skip.
+- Next: Luna builds 02.
+
+### 2026-12-28 - G2 checkpoint-01 built and checked (Luna, Claude)
+
+- Luna built Copycat's House and the Fighting Dojo (182 maps) and both `main.ts` fixes, and stopped at PARTIAL: Blackbelt 1 seemed to block the way to the Master (note 409 §5). He only closes one row, as on the cartridge; column 4 stays open.
+- Claude checked and finished it (§6). One small fault fixed: CHANSEY's cry came 3 frames late. Every other scene matches the prototype frame for frame. The whole walk is one test now, from Saffron past all five fights to HITMONLEE and back out; the NUGGET and the PC are tested with real presses.
+- 24 mutations, all caught. Ten pictures drawn with the real renderer look right; nobody has played it in a browser.
+- Gates: typecheck clean; ROM 11,187/11,187; no-ROM 10,425 pass / 762 skip; build 394 modules.
+- Next: Grok's review (note 411), then 02's brief.
+
+### 2026-12-28 - G2 checkpoint-01 briefed (Claude)
+
+- Wrote the brief for Copycat's House and the Fighting Dojo (note 409 §4) and Luna's prompt (note 410). Docs only; no game code changed in the repo.
+- Built a prototype in a throwaway copy to measure every scene and to find which tests change. The whole ROM suite passes there with the new counts (§4.6).
+- Two faults in `main.ts` for Luna to fix with it: the script starter lacks the trainer-beaten hook, so winning against the Karate Master from (5,4) would crash; and people are drawn for 10 frames after a field Pokédex page, when the cartridge shows an empty map (Fuchsia's signs do this today).
+- For J2: at Fuchsia's signs the cartridge keeps everyone hidden until the box has closed as well.
+- Next: Luna builds 01.
+
+### 2026-12-28 - G2 planned (Claude)
+
+- Wrote G2's plan (note 409, DECISIONS #224): four maps (179 → 183) in two build checkpoints, 01 Copycat's House and the Fighting Dojo, 02 Sabrina's Gym, then the user's walkthrough. Docs only; no game code changed and no suite was run.
+- Read every script, object list and text of the four maps, and searched the ROM's block files: Sabrina is four pads from the door with no fight forced on the way; both Dojo balls lie behind the Karate Master's square.
+- Found for 02: the port would throw when Sabrina is beaten, because her badge text asks for a sound that Audio 2 has under another meaning (only the noise half of the ball poof). It needs one new extracted sound.
+- The user's save is ready (Rockets gone, both balls there). It has no POKé DOLL and a full party, so the Dojo's gift would go to the box.
+- Next: the user's go-ahead, then checkpoint-01's brief.
+
 ### 2026-12-28 - G1 walkthrough passed; G1 complete (user, Claude)
 
 - The user's walkthrough passed every browser check. Its two findings were fixed the same day (the two entries below). G1 is complete (note 398 §29, DECISIONS #223): 27 of 36 milestones, 179 maps.
@@ -285,6 +374,17 @@ no suite was run. **Next:** Luna's report, then Claude's check (§11, with a "Ga
 - Deferred to the Seafoam checkpoint's brief: `BIT_FORCED_WARP` (only Seafoam B3F sets it), which isn't modelled yet.
 - Gates: typecheck clean; no-ROM 10,084 pass / 728 skip; ROM 10,812/10,812, 501 files; build 375 modules; diff check clean.
 - Prompt 386 for Grok's re-review (appends §13). Then Claude closes out and commits.
+
+### Archived STATUS queue rows: H1 (moved 2026-12-29)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| 1 | **H1 checkpoint-01: the sea routes and the Summer Beach House** — **closed 2026-12-28** | Fuchsia's south edge, Routes 19–20 with twenty trainers, the house's plain texts (183 → 186 maps). Note 414 §4-§8. |
+| 2a | **H1 checkpoint-02a: the floors and the boulders** — **closed 2026-12-29** (note 414 §9-§13) | The five Seafoam floors (186 → 191), the eight boulder drops, Route 20's reset, three hidden items, `hJoyHeld` after a battle. |
+| 2b | **H1 checkpoint-02b: falling** — **closed 2026-12-29** (note 414 §14-§18) | The shared falling module and the eight falls. |
+| 3 | **H1 checkpoint-03: the current and ARTICUNO** — **closed 2026-12-29** (note 414 §19-§23) | The current on B3F and B4F, `BIT_FORCED_WARP`, a Pokémon that stands on the map. |
+| 3b | **Independent reviews of 02a, 02b and 03, one each** — **closed 2026-12-29** (prompts 424-427, note 414 §25-§29) | The whole island as one: the crossing, being shut in, leaving and coming back, Pikachu, the shared code. |
+| 4 | **H1 checkpoint-04: the user's closing walkthrough** — **passed 2026-12-29**, no findings (note 414 §29.1–§30) | The routes, the house, the boulders, the crossing, ARTICUNO. |
 
 ### Archived STATUS queue rows: G2 (moved 2026-12-28)
 

@@ -1,0 +1,198 @@
+{
+  "name": "CinnabarIsland",
+  "width": 10,
+  "height": 9,
+  "tileset": "OVERWORLD",
+  "connections": [
+    {
+      "direction": "north",
+      "mapName": "Route21",
+      "offset": 0
+    },
+    {
+      "direction": "east",
+      "mapName": "Route20",
+      "offset": 0
+    }
+  ],
+  "blocks": [
+    24,
+    100,
+    32,
+    13,
+    33,
+    123,
+    123,
+    12,
+    13,
+    14,
+    24,
+    100,
+    55,
+    58,
+    126,
+    123,
+    121,
+    16,
+    17,
+    18,
+    24,
+    100,
+    123,
+    123,
+    121,
+    123,
+    123,
+    123,
+    123,
+    123,
+    24,
+    100,
+    32,
+    13,
+    33,
+    123,
+    123,
+    123,
+    123,
+    123,
+    24,
+    100,
+    55,
+    58,
+    126,
+    32,
+    33,
+    32,
+    33,
+    123,
+    24,
+    100,
+    123,
+    123,
+    121,
+    124,
+    114,
+    124,
+    115,
+    123,
+    24,
+    45,
+    30,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    123,
+    24,
+    67,
+    45,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    20,
+    107,
+    107,
+    107,
+    107,
+    107,
+    107,
+    107,
+    107,
+    107
+  ],
+  "borderBlock": 67,
+  "warps": [
+    {
+      "x": 6,
+      "y": 3,
+      "destMap": "UnknownMap_165",
+      "destWarpId": 1
+    },
+    {
+      "x": 18,
+      "y": 3,
+      "destMap": "UnknownMap_166",
+      "destWarpId": 0
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "destMap": "CinnabarLab",
+      "destWarpId": 0
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "destMap": "CinnabarPokecenter",
+      "destWarpId": 0
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "destMap": "CinnabarMart",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 3,
+      "x": 9,
+      "y": 5,
+      "text": "CINNABAR ISLAND\nThe Fiery Town of\nBurning Desire"
+    },
+    {
+      "textId": 4,
+      "x": 16,
+      "y": 11,
+      "text": "All your item\nneeds fulfilled!\nPOKéMON MART"
+    },
+    {
+      "textId": 5,
+      "x": 12,
+      "y": 11,
+      "text": "Heal Your POKéMON!\nPOKéMON CENTER"
+    },
+    {
+      "textId": 6,
+      "x": 9,
+      "y": 11,
+      "text": "POKéMON LAB"
+    },
+    {
+      "textId": 7,
+      "x": 13,
+      "y": 3,
+      "text": "CINNABAR ISLAND\nPOKéMON GYM\nLEADER: BLAINE\fThe Hot-Headed\nQuiz Master!"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "girl",
+      "sprite": "girl",
+      "x": 12,
+      "y": 5,
+      "movement": "walk",
+      "dialogue": "CINNABAR GYM's\nBLAINE is an odd\nman who has lived\nhere for decades.",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gambler",
+      "sprite": "gambler",
+      "x": 14,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "Scientists conduct\nexperiments in\nthe burned-out\nbuilding."
+    }
+  ]
+}

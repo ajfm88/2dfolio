@@ -28,8 +28,11 @@ const TRAINERS = [
 ];
 
 describe('Route 21 committed assets', () => {
-  it('connects north to Pallet Town, and Pallet Town connects south to it, both with offset 0', () => {
-    expect(route21.connections).toEqual([{ direction: 'north', mapName: 'PalletTown', offset: 0 }]);
+  it('connects north to Pallet Town and south to Cinnabar Island, both with offset 0', () => {
+    expect(route21.connections).toEqual([
+      { direction: 'north', mapName: 'PalletTown', offset: 0 },
+      { direction: 'south', mapName: 'CinnabarIsland', offset: 0 },
+    ]);
     expect(pallet.connections).toEqual([
       { direction: 'north', mapName: 'Route1', offset: 0 },
       { direction: 'south', mapName: 'Route21', offset: 0 },
@@ -107,7 +110,7 @@ describe.skipIf(!process.env.ROM_PATH)('Route 21 ROM parity', () => {
     // tileset, height, width, blocks, TextPointers, script, connection flags (north and south)
     expect(at(0x15, HEADER, 10)).toEqual([0x00, 0x2d, 0x0a, 0x7d, 0x50, 0xf4, 0x5e, 0xdb, 0x5e, 0x0c]);
     // Two connection records, at +10 (north) and +21 (south), each starting with the connected map's id: PALLET_TOWN
-    // ($00) and CINNABAR_ISLAND ($08). The extracted JSON keeps only north (connectionFilter), so the south id is ROM-only.
+    // ($00) and CINNABAR_ISLAND ($08). Both records are extracted now.
     expect([rom.readByte(symToOffset(0x15, HEADER) + 10), rom.readByte(symToOffset(0x15, HEADER) + 21)]).toEqual([0x00, 0x08]);
     expect(rom.readWord(symToOffset(0x15, HEADER) + 32)).toBe(OBJECTS);
     expect(rom.readWord(symToOffset(0x15, HEADER) + 3)).toBe(0x507d); // Route21_Blocks

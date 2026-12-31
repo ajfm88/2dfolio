@@ -73,6 +73,8 @@ const MAP_CONSTANTS: Record<string, string> = {
   SS_ANNE_B1F_ROOMS: 'SSAnneB1FRooms',
   // C1 checkpoint-05: the two wall-picture popups (hidden_events.asm).
   POKEMON_FAN_CLUB: 'PokemonFanClub',
+  // H1 checkpoint-02a: the Seafoam floors' three hidden items (hidden_events.asm:156-166); 1F and B1F have none.
+  SEAFOAM_ISLANDS_B2F: 'SeafoamIslandsB2F', SEAFOAM_ISLANDS_B3F: 'SeafoamIslandsB3F', SEAFOAM_ISLANDS_B4F: 'SeafoamIslandsB4F',
   // G1 checkpoint-02a: the hidden ELIXER on Silph Co 5F.
   SILPH_CO_5F: 'SilphCo5F',
   SILPH_CO_9F: 'SilphCo9F',
@@ -87,6 +89,10 @@ const MAP_CONSTANTS: Record<string, string> = {
   ROUTE_17: 'Route17',
   // F1 checkpoint-03: Fuchsia Pokecenter PC and left-facing bench (hidden_events.asm:532-535).
   FUCHSIA_POKECENTER: 'FuchsiaPokecenter',
+  // H2 checkpoint-01: Cinnabar Pokecenter bench and PC.
+  CINNABAR_POKECENTER: 'CinnabarPokecenter',
+  // H2 checkpoint-02: the Lab Fossil Room's two Pokecenter PCs.
+  CINNABAR_LAB_FOSSIL_ROOM: 'CinnabarLabFossilRoom',
   // G1 checkpoint-01: Saffron Pokecenter bench and PC (hidden_events.asm:317-320).
   SAFFRON_POKECENTER: 'SaffronPokecenter',
   // D2 checkpoint-01: Lavender's Center bench/PC and Mr. Fuji's three magazine shelves.

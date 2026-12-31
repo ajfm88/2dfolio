@@ -1,0 +1,79 @@
+{
+  "name": "CinnabarLabFossilRoom",
+  "width": 4,
+  "height": 4,
+  "tileset": "LAB",
+  "connections": [],
+  "blocks": [
+    18,
+    19,
+    22,
+    2,
+    11,
+    11,
+    7,
+    7,
+    8,
+    8,
+    7,
+    15,
+    7,
+    12,
+    7,
+    7
+  ],
+  "borderBlock": 23,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CinnabarLab",
+      "destWarpId": 4
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CinnabarLab",
+      "destWarpId": 4
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "scientist1",
+      "sprite": "scientist",
+      "x": 5,
+      "y": 2,
+      "movement": "walk",
+      "dialogue": "",
+      "walkDir": "left_right"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "scientist2",
+      "sprite": "scientist",
+      "x": 7,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 0,
+      "y": 4,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    }
+  ]
+}

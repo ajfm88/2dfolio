@@ -58,7 +58,9 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
     PokemonTower2F: 57, PokemonTower3F: 58, PokemonTower4F: 59, PokemonTower5F: 62, PokemonTower6F: 63, PokemonTower7F: 65,
     RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133,
     SafariZoneEast: 200, SafariZoneNorth: 204, SafariZoneWest: 206, SafariZoneCenter: 210,
-    SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68, WardensHouse: 71 });
+    SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68, WardensHouse: 71,
+    // H1 checkpoint-02a: the Seafoam floors' first rows ($DF, $E1, $E3, $E5, $E9)
+    SeafoamIslands1F: 223, SeafoamIslandsB1F: 225, SeafoamIslandsB2F: 227, SeafoamIslandsB3F: 229, SeafoamIslandsB4F: 233 });
   const rows = (name: string) => {
     const first = file.mapFirst[name]!, id = EXTRACTABLE_MAPS[name];
     const out: [number, boolean][] = [];
@@ -86,6 +88,12 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   expect(rows('PokemonTower5F')).toEqual([[6, true]]);
   expect(rows('PokemonTower6F')).toEqual([[4, true], [5, true]]);
   expect(rows('PokemonTower7F')).toEqual([[1, false], [2, false], [3, true]]);
+  // H1 checkpoint-02a: the boulders (B3F's objects 2, 3, 5 and 6) and ARTICUNO, with each row's ROM default.
+  expect(rows('SeafoamIslands1F')).toEqual([[1, true], [2, true]]);
+  expect(rows('SeafoamIslandsB1F')).toEqual([[1, false], [2, false]]);
+  expect(rows('SeafoamIslandsB2F')).toEqual([[1, false], [2, false]]);
+  expect(rows('SeafoamIslandsB3F')).toEqual([[2, true], [3, true], [5, false], [6, false]]);
+  expect(rows('SeafoamIslandsB4F')).toEqual([[1, false], [2, false], [3, true]]);
   expect(rows('SSAnne1FRooms')).toEqual([[10, true]]);
   expect(rows('SSAnne2F')).toEqual([[2, false]]);
   expect(rows('SSAnne2FRooms')).toEqual([[6, true], [9, true]]);

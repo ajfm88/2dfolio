@@ -8,6 +8,11 @@
       "direction": "north",
       "mapName": "PalletTown",
       "offset": 0
+    },
+    {
+      "direction": "south",
+      "mapName": "CinnabarIsland",
+      "offset": 0
     }
   ],
   "blocks": [

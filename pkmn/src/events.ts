@@ -124,6 +124,13 @@ let miscFlags = 0;
 export function isBoulderDustActive(): boolean { return (miscFlags & MISC_BOULDER_DUST) !== 0; }
 export function hasTriedPushingBoulder(): boolean { return (miscFlags & MISC_TRIED_PUSH_BOULDER) !== 0; }
 export function hasPushedBoulder(): boolean { return (miscFlags & MISC_PUSHED_BOULDER) !== 0; }
+/** The Seafoam floors' `bit BIT_PUSHED_BOULDER, [hl]` then `res BIT_PUSHED_BOULDER, [hl]`: returns the bit and
+ *  clears that bit alone (resetMiscFlags clears the whole byte; nothing else here does). */
+export function takePushedBoulder(): boolean {
+  const pushed = hasPushedBoulder();
+  miscFlags &= ~MISC_PUSHED_BOULDER;
+  return pushed;
+}
 export function setBoulderDustActive(active: boolean): void {
   miscFlags = active ? miscFlags | MISC_BOULDER_DUST : miscFlags & ~MISC_BOULDER_DUST;
 }
@@ -144,6 +151,11 @@ let firstLockTrashCanIndex = 0;
 export function getFirstLockTrashCanIndex(): number { return firstLockTrashCanIndex; }
 export function setFirstLockTrashCanIndex(value: number): void { firstLockTrashCanIndex = value & 0xff; }
 export function restoreFirstLockTrashCanIndex(value: number): void { firstLockTrashCanIndex = value & 0xff; }
+
+/** wFossilMon (ram/wram.asm): the selected fossil's revived species, retained through the Lab walk. */
+let fossilMon = 0;
+export function getFossilMon(): number { return fossilMon; }
+export function setFossilMon(value: number): void { fossilMon = value & 0xff; }
 
 /** wSecondLockTrashCanIndex, retained after the first switch is found and saved with the can index. */
 let secondLockTrashCanPair: [number, number] = [0, 0];

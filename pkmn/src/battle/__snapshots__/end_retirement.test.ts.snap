@@ -36,6 +36,8 @@ exports[`checkpoint-08b executable retirement manifests > keeps every surviving 
   "story/oaks_lab.ts imports rivalStarterAfterLabBattle",
   "story/route24.ts calls meetMusicFor",
   "story/route24.ts imports meetMusicFor",
+  "story/standing_pokemon.ts calls meetMusicFor",
+  "story/standing_pokemon.ts imports meetMusicFor",
   "story/vermilion_gym.ts calls meetMusicFor",
   "story/vermilion_gym.ts imports meetMusicFor",
 ]

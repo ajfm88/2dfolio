@@ -212,7 +212,7 @@ describe('small handlers from the cartridge branches', () => {
   it('all migrated builders are free of legacy text and reference extracted programs', () => {
     const flows = [momText(ctx()), momText(ctx('GOT_STARTER')), tvText(ctx()), daisyText(ctx('GOT_POKEDEX')),
       potionSampleScript(false), potionSampleScript(true), gamblerText(ctx()), girlText(ctx()), caterpillarText(), pewterSuperNerdText(),
-      buildViridianMartParcelScript(), buildSleepingOldManScript(true), buildGymLockedScript(), buildOldMan1Script(), buildOldMan2Script(true, ctx().step)];
+      buildViridianMartParcelScript(), buildSleepingOldManScript(), buildGymLockedScript(), buildOldMan1Script(), buildOldMan2Script(true, ctx().step)];
     for (const flow of flows) {
       expect(all(flow).map(c => c.type)).not.toContain('text');
       for (const label of programs(flow)) expect(getTextProgramData().programs[label], label).toBeDefined();
@@ -335,6 +335,7 @@ describe('small handlers from the cartridge branches', () => {
         excluded[`${mapName}:${textId}`] = 'G1 checkpoint-03 item ball uses the shared pickup path';
     }
     excluded['SilphCo11F:5'] = 'G1 checkpoint-04 trainer header is handled by TRAINER_MAPS';
+    excluded['CinnabarPokecenter:4'] = 'H2 checkpoint-01 cable club receptionist script stays deferred';
     for (let textId = 2; textId <= 5; textId++) excluded[`FightingDojo:${textId}`] = 'G2 checkpoint-01 Blackbelt trainer header is handled by TRAINER_MAPS';
     for (let textId = 2; textId <= 8; textId++) excluded[`SaffronGym:${textId}`] = 'G2 checkpoint-02 Gym trainer header is handled by TRAINER_MAPS';
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
@@ -373,7 +374,7 @@ describe('small handlers from the cartridge branches', () => {
     // F1 checkpoint-05 adds Koga, six trainer headers and the guide (421 -> 429).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(558); // H1 checkpoint-01 adds 20 trainer headers and six house handlers.
+    expect(seen).toHaveLength(568); // H2 checkpoint-02 adds the Lab's TM, fossil and three trade calls.
     expect(seen.filter(key => key.startsWith('SilphCo')).sort()).toEqual([
       ...Array.from({ length: 5 }, (_, index) => `SilphCo2F:${index + 1}`),
       ...Array.from({ length: 4 }, (_, index) => `SilphCo3F:${index + 1}`),
@@ -416,6 +417,11 @@ describe('small handlers from the cartridge branches', () => {
       'MrPsychicsHouse:1',
       'SaffronGym:1', 'SaffronGym:2', 'SaffronGym:3', 'SaffronGym:4', 'SaffronGym:5', 'SaffronGym:6', 'SaffronGym:7', 'SaffronGym:8', 'SaffronGym:9',
       'SaffronMart:1', 'SaffronPokecenter:1', 'SaffronPokecenter:4', 'SaffronPokecenter:5',
+    ]);
+    expect(seen.filter(key => key.startsWith('Cinnabar')).sort()).toEqual([
+      'CinnabarLabFossilRoom:1', 'CinnabarLabFossilRoom:2', 'CinnabarLabMetronomeRoom:1',
+      'CinnabarLabTradeRoom:2', 'CinnabarLabTradeRoom:3',
+      'CinnabarMart:1', 'CinnabarPokecenter:1', 'CinnabarPokecenter:4', 'CinnabarPokecenter:5',
     ]);
     expect(seen.filter(key => key.startsWith('SSAnne')).sort()).toEqual([
       'SSAnne2F:2', 'SSAnneCaptainsRoom:1',
@@ -576,9 +582,9 @@ describe('Route 2 trade dialogue', () => {
 
 });
 
-describe('future Cinnabar trade dialogue through the script host', () => {
+describe('Cinnabar trade dialogue through the script host', () => {
   beforeAll(async () => { await Promise.all([loadInGameTrades(), loadBattleMoveData()]); });
-  it.each([7, 8] as const)('drives all failure and repeat branches for row %i without a map handler', index => {
+  it.each([7, 8] as const)('drives all failure and repeat branches for row %i', index => {
     const set = index === 7 ? 2 : 3;
     const firstLines: Record<string, string> = set === 2
       ? { WannaTrade: 'Hello there! Do', NoTrade: 'Well, if you', WrongMon: "Hmmm? This isn't",
@@ -675,7 +681,7 @@ describe('small handler frame/side-effect contracts', () => {
     ['Mart', 'ViridianMart', () => buildViridianMartParcelScript().slice(0, 3), 20, 13],
     ['Gambler', 'ViridianCity', () => gamblerText(ctx()), 23, 23],
     ['Girl', 'ViridianCity', () => girlText(ctx()), 23, 23],
-    ['Sleepy', 'ViridianCity', () => buildSleepingOldManScript(false).slice(0, 3), 23, 23],
+    ['Sleepy', 'ViridianCity', () => buildSleepingOldManScript().slice(0, 3), 23, 23],
     ['OldMan2', 'ViridianCity', () => getTextHandler('ViridianCity', 8)!(ctx('COMPLETED_CATCH_TRAINING')), 23, 23],
   ] as const)('%s has source first-write and close timing', (_name, name, build, glyph, cost) => {
     const deps = scene(name); initScript(build()); updateScript(deps, false);

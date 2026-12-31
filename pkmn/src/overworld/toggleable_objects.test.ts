@@ -87,6 +87,14 @@ describe('TOGGLE constants', () => {
       MR_FUJIS_HOUSE_MR_FUJI: ['MrFujisHouse', 5],
       CELADON_MANSION_EEVEE_GIFT: ['CeladonMansionRoofHouse', 2],
       WARDENS_HOUSE_ITEM: ['WardensHouse', 2],
+      // H1 checkpoint-02a: the Seafoam floors' boulders (B3F's switches are objects 2, 3, 5 and 6) and ARTICUNO.
+      SEAFOAM_ISLANDS_1F_BOULDER_1: ['SeafoamIslands1F', 1], SEAFOAM_ISLANDS_1F_BOULDER_2: ['SeafoamIslands1F', 2],
+      SEAFOAM_ISLANDS_B1F_BOULDER_1: ['SeafoamIslandsB1F', 1], SEAFOAM_ISLANDS_B1F_BOULDER_2: ['SeafoamIslandsB1F', 2],
+      SEAFOAM_ISLANDS_B2F_BOULDER_1: ['SeafoamIslandsB2F', 1], SEAFOAM_ISLANDS_B2F_BOULDER_2: ['SeafoamIslandsB2F', 2],
+      SEAFOAM_ISLANDS_B3F_BOULDER_1: ['SeafoamIslandsB3F', 2], SEAFOAM_ISLANDS_B3F_BOULDER_2: ['SeafoamIslandsB3F', 3],
+      SEAFOAM_ISLANDS_B3F_BOULDER_3: ['SeafoamIslandsB3F', 5], SEAFOAM_ISLANDS_B3F_BOULDER_4: ['SeafoamIslandsB3F', 6],
+      SEAFOAM_ISLANDS_B4F_BOULDER_1: ['SeafoamIslandsB4F', 1], SEAFOAM_ISLANDS_B4F_BOULDER_2: ['SeafoamIslandsB4F', 2],
+      ARTICUNO: ['SeafoamIslandsB4F', 3],
     };
     for (const [name, [map, object]] of Object.entries(rows)) {
       expect([name, toggleableObjectIndex(map, object)]).toEqual([name, TOGGLE[name as keyof typeof TOGGLE]]);
@@ -182,10 +190,11 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'FightingDojo', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
       'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
-      'SaffronCity', 'SilphCo10F', 'SilphCo11F', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
+      'SaffronCity', 'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F',
+      'SilphCo10F', 'SilphCo11F', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
       'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'ViridianCity', 'ViridianForest', 'WardensHouse']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(171); // G2 checkpoint-01 adds the two Dojo gift rows.
+      + toggleableObjectList('PokemonTower7F').length).toBe(184); // G2 checkpoint-01 adds the two Dojo gift rows; H1 checkpoint-02a the thirteen Seafoam rows.
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route12')).toEqual([
@@ -203,6 +212,16 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('SafariZoneWest')).toEqual([
       { object: 1, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_1 }, { object: 2, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_2 },
       { object: 3, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_3 }, { object: 4, index: TOGGLE.SAFARI_ZONE_WEST_ITEM_4 },
+    ]);
+    // H1 checkpoint-02a (data/maps/toggleable_objects.asm): B3F's objects 1 and 4 have no row, and its switches skip them.
+    expect(toggleableObjectList('SeafoamIslands1F')).toEqual([{ object: 1, index: 0xdf }, { object: 2, index: 0xe0 }]);
+    expect(toggleableObjectList('SeafoamIslandsB1F')).toEqual([{ object: 1, index: 0xe1 }, { object: 2, index: 0xe2 }]);
+    expect(toggleableObjectList('SeafoamIslandsB2F')).toEqual([{ object: 1, index: 0xe3 }, { object: 2, index: 0xe4 }]);
+    expect(toggleableObjectList('SeafoamIslandsB3F')).toEqual([
+      { object: 2, index: 0xe5 }, { object: 3, index: 0xe6 }, { object: 5, index: 0xe7 }, { object: 6, index: 0xe8 },
+    ]);
+    expect(toggleableObjectList('SeafoamIslandsB4F')).toEqual([
+      { object: 1, index: 0xe9 }, { object: 2, index: 0xea }, { object: 3, index: 0xeb },
     ]);
     expect(toggleableObjectList('Route24')).toEqual([{ object: 1, index: 0x25 }, { object: 8, index: 0x26 }]);
     expect(toggleableObjectList('MtMoon1F')).toEqual(Array.from({ length: 6 }, (_, n) =>
@@ -280,6 +299,9 @@ describe('older saves (migration)', () => {
     if (map === 'MtMoonB2F' && (id === 'jessie' || id === 'james')) return true;
     if ((map === 'OaksLab' && id === 'prof2') || (map === 'BluesHouse' && id === 'daisy_walking')
       || (map === 'Route22' && (id === 'rival1' || id === 'rival2'))) return true;
+    // H1 checkpoint-02a: the Seafoam floors were absent from old saves, so their OFF rows keep the ROM's defaults.
+    if (map === 'SeafoamIslandsB1F' || map === 'SeafoamIslandsB2F' || map === 'SeafoamIslandsB4F') return id === 'boulder1' || id === 'boulder2';
+    if (map === 'SeafoamIslandsB3F') return id === 'boulder5' || id === 'boulder6';
     if (keys.includes(`${map}:${id}`)) return true;
     let hidden = false;
     if (map === 'PalletTown' && id === 'prof') hidden = true;
@@ -364,6 +386,10 @@ describe('older saves (migration)', () => {
       'SafariZoneNorth:protein', 'SafariZoneNorth:tm_40', 'SafariZoneWest:max_potion', 'SafariZoneWest:tm_32',
       'SafariZoneWest:max_revive', 'SafariZoneWest:gold_teeth'); // New Safari item-ball rows were not legacy keys.
     arrived.push('WardensHouse:rare_candy'); // The new Warden map has no legacy hiddenObjects key.
+    arrived.push('SeafoamIslands1F:boulder1', 'SeafoamIslands1F:boulder2', 'SeafoamIslandsB1F:boulder1', 'SeafoamIslandsB1F:boulder2',
+      'SeafoamIslandsB2F:boulder1', 'SeafoamIslandsB2F:boulder2', 'SeafoamIslandsB3F:boulder2', 'SeafoamIslandsB3F:boulder3',
+      'SeafoamIslandsB3F:boulder5', 'SeafoamIslandsB3F:boulder6', 'SeafoamIslandsB4F:boulder1', 'SeafoamIslandsB4F:boulder2',
+      'SeafoamIslandsB4F:articuno'); // H1 checkpoint-02a: the five Seafoam floors have no legacy hiddenObjects keys.
     arrived.push('FightingDojo:hitmonlee_ball', 'FightingDojo:hitmonchan_ball'); // The new Dojo map has no legacy hiddenObjects keys.
     arrived.push('SaffronCity:rocket1', 'SaffronCity:rocket2', 'SaffronCity:rocket3', 'SaffronCity:rocket4',
       'SaffronCity:rocket5', 'SaffronCity:rocket6', 'SaffronCity:rocket7', 'SaffronCity:scientist',

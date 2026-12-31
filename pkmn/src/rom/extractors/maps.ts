@@ -20,6 +20,13 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x05: 'VermilionCity',
   // D3 checkpoint-02: Celadon and its in-scope buildings, plus the scenery strip.
   0x06: 'CeladonCity',
+  // H2 checkpoint-01: Cinnabar Island and its two buildings.
+  0x08: 'CinnabarIsland',
+  // H2 checkpoint-02: the Lab and its three rooms.
+  0xA7: 'CinnabarLab',
+  0xA8: 'CinnabarLabTradeRoom',
+  0xA9: 'CinnabarLabMetronomeRoom',
+  0xAA: 'CinnabarLabFossilRoom',
   // Keep $87 absent: CeladonCity's original UnknownMap_135 doorway is resolved at runtime.
   0xC7: 'RocketHideoutB1F',
   0xC8: 'RocketHideoutB2F',
@@ -105,6 +112,9 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x9C: 'SafariZoneGate',
   0x9E: 'FuchsiaMeetingRoom',
   0xA4: 'FuchsiaGoodRodHouse',
+  // H2 checkpoint-01: the island's Pokecenter and Mart; its Lab and Gym remain unresolved.
+  0xAB: 'CinnabarPokecenter',
+  0xAC: 'CinnabarMart',
   // F1 checkpoint-01 (scripts/Route11.asm and Route11Gate{1,2}F.asm).
   0x16: 'Route11',
   0x54: 'Route11Gate1F',
@@ -165,6 +175,12 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0xC5: 'DiglettsCave',
   0x55: 'DiglettsCaveRoute11',
   0xE8: 'RockTunnelB1F',
+  // H1 checkpoint-02a: the five Seafoam Islands floors (constants/map_constants.asm).
+  0xC0: 'SeafoamIslands1F',
+  0x9F: 'SeafoamIslandsB1F',
+  0xA0: 'SeafoamIslandsB2F',
+  0xA1: 'SeafoamIslandsB3F',
+  0xA2: 'SeafoamIslandsB4F',
   // V2 Pewter; V3 Museum + Gym; B1 Route 4 and its Pokécenter.
   0x34: 'Museum1F',
   0x35: 'Museum2F',
@@ -1348,6 +1364,60 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'link_receptionist', scripted: true }, { id: 'chansey', scripted: true },
     ],
   },
+  // H2 checkpoint-01 (scripts/CinnabarIsland.asm and the two in-scope buildings).
+  CinnabarIsland: {
+    signTextOffsets: [
+      symToOffset(0x2d, 0x6516), symToOffset(0x26, 0x40d2), symToOffset(0x26, 0x40fc),
+      symToOffset(0x2d, 0x6548), symToOffset(0x2d, 0x6552),
+    ],
+    npcs: [{ id: 'girl' }, { id: 'gambler' }],
+  },
+  CinnabarPokecenter: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, facing: 'left', program: 'CinnabarIslandPokecenterBenchGuyText',
+        textOffset: symToOffset(0x27, 0x6378) },
+      { x: 13, y: 3, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'nurse', scripted: true }, { id: 'cooltrainer_f' }, { id: 'gentleman' },
+      { id: 'link_receptionist', scripted: true }, { id: 'chansey', scripted: true },
+    ],
+  },
+  CinnabarMart: {
+    signTextOffsets: [],
+    npcs: [{ id: 'clerk' }, { id: 'silph_worker_f' }, { id: 'scientist' }],
+  },
+  // H2 checkpoint-02 (scripts/CinnabarLab*.asm and their object/text files).
+  CinnabarLab: {
+    signTextOffsets: [
+      symToOffset(0x2c, 0x5d52), symToOffset(0x2c, 0x5d79),
+      symToOffset(0x2c, 0x5d90), symToOffset(0x2c, 0x5da7),
+    ],
+    npcs: [{ id: 'fishing_guru' }],
+  },
+  CinnabarLabTradeRoom: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'super_nerd' },
+      { id: 'gramps', scripted: true },
+      { id: 'beauty', scripted: true },
+    ],
+  },
+  CinnabarLabMetronomeRoom: {
+    signTextOffsets: [
+      symToOffset(0x2c, 0x5f19), symToOffset(0x2c, 0x5f19), symToOffset(0x2c, 0x5fe1),
+    ],
+    npcs: [{ id: 'scientist1', scripted: true }, { id: 'scientist2' }],
+  },
+  CinnabarLabFossilRoom: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 0, y: 4, scriptId: 'POKECENTER_PC', facing: 'up' },
+      { x: 2, y: 4, scriptId: 'POKECENTER_PC', facing: 'up' },
+    ],
+    npcs: [{ id: 'scientist1', scripted: true }, { id: 'scientist2', scripted: true }],
+  },
   FuchsiaMeetingRoom: {
     signTextOffsets: [],
     npcs: [{ id: 'safari_zone_worker1' }, { id: 'safari_zone_worker2' }, { id: 'safari_zone_worker3' }],
@@ -1478,16 +1548,13 @@ const MAP_METADATA: Record<string, MapMeta> = {
   },
   // Note 249 (Pallet's south edge): Route 21, the strip below Pallet. Its nine objects in object_event order
   // (data/maps/objects/Route21.asm): four fishers and five swimmers, the second swimmer an OPP_CUE_BALL trainer. Each
-  // prints its texts from its trainer header (readTrainerHeader). connectionFilter keeps only north: Cinnabar Island
-  // (map $08) is not extracted, so the filter says so; the extractor would skip that connection anyway.
+  // prints its texts from its trainer header (readTrainerHeader).
   Route21: {
-    connectionFilter: ['north'],
     signTextOffsets: [],
     npcs: [
       { id: 'fisher1' }, { id: 'fisher2' }, { id: 'swimmer1' }, { id: 'swimmer2' }, { id: 'swimmer3' },
       { id: 'swimmer4' }, { id: 'swimmer5' }, { id: 'fisher3' }, { id: 'fisher4' },
     ] },
-  // H1 checkpoint-01. Route20's west connection is Cinnabar (H2), so keep only its east seam to Route19.
   // Route19 retains both its north Fuchsia connection and west Route20 seam. Route20_Script's Seafoam reset
   // belongs to checkpoint-02; this checkpoint uses only the standard trainer script and its text pointers.
   Route19: {
@@ -1499,7 +1566,6 @@ const MAP_METADATA: Record<string, MapMeta> = {
     ],
   },
   Route20: {
-    connectionFilter: ['east'],
     signTextOffsets: [symToOffset(0x29, 0x65e1), symToOffset(0x29, 0x65e1)],
     npcs: [
       { id: 'swimmer1' }, { id: 'swimmer2' }, { id: 'swimmer3' }, { id: 'swimmer4' }, { id: 'swimmer5' },
@@ -1510,6 +1576,36 @@ const MAP_METADATA: Record<string, MapMeta> = {
     signTextOffsets: [symToOffset(0x28, 0x63eb), symToOffset(0x28, 0x645a),
       symToOffset(0x28, 0x64b4), symToOffset(0x28, 0x64d4)],
     npcs: [{ id: 'surfin_dude', scripted: true }, { id: 'pikachu', scripted: true }],
+  },
+  // H1 checkpoint-02a (data/maps/objects/SeafoamIslands*.asm). Every boulder is an `object`: BOULDER_MOVEMENT_BYTE_2
+  // on the pushable ones, NONE on B3F's 5 and 6 and B4F's 1 and 2 (no movementByte2, so they can't be pushed).
+  // ARTICUNO (B4F object 3) is a species, not a trainer class, so it is `scripted`; checkpoint-03 builds its battle.
+  SeafoamIslands1F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'boulder1', object: true }, { id: 'boulder2', object: true }],
+  },
+  SeafoamIslandsB1F: {
+    signTextOffsets: [],
+    npcs: [{ id: 'boulder1', object: true }, { id: 'boulder2', object: true }],
+  },
+  SeafoamIslandsB2F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 15, y: 15, item: 'NUGGET', flag: 'HIDDEN_ITEM_SEAFOAM_ISLANDS_B2F_NUGGET' }],
+    npcs: [{ id: 'boulder1', object: true }, { id: 'boulder2', object: true }],
+  },
+  SeafoamIslandsB3F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 9, y: 16, item: 'MAX_ELIXER', flag: 'HIDDEN_ITEM_SEAFOAM_ISLANDS_B3F_MAX_ELIXER' }],
+    npcs: [
+      { id: 'boulder1', object: true }, { id: 'boulder2', object: true }, { id: 'boulder3', object: true },
+      { id: 'boulder4', object: true }, { id: 'boulder5', object: true }, { id: 'boulder6', object: true },
+    ],
+  },
+  SeafoamIslandsB4F: {
+    // The bg events in object order: (9,15) the boulders' sign, then (23,1) the danger sign.
+    signTextOffsets: [symToOffset(0x27, 0x5e1b), symToOffset(0x27, 0x5e45)],
+    hiddenEvents: [{ x: 25, y: 17, item: 'ULTRA_BALL', flag: 'HIDDEN_ITEM_SEAFOAM_ISLANDS_B4F_ULTRA_BALL' }],
+    npcs: [{ id: 'boulder1', object: true }, { id: 'boulder2', object: true }, { id: 'articuno', scripted: true }],
   },
   // C1 checkpoint-03: Vermilion City's seven objects. The five farcall signs print the bank-3C `.text` roots, whose
   // text_far children (bank 2D) are the signs' text; the Mart and Pokecenter signs are the shared MartSignText and
@@ -2134,6 +2230,20 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   Route19: 0x1E,
   Route20: 0x1F,
   SummerBeachHouse: 0xF8,
+  // H2 checkpoint-01: Cinnabar Island and its two in-scope buildings.
+  CinnabarIsland: 0x08,
+  CinnabarPokecenter: 0xAB,
+  CinnabarMart: 0xAC,
+  CinnabarLab: 0xA7,
+  CinnabarLabTradeRoom: 0xA8,
+  CinnabarLabMetronomeRoom: 0xA9,
+  CinnabarLabFossilRoom: 0xAA,
+  // H1 checkpoint-02a: the Seafoam Islands floors (constants/map_constants.asm).
+  SeafoamIslands1F: 0xC0,
+  SeafoamIslandsB1F: 0x9F,
+  SeafoamIslandsB2F: 0xA0,
+  SeafoamIslandsB3F: 0xA1,
+  SeafoamIslandsB4F: 0xA2,
   Route5: 0x10,
   // E2 checkpoint-03 (scripts/Daycare.asm).
   Daycare: 0x48,
@@ -2876,6 +2986,8 @@ export function resolveLastMap(mapName: string): string {
     CeruleanBadgeHouse: 'CeruleanCity',
     CeruleanMelaniesHouse: 'CeruleanCity',
     SummerBeachHouse: 'Route19',
+    // H1 checkpoint-02a: the four bottom-row warps of data/maps/objects/SeafoamIslands1F.asm are LAST_MAP 1 and 2.
+    SeafoamIslands1F: 'Route20',
     BikeShop: 'CeruleanCity',
     BillsHouse: 'Route25',
     // home/overworld.asm updates wLastMap only when leaving an outside map;
@@ -2900,6 +3012,9 @@ export function resolveLastMap(mapName: string): string {
     FuchsiaPokecenter: 'FuchsiaCity',
     FuchsiaMeetingRoom: 'FuchsiaCity',
     FuchsiaGoodRodHouse: 'FuchsiaCity',
+    CinnabarPokecenter: 'CinnabarIsland',
+    CinnabarMart: 'CinnabarIsland',
+    CinnabarLab: 'CinnabarIsland',
     WardensHouse: 'FuchsiaCity',
     SaffronPidgeyHouse: 'SaffronCity',
     SaffronMart: 'SaffronCity',

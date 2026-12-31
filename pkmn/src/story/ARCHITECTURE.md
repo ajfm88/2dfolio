@@ -493,3 +493,44 @@ The `main.ts` trainer callback is shared by script-state and display-open entry.
 ## Summer Beach House (H1 checkpoint-01)
 
 `summer_beach_house.ts` registers the non-surfing-Pikachu branches for the Surfin' Dude, Pikachu, three posters and printer. It reuses `displayTextID` for extracted text, keeps Pikachu's box open through `playCry(0x54)`, and disables the printer's outer button wait because its extracted text ends with its own wait. `main_summer_beach_house.test.ts` checks both door approaches and mats, all text facing squares, the measured FAST text and cry frames, and one press to close each message.
+
+## ARTICUNO and standing wild Pokemon (H1 checkpoint-03, notes/414 §19.5)
+
+`standing_pokemon.ts` holds the rows for wild Pokemon that stand on a map with a trainer header (`STANDING_POKEMON`;
+ARTICUNO is the only row). A row names the map, the object, the species and level, the event, the toggle, the text
+program and the map script that waits for the result. `standingTalkScript(row)` is the talk: the text
+(`SeafoamIslandsB4FArticunoBattleText`, "Gyaoo!"), then the cry (`playCry` with the species' dex-order number), then a
+callback that stops the music, plays the trainer's music while the box waits (`meetMusicFor` of the species name, as
+EngageMapTrainer reads it, which gives `meetmaletrainer`), sets B4F's script to 4 and leaves the battle pending.
+`standingBattleAction(map)` starts the wild battle as the box closes, ARTICUNO at level 50: `main.ts` calls it when the
+talk's script ends, as `.checkForOpponent` follows `DisplayTextID` in the same pass (home/overworld.asm:112-122). That is
+the frame a talked-to trainer's battle starts on too. Script 4 is the result, in
+`seafoamB4FTable`. Not lost: `standingBattleWon` sets EVENT_BEAT_ARTICUNO, hides toggle $EB and its sprite with
+`UpdateSprites`, then input comes back, the presses are discarded and the script is 0. Lost: input comes back and the
+script is 0, and ARTICUNO stays. A won, caught or run-away battle takes the same path (EndTrainerBattle runs on any
+result that is not a loss). ARTICUNO's sprite is solid before the battle, so the player cannot walk through it.
+- **Tests.** `main_articuno.test.ts` (the text, the cry, the music, the battle, a second A press, the four results with
+  CONTINUE, the lost reset and the solid sprite) and `story/standing_pokemon.test.ts` (the row, the talk's commands, the
+  battle action, a won result and a started battle).
+
+## Cinnabar Island's locked Gym door (H2 checkpoint-01)
+
+- **`cinnabar_island.ts`** is `CinnabarIsland_Script`. Every pass clears `EVENT_MANSION_SWITCH_ON` and
+  `EVENT_LAB_STILL_REVIVING_FOSSIL`, before anything else is looked at. Then, with no SECRET KEY in the bag and the player on (18,4), it
+  shows `CinnabarIslandDoorIsLockedText`, moves the player one step down and waits three frames.
+- **The turn.** The cartridge faces the player up before the text (Viridian's locked Gym doesn't), so the text uses `playerFacing: 'up'`,
+  which turns the player as the box opens. A `facePlayer` before it would delay the box by two frames.
+- **What it leaves out.** The cartridge's second script state (`SCRIPT_CINNABARISLAND_PLAYER_MOVING`) is the step and the wait inside the
+  one script, so no number is saved. `BIT_CUR_MAP_LOADED_1` is read by the Mansion and the Gym, which aren't built yet.
+- **Tests.** `main_cinnabar.test.ts` (the three sides, the BICYCLE, the frames, Pikachu, the key in the bag and in the PC) and
+  `overworld/cinnabar.test.ts` (the commands).
+
+## Cinnabar Lab (H2 checkpoint-02)
+
+`cinnabar_lab.ts` registers the Metronome Room scientist's TM35 gift and the Fossil Room scientist's three-event fossil flow. TM35's event is set after the receipt text. The fossil list filters the bag in fixed DOME, HELIX, OLD AMBER order, stores the chosen internal species byte before YES/NO, removes the item after the separate handed-over text, and sets the two waiting events after the go-for-a-walk text. A pass on Cinnabar Island clears the waiting event; corridor visits do not. The ready branch sets the handoff event before the level-30 `givePokemon`, clears all three events on party or box success, and leaves the first and third set when the party and current box are full. Party receipt closes without a button; box receipt and refusal wait for one.
+
+**Button presses.** The script has no waits of its own. A text that ends in `prompt` waits inside `printText`; one that ends in `done` goes straight on, so YES/NO opens by itself after "live again!"; and `displayTextID`'s closing wait is the last press. Adding a `textButtonWait` after a `prompt` makes the player press A twice, the second time with no arrow on the screen. `main_cinnabar_lab.test.ts` pins every stop of all eleven conversations.
+
+`events.ts` stores `wFossilMon` as one masked byte. `save.ts` has optional `fossilMon`, defaulting to zero for old saves without a save-version change; `main.ts` saves/restores it and clears it for NEW GAME. `small_text_handlers.ts` registers the Lab's rows 7 and 8 and Fossil Room row 3. The four new map rooms and their text symbols are documented in `overworld/ARCHITECTURE.md`.
+
+`main_cinnabar_lab.test.ts` checks both sides of the door warps and their sounds, Lab texts/PCs/bookshelves, TM35 retry/event timing, fossil list ordering, the drawn arrow and frame delays, cancellation, each fossil handoff, the whole walking round trip, party and alternate-box collection, two full-box refusals, CONTINUE from the room and island, missing-byte migration, NEW GAME reset, all three trade movies/refusals/repeats, and BICYCLE/ESCAPE ROPE/DIG plus field moves in the new interiors. `overworld/cinnabar_lab.test.ts` checks the extracted data and runtime map wiring.

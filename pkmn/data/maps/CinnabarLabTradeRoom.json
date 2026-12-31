@@ -1,0 +1,75 @@
+{
+  "name": "CinnabarLabTradeRoom",
+  "width": 4,
+  "height": 4,
+  "tileset": "LAB",
+  "connections": [],
+  "blocks": [
+    9,
+    3,
+    1,
+    10,
+    7,
+    16,
+    17,
+    7,
+    7,
+    20,
+    21,
+    7,
+    13,
+    12,
+    7,
+    14
+  ],
+  "borderBlock": 23,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CinnabarLab",
+      "destWarpId": 2
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CinnabarLab",
+      "destWarpId": 2
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "super_nerd",
+      "sprite": "super_nerd",
+      "x": 3,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "I found this very\nstrange fossil in\nMT.MOON!\fI think it's a\nrare, prehistoric\nPOKéMON!",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "gramps",
+      "sprite": "gramps",
+      "x": 1,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": ""
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "beauty",
+      "sprite": "beauty",
+      "x": 5,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "up"
+    }
+  ]
+}

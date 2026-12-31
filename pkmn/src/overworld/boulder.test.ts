@@ -4,7 +4,9 @@ import type { Direction } from '../core';
 import type { GameMap } from './map';
 import type { Npc } from './npc';
 import type { Player } from './player';
-import { boulderDestinationBlocked, boulderInFront } from './boulder';
+import { boulderDestinationBlocked, boulderInFront, tryPushingBoulder } from './boulder';
+import { getSpriteIndex, setSpriteIndex } from './sprite_index';
+import { setStrengthActive } from '../events';
 import { BoulderDustAnimation, boulderDustOffset, boulderDustTiles, drawBehindActors } from './boulder_dust';
 
 interface SceneOptions {
@@ -35,6 +37,24 @@ describe('generic boulder destination checks (F2 checkpoint-03)', () => {
     const pikachuFollower = { visible: false } as never;
     expect(boulderInFront({ player, gameMap: {} as GameMap, npcs: [npc], pikachuFollower })).toBeNull();
     expect(clearFacePlayerRequest).toHaveBeenCalledOnce();
+  });
+
+  it('writes hSpriteIndex on every pass with STRENGTH on: 0 with nothing in front, 15 for PIKACHU, nothing with STRENGTH off', () => {
+    const player = { direction: 'right', collisionSprite: () => ({ slot: 0, available: true,
+      x: 64, y: 60, vx: 0, vy: 0 }) } as unknown as Player;
+    const clearFacePlayerRequest = vi.fn();
+    const follower = (visible: boolean) => ({ visible, clearFacePlayerRequest, collisionSprite: () => ({ slot: 15,
+      available: visible, x: 80, y: 60, vx: 0, vy: 0 }) }) as never;
+    const deps = (visible: boolean) => ({ player, gameMap: {} as GameMap, npcs: [], pikachuFollower: follower(visible) });
+    setStrengthActive(false); setSpriteIndex(7);
+    tryPushingBoulder(deps(true));
+    expect(getSpriteIndex()).toBe(7);
+    setStrengthActive(true);
+    tryPushingBoulder(deps(true));
+    expect([getSpriteIndex(), clearFacePlayerRequest.mock.calls.length]).toEqual([15, 1]);
+    tryPushingBoulder(deps(false));
+    expect(getSpriteIndex()).toBe(0);
+    setStrengthActive(false);
   });
 
   it('blocks an impassable two-ahead tile', () => {

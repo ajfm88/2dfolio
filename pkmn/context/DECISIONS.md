@@ -2677,6 +2677,29 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      with the male trainer's jingle. (6) **Out of H1, to J2 (user, 2026-12-28):** the surfing minigame with the Beach House's
      other texts, which normal play can't reach; and F-1, every map drawn 4 px too high, which this places.
 
+227. **H1's 02 and 03 run unattended with subagents** (user, 2026-12-28; notes 414 §9 on, 417 on).
+     (1) **02 is split:** 02a the five floors and the boulders, 02b the player's fall; then 03. (2) **Roles for these
+     checkpoints only:** Claude plans, briefs, checks and commits each piece locally; Haiku 5.5 (max) implements; Sonnet 5.6
+     (medium) reviews; Grok reviews 02 and 03 together at the end, from a prompt the user relays. (3) **Limits:** 03 starts
+     only if 02 is fully clean, otherwise its brief is written and the run stops; 03 gets one fix round, and if it still
+     fails it stays uncommitted, with notes. #226's roles are otherwise unchanged. (4) **Changed 2026-12-29 (user):** instead of Grok, Sol reviewed all three at once (PARTIAL); then one review per checkpoint, in parallel: Sol 02a, DeepSeek 02b, Grok 03, a second Sol the rest of 03.
+
+228. **H1 (Routes 19–20, the Summer Beach House, the Seafoam Islands) is complete** (user, 2026-12-29; note 414 §30).
+     01 the sea routes and the house (Luna, Grok); 02a the five floors and the boulders, 02b the falls, 03 the current and
+     ARTICUNO (Haiku and Sonnet, unattended; then Sol, DeepSeek and Grok, one checkpoint each, all PASS). 191 runtime-wired
+     maps. The user's walkthrough passed with no findings. Left to J2, in `notes/57`: a battle lost in the current, START or
+     A on the empty pass after simulated presses, the surfing minigame, F-1.
+
+229. **H2 (Cinnabar): four checkpoints and the walkthrough** (Claude, 2026-12-29; note 428). The user can overrule any of it.
+     (1) **Scope:** twelve maps (191 → 203): Cinnabar Island, its Pokécenter and Mart, the Lab and its three rooms, Pokémon
+     Mansion's four floors, Blaine's Gym; and the seams with Routes 20 and 21. (2) **Bar:** #206, frame-level (#198).
+     (3) **Path:** 01 the island and the seams; 02 the Lab (three trades, TM35, fossils); 03 the Mansion (may split off the falls
+     as 03b); 04 the Gym, the intricate one; 05 the user's walkthrough. (4) **A battle lost on one of the Mansion's holes:** the
+     cartridge wakes the player where the hole leads, not at the Pokécenter. Ported in 03, as a visible Gen 1 bug; its leftover,
+     one FLY that goes to the last Pokécenter, goes to J2. (5) **MissingNo.: nothing to port.** Yellow reloads the wild data after
+     every battle, so the old man's `wGrassRate` write never reaches the coast. (6) **Roles** (the user, 2026-12-29):
+     Luna (max) builds and DeepSeek (high) reviews; the user relays the prompts. **Changed 2026-12-29 (user):** Grok reviews 01, because DeepSeek hit OpenCode's free daily limit.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

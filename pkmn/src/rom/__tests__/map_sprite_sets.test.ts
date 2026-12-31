@@ -24,7 +24,7 @@ const CURRENT_MAPS = [
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route19', 'Route20', 'SummerBeachHouse', 'Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route19', 'Route20', 'SummerBeachHouse', 'CinnabarIsland', 'CinnabarPokecenter', 'CinnabarMart', 'CinnabarLab', 'CinnabarLabTradeRoom', 'CinnabarLabMetronomeRoom', 'CinnabarLabFossilRoom', 'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F','Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
@@ -101,6 +101,12 @@ const SPLIT_MAPS: { mapId: number; split: number }[] = [
 const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   // H1 checkpoint-01.
   SummerBeachHouse: ['fishing_guru', 'pikachu'],
+  // H1 checkpoint-02a: the floors' boulders are still pictures (73); B4F's ARTICUNO is SPRITE_BIRD (9), a walking picture.
+  SeafoamIslands1F: ['boulder', 'boulder'],
+  SeafoamIslandsB1F: ['boulder', 'boulder'],
+  SeafoamIslandsB2F: ['boulder', 'boulder'],
+  SeafoamIslandsB3F: ['boulder', 'boulder', 'boulder', 'boulder', 'boulder', 'boulder'],
+  SeafoamIslandsB4F: ['boulder', 'boulder', 'bird'],
   // G1 checkpoint-02a: exact object_event picture order for Silph Co 1F-5F.
   SilphCo1F: ['link_receptionist'],
   SilphCo2F: ['silph_worker_f', 'scientist', 'scientist', 'rocket', 'rocket'],
@@ -131,6 +137,13 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   FuchsiaPokecenter: ['nurse', 'rocker', 'cooltrainer_f', 'link_receptionist', 'chansey'],
   FuchsiaMeetingRoom: ['safari_zone_worker', 'safari_zone_worker', 'safari_zone_worker'],
   FuchsiaGoodRodHouse: ['fishing_guru'],
+  // H2 checkpoint-01: the two buildings; checkpoint-02: the Lab rooms' object_event picture order.
+  CinnabarPokecenter: ['nurse', 'cooltrainer_f', 'gentleman', 'link_receptionist', 'chansey'],
+  CinnabarMart: ['clerk', 'silph_worker_f', 'scientist'],
+  CinnabarLab: ['fishing_guru'],
+  CinnabarLabTradeRoom: ['super_nerd', 'gramps', 'beauty'],
+  CinnabarLabMetronomeRoom: ['scientist', 'scientist'],
+  CinnabarLabFossilRoom: ['scientist', 'scientist'],
   WardensHouse: ['warden', 'poke_ball', 'boulder'],
   Route16FlyHouse: ['brunette_girl', 'bird'],
   SafariZoneGate: ['safari_zone_worker', 'safari_zone_worker'],
@@ -297,6 +310,9 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   Route13: 9, Route14: 9, Route15: 9, Route15Gate1F: 2, Route15Gate2F: 2,
   // F1 checkpoint-03: Fuchsia City uses its outdoor set; each building includes Pikachu plus distinct walking sprites.
   FuchsiaCity: 9, FuchsiaMart: 4, FuchsiaBillsGrandpasHouse: 4, FuchsiaPokecenter: 6, FuchsiaMeetingRoom: 2, FuchsiaGoodRodHouse: 2,
+  // H2 checkpoint-01: Cinnabar Island and buildings; checkpoint-02 adds the four Lab walking sets.
+  CinnabarIsland: 9, CinnabarPokecenter: 6, CinnabarMart: 4,
+  CinnabarLab: 2, CinnabarLabTradeRoom: 4, CinnabarLabMetronomeRoom: 2, CinnabarLabFossilRoom: 2,
   // G1 checkpoint-01: each entry counts the walking copies extracted from the map's object_event sprites.
   SaffronCity: 9, SaffronPokecenter: 6, SaffronMart: 4, SaffronPidgeyHouse: 4, MrPsychicsHouse: 2,
   CopycatsHouse1F: 4, CopycatsHouse2F: 5, FightingDojo: 2,
@@ -306,6 +322,8 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // G1 checkpoint-03: Pikachu plus the distinct walking pictures (still object pictures excluded).
   SilphCo6F: 5, SilphCo7F: 6, SilphCo8F: 4, SilphCo9F: 4, SilphCo10F: 4, SilphCo11F: 7, SilphCoElevator: 1,
   WardensHouse: 2,
+  // H1 checkpoint-02a: Pikachu alone on the boulder-only floors; B4F adds ARTICUNO's walking bird.
+  SeafoamIslands1F: 1, SeafoamIslandsB1F: 1, SeafoamIslandsB2F: 1, SeafoamIslandsB3F: 1, SeafoamIslandsB4F: 2,
   SafariZoneGate: 2, SafariZoneEast: 1, SafariZoneNorth: 1, SafariZoneWest: 1, SafariZoneCenter: 1,
   SafariZoneCenterRestHouse: 3, SafariZoneSecretHouse: 2, SafariZoneWestRestHouse: 4,
   SafariZoneEastRestHouse: 4, SafariZoneNorthRestHouse: 4,
@@ -353,6 +371,11 @@ function asmMapConst(name: string): string {
   if (name === 'SSAnneB1FRooms') return 'SS_ANNE_B1F_ROOMS';
   if (name === 'SSAnneKitchen') return 'SS_ANNE_KITCHEN';
   if (name === 'SSAnneCaptainsRoom') return 'SS_ANNE_CAPTAINS_ROOM';
+  if (name === 'SeafoamIslands1F') return 'SEAFOAM_ISLANDS_1F';
+  if (name === 'SeafoamIslandsB1F') return 'SEAFOAM_ISLANDS_B1F';
+  if (name === 'SeafoamIslandsB2F') return 'SEAFOAM_ISLANDS_B2F';
+  if (name === 'SeafoamIslandsB3F') return 'SEAFOAM_ISLANDS_B3F';
+  if (name === 'SeafoamIslandsB4F') return 'SEAFOAM_ISLANDS_B4F';
   return name
     .replace(/([a-z])([A-Z])/g, '$1_$2')
     .replace(/([A-Za-z])(\d)/g, '$1_$2')

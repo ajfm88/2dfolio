@@ -552,6 +552,15 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   FuchsiaPokecenter: { offset: symToOffset(0x1d, 0x48ae), bank: 0x1d, count: 5 },
   FuchsiaMeetingRoom: { offset: symToOffset(0x1d, 0x4e8f), bank: 0x1d, count: 3 },
   FuchsiaGoodRodHouse: { offset: symToOffset(0x15, 0x616f), bank: 0x15, count: 1 },
+  // H2 checkpoint-01 (scripts/CinnabarIsland.asm, CinnabarPokecenter.asm, CinnabarMart.asm).
+  CinnabarIsland: { offset: symToOffset(0x07, 0x432a), bank: 0x07, count: 8 },
+  CinnabarPokecenter: { offset: symToOffset(0x1d, 0x56ad), bank: 0x1d, count: 5 },
+  CinnabarMart: { offset: symToOffset(0x1d, 0x5710), bank: 0x1d, count: 3 },
+  // H2 checkpoint-02 (the four Lab maps' TextPointers tables).
+  CinnabarLab: { offset: symToOffset(0x1d, 0x540b), bank: 0x1d, count: 5 },
+  CinnabarLabTradeRoom: { offset: symToOffset(0x1d, 0x549f), bank: 0x1d, count: 3 },
+  CinnabarLabMetronomeRoom: { offset: symToOffset(0x1d, 0x5505), bank: 0x1d, count: 5 },
+  CinnabarLabFossilRoom: { offset: symToOffset(0x1d, 0x55af), bank: 0x1d, count: 2 },
   // G1 checkpoint-01 (Saffron City and four ordinary buildings).
   SaffronCity: { offset: symToOffset(0x14, 0x4c03), bank: 0x14, count: 25 },
   SaffronPokecenter: { offset: symToOffset(0x17, 0x5431), bank: 0x17, count: 5 },
@@ -594,6 +603,12 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   Route19: { offset: symToOffset(0x15, 0x5d71), bank: 0x15, count: 11 },
   Route20: { offset: symToOffset(0x14, 0x4d22), bank: 0x14, count: 12 },
   SummerBeachHouse: { offset: symToOffset(0x3c, 0x621e), bank: 0x3c, count: 6 },
+  // H1 checkpoint-02a (scripts/SeafoamIslands1F.asm .. B4F.asm): each floor's TextPointers.
+  SeafoamIslands1F: { offset: symToOffset(0x11, 0x48ec), bank: 0x11, count: 2 },
+  SeafoamIslandsB1F: { offset: symToOffset(0x11, 0x65e1), bank: 0x11, count: 2 },
+  SeafoamIslandsB2F: { offset: symToOffset(0x11, 0x671d), bank: 0x11, count: 2 },
+  SeafoamIslandsB3F: { offset: symToOffset(0x11, 0x6909), bank: 0x11, count: 6 },
+  SeafoamIslandsB4F: { offset: symToOffset(0x11, 0x6aee), bank: 0x11, count: 5 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
   Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
   BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },

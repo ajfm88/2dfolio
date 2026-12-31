@@ -158,7 +158,7 @@ it.each(['battle', 'continue'] as const)('keeps Pikachu hidden through walk-off 
     host.pikachuFollower.direction]).toEqual([startX + 16, true, host.player.x, host.player.y, 'down']);
 });
 
-it('stops at Route 21 south water edge while Cinnabar is absent', async () => {
+it('stops where Route 21 meets Cinnabar because the island shore tile blocks walking', async () => {
   await world('Route21', 7, 89, [mon()]);
   setWalkBikeSurfState(2); host.player.surfPlayerState = 1; host.player.syncBikeSprite();
   host.ow.standingOnWarp = true;

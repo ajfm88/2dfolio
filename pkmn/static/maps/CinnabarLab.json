@@ -1,0 +1,116 @@
+{
+  "name": "CinnabarLab",
+  "width": 9,
+  "height": 4,
+  "tileset": "LAB",
+  "connections": [],
+  "blocks": [
+    23,
+    23,
+    23,
+    23,
+    23,
+    23,
+    23,
+    23,
+    23,
+    9,
+    3,
+    10,
+    23,
+    23,
+    23,
+    23,
+    23,
+    23,
+    7,
+    7,
+    7,
+    25,
+    24,
+    1,
+    24,
+    1,
+    24,
+    7,
+    12,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+  ],
+  "borderBlock": 23,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CinnabarIsland",
+      "destWarpId": 2
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CinnabarIsland",
+      "destWarpId": 2
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "destMap": "CinnabarLabTradeRoom",
+      "destWarpId": 0
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "destMap": "CinnabarLabMetronomeRoom",
+      "destWarpId": 0
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "destMap": "CinnabarLabFossilRoom",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [
+    {
+      "textId": 2,
+      "x": 3,
+      "y": 2,
+      "text": "A photo of the\nLAB's founder,\nDR.FUJI!"
+    },
+    {
+      "textId": 3,
+      "x": 9,
+      "y": 4,
+      "text": "POKéMON LAB\nMeeting Room"
+    },
+    {
+      "textId": 4,
+      "x": 13,
+      "y": 4,
+      "text": "POKéMON LAB\nR-and-D Room"
+    },
+    {
+      "textId": 5,
+      "x": 17,
+      "y": 4,
+      "text": "POKéMON LAB\nTesting Room"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "fishing_guru",
+      "sprite": "fishing_guru",
+      "x": 1,
+      "y": 3,
+      "movement": "stay",
+      "dialogue": "We study POKéMON\nextensively here.\fPeople often bring\nus rare POKéMON\nfor examination."
+    }
+  ]
+}

@@ -64,7 +64,8 @@ describe('Viridian City map script — which check fires (scripts/ViridianCity.a
 describe('Viridian City — resting states each script leaves behind', () => {
   it('the Gym push-back ends in POST_CATCH_TRAINING, which turns the old-man checks off (Gen 1 quirk)', () => {
     const gym = buildGymLockedScript();
-    expect(gym.map(c => c.type)).toEqual(['displayOpen', 'printText', 'displayClose', 'facePlayer', 'pushPlayer', 'wait', 'setMapScript']);
+    // No facePlayer: the ASM's "facing down" is never drawn before the step.
+    expect(gym.map(c => c.type)).toEqual(['displayOpen', 'printText', 'displayClose', 'pushPlayer', 'wait', 'setMapScript']);
     expect(gym[1]).toEqual({ type: 'printText', program: 'ViridianCityPrintGymLockedText.text' });
     expect(endState(gym)).toBe(POST_CATCH_TRAINING);
     // …so before the Pokédex, (19,9) no longer stops the player
@@ -72,15 +73,13 @@ describe('Viridian City — resting states each script leaves behind', () => {
   });
 
   it('the sleeping old man returns the city to DEFAULT — talking to him re-arms (19,9)', () => {
-    expect(endState(buildSleepingOldManScript(true))).toBe(DEFAULT);
-    expect(endState(buildSleepingOldManScript(false))).toBe(DEFAULT);
+    expect(endState(buildSleepingOldManScript())).toBe(DEFAULT);
   });
 
-  it('the sleeping old man: the trigger faces the player down first, talking does not', () => {
-    const trigger = buildSleepingOldManScript(true);
-    expect(trigger[1]).toEqual({ type: 'printText', program: 'ViridianCityPrintOldManSleepyText.PrivatePropertyText' });
-    expect(trigger.map(c => c.type)).toEqual(['displayOpen', 'printText', 'displayClose', 'facePlayer', 'pushPlayer', 'wait', 'setMapScript']);
-    expect(buildSleepingOldManScript(false).map(c => c.type)).toEqual(['displayOpen', 'printText', 'displayClose', 'pushPlayer', 'wait', 'setMapScript']);
+  it('the sleeping old man: one step down after the text, with no turn before it', () => {
+    const sleeping = buildSleepingOldManScript();
+    expect(sleeping[1]).toEqual({ type: 'printText', program: 'ViridianCityPrintOldManSleepyText.PrivatePropertyText' });
+    expect(sleeping.map(c => c.type)).toEqual(['displayOpen', 'printText', 'displayClose', 'pushPlayer', 'wait', 'setMapScript']);
   });
 
   it('saves from before V1e get their state from the events', () => {
@@ -183,7 +182,7 @@ describe('Viridian City — the repeat demo (OLD_MAN)', () => {
   });
 
   it('every text is real ROM text, not a missing-key placeholder', () => {
-    const all = [...buildOldMan2Script(true, { x: 19, y: 9 }), ...buildGymLockedScript(), ...buildSleepingOldManScript(true)];
+    const all = [...buildOldMan2Script(true, { x: 19, y: 9 }), ...buildGymLockedScript(), ...buildSleepingOldManScript()];
     const ask = buildOldMan1Script()[3];
     if (ask.type !== 'yesNoChoice') throw new Error('Expected choice');
     all.push(...ask.yes, ...ask.no, buildOldMan1Script()[1]);

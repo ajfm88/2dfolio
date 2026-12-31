@@ -1206,6 +1206,11 @@ describe('Map extraction', () => {
     // G1 checkpoint-02a: Silph Co 1F through 5F.
     'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
     'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'SilphCoElevator',
+    // H1 checkpoint-02a: the five Seafoam Islands floors.
+    'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F',
+    // H2 checkpoint-01: Cinnabar Island and its two buildings; checkpoint-02: the Lab and its three rooms.
+    'CinnabarIsland', 'CinnabarPokecenter', 'CinnabarMart',
+    'CinnabarLab', 'CinnabarLabTradeRoom', 'CinnabarLabMetronomeRoom', 'CinnabarLabFossilRoom',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1244,7 +1249,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 186 maps', () => {
+  it('should extract all 198 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

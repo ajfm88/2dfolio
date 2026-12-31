@@ -1062,3 +1062,97 @@ A beaten Blackbelt stays where he walked to, as every trainer does. Met from (7,
 ## Route 19, Route 20 and the Summer Beach House (H1 checkpoint-01)
 
 `maps.ts` extracts Route 19, Route 20 and the Summer Beach House with the reciprocal Fuchsia and route seam connections, Route 20's east-only filter, and the house's `LAST_MAP` return to Route 19. The existing trainer map script owns all twenty route trainers; the shared water, shore, fishing, bicycle, Escape Rope, Surf, warp and CONTINUE code remains unchanged. `main_sea_routes.test.ts` covers live edges, ledges, seam collisions, trainer ranges, battles, water encounters, rods, cave doors, field items and a continuous trip through the house. The seam is open at y 40 to 52 of Route 19 (4 to 16 of Route 20); Route 19's west column is rock above that, and row 53 is rock on both sides. The house dialogue and printer wait are implemented in `story/summer_beach_house.ts`.
+
+## Seafoam Islands floors and Route 20 (H1 checkpoint-02a, notes/414 §9, notes/417)
+
+- **Files.** `seafoam_islands.ts` holds the floor table (`seafoamFloorScript`) and Route 20's reset
+  (`route20SeafoamReset`), called from `runMapScript` after the generic boulder check and before the GameCorner and
+  door-exit code. `events.ts` adds `takePushedBoulder()`, which reads and clears only BIT_PUSHED_BOULDER. `boulder.ts`
+  keeps `wBoulderSpriteIndex` (`setSpriteIndex` in `boulderInFront`, restored in `finishBoulderPushDust`).
+  `main.ts`'s `battleReturnProgram` calls `discardButtonPresses()` before the overworld resumes (home/overworld.asm:277-278).
+- **The bit.** `TryPushingBoulder` returns early while BIT_BOULDER_DUST is set, so `hSpriteIndex` keeps the boulder
+  that started the dust. Each Seafoam floor's script tests then clears BIT_PUSHED_BOULDER on every pass, so a push
+  is seen once. `resetMiscFlags` clears the whole byte; `takePushedBoulder` clears that bit alone.
+- **Drops.** A pushed boulder on a hole square (1F (17,6), (24,6); B1F (18,6), (23,6); B2F (19,6), (22,6); B3F (3,16),
+  (6,16)) sets its EVENT, hides the switch of the boulder on that square, redraws, shows the switch of the boulder below,
+  and redraws again. A switch changes only its own map's sprite; the other floors see the flag and the next visit
+  shows them. The toggle rows are in `toggleable_objects.ts` (`SEAFOAM_ISLANDS_*`, $DF-$EB); their starting states are
+  `data/maps/toggleable_objects.asm:408-429`: 1F $DF/$E0 on, B1F $E1/$E2 off, B2F $E3/$E4 off, B3F $E5/$E6 on
+  (objects 2 and 3), $E7/$E8 off, B4F $E9/$EA off, ARTICUNO $EB on.
+- **Route 20's reset.** `EVENT_IN_SEAFOAM_ISLANDS` is set on every 1F pass. The first Route 20 pass after one clears it
+  and, for each pair of SEAFOAM3 (B2F) or SEAFOAM4 (B3F) events that is not both set, puts its switches back to the start.
+  The events are never cleared, so two visits can finish a pair. The Escape Rope and DIG use `ItemUseEscapeRope`'s
+  BIT_ESCAPE_WARP path, which leaves for `wLastBlackoutMap` (only a Pokemon Center heal sets it), not Route 20, so their
+  exit runs no reset and changes no switch.
+- **Tests.** `src/main_seafoam.test.ts` (the floors, the drops, the reset, the warps, the hidden items, the signs and
+  ARTICUNO, the saved floors, the battle return) and `src/overworld/seafoam_islands.test.ts` (the data).
+
+## Dungeon warps (H1 checkpoint-02b, notes/414 §14)
+
+A step onto one of the eight Seafoam holes (1F, B1F, B2F, B3F) starts a dungeon warp: the cartridge's `HandleFlyWarpOrDungeonWarp` with `LeaveMapThroughHoleAnim`, a load, `EnterMapAnim`'s dungeon branch and the landing. Pokemon Mansion 3F (H2) and Victory Road 3F (I1) will use the same module and table.
+
+- **Files.** `dungeon_warp.ts` holds `DUNGEON_WARPS` (the twelve rows of `DungeonWarpList` and `DungeonWarpData`), `dungeonWarpSquare(destMap, which)`, `playerOnDungeonWarp(holes, x, y)` (one-based, 0 off a hole) and the `dungeonWarp` action. `seafoam_islands.ts`'s `holeFall` returns that action on a hole when no boulder was pushed, and nothing when `battleLost` is set (a guard: no battle can start on a hole). `escape_rope_animation.ts` has a fourth departure, `'hole'`: `holeWait`, `holeHalf`, the shared fade and white, `holeEnterWait` with `teleport_enter1`, then `fall`. The other three departures are unchanged.
+- **Driver.** `main.ts`: `beginDungeonWarp` reads the joypad, clears BIT_ALWAYS_ON_BIKE, saves the palette offset, cancels pending map music and starts the animation. `loadDungeonWarpDestination` ends a ride (with the map's music), runs `performWarpLoad` on the table's square, clears STRENGTH, faces down and hides Pikachu. `landDungeonWarp` sets Pikachu to spawn state 0, turns battles back on, runs the forced bike or surf check (surf takes four frames to copy the sheet), discards button presses and asks for no map music. A failed load holds the player on the hole until they step off (`dungeonWarpHeld`; every Seafoam destination exists).
+- **Drawing.** `renderHoleScene` draws the half picture with `Player.render(..., upperHalfOnly)` 8 px lower. `renderer.drawSprite` takes a `rows` argument.
+- **Encounters.** No wild battle starts on a hole: the hole tile is CAVERN `$22`, a warp tile for `TryDoWildEncounter` (`data/tilesets/warp_tile_ids.asm:69-70`, `engine/battle/wild_encounters.asm:3-15`), and the port's `INSTANT_WARP_TILES` has it too. The encounter roll ends the step; the fall starts on the pass after it.
+- **Tests.** `src/overworld/dungeon_warp.test.ts` (the table) and `src/main_seafoam_fall.test.ts` (the eight falls, the frames, the picture, the music, the surf landing, held buttons, the way back, a push, CONTINUE and a lost battle on a hole).
+- **Frames.** Notes/414 §14.3 has the table; `main_seafoam_fall.test.ts` checks it on the canvas. An animation phase's name changes on the tick that draws the last frame of the one before it, so measure the picture, not the phase.
+
+## The current and simulated walks (H1 checkpoint-03, notes/414 §19)
+
+- **Walks without a spinner.** `player.ts` has `startSimulatedWalk(list)` (DecodeRLEList: the list is stored in ASM
+  order and read from the end, so `DOWN 6, RIGHT 5, DOWN 3` walks down 3, right 5, down 6), `nextSimulatedWalkInput()`
+  (GetSimulatedInput, one press per standing pass; `collide` only on the last press, as `SimulatedJoypad.next()` says),
+  `endSimulatedWalk()` (the empty pass AreInputsSimulated takes once the presses run out) and `simulatedWalkIndex`
+  (`wSimulatedJoypadStatesIndex`, which the scripts test). A walk has no spinning, no arrow tiles and no `wJoyIgnore`
+  change; `startSpinner` sits on the same joypad for the spinners. `updateOverworld`'s branch
+  `player.isSimulatedWalk && !player.isMoving` feeds the presses. On water `collide` is off (CollisionCheckOnWater returns
+  at once), and the walk clears `surfClearPass` when it starts. Without that clear the flag would reach the walk's first
+  moving pass, where `updateOverworld`'s clear branch consumes it; the only difference is a `setJoyIgnore('none')` that is
+  already in effect during a walk, so the clear is kept for the flag's meaning and the mutant is equivalent (notes/414 §20).
+- **Frames after a walk.** The walk's empty pass (AreInputsSimulated `.doneSimulating`) takes the no-direction branch and
+  saves the last stop direction (home/overworld.asm:125-141). The first read then finds the same direction and walks on
+  its pass (18 frames from the last step's square change to the next one), or a new direction, which turns with no move
+  first (home/overworld.asm:185-199, 20 frames). `main_seafoam_current.test.ts` pins both.
+- **Step counting.** A walk's steps are not counted, nor do they count down an encounter: `handleStepComplete` is called
+  with `simulated` set for every step of a walk (`player.stepWasSimulated || player.isSimulatedWalk`). StepCountCheck
+  returns at once while BIT_SCRIPTED_MOVEMENT_STATE is set (home/overworld.asm:298-316), and the walk keeps that bit set
+  until its empty pass. `stepWasSimulated` alone covers only the pass that starts a step. Spinners never set
+  `isSimulatedWalk`, so their steps are unchanged.
+- **The current.** `seafoam_islands.ts` holds the walk lists (`B3F_FROM_STAIRS`, `B3F_NEAR_LEFT_BOULDER`,
+  `B3F_NEAR_RIGHT_BOULDER`, `B4F_UP_TWO`, `B4F_UP_ONE`, `B4F_NEAR_LEFT_BOULDER`, `B4F_NEAR_RIGHT_BOULDER`), the two floor
+  tables `seafoamB3FTable` (scripts 0-3) and `seafoamB4FTable` (scripts 0-4), and `startCurrentWalk(player, ow, list,
+  forced)`. `runMapScript` calls B3F's table only after a drop or a pass with no push and no fall (the table is skipped
+  on the pass that starts a fall, `ret nz`, and after a push that missed, `ret nc`); B4F's table runs on every pass. Both
+  tables return at once on the blackout's pass, except B4F's script 4 (its LOST_BATTLE reset).
+- **Script numbers.** `checkForceBikeOrSurf` (`bicycle.ts`) writes B3F's script to 2 on every matching row, Cycling
+  Road's four included, and B4F's script to 2 on every matching row that is not on B3F (player_state.asm:50-66). It runs
+  on EnterMap and on the fall's landing (`landDungeonWarp` → `checkForcedBikeOrSurfState`), not on every pass.
+- **Forced warp.** `bicycle.ts` holds `forcedWarp` (`isForcedWarp`, `setForcedWarp`, `clearForcedWarp`). It is set by
+  B3F's scripts (SeafoamIslandsB3F.asm:76, :118) and cleared by B4F's script 0 (SeafoamIslandsB4F.asm:53) and by Init
+  (main.ts clears it with `clearAlwaysOnBike`). The disassembly has no other `res BIT_FORCED_WARP` (a grep), and the port has no clear on a map load either.
+  `checkWarp` takes a warp that passes ExtraWarpCheck when `isForcedWarp()` or a direction is held (CheckWarpsNoCollision,
+  home/overworld.asm:396-405). Standing on a door or warp tile skips the check (WarpFound1).
+- **The end of the surfing on B4F.** B4F script 3 at index 1 calls `player.beginForcedSurfEnd()` (wWalkBikeSurfState 0,
+  `surfPlayerState` 0, the sprite synced, `forcedSurfCopyPending`) and places Pikachu at spawn state 0 on the player. The
+  cartridge's `UpdateSprites` runs `SpawnPikachu_` on the Pikachu sprite (sprite_collisions.asm:31), which computes the same
+  square for state 0 (`CalculatePikachuPlacementCoords`); the port places it in the table instead. `main.ts`'s
+  `runOverworldFrame` takes the copy request, sets `surfWalkOffMusicPending` and defers the pass by four frames
+  (`deferSpinnerPass(4, …)`), so the cave song plays before the last press (ForceBikeOrSurf, home/overworld.asm:2113).
+- **Blackout.** The blackout's map-script pass (`battleLost`) runs none of the walks (notes/414 §19.1 trap 12, left to J2
+  in notes/57).
+- **Tests.** `src/main_seafoam_current.test.ts` (the walks, their frames, the forced warp, the script numbers, the end of
+  the surfing, CONTINUE, the step counting) and `src/story/standing_pokemon.test.ts` (the rows).
+
+## Cinnabar Island (H2 checkpoint-01)
+
+- **The script's place.** `runMapScript` calls `cinnabarIslandScript` right after `route20SeafoamReset`, on every pass, so the two event
+  resets also run on the pass that puts the player on a door. It returns commands only at the locked Gym door
+  (`story/ARCHITECTURE.md`).
+- **The seams.** Route 21's south edge and Route 20's west edge both meet the island at offset 0. At Route 21's x 12-13 and Route 20's rows
+  4-13 the route's side is water and the island's is land: SURF ends going to the island, and has to be used again to leave.
+- **Doors.** The Lab (6,9) enters `CinnabarLab` and uses its source `go_inside` sound; the Mansion (6,3) and Gym (18,3) still name maps that
+  aren't extracted, so the player stays on those doors with `go_inside` and one console warning, and can step off.
+- **Tests.** `src/main_cinnabar.test.ts` (the seams, SURF, the doors, both buildings, FLY, fishing, CONTINUE and the walk) and
+  `overworld/cinnabar.test.ts` (the island data and script commands), `overworld/cinnabar_lab.test.ts` (the four Lab map headers,
+  objects, signs, hidden events, music and palette), and `src/main_cinnabar_lab.test.ts` (Lab doors and live interactions).

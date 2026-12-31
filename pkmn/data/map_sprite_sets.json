@@ -50,6 +50,18 @@
     "Route19": 30,
     "Route20": 31,
     "SummerBeachHouse": 248,
+    "CinnabarIsland": 8,
+    "CinnabarPokecenter": 171,
+    "CinnabarMart": 172,
+    "CinnabarLab": 167,
+    "CinnabarLabTradeRoom": 168,
+    "CinnabarLabMetronomeRoom": 169,
+    "CinnabarLabFossilRoom": 170,
+    "SeafoamIslands1F": 192,
+    "SeafoamIslandsB1F": 159,
+    "SeafoamIslandsB2F": 160,
+    "SeafoamIslandsB3F": 161,
+    "SeafoamIslandsB4F": 162,
     "Route5": 16,
     "Daycare": 72,
     "Route5Gate": 70,
@@ -492,6 +504,63 @@
     "SummerBeachHouse": [
       39,
       61
+    ],
+    "CinnabarIsland": [
+      13,
+      11
+    ],
+    "CinnabarPokecenter": [
+      41,
+      6,
+      16,
+      42,
+      68
+    ],
+    "CinnabarMart": [
+      38,
+      27,
+      32
+    ],
+    "CinnabarLab": [
+      39
+    ],
+    "CinnabarLabTradeRoom": [
+      12,
+      37,
+      15
+    ],
+    "CinnabarLabMetronomeRoom": [
+      32,
+      32
+    ],
+    "CinnabarLabFossilRoom": [
+      32,
+      32
+    ],
+    "SeafoamIslands1F": [
+      73,
+      73
+    ],
+    "SeafoamIslandsB1F": [
+      73,
+      73
+    ],
+    "SeafoamIslandsB2F": [
+      73,
+      73
+    ],
+    "SeafoamIslandsB3F": [
+      73,
+      73,
+      73,
+      73,
+      73,
+      73
+    ],
+    "SeafoamIslandsB4F": [
+      73,
+      73,
+      9
     ],
     "Route5": [],
     "Daycare": [

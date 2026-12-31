@@ -76,6 +76,8 @@ interface SaveFields {
   surfPlayerState?: 0 | 1 | 2;
   /** wTownVisitedFlag; absent on saves made before F2 checkpoint-05. No version bump. */
   townVisitedFlags?: number;
+  /** wFossilMon, optional since H2 checkpoint-02; an older save restores 0. No version bump. */
+  fossilMon?: number;
   /** BIT_ALWAYS_ON_BIKE, bit 5 of wStatusFlags6; absent in older saves means clear. No version bump. */
   alwaysOnBike?: boolean;
   /** wSafariSteps, optional since F2 checkpoint-01; older saves restore zero. */
@@ -202,6 +204,7 @@ export function saveGame(
   surfPlayerState: 0 | 1 | 2 = 0,
   townVisitedFlags = 0,
   standingOnWarp = false,
+  fossilMon = 0,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -241,6 +244,7 @@ export function saveGame(
     walkBikeSurfState,
     surfPlayerState,
     townVisitedFlags,
+    fossilMon,
     standingOnWarp: standingOnWarp || undefined,
     alwaysOnBike,
     safariSteps,

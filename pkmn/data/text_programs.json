@@ -1745,6 +1745,178 @@
         "program": "_ChooseABoxText"
       }
     ],
+    "CinnabarIslandDoorIsLockedText": [
+      {
+        "op": "far",
+        "program": "_CinnabarIslandDoorIsLockedText"
+      }
+    ],
+    "CinnabarIslandGamblerText": [
+      {
+        "op": "far",
+        "program": "_CinnabarIslandGamblerText"
+      }
+    ],
+    "CinnabarIslandGirlText": [
+      {
+        "op": "far",
+        "program": "_CinnabarIslandGirlText"
+      }
+    ],
+    "CinnabarIslandGymSignText": [
+      {
+        "op": "far",
+        "program": "_CinnabarIslandGymSignText"
+      }
+    ],
+    "CinnabarIslandPokecenterBenchGuyText": [
+      {
+        "op": "far",
+        "program": "_CinnabarPokecenterGuyText"
+      }
+    ],
+    "CinnabarIslandPokemonLabSignText": [
+      {
+        "op": "far",
+        "program": "_CinnabarIslandPokemonLabSignText"
+      }
+    ],
+    "CinnabarIslandSignText": [
+      {
+        "op": "far",
+        "program": "_CinnabarIslandSignText"
+      }
+    ],
+    "CinnabarLabFishingGuruText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFishingGuruText"
+      }
+    ],
+    "CinnabarLabFossilRoomScientist1Text.FossilIsBackToLifeText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1FossilIsBackToLifeText"
+      }
+    ],
+    "CinnabarLabFossilRoomScientist1Text.GoForAWalkText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1GoForAWalkText"
+      }
+    ],
+    "CinnabarLabFossilRoomScientist1Text.NoFossilsText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1NoFossilsText"
+      }
+    ],
+    "CinnabarLabFossilRoomScientist1Text.Text": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1Text"
+      }
+    ],
+    "CinnabarLabMeetingRoomSignText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMeetingRoomSignText"
+      }
+    ],
+    "CinnabarLabMetronomeRoomAmberPipeText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomAmberPipeText"
+      }
+    ],
+    "CinnabarLabMetronomeRoomPCText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomPCText"
+      }
+    ],
+    "CinnabarLabMetronomeRoomScientist1Text.ReceivedTM35Text": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomScientist1ReceivedTM35Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "CinnabarLabMetronomeRoomScientist1Text.TM35ExplanationText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomScientist1TM35ExplanationText"
+      }
+    ],
+    "CinnabarLabMetronomeRoomScientist1Text.TM35NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomScientist1TM35NoRoomText"
+      }
+    ],
+    "CinnabarLabMetronomeRoomScientist1Text.Text": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomScientist1Text"
+      }
+    ],
+    "CinnabarLabMetronomeRoomScientist2Text": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabMetronomeRoomScientist2Text"
+      }
+    ],
+    "CinnabarLabPhotoText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabPhotoText"
+      }
+    ],
+    "CinnabarLabRAndDSignText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabRAndDSignText"
+      }
+    ],
+    "CinnabarLabTestingRoomSignText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabTestingRoomSignText"
+      }
+    ],
+    "CinnabarLabTradeRoomSuperNerdText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabTradeRoomSuperNerdText"
+      }
+    ],
+    "CinnabarMartScientistText": [
+      {
+        "op": "far",
+        "program": "_CinnabarMartScientistText"
+      }
+    ],
+    "CinnabarMartSilphWorkerFText": [
+      {
+        "op": "far",
+        "program": "_CinnabarMartSilphWorkerFText"
+      }
+    ],
+    "CinnabarPokecenterCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_CinnabarPokecenterCooltrainerFText"
+      }
+    ],
+    "CinnabarPokecenterGentlemanText": [
+      {
+        "op": "far",
+        "program": "_CinnabarPokecenterGentlemanText"
+      }
+    ],
     "ClearSaveDataText": [
       {
         "op": "far",
@@ -3042,6 +3214,30 @@
       {
         "op": "far",
         "program": "_GhostCantBeIDdText"
+      }
+    ],
+    "GiveFossilToCinnabarLab.ComeAgainText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1ComeAgainText"
+      }
+    ],
+    "GiveFossilToCinnabarLab.GoForAWalkText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1GoForAWalkText2"
+      }
+    ],
+    "GiveFossilToCinnabarLab.ScientistSeesFossilText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1SeesFossilText"
+      }
+    ],
+    "GiveFossilToCinnabarLab.ScientistTakesFossilText": [
+      {
+        "op": "far",
+        "program": "_CinnabarLabFossilRoomScientist1TakesFossilText"
       }
     ],
     "GoText": [
@@ -11526,6 +11722,27 @@
         "program": "_ScaredText"
       }
     ],
+    "SeafoamIslandsB4FArticunoBattleText": [
+      {
+        "op": "far",
+        "program": "_SeafoamIslandsB4FArticunoBattleText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "SeafoamIslandsB4FBouldersSignText": [
+      {
+        "op": "far",
+        "program": "_SeafoamIslandsB4FBouldersSignText"
+      }
+    ],
+    "SeafoamIslandsB4FDangerSignText": [
+      {
+        "op": "far",
+        "program": "_SeafoamIslandsB4FDangerSignText"
+      }
+    ],
     "SentToBoxText": [
       {
         "op": "far",
@@ -15899,6 +16116,238 @@
       {
         "op": "text",
         "text": "Choose a\n BOX."
+      }
+    ],
+    "_CinnabarIslandDoorIsLockedText": [
+      {
+        "op": "text",
+        "text": "The door is\nlocked...<DONE>"
+      }
+    ],
+    "_CinnabarIslandGamblerText": [
+      {
+        "op": "text",
+        "text": "Scientists conduct\nexperiments in\nthe burned-out\nbuilding.<DONE>"
+      }
+    ],
+    "_CinnabarIslandGirlText": [
+      {
+        "op": "text",
+        "text": "CINNABAR GYM's\nBLAINE is an odd\nman who has lived\nhere for decades.<DONE>"
+      }
+    ],
+    "_CinnabarIslandGymSignText": [
+      {
+        "op": "text",
+        "text": "CINNABAR ISLAND\nPOKéMON GYM\nLEADER: BLAINE\fThe Hot-Headed\nQuiz Master!<DONE>"
+      }
+    ],
+    "_CinnabarIslandPokemonLabSignText": [
+      {
+        "op": "text",
+        "text": "POKéMON LAB<DONE>"
+      }
+    ],
+    "_CinnabarIslandSignText": [
+      {
+        "op": "text",
+        "text": "CINNABAR ISLAND\nThe Fiery Town of\nBurning Desire<DONE>"
+      }
+    ],
+    "_CinnabarLabFishingGuruText": [
+      {
+        "op": "text",
+        "text": "We study POKéMON\nextensively here.\fPeople often bring\nus rare POKéMON\nfor examination.<DONE>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1ComeAgainText": [
+      {
+        "op": "text",
+        "text": "Aiyah! You come\nagain!<DONE>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1FossilIsBackToLifeText": [
+      {
+        "op": "text",
+        "text": "Where were you?\fYour fossil is\nback to life!\fIt was "
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "\nlike I think!<PROMPT>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1GoForAWalkText": [
+      {
+        "op": "text",
+        "text": "I take a little\ntime!\fYou go for walk a\nlittle while!<DONE>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1GoForAWalkText2": [
+      {
+        "op": "text",
+        "text": "I take a little\ntime!\fYou go for walk a\nlittle while!<DONE>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1NoFossilsText": [
+      {
+        "op": "text",
+        "text": "No! Is too bad!<DONE>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1SeesFossilText": [
+      {
+        "op": "text",
+        "text": "Oh! That is\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!\fIt is fossil of\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": ", a\nPOKéMON that is\nalready extinct!\fMy Resurrection\nMachine will make\nthat POKéMON live\nagain!<DONE>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1TakesFossilText": [
+      {
+        "op": "text",
+        "text": "So! You hurry and\ngive me that!\f<PLAYER> handed\nover "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!<PROMPT>"
+      }
+    ],
+    "_CinnabarLabFossilRoomScientist1Text": [
+      {
+        "op": "text",
+        "text": "Hiya!\fI am important\ndoctor!\fI study here rare\nPOKéMON fossils!\fYou! Have you a\nfossil for me?<PROMPT>"
+      }
+    ],
+    "_CinnabarLabMeetingRoomSignText": [
+      {
+        "op": "text",
+        "text": "POKéMON LAB\nMeeting Room<DONE>"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomAmberPipeText": [
+      {
+        "op": "text",
+        "text": "An amber pipe!<DONE>"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomPCText": [
+      {
+        "op": "text",
+        "text": "There's an e-mail\nmessage!\f...\fThe 3 legendary\nbird POKéMON are\nARTICUNO, ZAPDOS\nand MOLTRES.\fTheir whereabouts\nare unknown.\fWe plan to explore\nthe cavern close\nto CERULEAN.\fFrom: POKéMON\nRESEARCH TEAM\f...<DONE>"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomScientist1ReceivedTM35Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received \n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomScientist1TM35ExplanationText": [
+      {
+        "op": "text",
+        "text": "Tch-tch-tch!\nThat's the sound\nof a METRONOME!\fIt tweaks your\nPOKéMON's brain\ninto using moves\nit doesn't know!<DONE>"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomScientist1TM35NoRoomText": [
+      {
+        "op": "text",
+        "text": "Your pack is\ncrammed full!<DONE>"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomScientist1Text": [
+      {
+        "op": "text",
+        "text": "Tch-tch-tch!\nI made a cool TM!\fIt can cause all\nkinds of fun!<PROMPT>"
+      }
+    ],
+    "_CinnabarLabMetronomeRoomScientist2Text": [
+      {
+        "op": "text",
+        "text": "EEVEE can evolve\ninto 1 of 3 kinds\nof POKéMON.<DONE>"
+      }
+    ],
+    "_CinnabarLabPhotoText": [
+      {
+        "op": "text",
+        "text": "A photo of the\nLAB's founder,\nDR.FUJI!<DONE>"
+      }
+    ],
+    "_CinnabarLabRAndDSignText": [
+      {
+        "op": "text",
+        "text": "POKéMON LAB\nR-and-D Room<DONE>"
+      }
+    ],
+    "_CinnabarLabTestingRoomSignText": [
+      {
+        "op": "text",
+        "text": "POKéMON LAB\nTesting Room<DONE>"
+      }
+    ],
+    "_CinnabarLabTradeRoomSuperNerdText": [
+      {
+        "op": "text",
+        "text": "I found this very\nstrange fossil in\nMT.MOON!\fI think it's a\nrare, prehistoric\nPOKéMON!<DONE>"
+      }
+    ],
+    "_CinnabarMartScientistText": [
+      {
+        "op": "text",
+        "text": "It never hurts to\nhave extra items!<DONE>"
+      }
+    ],
+    "_CinnabarMartSilphWorkerFText": [
+      {
+        "op": "text",
+        "text": "Don't they have X\nATTACK? It's good\nfor battles!<DONE>"
+      }
+    ],
+    "_CinnabarPokecenterCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "You can cancel\nevolution.\fWhen a POKéMON is\nevolving, you can\nstop it and leave\nit the way it is.<DONE>"
+      }
+    ],
+    "_CinnabarPokecenterGentlemanText": [
+      {
+        "op": "text",
+        "text": "Do you have any\nfriends?\fPOKéMON you get\nin trades grow\nvery quickly.\fI think it's\nworth a try!<DONE>"
+      }
+    ],
+    "_CinnabarPokecenterGuyText": [
+      {
+        "op": "text",
+        "text": "POKéMON can still\nlearn techniques\nafter canceling\nevolution.\fEvolution can wait\nuntil new moves\nhave been learned.<DONE>"
       }
     ],
     "_ClearSaveDataText": [
@@ -26188,6 +26637,24 @@
         "text": " is too\nscared to move!<PROMPT>"
       }
     ],
+    "_SeafoamIslandsB4FArticunoBattleText": [
+      {
+        "op": "text",
+        "text": "Gyaoo!"
+      }
+    ],
+    "_SeafoamIslandsB4FBouldersSignText": [
+      {
+        "op": "text",
+        "text": "Boulders might\nchange the flow\nof water!<DONE>"
+      }
+    ],
+    "_SeafoamIslandsB4FDangerSignText": [
+      {
+        "op": "text",
+        "text": "DANGER\nFast current!<DONE>"
+      }
+    ],
     "_SentToBoxText": [
       {
         "op": "text",
@@ -30214,6 +30681,83 @@
         "call": "handler"
       }
     ],
+    "SeafoamIslands1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      }
+    ],
+    "SeafoamIslandsB1F_TextPointers": [
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      }
+    ],
+    "SeafoamIslandsB2F_TextPointers": [
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      }
+    ],
+    "SeafoamIslandsB3F_TextPointers": [
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      }
+    ],
+    "SeafoamIslandsB4F_TextPointers": [
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "SeafoamIslandsB4FBouldersSignText"
+      },
+      {
+        "call": "text",
+        "program": "SeafoamIslandsB4FDangerSignText"
+      }
+    ],
     "CeruleanCity_TextPointers": [
       {
         "call": "handler"
@@ -32064,6 +32608,138 @@
       }
     ],
     "FuchsiaGoodRodHouse_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "CinnabarIsland_TextPointers": [
+      {
+        "call": "text",
+        "program": "CinnabarIslandGirlText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarIslandGamblerText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarIslandSignText"
+      },
+      {
+        "call": "text",
+        "program": "MartSignText"
+      },
+      {
+        "call": "text",
+        "program": "PokeCenterSignText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarIslandPokemonLabSignText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarIslandGymSignText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarIslandDoorIsLockedText"
+      }
+    ],
+    "CinnabarPokecenter_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarPokecenterCooltrainerFText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarPokecenterGentlemanText"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "CinnabarMart_TextPointers": [
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarMartSilphWorkerFText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarMartScientistText"
+      }
+    ],
+    "CinnabarLab_TextPointers": [
+      {
+        "call": "text",
+        "program": "CinnabarLabFishingGuruText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabPhotoText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabMeetingRoomSignText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabRAndDSignText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabTestingRoomSignText"
+      }
+    ],
+    "CinnabarLabTradeRoom_TextPointers": [
+      {
+        "call": "text",
+        "program": "CinnabarLabTradeRoomSuperNerdText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "CinnabarLabMetronomeRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabMetronomeRoomScientist2Text"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabMetronomeRoomPCText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabMetronomeRoomPCText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarLabMetronomeRoomAmberPipeText"
+      }
+    ],
+    "CinnabarLabFossilRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
       {
         "call": "handler"
       }

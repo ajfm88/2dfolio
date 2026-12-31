@@ -1,0 +1,84 @@
+{
+  "name": "CinnabarLabMetronomeRoom",
+  "width": 4,
+  "height": 4,
+  "tileset": "LAB",
+  "connections": [],
+  "blocks": [
+    4,
+    4,
+    5,
+    6,
+    7,
+    7,
+    7,
+    7,
+    8,
+    7,
+    7,
+    6,
+    7,
+    12,
+    7,
+    7
+  ],
+  "borderBlock": 23,
+  "warps": [
+    {
+      "x": 2,
+      "y": 7,
+      "destMap": "CinnabarLab",
+      "destWarpId": 3
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CinnabarLab",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [
+    {
+      "textId": 3,
+      "x": 0,
+      "y": 4,
+      "text": "There's an e-mail\nmessage!\f...\fThe 3 legendary\nbird POKéMON are\nARTICUNO, ZAPDOS\nand MOLTRES.\fTheir whereabouts\nare unknown.\fWe plan to explore\nthe cavern close\nto CERULEAN.\fFrom: POKéMON\nRESEARCH TEAM\f..."
+    },
+    {
+      "textId": 4,
+      "x": 1,
+      "y": 4,
+      "text": "There's an e-mail\nmessage!\f...\fThe 3 legendary\nbird POKéMON are\nARTICUNO, ZAPDOS\nand MOLTRES.\fTheir whereabouts\nare unknown.\fWe plan to explore\nthe cavern close\nto CERULEAN.\fFrom: POKéMON\nRESEARCH TEAM\f..."
+    },
+    {
+      "textId": 5,
+      "x": 2,
+      "y": 1,
+      "text": "An amber pipe!"
+    }
+  ],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "scientist1",
+      "sprite": "scientist",
+      "x": 7,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "scientist2",
+      "sprite": "scientist",
+      "x": 2,
+      "y": 3,
+      "movement": "walk",
+      "dialogue": "EEVEE can evolve\ninto 1 of 3 kinds\nof POKéMON.",
+      "walkDir": "left_right"
+    }
+  ]
+}

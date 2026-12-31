@@ -43,14 +43,16 @@ it('keeps every inclusive dungeon boundary, and the cartridge missing-maps bug',
     for (let id = start; id <= end; id++) independentDungeonIds.add(id);
   for (let id = 0; id < 256; id++) expect(isDungeonMap(id, file), `map ${id}`).toBe(independentDungeonIds.has(id));
   expect(Object.keys(file.mapIds).filter(name => isDungeonMap(file.mapIds[name], file)))
-    .toEqual(['ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F',
+    .toEqual(['ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'SeafoamIslands1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F',
       'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F', 'SilphCo6F', 'SilphCo7F', 'SilphCo8F',
       'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter', 'SafariZoneCenterRestHouse',
       'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F',
       'SSAnneB1F', 'SSAnneBow', 'SSAnneKitchen', 'SSAnneCaptainsRoom', 'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms',
       'LavenderPokecenter', 'LavenderMart', 'MrFujisHouse', 'LavenderCuboneHouse',
       'PokemonTower1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'PokemonTower7F']);
-  // Diglett's Cave, Power Plant, Seafoam B1F, Silph 9F, 10F and elevator are deliberately missed.
+  // Diglett's Cave, Power Plant, Seafoam B1F, Silph 9F, 10F and elevator are deliberately missed. H1 checkpoint-02a: the list above
+  // follows mapIds order, where SeafoamIslands1F sits after RockTunnelB1F. The dungeonMaps list is the cartridge's DungeonMaps1 order
+  // (dungeon_maps.asm:8-13: SEAFOAM_ISLANDS_1F before ROCK_TUNNEL_B1F), so it stays [51, 82, 192, 232]; the order is not checked here.
   for (const id of [197, 83, 159, 233, 234, 236]) expect(isDungeonMap(id, file)).toBe(false);
 });
 

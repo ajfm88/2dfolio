@@ -122,6 +122,10 @@ export class Player {
   private readonly walk = new PlayerWalk();
   private frameDelay = 0;
   private spinnerJoypad: SimulatedJoypad | null = null;
+  /** A simulated walk without a spinner (the Seafoam current): the presses alone, no spinning (H1 checkpoint-03). */
+  private walkJoypad: SimulatedJoypad | null = null;
+  /** ForceBikeOrSurf's copy after a forced surf ends (B4F's script 3): taken before the last press (main.ts). */
+  private forcedSurfCopyPending = false;
   private spinnerCompletionPass = false;
   private spinnerImageFacing: Direction | null = null;
   private spinnerMovementPassReady = false;
@@ -202,7 +206,9 @@ export class Player {
   /** The prepared pass was taken over by a script: give its jump tick back. */
   cancelPrepared(): void { this.walk.cancelPrepared(); }
   /** The ledge or spinner's simulated presses mask the physical joypad read. */
-  get simulating(): boolean { return this.walk.simulating || this.spinnerJoypad !== null || this.spinnerCompletionPass; }
+  get simulating(): boolean {
+    return this.walk.simulating || this.spinnerJoypad !== null || this.spinnerCompletionPass || this.walkJoypad !== null;
+  }
   get isSpinning(): boolean { return this.spinnerJoypad !== null; }
   get spinnerIndex(): number { return this.spinnerJoypad?.index ?? 0; }
   get spinnerDone(): boolean { return this.spinnerJoypad?.done ?? false; }
@@ -225,6 +231,35 @@ export class Player {
   /** AreInputsSimulated / GetSimulatedInput reads the expanded list from its end. */
   nextSpinnerInput(): { entry: Direction | null; collide: boolean } | null {
     return this.spinnerJoypad?.next() ?? null;
+  }
+
+  /** StartSimulatingJoypadStates for a walk that is not a spinner: the presses only. No walk.spinning, no arrow tiles,
+   *  no spinnerImageFacing, no wJoyIgnore change. DecodeRLEList's count includes the sentinel, the index does not. */
+  startSimulatedWalk(list: readonly number[]): void {
+    const decoded = decodeRle(list);
+    this.walkJoypad = new SimulatedJoypad({ entries: decoded.entries, index: decoded.count - 1 });
+  }
+  get isSimulatedWalk(): boolean { return this.walkJoypad !== null; }
+  /** wSimulatedJoypadStatesIndex: the presses still to read, 0 when no walk runs (the script's index tests). */
+  get simulatedWalkIndex(): number { return this.walkJoypad?.index ?? 0; }
+  /** GetSimulatedInput: the next press, or null once the presses have run out (the pass AreInputsSimulated ends on). */
+  nextSimulatedWalkInput(): { entry: Direction | null; collide: boolean } | null {
+    return this.walkJoypad?.next() ?? null;
+  }
+  /** AreInputsSimulated's .doneSimulating: the walk is over, and its one empty pass is the caller's. */
+  endSimulatedWalk(): void { this.walkJoypad = null; }
+  /** ForceBikeOrSurf at the end of a forced surf (B4F's script 3 at index 1, doneForcedSurfMovement): the state is 0
+   *  and the walking sheet is loaded. The four copy frames and the song come before the pass's last press. */
+  beginForcedSurfEnd(): void {
+    setWalkBikeSurfState(0);
+    this.surfPlayerState = 0;
+    this.syncBikeSprite();
+    this.forcedSurfCopyPending = true;
+  }
+  takeForcedSurfCopyRequest(): boolean {
+    const pending = this.forcedSurfCopyPending;
+    this.forcedSurfCopyPending = false;
+    return pending;
   }
 
   /** The floor's script 3 sees index 0 and schedules AreInputsSimulated's empty pass. */
@@ -279,7 +314,10 @@ export class Player {
   get startedFollowStep(): boolean { return this.walk.startedFollowStep; }
   finishLanding(): void { this.walk.finishLanding(); }
   /** Moving, a ledge hop, or an active/completing spinner simulation. */
-  get isBusy(): boolean { return this.walk.busy || this.spinnerJoypad !== null || this.spinnerCompletionPass || this.fishingAnimationActive; }
+  get isBusy(): boolean {
+    return this.walk.busy || this.spinnerJoypad !== null || this.spinnerCompletionPass || this.walkJoypad !== null
+      || this.fishingAnimationActive;
+  }
   get tileX(): number { return Math.round(this.x / TILE_SIZE); }
   get tileY(): number { return Math.round(this.y / TILE_SIZE); }
   /** wXCoord/wYCoord change at step end, never as the pixels interpolate. */
@@ -429,9 +467,11 @@ export class Player {
   /** Cancel any in-progress movement (used when repositioning player on map transitions). */
   cancelMovement(): void {
     this.surfWalkOffCopyPending = false;
+    this.forcedSurfCopyPending = false;
     // A warp while the ledge's presses or a trainer's mask are outstanding leaves no joy lock
     if (this.walk.simulating || this.walk.ledge || this.spinnerJoypad || this.spinnerCompletionPass) setJoyIgnore('none');
     this.spinnerJoypad = null;
+    this.walkJoypad = null;
     this.spinnerCompletionPass = false;
     this.spinnerImageFacing = null;
     this.spinnerMovementPassReady = false;
@@ -619,7 +659,9 @@ export class Player {
   getCameraX(): number { return this.x - 64; }
   getCameraY(): number { return this.y - 60; }
 
-  render(cameraX: number, cameraY: number): void {
+  /** `upperHalfOnly`: the top eight rows, eight pixels lower, and nothing of the lower half. That is what
+   *  LeaveMapThroughHoleAnim leaves on screen (OAM 02 and 03 take the tiles of 00 and 01; notes/414 §14.3). */
+  render(cameraX: number, cameraY: number, upperHalfOnly = false): void {
     if (!this.spriteSheet || this.imageDisabled) return;
 
     const screenX = this.x - cameraX;
@@ -632,7 +674,8 @@ export class Player {
       : this.imageIndexOverride === null && walking && !this.walk.spinning ? frame.walk : frame.stand;
     const flipX = this.imageIndexOverride === 0 ? false : (imageDirection === 'right') !== mirrored;
 
-    drawSprite(this.spriteSheet, 0, frameY, screenX, screenY, flipX);
+    if (upperHalfOnly) drawSprite(this.spriteSheet, 0, frameY, screenX, screenY + 8, flipX, 8);
+    else drawSprite(this.spriteSheet, 0, frameY, screenX, screenY, flipX);
   }
 
   /** OAM 36/37: above all BG, below sprite pixels, including pixels hidden by grass.

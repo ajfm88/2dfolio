@@ -48,8 +48,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 186 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(186); // H1 checkpoint-01 adds Route19, Route20 and SummerBeachHouse.
+it('every NPC of all 198 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(198); // H2 checkpoint-02 adds the four Lab maps.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -61,7 +61,7 @@ it('every NPC of all 186 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(788); // H1 checkpoint-01 adds 20 route trainers and the house guru/Pikachu.
+  expect(npcs).toBe(821); // H2 checkpoint-02 adds one Lab, three Trade Room, two Metronome Room and two Fossil Room objects.
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -139,6 +139,12 @@ it('each current-map toggle row finds its object by objectId', () => {
     'SaffronCity:5=rocket5', 'SaffronCity:6=rocket6', 'SaffronCity:7=rocket7', 'SaffronCity:8=scientist',
     'SaffronCity:9=silph_worker_m', 'SaffronCity:10=silph_worker_f', 'SaffronCity:11=gentleman',
     'SaffronCity:12=pidgeot', 'SaffronCity:13=rocker', 'SaffronCity:14=rocket8',
+    // H1 checkpoint-02a: the five floors' thirteen toggle rows (B3F's objects 2, 3, 5 and 6; ARTICUNO on B4F's object 3).
+    'SeafoamIslands1F:1=boulder1', 'SeafoamIslands1F:2=boulder2',
+    'SeafoamIslandsB1F:1=boulder1', 'SeafoamIslandsB1F:2=boulder2',
+    'SeafoamIslandsB2F:1=boulder1', 'SeafoamIslandsB2F:2=boulder2',
+    'SeafoamIslandsB3F:2=boulder2', 'SeafoamIslandsB3F:3=boulder3', 'SeafoamIslandsB3F:5=boulder5', 'SeafoamIslandsB3F:6=boulder6',
+    'SeafoamIslandsB4F:1=boulder1', 'SeafoamIslandsB4F:2=boulder2', 'SeafoamIslandsB4F:3=articuno',
     'SilphCo1F:1=link_receptionist',
     'SilphCo2F:1=silph_worker_f', 'SilphCo2F:2=scientist1', 'SilphCo2F:3=scientist2',
     'SilphCo2F:4=rocket1', 'SilphCo2F:5=rocket2',

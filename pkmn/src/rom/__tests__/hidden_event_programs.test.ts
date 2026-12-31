@@ -127,7 +127,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         checked++;
       }
     }
-    expect(checked).toBe(30); // G2 checkpoint-01 adds four Fighting Dojo hidden-event programs.
+    expect(checked).toBe(31); // H2 checkpoint-01 adds the Cinnabar Pokecenter bench text.
   });
 
   it('every committed hidden-event program and every bookshelf predef target is extracted', () => {

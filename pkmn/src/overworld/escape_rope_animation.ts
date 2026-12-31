@@ -1,12 +1,14 @@
 import type { Direction } from '../core';
 
 type Phase = 'prelude' | 'music' | 'exitSpin' | 'rise' | 'extra' | 'fadeOut' | 'load'
-  | 'entryDelay' | 'fadeIn' | 'fall' | 'entrySpin' | 'done';
+  | 'entryDelay' | 'fadeIn' | 'fall' | 'entrySpin' | 'done'
+  | 'holeWait' | 'holeHalf' | 'holeEnterWait';
 export type EscapeRopeSound = 'teleport_exit1' | 'teleport_exit2' | 'teleport_enter1' | 'teleport_enter2';
-export type EscapeRopeDeparture = 'ordinary' | 'pad-item' | 'warp-pad';
+export type EscapeRopeDeparture = 'ordinary' | 'pad-item' | 'warp-pad' | 'hole';
 export interface EscapeRopeWhiteFade { direction: 'out' | 'in'; elapsed: number }
 
-/** The ordinary-tile, CGB path through _LeaveMapAnim and EnterMapAnim.
+/** The ordinary-tile, CGB path through _LeaveMapAnim and EnterMapAnim, and the hole path (`'hole'`, H1 checkpoint-02b:
+ * LeaveMapThroughHoleAnim and EnterMapAnim's dungeon-warp branch, notes/414 §14.3).
  * A tick is one serviced frame. The owner supplies StopMusic(4) and the async map load. */
 export class EscapeRopeAnimation {
   phase: Phase = 'prelude';
@@ -32,15 +34,20 @@ export class EscapeRopeAnimation {
     this.departureKind = departure;
     this.direction = facing;
     if (departure === 'warp-pad') this.phase = 'rise';
+    // HandleFlyWarpOrDungeonWarp's DelayFrames(3) (UpdateSprites, Delay3) comes before LeaveMapThroughHoleAnim.
+    if (departure === 'hole') { this.phase = 'holeWait'; this.frames = 3; }
     if (hideDepartureSprites) this.departureSpritesHidden = 2;
   }
 
   get departureDirection(): Direction { return this.departure; }
+  /** A fall through a hole: its own departure and entry, which the other kinds never take. */
+  get isHole(): boolean { return this.departureKind === 'hole'; }
   get hideDepartureSprites(): boolean { return this.departureSpritesHidden > 0; }
   get whiteFade(): EscapeRopeWhiteFade | null {
     if (this.whiteFadeDirection === null) return null;
+    // The fade-in's last frame stays up through the first drop of an ordinary fall; a hole's fall has no white left.
     const active = this.phase === 'fadeOut' || (this.phase === 'fadeIn' && this.whiteFadeElapsed > 0)
-      || (this.phase === 'fall' && this.whiteFadeDirection === 'in' && this.whiteFadeElapsed === 24 && this.row === 0);
+      || (this.phase === 'fall' && !this.isHole && this.whiteFadeDirection === 'in' && this.whiteFadeElapsed === 24 && this.row === 0);
     return active ? { direction: this.whiteFadeDirection, elapsed: this.whiteFadeElapsed } : null;
   }
   get landsOnWarpPad(): boolean { return this.landingOnWarpPad; }
@@ -122,6 +129,21 @@ export class EscapeRopeAnimation {
           this.tick();
         }
         break;
+      case 'holeWait':
+        // UpdateSprites and Delay3 (P, P+1, P+2): the ordinary picture. The half picture starts on the next tick.
+        if (this.frames === 0) { this.phase = 'holeHalf'; this.frames = 1; break; }
+        this.frames--;
+        break;
+      case 'holeHalf':
+        // LeaveMapThroughHoleAnim's DelayFrames(2) (P+3, P+4). The fade starts on the tick after (P+5).
+        if (this.frames === 0) {
+          this.phase = 'fadeOut'; this.frames = 0;
+          this.whiteFadeDirection = 'out'; this.whiteFadeElapsed = 0;
+          this.tick();
+          break;
+        }
+        this.frames--;
+        break;
       case 'fadeOut':
         // FadePal6, FadePal7, FadePal8: each palette holds for DelayFrames(8).
         this.whiteFadeElapsed = ++this.frames;
@@ -139,16 +161,24 @@ export class EscapeRopeAnimation {
         this.whiteFadeElapsed = ++this.frames;
         this.white = 1 - Math.ceil(this.frames / 8) / 3;
         if (this.frames === 24) {
-          this.phase = 'fall';
+          if (this.isHole) { this.phase = 'holeEnterWait'; this.frames = 0; }
+          else this.phase = 'fall';
         }
+        break;
+      case 'holeEnterWait':
+        // EnterMapAnim's SFX_TELEPORT_ENTER_1 on the first tick (S), then DelayFrames(50): the first drop is S+50.
+        if (this.frames === 0) { this.sound = 'teleport_enter1'; this.frames = 50; break; }
+        if (--this.frames === 0) { this.phase = 'fall'; this.hold = 0; this.tick(); }
         break;
       case 'fall':
         if (this.hold > 0) { this.hold--; break; }
-        if (this.row === 0) this.sound = 'teleport_enter1';
+        // A hole's teleport_enter1 came on S, before the wait; its fall plays no sound.
+        if (this.row === 0 && !this.isHole) this.sound = 'teleport_enter1';
         this.direction = 'down'; // Same pointer bug as the rise.
         this.offsetY += 16;
         this.row++;
         if (this.row === 5) {
+          if (this.isHole) { this.phase = 'done'; break; } // no teleport_enter2 and no spin: the player faces down
           this.sound = 'teleport_enter2';
           if (this.landingOnWarpPad) {
             this.direction = this.departure;

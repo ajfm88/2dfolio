@@ -1,0 +1,123 @@
+{
+  "name": "CinnabarPokecenter",
+  "width": 7,
+  "height": 4,
+  "tileset": "POKECENTER",
+  "connections": [],
+  "blocks": [
+    32,
+    16,
+    1,
+    2,
+    12,
+    13,
+    13,
+    39,
+    4,
+    5,
+    7,
+    7,
+    34,
+    35,
+    8,
+    15,
+    15,
+    15,
+    15,
+    15,
+    27,
+    14,
+    10,
+    11,
+    14,
+    15,
+    15,
+    14
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CinnabarIsland",
+      "destWarpId": 3
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CinnabarIsland",
+      "destWarpId": 3
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "nurse",
+      "sprite": "nurse",
+      "x": 3,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "cooltrainer_f",
+      "sprite": "cooltrainer_f",
+      "x": 9,
+      "y": 4,
+      "movement": "walk",
+      "dialogue": "You can cancel\nevolution.\fWhen a POKéMON is\nevolving, you can\nstop it and leave\nit the way it is."
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "gentleman",
+      "sprite": "gentleman",
+      "x": 2,
+      "y": 6,
+      "movement": "stay",
+      "dialogue": "Do you have any\nfriends?\fPOKéMON you get\nin trades grow\nvery quickly.\fI think it's\nworth a try!"
+    },
+    {
+      "textId": 4,
+      "objectId": 4,
+      "id": "link_receptionist",
+      "sprite": "link_receptionist",
+      "x": 11,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    },
+    {
+      "textId": 5,
+      "objectId": 5,
+      "id": "chansey",
+      "sprite": "chansey",
+      "x": 4,
+      "y": 1,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "down"
+    }
+  ],
+  "hiddenEvents": [
+    {
+      "x": 0,
+      "y": 4,
+      "facing": "left",
+      "program": "CinnabarIslandPokecenterBenchGuyText",
+      "text": "POKéMON can still\nlearn techniques\nafter canceling\nevolution.\fEvolution can wait\nuntil new moves\nhave been learned."
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "scriptId": "POKECENTER_PC",
+      "facing": "up"
+    }
+  ]
+}

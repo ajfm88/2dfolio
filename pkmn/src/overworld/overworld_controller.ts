@@ -20,7 +20,7 @@ import { updateSprites, recordStepForPikachu, spriteTable } from './sprites';
 import { hasFlag, setFlag, getMapScript, setMapScript, isPikachuMapScriptActive,
   setPikachuMapScriptActive } from '../events';
 import { setJoyIgnore } from '../input/joy_ignore';
-import { getWalkBikeSurfState } from './bicycle';
+import { getWalkBikeSurfState, isForcedWarp } from './bicycle';
 import { playSFX } from '../audio';
 import { itemBallScript, hiddenItemScript } from './item_pickup';
 import { TOGGLE, toggleableObjectIndex } from './toggleable_objects';
@@ -36,6 +36,7 @@ import type { StepCounters, StepEndCheck } from './step_end';
 import { beginWalkingPoison } from './walking_poison';
 import type { WalkingPoisonPending } from './walking_poison';
 import '../story/small_text_handlers';
+import '../story/cinnabar_lab';
 import '../story/cerulean_small_buildings';
 import '../story/summer_beach_house';
 import '../story/vermilion_city';
@@ -108,10 +109,13 @@ import { pokemonTower5FScript } from './pokemon_tower_5f';
 import { pokemonTower6FScript } from './pokemon_tower_6f';
 import { pokemonTower7FScript } from './pokemon_tower_7f';
 import { VERMILION_CITY } from '../story/vermilion_city';
+import { CINNABAR_ISLAND, cinnabarIslandScript } from '../story/cinnabar_island';
 import { noBattles } from './no_battles';
 import type { TrainerSightState, TrainerScriptAction } from './map_trainers';
 import { setSpriteIndex } from './sprite_index';
 import { tryPushingBoulder, boulderReadyForDust } from './boulder';
+import { route20SeafoamReset, seafoamB3FTable, seafoamB4FTable, seafoamFloorScript, type CurrentDeps } from './seafoam_islands';
+import type { DungeonWarpAction } from './dungeon_warp';
 import {
   buildOaksLabRivalBattleScript,
 } from '../story/oaks_lab';
@@ -196,7 +200,7 @@ export type OverworldAction =
   | { type: 'pikachuEmotion' }
   | { type: 'textbox'; text: string; call?: 'text' | 'printText'; autoBox?: boolean; program?: string }
   | { type: 'script'; commands: ScriptCommand[] }
-
+  | DungeonWarpAction
   | { type: 'startBattle'; pokemon: BattlePokemon }
   | { type: 'talkToTrainer'; npc: Npc }
   | { type: 'warp'; destMap: string; destWarpId: number; source?: ElevatorWarpOrigin }
@@ -331,6 +335,18 @@ export function updateOverworld(
     if (!input) throw new Error('spinner script reached input with no simulated direction remaining');
     player.simulatedPass(input.entry, input.collide, sprites, gameMap, npcs,
       () => spriteTable(player, npcs, pikachuFollower));
+  } else if (player.isSimulatedWalk && !player.isMoving) {
+    // A current's presses (GetSimulatedInput without a spinner). A press is read on a standing pass. Once the presses
+    // have run out, the next standing pass is AreInputsSimulated's .doneSimulating: one empty pass, no movement.
+    const input = player.nextSimulatedWalkInput();
+    if (input) {
+      // CollisionCheckOnWater returns at once while the walk runs; on land only the last press tests collision.
+      player.simulatedPass(input.entry, input.collide && getWalkBikeSurfState() !== 2, sprites, gameMap, npcs,
+        () => spriteTable(player, npcs, pikachuFollower));
+    } else {
+      player.endSimulatedWalk();
+      player.update(gameMap, npcs, null, sprites, () => spriteTable(player, npcs, pikachuFollower));
+    }
   } else if (ow.surfStep !== null || ow.surfStepInProgress) {
     if (ow.surfStep !== null) {
       const direction = ow.surfStep;
@@ -410,7 +426,10 @@ export function updateOverworld(
 
   // Each ordinary step, and each simulated half of a ledge hop.
   if (player.justFinishedStep) {
-    const stepAction = handleStepComplete(deps, ow);
+    // StepCountCheck skips a step while BIT_SCRIPTED_MOVEMENT_STATE is set: a current's walk runs with it set until its
+    // empty pass, and the step that ends on the walk's last press is one of its steps. stepWasSimulated only covers the
+    // pass that starts a step, so the walk's own flag is read here as well.
+    const stepAction = handleStepComplete(deps, ow, player.stepWasSimulated || player.isSimulatedWalk);
     if (stepAction) return stepAction;
   }
 
@@ -583,6 +602,21 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     palletTownScript(() => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
   }
   silphCo1FScript(currentMapName, npcs, () => updateSprites(npcs, deps.gameMap, player, pikachuFollower));
+  // H1 checkpoint-02a: Route20_Script's reset comes first, before doorExitStep and the trainers; a Seafoam floor's boulder check.
+  const seafoamUpdate = () => updateSprites(npcs, deps.gameMap, player, pikachuFollower);
+  route20SeafoamReset(currentMapName, npcs, seafoamUpdate);
+  // H2 checkpoint-01: CinnabarIsland_Script resets its two events on every pass, the arrival pass on a door included.
+  if (currentMapName === CINNABAR_ISLAND) {
+    const commands = cinnabarIslandScript({ x: player.mapStepX, y: player.mapStepY }, deps.playerBag);
+    if (commands) return { type: 'script', commands };
+  }
+  // H1 checkpoint-02b: a hole's fall ends the script here (IsPlayerOnDungeonWarp is the floor script's last call).
+  const floor = seafoamFloorScript(currentMapName, npcs, seafoamUpdate, { x: player.mapStepX, y: player.mapStepY }, battleLost);
+  if (floor.fall) return floor.fall;
+  // The current (H1 checkpoint-03): B3F's table runs after a drop or a pass with no push and no fall; B4F's on every pass.
+  const current: CurrentDeps = { player, ow, npcs, updateSprites: seafoamUpdate, pikachu: pikachuFollower, party: playerParty, battleLost };
+  if (floor.table && currentMapName === 'SeafoamIslandsB3F') seafoamB3FTable(current);
+  if (currentMapName === 'SeafoamIslandsB4F') seafoamB4FTable(current);
   if (currentMapName === 'GameCorner') {
     if (ow.curMapLoaded2) {
       ow.curMapLoaded2 = false;
@@ -844,7 +878,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     const step = viridianCityStep(getMapScript(VIRIDIAN_CITY), stepX, stepY, hasFlag);
     if (step.openGym) setFlag('VIRIDIAN_GYM_OPEN');
     if (step.trigger === 'sleepingOldMan') {
-      return { type: 'script', commands: buildSleepingOldManScript(true) };
+      return { type: 'script', commands: buildSleepingOldManScript() };
     }
     if (step.trigger === 'gymLocked') {
       return { type: 'script', commands: buildGymLockedScript() };
@@ -980,10 +1014,10 @@ function checkWarp(deps: OverworldDeps, ow: OverworldState): OverworldAction | n
       const extraCheck = function1
         ? gameMap.isFacingOutOfMap(player.tileX, player.tileY, player.direction)
         : gameMap.isExtraWarpTileInFrontOfPlayer(player.tileX, player.tileY, player.direction);
-      // CheckWarpsNoCollision first accepts BIT_FORCED_WARP (not modeled here), then
-      // calls Joypad and requires a held direction after wJoyIgnore masks it. A
-      // simulated step alone is not held hardware input at this check.
-      if (extraCheck && (joyHeld() & 0xF0) !== 0) {
+      // CheckWarpsNoCollision: ExtraWarpCheck first; then BIT_FORCED_WARP (a current's warp needs no held direction, and
+      // the simulated press is not one); else the held direction, which wJoyIgnore masks. A simulated step alone is not
+      // held hardware input at this check.
+      if (extraCheck && (isForcedWarp() || (joyHeld() & 0xF0) !== 0)) {
         ow.standingOnWarp = false;
         ow.warpStandingBit = gameMap.usesExtraWarpCheck() ? true : null;
         const index = gameMap.getWarpIndexAt(player.tileX, player.tileY);

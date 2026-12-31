@@ -724,14 +724,16 @@ export function drawShadowUnderSprites(
   ctx.drawImage(shadowCanvas, destX * scale, destY * scale, 16 * scale, 8 * scale);
 }
 
-/** Draw a 16x16 sprite frame from a sprite sheet. */
+/** Draw a 16x16 sprite frame from a sprite sheet. `rows` below 16 draws only that many top rows of the frame (the
+ *  player's half picture on a hole, H1 checkpoint-02b); the source rectangle is shorter, not clipped. */
 export function drawSprite(
   spriteSheet: HTMLCanvasElement,
   frameX: number,
   frameY: number,
   destX: number,
   destY: number,
-  flipX = false
+  flipX = false,
+  rows = 16
 ): void {
   spriteLog?.push({ sheet: spriteSheet, frameX, frameY, destX, destY, flipX });
   const source = darkOverworldObjectSheet(spriteSheet);
@@ -744,11 +746,11 @@ export function drawSprite(
       frameX,
       frameY,
       16,
-      16,
+      rows,
       0,
       0,
       16 * scale,
-      16 * scale
+      rows * scale
     );
   } else {
     ctx.drawImage(
@@ -756,11 +758,11 @@ export function drawSprite(
       frameX,
       frameY,
       16,
-      16,
+      rows,
       destX * scale,
       destY * scale,
       16 * scale,
-      16 * scale
+      rows * scale
     );
   }
   ctx.restore();

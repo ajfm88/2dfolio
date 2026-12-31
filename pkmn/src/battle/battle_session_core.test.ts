@@ -24,7 +24,7 @@ beforeAll(async()=>{
 it('cold session startup fetches main and session tables once even without main preloading them',()=>{
  // C1 checkpoint-03: Vermilion City, its Pokecenter and Mart are battle map ids too (171 → 174). C1 checkpoint-04: the three small houses (174 → 177); checkpoint-05 adds PokemonFanClub (→ 178). C3 checkpoint-04 adds VermilionGym (190 → 191).
  // D3 checkpoint-03 adds five Mansion maps (221 to 226); checkpoint-04 adds six Dept Store maps (226 to 232).
-  expect(coldFetches.size).toBe(306); // H1 checkpoint-01 adds three maps.
+  expect(coldFetches.size).toBe(318); // H2 checkpoint-02 adds one battle-transition row for each Lab map.
  expect(coldFetches.has('battle_animations.json')&&coldFetches.has('audio/sfx/ball_poof.json')).toBe(true);
  for(const [name,count] of coldFetches)expect(count,name).toBe(1);
 });
@@ -76,7 +76,7 @@ it('the species and session sources import no node module',()=>{
  }
 });
 it('every committed map uses its tileset header animation, including Forest1, Dojo2 and Gym2',()=>{
-  const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(186); // H1 checkpoint-01 adds Route19, Route20 and SummerBeachHouse.
+  const files=readdirSync('data/maps').filter(name=>name.endsWith('.json'));expect(files).toHaveLength(198); // H2 checkpoint-02 adds four Lab maps.
  for(const file of files){
   const map=JSON.parse(readFileSync('data/maps/'+file,'utf8')) as {name:string;tileset:string};
   const expected=['OVERWORLD','DOJO','GYM'].includes(map.tileset)?2:['FOREST','CAVERN','SHIP','SHIP_PORT','FACILITY','PLATEAU'].includes(map.tileset)?1:0;

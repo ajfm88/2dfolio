@@ -9,11 +9,14 @@ import { isStrengthActive, isBoulderDustActive, hasTriedPushingBoulder,
   setTriedPushingBoulder, setBoulderDustActive, resetBoulderPushFlags, finishBoulderDust } from '../events';
 import { spriteInFront } from './sprite_collision';
 import { spriteTable } from './sprites';
+import { getSpriteIndex, setSpriteIndex } from './sprite_index';
 import { landTilePairCollision } from './tile_pair_collision';
 import { setJoyIgnore } from '../input/joy_ignore';
 import { playSFX } from '../audio';
 
 export const BOULDER_MOVEMENT_BYTE_2 = 0x10;
+/** wBoulderSpriteIndex: the slot TryPushingBoulder found in front, kept for DoBoulderDustAnimation's end. */
+let boulderSpriteIndex = 0;
 const D_PAD = PAD.up | PAD.down | PAD.left | PAD.right;
 const STEP: Record<Direction, { x: number; y: number; pad: number }> = {
   up: { x: 0, y: -1, pad: PAD.up }, down: { x: 0, y: 1, pad: PAD.down },
@@ -31,6 +34,7 @@ export interface BoulderPushDeps {
 export function boulderInFront(deps: BoulderPushDeps): Npc | null {
   const front = spriteInFront(spriteTable(deps.player, deps.npcs, deps.pikachuFollower), deps.player.direction);
   if (!front) return null;
+  setSpriteIndex(front.slot); // IsSpriteInFrontOfPlayer's hSpriteIndex write (home/overworld.asm:1166-1167)
   if (front.slot === 15) deps.pikachuFollower.clearFacePlayerRequest();
   else deps.npcs[front.slot - 1]?.clearFacePlayerRequest();
   if (front.slot > deps.npcs.length) return null;
@@ -63,7 +67,9 @@ export function boulderDestinationBlocked(
 export function tryPushingBoulder(deps: BoulderPushDeps): void {
   if (!isStrengthActive() || isBoulderDustActive()) return;
 
+  setSpriteIndex(0); // push_boulder.asm:8-9, on every pass while STRENGTH is on and no dust is running
   const boulder = boulderInFront(deps);
+  boulderSpriteIndex = getSpriteIndex(); // push_boulder.asm:11-12: wBoulderSpriteIndex, 0 when nothing is in front
   if (!boulder) {
     resetBoulderPushFlags();
     return;
@@ -101,4 +107,5 @@ export function boulderReadyForDust(npcs: readonly Npc[]): Npc | null {
 export function finishBoulderPushDust(boulder: Npc): void {
   boulder.movementByte2 = BOULDER_MOVEMENT_BYTE_2;
   finishBoulderDust();
+  setSpriteIndex(boulderSpriteIndex); // push_boulder.asm:98-99: hSpriteIndex is the pushed boulder's slot at the dust's end
 }

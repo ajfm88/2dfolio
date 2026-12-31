@@ -1,0 +1,83 @@
+{
+  "name": "CinnabarMart",
+  "width": 4,
+  "height": 4,
+  "tileset": "MART",
+  "connections": [],
+  "blocks": [
+    18,
+    19,
+    19,
+    9,
+    37,
+    15,
+    20,
+    20,
+    24,
+    25,
+    21,
+    21,
+    23,
+    26,
+    11,
+    15
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "CinnabarIsland",
+      "destWarpId": 4
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "CinnabarIsland",
+      "destWarpId": 4
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "clerk",
+      "sprite": "clerk",
+      "x": 0,
+      "y": 5,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "right",
+      "shopItems": [
+        "ULTRA_BALL",
+        "GREAT_BALL",
+        "HYPER_POTION",
+        "MAX_REPEL",
+        "ESCAPE_ROPE",
+        "FULL_HEAL",
+        "REVIVE"
+      ]
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "silph_worker_f",
+      "sprite": "silph_worker_f",
+      "x": 6,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Don't they have X\nATTACK? It's good\nfor battles!"
+    },
+    {
+      "textId": 3,
+      "objectId": 3,
+      "id": "scientist",
+      "sprite": "scientist",
+      "x": 3,
+      "y": 4,
+      "movement": "stay",
+      "dialogue": "It never hurts to\nhave extra items!"
+    }
+  ]
+}

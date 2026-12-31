@@ -84,6 +84,20 @@ export const TOGGLE = {
   SAFARI_ZONE_WEST_ITEM_3: 0xd0,
   SAFARI_ZONE_WEST_ITEM_4: 0xd1,
   SAFARI_ZONE_CENTER_ITEM: 0xd2,
+  // H1 checkpoint-02a: the five Seafoam floors' boulders and ARTICUNO (constants/toggle_constants.asm, $DF-$EB).
+  SEAFOAM_ISLANDS_1F_BOULDER_1: 0xdf,
+  SEAFOAM_ISLANDS_1F_BOULDER_2: 0xe0,
+  SEAFOAM_ISLANDS_B1F_BOULDER_1: 0xe1,
+  SEAFOAM_ISLANDS_B1F_BOULDER_2: 0xe2,
+  SEAFOAM_ISLANDS_B2F_BOULDER_1: 0xe3,
+  SEAFOAM_ISLANDS_B2F_BOULDER_2: 0xe4,
+  SEAFOAM_ISLANDS_B3F_BOULDER_1: 0xe5,
+  SEAFOAM_ISLANDS_B3F_BOULDER_2: 0xe6,
+  SEAFOAM_ISLANDS_B3F_BOULDER_3: 0xe7,
+  SEAFOAM_ISLANDS_B3F_BOULDER_4: 0xe8,
+  SEAFOAM_ISLANDS_B4F_BOULDER_1: 0xe9,
+  SEAFOAM_ISLANDS_B4F_BOULDER_2: 0xea,
+  ARTICUNO: 0xeb,
 } as const;
 
 /** wToggleableObjectFlags: `flag_array $100` (ram/wram.asm), one bit per global toggle index. */

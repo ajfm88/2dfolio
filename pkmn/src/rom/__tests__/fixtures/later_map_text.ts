@@ -31,6 +31,10 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
     ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(text => [`Route21${who}${text}`, `_Route21${who}${text}`])),
   // H1 checkpoint-01: every Route19, Route20 and SummerBeachHouse symbol root and far child.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:Route19|Route20|SummerBeachHouse)/.test(label)).map(([label]) => label),
+  // H2 checkpoint-01: the island and its two buildings; checkpoint-02: the Lab, its rooms and fossil routine.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:CinnabarIsland|CinnabarPokecenter|CinnabarMart|CinnabarLab|GiveFossilToCinnabarLab)/.test(label)).map(([label]) => label),
+  // H1 checkpoint-02a: B4F's ARTICUNO battle text and its two signs, each root and far child. The floors' boulder texts are BOULDER_TEXT_PROGRAMS.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SeafoamIslandsB4F/.test(label)).map(([label]) => label),
   // C1 checkpoint-03: Vermilion City's Beauty, Gamblers, Sailors and Machop texts (text_far roots and their children), the
   // five farcall signs' printers' `.text` roots, Officer Jenny's five texts, the Pokecenter's fishing guru, sailor and bench guy,
   // and the Mart's two plain NPCs. Each root and its far child.
@@ -733,6 +737,8 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'Route5_TextPointers', 'Daycare_TextPointers', 'Route5Gate_TextPointers', 'UndergroundPathRoute5_TextPointers',
   'Route6_TextPointers', 'Route6Gate_TextPointers', 'UndergroundPathRoute6_TextPointers', 'Route21_TextPointers',
   'Route19_TextPointers', 'Route20_TextPointers', 'SummerBeachHouse_TextPointers',
+  'CinnabarIsland_TextPointers', 'CinnabarPokecenter_TextPointers', 'CinnabarMart_TextPointers',
+  'CinnabarLab_TextPointers', 'CinnabarLabTradeRoom_TextPointers', 'CinnabarLabMetronomeRoom_TextPointers', 'CinnabarLabFossilRoom_TextPointers',
   'VermilionCity_TextPointers', 'VermilionGym_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
   'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',
   'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
@@ -772,7 +778,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SilphCo1F_TextPointers', 'SilphCo2F_TextPointers', 'SilphCo3F_TextPointers', 'SilphCo4F_TextPointers', 'SilphCo5F_TextPointers',
   'SilphCo6F_TextPointers', 'SilphCo7F_TextPointers', 'SilphCo8F_TextPointers', 'SilphCo9F_TextPointers', 'SilphCo10F_TextPointers',
   'SilphCo11F_TextPointers',
-  'SilphCoElevator_TextPointers', 'CopycatsHouse1F_TextPointers', 'CopycatsHouse2F_TextPointers', 'FightingDojo_TextPointers', 'SaffronGym_TextPointers'];
+  'SilphCoElevator_TextPointers', 'CopycatsHouse1F_TextPointers', 'CopycatsHouse2F_TextPointers', 'FightingDojo_TextPointers', 'SaffronGym_TextPointers',
+  // H1 checkpoint-02a: the five Seafoam floors' tables (the floors' BoulderText calls are the shared field text).
+  'SeafoamIslands1F_TextPointers', 'SeafoamIslandsB1F_TextPointers', 'SeafoamIslandsB2F_TextPointers',
+  'SeafoamIslandsB3F_TextPointers', 'SeafoamIslandsB4F_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

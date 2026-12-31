@@ -214,8 +214,8 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 
 | ID | Slice | Verify |
 |---|---|---|
-| H1 ⬜ | **Sea routes + Seafoam** (planned 2026-12-28; plan: note 414, DECISIONS #226; 01 the sea routes and the Summer Beach House, 02 the five floors, the holes and the fall, 03 the current and Articuno, 04 the walkthrough) — Routes 19-20 (Surf south from Fuchsia), swimmers; the Summer Beach House (its surfing minigame is J2's); Seafoam Islands all floors, Strength boulder puzzles, Articuno | Surf south; push boulders; battle/catch Articuno |
-| H2 ⬜ | **Cinnabar** — Route 21, Cinnabar Island + buildings, Pokemon Mansion (4 floors, switch puzzles, Secret Key), Blaine (Volcano Badge + TM38), Fossil Lab (revival) | find Secret Key; beat Blaine; revive fossil |
+| H1 ✅ | **Sea routes + Seafoam** (done 2026-12-29, DECISIONS #228; plan: note 414, DECISIONS #226; 01 the sea routes and the Summer Beach House, 02 the five floors, the holes and the fall, 03 the current and Articuno, 04 the walkthrough) — Routes 19-20 (Surf south from Fuchsia), swimmers; the Summer Beach House (its surfing minigame is J2's); Seafoam Islands all floors, Strength boulder puzzles, Articuno | Surf south; push boulders; battle/catch Articuno |
+| H2 ⬜ | **Cinnabar** (planned 2026-12-29; plan: note 428, DECISIONS #229; 01 the island and the seams, 02 the Lab, 03 Pokémon Mansion, 04 Blaine's Gym, 05 the walkthrough) — Route 21, Cinnabar Island + buildings, Pokemon Mansion (4 floors, switch puzzles, Secret Key), Blaine (Volcano Badge + TM38), Fossil Lab (revival) | find Secret Key; beat Blaine; revive fossil |
 
 ## Phase I — Victory Road + Champion (2 slices)
 

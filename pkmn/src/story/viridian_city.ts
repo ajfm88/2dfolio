@@ -88,28 +88,26 @@ export function martSpawnsOldMan(hasFlag: (flag: string) => boolean): boolean {
 
 /**
  * The sleeping old man: "private property", then one simulated step down.
- * Stepping on (19,9) also sets the player facing down first
- * (ViridianCityCheckSleepingOldMan → ViridianCityMovePlayerDownScript); talking to
- * him runs the text handler's push alone (ViridianCityPrintOldManSleepyText).
+ * Stepping on (19,9) and talking to him look the same. The first also writes "facing down"
+ * (ViridianCityMovePlayerDownScript), but after CloseTextDisplay's UpdateSprites: the step starts in
+ * the same pass, so the player is never drawn standing and facing down (note 428 §8).
  * State 5 (PLAYER_MOVING_DOWN) ends in DEFAULT after Delay3.
  */
-export function buildSleepingOldManScript(fromTrigger: boolean): ScriptCommand[] {
+export function buildSleepingOldManScript(): ScriptCommand[] {
   return [
     // (text/ViridianCity.asm _ViridianCityOldManSleepyPrivatePropertyText)
     ...displayTextID([{ type: 'printText', program: 'ViridianCityPrintOldManSleepyText.PrivatePropertyText' }], { textId: 5 }),
-    ...(fromTrigger ? [{ type: 'facePlayer', direction: 'down' } as ScriptCommand] : []),
     { type: 'pushPlayer', direction: 'down' },
     { type: 'wait', frames: 3 },
     { type: 'setMapScript', map: VIRIDIAN_CITY, state: ViridianScript.DEFAULT },
   ];
 }
 
-/** The locked Gym door: text, face down, one step down, then state 6 → 2. */
+/** The locked Gym door: text, one step down, then state 6 → 2. The ASM's "facing down" write is never drawn: see buildSleepingOldManScript. */
 export function buildGymLockedScript(): ScriptCommand[] {
   return [
     // (text/ViridianCity.asm _ViridianCityGymLockedText)
     ...displayTextID([{ type: 'printText', program: 'ViridianCityPrintGymLockedText.text' }], { textId: 15 }),
-    { type: 'facePlayer', direction: 'down' },
     { type: 'pushPlayer', direction: 'down' },
     { type: 'wait', frames: 3 },
     // ViridianCityPlayerMovingDownPostTrainingScript → SCRIPT_VIRIDIANCITY_POST_CATCH_TRAINING

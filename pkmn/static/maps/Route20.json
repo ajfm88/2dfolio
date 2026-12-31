@@ -5,6 +5,11 @@
   "tileset": "OVERWORLD",
   "connections": [
     {
+      "direction": "west",
+      "mapName": "CinnabarIsland",
+      "offset": 0
+    },
+    {
       "direction": "east",
       "mapName": "Route19",
       "offset": -18
@@ -467,13 +472,13 @@
     {
       "x": 48,
       "y": 5,
-      "destMap": "UnknownMap_192",
+      "destMap": "SeafoamIslands1F",
       "destWarpId": 0
     },
     {
       "x": 58,
       "y": 9,
-      "destMap": "UnknownMap_192",
+      "destMap": "SeafoamIslands1F",
       "destWarpId": 2
     }
   ],

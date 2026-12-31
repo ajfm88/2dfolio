@@ -24,9 +24,10 @@ it('extracts the three sea maps, source headers, trainer object data, signs, mus
     connections: [{ direction: 'north', mapName: 'FuchsiaCity', offset: -5 }, { direction: 'west', mapName: 'Route20', offset: 18 }],
     warps: [{ x: 5, y: 9, destMap: 'SummerBeachHouse', destWarpId: 0 }] });
   expect(route20).toMatchObject({ width: 50, height: 9, tileset: 'OVERWORLD',
-    connections: [{ direction: 'east', mapName: 'Route19', offset: -18 }],
-    warps: [{ x: 48, y: 5, destMap: 'UnknownMap_192', destWarpId: 0 },
-      { x: 58, y: 9, destMap: 'UnknownMap_192', destWarpId: 2 }] });
+    connections: [{ direction: 'west', mapName: 'CinnabarIsland', offset: 0 }, { direction: 'east', mapName: 'Route19', offset: -18 }],
+    // H1 checkpoint-02a: both cave doors lead to SeafoamIslands1F (warps 1 and 3, zero-based 0 and 2).
+    warps: [{ x: 48, y: 5, destMap: 'SeafoamIslands1F', destWarpId: 0 },
+      { x: 58, y: 9, destMap: 'SeafoamIslands1F', destWarpId: 2 }] });
   expect(house).toMatchObject({ width: 7, height: 4, tileset: 'BEACH_HOUSE', connections: [],
     warps: [{ x: 2, y: 7, destMap: 'Route19', destWarpId: 0 }, { x: 3, y: 7, destMap: 'Route19', destWarpId: 0 }] });
 

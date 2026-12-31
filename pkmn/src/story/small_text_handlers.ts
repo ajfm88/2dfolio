@@ -31,6 +31,7 @@ registerTextHandler('RockTunnelPokecenter', 5, monText('NurseChanseyText', 0x28)
 registerTextHandler('LavenderPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('CeladonPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('FuchsiaPokecenter', 5, monText('NurseChanseyText', 0x28));
+registerTextHandler('CinnabarPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('SaffronPokecenter', 5, monText('NurseChanseyText', 0x28));
 registerTextHandler('MrFujisHouse', 1, ctx => displayTextID([print(
   `MrFujisHouseSuperNerdText.${ctx.hasFlag('RESCUED_MR_FUJI') ? 'MrFujiHadBeenPrayingText' : 'MrFujiIsntHereText'}`)]));
@@ -155,6 +156,9 @@ registerTextHandler('Route2TradeHouse', 2, ctx => tradeDialogue(1, ctx.party));
 registerTextHandler('Daycare', 1, daycareGentlemanText);
 // C1 checkpoint-01: the little girl's RICKY trade (trades.asm, index 9). Its source handler ends with a bare text_end.
 registerTextHandler('UndergroundPathRoute5', 1, ctx => tradeDialogue(9, ctx.party));
+registerTextHandler('CinnabarLabTradeRoom', 2, ctx => tradeDialogue(7, ctx.party));
+registerTextHandler('CinnabarLabTradeRoom', 3, ctx => tradeDialogue(8, ctx.party));
+registerTextHandler('CinnabarLabFossilRoom', 2, ctx => tradeDialogue(3, ctx.party));
 registerTextHandler('RedsHouse1F', 1, momText);
 registerTextHandler('RedsHouse1F', 2, tvText);
 registerTextHandler('BluesHouse', 1, daisyText);
@@ -165,7 +169,7 @@ registerTextHandler('ViridianCity', 4, girlText);
 registerTextHandler('PewterCity', 4, pewterSuperNerdText);
 registerTextHandler('LavenderTown', 1, lavenderTownLittleGirlText);
 registerTextHandler('Museum2F', 5, museum2FHikerText);
-registerTextHandler('ViridianCity', 5, () => buildSleepingOldManScript(false));
+registerTextHandler('ViridianCity', 5, () => buildSleepingOldManScript());
 registerTextHandler('ViridianCity', 7, buildOldMan1Script);
 registerTextHandler('ViridianCity', 8, ctx => ctx.hasFlag('COMPLETED_CATCH_TRAINING')
   ? displayTextID([print('ViridianCityOldMan2Text.LosingMyTouchText')]) : buildOldMan2Script(false, ctx.step));

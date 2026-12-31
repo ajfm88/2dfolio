@@ -172,6 +172,14 @@ const MAP_PALETTE: Record<string, string> = {
   FuchsiaMeetingRoom: 'FUCHSIA',
   FuchsiaGoodRodHouse: 'FUCHSIA',
   WardensHouse: 'FUCHSIA',
+  // H2 checkpoint-01: the island and both buildings inherit Cinnabar's palette.
+  CinnabarIsland: 'CINNABAR',
+  CinnabarPokecenter: 'CINNABAR',
+  CinnabarMart: 'CINNABAR',
+  CinnabarLab: 'CINNABAR',
+  CinnabarLabTradeRoom: 'CINNABAR',
+  CinnabarLabMetronomeRoom: 'CINNABAR',
+  CinnabarLabFossilRoom: 'CINNABAR',
   // G1 checkpoint-01: the four buildings inherit Saffron City's palette.
   SaffronCity: 'SAFFRON',
   SaffronPokecenter: 'SAFFRON',
@@ -283,6 +291,12 @@ const MAP_PALETTE: Record<string, string> = {
   PokemonTower7F: 'GRAYMON',
   RockTunnel1F: 'CAVE',
   RockTunnelB1F: 'CAVE',
+  // H1 checkpoint-02a: CAVERN tileset, so SetPal_Overworld takes PAL_CAVE (engine/gfx/palettes.asm:29-33).
+  SeafoamIslands1F: 'CAVE',
+  SeafoamIslandsB1F: 'CAVE',
+  SeafoamIslandsB2F: 'CAVE',
+  SeafoamIslandsB3F: 'CAVE',
+  SeafoamIslandsB4F: 'CAVE',
   Route24: 'ROUTE',
   Route25: 'ROUTE',
   BillsHouse: 'ROUTE',
