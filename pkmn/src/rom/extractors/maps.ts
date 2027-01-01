@@ -22,11 +22,24 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x06: 'CeladonCity',
   // H2 checkpoint-01: Cinnabar Island and its two buildings.
   0x08: 'CinnabarIsland',
+  // I1 checkpoint-03: Indigo Plateau outdoors.
+  0x09: 'IndigoPlateau',
+  // I1 checkpoint-04a: Victory Road's three floors (scripts/VictoryRoad1F.asm, 2F.asm, 3F.asm).
+  0x6C: 'VictoryRoad1F',
+  0xC2: 'VictoryRoad2F',
+  0xC6: 'VictoryRoad3F',
   // H2 checkpoint-02: the Lab and its three rooms.
   0xA7: 'CinnabarLab',
   0xA8: 'CinnabarLabTradeRoom',
   0xA9: 'CinnabarLabMetronomeRoom',
   0xAA: 'CinnabarLabFossilRoom',
+  // H2 checkpoint-03a: Pokémon Mansion's four floors (constants/map_constants.asm).
+  0xA5: 'PokemonMansion1F',
+  0xD6: 'PokemonMansion2F',
+  0xD7: 'PokemonMansion3F',
+  0xD8: 'PokemonMansionB1F',
+  // H2 checkpoint-04: Blaine's Gym.
+  0xA6: 'CinnabarGym',
   // Keep $87 absent: CeladonCity's original UnknownMap_135 doorway is resolved at runtime.
   0xC7: 'RocketHideoutB1F',
   0xC8: 'RocketHideoutB2F',
@@ -556,6 +569,65 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'rival2' },
     ],
   },
+  // I1 checkpoint-03 (scripts/Route22Gate.asm; scripts/Route23.asm; scripts/IndigoPlateau.asm).
+  Route22Gate: {
+    signTextOffsets: [],
+    npcs: [{ id: 'guard', scripted: true }],
+  },
+  Route23: {
+    connectionOrder: ['north', 'south'],
+    signTextOffsets: [symToOffset(0x29, 0x6d3b)],
+    hiddenEvents: [
+      { x: 9, y: 44, item: 'FULL_RESTORE', flag: 'HIDDEN_ITEM_ROUTE_23_FULL_RESTORE' },
+      { x: 19, y: 70, item: 'ULTRA_BALL', flag: 'HIDDEN_ITEM_ROUTE_23_ULTRA_BALL' },
+      { x: 8, y: 90, item: 'MAX_ETHER', flag: 'HIDDEN_ITEM_ROUTE_23_MAX_ETHER' },
+    ],
+    npcs: [
+      { id: 'guard1', scripted: true }, { id: 'guard2', scripted: true },
+      { id: 'swimmer1', scripted: true }, { id: 'swimmer2', scripted: true },
+      { id: 'guard3', scripted: true }, { id: 'guard4', scripted: true }, { id: 'guard5', scripted: true },
+    ],
+  },
+  IndigoPlateau: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 8, y: 13, program: 'IndigoPlateauHQText', textOffset: symToOffset(0x27, 0x6db9), facing: 'up' },
+      { x: 11, y: 13, program: 'IndigoPlateauHQText', textOffset: symToOffset(0x27, 0x6db9), facing: 'up' },
+    ],
+    npcs: [],
+  },
+  // I1 checkpoint-04a (scripts/VictoryRoad1F.asm, 2F.asm, 3F.asm; data/maps/objects/VictoryRoad*.asm). MOLTRES is 04b's.
+  VictoryRoad1F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'cooltrainer_f' }, { id: 'cooltrainer_m' },
+      { id: 'tm_sky_attack', scripted: true }, { id: 'rare_candy', scripted: true },
+      { id: 'boulder1', object: true }, { id: 'boulder2', object: true }, { id: 'boulder3', object: true },
+    ],
+  },
+  VictoryRoad2F: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 5, y: 2, item: 'ULTRA_BALL', flag: 'HIDDEN_ITEM_VICTORY_ROAD_2F_ULTRA_BALL' },
+      { x: 26, y: 7, item: 'FULL_RESTORE', flag: 'HIDDEN_ITEM_VICTORY_ROAD_2F_FULL_RESTORE' },
+    ],
+    npcs: [
+      { id: 'hiker' }, { id: 'super_nerd1' }, { id: 'cooltrainer_m' }, { id: 'super_nerd2' }, { id: 'super_nerd3' },
+      { id: 'moltres', scripted: true },
+      { id: 'tm_submission', scripted: true }, { id: 'full_heal', scripted: true },
+      { id: 'tm_mega_kick', scripted: true }, { id: 'guard_spec', scripted: true },
+      { id: 'boulder1', object: true }, { id: 'boulder2', object: true }, { id: 'boulder3', object: true },
+    ],
+  },
+  VictoryRoad3F: {
+    signTextOffsets: [],
+    npcs: [
+      { id: 'cooltrainer_m1' }, { id: 'cooltrainer_f1' }, { id: 'cooltrainer_m2' }, { id: 'cooltrainer_f2' },
+      { id: 'max_revive', scripted: true }, { id: 'tm_explosion', scripted: true },
+      { id: 'boulder1', object: true }, { id: 'boulder2', object: true },
+      { id: 'boulder3', object: true }, { id: 'boulder4', object: true },
+    ],
+  },
   ViridianCity: {
     signTextOffsets: [
       symToOffset(0x2d, 0x496a), // VIRIDIAN CITY sign
@@ -670,6 +742,20 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { id: 'spearow' },
       { id: 'speary_sign' },
     ] },
+  // I1 checkpoint-01 (scripts/ViridianGym.asm, data/maps/objects/ViridianGym.asm).
+  ViridianGym: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 15, y: 15, scriptId: 'VIRIDIAN_GYM_STATUES', facing: 'up' },
+      { x: 18, y: 15, scriptId: 'VIRIDIAN_GYM_STATUES', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'giovanni', scripted: true },
+      { id: 'cooltrainer_m1' }, { id: 'hiker1' }, { id: 'rocker1' }, { id: 'hiker2' },
+      { id: 'cooltrainer_m2' }, { id: 'hiker3' }, { id: 'rocker2' }, { id: 'cooltrainer_m3' },
+      { id: 'gym_guide', scripted: true }, { id: 'revive', scripted: true },
+    ],
+  },
 
   // V2a — object_const order and directions, data/maps/objects/Pewter*.asm; note 60 §13.
   Route3: {
@@ -1417,6 +1503,71 @@ const MAP_METADATA: Record<string, MapMeta> = {
       { x: 2, y: 4, scriptId: 'POKECENTER_PC', facing: 'up' },
     ],
     npcs: [{ id: 'scientist1', scripted: true }, { id: 'scientist2', scripted: true }],
+  },
+  // H2 checkpoint-03a: Pokémon Mansion's four floors (scripts/PokemonMansion*.asm, data/events/hidden_events.asm).
+  // The switches face up; the hidden items' order is the ROM's hidden_events_for order. The falls are 03b.
+  PokemonMansion1F: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 8, y: 16, item: 'MOON_STONE', flag: 'HIDDEN_ITEM_POKEMON_MANSION_1F_MOON_STONE' },
+      { x: 2, y: 5, scriptId: 'MANSION_1F_SWITCH', facing: 'up' },
+    ],
+    npcs: [{ id: 'scientist' }, { id: 'escape_rope', scripted: true }, { id: 'carbos', scripted: true }],
+  },
+  PokemonMansion2F: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 2, y: 11, scriptId: 'MANSION_2F_SWITCH', facing: 'up' }],
+    npcs: [
+      { id: 'super_nerd' }, { id: 'calcium', scripted: true },
+      { id: 'diary1', object: true }, { id: 'diary2', object: true },
+    ],
+  },
+  PokemonMansion3F: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 1, y: 9, item: 'MAX_REVIVE', flag: 'HIDDEN_ITEM_POKEMON_MANSION_3F_MAX_REVIVE' },
+      { x: 10, y: 5, scriptId: 'MANSION_3F_SWITCH', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'super_nerd' }, { id: 'scientist' }, { id: 'max_potion', scripted: true },
+      { id: 'iron', scripted: true }, { id: 'diary', object: true },
+    ],
+  },
+  PokemonMansionB1F: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 1, y: 9, item: 'RARE_CANDY', flag: 'HIDDEN_ITEM_POKEMON_MANSION_B1F_RARE_CANDY' },
+      { x: 20, y: 3, scriptId: 'MANSION_B1F_SWITCH', facing: 'up' },
+      { x: 18, y: 25, scriptId: 'MANSION_B1F_SWITCH', facing: 'up' },
+    ],
+    npcs: [
+      { id: 'burglar' }, { id: 'scientist' }, { id: 'rare_candy', scripted: true },
+      { id: 'full_restore', scripted: true }, { id: 'tm_blizzard', scripted: true },
+      { id: 'tm_solarbeam', scripted: true }, { id: 'diary', object: true },
+      { id: 'secret_key', scripted: true },
+    ],
+  },
+  // H2 checkpoint-04 (scripts/CinnabarGym.asm, data/maps/objects/CinnabarGym.asm, data/events/hidden_events.asm).
+  // A machine's argument is PrintCinnabarQuiz's: ([hGymGateAnswer] << 4) | [hGymGateIndex]; answer 0 = YES is right.
+  // Blaine and the seven trainers run the Gym's own script, so none has a trainer header.
+  CinnabarGym: {
+    signTextOffsets: [],
+    hiddenEvents: [
+      { x: 17, y: 13, scriptId: 'CINNABAR_GYM_STATUES', facing: 'up' },
+      { x: 15, y: 7, scriptId: 'CINNABAR_QUIZ', facing: 'up', argument: 0x01 },
+      { x: 10, y: 1, scriptId: 'CINNABAR_QUIZ', facing: 'up', argument: 0x12 },
+      { x: 9, y: 7, scriptId: 'CINNABAR_QUIZ', facing: 'up', argument: 0x13 },
+      { x: 9, y: 13, scriptId: 'CINNABAR_QUIZ', facing: 'up', argument: 0x14 },
+      { x: 1, y: 13, scriptId: 'CINNABAR_QUIZ', facing: 'up', argument: 0x05 },
+      { x: 1, y: 7, scriptId: 'CINNABAR_QUIZ', facing: 'up', argument: 0x16 },
+    ],
+    npcs: [
+      { id: 'blaine', scripted: true },
+      { id: 'super_nerd1', scripted: true }, { id: 'super_nerd2', scripted: true }, { id: 'super_nerd3', scripted: true },
+      { id: 'super_nerd4', scripted: true }, { id: 'super_nerd5', scripted: true }, { id: 'super_nerd6', scripted: true },
+      { id: 'super_nerd7', scripted: true },
+      { id: 'gym_guide', scripted: true },
+    ],
   },
   FuchsiaMeetingRoom: {
     signTextOffsets: [],
@@ -2187,6 +2338,12 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   ViridianCity: 0x01,
   Route1: 0x0C,
   Route22: 0x21,
+  Route22Gate: 0xC1,
+  Route23: 0x22,
+  IndigoPlateau: 0x09,
+  VictoryRoad1F: 0x6C,
+  VictoryRoad2F: 0xC2,
+  VictoryRoad3F: 0xC6,
   RedsHouse1F: 0x25,
   RedsHouse2F: 0x26,
   BluesHouse: 0x27,
@@ -2195,6 +2352,8 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   ViridianMart: 0x2A,
   ViridianSchoolHouse: 0x2B,
   ViridianNicknameHouse: 0x2C,
+  // I1 checkpoint-01: Viridian Gym.
+  ViridianGym: 0x2D,
   Route2: 0x0D,
   DiglettsCaveRoute2: 0x2E,
   ViridianForestNorthGate: 0x2F,
@@ -2238,6 +2397,13 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   CinnabarLabTradeRoom: 0xA8,
   CinnabarLabMetronomeRoom: 0xA9,
   CinnabarLabFossilRoom: 0xAA,
+  // H2 checkpoint-03a: Pokémon Mansion's four floors (constants/map_constants.asm).
+  PokemonMansion1F: 0xA5,
+  PokemonMansion2F: 0xD6,
+  PokemonMansion3F: 0xD7,
+  PokemonMansionB1F: 0xD8,
+  // H2 checkpoint-04: Blaine's Gym.
+  CinnabarGym: 0xA6,
   // H1 checkpoint-02a: the Seafoam Islands floors (constants/map_constants.asm).
   SeafoamIslands1F: 0xC0,
   SeafoamIslandsB1F: 0x9F,
@@ -2797,7 +2963,8 @@ export function extractMap(
     // Map dest map ID 0xFF (LAST_MAP) to the parent outdoor map name
     let destMap: string;
     if (w.destMapId === 0xFF) {
-      destMap = resolveLastMap(mapName);
+      // Route22Gate_Script updates wLastMap on every pass: north doors are Route23, south doors Route22.
+      destMap = mapName === 'Route22Gate' && w.y === 0 ? 'Route23' : resolveLastMap(mapName);
     } else {
       // B1F's return warp names map $87; preserve CeladonCity's separate $87 door as UnknownMap_135.
       destMap = mapName === 'RocketHideoutB1F' && w.destMapId === 0x87
@@ -2952,6 +3119,9 @@ export function extractMap(
 /** Resolve LAST_MAP (0xFF) destination to the parent outdoor map name */
 export function resolveLastMap(mapName: string): string {
   const parentMap: Record<string, string> = {
+    Route22Gate: 'Route22',
+    VictoryRoad1F: 'Route23', // scripts/VictoryRoad1F.asm: LAST_MAP is Route 23
+    VictoryRoad2F: 'Route23', // scripts/VictoryRoad2F.asm: LAST_MAP is Route 23
     RedsHouse1F: 'PalletTown',
     RedsHouse2F: 'RedsHouse1F',
     BluesHouse: 'PalletTown',
@@ -2960,6 +3130,7 @@ export function resolveLastMap(mapName: string): string {
     ViridianMart: 'ViridianCity',
     ViridianSchoolHouse: 'ViridianCity',
     ViridianNicknameHouse: 'ViridianCity',
+    ViridianGym: 'ViridianCity',
     PewterNidoranHouse: 'PewterCity',
     PewterMart: 'PewterCity',
     PewterSpeechHouse: 'PewterCity',
@@ -3015,6 +3186,9 @@ export function resolveLastMap(mapName: string): string {
     CinnabarPokecenter: 'CinnabarIsland',
     CinnabarMart: 'CinnabarIsland',
     CinnabarLab: 'CinnabarIsland',
+    // H2 checkpoint-03a: the Mansion's LAST_MAP doors return to the island's warp 0.
+    PokemonMansion1F: 'CinnabarIsland',
+    CinnabarGym: 'CinnabarIsland',
     WardensHouse: 'FuchsiaCity',
     SaffronPidgeyHouse: 'SaffronCity',
     SaffronMart: 'SaffronCity',

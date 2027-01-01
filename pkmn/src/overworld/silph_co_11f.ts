@@ -104,7 +104,7 @@ export function silphCo11FScript(
   // SilphCo11FSetPlayerDirFacingScript. wCoordIndex 1 is the first entry, (6,13), whatever pret's comment says.
   const faceGiovanni = (): void => {
     const below = player.mapStepX === 6;
-    player.direction = below ? 'up' : 'left';
+    player.setMovingDirection(below ? 'up' : 'left');
     npc('giovanni').restForScript(below ? 'down' : 'right');
   };
 

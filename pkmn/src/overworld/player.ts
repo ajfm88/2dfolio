@@ -195,6 +195,21 @@ export class Player {
     this.y = tileY * TILE_SIZE;
   }
 
+  /** wPlayerMovingDirection. On a turning pass it is already the new direction, and `direction` still the old one. */
+  get movingDirection(): Direction | null { return this.walk.movingDirection; }
+  get lastStopDirection(): Direction | null { return this.walk.lastStopDirection; }
+  /** A script's wPlayerMovingDirection write (walk_pace.ts). */
+  setMovingDirection(dir: Direction): void { this.walk.setMovingDirection(dir); }
+  /** The picture's facing alone, as a warp's animation and ResetPlayerSpriteData write it: wPlayerMovingDirection stays. */
+  showFacing(dir: Direction): void { this.walk.facing = dir; }
+  /** SpecialEnterMap and EnterMap: ResetPlayerSpriteData faces the player down, then UpdateSprites (home/overworld.asm:23,
+   *  :36) turns them the way wPlayerMovingDirection says, if a press is still there (O-61, O-62). */
+  faceAfterSpecialWarp(): void { this.walk.facing = this.walk.movingDirection ?? 'down'; }
+  /** CONTINUE: the save's two bytes, then the same facing. */
+  restoreDirections(moving: Direction | null, lastStop: Direction | null): void {
+    this.walk.restoreDirections(moving, lastStop);
+    this.faceAfterSpecialWarp();
+  }
   /** PrintCardKeyText clears only wPlayerMovingDirection. */
   clearMovingDirection(): void { this.walk.clearMovingDirection(); }
 

@@ -540,6 +540,24 @@ export class PlayerWalk {
     return this.hopping && this.hopPass >= 0 ? HOP_Y_OFFSETS[this.hopPass] : 0;
   }
 
+  /** wPlayerMovingDirection: the last direction pressed, until a pass with nothing pressed clears it. */
+  get movingDirection(): Direction | null { return this.movingDir; }
+
+  /** wPlayerLastStopDirection: the last direction a pass with nothing pressed cleared. */
+  get lastStopDirection(): Direction | null { return this.lastStopDir; }
+
+  /** A script writes wPlayerMovingDirection while the player stands: the next UpdateSprites turns the picture, and the byte
+   *  stays until a pass with nothing pressed clears it, through a battle and a blackout too (O-62). */
+  setMovingDirection(dir: Direction): void { this.facing = dir; this.movingDir = dir; }
+
+  /** CONTINUE: both bytes come from the save (wMainData). The main menu's A press left wCheckFor180DegreeTurn 0
+   *  (HandleMenuInput, home/window.asm:49-50). */
+  restoreDirections(moving: Direction | null, lastStop: Direction | null): void {
+    this.movingDir = moving;
+    this.lastStopDir = lastStop;
+    this.checkFor180 = false;
+  }
+
   /** PrintCardKeyText clears wPlayerMovingDirection, leaving LastStopDirection untouched. */
   clearMovingDirection(): void { this.movingDir = null; }
 

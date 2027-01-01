@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 vi.hoisted(() => Object.assign(globalThis, { window: { addEventListener() {} }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } }));
 import { readFileSync } from 'node:fs';
+// The rig comes before ./main: it replaces the debug module, and `noEncounters` does nothing if main has loaded the real one.
+import { debugSwitches, frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, world } from './test/main_battle_rig';
 import type { Direction, MapData } from './core';
 import { getMapMusic } from './main';
 import * as audio from './audio';
@@ -20,7 +22,6 @@ import { getActivePalette } from './renderer';
 import { getPikachuEmotionModifier } from './pikachu/pikachu_happiness';
 import type { FishingAnimationView } from './overworld/field_fishing';
 import { pinOverworldRandomSequence, unpinOverworldRandom } from './test/overworld_random_pin';
-import { debugSwitches, frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, tick, world } from './test/main_battle_rig';
 import { mapTextCall } from './text/map_text_calls';
 
 const DATA = 'data/maps';
@@ -496,26 +497,25 @@ it('runs the island clears on every pass with or without SECRET KEY, leaving bot
   expect([hasFlag('EVENT_MANSION_SWITCH_ON'), hasFlag('EVENT_LAB_STILL_REVIVING_FOSSIL')]).toEqual([true, true]);
 });
 
-it('leaves the Mansion and Gym doors safely locked to missing maps, including CONTINUE on a door', async () => {
-  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+// H2 checkpoint-04: the Gym is a real map (main_cinnabar_gym.test.ts plays it). The door with the key leads in, and both mats out.
+it('lets the SECRET KEY in by the Gym door, keeps it, and leaves by both mats', async () => {
   const sound = vi.spyOn(audio, 'playSFX');
-  for (const [name, x, y] of [
-    ['Mansion', 6, 3], ['Gym', 18, 3],
-  ] as const) {
-    const source: readonly [number, number] = [x, y + 1];
-    await world('CinnabarIsland', source[0], source[1], []);
-    host.bag.items = [{ id: 'SECRET_KEY', count: 1 }]; place(source[0], source[1], 'up');
-    warning.mockClear(); sound.mockClear();
-    await move('up', ['CinnabarIsland', x, y]);
-    expect([warning.mock.calls.length, sound.mock.calls.map(([name]) => name), at(), host.bag.getCount('SECRET_KEY')], name)
-      .toEqual([1, ['go_inside'], ['CinnabarIsland', x, y], 1]);
-    if (name === 'Mansion') {
-      await continueSavedGame();
-      expect([at(), host.bag.getCount('SECRET_KEY'), getActiveScript()]).toEqual([['CinnabarIsland', x, y], 1, null]);
-      assertReleased();
+  const settle = async (): Promise<void> => {
+    for (let frame = 0, quiet = 0; frame < 600 && quiet < 30; frame++) {
+      tick(); await Promise.resolve();
+      quiet = host.state === 'overworld' && !host.player.isMoving && !host.ow.doorExitStep ? quiet + 1 : 0;
     }
-    await move('down', ['CinnabarIsland', source[0], source[1]]);
-    expect(host.gameMap.mapData?.name).toBe('CinnabarIsland'); assertStepCanStart();
+  };
+  for (const x of [16, 17]) {
+    await world('CinnabarIsland', 18, 4, []);
+    host.bag.items = [{ id: 'SECRET_KEY', count: 1 }]; place(18, 4, 'up'); sound.mockClear();
+    for (let frame = 0; frame < 60 && host.gameMap.mapData?.name !== 'CinnabarGym'; frame++) { tick(['up']); await Promise.resolve(); }
+    await settle();
+    expect([at(), host.bag.getCount('SECRET_KEY'), sound.mock.calls.map(([name]) => name)])
+      .toEqual([['CinnabarGym', 16, 17], 1, ['go_inside']]);
+    await world('CinnabarGym', x, 16, []); await settle(); sound.mockClear();
+    await move('down', ['CinnabarIsland', 18, 4]); // stepping onto the mat leaves
+    expect([sound.mock.calls.map(([name]) => name), host.player.direction, host.bag.getCount('SECRET_KEY')]).toEqual([['go_outside'], 'down', 1]);
   }
 });
 
@@ -666,7 +666,7 @@ it('continues from island land, island Surf and both Cinnabar buildings through 
     if (movement === 2) surf();
     await continueSavedGame();
     expect([at(), host.player.direction, getWalkBikeSurfState(), audio.getBattleAudioEngines().banks.lastMusicSoundId])
-      .toEqual([[mapName, x, y], direction, movement, music]);
+      .toEqual([[mapName, x, y], 'down', movement, music]); // CONTINUE faces the player down, whichever way they looked (O-62)
     assertReleased();
     if (movement === 2) {
       await move('left', ['CinnabarIsland', 9, 15]);

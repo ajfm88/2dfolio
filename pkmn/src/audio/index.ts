@@ -20,7 +20,8 @@ import { PlaySound } from './play_sound';
 import { isNoAudioFadeOut } from './audio_flags';
 import { engineHost } from './request_host';
 import { SFX_IDS, musicIdentity, musicNameForSound, sfxNameForSound, textSoundId } from './sound_ids';
-import { rivalAlternateStart } from './rival_start';
+import { rivalAlternateStart, rivalAlternateTempo, rivalAlternateStartAndTempo } from './rival_start';
+import type { MusicStart } from './rival_start';
 import { AudioFade } from './fade_audio';
 import { battleMusicFor } from './battle_music';
 import { bindSfxChannel5, setLowHealthAlarm, setLowHealthChannel5 } from './low_health_alarm';
@@ -43,7 +44,7 @@ let fade: AudioFade | undefined;
 let requests: PlaySound | undefined;
 // What the last PlaySound dispatch started (loading may still be under way)
 let startPromise: Promise<void> = Promise.resolve();
-let nextMusicStart: 'rivalAlternate' | undefined;
+let nextMusicStart: MusicStart | undefined;
 // Newest music start; a slower fetch of an older one must not play over it
 let musicSeq = 0;
 // PlayDefaultMusic's WaitForSoundToFinish, resolved on the audio clock
@@ -156,7 +157,7 @@ function determineAudioFunction(id: number, bank: number): void {
   }
 }
 
-async function startMusic(name: string, start?: 'rivalAlternate'): Promise<void> {
+async function startMusic(name: string, start?: MusicStart): Promise<void> {
   if (!engine || !audioReady) return;
   const seq = ++musicSeq;
   let data = musicCache.get(name);
@@ -177,14 +178,17 @@ async function startMusic(name: string, start?: 'rivalAlternate'): Promise<void>
     audioAccumulatorMs = 0;
     lastAudioTime = performance.now();
   }
-  engine.play(start === 'rivalAlternate' ? rivalAlternateStart(data) : data);
+  const started = start === 'rivalAlternate' ? rivalAlternateStart(data)
+    : start === 'rivalAlternateTempo' ? rivalAlternateTempo(data)
+      : start === 'rivalAlternateStartAndTempo' ? rivalAlternateStartAndTempo(data) : data;
+  engine.play(started);
 }
 
 /**
  * PlayMusic: play a track by name (e.g. "titlescreen", "yellowintro"). Cancels any fade and
  * changes the audio bank; wLastMusicSoundID is untouched.
  */
-export function playMusic(name: string, start?: 'rivalAlternate'): Promise<void> {
+export function playMusic(name: string, start?: MusicStart): Promise<void> {
   if (!engine || !audioReady || !requests) return Promise.resolve();
   pendingDefault = undefined;
   const id = musicIdentity(name);

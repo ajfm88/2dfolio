@@ -18,13 +18,13 @@ const STORY_DIR = resolve(__dirname, '../../story');
 const describeRom = _describe.skipIf(!ROM_PATH);
 
 const CURRENT_MAPS = [
-  'PalletTown', 'ViridianCity', 'Route1', 'Route22', 'RedsHouse1F', 'RedsHouse2F',
+  'PalletTown', 'ViridianCity', 'Route1', 'Route22', 'Route22Gate', 'Route23', 'IndigoPlateau', 'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'RedsHouse1F', 'RedsHouse2F',
   'BluesHouse', 'OaksLab', 'ViridianPokecenter', 'ViridianMart', 'ViridianSchoolHouse',
-  'ViridianNicknameHouse', 'Route2', 'DiglettsCaveRoute2', 'ViridianForestNorthGate',
+  'ViridianNicknameHouse', 'ViridianGym', 'Route2', 'DiglettsCaveRoute2', 'ViridianForestNorthGate',
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
   'PewterCity', 'CeruleanCity', 'CeruleanPokecenter', 'CeruleanMart', 'CeruleanTrashedHouse', 'CeruleanBadgeHouse', 'CeruleanMelaniesHouse', 'BikeShop', 'BillsHouse',
   'PewterNidoranHouse', 'PewterMart', 'PewterSpeechHouse', 'PewterPokecenter',
-  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route19', 'Route20', 'SummerBeachHouse', 'CinnabarIsland', 'CinnabarPokecenter', 'CinnabarMart', 'CinnabarLab', 'CinnabarLabTradeRoom', 'CinnabarLabMetronomeRoom', 'CinnabarLabFossilRoom', 'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F','Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
+  'Museum1F', 'Museum2F', 'PewterGym', 'CeruleanGym', 'Route3', 'Route4', 'Route9', 'Route10', 'LavenderTown', 'RockTunnel1F', 'RockTunnelB1F', 'Route21', 'Route19', 'Route20', 'SummerBeachHouse', 'CinnabarIsland', 'CinnabarPokecenter', 'CinnabarMart', 'CinnabarLab', 'CinnabarLabTradeRoom', 'CinnabarLabMetronomeRoom', 'CinnabarLabFossilRoom', 'PokemonMansion1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F', 'CinnabarGym', 'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F','Route5', 'Daycare', 'Route5Gate', 'UndergroundPathRoute5', 'Route6', 'Route6Gate', 'UndergroundPathRoute6', 'UndergroundPathNorthSouth', 'Route7', 'Route8', 'Route7Gate', 'UndergroundPathRoute7', 'Route8Gate', 'UndergroundPathRoute8', 'UndergroundPathWestEast', 'Route24', 'Route25', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F', 'MtMoonPokecenter', 'RockTunnelPokecenter', 'DiglettsCave', 'DiglettsCaveRoute11',
   'VermilionCity', 'CeladonCity', 'GameCorner', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'RocketHideoutElevator', 'GameCornerPrizeRoom', 'CeladonMansion1F', 'CeladonMansion2F', 'CeladonMansion3F', 'CeladonMansionRoof', 'CeladonMansionRoofHouse',
   'CeladonMart1F', 'CeladonMart2F', 'CeladonMart3F', 'CeladonMart4F', 'CeladonMartRoof', 'CeladonMart5F', 'CeladonMartElevator',
     'Route16', 'Route17', 'Route18', 'Route18Gate1F', 'Route18Gate2F', 'Route13', 'Route14', 'Route15', 'Route15Gate1F', 'Route15Gate2F',
@@ -99,6 +99,14 @@ const SPLIT_MAPS: { mapId: number; split: number }[] = [
 
 /** Cartridge object pictures, duplicates and still objects included. Indoor maps only. */
 const INDOOR_OBJECTS: Record<string, readonly string[]> = {
+  // I1 checkpoint-03: the gate has one walking guard.
+  Route22Gate: ['guard'],
+  // I1 checkpoint-04a: Victory Road's objects in object order (the trainers, MOLTRES's bird, the items and the boulders).
+  VictoryRoad1F: ['cooltrainer_f', 'cooltrainer_m', 'poke_ball', 'poke_ball', 'boulder', 'boulder', 'boulder'],
+  VictoryRoad2F: ['hiker', 'super_nerd', 'cooltrainer_m', 'super_nerd', 'super_nerd', 'bird',
+    'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'boulder', 'boulder', 'boulder'],
+  VictoryRoad3F: ['cooltrainer_m', 'cooltrainer_f', 'cooltrainer_m', 'cooltrainer_f', 'poke_ball', 'poke_ball',
+    'boulder', 'boulder', 'boulder', 'boulder'],
   // H1 checkpoint-01.
   SummerBeachHouse: ['fishing_guru', 'pikachu'],
   // H1 checkpoint-02a: the floors' boulders are still pictures (73); B4F's ARTICUNO is SPRITE_BIRD (9), a walking picture.
@@ -144,6 +152,14 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
   CinnabarLabTradeRoom: ['super_nerd', 'gramps', 'beauty'],
   CinnabarLabMetronomeRoom: ['scientist', 'scientist'],
   CinnabarLabFossilRoom: ['scientist', 'scientist'],
+  // H2 checkpoint-03a: the Mansion's object pictures in object order (the diaries are pokedex pictures; the items are poke balls).
+  PokemonMansion1F: ['scientist', 'poke_ball', 'poke_ball'],
+  PokemonMansion2F: ['super_nerd', 'poke_ball', 'pokedex', 'pokedex'],
+  PokemonMansion3F: ['super_nerd', 'scientist', 'poke_ball', 'poke_ball', 'pokedex'],
+  PokemonMansionB1F: ['super_nerd', 'scientist', 'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'pokedex', 'poke_ball'],
+  CinnabarGym: ['silph_president', 'super_nerd', 'super_nerd', 'super_nerd', 'super_nerd', 'super_nerd', 'super_nerd', 'super_nerd', 'gym_guide'],
+  // I1 checkpoint-01: Giovanni, repeated trainer pictures, the guide and the still item ball.
+  ViridianGym: ['giovanni', 'cooltrainer_m', 'hiker', 'rocker', 'hiker', 'cooltrainer_m', 'hiker', 'rocker', 'cooltrainer_m', 'gym_guide', 'poke_ball'],
   WardensHouse: ['warden', 'poke_ball', 'boulder'],
   Route16FlyHouse: ['brunette_girl', 'bird'],
   SafariZoneGate: ['safari_zone_worker', 'safari_zone_worker'],
@@ -283,6 +299,7 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   Route24: 9, Route25: 9, BillsHouse: 3, MtMoon1F: 5, MtMoonB1F: 1, MtMoonB2F: 5, MtMoonPokecenter: 7, PalletTown: 9, ViridianCity: 9, Route1: 9, Route22: 9, Route2: 9,
   OaksLab: 5, ViridianPokecenter: 6, ViridianMart: 4, ViridianSchoolHouse: 4,
   ViridianNicknameHouse: 4, ViridianForest: 3, ViridianForestNorthGate: 3,
+  ViridianGym: 6,
   ViridianForestSouthGate: 3, Route2Gate: 3, Route2TradeHouse: 3,
   RedsHouse1F: 2, BluesHouse: 2, DiglettsCaveRoute2: 2, RedsHouse2F: 1,
   // V3: Pikachu plus each distinct walking picture (old_amber is a still picture).
@@ -313,6 +330,10 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   // H2 checkpoint-01: Cinnabar Island and buildings; checkpoint-02 adds the four Lab walking sets.
   CinnabarIsland: 9, CinnabarPokecenter: 6, CinnabarMart: 4,
   CinnabarLab: 2, CinnabarLabTradeRoom: 4, CinnabarLabMetronomeRoom: 2, CinnabarLabFossilRoom: 2,
+  // H2 checkpoint-03a: Pikachu plus each distinct walking picture (the scientist; the super nerd; the super nerd and scientist; the burglar and scientist).
+  PokemonMansion1F: 2, PokemonMansion2F: 2, PokemonMansion3F: 3, PokemonMansionB1F: 3,
+  // H2 checkpoint-04: Pikachu plus the Gym's president, super nerd and guide.
+  CinnabarGym: 4,
   // G1 checkpoint-01: each entry counts the walking copies extracted from the map's object_event sprites.
   SaffronCity: 9, SaffronPokecenter: 6, SaffronMart: 4, SaffronPidgeyHouse: 4, MrPsychicsHouse: 2,
   CopycatsHouse1F: 4, CopycatsHouse2F: 5, FightingDojo: 2,
@@ -324,6 +345,10 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   WardensHouse: 2,
   // H1 checkpoint-02a: Pikachu alone on the boulder-only floors; B4F adds ARTICUNO's walking bird.
   SeafoamIslands1F: 1, SeafoamIslandsB1F: 1, SeafoamIslandsB2F: 1, SeafoamIslandsB3F: 1, SeafoamIslandsB4F: 2,
+  // I1 checkpoint-03: Route23 and IndigoPlateau use the Plateau outdoor sprite set; the gate has Pikachu plus its guard.
+  Route22Gate: 2, Route23: 9, IndigoPlateau: 9,
+  // I1 checkpoint-04a: the three Victory Road floors' walking copies (Pikachu and the distinct walking pictures; boulders and items are still).
+  VictoryRoad1F: 3, VictoryRoad2F: 5, VictoryRoad3F: 3,
   SafariZoneGate: 2, SafariZoneEast: 1, SafariZoneNorth: 1, SafariZoneWest: 1, SafariZoneCenter: 1,
   SafariZoneCenterRestHouse: 3, SafariZoneSecretHouse: 2, SafariZoneWestRestHouse: 4,
   SafariZoneEastRestHouse: 4, SafariZoneNorthRestHouse: 4,
@@ -376,6 +401,7 @@ function asmMapConst(name: string): string {
   if (name === 'SeafoamIslandsB2F') return 'SEAFOAM_ISLANDS_B2F';
   if (name === 'SeafoamIslandsB3F') return 'SEAFOAM_ISLANDS_B3F';
   if (name === 'SeafoamIslandsB4F') return 'SEAFOAM_ISLANDS_B4F';
+  if (name === 'PokemonMansionB1F') return 'POKEMON_MANSION_B1F';
   return name
     .replace(/([a-z])([A-Z])/g, '$1_$2')
     .replace(/([A-Za-z])(\d)/g, '$1_$2')

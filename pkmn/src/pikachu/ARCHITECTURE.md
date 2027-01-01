@@ -167,7 +167,8 @@ result reconciliation, parent returns and final close.
   bubble over Pikachu. `wPikachuMapScriptFlags` is saved (`pikachuMapScriptFlags`); bit 7
   (BIT_PIKACHU_MAP_SCRIPT_ACTIVE) is set by Bill's house and the Pewter Pokécenter, cleared by
   Route 25 and Pewter City, and while set the step skips happiness/mood and poison
-  (poison.asm). CONTINUE still re-enables following.
+  (poison.asm). CONTINUE still re-enables following, and spawns him with state 0: on the player's own square, unseen
+  until the player steps off, as after a blackout (O-62).
 - Door steps: the automatic step out of a door is an ordinary step for Pikachu
   (`PlayerStepOutFromDoor` just simulates a DOWN press), so it follows it like any other
 

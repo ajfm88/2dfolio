@@ -30,6 +30,8 @@ export interface TextHandlerContext {
   shopItems?: string[];
   /** VermilionGym_Script's BIT_CUR_MAP_LOADED_2, set by opening lock two before its text. */
   onMapLoaded2?: () => void;
+  /** BIT_CUR_MAP_LOADED_1, set by the Pokémon Mansion switch's YES so the next map-script pass writes the doors. */
+  onMapLoaded1?: () => void;
 }
 export type TextHandler = (ctx: TextHandlerContext) => ScriptCommand[];
 const handlers = new Map<string, TextHandler>();

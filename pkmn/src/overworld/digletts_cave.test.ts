@@ -211,7 +211,7 @@ it.each(['DiglettsCave', 'DiglettsCaveRoute11'])('saves and continues %s at the 
   expect(saved.mapName).toBe(name);
   host.player.x = 0; host.player.y = 0; host.playerParty.splice(0);
   await main.loadSavedGame();
-  expect([host.player.x, host.player.y, host.player.direction]).toEqual([saved.playerX, saved.playerY, 'left']);
+  expect([host.player.x, host.player.y, host.player.direction]).toEqual([saved.playerX, saved.playerY, 'down']); // saved standing still: CONTINUE faces the player down (O-62)
   expect(getActivePalette()).toBe('CAVE'); expect(host.gameMap.mapData?.name).toBe(name);
   expect(host.playerParty[0].species.id).toBe(25); expect(host.pikachuFollower.visible).toBe(true);
 });

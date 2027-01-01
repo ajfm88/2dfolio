@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { rivalAlternateStart } from './rival_start';
+import { rivalAlternateStart, rivalAlternateStartAndTempo, rivalAlternateTempo } from './rival_start';
 import { musicData, rig } from '../test/audio_rig';
 import type { MusicCommand } from './music_engine';
 import { getRegisterValue } from './frequency_table';
@@ -9,8 +9,9 @@ import { perfectPitchRegister } from './sound_channel';
 
 const source = resolve(__dirname, '../../../refs/pokeyellow/audio/music/meetrival.asm');
 const pitches = ['C_', 'C#', 'D_', 'D#', 'E_', 'F_', 'F#', 'G_', 'G#', 'A_', 'A#', 'B_'];
-function sourcePrefix(id: number): MusicCommand[] {
-  const section = readFileSync(source, 'utf8').split(`Music_MeetRival_Ch${id}_AlternateStart::`)[1].split('sound_loop')[0];
+function sourcePrefix(label: string): MusicCommand[] {
+  const section = readFileSync(source, 'utf8').split(`${label}::`)[1]?.split('sound_loop')[0];
+  if (section === undefined) throw new Error(`missing ${label} in meetrival.asm`);
   return section.split('\n').flatMap(line => {
     const m = line.trim().match(/^(\w+)\s*(.*)$/); if (!m) return [];
     const [, cmd, args] = m; const values = args.split(',').map(x => x.trim()); const n = values.map(Number);
@@ -28,7 +29,7 @@ describe('Music_RivalAlternateStart facade adapter', () => {
   it.skipIf(!existsSync(source))('all three prefixes match independently parsed ASM and retain the committed main loops', () => {
     const normal = musicData('meetrival'); const changed = rivalAlternateStart(normal);
     for (const channel of changed.channels) {
-      const prefix = sourcePrefix(channel.id); const entry = channel.commands[0].target!;
+      const prefix = sourcePrefix(`Music_MeetRival_Ch${channel.id}_AlternateStart`); const entry = channel.commands[0].target!;
       expect(channel.commands.slice(entry, entry + prefix.length)).toEqual(prefix);
       const original = normal.channels.find(c => c.id === channel.id)!;
       const body = channel.commands.slice(1).map(c => c.target === undefined ? c : { ...c, target: c.target - 1 });
@@ -47,6 +48,40 @@ describe('Music_RivalAlternateStart facade adapter', () => {
     expect(audio.music.getChannel(2)?.freqReg).toBe(getRegisterValue(7, 3)); // G_
     expect(audio.music.getChannel(3)?.freqReg).toBe(getRegisterValue(7, 4)); // G_
     audio.run(4000); expect(audio.music.getChannel(1)?.active).toBe(true);
+    expect(JSON.stringify(normal)).toBe(before);
+  });
+  it.skipIf(!existsSync(source))('both tempo starts match their ASM entry, preserve channels 2/3 and keep tempo 100 through the main loop', () => {
+    const normal = musicData('meetrival'); const before = JSON.stringify(normal);
+    const tempo = rivalAlternateTempo(normal);
+    const startAndTempo = rivalAlternateStartAndTempo(normal);
+    const tempoOne = tempo.channels.find(channel => channel.id === 1)!;
+    const combinedOne = startAndTempo.channels.find(channel => channel.id === 1)!;
+    const tempoPrefix = sourcePrefix('Music_MeetRival_Ch1_AlternateTempo');
+    const combinedPrefix = sourcePrefix('Music_MeetRival_Ch1_AlternateStartAndTempo');
+    expect(tempoPrefix).toEqual([{ cmd: 'tempo', value: 100 }]);
+    expect(combinedPrefix).toEqual([{ cmd: 'tempo', value: 100 }]);
+    expect(tempoOne.commands.slice(1, 2)).toEqual(tempoPrefix);
+    expect(tempoOne.commands[0]).toEqual({ cmd: 'sound_loop', count: 0, target: 1 });
+    expect(tempoOne.commands[2]).toEqual({ cmd: 'sound_loop', count: 0, target: 4 });
+    expect(tempoOne.commands.slice(4)).toEqual(normal.channels[0]!.commands.slice(1).map(command => command.target === undefined
+      ? command : { ...command, target: command.target + 3 }));
+    for (const id of [2, 3]) expect(tempo.channels.find(channel => channel.id === id))
+      .toEqual(normal.channels.find(channel => channel.id === id));
+
+    expect(combinedOne.commands.slice(1, 2)).toEqual(combinedPrefix);
+    const alternateOne = rivalAlternateStart(normal).channels.find(channel => channel.id === 1)!;
+    const alternateEntry = alternateOne.commands[0]!.target!;
+    expect(combinedOne.commands[0]).toEqual({ cmd: 'sound_loop', count: 0, target: 1 });
+    expect(combinedOne.commands[2]).toEqual({ cmd: 'sound_loop', count: 0, target: alternateEntry + 3 });
+    for (const id of [2, 3]) {
+      expect(startAndTempo.channels.find(channel => channel.id === id)).toEqual(
+        rivalAlternateStart(normal).channels.find(channel => channel.id === id));
+    }
+
+    const slow = rig(tempo); slow.update(); expect(slow.music.musicTempo).toBe(100);
+    slow.run(4000); expect(slow.music.musicTempo).toBe(100);
+    const combined = rig(startAndTempo); combined.update(); expect(combined.music.musicTempo).toBe(100);
+    combined.run(4000); expect(combined.music.musicTempo).toBe(100);
     expect(JSON.stringify(normal)).toBe(before);
   });
 });

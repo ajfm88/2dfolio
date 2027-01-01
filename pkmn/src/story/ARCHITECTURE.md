@@ -195,9 +195,8 @@ subsequent seven direct Pokédex displays explicitly enable automatic borders,
 first write at +20, and retain the source DelayFrame/Delay3 calls. Flags and
 Viridian map state change after the final display. Existing A6 paths remain.
 
-Approved gaps: Oak's rating branch prints its lead-in and closes without a
-rating screen. Route 22's Poké Ball gift remains I1; a tripwire detects its
-flags becoming settable. PrintText's own sprite update remains J2.
+Approved gap: Oak's rating branch prints its lead-in and closes without a
+rating screen. PrintText's own sprite update remains J2.
 
 Saved object toggles are separate from event flags (`toggleableObjectFlags`, `overworld/toggleable_objects.ts`); the five deciding events carry theirs as `setFlag` `hide` / `show` (note 93 §16.1). `hideNpc` remains transient.
 
@@ -490,6 +489,12 @@ The `main.ts` trainer callback is shared by script-state and display-open entry.
 
 `story/saffron_gym.test.ts` checks the handler branches and command order. `main_saffron_gym.test.ts` checks Sabrina's win and loss through `main.ts`, full-bag retry, trainer state, dialogue, battle sound and frame trace, and the guide/statue before and after the badge.
 
+## Giovanni, the EARTHBADGE and TM27 (I1 checkpoint-01)
+
+`viridian_gym.ts` registers Giovanni and the Gym guide. Giovanni's pre-battle text starts `meeteviltrainer` before the script-3 battle handoff (GIOVANNI party index 2, Gym leader number 8). A loss returns the Gym script and joypad to default without reward flags. A win prints the badge explanation, sets `BEAT_VIRIDIAN_GYM_GIOVANNI`, and offers literal TM27; only a successful receipt sets `GOT_TM27`. Both gift outcomes set `BADGE_8`, mark trainers 2–9 beaten, show Route 22's second rival and set its two encounter flags. With a full bag, retalking runs the reward inside the open box and has no outer closing wait. With TM27, the farewell text stays over the 32-tick fade out, hidden sprite update, three-tick delay and 32-tick fade in, then closes without another press. The statues select their text from `BADGE_8`; the guide selects from Giovanni's beaten flag.
+
+`story/viridian_gym.test.ts` checks the map data and Giovanni's command branches. `main_viridian_gym.test.ts` checks the spinner routes and timing, real movement and battles, reward and retry, the farewell canvas and save persistence, guide/statues, and Escape Rope/DIG refusal through `main.ts`.
+
 ## Summer Beach House (H1 checkpoint-01)
 
 `summer_beach_house.ts` registers the non-surfing-Pikachu branches for the Surfin' Dude, Pikachu, three posters and printer. It reuses `displayTextID` for extracted text, keeps Pikachu's box open through `playCry(0x54)`, and disables the printer's outer button wait because its extracted text ends with its own wait. `main_summer_beach_house.test.ts` checks both door approaches and mats, all text facing squares, the measured FAST text and cry frames, and one press to close each message.
@@ -497,7 +502,7 @@ The `main.ts` trainer callback is shared by script-state and display-open entry.
 ## ARTICUNO and standing wild Pokemon (H1 checkpoint-03, notes/414 §19.5)
 
 `standing_pokemon.ts` holds the rows for wild Pokemon that stand on a map with a trainer header (`STANDING_POKEMON`;
-ARTICUNO is the only row). A row names the map, the object, the species and level, the event, the toggle, the text
+ARTICUNO and MOLTRES are the rows). A row names the map, the object, the species and level, the event, the toggle, the text
 program and the map script that waits for the result. `standingTalkScript(row)` is the talk: the text
 (`SeafoamIslandsB4FArticunoBattleText`, "Gyaoo!"), then the cry (`playCry` with the species' dex-order number), then a
 callback that stops the music, plays the trainer's music while the box waits (`meetMusicFor` of the species name, as
@@ -509,6 +514,7 @@ the frame a talked-to trainer's battle starts on too. Script 4 is the result, in
 `UpdateSprites`, then input comes back, the presses are discarded and the script is 0. Lost: input comes back and the
 script is 0, and ARTICUNO stays. A won, caught or run-away battle takes the same path (EndTrainerBattle runs on any
 result that is not a loss). ARTICUNO's sprite is solid before the battle, so the player cannot walk through it.
+- **MOLTRES (I1 checkpoint-04b, notes/442 §25).** The second row: `VictoryRoad2F`, object 6, dex 146, level 50, `EVENT_BEAT_MOLTRES`, `TOGGLE.MOLTRES` (`$5b`), text 6 (`VictoryRoad2FMoltresBattleText`, "Gyaoo!"), result script 2. It is a trainer-header object, so the battle's result is the trainer map's script 2 too: `standingBattleAction` remembers the row it starts (`fought`), `victoryRoadBattleResult` hands it out once with `takeFoughtStandingPokemon(mapName)` and calls `standingBattleWon` only when the battle was not lost, then `trainerMapScript` runs as always. `clearStandingBattle` forgets the remembered row. A lost fight leaves MOLTRES (event clear), and a trainer beaten on 2F never gets MOLTRES' row. Tests: `main_victory_road_fall.test.ts` (items 11 and 12), `overworld/victory_road.test.ts` (the row against pret's object, header, text and toggle) and `story/standing_pokemon.test.ts`.
 - **Tests.** `main_articuno.test.ts` (the text, the cry, the music, the battle, a second A press, the four results with
   CONTINUE, the lost reset and the solid sprite) and `story/standing_pokemon.test.ts` (the row, the talk's commands, the
   battle action, a won result and a started battle).
@@ -521,7 +527,7 @@ result that is not a loss). ARTICUNO's sprite is solid before the battle, so the
 - **The turn.** The cartridge faces the player up before the text (Viridian's locked Gym doesn't), so the text uses `playerFacing: 'up'`,
   which turns the player as the box opens. A `facePlayer` before it would delay the box by two frames.
 - **What it leaves out.** The cartridge's second script state (`SCRIPT_CINNABARISLAND_PLAYER_MOVING`) is the step and the wait inside the
-  one script, so no number is saved. `BIT_CUR_MAP_LOADED_1` is read by the Mansion and the Gym, which aren't built yet.
+  one script, so no number is saved. `BIT_CUR_MAP_LOADED_1` is read by the Mansion's and the Gym's own scripts.
 - **Tests.** `main_cinnabar.test.ts` (the three sides, the BICYCLE, the frames, Pikachu, the key in the bag and in the PC) and
   `overworld/cinnabar.test.ts` (the commands).
 
@@ -534,3 +540,26 @@ result that is not a loss). ARTICUNO's sprite is solid before the battle, so the
 `events.ts` stores `wFossilMon` as one masked byte. `save.ts` has optional `fossilMon`, defaulting to zero for old saves without a save-version change; `main.ts` saves/restores it and clears it for NEW GAME. `small_text_handlers.ts` registers the Lab's rows 7 and 8 and Fossil Room row 3. The four new map rooms and their text symbols are documented in `overworld/ARCHITECTURE.md`.
 
 `main_cinnabar_lab.test.ts` checks both sides of the door warps and their sounds, Lab texts/PCs/bookshelves, TM35 retry/event timing, fossil list ordering, the drawn arrow and frame delays, cancellation, each fossil handoff, the whole walking round trip, party and alternate-box collection, two full-box refusals, CONTINUE from the room and island, missing-byte migration, NEW GAME reset, all three trade movies/refusals/repeats, and BICYCLE/ESCAPE ROPE/DIG plus field moves in the new interiors. `overworld/cinnabar_lab.test.ts` checks the extracted data and runtime map wiring.
+
+## Pokémon Mansion switch (H2 checkpoint-03a)
+
+`story/pokemon_mansion.ts` holds the four switch scripts (`MANSION_1F_SWITCH` text 4, `MANSION_2F_SWITCH` 5, `MANSION_3F_SWITCH` 6, `MANSION_B1F_SWITCH` 9). The facing check is the hidden event's own (`player.ts`). The text is "A secret switch! Press it?" with its YES/NO box opening by itself. YES: `onMapLoaded1` sets the door pass, "Who wouldn't?" prints, go_inside plays without waiting, EVENT_MANSION_SWITCH_ON flips, and the box closes with no outer wait. NO or B prints "Not quite yet!" and closes on the press. 1F's switch uses the 1F programs; the other three use the 2F programs. The island's script clears the event on every pass (`cinnabar_island.ts`).
+- **Tests.** `src/main_mansion.test.ts`: the five switches (YES on and off, NO, and B: presses, programs, event, sound, the doors before and after the box), the switch from the side, and the way to the SECRET KEY.
+
+## Cinnabar Gym: the quiz, the trainers and Blaine (H2 checkpoint-04)
+
+`cinnabar_gym.ts`. The six machines are hidden events (`CINNABAR_QUIZ`) with the cartridge's argument byte, `(right menu item << 4) | gate`. Intro, question and YES/NO run in one `displayTextID` with no outer wait; B is NO. A right answer sets `curMapLoaded1` before its text, sounds `go_inside` only for a gate that was shut, redraws inside the box, and the next pass redraws again. A wrong one buzzes, and if the gate's trainer is unbeaten sets the opponent and the wrong-answer bit for the map script, even when the gate is already open. A talked-to trainer (text IDs 2 to 8) gives his after-battle text, or the gate's hint, or fights; `startBattle` carries `engaged`, so a beaten one looks about. Blaine has no meeting music; his TM38 is offered again, inside his own box, until the bag has room.
+
+## Route 22 rival and Oak's Poké Balls (I1 checkpoint-02)
+
+`route22.ts` registers Route 22 text IDs 1 and 2 for direct talk; each selects its before/after text from that rival's BEAT event and never starts a battle. `overworld/route22.ts` owns script states 0 through 7, including the two coordinate-triggered battles, their losses, the starter-dependent RIVAL2 party, the two exits, and the terminal no-op. The player's facing goes to the text's `displayOpen`, because the cartridge's `wPlayerMovingDirection` shows only at the text's opening `UpdateSprites`; the first battle's lower square writes none. `main_route22_rival.test.ts` asserts both approach rows, their exact squares and ticks, both battle labels and exits, repeated losses, the rival music starts, and Route 22's restored song.
+
+`buildOaksLabPokedexScript` arms the first Route 22 rival, clears the second-battle event, shows the first rival and releases input together after its map-music restore. `labOakText` checks owned count and bag contents before the first-battle BEAT event; inside his text it sets `GOT_POKEBALLS_FROM_OAK`, calls `GiveItem` for five balls and prints the same text regardless of whether the bag accepted them. This keeps the full-bag loss from the cartridge. The tests in `main_route22_rival.test.ts` and `oaks_lab.test.ts` cover those branches and the route-on event/toggle.
+
+## Route 22 Gate and Route 23 (I1 checkpoint-03, notes/442 §16)
+
+`route22_gate.ts` registers the gate guard's text 1 and dispatches its row trigger at (4,2)/(5,2). A row step turns the guard LEFT before DisplayTextID; talking does not turn him. The text checks `BADGE_1` each time. Without it, the two refusal programs share one box around `SFX_DENIED`, then the gate's saved script state 1 pushes DOWN, releases the D-pad mask and waits three frames before returning to 0. With it, the program owns its item jingle and state 2 stays saved, so crossing the row does not ask again. `maps.ts` resolves the north LAST_MAP doors to Route23 and the south doors to Route22.
+
+`route23.ts` keeps the seven row checks in Route23.asm order. The map script's automatic check uses each passed event, with the x < 14 exception on row 35; the seven text handlers always check their badge, bind its cartridge name in `nameBuffer`, and set the event only after the approved text. State 2 goes back to 0 on the next pass without a scene, so that pass still reads the joypad. Refusal plays the denied sound before the closing press and pushes DOWN without the gate's three-frame delay. The route reset consumes `curMapLoaded2` before door step-out, clears the four Victory Road boulder events, shows toggle `$7C`, hides `$60`, and updates sprites after each object call. `main.ts` also sets `curMapLoaded2` on a lost Route23 battle, matching the existing battle-return path. Indigo Plateau outdoors has its two UP-facing HQ hidden events; its lobby doors and Route23's Victory Road doors remain ordinary floor in this checkpoint.
+
+`main_route23.test.ts` covers the live gate, the seven checks, warp paths, reset entries, wild battle result, full route, sign and hidden items. `story/route23.test.ts` pins extraction data and the Route23.asm badge row mapping.

@@ -5,13 +5,13 @@ import { mapChangeSound } from './overworld/map_change_sound';
 import { elevatorConfig, renderElevatorScene, selectElevatorFloor } from './overworld/elevator';
 import { escapeRopeDestination, escapeRopeItemUse, fieldWarpMoveUse, isOutsideMap } from './overworld/escape_rope';
 import { EscapeRopeAnimation } from './overworld/escape_rope_animation';
-import { dungeonWarpSquare, holdDungeonWarpUntilSteppedOff } from './overworld/dungeon_warp';
+import { dungeonWarpSquare, holdDungeonWarpUntilSteppedOff, type DungeonWarpAction } from './overworld/dungeon_warp';
 import { FlyAnimation } from './overworld/fly_animation';
 import { flyWarpSquare } from './overworld/fly_warps';
 import { clearTownVisitedFlags, getTownVisitedFlags, markTownVisited, migrateTownVisitedFlags,
   restoreTownVisitedFlags, townIndexForMapLabel } from './overworld/town_visited';
 import { VermilionGymDoorRedraw } from './overworld/vermilion_gym_door';
-import { MapBlockRedraw } from './overworld/map_block_redraw';
+import { MapBlockRedraw, type MapBlockRedrawOptions, type MapBlocksRedrawOptions } from './overworld/map_block_redraw';
 import { FieldMoveReturn } from './overworld/field_move_return';
 import { BoulderDustAnimation, boulderDustTiles, drawBehindActors } from './overworld/boulder_dust';
 import { finishBoulderPushDust } from './overworld/boulder';
@@ -809,6 +809,8 @@ function writeSave(): void {
     getTownVisitedFlags(),
     ow.standingOnWarp,
     getFossilMon(),
+    player.movingDirection,
+    player.lastStopDirection,
   );
 }
 
@@ -901,7 +903,9 @@ async function loadSavedGame(): Promise<void> {
   // the latched-hJoyHeld fix could hold one from a mid-step speed change on Cycling Road.
   player.x = Math.round(saved.playerX / 16) * 16;
   player.y = Math.round(saved.playerY / 16) * 16;
-  player.direction = saved.playerDirection;
+  // SpecialEnterMap faces the player down, whichever way they looked when saving; only a START pressed during a step leaves
+  // a direction in the save. Older saves have neither byte: the way they looked is the way they last stopped (O-62).
+  player.restoreDirections(saved.playerMovingDirection ?? null, saved.playerLastStopDirection ?? saved.playerDirection);
 
   const restoredParty = restoreParty(saved);
   const restoredBoxes = restoreBoxes(saved);
@@ -990,9 +994,8 @@ async function loadSavedGame(): Promise<void> {
 
   enablePikachuFollowing(); // CONTINUE: LoadMapData always enables (no BIT_BATTLE_OVER_OR_BLACKOUT check)
   pikachuFollower.visible = followerCanDraw();
-  if (pikachuFollower.visible) {
-    pikachuFollower.spawn(player.x, player.y, player.direction);
-  }
+  // SchedulePikachuSpawnForAfterText clears his sprite, and wPikachuSpawnState is 0 in the save: he starts on the player's square.
+  if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, 0);
 
   checkMapEntryScripts();
 }
@@ -1556,12 +1559,18 @@ const MAP_MUSIC: Record<string, string> = {
   WardensHouse: 'cities2',
   // H2 checkpoint-01: the island and both buildings (data/maps/songs.asm).
   CinnabarIsland: 'cinnabar',
+  CinnabarGym: 'gym',
   CinnabarPokecenter: 'pokecenter',
   CinnabarMart: 'pokecenter',
   CinnabarLab: 'cinnabar',
   CinnabarLabTradeRoom: 'cinnabar',
   CinnabarLabMetronomeRoom: 'cinnabar',
   CinnabarLabFossilRoom: 'cinnabar',
+  // H2 checkpoint-03a: the four Mansion floors (data/maps/songs.asm).
+  PokemonMansion1F: 'cinnabarmansion',
+  PokemonMansion2F: 'cinnabarmansion',
+  PokemonMansion3F: 'cinnabarmansion',
+  PokemonMansionB1F: 'cinnabarmansion',
   // G1 checkpoint-01: Saffron City and its four ordinary buildings (data/maps/songs.asm).
   SaffronCity: 'cities1',
   SaffronPokecenter: 'pokecenter',
@@ -1629,7 +1638,14 @@ const MAP_MUSIC: Record<string, string> = {
   PokemonTower7F: 'pokemontower',
   // Routes
   Route1: 'routes1',
-  Route22: 'routes1',
+  Route22: 'routes3',
+  Route22Gate: 'dungeon2',
+  Route23: 'indigoplateau',
+  IndigoPlateau: 'indigoplateau',
+  // I1 checkpoint-04a: the three Victory Road floors (data/maps/songs.asm, dungeon3).
+  VictoryRoad1F: 'dungeon3',
+  VictoryRoad2F: 'dungeon3',
+  VictoryRoad3F: 'dungeon3',
   Route3: 'routes3',
   Route4: 'routes3',
   Route9: 'routes3',
@@ -1942,6 +1958,28 @@ function beginDungeonWarp(destMap: string, which: number): void {
   tickEscapeRope(); // this pass's frame is the first of the three Delay3 frames (P in notes/414 §14.3)
 }
 
+/** A lost battle on a hole (H2 checkpoint-03b). AllPokemonFainted's RunMapScript set BIT_DUNGEON_WARP and the hole's
+ *  destination, so LoadSpecialWarpData (PrepareForSpecialWarp in HandleBlackOut) takes the hole's floor, not the last
+ *  Pokécenter. The blackout has already faded, halved the money, healed the party and asked for the song. From the entry's
+ *  last tick this is beginDungeonWarp without its joypad read, its UpdateSprites and its white. The load starts on this
+ *  tick, as the ordinary blackout's does. */
+function beginBlackoutHoleFall(hole: DungeonWarpAction): void {
+  blackout = null;
+  clearAlwaysOnBike(); // ResetStatusAndHalveMoneyOnBlackout has done it already
+  escapeRopeSavedOffset = 0;
+  setMapPalOffset(0);
+  cancelPendingMapMusic();
+  escapeRopeWarpPadTarget = null;
+  escapeRopeTransitionCapture = null;
+  escapeRopePending = null;
+  dungeonWarpTarget = { destMap: hole.destMap, which: hole.which, ...dungeonWarpSquare(hole.destMap, hole.which) };
+  if (escapeRopePreviousImageIndex === undefined) escapeRopePreviousImageIndex = player.imageIndexOverride;
+  escapeRope = new EscapeRopeAnimation(player.direction, false, 'hole-blackout');
+  escapeRopeLoading = false;
+  state = 'escape_rope';
+  tickEscapeRope();
+}
+
 /** ChooseFlyDestination's successful A path, after its field-move return. */
 function beginFlyDeparture(): void {
   if (!flyDestinationMap) {
@@ -1990,7 +2028,7 @@ async function loadFlyDestination(): Promise<void> {
     ow.curMapLoaded2 = true;
     setNoNpcFacePlayer(false);
     ow.pikachuDeferredSpawn = false;
-    player.direction = 'down'; // SpecialEnterMap's ResetPlayerSpriteData.
+    player.showFacing('down'); // SpecialEnterMap's ResetPlayerSpriteData.
     pikachuFollower.visible = false; // EnterMapAnim re-enables Pikachu after the landing.
     flyAnimation?.loaded();
     flyLoading = false;
@@ -2096,7 +2134,7 @@ async function loadEscapeRopeDestination(): Promise<void> {
     ow.curMapLoaded2 = true; // EnterMap's map callbacks.
     setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER.
     ow.pikachuDeferredSpawn = false;
-    player.direction = 'down'; // SpecialEnterMap -> ResetPlayerSpriteData before EnterMapAnim.
+    player.showFacing('down'); // SpecialEnterMap -> ResetPlayerSpriteData before EnterMapAnim.
     pikachuFollower.visible = false; // EnterMapAnim re-enables it after the spin
     escapeRope?.loaded(gameMap.isWarpPad(player.tileX, player.tileY));
     escapeRopeLoading = false;
@@ -2147,7 +2185,7 @@ async function loadDungeonWarpDestination(): Promise<void> {
     ow.curMapLoaded2 = true;
     setNoNpcFacePlayer(false);
     ow.pikachuDeferredSpawn = false;
-    player.direction = 'down'; // ResetPlayerSpriteData, before EnterMapAnim
+    player.showFacing('down'); // ResetPlayerSpriteData, before EnterMapAnim
     pikachuFollower.visible = false; // the landing shows it again
     escapeRope?.loaded(false);
     escapeRopeLoading = false;
@@ -2164,6 +2202,7 @@ async function loadDungeonWarpDestination(): Promise<void> {
     restoreMapPalOffset(escapeRopeSavedOffset);
     loadMapPalette();
     pikachuFollower.visible = shouldPikachuFollow(playerParty);
+    setJoyIgnore('none'); // a lost battle's fall came through the blackout, which masked the pad (resetOnBlackout)
     state = 'overworld';
     loadMapMusic(currentMapName);
   }
@@ -2208,6 +2247,8 @@ const BLACKOUT_FADE = FADE_TO_BLACK; // overworld/gb_fade.ts, shared with the sc
 let blackout: {
   phase: 'fade' | 'audio' | 'entry' | 'loading' | 'dark'; frame: number; battle: boolean;
   capture: TransitionCapture | null; screen: TransitionScreen | null; pending: Promise<void> | null;
+  /** A lost battle on a hole (H2 checkpoint-03b): the fall replaces the load at the end of the entry. */
+  hole: DungeonWarpAction | null;
 } | null = null;
 
 const WARP_IGNORE_INPUT_FRAMES = 30;
@@ -2232,10 +2273,11 @@ let warpTransition: WarpTransition | null = null;
 let resumePushPlayerAfterWarp = false;
 let resumePushPlayerAfterDoorExit = false;
 
-/** Blackout uses the destination town's FlyWarpData position (not a door warp). */
-function handleBlackoutWarp(battle = false): void {
+/** Blackout uses the destination town's FlyWarpData position (not a door warp), unless the lost battle's map script left a
+ *  hole: then the blackout's entry ends in that hole's fall (H2 checkpoint-03b, beginBlackoutHoleFall). */
+function handleBlackoutWarp(battle = false, hole: DungeonWarpAction | null = null): void {
   state = 'transition'; fadeDir = null; fadeAlpha = 0;
-  blackout = { phase: 'fade', frame: 0, battle, capture: null, screen: null, pending: null };
+  blackout = { phase: 'fade', frame: 0, battle, capture: null, screen: null, pending: null, hole };
 }
 
 async function blackoutAfterFade(): Promise<void> {
@@ -2277,7 +2319,9 @@ async function blackoutEnterMap(): Promise<void> {
   ow.curMapLoaded2 = true; // EnterMap's map callbacks.
   setNoNpcFacePlayer(false); // EnterMap clears BIT_NO_NPC_FACE_PLAYER.
 
-  player.direction = 'down';
+  // SpecialEnterMap's ResetPlayerSpriteData faces the player down, then EnterMap's UpdateSprites (home/overworld.asm:36)
+  // turns them the way last pressed: HandleBlackOut never clears wPlayerMovingDirection (O-61).
+  player.faceAfterSpecialWarp();
 
   // The special position is below the door and is not itself a warp tile.
   ow.justWarped = false;
@@ -2308,6 +2352,7 @@ function tickBlackout(): boolean {
     current.phase = 'audio';
     current.pending = blackoutAfterFade();
   } else if (current.phase === 'entry' && ++current.frame === 20) {
+    if (current.hole) { beginBlackoutHoleFall(current.hole); return false; }
     current.phase = 'loading';
     current.pending = blackoutEnterMap();
   } else if (current.phase === 'dark' && ++current.frame === WARP_DARK_TICKS) {
@@ -2766,7 +2811,7 @@ function runOverworldFrame(isPass: boolean): boolean {
     if (mapAction) {
       handleOverworldAction(mapAction);
       if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw'
-        && mapAction.type !== 'boulderDust' && !pendingEngage) player.cancelPrepared();
+        && mapAction.type !== 'mapBlocksRedraw' && mapAction.type !== 'boulderDust' && !pendingEngage) player.cancelPrepared();
       return true;
     }
     // ForceBikeOrSurf's copy (B4F's script 3) and PlayDefaultMusic come before the pass's presses: the last press lands on land.
@@ -2792,7 +2837,7 @@ function finishVermilionGymDoorPass(): void {
   if (mapAction) {
     handleOverworldAction(mapAction);
     if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw'
-      && mapAction.type !== 'boulderDust' && !pendingEngage) player.cancelPrepared();
+      && mapAction.type !== 'mapBlocksRedraw' && mapAction.type !== 'boulderDust' && !pendingEngage) player.cancelPrepared();
     return;
   }
   readOverworldJoypad(surfInputMasked());
@@ -2807,7 +2852,7 @@ function finishMapBlockRedrawPass(): void {
   if (mapAction) {
     handleOverworldAction(mapAction);
     if (mapAction.type !== 'vermilionGymDoorRedraw' && mapAction.type !== 'mapBlockRedraw'
-      && mapAction.type !== 'boulderDust' && !pendingEngage)
+      && mapAction.type !== 'mapBlocksRedraw' && mapAction.type !== 'boulderDust' && !pendingEngage)
       player.cancelPrepared();
     return;
   }
@@ -2922,7 +2967,7 @@ function tickEscapeRope(): void {
   if (!animation) throw new Error('Escape Rope animation state is missing');
   animation.tick(isAudioFadingOut());
   if (animation.takeStartMusic()) fadeOutAndStopMusic(4); // after UpdateSprites + Delay3
-  player.direction = animation.direction;
+  player.showFacing(animation.direction);
   player.imageIndexOverride = animation.standingDownPicture ? 0 : escapeRopePreviousImageIndex ?? null;
   // The fades are palette steps (renderEscapeRopeScene). The overlay is only the solid white between them.
   fadeAlpha = animation.whiteFade ? 0 : animation.white;
@@ -2943,6 +2988,7 @@ function tickEscapeRope(): void {
   // EnterMapAnim waits for its sound on ordinary landings; a pad returns at TELEPORT_ENTER_2.
   if (animation.complete && (animation.landsOnWarpPad || isSoundFinished())) {
     const landsOnWarpPad = animation.landsOnWarpPad, leftByWarpPad = escapeRopeWarpPadTarget !== null;
+    if (!leftByWarpPad) player.faceAfterSpecialWarp(); // a pad's EnterMap has no ResetPlayerSpriteData
     escapeRope = null;
     escapeRopeWarpPadTarget = null;
     escapeRopeTransitionCapture = null;
@@ -3409,14 +3455,14 @@ function gameTick(): void {
     if (animation.takeStopMusic()) fadeOutAndStopMusic(4); // after LeaveMapAnim's 5-frame prelude.
     const sound = animation.takeSound();
     if (sound) void playSFX(sound);
-    player.direction = animation.direction;
+    player.showFacing(animation.direction);
     fadeAlpha = animation.white;
     if (animation.loading && !flyLoading) void loadFlyDestination();
     if (animation.complete && isSoundFinished()) {
       flyAnimation = null;
       flyDestinationMap = null;
       fadeAlpha = 0;
-      player.direction = 'down';
+      player.faceAfterSpecialWarp();
       pikachuFollower.visible = shouldPikachuFollow(playerParty);
       if (pikachuFollower.visible) pikachuFollower.spawnAtState(player.x, player.y, player.direction, 1);
       enablePikachuFollowing();
@@ -3686,13 +3732,16 @@ function gameTick(): void {
           discardButtonPresses(); // .battleOccurred zeroes hJoyHeld before AllPokemonFainted: the map script sees no direction
           // .battleOccurred sets BIT_CUR_MAP_LOADED_2 before AllPokemonFainted runs the map script (there is no EnterMap on
           // this path), so VermilionGym_Script swaps the door block once more, without a redraw.
-          if (currentMapName === 'VermilionGym') ow.curMapLoaded2 = true;
+          if (currentMapName === 'VermilionGym' || currentMapName === 'Route23') ow.curMapLoaded2 = true;
           // AllPokemonFainted invokes the current map script, which may be the trainer
           // sight check after a wild battle, rather than always EndTrainerBattle.
           const action = runMapScript(overworldDeps(), ow, true, true);
           if (action?.type === 'trainerEngage') {
             blackoutAfterTrainerEngage = true;
             handleOverworldAction(action);
+          } else if (action?.type === 'dungeonWarp') {
+            // H2 checkpoint-03b: a hole the battle was lost on. The blackout ends in its fall, whichever way the battle went.
+            handleBlackoutWarp(true, action);
           } else {
             if (action) throw new Error(`Unsupported blackout map-script action: ${action.type}`);
             handleBlackoutWarp(true);
@@ -3791,8 +3840,8 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
   if (scriptAction) {
     switch (scriptAction.type) {
       case 'mapBlockRedraw':
-        beginMapBlockRedraw(scriptAction.x, scriptAction.y, scriptAction.block, scriptAction.sound,
-          scriptAction.soundAfter, 'script');
+      case 'mapBlocksRedraw':
+        beginMapBlockRedraw(scriptAction, 'script');
         break;
       case 'overworldStep': {
         const action = handleStepComplete(overworldDeps(), ow, true);
@@ -3854,6 +3903,7 @@ function updateScriptState(isPass: boolean, displayAdvanced = false): void {
         startTrainerBattle(scriptAction.trainerClass, scriptAction.partyIndex, {
           endBattleLabels: scriptAction.endBattleLabels,
           gymLeaderNo: scriptAction.gymLeaderNo,
+          engaged: scriptAction.engaged,
         });
         break;
       case 'startWildBattle': {
@@ -3953,6 +4003,7 @@ function drawUiLayer(): void {
     case 'script':
     case 'emotion_bubble':
     case 'walking_poison':
+    case 'map_block_redraw': // a redraw inside a text box keeps the box on the screen
     case 'textbox': renderScriptMenu(); textBox.render(); renderScriptMenuOverText(); renderMenuSession(); renderScriptYesNo(); break;
   }
 }
@@ -4226,6 +4277,12 @@ function renderOptionMenu(): void {
 
 function renderEscapeRopeScene(): void {
   const animation = escapeRope;
+  if (animation?.dark) {
+    // A lost battle's fall: the blackout's black until the fade in, never the map (EscapeRopeAnimation.dark).
+    escapeRopeTransitionCapture = null;
+    drawTransitionBlack(getPaletteColors(getActivePalette()));
+    return;
+  }
   const whiteFade = animation?.whiteFade ?? null;
   if (whiteFade) {
     if (!escapeRopeTransitionCapture || escapeRopeTransitionCapture.direction !== whiteFade.direction) {
@@ -4429,10 +4486,8 @@ function renderPikachuEmotionScene(): void {
 }
 
 /** Handle an action returned by the overworld controller. */
-function beginMapBlockRedraw(x: number, y: number, block: number, sound: string | undefined, soundAfter: string | undefined,
-  resume: 'script' | 'mapScript'): void {
-  mapBlockRedraw = new MapBlockRedraw(gameMap, player, { x, y, block,
-    ...(sound ? { sound } : {}), ...(soundAfter ? { soundAfter } : {}) });
+function beginMapBlockRedraw(options: MapBlockRedrawOptions | MapBlocksRedrawOptions, resume: 'script' | 'mapScript'): void {
+  mapBlockRedraw = new MapBlockRedraw(gameMap, player, options);
   mapBlockRedrawResume = resume;
   state = 'map_block_redraw';
 }
@@ -4460,7 +4515,8 @@ function finishBoulderDustPass(): void {
   const action = runMapScript(deps, ow, true, false, false);
   if (action) {
     handleOverworldAction(action);
-    if (action.type !== 'vermilionGymDoorRedraw' && action.type !== 'mapBlockRedraw' && action.type !== 'boulderDust' && !pendingEngage)
+    if (action.type !== 'vermilionGymDoorRedraw' && action.type !== 'mapBlockRedraw' && action.type !== 'mapBlocksRedraw'
+      && action.type !== 'boulderDust' && !pendingEngage)
       player.cancelPrepared();
     return;
   }
@@ -4480,8 +4536,8 @@ function handleOverworldAction(action: OverworldAction): void {
       state = 'gym_door_redraw';
       break;
     case 'mapBlockRedraw':
-      beginMapBlockRedraw(action.x, action.y, action.block, action.sound, action.soundAfter,
-        action.resume === 'mapScript' ? 'mapScript' : 'script');
+    case 'mapBlocksRedraw':
+      beginMapBlockRedraw(action, action.resume === 'mapScript' ? 'mapScript' : 'script');
       break;
     case 'boulderDust':
       beginBoulderDust(action.boulder, action.direction);

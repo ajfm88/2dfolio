@@ -35,6 +35,8 @@ describe('TOGGLE constants', () => {
     for (const [name, index] of Object.entries(TOGGLE)) expect([name, index]).toEqual([name, pret[name]]);
     // data/maps/toggleable_objects.asm: each constant's (map, object_event place)
     const rows: Record<keyof typeof TOGGLE, [string, number]> = {
+      VICTORY_ROAD_2F_BOULDER: ['VictoryRoad2F', 13], VICTORY_ROAD_3F_BOULDER: ['VictoryRoad3F', 10], // I1 checkpoint-04a
+      MOLTRES: ['VictoryRoad2F', 6], // I1 checkpoint-04b: MOLTRES is object 6 of 2F (data/maps/objects/VictoryRoad2F.asm:35)
       PALLET_TOWN_OAK: ['PalletTown', 1], LYING_OLD_MAN: ['ViridianCity', 5], OLD_MAN_1: ['ViridianCity', 7],
       OLD_MAN_2: ['ViridianCity', 8], MUSEUM_GUY: ['PewterCity', 3], GYM_GUY: ['PewterCity', 5],
       SILPH_CO_1F_RECEPTIONIST: ['SilphCo1F', 1],
@@ -53,6 +55,7 @@ describe('TOGGLE constants', () => {
       DAISY_WALKING: ['BluesHouse', 2], TOWN_MAP: ['BluesHouse', 3], OAKS_LAB_RIVAL: ['OaksLab', 1],
       STARTER_BALL_1: ['OaksLab', 2], OAKS_LAB_OAK_1: ['OaksLab', 3], POKEDEX_1: ['OaksLab', 4],
       POKEDEX_2: ['OaksLab', 5], OAKS_LAB_OAK_2: ['OaksLab', 6], OLD_AMBER: ['Museum1F', 5],
+      VIRIDIAN_GYM_GIOVANNI: ['ViridianGym', 1], VIRIDIAN_GYM_ITEM: ['ViridianGym', 11],
       CERULEAN_BULBASAUR: ['CeruleanMelaniesHouse', 2], ROUTE_16_SNORLAX: ['Route16', 7],
       ROUTE_12_SNORLAX: ['Route12', 1],
       ROUTE_15_ITEM: ['Route15', 11],
@@ -99,6 +102,10 @@ describe('TOGGLE constants', () => {
     for (const [name, [map, object]] of Object.entries(rows)) {
       expect([name, toggleableObjectIndex(map, object)]).toEqual([name, TOGGLE[name as keyof typeof TOGGLE]]);
     }
+    // I1 checkpoint-04a: Victory Road is extracted, so its two boulder rows are in the table above, not pinned by global index.
+    expect([file.states[TOGGLE.VICTORY_ROAD_2F_BOULDER], file.states[TOGGLE.VICTORY_ROAD_3F_BOULDER]]).toEqual([
+      { map: 0xc2, object: 13, on: true }, { map: 0xc6, object: 10, on: true },
+    ]);
   });
 });
 
@@ -169,6 +176,9 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     expect(toggleableObjectList('BluesHouse')).toEqual([{ object: 1, index: 0x28 }, { object: 2, index: 0x29 }, { object: 3, index: 0x2a }]);
     expect(toggleableObjectList('PalletTown')).toEqual([{ object: 1, index: 0 }]);
     expect(toggleableObjectList('ViridianForest')).toEqual([{ object: 7, index: 0x64 }, { object: 8, index: 0x65 }, { object: 9, index: 0x66 }]);
+    expect(toggleableObjectList('ViridianGym')).toEqual([
+      { object: 1, index: TOGGLE.VIRIDIAN_GYM_GIOVANNI }, { object: 11, index: TOGGLE.VIRIDIAN_GYM_ITEM },
+    ]);
     expect(toggleableObjectList('Route1')).toEqual([]); // NoToggleData
     expect(toggleableObjectList('GameCorner')).toEqual([{ object: 11, index: 0x46 }]);
     expect(toggleableObjectList('RocketHideoutB1F')).toEqual([{ object: 6, index: 0x7d }, { object: 7, index: 0x7e }]);
@@ -189,12 +199,12 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
     ]);
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
     expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'FightingDojo', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
-      'PewterCity', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
+      'PewterCity', 'PokemonMansion1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
       'SaffronCity', 'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F',
       'SilphCo10F', 'SilphCo11F', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
-      'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'ViridianCity', 'ViridianForest', 'WardensHouse']);
+      'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'ViridianCity', 'ViridianForest', 'ViridianGym', 'WardensHouse']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(184); // G2 checkpoint-01 adds the two Dojo gift rows; H1 checkpoint-02a the thirteen Seafoam rows.
+      + toggleableObjectList('PokemonTower7F').length).toBe(207); // I1 includes Viridian Gym's two existing cartridge rows; checkpoint-04a adds Victory Road's eleven (196 → 207).
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route12')).toEqual([
@@ -386,6 +396,7 @@ describe('older saves (migration)', () => {
       'SafariZoneNorth:protein', 'SafariZoneNorth:tm_40', 'SafariZoneWest:max_potion', 'SafariZoneWest:tm_32',
       'SafariZoneWest:max_revive', 'SafariZoneWest:gold_teeth'); // New Safari item-ball rows were not legacy keys.
     arrived.push('WardensHouse:rare_candy'); // The new Warden map has no legacy hiddenObjects key.
+    arrived.push('ViridianGym:giovanni', 'ViridianGym:revive'); // The newly extracted map has no legacy hiddenObjects keys.
     arrived.push('SeafoamIslands1F:boulder1', 'SeafoamIslands1F:boulder2', 'SeafoamIslandsB1F:boulder1', 'SeafoamIslandsB1F:boulder2',
       'SeafoamIslandsB2F:boulder1', 'SeafoamIslandsB2F:boulder2', 'SeafoamIslandsB3F:boulder2', 'SeafoamIslandsB3F:boulder3',
       'SeafoamIslandsB3F:boulder5', 'SeafoamIslandsB3F:boulder6', 'SeafoamIslandsB4F:boulder1', 'SeafoamIslandsB4F:boulder2',
@@ -406,6 +417,15 @@ describe('older saves (migration)', () => {
       'SilphCo9F:rocket1', 'SilphCo9F:scientist', 'SilphCo9F:rocket2',
       'SilphCo10F:rocket', 'SilphCo10F:scientist', 'SilphCo10F:silph_worker_f', 'SilphCo10F:tm_earthquake', 'SilphCo10F:rare_candy', 'SilphCo10F:carbos',
       'SilphCo11F:giovanni', 'SilphCo11F:james', 'SilphCo11F:rocket', 'SilphCo11F:jessie'); // New Silph maps were absent from old hiddenObjects saves.
+    // H2 checkpoint-03a: the Mansion's ten item rows are new; no old save has their keys.
+    arrived.push('PokemonMansion1F:escape_rope', 'PokemonMansion1F:carbos', 'PokemonMansion2F:calcium',
+      'PokemonMansion3F:max_potion', 'PokemonMansion3F:iron', 'PokemonMansionB1F:rare_candy', 'PokemonMansionB1F:full_restore',
+      'PokemonMansionB1F:tm_blizzard', 'PokemonMansionB1F:tm_solarbeam', 'PokemonMansionB1F:secret_key');
+    // I1 checkpoint-04a: Victory Road's eleven toggle rows (1F 2, 2F 6, 3F 3) are new; no old save has their keys.
+    arrived.push('VictoryRoad1F:tm_sky_attack', 'VictoryRoad1F:rare_candy',
+      'VictoryRoad2F:moltres', 'VictoryRoad2F:tm_submission', 'VictoryRoad2F:full_heal', 'VictoryRoad2F:tm_mega_kick',
+      'VictoryRoad2F:guard_spec', 'VictoryRoad2F:boulder3', 'VictoryRoad3F:max_revive', 'VictoryRoad3F:tm_explosion',
+      'VictoryRoad3F:boulder4');
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

@@ -41,6 +41,10 @@ interface SaveFields {
   playerX: number;
   playerY: number;
   playerDirection: Direction;
+  /** wPlayerMovingDirection, set only when START was pressed during a step, and wPlayerLastStopDirection (O-62). Absent in older
+   *  saves means standing still, and stopped the way playerDirection looks. No version bump: optional fields. */
+  playerMovingDirection?: Direction;
+  playerLastStopDirection?: Direction;
   bag: { id: string; count: number }[];
   money: number;
   /** wPlayerCoins; optional for saves made before D4 checkpoint-01, with no version bump. */
@@ -205,6 +209,8 @@ export function saveGame(
   townVisitedFlags = 0,
   standingOnWarp = false,
   fossilMon = 0,
+  playerMovingDirection: Direction | null = null,
+  playerLastStopDirection: Direction | null = null,
 ): void {
   const data: SaveDataV2 = {
     version: SAVE_VERSION,
@@ -212,6 +218,8 @@ export function saveGame(
     playerX,
     playerY,
     playerDirection,
+    playerMovingDirection: playerMovingDirection ?? undefined,
+    playerLastStopDirection: playerLastStopDirection ?? undefined,
     party: party.map(serializePokemon),
     bag: bag.items.map(i => ({ id: i.id, count: i.count })),
     money,

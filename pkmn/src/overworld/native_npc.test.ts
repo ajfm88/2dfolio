@@ -58,6 +58,21 @@ describe('native in-step NPC map and movement state', () => {
     expect(walk.facing).toBe('left');
     expect(guy().movement.movement2).toBe('down'); // reload reconstructs object bytes
   });
+  it('draws a turn in place one update after it is stored, and a step that starts at once', async () => {
+    // UpdateSpriteImage runs in CheckSpriteAvailability, before the try, and in TryWalking only when CanWalkOntoTile allows it.
+    const drawnRow = (npc: Npc): unknown => { npc.render(96, 100); return vi.mocked(drawSprite).mock.lastCall?.[2]; };
+    const turner = new Npc({ id: 'guide', sprite: 'youngster', x: 10, y: 10, movement: 'stay', dialogue: '' });
+    await turner.load();
+    turner.update({ ...ctx(), random: () => 0x40 }); // up
+    expect([turner.direction, turner.movement.status, drawnRow(turner)]).toEqual(['up', 'resting', 0]);
+    turner.update({ ...ctx(), random: () => 0x40 });
+    expect([turner.direction, drawnRow(turner)]).toEqual(['up', 16]);
+    const walker = new Npc({ id: 'guide', sprite: 'youngster', x: 10, y: 10, movement: 'walk', dialogue: '' });
+    await walker.load();
+    walker.update({ ...ctx(), random: () => 0x40 });
+    expect([walker.direction, walker.movement.status]).toEqual(['up', 'moving']);
+    expect(drawnRow(walker)).toBe(16);
+  });
   it.each(['ready', 'resting'] as const)('screen X 0x40 placement has %s timing in actual NPC rendering', async status => {
     const npc = guy(35, 16); await npc.load();
     Reflect.set(npc.movement, 'status', status); Reflect.set(npc.movement, 'delay', 19);

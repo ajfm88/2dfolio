@@ -6,11 +6,11 @@ import type { TextProgramsFile } from '../rom/extractors/text_programs';
 const data = JSON.parse(readFileSync(resolve(__dirname, '../../data/text_programs.json'), 'utf8')) as TextProgramsFile;
 
 describe('current map text-pointer bridge (A5b4)', () => {
-  it('resolves all 198 current maps, plus both source-selected alternate tables', () => {
+  it('resolves all 210 current maps, plus both source-selected alternate tables', () => {
     const maps = readdirSync(resolve(__dirname, '../../data/maps')).map(name => name.replace(/\.json$/, ''));
-    expect(maps).toHaveLength(198); // H2 checkpoint-02 adds the four Lab maps.
+    expect(maps).toHaveLength(210); // I1 checkpoint-04a adds the three Victory Road floors.
     // UndergroundPathNorthSouth_TextPointers is `def_text_pointers` with only `text_end` (no texts), so no table is extracted for it.
-    const noTextTable = ['UndergroundPathNorthSouth', 'UndergroundPathWestEast'];
+    const noTextTable = ['UndergroundPathNorthSouth', 'UndergroundPathWestEast', 'IndigoPlateau'];
     for (const map of maps.filter(name => !noTextTable.includes(name))) expect(data.textPointers[mapTextTable(map)], map).toBeDefined();
     expect(data.textPointers[mapTextTable('UndergroundPathNorthSouth')]).toBeUndefined();
     for (const map of ['OaksLab', 'ViridianMart']) expect(data.textPointers[mapTextTable(map, true)]).toBeDefined();

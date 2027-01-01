@@ -1,0 +1,70 @@
+{
+  "name": "Route22Gate",
+  "width": 5,
+  "height": 4,
+  "tileset": "GATE",
+  "connections": [],
+  "blocks": [
+    3,
+    46,
+    40,
+    47,
+    3,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    44,
+    4,
+    45,
+    0
+  ],
+  "borderBlock": 10,
+  "warps": [
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "Route22",
+      "destWarpId": 0
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "destMap": "Route22",
+      "destWarpId": 0
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "Route23",
+      "destWarpId": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "destMap": "Route23",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "guard",
+      "sprite": "guard",
+      "x": 6,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "",
+      "direction": "left"
+    }
+  ]
+}

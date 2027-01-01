@@ -8,8 +8,9 @@ import { speciesDisplayName } from '../battle/data';
 import { stopMusic, playMusic } from '../audio';
 import { setNoMapMusic } from '../audio/audio_flags';
 import { setJoyIgnore } from '../input/joy_ignore';
+import { clearFlag, setFlag } from '../events';
 import { displayTextID } from './text_handlers';
-import { TOGGLE } from '../overworld/toggleable_objects';
+import { TOGGLE, showObject } from '../overworld/toggleable_objects';
 import { VIRIDIAN_CITY, ViridianScript } from './viridian_city';
 
 export const LAB_GUARD_PROGRAM = 'OaksLabOakDontGoAwayYetText.Text';
@@ -201,6 +202,13 @@ export function buildOaksLabPokedexScript(
     { type: 'setFlag', flag: 'GOT_POKEDEX', hide: [TOGGLE.POKEDEX_1, TOGGLE.POKEDEX_2, TOGGLE.LYING_OLD_MAN], show: [TOGGLE.OLD_MAN_2] },
     { type: 'setMapScript', map: VIRIDIAN_CITY, state: ViridianScript.AFTER_POKEDEX },
     { type: 'setFlag', flag: 'OAK_GOT_PARCEL' }, rivalMusic,
-    { type: 'moveNpc', npcId: 'rival', path: rivalExitPath, spriteIndex: 1 }, { type: 'hideNpc', npcId: 'rival' }, mapMusic, mask('none'),
+    { type: 'moveNpc', npcId: 'rival', path: rivalExitPath, spriteIndex: 1 }, { type: 'hideNpc', npcId: 'rival' }, mapMusic,
+    { type: 'callback', fn: () => {
+      setFlag('1ST_ROUTE22_RIVAL_BATTLE');
+      clearFlag('2ND_ROUTE22_RIVAL_BATTLE');
+      setFlag('ROUTE22_RIVAL_WANTS_BATTLE');
+      showObject(TOGGLE.ROUTE_22_RIVAL_1);
+      setJoyIgnore('none');
+    } },
   ];
 }

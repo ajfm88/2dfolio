@@ -215,13 +215,13 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 | ID | Slice | Verify |
 |---|---|---|
 | H1 ✅ | **Sea routes + Seafoam** (done 2026-12-29, DECISIONS #228; plan: note 414, DECISIONS #226; 01 the sea routes and the Summer Beach House, 02 the five floors, the holes and the fall, 03 the current and Articuno, 04 the walkthrough) — Routes 19-20 (Surf south from Fuchsia), swimmers; the Summer Beach House (its surfing minigame is J2's); Seafoam Islands all floors, Strength boulder puzzles, Articuno | Surf south; push boulders; battle/catch Articuno |
-| H2 ⬜ | **Cinnabar** (planned 2026-12-29; plan: note 428, DECISIONS #229; 01 the island and the seams, 02 the Lab, 03 Pokémon Mansion, 04 Blaine's Gym, 05 the walkthrough) — Route 21, Cinnabar Island + buildings, Pokemon Mansion (4 floors, switch puzzles, Secret Key), Blaine (Volcano Badge + TM38), Fossil Lab (revival) | find Secret Key; beat Blaine; revive fossil |
+| H2 ✅ | **Cinnabar** (done 2026-12-30, DECISIONS #231; plan: note 428, DECISIONS #229; 01 the island and the seams, 02 the Lab, 03 Pokémon Mansion, 04 Blaine's Gym, 05 the walkthrough) — Route 21, Cinnabar Island + buildings, Pokemon Mansion (4 floors, switch puzzles, Secret Key), Blaine (Volcano Badge + TM38), Fossil Lab (revival) | find Secret Key; beat Blaine; revive fossil |
 
 ## Phase I — Victory Road + Champion (2 slices)
 
 | ID | Slice | Verify |
 |---|---|---|
-| I1 ⬜ | **Victory Road** — Viridian Gym (Giovanni, Earth Badge + TM27), Route 22 (real Rival battle) + Route22Gate, Route 23 (8 badge gates), Victory Road 1F-3F + Moltres | beat Giovanni → 8th badge; pass gates; catch Moltres |
+| I1 ⬜ | **Victory Road** (planned 2026-12-30: note 442, DECISIONS #232; 01 Viridian Gym, 02 Route 22's rival, 03 the gate, Route 23 and Indigo Plateau outdoors, 04a Victory Road's floors, 04b the hole and MOLTRES, 05 the walkthrough) — Viridian Gym (Giovanni, Earth Badge + TM27), Route 22 (real Rival battle) + Route22Gate, Route 23 (8 badge gates), Victory Road 1F-3F + Moltres | beat Giovanni → 8th badge; pass gates; catch Moltres |
 | I2 ⬜ | **Elite Four + Champion** — Lorelei, Bruno, Agatha, Lance (continuous gauntlet, no Pokecenter); Champion Rival; Hall of Fame + credits | beat all four + Champion → credits → THE END |
 
 ## Phase J — Postgame + Polish (2 slices)

@@ -73,7 +73,7 @@ export function captureTransitionScene(
     capture(slot, npc);
   }
   // Missing ROM objects are hidden ($ff), unlike unused zero-filled slots past
-  // the object count. In particular Route22's unimplemented rivals still exist.
+  // the object count. Route22's rivals remain map objects while their toggles are off.
   for (let slot = 1; slot <= objectCount; slot++) {
     if (!slots.has(slot)) slots.set(slot, { slot, occupied: true, visible: false });
   }

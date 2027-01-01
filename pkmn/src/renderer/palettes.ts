@@ -124,6 +124,7 @@ const MAP_PALETTE: Record<string, string> = {
   ViridianMart: 'VIRIDIAN',
   ViridianSchoolHouse: 'VIRIDIAN',
   ViridianNicknameHouse: 'VIRIDIAN',
+  ViridianGym: 'VIRIDIAN',
 
   // Pewter City area
   PewterCity: 'PEWTER',
@@ -174,12 +175,18 @@ const MAP_PALETTE: Record<string, string> = {
   WardensHouse: 'FUCHSIA',
   // H2 checkpoint-01: the island and both buildings inherit Cinnabar's palette.
   CinnabarIsland: 'CINNABAR',
+  CinnabarGym: 'CINNABAR',
   CinnabarPokecenter: 'CINNABAR',
   CinnabarMart: 'CINNABAR',
   CinnabarLab: 'CINNABAR',
   CinnabarLabTradeRoom: 'CINNABAR',
   CinnabarLabMetronomeRoom: 'CINNABAR',
   CinnabarLabFossilRoom: 'CINNABAR',
+  // H2 checkpoint-03a: the indoor palette is wLastMap's, the island's (engine/gfx/palettes.asm SetPal_Overworld).
+  PokemonMansion1F: 'CINNABAR',
+  PokemonMansion2F: 'CINNABAR',
+  PokemonMansion3F: 'CINNABAR',
+  PokemonMansionB1F: 'CINNABAR',
   // G1 checkpoint-01: the four buildings inherit Saffron City's palette.
   SaffronCity: 'SAFFRON',
   SaffronPokecenter: 'SAFFRON',
@@ -298,6 +305,13 @@ const MAP_PALETTE: Record<string, string> = {
   SeafoamIslandsB3F: 'CAVE',
   SeafoamIslandsB4F: 'CAVE',
   Route24: 'ROUTE',
+  Route22Gate: 'ROUTE',
+  Route23: 'ROUTE',
+  IndigoPlateau: 'INDIGO',
+  // I1 checkpoint-04a: the three Victory Road floors (CAVERN, data/maps/headers/VictoryRoad*.asm).
+  VictoryRoad1F: 'CAVE',
+  VictoryRoad2F: 'CAVE',
+  VictoryRoad3F: 'CAVE',
   Route25: 'ROUTE',
   BillsHouse: 'ROUTE',
   MtMoon1F: 'CAVE',

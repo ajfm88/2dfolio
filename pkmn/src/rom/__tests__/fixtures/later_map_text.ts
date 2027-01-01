@@ -31,8 +31,12 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
     ['BattleText', 'EndBattleText', 'AfterBattleText'].flatMap(text => [`Route21${who}${text}`, `_Route21${who}${text}`])),
   // H1 checkpoint-01: every Route19, Route20 and SummerBeachHouse symbol root and far child.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:Route19|Route20|SummerBeachHouse)/.test(label)).map(([label]) => label),
-  // H2 checkpoint-01: the island and its two buildings; checkpoint-02: the Lab, its rooms and fossil routine.
-  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:CinnabarIsland|CinnabarPokecenter|CinnabarMart|CinnabarLab|GiveFossilToCinnabarLab)/.test(label)).map(([label]) => label),
+  // H2 checkpoint-01: the island and its two buildings; checkpoint-02: the Lab, its rooms and fossil routine; checkpoint-03a: the Mansion's roots and far children; checkpoint-04: the Gym and its quiz.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:CinnabarIsland|CinnabarPokecenter|CinnabarMart|CinnabarLab|GiveFossilToCinnabarLab|PokemonMansion|CinnabarGym|CinnabarQuiz|ViridianGym)/.test(label)).map(([label]) => label),
+  // I1 checkpoint-03: Route 22 Gate, Route 23 and Plateau HQ; the statue labels predate this slice.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:Route22Gate|Route23|IndigoPlateauHQ)/.test(label)).map(([label]) => label),
+  // I1 checkpoint-04a: Victory Road's 34 trainer texts, each root and far child (the items use PickUpItemText, the boulders BoulderText).
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?VictoryRoad[123]F.*BattleText$/.test(label)).map(([label]) => label),
   // H1 checkpoint-02a: B4F's ARTICUNO battle text and its two signs, each root and far child. The floors' boulder texts are BOULDER_TEXT_PROGRAMS.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SeafoamIslandsB4F/.test(label)).map(([label]) => label),
   // C1 checkpoint-03: Vermilion City's Beauty, Gamblers, Sailors and Machop texts (text_far roots and their children), the
@@ -739,6 +743,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'Route19_TextPointers', 'Route20_TextPointers', 'SummerBeachHouse_TextPointers',
   'CinnabarIsland_TextPointers', 'CinnabarPokecenter_TextPointers', 'CinnabarMart_TextPointers',
   'CinnabarLab_TextPointers', 'CinnabarLabTradeRoom_TextPointers', 'CinnabarLabMetronomeRoom_TextPointers', 'CinnabarLabFossilRoom_TextPointers',
+  // H2 checkpoint-04: Blaine's Gym.
+  'CinnabarGym_TextPointers', 'ViridianGym_TextPointers',
+  // H2 checkpoint-03a: the four Mansion floors' tables.
+  'PokemonMansion1F_TextPointers', 'PokemonMansion2F_TextPointers', 'PokemonMansion3F_TextPointers', 'PokemonMansionB1F_TextPointers',
   'VermilionCity_TextPointers', 'VermilionGym_TextPointers', 'VermilionPokecenter_TextPointers', 'VermilionMart_TextPointers',
   'VermilionDock_TextPointers', 'SSAnne1F_TextPointers', 'SSAnne1FRooms_TextPointers', 'SSAnneB1F_TextPointers',
   'SSAnneB1FRooms_TextPointers', 'SSAnneKitchen_TextPointers', 'SSAnne2F_TextPointers', 'SSAnne2FRooms_TextPointers',
@@ -781,7 +789,10 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SilphCoElevator_TextPointers', 'CopycatsHouse1F_TextPointers', 'CopycatsHouse2F_TextPointers', 'FightingDojo_TextPointers', 'SaffronGym_TextPointers',
   // H1 checkpoint-02a: the five Seafoam floors' tables (the floors' BoulderText calls are the shared field text).
   'SeafoamIslands1F_TextPointers', 'SeafoamIslandsB1F_TextPointers', 'SeafoamIslandsB2F_TextPointers',
-  'SeafoamIslandsB3F_TextPointers', 'SeafoamIslandsB4F_TextPointers'];
+  'SeafoamIslandsB3F_TextPointers', 'SeafoamIslandsB4F_TextPointers',
+  'Route22Gate_TextPointers', 'Route23_TextPointers',
+  // I1 checkpoint-04a: Victory Road's three floors.
+  'VictoryRoad1F_TextPointers', 'VictoryRoad2F_TextPointers', 'VictoryRoad3F_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

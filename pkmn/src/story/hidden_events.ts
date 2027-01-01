@@ -14,6 +14,8 @@ import { displayTextID, getTextHandler } from './text_handlers';
 import type { TextHandlerContext } from './text_handlers';
 import { gameCornerHiddenEventScript } from './game_corner';
 import { vermilionGymTrashCanText } from './vermilion_gym_trash';
+import { MANSION_SWITCHES, mansionSwitchScript } from './pokemon_mansion';
+import { cinnabarQuizScript } from './cinnabar_gym';
 import { POKEDEX_ORDER } from '../battle/battle_state';
 
 const print = (program: string): ScriptCommand => ({ type: 'printText', program });
@@ -206,6 +208,14 @@ function buildRoute15GateLeftBinocularsScript(): ScriptCommand[] {
 export function getHiddenEventScript(scriptId: string, ctx?: TextHandlerContext, argument?: number): ScriptCommand[] | null {
   if (scriptId === 'HIDDEN_COINS' || scriptId === 'START_SLOT_MACHINE')
     return gameCornerHiddenEventScript(scriptId, ctx, argument);
+  if (MANSION_SWITCHES.has(scriptId)) {
+    if (!ctx) throw new Error(`${scriptId} needs the text context`);
+    return mansionSwitchScript(scriptId, ctx);
+  }
+  if (scriptId === 'CINNABAR_QUIZ') {
+    if (!ctx || argument === undefined) throw new Error('the Cinnabar quiz needs the text context and its argument');
+    return cinnabarQuizScript(ctx, argument);
+  }
   if (scriptId === 'BILLS_HOUSE_PC') {
     if (!ctx || ctx.facing !== 'up') return null;
     if (ctx.hasFlag('LEFT_BILLS_HOUSE_AFTER_HELPING')) return buildBillsHousePokemonListScript();
@@ -302,6 +312,12 @@ export function interactionDisplay(
       return displayTextID([{ type: 'printText', box: 'new',
         program: shelf.tileset === 'MANSION' && shelf.tileTwoAbove === 0x38
           ? 'DiglettSculptureText' : 'PokemonBooksText' }]);
+    case 'CINNABAR_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_7') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'CINNABAR ISLAND', gymLeaderName: 'BLAINE' } }]);
+    case 'VIRIDIAN_GYM_STATUES':
+      return displayTextID([{ type: 'printText', box: 'keep', program: ctx.hasFlag('BADGE_8') ? 'GymStatueText2' : 'GymStatueText1',
+        bindings: { gymCityName: 'VIRIDIAN CITY', gymLeaderName: 'GIOVANNI' } }]);
     case 'INDIGO_PLATEAU_STATUES':
       // bit 0 of wXCoord: odd prints Text2, even prints Text3.
       return displayTextID([

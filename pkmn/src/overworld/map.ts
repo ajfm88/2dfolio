@@ -217,10 +217,10 @@ export class GameMap {
   private connectedMaps: LoadedConnection[] = [];
   private tilePatternUrl = '';
   private spinnerMap: SpinnerMapData | null = null;
-  private spinnerFacilityTransfers: SpinnerData['facility'] | null = null;
+  private spinnerTransfers: SpinnerData['facility'] | null = null;
   private spinnerFacingDirections: number[] = [];
   private spinnerAnimationTiles: Uint8Array[] = [];
-  private spinnerFacilityTiles = new Map<number, Uint8Array>();
+  private spinnerTilesetTiles = new Map<number, Uint8Array>();
   private tileAnimationFlags = 0;
   get hasTileAnimation(): boolean { return this.tileAnimationFlags !== 0; }
   /** wOverworldMap replacements for this load, including connected-edge coordinates. */
@@ -228,15 +228,15 @@ export class GameMap {
   private viewRedraw: { left: number; top: number; cells: number[] } | null = null;
 
   async load(mapName: string): Promise<void> {
-    // Only spinner maps can leave cached facility overrides behind. Keep this
+    // Only spinner maps can leave cached arrow overrides behind. Keep this
     // outside the ordinary map path so callers that stub the renderer for
     // unrelated maps do not need spinner-specific exports.
-    if (this.spinnerFacilityTransfers && this.tilePatternUrl) setSpinnerTilePixels(this.tilePatternUrl, []);
+    if (this.spinnerTransfers && this.tilePatternUrl) setSpinnerTilePixels(this.tilePatternUrl, []);
     this.spinnerMap = null;
-    this.spinnerFacilityTransfers = null;
+    this.spinnerTransfers = null;
     this.spinnerFacingDirections = [];
     this.spinnerAnimationTiles = [];
-    this.spinnerFacilityTiles.clear();
+    this.spinnerTilesetTiles.clear();
 
     // Load collision data (once)
     if (!collisionData) {
@@ -274,18 +274,20 @@ export class GameMap {
     this.tileset = await loadTileset(this.tilePatternUrl);
     this.tilesetTransparent = await loadTilesetTransparent(this.tilePatternUrl);
     this.resetTilePatternPixels();
-    if (mapName === 'RocketHideoutB2F' || mapName === 'RocketHideoutB3F') {
+    if (mapName === 'RocketHideoutB2F' || mapName === 'RocketHideoutB3F' || mapName === 'ViridianGym') {
       const data = await loadSpinnerAssets();
-      const [animated, facility] = await Promise.all([
+      const [animated, tileset] = await Promise.all([
         getRawImageData('/gfx/overworld/spinners.png'),
         getRawImageData(this.tilePatternUrl),
       ]);
-      this.spinnerMap = data.maps[mapName];
-      this.spinnerFacilityTransfers = data.facility;
+      const spinnerMapName = mapName as keyof SpinnerData['maps'];
+      const transfers = mapName === 'ViridianGym' ? data.gym : data.facility;
+      this.spinnerMap = data.maps[spinnerMapName];
+      this.spinnerTransfers = transfers;
       this.spinnerFacingDirections = data.facingDirections;
       this.spinnerAnimationTiles = Array.from({ length: 4 }, (_, tile) => tileBytesFromGrayscale(animated, tile));
-      this.spinnerFacilityTiles = new Map(data.facility.slice(4).map(transfer =>
-        [transfer.destinationTile, tileBytesFromGrayscale(facility, transfer.destinationTile)]));
+      this.spinnerTilesetTiles = new Map(transfers.slice(4).map(transfer =>
+        [transfer.destinationTile, tileBytesFromGrayscale(tileset, transfer.destinationTile)]));
     }
     if (tilesetId === 'POKECENTER') await preloadHealingMachineGraphics();
 
@@ -318,7 +320,7 @@ export class GameMap {
   }
 
   private resetTilePatternPixels(): void {
-    if (this.spinnerFacilityTransfers) setSpinnerTilePixels(this.tilePatternUrl, []);
+    if (this.spinnerTransfers) setSpinnerTilePixels(this.tilePatternUrl, []);
     const raw = getLoadedRawImageData(this.tilePatternUrl);
     const flower = tileBytesFromGrayscale(raw, 0x03);
     const water = tileBytesFromGrayscale(raw, 0x14);
@@ -335,16 +337,16 @@ export class GameMap {
 
   getSpinnerFacingDirections(): readonly number[] { return this.spinnerFacingDirections; }
 
-  /** LoadSpinnerArrowTiles: transfer one of the ROM's four-tile facility tables. */
+  /** LoadSpinnerArrowTiles: transfer one of the ROM's four-tile facility or Gym tables. */
   loadSpinnerArrowTiles(index: number): void {
-    const transfers = this.spinnerFacilityTransfers;
+    const transfers = this.spinnerTransfers;
     if (!transfers) return;
     const tableStart = index & 1 ? 0 : 4;
     const tiles = transfers.slice(tableStart, tableStart + 4).map(transfer => {
       const bytes = transfer.animatedTile === null
-        ? this.spinnerFacilityTiles.get(transfer.destinationTile)
+        ? this.spinnerTilesetTiles.get(transfer.destinationTile)
         : this.spinnerAnimationTiles[transfer.animatedTile];
-      if (!bytes) throw new Error(`missing facility spinner tile ${transfer.destinationTile}`);
+      if (!bytes) throw new Error(`missing spinner tile ${transfer.destinationTile}`);
       return { tileId: transfer.destinationTile, bytes };
     });
     setSpinnerTilePixels(this.tilePatternUrl, tiles);

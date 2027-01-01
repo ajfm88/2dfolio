@@ -2,12 +2,12 @@
 import { BinaryReader } from '../binary_reader';
 import {
   FACILITY_SPINNER_ARROWS, GYM_SPINNER_ARROWS, ROCKET_HIDEOUT_B2F_SPINNER_ROWS,
-  ROCKET_HIDEOUT_B3F_SPINNER_ROWS, SPINNER_ARROW_ANIM_TILES,
+  ROCKET_HIDEOUT_B3F_SPINNER_ROWS, SPINNER_ARROW_ANIM_TILES, VIRIDIAN_GYM_SPINNER_ROWS,
   SPINNER_PLAYER_FACING_DIRECTIONS,
 } from '../rom_offsets';
 
 const SCRIPT_BANK = 0x11;
-const MAP_ROWS = { RocketHideoutB2F: 43, RocketHideoutB3F: 16 } as const;
+const MAP_ROWS = { RocketHideoutB2F: 43, RocketHideoutB3F: 16, ViridianGym: 12 } as const;
 const SPINNER_TILE_COUNT = 4;
 const SPINNER_TRANSFER_COUNT = 8;
 const ANIMATED_TILES_BYTES = SPINNER_TILE_COUNT * 16;
@@ -16,7 +16,7 @@ export interface SpinnerArrowRow {
   /** Player map-step coordinates. dbmapcoord stores y before x. */
   x: number;
   y: number;
-  /** CPU address of the shared RLE list in bank $11. */
+  /** CPU address of the RLE list in this map's script bank. */
   movementPointer: number;
 }
 
@@ -44,9 +44,9 @@ export interface SpinnerData {
   facingDirections: number[];
 }
 
-function readMovementList(rom: BinaryReader, pointer: number): number[] {
+function readMovementList(rom: BinaryReader, pointer: number, bank: number): number[] {
   const list: number[] = [];
-  let offset = rom.resolvePointer(SCRIPT_BANK, pointer);
+  let offset = rom.resolvePointer(bank, pointer);
   for (let pair = 0; pair < 128; pair++) {
     const direction = rom.readByte(offset++);
     if (direction === 0xff) return [...list, 0xff];
@@ -58,7 +58,7 @@ function readMovementList(rom: BinaryReader, pointer: number): number[] {
 }
 
 function readMapSpinnerData(
-  rom: BinaryReader, map: keyof typeof MAP_ROWS, tableOffset: number,
+  rom: BinaryReader, map: keyof typeof MAP_ROWS, tableOffset: number, bank: number,
 ): SpinnerMapData {
   const arrows: SpinnerArrowRow[] = [];
   const movementLists: Record<string, number[]> = {};
@@ -75,7 +75,7 @@ function readMapSpinnerData(
     offset += 2;
     arrows.push({ x, y, movementPointer });
     const key = movementPointer.toString(16).toUpperCase().padStart(4, '0');
-    movementLists[key] ??= readMovementList(rom, movementPointer);
+    movementLists[key] ??= readMovementList(rom, movementPointer, bank);
   }
   throw new Error(`${map}: spinner coordinate table has no $ff sentinel`);
 }
@@ -105,8 +105,9 @@ export function extractSpinnerArrowTileBytes(rom: BinaryReader): Uint8Array {
 export function extractSpinnerData(rom: BinaryReader): SpinnerData {
   return {
     maps: {
-      RocketHideoutB2F: readMapSpinnerData(rom, 'RocketHideoutB2F', ROCKET_HIDEOUT_B2F_SPINNER_ROWS),
-      RocketHideoutB3F: readMapSpinnerData(rom, 'RocketHideoutB3F', ROCKET_HIDEOUT_B3F_SPINNER_ROWS),
+      RocketHideoutB2F: readMapSpinnerData(rom, 'RocketHideoutB2F', ROCKET_HIDEOUT_B2F_SPINNER_ROWS, SCRIPT_BANK),
+      RocketHideoutB3F: readMapSpinnerData(rom, 'RocketHideoutB3F', ROCKET_HIDEOUT_B3F_SPINNER_ROWS, SCRIPT_BANK),
+      ViridianGym: readMapSpinnerData(rom, 'ViridianGym', VIRIDIAN_GYM_SPINNER_ROWS, 0x1d),
     },
     facility: readTransferTable(rom, FACILITY_SPINNER_ARROWS),
     gym: readTransferTable(rom, GYM_SPINNER_ARROWS),

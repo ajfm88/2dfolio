@@ -109,3 +109,10 @@ export function finishBoulderPushDust(boulder: Npc): void {
   finishBoulderDust();
   setSpriteIndex(boulderSpriteIndex); // push_boulder.asm:98-99: hSpriteIndex is the pushed boulder's slot at the dust's end
 }
+
+/** The boulder TryPushingBoulder left in hSpriteIndex: slot 1 is npcs[0]. Slot 0 is the player, and a slot past this
+ *  map's objects is no boulder here (the Warden's House leaves its slot set, and nothing reads it there). */
+export function pushedBoulder(npcs: readonly Npc[]): Npc | undefined {
+  const slot = getSpriteIndex();
+  return slot >= 1 && slot <= npcs.length ? npcs[slot - 1] : undefined;
+}

@@ -22,12 +22,15 @@ exports[`checkpoint-08b executable retirement manifests > keeps every surviving 
   "main.ts imports meetMusicFor",
   "menus/status_screen.ts calls expToNextLevel",
   "menus/status_screen.ts imports expToNextLevel",
+  "overworld/route22.ts imports RIVAL_STARTER",
   "script/script_controller.ts calls initExperience",
   "script/script_controller.ts imports initExperience",
   "story/cerulean_city.ts calls meetMusicFor",
   "story/cerulean_city.ts imports meetMusicFor",
   "story/cerulean_gym.ts calls meetMusicFor",
   "story/cerulean_gym.ts imports meetMusicFor",
+  "story/cinnabar_gym.ts calls meetMusicFor",
+  "story/cinnabar_gym.ts imports meetMusicFor",
   "story/game_corner.ts calls meetMusicFor",
   "story/game_corner.ts imports meetMusicFor",
   "story/mt_moon_b2f.ts calls meetMusicFor",
@@ -40,5 +43,7 @@ exports[`checkpoint-08b executable retirement manifests > keeps every surviving 
   "story/standing_pokemon.ts imports meetMusicFor",
   "story/vermilion_gym.ts calls meetMusicFor",
   "story/vermilion_gym.ts imports meetMusicFor",
+  "story/viridian_gym.ts calls meetMusicFor",
+  "story/viridian_gym.ts imports meetMusicFor",
 ]
 `;

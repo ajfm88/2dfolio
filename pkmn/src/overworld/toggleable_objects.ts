@@ -59,6 +59,8 @@ export const TOGGLE = {
   POKEDEX_1: 0x2e,
   POKEDEX_2: 0x2f,
   OAKS_LAB_OAK_2: 0x30,
+  VIRIDIAN_GYM_GIOVANNI: 0x31,
+  VIRIDIAN_GYM_ITEM: 0x32,
   OLD_AMBER: 0x33,
   CERULEAN_BULBASAUR: 0x34,
   MT_MOON_B2F_JESSIE: 0x6d,
@@ -98,6 +100,10 @@ export const TOGGLE = {
   SEAFOAM_ISLANDS_B4F_BOULDER_1: 0xe9,
   SEAFOAM_ISLANDS_B4F_BOULDER_2: 0xea,
   ARTICUNO: 0xeb,
+  // I1 checkpoint-04b: MOLTRES on 2F (constants/toggle_constants.asm:178, marked X: no script names it; wToggleableObjectList does).
+  MOLTRES: 0x5b,
+  VICTORY_ROAD_2F_BOULDER: 0x60,
+  VICTORY_ROAD_3F_BOULDER: 0x7c,
 } as const;
 
 /** wToggleableObjectFlags: `flag_array $100` (ram/wram.asm), one bit per global toggle index. */
@@ -242,7 +248,7 @@ export const LEGACY_HIDDEN_OBJECT_TOGGLES: Readonly<Record<string, number>> = {
   'PewterCity:youngster': TOGGLE.GYM_GUY,
   'Route2:moon_stone': 0x1a,
   'Route2:hp_up': 0x1b,
-  'Route22:rival1': TOGGLE.ROUTE_22_RIVAL_1, // PewterGym's hide; the object itself arrives in checkpoint-04
+  'Route22:rival1': TOGGLE.ROUTE_22_RIVAL_1, // PewterGym hides this map object until Oak's Lab turns it on.
   'BluesHouse:daisy': TOGGLE.DAISY_SITTING,
   'BluesHouse:town_map': TOGGLE.TOWN_MAP,
   'OaksLab:rival': TOGGLE.OAKS_LAB_RIVAL,

@@ -32,6 +32,8 @@ export const SLOT_MACHINE_PALETTES = symToOffset(0x1c, 0x6af9 + 0x1a * 8); // PA
 // D4 checkpoint-05: Rocket Hideout spinner scripts and arrow graphics (bank $11).
 export const ROCKET_HIDEOUT_B2F_SPINNER_ROWS = symToOffset(0x11, 0x4f0d);
 export const ROCKET_HIDEOUT_B3F_SPINNER_ROWS = symToOffset(0x11, 0x530b);
+// I1 checkpoint-01: Viridian Gym's arrow table and movement lists are in bank $1D.
+export const VIRIDIAN_GYM_SPINNER_ROWS = symToOffset(0x1d, 0x4153);
 export const FACILITY_SPINNER_ARROWS = symToOffset(0x11, 0x50c3);
 export const GYM_SPINNER_ARROWS = symToOffset(0x11, 0x50f3);
 export const SPINNER_PLAYER_FACING_DIRECTIONS = symToOffset(0x11, 0x5123);
@@ -516,6 +518,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   FuchsiaGym: { offset: symToOffset(0x1d, 0x4c7d), bank: 0x1d, count: 11 },
   // G2 checkpoint-02 (scripts/SaffronGym.asm).
   SaffronGym: { offset: symToOffset(0x17, 0x4fa1), bank: 0x17, count: 12 },
+  // H2 checkpoint-04 (scripts/CinnabarGym.asm).
+  CinnabarGym: { offset: symToOffset(0x1d, 0x50ab), bank: 0x1d, count: 12 },
   // F2 checkpoint-03 (scripts/WardensHouse.asm).
   WardensHouse: { offset: symToOffset(0x1d, 0x4911), bank: 0x1d, count: 5 },
   Route16: { offset: symToOffset(0x16, 0x5855), bank: 0x16, count: 11 },
@@ -561,6 +565,11 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   CinnabarLabTradeRoom: { offset: symToOffset(0x1d, 0x549f), bank: 0x1d, count: 3 },
   CinnabarLabMetronomeRoom: { offset: symToOffset(0x1d, 0x5505), bank: 0x1d, count: 5 },
   CinnabarLabFossilRoom: { offset: symToOffset(0x1d, 0x55af), bank: 0x1d, count: 2 },
+  // H2 checkpoint-03a (the four Mansion floors' TextPointers tables).
+  PokemonMansion1F: { offset: symToOffset(0x11, 0x43cd), bank: 0x11, count: 4 },
+  PokemonMansion2F: { offset: symToOffset(0x14, 0x6076), bank: 0x14, count: 5 },
+  PokemonMansion3F: { offset: symToOffset(0x14, 0x62b3), bank: 0x14, count: 6 },
+  PokemonMansionB1F: { offset: symToOffset(0x14, 0x645f), bank: 0x14, count: 9 },
   // G1 checkpoint-01 (Saffron City and four ordinary buildings).
   SaffronCity: { offset: symToOffset(0x14, 0x4c03), bank: 0x14, count: 25 },
   SaffronPokecenter: { offset: symToOffset(0x17, 0x5431), bank: 0x17, count: 5 },
@@ -610,6 +619,13 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   SeafoamIslandsB3F: { offset: symToOffset(0x11, 0x6909), bank: 0x11, count: 6 },
   SeafoamIslandsB4F: { offset: symToOffset(0x11, 0x6aee), bank: 0x11, count: 5 },
   Route24: { offset: symToOffset(0x14, 0x5404), bank: 0x14, count: 9 },
+  // I1 checkpoint-03 (scripts/Route22Gate.asm, Route23.asm).
+  Route22Gate: { offset: symToOffset(0x07, 0x5fef), bank: 0x07, count: 1 },
+  Route23: { offset: symToOffset(0x14, 0x52b0), bank: 0x14, count: 8 },
+  // I1 checkpoint-04a (scripts/VictoryRoad1F.asm, 2F.asm, 3F.asm).
+  VictoryRoad1F: { offset: symToOffset(0x17, 0x5971), bank: 0x17, count: 7 },
+  VictoryRoad2F: { offset: symToOffset(0x14, 0x585d), bank: 0x14, count: 13 },
+  VictoryRoad3F: { offset: symToOffset(0x11, 0x4ac4), bank: 0x11, count: 10 },
   Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
   BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },
   MtMoon1F: { offset: symToOffset(0x12, 0x5978), bank: 0x12, count: 14 },
@@ -627,6 +643,8 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   ViridianPokecenter:  { offset: symToOffset(0x11, 0x4263), bank: 0x11, count: 5 },
   ViridianMart:        { offset: symToOffset(0x07, 0x4d0d), bank: 0x07, count: 2 },
   ViridianSchoolHouse: { offset: symToOffset(0x07, 0x4d7d), bank: 0x07, count: 3 },
+  // I1 checkpoint-01 (scripts/ViridianGym.asm).
+  ViridianGym: { offset: symToOffset(0x1d, 0x4229), bank: 0x1d, count: 14 },
   ViridianNicknameHouse: { offset: symToOffset(0x07, 0x4dd6), bank: 0x07, count: 4 },
   // V1 — Route 2 + Viridian Forest (pokeyellow.sym, pret symbols branch)
   Route2:              { offset: symToOffset(0x15, 0x54fa), bank: 0x15, count: 4 },
@@ -729,6 +747,9 @@ export const PIKACHU_MOVEMENT_PROGRAMS = {
   pokemonTower2F: { offset: symToOffset(0x3c, 0x5e2b), length: 5 },
   // D4 checkpoint-04 (scripts/GameCorner_2.asm): TryApplyPikachuMovementData's guard step.
   gameCornerRocketExit: { offset: symToOffset(0x3c, 0x5f2c), length: 5 },
+  // H2 checkpoint-04 (scripts/CinnabarGym.asm): the third trainer's and the other trainers' side-steps.
+  cinnabarGymRightAndUp: { offset: symToOffset(0x1d, 0x4f97), length: 5 },
+  cinnabarGymDownAndLeft: { offset: symToOffset(0x1d, 0x4f9e), length: 5 },
 } as const;
 
 // Internal trade movie graphics and tilemaps (pret symbols).

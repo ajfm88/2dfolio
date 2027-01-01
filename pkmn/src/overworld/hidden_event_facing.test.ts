@@ -52,12 +52,20 @@ beforeEach(() => { vi.mocked(isPassPressed).mockImplementation(key => key === 'a
 /** The routines on today's maps that test the player's facing themselves, and what they require. */
 const FACING_ROUTINES: Record<string, Direction> = {
   OpenPokemonCenterPC: 'up', GymStatues: 'up', DisplayOakLabEmailText: 'up', PrintBenchGuyText: 'left', BillsHousePC: 'up',
+  // H2 checkpoint-03a: the Mansion's five switches, one routine per floor (scripts/PokemonMansion*.asm:48, 44, 76, 46).
+  Mansion1Script_Switches: 'up', Mansion2Script_Switches: 'up', Mansion3Script_Switches: 'up', Mansion4Script_Switches: 'up',
+  // H2 checkpoint-04: the quiz machines (engine/events/hidden_events/cinnabar_gym_quiz.asm).
+  PrintCinnabarQuiz: 'up',
+  PrintIndigoPlateauHQText: 'up',
 };
 const MAP_CONSTANTS: Record<string, string> = {
   REDS_HOUSE_2F: 'RedsHouse2F', BLUES_HOUSE: 'BluesHouse', OAKS_LAB: 'OaksLab', VIRIDIAN_CITY: 'ViridianCity',
   VIRIDIAN_POKECENTER: 'ViridianPokecenter', VIRIDIAN_SCHOOL_HOUSE: 'ViridianSchoolHouse', VIRIDIAN_FOREST: 'ViridianForest',
   MUSEUM_1F: 'Museum1F', PEWTER_GYM: 'PewterGym', CERULEAN_GYM: 'CeruleanGym', PEWTER_POKECENTER: 'PewterPokecenter',
   ROUTE_4: 'Route4', ROUTE_25: 'Route25', BILLS_HOUSE: 'BillsHouse', MT_MOON_POKECENTER: 'MtMoonPokecenter',
+  ROUTE_23: 'Route23', INDIGO_PLATEAU: 'IndigoPlateau',
+  // I1 checkpoint-04a: 2F's two hidden items (hidden_events.asm:256-259); 1F and 3F have none.
+  VICTORY_ROAD_2F: 'VictoryRoad2F',
   // C1 checkpoint-02: the tunnel's two hidden items (hidden_events.asm:188-191), in pret's order.
   UNDERGROUND_PATH_NORTH_SOUTH: 'UndergroundPathNorthSouth',
   CERULEAN_CITY: 'CeruleanCity', CERULEAN_POKECENTER: 'CeruleanPokecenter',
@@ -100,6 +108,9 @@ const MAP_CONSTANTS: Record<string, string> = {
   MR_FUJIS_HOUSE: 'MrFujisHouse',
   // D2 checkpoint-04: the hidden Elixer on 5F (hidden_events.asm:406-407).
   POKEMON_TOWER_5F: 'PokemonTower5F',
+  // H2 checkpoint-03a: the four Mansion floors (their hidden events are the switches and three hidden items).
+  POKEMON_MANSION_1F: 'PokemonMansion1F', POKEMON_MANSION_2F: 'PokemonMansion2F', POKEMON_MANSION_3F: 'PokemonMansion3F',
+  POKEMON_MANSION_B1F: 'PokemonMansionB1F',
   // D3 checkpoint-01: Route 7–8 tunnel hidden items (hidden_events.asm:193-195).
   UNDERGROUND_PATH_WEST_EAST: 'UndergroundPathWestEast',
   // D3 checkpoint-02: City PP Up and Center/Hotel bench and PC interactions.
@@ -113,6 +124,9 @@ const MAP_CONSTANTS: Record<string, string> = {
   // F2 checkpoint-01: the inaccessible hidden Nugget remains at its ROM coordinate outside the Gate map.
   SAFARI_ZONE_GATE: 'SafariZoneGate',
   COPYCATS_HOUSE_2F: 'CopycatsHouse2F', FIGHTING_DOJO: 'FightingDojo', SAFFRON_GYM: 'SaffronGym',
+  // H2 checkpoint-04: the Gym's statue and six quiz machines.
+  CINNABAR_GYM: 'CinnabarGym',
+  VIRIDIAN_GYM: 'ViridianGym',
 };
 function pretEvents(): Record<string, { x: number; y: number; routine: string }[]> {
   const out: Record<string, { x: number; y: number; routine: string }[]> = {};
@@ -129,7 +143,9 @@ function pretEvents(): Record<string, { x: number; y: number; routine: string }[
 function routineBody(routine: string): string {
   const dir = resolve(REFS, 'engine/events/hidden_events');
   const sources = [...readdirSync(dir).map(file => resolve(dir, file)), resolve(REFS, 'engine/events/hidden_items.asm'),
-    resolve(REFS, 'engine/slots/game_corner_slots.asm')];
+    resolve(REFS, 'engine/slots/game_corner_slots.asm'),
+    // H2 checkpoint-03a: the Mansion switch routines are in their floors' script files.
+    ...readdirSync(resolve(REFS, 'scripts')).filter(file => file.startsWith('PokemonMansion')).map(file => resolve(REFS, 'scripts', file))];
   for (const file of sources) {
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
     const start = lines.findIndex(line => new RegExp(`^${routine}::?$`).test(line));

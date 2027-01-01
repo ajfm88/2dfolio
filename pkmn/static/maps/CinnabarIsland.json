@@ -112,13 +112,13 @@
     {
       "x": 6,
       "y": 3,
-      "destMap": "UnknownMap_165",
+      "destMap": "PokemonMansion1F",
       "destWarpId": 1
     },
     {
       "x": 18,
       "y": 3,
-      "destMap": "UnknownMap_166",
+      "destMap": "CinnabarGym",
       "destWarpId": 0
     },
     {

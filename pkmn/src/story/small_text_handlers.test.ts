@@ -299,8 +299,7 @@ describe('small handlers from the cartridge branches', () => {
         ['SafariZoneEast', 4], ['SafariZoneNorth', 2], ['SafariZoneWest', 4],
       ].flatMap(([mapName, count]) => Array.from({ length: count as number }, (_, n) =>
         [`${mapName}:${n + 1}`, 'F2 checkpoint-02 item ball uses the shared pickup path']))),
-      // Checkpoint-04 places the objects. Their scripts are later: the rivals are I1.
-      'Route22:1': 'I1 rival battle', 'Route22:2': 'I1 rival battle' };
+    };
     for (let textId = 1; textId <= 9; textId++) excluded[`Route8:${textId}`] = 'D3 trainer-header text is handled by trainer battle state';
     for (let textId = 1; textId <= 6; textId++) excluded[`Route16:${textId}`] = 'D3 checkpoint-02 trainer-header text is handled by trainer battle state';
     for (let textId = 2; textId <= 8; textId++) excluded[`Route12:${textId}`] = 'E1 checkpoint-03 Route 12 trainer header is handled by trainer battle state';
@@ -341,6 +340,25 @@ describe('small handlers from the cartridge branches', () => {
     // D3 checkpoint-06: Erika is registered; the seven ordinary Gym trainers use TRAINER_MAPS headers.
     for (let textId = 2; textId <= 8; textId++) excluded[`CeladonGym:${textId}`] = 'D3 generic Gym trainer header';
     for (let textId = 2; textId <= 7; textId++) excluded[`FuchsiaGym:${textId}`] = 'F1 checkpoint-05 generic Gym trainer header';
+    // H2 checkpoint-03a: the six trainers are TRAINER_MAPS trainers and the ten items use the shared pickup path. The diaries are plain text.
+    for (const [mapName, trainers, items] of [
+      ['PokemonMansion1F', [1], [2, 3]], ['PokemonMansion2F', [1], [2]], ['PokemonMansion3F', [1, 2], [3, 4]],
+      ['PokemonMansionB1F', [1, 2], [3, 4, 5, 6, 8]],
+    ] as const) {
+      for (const textId of trainers) excluded[`${mapName}:${textId}`] = 'H2 checkpoint-03a trainer header is handled by TRAINER_MAPS';
+      for (const textId of items) excluded[`${mapName}:${textId}`] = 'H2 checkpoint-03a item uses the shared pickup path';
+    }
+    // I1 checkpoint-01: the eight ordinary Gym trainers use TRAINER_MAPS headers; the REVIVE uses the shared pickup path.
+    for (let textId = 2; textId <= 9; textId++) excluded[`ViridianGym:${textId}`] = 'I1 checkpoint-01 trainer header is handled by TRAINER_MAPS';
+    excluded['ViridianGym:11'] = 'I1 checkpoint-01 item ball uses the shared pickup path';
+    // I1 checkpoint-04a: Victory Road's eleven trainers are TRAINER_MAPS headers and its eight items use the shared pickup path.
+    // I1 checkpoint-04b: MOLTRES (2F:6) is a standing row (story/standing_pokemon.ts), so its text is registered, not excluded.
+    for (const [mapName, trainers, items] of [
+      ['VictoryRoad1F', [1, 2], [3, 4]], ['VictoryRoad2F', [1, 2, 3, 4, 5], [7, 8, 9, 10]], ['VictoryRoad3F', [1, 2, 3, 4], [5, 6]],
+    ] as const) {
+      for (const textId of trainers) excluded[`${mapName}:${textId}`] = 'I1 checkpoint-04a trainer header is handled by TRAINER_MAPS';
+      for (const textId of items) excluded[`${mapName}:${textId}`] = 'I1 checkpoint-04a item uses the shared pickup path';
+    }
     const seen: string[] = [];
     for (const file of readdirSync(resolve(dataDir, 'maps'))) {
       const m = map(file.replace(/\.json$/, '')); const calls = getTextProgramData().textPointers[`${m.name}_TextPointers`];
@@ -374,7 +392,7 @@ describe('small handlers from the cartridge branches', () => {
     // F1 checkpoint-05 adds Koga, six trainer headers and the guide (421 -> 429).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(568); // H2 checkpoint-02 adds the Lab's TM, fossil and three trade calls.
+    expect(seen).toHaveLength(632); // I1 checkpoint-04a adds the eleven trainers, eight items and MOLTRES of Victory Road's floors (612 → 632).
     expect(seen.filter(key => key.startsWith('SilphCo')).sort()).toEqual([
       ...Array.from({ length: 5 }, (_, index) => `SilphCo2F:${index + 1}`),
       ...Array.from({ length: 4 }, (_, index) => `SilphCo3F:${index + 1}`),
@@ -419,6 +437,8 @@ describe('small handlers from the cartridge branches', () => {
       'SaffronMart:1', 'SaffronPokecenter:1', 'SaffronPokecenter:4', 'SaffronPokecenter:5',
     ]);
     expect(seen.filter(key => key.startsWith('Cinnabar')).sort()).toEqual([
+      'CinnabarGym:1', 'CinnabarGym:2', 'CinnabarGym:3', 'CinnabarGym:4', 'CinnabarGym:5', 'CinnabarGym:6',
+      'CinnabarGym:7', 'CinnabarGym:8', 'CinnabarGym:9',
       'CinnabarLabFossilRoom:1', 'CinnabarLabFossilRoom:2', 'CinnabarLabMetronomeRoom:1',
       'CinnabarLabTradeRoom:2', 'CinnabarLabTradeRoom:3',
       'CinnabarMart:1', 'CinnabarPokecenter:1', 'CinnabarPokecenter:4', 'CinnabarPokecenter:5',

@@ -267,7 +267,7 @@ const FALLS = [
   { map: 'SeafoamIslandsB3F', start: [2, 16], dir: 'right', dest: 'SeafoamIslandsB4F', land: [4, 14], after: 'down' },
   { map: 'SeafoamIslandsB3F', start: [7, 16], dir: 'left', dest: 'SeafoamIslandsB4F', land: [5, 14], after: 'down' },
 ] as const;
-it.each(FALLS)('falls from $map $start $dir to $dest $land, facing down with STRENGTH off and input free, and one step on the landing', async c => {
+it.each(FALLS)('falls from $map $start $dir to $dest $land, still facing $dir (O-61), with STRENGTH off and input free, and one step on the landing', async c => {
   stopTheCurrents();
   await world(c.map, c.start[0], c.start[1], [mon()]);
   setStrengthActive(true); setNoBattles(true); setNoNpcFacePlayer(true);
@@ -277,13 +277,41 @@ it.each(FALLS)('falls from $map $start $dir to $dest $land, facing down with STR
   await untilOverworld();
   expect(host.ow.encounterCooldown, 'EnterMap gives the three steps without a wild battle again').toBe(3);
   expect([at(), host.player.direction, isStrengthActive(), noBattles(), isNoNpcFacePlayer()])
-    .toEqual([[c.dest, c.land[0], c.land[1]], 'down', false, false, false]);
+    .toEqual([[c.dest, c.land[0], c.land[1]], c.dir, false, false, false]);
   assertReleased();
   const before = [host.player.mapStepX, host.player.mapStepY];
   await step(c.after);
   expect([host.player.mapStepX - before[0]!, host.player.mapStepY - before[1]!], `one ${c.after} step`).toEqual(DELTA[c.after]);
   await advance(); // the player lets go of the direction of the one step
   assertReleased();
+});
+
+// O-61: the drop itself shows the player from the front, and the landing's own frame already shows the way they walked. The
+// four falls into water keep it through ForceBikeOrSurf's four copy frames.
+it.each([
+  { map: 'SeafoamIslands1F', start: [18, 6], dir: 'left', copy: 0 },
+  { map: 'SeafoamIslandsB2F', start: [18, 6], dir: 'right', copy: 4 },
+] as const)('the fall from $map going $dir: down while dropping, $dir from the landing\'s frame on', async c => {
+  stopTheCurrents();
+  await world(c.map, c.start[0], c.start[1], [mon()]);
+  await stepIntoHole(c.dir);
+  const facings: string[] = [];
+  while (host.state === 'escape_rope' && facings.length < 200) {
+    await advance();
+    const rope = live.escapeRope;
+    if (!rope) facings.push(`landed ${host.player.direction}`);
+    else if (rope.phase === 'fall' || rope.phase === 'done') facings.push(`${rope.phase} ${host.player.direction}`);
+  }
+  expect(runs(facings)).toEqual([['fall down', 8], ...(c.copy ? [[`done ${c.dir}`, c.copy]] : []), [`landed ${c.dir}`, 1]]);
+});
+it('the key held through the fall walks on at once: 16 frames to the next square, with no turning pass', async () => {
+  await world('SeafoamIslands1F', 18, 6, [mon()]);
+  await stepIntoHole('left');
+  await untilOverworld(['left']);
+  expect(at()).toEqual(['SeafoamIslandsB1F', 18, 7]);
+  const landed = frameNow();
+  for (let i = 0; i < 60 && host.player.mapStepX === 18; i++) await advance(['left']);
+  expect([at(), frameNow() - landed]).toEqual([['SeafoamIslandsB1F', 17, 7], 16]);
 });
 
 // Item 3: the frames of notes/414 §14.3 on 1F (17,6) and on B2F (19,6), and the one sound.
@@ -378,9 +406,10 @@ it('draws the fall as the cartridge does: the player whole, then the upper half 
   const b1fBoulder = boulder('boulder1');
   expect([b1fBoulder.mapStepX, b1fBoulder.mapStepY, b1fBoulder.hidden]).toEqual([17, 6, false]);
   expect(drawn(143, (b1fBoulder as unknown as { spriteSheet: unknown }).spriteSheet)).toBe(true);
-  // State 0 also gives Pikachu the player's facing: DOWN, not the LEFT it had above the hole. It stays unseen under the player.
+  // State 0 also gives Pikachu the player's facing, LEFT as above the hole: UpdateSprites turns the player first and spawns
+  // Pikachu, the last slot, after it (O-61). It stays unseen under the player.
   expect([host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY, host.pikachuFollower.direction, drawn(143, pikachuSheet)])
-    .toEqual([host.player.mapStepX, host.player.mapStepY, 'down', false]);
+    .toEqual([host.player.mapStepX, host.player.mapStepY, 'left', false]);
   expect(S).toBe(P + 85);
   spy.mockRestore();
 });

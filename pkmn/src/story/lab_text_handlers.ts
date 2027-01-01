@@ -19,7 +19,12 @@ export function labOakText(ctx: TextHandlerContext): ScriptCommand[] {
       { autoBox: false, outerWait: false });
   }
   if (ctx.bag.getCount('POKE_BALL')) return labDisplay('OaksLabOak1Text.ComeSeeMeSometimesText');
-  if (ctx.hasFlag('BEAT_ROUTE22_RIVAL_1ST_BATTLE')) throw new Error('Oak Poké Ball gift requires the Route 22 rival audit (I1)');
+  if (ctx.hasFlag('BEAT_ROUTE22_RIVAL_1ST_BATTLE')) {
+    if (ctx.hasFlag('GOT_POKEBALLS_FROM_OAK')) return labDisplay('OaksLabOak1Text.ComeSeeMeSometimesText');
+    // CheckAndSetEvent, then GiveItem, whose result the ROM ignores: with a full bag the balls are lost for good.
+    return displayTextID([{ type: 'setFlag', flag: 'GOT_POKEBALLS_FROM_OAK' }, { type: 'giveItem', itemId: 'POKE_BALL', count: 5 },
+      { type: 'printText', program: 'OaksLabOak1Text.GivePokeballsText' }], { autoBox: false });
+  }
   if (ctx.hasFlag('GOT_POKEDEX')) return labDisplay('OaksLabOak1Text.PokemonAroundTheWorldText');
   if (ctx.hasFlag('BATTLED_RIVAL_IN_OAKS_LAB')) {
     if (ctx.bag.getCount('OAKS_PARCEL')) return buildOaksLabPokedexScript(ctx.step.x, ctx.step.y, ctx.findNpc ?? (() => undefined));

@@ -7,6 +7,12 @@
     "ViridianCity": 1,
     "Route1": 12,
     "Route22": 33,
+    "Route22Gate": 193,
+    "Route23": 34,
+    "IndigoPlateau": 9,
+    "VictoryRoad1F": 108,
+    "VictoryRoad2F": 194,
+    "VictoryRoad3F": 198,
     "RedsHouse1F": 37,
     "RedsHouse2F": 38,
     "BluesHouse": 39,
@@ -15,6 +21,7 @@
     "ViridianMart": 42,
     "ViridianSchoolHouse": 43,
     "ViridianNicknameHouse": 44,
+    "ViridianGym": 45,
     "Route2": 13,
     "DiglettsCaveRoute2": 46,
     "ViridianForestNorthGate": 47,
@@ -57,6 +64,11 @@
     "CinnabarLabTradeRoom": 168,
     "CinnabarLabMetronomeRoom": 169,
     "CinnabarLabFossilRoom": 170,
+    "PokemonMansion1F": 165,
+    "PokemonMansion2F": 214,
+    "PokemonMansion3F": 215,
+    "PokemonMansionB1F": 216,
+    "CinnabarGym": 166,
     "SeafoamIslands1F": 192,
     "SeafoamIslandsB1F": 159,
     "SeafoamIslandsB2F": 160,
@@ -226,6 +238,55 @@
       2,
       2
     ],
+    "Route22Gate": [
+      49
+    ],
+    "Route23": [
+      49,
+      49,
+      34,
+      34,
+      49,
+      49,
+      49
+    ],
+    "IndigoPlateau": [],
+    "VictoryRoad1F": [
+      6,
+      7,
+      71,
+      71,
+      73,
+      73,
+      73
+    ],
+    "VictoryRoad2F": [
+      14,
+      12,
+      7,
+      12,
+      12,
+      9,
+      71,
+      71,
+      71,
+      71,
+      73,
+      73,
+      73
+    ],
+    "VictoryRoad3F": [
+      7,
+      6,
+      7,
+      6,
+      71,
+      71,
+      73,
+      73,
+      73,
+      73
+    ],
     "RedsHouse1F": [
       51
     ],
@@ -268,6 +329,19 @@
       8,
       9,
       76
+    ],
+    "ViridianGym": [
+      23,
+      7,
+      14,
+      33,
+      14,
+      7,
+      14,
+      33,
+      7,
+      36,
+      71
     ],
     "Route2": [
       71,
@@ -536,6 +610,45 @@
     "CinnabarLabFossilRoom": [
       32,
       32
+    ],
+    "PokemonMansion1F": [
+      32,
+      71,
+      71
+    ],
+    "PokemonMansion2F": [
+      12,
+      71,
+      75,
+      75
+    ],
+    "PokemonMansion3F": [
+      12,
+      32,
+      71,
+      71,
+      75
+    ],
+    "PokemonMansionB1F": [
+      12,
+      32,
+      71,
+      71,
+      71,
+      71,
+      75,
+      71
+    ],
+    "CinnabarGym": [
+      43,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      36
     ],
     "SeafoamIslands1F": [
       73,

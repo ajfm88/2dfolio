@@ -384,6 +384,36 @@
       "y": 8,
       "name": "ROUTE 22"
     },
+    "Route22Gate": {
+      "x": 0,
+      "y": 7,
+      "name": "ROUTE 22"
+    },
+    "Route23": {
+      "x": 0,
+      "y": 6,
+      "name": "ROUTE 23"
+    },
+    "IndigoPlateau": {
+      "x": 0,
+      "y": 2,
+      "name": "INDIGO PLATEAU"
+    },
+    "VictoryRoad1F": {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
+    "VictoryRoad2F": {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
+    "VictoryRoad3F": {
+      "x": 0,
+      "y": 4,
+      "name": "VICTORY ROAD"
+    },
     "RedsHouse1F": {
       "x": 2,
       "y": 11,
@@ -420,6 +450,11 @@
       "name": "VIRIDIAN CITY"
     },
     "ViridianNicknameHouse": {
+      "x": 2,
+      "y": 8,
+      "name": "VIRIDIAN CITY"
+    },
+    "ViridianGym": {
       "x": 2,
       "y": 8,
       "name": "VIRIDIAN CITY"
@@ -630,6 +665,31 @@
       "name": "CINNABAR ISLAND"
     },
     "CinnabarLabFossilRoom": {
+      "x": 2,
+      "y": 15,
+      "name": "CINNABAR ISLAND"
+    },
+    "PokemonMansion1F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "PokemonMansion2F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "PokemonMansion3F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "PokemonMansionB1F": {
+      "x": 2,
+      "y": 15,
+      "name": " MANSION"
+    },
+    "CinnabarGym": {
       "x": 2,
       "y": 15,
       "name": "CINNABAR ISLAND"
@@ -1354,50 +1414,10 @@
       "y": 5,
       "name": "POKéMON TOWER"
     },
-    "Route23": {
-      "x": 0,
-      "y": 6,
-      "name": "ROUTE 23"
-    },
     "PowerPlant": {
       "x": 15,
       "y": 4,
       "name": "POWER PLANT"
-    },
-    "VictoryRoad1F": {
-      "x": 0,
-      "y": 4,
-      "name": "VICTORY ROAD"
-    },
-    "PokemonMansion1F": {
-      "x": 2,
-      "y": 15,
-      "name": " MANSION"
-    },
-    "VictoryRoad2F": {
-      "x": 0,
-      "y": 4,
-      "name": "VICTORY ROAD"
-    },
-    "VictoryRoad3F": {
-      "x": 0,
-      "y": 4,
-      "name": "VICTORY ROAD"
-    },
-    "PokemonMansion2F": {
-      "x": 2,
-      "y": 15,
-      "name": " MANSION"
-    },
-    "PokemonMansion3F": {
-      "x": 2,
-      "y": 15,
-      "name": " MANSION"
-    },
-    "PokemonMansionB1F": {
-      "x": 2,
-      "y": 15,
-      "name": " MANSION"
     },
     "CeruleanCave2F": {
       "x": 9,

@@ -48,8 +48,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 198 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(198); // H2 checkpoint-02 adds the four Lab maps.
+it('every NPC of all 210 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(210); // I1 checkpoint-04a adds the three Victory Road floors' 30 objects.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -61,7 +61,7 @@ it('every NPC of all 198 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(821); // H2 checkpoint-02 adds one Lab, three Trade Room, two Metronome Room and two Fossil Room objects.
+  expect(npcs).toBe(899); // I1 checkpoint-04a adds 30 objects: 1F 7, 2F 13, 3F 10 (869 → 899).
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -72,6 +72,10 @@ it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four ob
     ['oldman_blocking', 5], ['fisher1', 6], ['oldman1', 7], ['oldman2', 8]]);
   expect(ids('BluesHouse')).toEqual([['daisy', 1], ['daisy_walking', 2], ['town_map', 3]]);
   expect(ids('Route22')).toEqual([['rival1', 1], ['rival2', 2]]);
+  expect(ids('ViridianGym')).toEqual([
+    ['giovanni', 1], ['cooltrainer_m1', 2], ['hiker1', 3], ['rocker1', 4], ['hiker2', 5],
+    ['cooltrainer_m2', 6], ['hiker3', 7], ['rocker2', 8], ['cooltrainer_m3', 9], ['gym_guide', 10], ['revive', 11],
+  ]);
 
   const lab = maps.find(m => m.name === 'OaksLab')!.npcs;
   expect(lab.find(n => n.id === 'prof2')).toMatchObject({ sprite: 'prof', x: 5, y: 10, movement: 'stay', direction: 'up', objectId: 6 });
@@ -115,6 +119,10 @@ it('each current-map toggle row finds its object by objectId', () => {
     'MtMoonB2F:2=jessie', 'MtMoonB2F:6=james', 'MtMoonB2F:7=dome_fossil',
     'MtMoonB2F:8=helix_fossil', 'MtMoonB2F:9=hp_up', 'MtMoonB2F:10=tm_mega_punch',
     'OaksLab:6=prof2', 'PalletTown:1=prof', 'PewterCity:3=super_nerd1', 'PewterCity:5=youngster',
+    'PokemonMansion1F:2=escape_rope', 'PokemonMansion1F:3=carbos', 'PokemonMansion2F:2=calcium',
+    'PokemonMansion3F:3=max_potion', 'PokemonMansion3F:4=iron',
+    'PokemonMansionB1F:3=rare_candy', 'PokemonMansionB1F:4=full_restore', 'PokemonMansionB1F:5=tm_blizzard',
+    'PokemonMansionB1F:6=tm_solarbeam', 'PokemonMansionB1F:8=secret_key',
     'PokemonTower2F:1=rival',
     'PokemonTower3F:4=escape_rope', 'PokemonTower4F:4=elixer', 'PokemonTower4F:5=awakening', 'PokemonTower4F:6=hp_up',
     'PokemonTower5F:6=nugget', 'PokemonTower6F:4=rare_candy', 'PokemonTower6F:5=x_accuracy',
@@ -161,9 +169,14 @@ it('each current-map toggle row finds its object by objectId', () => {
     'SilphCo10F:1=rocket', 'SilphCo10F:2=scientist', 'SilphCo10F:3=silph_worker_f',
     'SilphCo10F:4=tm_earthquake', 'SilphCo10F:5=rare_candy', 'SilphCo10F:6=carbos',
     'SilphCo11F:3=giovanni', 'SilphCo11F:4=james', 'SilphCo11F:5=rocket', 'SilphCo11F:6=jessie',
-    'WardensHouse:2=rare_candy',
+    'WardensHouse:2=rare_candy', 'ViridianGym:1=giovanni', 'ViridianGym:11=revive',
     'ViridianCity:5=oldman_blocking', 'ViridianCity:7=oldman1', 'ViridianCity:8=oldman2',
     'ViridianForest:7=potion1', 'ViridianForest:8=potion2', 'ViridianForest:9=poke_ball',
+    // I1 checkpoint-04a: Victory Road's eleven toggle rows (1F 2, 2F 6 with its boulder at object 13, 3F 3 with its boulder at 10).
+    'VictoryRoad1F:3=tm_sky_attack', 'VictoryRoad1F:4=rare_candy',
+    'VictoryRoad2F:6=moltres', 'VictoryRoad2F:7=tm_submission', 'VictoryRoad2F:8=full_heal', 'VictoryRoad2F:9=tm_mega_kick',
+    'VictoryRoad2F:10=guard_spec', 'VictoryRoad2F:13=boulder3',
+    'VictoryRoad3F:5=max_revive', 'VictoryRoad3F:6=tm_explosion', 'VictoryRoad3F:10=boulder4',
   ].sort());
 });
 

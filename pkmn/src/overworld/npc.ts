@@ -254,6 +254,7 @@ export class Npc {
       this.y = y * STEP_SIZE;
     }
 
+    const facingBefore = this.direction;
     this.walk.pass({
       playerWalking: ctx.playerWalking,
       random,
@@ -270,9 +271,10 @@ export class Npc {
     }
     this.x += this.walk.dx;
     this.y += this.walk.dy;
-    // CheckSpriteAvailability refreshes IMAGEINDEX only when wWalkCounter is zero.
+    // CheckSpriteAvailability refreshes IMAGEINDEX only when wWalkCounter is zero, and before the movement: only
+    // TryWalking's success draws a new facing at once. A failed try (every turn in place) shows on the next update.
     if (!ctx.playerWalking || inStepAnimation) {
-      this.imageDirection = this.direction;
+      this.imageDirection = this.walk.startedStep ? this.direction : facingBefore;
       this.imageFrame = this.walk.displayFrame;
     }
   }

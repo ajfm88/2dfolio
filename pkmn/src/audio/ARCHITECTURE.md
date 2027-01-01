@@ -75,7 +75,7 @@ Without the adapter the existing engine behavior is unchanged. The production im
 | `request_host.ts` | `engineHost`: the one `PlaySoundHost` over the synth and engines (volume, ID clear + `cancelDrum`, StopAllAudio, DetermineAudioFunction, sound-finished) |
 | `audio_flags.ts` | Transient WRAM bits as plain module state: `BIT_NO_AUDIO_FADE_OUT` (StatusScreen) and `BIT_NO_MAP_MUSIC` (the Pallet escort, cleared in the Lab) |
 | `fade_audio.ts` | `AudioFade` = `fadeOutAndStopMusic` (control + SA), `isFadingOut`, `tick`, over a `PlaySound`. No standalone shims since map-music CP3 |
-| `rival_start.ts` | A5b5b's `playMusic('meetrival', 'rivalAlternate')` adapter: selects the committed alternate channel entries without changing the engine or cached data |
+| `rival_start.ts` | Selects the committed MeetRival alternate entries for `rivalAlternate`, `rivalAlternateTempo` and `rivalAlternateStartAndTempo` without changing the engine or cached data |
 | `sound_channel.ts` | **(A1a)** `SoundChannel`: one software channel of `Audio1_UpdateMusic`, the interpreter the music and music-mode SFX share (DECISIONS #40) |
 | `music_engine.ts` | The track's channels (CHAN1–4) and `wMusicTempo`; suppression while SFX play; `releaseChannel`; channel 8's drum occupancy |
 | `sfx_engine.ts` | SFX on channels 5–8 overriding music channels 1–4: SFX-mode `square_note` / `noise_note` / `pitch_sweep`, or, after `execute_music`, a `SoundChannel` at tempo $0100; Audio 1's POKÉ FLUTE directly installs a music-mode CHAN3 |
@@ -153,13 +153,15 @@ Without the adapter the existing engine behavior is unchanged. The production im
   restarts at J+168 after healing. Both controlled-frame browser capture and normal
   RAF/wall-clock runs matched these anchors. Output was muted; listening was the user's
   separate successful play-test. The separate audio/game clocks retain note 59 §10's phase risk.
-- **Alternate rival start:** `audio/alternate_tempo.asm` overwrites three channel
-  pointers. The decoded committed track already contains those entries; the
-  facade locates their source-matched prefixes, clones the stream, shifts jump
-  targets, and prepends an instantaneous interpreter jump. Normal starts and
-  cached data stay unchanged. The Lab's rival arrival/exit scenes use it; the
-  battle challenge uses the normal entry. Tests compare all three prefixes with
-  independently parsed ASM and run the real interpreter through the loop.
+- **Alternate rival starts:** `audio/alternate_tempo.asm` overwrites three channel
+  pointers for the alternate opening, CH1 only for the slower normal opening, and
+  CH1 after the all-channel alternate opening. The facade clones the decoded
+  stream, shifts jump targets for the selected entry, and uses an instantaneous
+  interpreter jump; tempo 100 then enters the appropriate body after tempo 112.
+  Normal starts and cached data stay unchanged. Route 22 uses normal, slower,
+  alternate and alternate-plus-slower starts at the four cartridge sites; the
+  Lab continues to use the alternate start. `rival_start.test.ts` compares the
+  starts with the ASM, checks channels 2 and 3, the loops and retained tempo.
 - Audio ticks at a fixed 59.7275 Hz off `performance.now()`, independent of game FPS.
   Each update runs the fade, music channels, then SFX channels (`audioUpdate`).
 - **Map-music CP2 request state:** `PlaySound` owns the numeric new/last/control/counter/reload and current/saved

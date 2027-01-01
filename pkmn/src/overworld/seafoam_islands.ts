@@ -9,7 +9,7 @@ import type { OverworldState } from './overworld_controller';
 import type { PikachuFollower } from '../pikachu/pikachu_follower';
 import type { BattlePokemon } from '../battle';
 import { clearFlag, getMapScript, hasFlag, setFlag, setMapScript, takePushedBoulder } from '../events';
-import { getSpriteIndex } from './sprite_index';
+import { pushedBoulder } from './boulder';
 import { hideObject, showObject, toggleableObjectList, TOGGLE } from './toggleable_objects';
 import { type DungeonWarpAction, dungeonWarpHeld, playerOnDungeonWarp } from './dungeon_warp';
 import { setForcedWarp } from './bicycle';
@@ -68,19 +68,12 @@ const bothSet = (pair: readonly string[]): boolean => pair.every(flag => hasFlag
 
 /** HideObject and ShowObject: the switch, then the sprite if this map has a toggle row for it (script_controller's
  *  toggledNpc). The switch of a boulder on another floor changes only the flag. */
-function setSwitch(mapName: string, npcs: readonly Npc[], toggle: number, hidden: boolean): void {
+export function setSwitch(mapName: string, npcs: readonly Npc[], toggle: number, hidden: boolean): void {
   if (hidden) hideObject(toggle);
   else showObject(toggle);
   const row = toggleableObjectList(mapName).find(entry => entry.index === toggle);
   const npc = row ? npcs.find(candidate => candidate.data.objectId === row.object) : undefined;
   if (npc) npc.hidden = hidden;
-}
-
-/** The boulder TryPushingBoulder left in hSpriteIndex: slot 1 is npcs[0]. Slot 0 is the player, and a slot past this
- *  map's objects is no boulder here (the Warden's House leaves its slot set, and nothing reads it there). */
-function pushedBoulder(npcs: readonly Npc[]): Npc | undefined {
-  const slot = getSpriteIndex();
-  return slot >= 1 && slot <= npcs.length ? npcs[slot - 1] : undefined;
 }
 
 /** What a floor's pass finds: a fall to start (02b), and whether B3F's current table runs on this pass. */

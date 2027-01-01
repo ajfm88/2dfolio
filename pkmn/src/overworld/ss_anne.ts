@@ -133,13 +133,13 @@ export function ssAnne2FScript(player: Player, npcs: readonly Npc[], battleLost 
     case SS_ANNE_2F_RIVAL_START_BATTLE:
       if (rivalMoving(npcs)) return null;
       return action([
-        { type: 'callback', fn: () => { if (player.mapStepX === 37) player.direction = 'left'; } },
+        { type: 'callback', fn: () => { if (player.mapStepX === 37) player.setMovingDirection('left'); } },
         { type: 'faceNpc', npcId: 'rival', direction: player.mapStepX === 37 ? 'right' : 'down', write: 'live' },
         { type: 'wait', frames: 6 },
         { type: 'joyIgnore', mask: 'none' },
         ...displayTextID([{ type: 'printText', program: 'SSAnne2FRivalText.Text' }], { textId: 2 }),
         { type: 'wait', frames: 3 },
-        { type: 'callback', fn: () => { if (player.mapStepX === 37) player.direction = 'left'; } },
+        { type: 'callback', fn: () => { if (player.mapStepX === 37) player.setMovingDirection('left'); } },
         { type: 'faceNpc', npcId: 'rival', direction: player.mapStepX === 37 ? 'right' : 'down', write: 'live' },
         { type: 'wait', frames: 6 }, // SetSpriteFacingDirectionAndDelay
         { type: 'setMapScript', map: SS_ANNE_2F, state: SS_ANNE_2F_RIVAL_AFTER_BATTLE },
@@ -151,7 +151,7 @@ export function ssAnne2FScript(player: Player, npcs: readonly Npc[], battleLost 
       if (rivalMoving(npcs)) return null;
       return action([
         // SSAnne2FSetFacingDirectionScript: the player faces left at x=37 here too.
-        { type: 'callback', fn: () => { if (player.mapStepX === 37) player.direction = 'left'; } },
+        { type: 'callback', fn: () => { if (player.mapStepX === 37) player.setMovingDirection('left'); } },
         { type: 'faceNpc', npcId: 'rival', direction: player.mapStepX === 37 ? 'right' : 'down', write: 'live' },
         { type: 'wait', frames: 6 }, // SetSpriteFacingDirectionAndDelay
         { type: 'joyIgnore', mask: 'dpad' },

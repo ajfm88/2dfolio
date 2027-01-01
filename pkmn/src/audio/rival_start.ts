@@ -2,6 +2,8 @@
 // The committed decoded stream already contains the alternate entry and its main-loop jump.
 import type { MusicCommand, MusicData } from './music_engine';
 
+export type MusicStart = 'rivalAlternate' | 'rivalAlternateTempo' | 'rivalAlternateStartAndTempo';
+
 const note = (pitch: number, length: number): MusicCommand => ({ cmd: 'note', pitch, length });
 const rest = (length: number): MusicCommand => ({ cmd: 'rest', length });
 const octave = (value: number): MusicCommand => ({ cmd: 'octave', value });
@@ -17,17 +19,65 @@ const prefixes: Record<number, MusicCommand[]> = {
     note(7, 1), rest(3), note(7, 1), rest(3), note(7, 1), rest(1),
     note(7, 1), rest(1), note(7, 1), rest(1), note(7, 1), rest(1)],
 };
+
+function findEntry(channel: MusicData['channels'][number], prefix: MusicCommand[]): number {
+  // Source-matched prefixes locate entrypoints in the extraction, not replacement music.
+  const entries = channel.commands.flatMap((_, i) => prefix.every((command, j) =>
+    JSON.stringify(channel.commands[i + j]) === JSON.stringify(command)) ? [i] : []);
+  if (entries.length !== 1) throw new Error(`rival channel ${channel.id} alternate entry is ambiguous or missing`);
+  return entries[0]!;
+}
+
+function shiftedCommands(channel: MusicData['channels'][number], offset: number): MusicCommand[] {
+  return channel.commands.map(command => command.target === undefined ? { ...command }
+    : { ...command, target: command.target + offset });
+}
+
+function jumpToEntry(channel: MusicData['channels'][number], entry: number): MusicData['channels'][number] {
+  // An instantaneous interpreter jump models Audio1_OverwriteChannelPointer, without an engine change.
+  return { id: channel.id, commands: [
+    { cmd: 'sound_loop', count: 0, target: entry + 1 },
+    ...shiftedCommands(channel, 1),
+  ] };
+}
+
 export function rivalAlternateStart(data: MusicData): MusicData {
   return { channels: data.channels.map(channel => {
     const prefix = prefixes[channel.id];
     if (!prefix) throw new Error(`unexpected rival music channel ${channel.id}`);
-    // Source-matched prefixes locate entrypoints in the extraction, not replacement music.
-    const entries = channel.commands.flatMap((_, i) => prefix.every((command, j) =>
-      JSON.stringify(channel.commands[i + j]) === JSON.stringify(command)) ? [i] : []);
-    if (entries.length !== 1) throw new Error(`rival channel ${channel.id} alternate entry is ambiguous or missing`);
-    const commands = channel.commands.map(command => command.target === undefined ? { ...command }
-      : { ...command, target: command.target + 1 });
-    // An instantaneous interpreter jump models Audio1_OverwriteChannelPointer, without an engine change.
-    return { id: channel.id, commands: [{ cmd: 'sound_loop', count: 0, target: entries[0] + 1 }, ...commands] };
+    return jumpToEntry(channel, findEntry(channel, prefix));
+  }) };
+}
+
+/** Music_RivalAlternateTempo replaces only CH1 with tempo 100 and the normal body. */
+export function rivalAlternateTempo(data: MusicData): MusicData {
+  return { channels: data.channels.map(channel => {
+    if (channel.id !== 1) return { id: channel.id, commands: channel.commands.map(command => ({ ...command })) };
+    // The source routine points CH1 at tempo 100, then loops behind tempo 112 to the normal body.
+    // The committed stream's normal body is immediately after its leading tempo command.
+    const body = 1;
+    return { id: channel.id, commands: [
+      { cmd: 'sound_loop', count: 0, target: 1 },
+      { cmd: 'tempo', value: 100 },
+      { cmd: 'sound_loop', count: 0, target: body + 3 },
+      ...shiftedCommands(channel, 3),
+    ] };
+  }) };
+}
+
+/** Music_RivalAlternateStartAndTempo uses the alternate starts on all channels, with CH1 at 100. */
+export function rivalAlternateStartAndTempo(data: MusicData): MusicData {
+  return { channels: data.channels.map(channel => {
+    const prefix = prefixes[channel.id];
+    if (!prefix) throw new Error(`unexpected rival music channel ${channel.id}`);
+    if (channel.id !== 1) return jumpToEntry(channel, findEntry(channel, prefix));
+    const entry = findEntry(channel, prefix);
+    // Skip the alternate entry's tempo 112 and enter its body after the synthetic tempo 100.
+    return { id: channel.id, commands: [
+      { cmd: 'sound_loop', count: 0, target: 1 },
+      { cmd: 'tempo', value: 100 },
+      { cmd: 'sound_loop', count: 0, target: entry + 4 },
+      ...shiftedCommands(channel, 3),
+    ] };
   }) };
 }

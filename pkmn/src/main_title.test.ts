@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { isCpuFrozen } from './core/cpu_freeze';
 import type { TitleScreen } from './menus/title_screen';
 import { textBgTransfer } from './text/bg_transfer';
+import { setMapScript } from './events';
 import { getFastTextDelay } from './text/text_flags';
 import type { ClearSaveDialogue } from './menus/clear_save_dialogue';
 import type { Boot } from './menus/boot';
@@ -21,6 +22,7 @@ import type { Bag } from './items';
 import { clearAlwaysOnBike, isAlwaysOnBike, setAlwaysOnBike } from './overworld/bicycle';
 import { getTileAnimationState, setTileAnimationFlag, TILE_ANIM_WATER_FLOWER } from './overworld/tile_animation';
 import { setBagSavedMenuItem } from './list_state';
+import { MOLTRES, standingBattleAction, standingBattlePending, standingTalkScript, takeFoughtStandingPokemon } from './story/standing_pokemon';
 
 const main = host as typeof host & {
   titleScreen: TitleScreen; clearSaveDialogue: ClearSaveDialogue; boot: Boot; mainMenu: MainMenu; oakSpeech: OakSpeech;
@@ -238,6 +240,26 @@ it('NO: A, 15 frames, then Init in that step: the song stops, the title builds a
   expect(engines().music.isPlaying()).toBe(false);
   expect([...store.keys()]).toEqual(['p151-s', 'p151-f']);
   expect(input.joyIgnore()).toBe('none');
+});
+
+/** The talk's last command, which leaves MOLTRES' battle waiting (its music is the audio tests' business). */
+function moltresWaits(): void {
+  for (const command of standingTalkScript(MOLTRES)) if (command.type === 'callback') (command as { fn: () => void }).fn();
+}
+
+it('Init forgets a standing battle, whether it is still waiting or has been fought (wCurOpponent is in the WRAM it clears)', () => {
+  stubSave(true);
+  moltresWaits();
+  expect(standingBattleAction('VictoryRoad2F'), 'MOLTRES is being fought').not.toBeNull();
+  moltresWaits();
+  expect(standingBattlePending(), 'and another talk is waiting').toBe(true);
+  toClearSaveMenu();
+  expect(standingBattlePending(), 'still there before Init').toBe(true);
+  tick(['a']);
+  for (let n = 1; n <= 15; n++) tick();
+  expect([host.state, main.boot.inspection.stage]).toEqual(['boot', 'init']);
+  expect([standingBattlePending(), takeFoughtStandingPokemon('VictoryRoad2F')], 'nothing waits, nothing was fought').toEqual([false, undefined]);
+  setMapScript('VictoryRoad2F', 0);
 });
 
 it('YES: Down, A, 15 frames, ClearAllSRAMBanks\' 13, then Init; only the save\'s key is gone', () => {

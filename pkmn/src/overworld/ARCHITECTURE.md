@@ -426,7 +426,10 @@ vector are written first, so a blocked try still turns. STAY always fails; WALK 
 order, the destination's lower-left terrain, the screen edge, the collision mask and the
 displacement bytes. A failure draws a second byte, `& $7f` → the delay (0 waits 256), and
 clears the vector. An ordinary step draws its delay on its last pixel. So NONE STAY sprites
-turn in place at random and fixed ones return to their facing.
+turn in place at random and fixed ones return to their facing. **The picture of a failed try comes
+one update later** (`Npc.update`): `CheckSpriteAvailability` draws before the try, and `TryWalking`
+draws only a step that starts. It matters when no update follows: a rival turned by the box's closing
+update goes into the battle, and through the whole fade after it, with his old picture (I1 checkpoint-02).
 
 **Displacement bytes** (`npcDisplacement`): 8 and 8 at `InitializeSpriteStatus` (the
 `Npc` constructor stands in for `EnterMap`'s UpdateSprites); up/left fail at zero,
@@ -609,7 +612,12 @@ two-transition `battle_transitions.ts` is gone.
   you enter a building still facing up and leave a gate northward still facing north. A door
   step (landing on a door tile) then walks the player down, as `PlayerStepOutFromDoor` does.
   Continue/new game and `SpecialEnterMap` do reset the sprite data (`main_menu.asm:161-176`,
-  `reset_player_sprite.asm:1-15`); Dig, Teleport and Escape Rope therefore land facing DOWN.
+  `reset_player_sprite.asm:1-15`).
+  After that reset, `EnterMap`'s `UpdateSprites` (`home/overworld.asm:23`, `:36`) turns the player the way
+  `wPlayerMovingDirection` says, if a press is still there. `player.faceAfterSpecialWarp()` is that rule, for CONTINUE, a blackout, a fall,
+  FLY, Dig, Teleport and Escape Rope (O-61, O-62): facing down after standing still, the pressed direction straight
+  after a press (START during a step opens the menu before the byte is cleared). The save keeps the byte. Animations
+  turn the picture with `showFacing`; a script that writes the byte uses `setMovingDirection`.
 - **Pikachu** is placed by Yellow's spawn states (`src/pikachu/pikachu_spawn.ts`), chosen
   from the source and destination maps and the facing the warp fired with.
 - **Dig, Teleport and Escape Rope** share `escape_rope.ts`'s last-center
@@ -940,6 +948,8 @@ The player keeps the spinner's rotating image direction separate from the simula
 
 The source rows contain no route ending on another spinner row, and none ends on a Rocket sight square. Thus these two floors have no natural chained spin and no natural spinner-end sight encounter. Script 0 checks trainer sight only after a coordinate lookup misses; it is not run during script 3. The endpoint test includes all sight squares, including B2F (20,16) and B3F (11,22), and the integration test places a Rocket in range during a spin to verify no battle starts. B2F uses the function-2 carpet warp check; B3F uses function 1. B2F's use is listed in `FUNCTION_2_WARP_MAPS`, while B3F is omitted (`map.ts`, `ExtraWarpCheck` in `home/overworld.asm:700-728`).
 
+I1 checkpoint-01 adds Viridian Gym to the same runtime using its own `$1D` movement table and `gym` arrow transfers. The GYM tileset contributes its original four arrow underlays; Rocket's FACILITY table and the spinner loop stay unchanged. Gym script 0 starts script 4 on a spinner, and script 4 clears the spinner flag and returns to 0 after the simulated presses. Its twelve rows are measured at `48 × squares − 4` ticks from the first spinner pass through the last, and the integration test checks each landing, arrow sound, held-input blocking and Pikachu's one-square trail (`main_viridian_gym.test.ts`).
+
 ## Rocket Hideout B4F and elevator (D4 checkpoints-06a/06b)
 
 `RocketHideoutB4F` (`$CA`) has separate west and east sections. The B3F stair opens into the west section with the Rocket, LIFT KEY, HP UP, TM02 and IRON. The east elevator doors open by Giovanni, the off Jessie/James objects and trigger squares, the off SILPH SCOPE, and the hidden SUPER POTION. The hidden item is found while standing at (25,2), facing north; Giovanni does not need to leave. B4F's three ExtraWarpCheck warps use function 2: their down/up carpet sides pass, their left/right sides fail, and the stair landing squares are (19,10) from B3F and (19,19) back on B3F.
@@ -1084,6 +1094,7 @@ A beaten Blackbelt stays where he walked to, as every trainer does. Met from (7,
   The events are never cleared, so two visits can finish a pair. The Escape Rope and DIG use `ItemUseEscapeRope`'s
   BIT_ESCAPE_WARP path, which leaves for `wLastBlackoutMap` (only a Pokemon Center heal sets it), not Route 20, so their
   exit runs no reset and changes no switch.
+- **Route 23's reset (I1 checkpoint-03).** `route23VictoryRoadReset` follows this reset call and still runs before `doorExitStep`. It consumes `curMapLoaded2`, clears the four Victory Road switch events, shows the 3F boulder at `$7C`, hides the 2F boulder at `$60`, and calls `updateSprites` after each object command. A connection walk leaves the map-loaded bit clear; FLY/CONTINUE and battle returns set it. `main.ts` sets the bit after a lost Route23 battle as it already does for Vermilion Gym. The state changes are tested in `main_route23.test.ts` without implementing either Victory Road floor.
 - **Tests.** `src/main_seafoam.test.ts` (the floors, the drops, the reset, the warps, the hidden items, the signs and
   ARTICUNO, the saved floors, the battle return) and `src/overworld/seafoam_islands.test.ts` (the data).
 
@@ -1092,10 +1103,12 @@ A beaten Blackbelt stays where he walked to, as every trainer does. Met from (7,
 A step onto one of the eight Seafoam holes (1F, B1F, B2F, B3F) starts a dungeon warp: the cartridge's `HandleFlyWarpOrDungeonWarp` with `LeaveMapThroughHoleAnim`, a load, `EnterMapAnim`'s dungeon branch and the landing. Pokemon Mansion 3F (H2) and Victory Road 3F (I1) will use the same module and table.
 
 - **Files.** `dungeon_warp.ts` holds `DUNGEON_WARPS` (the twelve rows of `DungeonWarpList` and `DungeonWarpData`), `dungeonWarpSquare(destMap, which)`, `playerOnDungeonWarp(holes, x, y)` (one-based, 0 off a hole) and the `dungeonWarp` action. `seafoam_islands.ts`'s `holeFall` returns that action on a hole when no boulder was pushed, and nothing when `battleLost` is set (a guard: no battle can start on a hole). `escape_rope_animation.ts` has a fourth departure, `'hole'`: `holeWait`, `holeHalf`, the shared fade and white, `holeEnterWait` with `teleport_enter1`, then `fall`. The other three departures are unchanged.
-- **Driver.** `main.ts`: `beginDungeonWarp` reads the joypad, clears BIT_ALWAYS_ON_BIKE, saves the palette offset, cancels pending map music and starts the animation. `loadDungeonWarpDestination` ends a ride (with the map's music), runs `performWarpLoad` on the table's square, clears STRENGTH, faces down and hides Pikachu. `landDungeonWarp` sets Pikachu to spawn state 0, turns battles back on, runs the forced bike or surf check (surf takes four frames to copy the sheet), discards button presses and asks for no map music. A failed load holds the player on the hole until they step off (`dungeonWarpHeld`; every Seafoam destination exists).
+- **Driver.** `main.ts`: `beginDungeonWarp` reads the joypad, clears BIT_ALWAYS_ON_BIKE, saves the palette offset, cancels pending map music and starts the animation. `loadDungeonWarpDestination` ends a ride (with the map's music), runs `performWarpLoad` on the table's square, clears STRENGTH, faces down and hides Pikachu. The player drops facing down; on the landing's frame `EscapeRopeAnimation` gives back the direction walked onto the hole, and holds it through the surf copy (O-61). `landDungeonWarp` sets Pikachu to spawn state 0, turns battles back on, runs the forced bike or surf check (surf takes four frames to copy the sheet), discards button presses and asks for no map music. A failed load holds the player on the hole until they step off (`dungeonWarpHeld`; every Seafoam destination exists).
 - **Drawing.** `renderHoleScene` draws the half picture with `Player.render(..., upperHalfOnly)` 8 px lower. `renderer.drawSprite` takes a `rows` argument.
 - **Encounters.** No wild battle starts on a hole: the hole tile is CAVERN `$22`, a warp tile for `TryDoWildEncounter` (`data/tilesets/warp_tile_ids.asm:69-70`, `engine/battle/wild_encounters.asm:3-15`), and the port's `INSTANT_WARP_TILES` has it too. The encounter roll ends the step; the fall starts on the pass after it.
 - **Tests.** `src/overworld/dungeon_warp.test.ts` (the table) and `src/main_seafoam_fall.test.ts` (the eight falls, the frames, the picture, the music, the surf landing, held buttons, the way back, a push, CONTINUE and a lost battle on a hole).
+- **Pokémon Mansion 3F (H2 checkpoint-03b, notes/428 §18).** `pokemon_mansion.ts`'s `pokemonMansion3FHoleFall` gives the action on (16,14), (17,14) or (19,14) in script 0 only, after the doors and before the trainers (`overworld_controller.ts`). A battle lost on a hole calls `handleBlackoutWarp(true, action)`: the blackout's `entry` ends in `beginBlackoutHoleFall`, a `'hole-blackout'` departure that starts in `load`, waits 12 ticks and is dark until the fade in's first tick (`EscapeRopeAnimation.dark`). The player wakes on the hole's floor. The blackout's is the only music request, unless the load fails: then `loadDungeonWarpDestination`'s failure branch asks again.
+- **Mansion tests.** `src/main_mansion_fall.test.ts` (the falls, the wins and losses, the picture, the held keys, the failed loads, CONTINUE); `main_mansion.test.ts`'s SECRET KEY route steps onto (16,14) for real.
 - **Frames.** Notes/414 §14.3 has the table; `main_seafoam_fall.test.ts` checks it on the canvas. An animation phase's name changes on the tick that draws the last frame of the one before it, so measure the picture, not the phase.
 
 ## The current and simulated walks (H1 checkpoint-03, notes/414 §19)
@@ -1151,8 +1164,36 @@ A step onto one of the eight Seafoam holes (1F, B1F, B2F, B3F) starts a dungeon 
   (`story/ARCHITECTURE.md`).
 - **The seams.** Route 21's south edge and Route 20's west edge both meet the island at offset 0. At Route 21's x 12-13 and Route 20's rows
   4-13 the route's side is water and the island's is land: SURF ends going to the island, and has to be used again to leave.
-- **Doors.** The Lab (6,9) enters `CinnabarLab` and uses its source `go_inside` sound; the Mansion (6,3) and Gym (18,3) still name maps that
-  aren't extracted, so the player stays on those doors with `go_inside` and one console warning, and can step off.
+- **Doors.** The Lab (6,9) enters `CinnabarLab` and uses its source `go_inside` sound; the Mansion (6,3) enters `PokemonMansion1F` and the
+  Gym (18,3) enters `CinnabarGym`.
 - **Tests.** `src/main_cinnabar.test.ts` (the seams, SURF, the doors, both buildings, FLY, fishing, CONTINUE and the walk) and
   `overworld/cinnabar.test.ts` (the island data and script commands), `overworld/cinnabar_lab.test.ts` (the four Lab map headers,
   objects, signs, hidden events, music and palette), and `src/main_cinnabar_lab.test.ts` (Lab doors and live interactions).
+
+## Pokémon Mansion doors (H2 checkpoint-03a)
+
+`pokemon_mansion.ts` is the Mansion{1F,2F,3F,B1F}CheckReplaceSwitchDoorBlocks routines (scripts/PokemonMansion*.asm). On the first map-script pass after `curMapLoaded1` is set (a map load, a battle's return, or the switch's YES), the callback queues every door of the floor in the ASM's order, unchanged ones too: `MANSION_DOORS` gives each door's off and on block (`$0e` is the open floor; the other values are the gates). A block near the player goes out as a `mapBlockRedraw` action, which waits for `resume: 'mapScript'`; the rest are written unseen. The callback runs after the silph gate and before `doorExitStep` and the trainers (trap 3), and a lost battle writes its queue silently and returns nothing. The 3F holes are checkpoint-03b (the Dungeon warps section above).
+- **Tests.** `overworld/pokemon_mansion.test.ts` (floor data, warps, objects, hidden events, the door table against the ASM) and `src/main_mansion.test.ts` (every door row with the switch on and off, the stairs, the switches, the trainers, the items and diaries, the battles, CONTINUE and the escape items).
+
+## Cinnabar Gym's script and the several-block redraw (H2 checkpoint-04)
+
+`cinnabar_gym.ts` is `CinnabarGym_Script`, called from `runMapScript` after the Mansion's doors and holes and before the `TRAINER_MAPS` line (the Gym's trainers don't see the player). On a pass with `curMapLoaded1` set it first returns `mapBlocksRedraw`: all six gate blocks, from gate 6 down to gate 1, and one redraw; the script runs on the next pass. The map's own data has all six gates open (`$0e`), so read `gameMap.getBlock`, not `mapData.blocks`. Then the four scripts of `wCinnabarGymCurScript`: 0 sends the trainer of a wrong answer (the player turns, Pikachu steps aside, `moveNpc`), 1 opens his text, 2 opens the gate after a trainer's battle, 3 is Blaine's prize. A lost battle resets the script and returns null before the map bit is looked at. The opponent, the wrong-answer bit and the talked-to trainer are module variables in `story/cinnabar_gym.ts`: the next pass always uses them up, so they aren't saved.
+
+`MapBlockRedraw` has a second form, `{ blocks }`: every block is written, in range or not, under one `RedrawMapView`, with no sound. It is the `mapBlocksRedraw` action and the `redrawBlocks` script command; `drawUiLayer` keeps a text box on the screen during the redraw.
+
+**Tests.** `cinnabar_gym.test.ts` (data, parties, the block list) and `src/main_cinnabar_gym.test.ts` (the whole Gym through `main.ts`).
+
+## Route 22's rival (I1 checkpoint-02)
+
+`route22.ts` runs before generic trainer checks on the outdoor Route 22 map. It preserves the cartridge's 1-based coordinate-array result: the upper trigger `(29,4)` is index 1 and gets all four steps right, to `(29,5)` below the player; the lower `(29,5)` is index 2 and gets three, to `(28,5)` beside them. (The ASM's label `.skip_first_right` says the opposite: index 1 jumps over the `inc de`.) Script states 0–3 cover the first meeting and states 4–7 cover the second. A loss returns to 0 with input free and no BEAT event, and he waits at `(25,5)` again; wins set their BEAT event before selecting the after text, then the matching object leaves and is hidden. The first win changes rival FLAREON to JOLTEON, while the second battle uses the matching RIVAL2 party row. `main_route22_rival.test.ts` runs the trigger, battles, exits, losses, music and direct talk through `main.ts`.
+
+## Victory Road's floors (I1 checkpoint-04a, notes/442 §21–§22)
+
+`victory_road.ts` holds the three floors' switches, doors and door queue. `runMapScript` calls `victoryRoadDoorCallback` after the Mansion's door call and before `doorExitStep`. It calls `victoryRoadSwitchPass` before the trainers, only while the floor's script is the default one, so a switch pass that returns true ends the pass with no trainer check (trap 8: a boulder left on a set switch does this too).
+
+- Switches, read from the last touched object (`pushedBoulder` in `boulder.ts`): 1F (17,13); 2F (1,16) and (9,16); 3F (3,5). 1F and 2F set their event on the push's first pass, 3F only once `takePushedBoulder()` reports the dust done.
+- Doors: 1F (4,6) becomes `$1d`; 2F (3,4) becomes `$15` and (11,7) becomes `$1d`; 3F (3,5) becomes `$1d`. A write out of the redraw's range is made at once, the rest are drawn as `mapBlockRedraw`.
+- Entering 2F clears 1F's event: `EnterMap` sets both load bits on every entry (home/overworld.asm:38-39), so this includes the entry from Route 23. Route 23's `route23VictoryRoadReset` clears the 2F and 3F events and toggles `$7c` shown and `$60` hidden.
+- A lost battle writes the door queue silently and returns no action, so nothing is drawn on the blackout's pass.
+- The player (slot 0) never presses a switch, though every land step leaves `hSpriteIndex` at 0: only `ResetPlayerSpriteData` writes the player's MAPY and MAPX in `wSpriteStateData2`, with zeroes, so `CheckBoulderCoords` compares (-4,-4). Pikachu's slot 15 is excluded by the scripts.
+- **3F's hole (I1 checkpoint-04b, notes/442 §25).** Script 0 on 3F, in the ASM's order: a pushed boulder on (3,5) as in 04a; a pushed boulder on (23,15) with `EVENT_VICTORY_ROAD_3_BOULDER_ON_SWITCH2` clear sets it, hides `$7c` and shows `$60` (`victoryRoadSwitchPass`, `setSwitch`), and the pass ends with no player check; with the event set the boulder just stays. The player on (23,15) gets `{ type: 'dungeonWarp', destMap: 'VictoryRoad2F', which: 2 }` (`victoryRoad3FHoleCheck`, `playerOnDungeonWarp([[3, 5], [23, 15]])`), held after a failed load until stepped off; on (3,5) nothing; elsewhere the trainers. The check runs in script 0 only. No wild battle starts on the hole: its tile is CAVERN `$22`, a warp tile for `TryDoWildEncounter`.

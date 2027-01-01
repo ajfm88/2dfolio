@@ -1745,6 +1745,265 @@
         "program": "_ChooseABoxText"
       }
     ],
+    "CinnabarGymBlaineReceivedTM38Text": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlaineReceivedTM38Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlaineTM38ExplanationText"
+      }
+    ],
+    "CinnabarGymBlaineTM38NoRoomText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlaineTM38NoRoomText"
+      }
+    ],
+    "CinnabarGymBlaineText.PostBattleAdviceText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlainePostBattleAdviceText"
+      }
+    ],
+    "CinnabarGymBlaineText.PreBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlainePreBattleText"
+      }
+    ],
+    "CinnabarGymBlaineText.ReceivedVolcanoBadgeText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlaineReceivedVolcanoBadgeText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_key_item"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "CinnabarGymBlaineVolcanoBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymBlaineVolcanoBadgeInfoText"
+      }
+    ],
+    "CinnabarGymPrintGymGuideText.BeatBlaineText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymGymGuideBeatBlaineText"
+      }
+    ],
+    "CinnabarGymPrintGymGuideText.ChampInMakingText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymGymGuideChampInMakingText"
+      }
+    ],
+    "CinnabarGymQuizCorrectText": [
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_CinnabarGymQuizCorrectText"
+      },
+      {
+        "op": "promptButton"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "CinnabarGymQuizIncorrectText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymQuizIncorrectText"
+      }
+    ],
+    "CinnabarGymQuizIntroText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymQuizIntroText"
+      }
+    ],
+    "CinnabarGymQuizShortIntroText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymQuizShortIntroText"
+      }
+    ],
+    "CinnabarGymSuperNerd1.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd1AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd1.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd1BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd1.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd1EndBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd2.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd2AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd2.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd2BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd2.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd2EndBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd3.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd3AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd3.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd3BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd3.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd3EndBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd4.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd4AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd4.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd4BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd4.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd4EndBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd5.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd5AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd5.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd5BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd5.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd5EndBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd6.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd6AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd6.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd6BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd6.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd6EndBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd7.AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd7AfterBattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd7.BattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd7BattleText"
+      }
+    ],
+    "CinnabarGymSuperNerd7.EndBattleText": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymSuperNerd7EndBattleText"
+      }
+    ],
+    "CinnabarGymText_1": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymText_1"
+      }
+    ],
+    "CinnabarGymText_2": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymText_2"
+      }
+    ],
+    "CinnabarGymText_3": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymText_3"
+      }
+    ],
+    "CinnabarGymText_4": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymText_4"
+      }
+    ],
+    "CinnabarGymText_5": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymText_5"
+      }
+    ],
+    "CinnabarGymText_6": [
+      {
+        "op": "far",
+        "program": "_CinnabarGymText_6"
+      }
+    ],
     "CinnabarIslandDoorIsLockedText": [
       {
         "op": "far",
@@ -1915,6 +2174,42 @@
       {
         "op": "far",
         "program": "_CinnabarPokecenterGentlemanText"
+      }
+    ],
+    "CinnabarQuizQuestionsText1": [
+      {
+        "op": "far",
+        "program": "_CinnabarQuizQuestionsText1"
+      }
+    ],
+    "CinnabarQuizQuestionsText2": [
+      {
+        "op": "far",
+        "program": "_CinnabarQuizQuestionsText2"
+      }
+    ],
+    "CinnabarQuizQuestionsText3": [
+      {
+        "op": "far",
+        "program": "_CinnabarQuizQuestionsText3"
+      }
+    ],
+    "CinnabarQuizQuestionsText4": [
+      {
+        "op": "far",
+        "program": "_CinnabarQuizQuestionsText4"
+      }
+    ],
+    "CinnabarQuizQuestionsText5": [
+      {
+        "op": "far",
+        "program": "_CinnabarQuizQuestionsText5"
+      }
+    ],
+    "CinnabarQuizQuestionsText6": [
+      {
+        "op": "far",
+        "program": "_CinnabarQuizQuestionsText6"
       }
     ],
     "ClearSaveDataText": [
@@ -3434,6 +3729,12 @@
       {
         "op": "far",
         "program": "_IgnoredOrdersText"
+      }
+    ],
+    "IndigoPlateauHQText": [
+      {
+        "op": "far",
+        "program": "_IndigoPlateauHQText"
       }
     ],
     "IndigoPlateauStatuesText1": [
@@ -5884,6 +6185,174 @@
       {
         "op": "far",
         "program": "_PokemonFightingFitText"
+      }
+    ],
+    "PokemonMansion1FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion1FScientistAfterBattleText"
+      }
+    ],
+    "PokemonMansion1FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion1FScientistBattleText"
+      }
+    ],
+    "PokemonMansion1FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion1FScientistEndBattleText"
+      }
+    ],
+    "PokemonMansion1FSwitchText.NotPressedText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion1FSwitchNotPressedText"
+      }
+    ],
+    "PokemonMansion1FSwitchText.PressedText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion1FSwitchPressedText"
+      }
+    ],
+    "PokemonMansion1FSwitchText.Text": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion1FSwitchText"
+      }
+    ],
+    "PokemonMansion2FDiary1Text": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FDiary1Text"
+      }
+    ],
+    "PokemonMansion2FDiary2Text": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FDiary2Text"
+      }
+    ],
+    "PokemonMansion2FSuperNerdAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FSuperNerdAfterBattleText"
+      }
+    ],
+    "PokemonMansion2FSuperNerdBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FSuperNerdBattleText"
+      }
+    ],
+    "PokemonMansion2FSuperNerdEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FSuperNerdEndBattleText"
+      }
+    ],
+    "PokemonMansion2FSwitchText.NotPressed": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FSwitchNotPressedText"
+      }
+    ],
+    "PokemonMansion2FSwitchText.PressedText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FSwitchPressedText"
+      }
+    ],
+    "PokemonMansion2FSwitchText.Text": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion2FSwitchText"
+      }
+    ],
+    "PokemonMansion3FDiaryText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FDiaryText"
+      }
+    ],
+    "PokemonMansion3FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FScientistAfterBattleText"
+      }
+    ],
+    "PokemonMansion3FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FScientistBattleText"
+      }
+    ],
+    "PokemonMansion3FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FScientistEndBattleText"
+      }
+    ],
+    "PokemonMansion3FSuperNerdAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FSuperNerdAfterBattleText"
+      }
+    ],
+    "PokemonMansion3FSuperNerdBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FSuperNerdBattleText"
+      }
+    ],
+    "PokemonMansion3FSuperNerdEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansion3FSuperNerdEndBattleText"
+      }
+    ],
+    "PokemonMansionB1FBurglarAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FBurglarAfterBattleText"
+      }
+    ],
+    "PokemonMansionB1FBurglarBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FBurglarBattleText"
+      }
+    ],
+    "PokemonMansionB1FBurglarEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FBurglarEndBattleText"
+      }
+    ],
+    "PokemonMansionB1FDiaryText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FDiaryText"
+      }
+    ],
+    "PokemonMansionB1FScientistAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FScientistAfterBattleText"
+      }
+    ],
+    "PokemonMansionB1FScientistBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FScientistBattleText"
+      }
+    ],
+    "PokemonMansionB1FScientistEndBattleText": [
+      {
+        "op": "far",
+        "program": "_PokemonMansionB1FScientistEndBattleText"
       }
     ],
     "PokemonSellingGreetingText": [
@@ -9295,6 +9764,31 @@
         "program": "_Route21Swimmer5EndBattleText"
       }
     ],
+    "Route22GateGuardGoRightAheadText": [
+      {
+        "op": "far",
+        "program": "_Route22GateGuardGoRightAheadText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "Route22GateGuardICantLetYouPassText": [
+      {
+        "op": "far",
+        "program": "_Route22GateGuardICantLetYouPassText"
+      }
+    ],
+    "Route22GateGuardNoBoulderbadgeText": [
+      {
+        "op": "far",
+        "program": "_Route22GateGuardNoBoulderbadgeText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
     "Route22PrintPokemonLeagueSignText.text": [
       {
         "op": "far",
@@ -9347,6 +9841,35 @@
       {
         "op": "far",
         "program": "_Route22RivalBeforeBattleText2"
+      }
+    ],
+    "Route23OhThatIsTheBadgeText": [
+      {
+        "op": "far",
+        "program": "_Route23OhThatIsTheBadgeText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_Route23GoRightAheadText"
+      }
+    ],
+    "Route23VictoryRoadGateSignText": [
+      {
+        "op": "far",
+        "program": "_Route23VictoryRoadGateSignText"
+      }
+    ],
+    "Route23YouDontHaveTheBadgeYetText": [
+      {
+        "op": "far",
+        "program": "_Route23YouDontHaveTheBadgeYetText"
+      },
+      {
+        "op": "asm"
       }
     ],
     "Route24CooltrainerF1AfterBattleText": [
@@ -13532,6 +14055,213 @@
         "program": "TeachingHMsText"
       }
     ],
+    "VictoryRoad1FCooltrainerFAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad1FCooltrainerFAfterBattleText"
+      }
+    ],
+    "VictoryRoad1FCooltrainerFBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad1FCooltrainerFBattleText"
+      }
+    ],
+    "VictoryRoad1FCooltrainerFEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad1FCooltrainerFEndBattleText"
+      }
+    ],
+    "VictoryRoad1FCooltrainerMAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad1FCooltrainerMAfterBattleText"
+      }
+    ],
+    "VictoryRoad1FCooltrainerMBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad1FCooltrainerMBattleText"
+      }
+    ],
+    "VictoryRoad1FCooltrainerMEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad1FCooltrainerMEndBattleText"
+      }
+    ],
+    "VictoryRoad2FCooltrainerMAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FCooltrainerMAfterBattleText"
+      }
+    ],
+    "VictoryRoad2FCooltrainerMBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FCooltrainerMBattleText"
+      }
+    ],
+    "VictoryRoad2FCooltrainerMEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FCooltrainerMEndBattleText"
+      }
+    ],
+    "VictoryRoad2FHikerAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FHikerAfterBattleText"
+      }
+    ],
+    "VictoryRoad2FHikerBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FHikerBattleText"
+      }
+    ],
+    "VictoryRoad2FHikerEndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FHikerEndBattleText"
+      }
+    ],
+    "VictoryRoad2FMoltresBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FMoltresBattleText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "VictoryRoad2FSuperNerd1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd1AfterBattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd1BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd1BattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd1EndBattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd2AfterBattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd2BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd2BattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd2EndBattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd3AfterBattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd3BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd3BattleText"
+      }
+    ],
+    "VictoryRoad2FSuperNerd3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad2FSuperNerd3EndBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerF1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerF1AfterBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerF1BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerF1BattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerF1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerF1EndBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerF2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerF2AfterBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerF2BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerF2BattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerF2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerF2EndBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerM1AfterBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerM1BattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerM1EndBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerM2AfterBattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerM2BattleText"
+      }
+    ],
+    "VictoryRoad3FCooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_VictoryRoad3FCooltrainerM2EndBattleText"
+      }
+    ],
     "ViridianBlackboardBurnText": [
       {
         "op": "far",
@@ -13894,6 +14624,219 @@
       {
         "op": "far",
         "program": "_ViridianForestYoungster6Text"
+      }
+    ],
+    "ViridianGymCooltrainerM1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM1AfterBattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM1BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM1BattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM1EndBattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM2AfterBattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM2BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM2BattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM2EndBattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM3AfterBattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM3BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM3BattleText"
+      }
+    ],
+    "ViridianGymCooltrainerM3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymCooltrainerM3EndBattleText"
+      }
+    ],
+    "ViridianGymGiovanniEarthBadgeInfoText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniEarthBadgeInfoText"
+      }
+    ],
+    "ViridianGymGiovanniReceivedTM27Text": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniReceivedTM27Text"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      },
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniTM27ExplanationText"
+      }
+    ],
+    "ViridianGymGiovanniTM27ExplanationText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniTM27ExplanationText"
+      }
+    ],
+    "ViridianGymGiovanniTM27NoRoomText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniTM27NoRoomText"
+      }
+    ],
+    "ViridianGymGiovanniText.PostBattleAdviceText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniPostBattleAdviceText"
+      },
+      {
+        "op": "waitButton"
+      }
+    ],
+    "ViridianGymGiovanniText.PreBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniPreBattleText"
+      }
+    ],
+    "ViridianGymGiovanniText.ReceivedEarthBadgeText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGiovanniReceivedEarthBadgeText"
+      },
+      {
+        "op": "sound",
+        "sound": "get_item1"
+      }
+    ],
+    "ViridianGymGuidePostBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGuidePostBattleText"
+      }
+    ],
+    "ViridianGymGuidePreBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymGuidePreBattleText"
+      }
+    ],
+    "ViridianGymHiker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker1AfterBattleText"
+      }
+    ],
+    "ViridianGymHiker1BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker1BattleText"
+      }
+    ],
+    "ViridianGymHiker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker1EndBattleText"
+      }
+    ],
+    "ViridianGymHiker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker2AfterBattleText"
+      }
+    ],
+    "ViridianGymHiker2BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker2BattleText"
+      }
+    ],
+    "ViridianGymHiker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker2EndBattleText"
+      }
+    ],
+    "ViridianGymHiker3AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker3AfterBattleText"
+      }
+    ],
+    "ViridianGymHiker3BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker3BattleText"
+      }
+    ],
+    "ViridianGymHiker3EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymHiker3EndBattleText"
+      }
+    ],
+    "ViridianGymRocker1AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymRocker1AfterBattleText"
+      }
+    ],
+    "ViridianGymRocker1BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymRocker1BattleText"
+      }
+    ],
+    "ViridianGymRocker1EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymRocker1EndBattleText"
+      }
+    ],
+    "ViridianGymRocker2AfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymRocker2AfterBattleText"
+      }
+    ],
+    "ViridianGymRocker2BattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymRocker2BattleText"
+      }
+    ],
+    "ViridianGymRocker2EndBattleText": [
+      {
+        "op": "far",
+        "program": "_ViridianGymRocker2EndBattleText"
       }
     ],
     "ViridianMartClerkParcelQuestText": [
@@ -16118,6 +17061,254 @@
         "text": "Choose a\n BOX."
       }
     ],
+    "_CinnabarGymBlainePostBattleAdviceText": [
+      {
+        "op": "text",
+        "text": "FIRE BLAST is the\nultimate fire\ntechnique!\fDon't waste it on\nwater POKéMON!<DONE>"
+      }
+    ],
+    "_CinnabarGymBlainePreBattleText": [
+      {
+        "op": "text",
+        "text": "Hah!\fI am BLAINE! I\nam the LEADER of\nCINNABAR GYM!\fMy fiery POKéMON\nwill incinerate\nall challengers!\fHah! You better\nhave BURN HEAL!<DONE>"
+      }
+    ],
+    "_CinnabarGymBlaineReceivedTM38Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\n"
+      },
+      {
+        "op": "ram",
+        "binding": "stringBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_CinnabarGymBlaineReceivedVolcanoBadgeText": [
+      {
+        "op": "text",
+        "text": "I have\nburnt out!\fYou have earned\nthe VOLCANOBADGE!"
+      }
+    ],
+    "_CinnabarGymBlaineTM38ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM38 contains\nFIRE BLAST!\fTeach it to fire-\ntype POKéMON!\fCHARMELEON or\nPONYTA would be\ngood bets!<DONE>"
+      }
+    ],
+    "_CinnabarGymBlaineTM38NoRoomText": [
+      {
+        "op": "text",
+        "text": "Make room for my\ngift!<DONE>"
+      }
+    ],
+    "_CinnabarGymBlaineVolcanoBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "Hah!\fThe VOLCANOBADGE\nheightens the\nSPECIAL abilities\nof your POKéMON!\fHere, you can\nhave this too!<DONE>"
+      }
+    ],
+    "_CinnabarGymGymGuideBeatBlaineText": [
+      {
+        "op": "text",
+        "text": "<PLAYER>! You beat\nthat fire brand!<DONE>"
+      }
+    ],
+    "_CinnabarGymGymGuideChampInMakingText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fThe hot-headed\nBLAINE is a fire\nPOKéMON pro!\fDouse his spirits\nwith water!\fYou better take\nsome BURN HEALs!<DONE>"
+      }
+    ],
+    "_CinnabarGymQuizCorrectText": [
+      {
+        "op": "text",
+        "text": "You're absolutely\ncorrect!\fGo on through!"
+      }
+    ],
+    "_CinnabarGymQuizIncorrectText": [
+      {
+        "op": "text",
+        "text": "Sorry! Bad call!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymQuizIntroText": [
+      {
+        "op": "text",
+        "text": "POKéMON Quiz!\fGet it right and\nthe door opens to\nthe next room!\fGet it wrong and\nface the trainer\nblocking the way!\fIf you want to\nconserve your\nPOKéMON for the\nGYM LEADER...\fThen get it right!\nHere we go!\f<DONE>"
+      }
+    ],
+    "_CinnabarGymQuizShortIntroText": [
+      {
+        "op": "text",
+        "text": "POKéMON Quiz!\nTest your skill!\f<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Fire, or to be\nmore precise,\ncombustion...\fBlah, blah, blah,\nblah...<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd1BattleText": [
+      {
+        "op": "text",
+        "text": "Do you know how\nhot POKéMON fire\nbreath can get?<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Yow!\nHot, hot, hot!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymSuperNerd2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I can't help\nstealing other\npeople's POKéMON!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd2BattleText": [
+      {
+        "op": "text",
+        "text": "I was a thief, but\nI became straight\nas a trainer!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nsurrender!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymSuperNerd3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "My theories are\ntoo complicated\nfor you!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd3BattleText": [
+      {
+        "op": "text",
+        "text": "You can't win!\nI have studied\nPOKéMON totally!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Waah!\nMy studies!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymSuperNerd4AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wish there was\na thief POKéMON!\nI'd use that!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd4BattleText": [
+      {
+        "op": "text",
+        "text": "I just like using\nfire POKéMON!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd4EndBattleText": [
+      {
+        "op": "text",
+        "text": "Too hot\nto handle!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymSuperNerd5AfterBattleText": [
+      {
+        "op": "text",
+        "text": "BLAINE was lost\nin the mountains\nwhen a fiery bird\nPOKéMON appeared.\fIts light enabled\nBLAINE to find\nhis way down!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd5BattleText": [
+      {
+        "op": "text",
+        "text": "I know why BLAINE\nbecame a trainer!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd5EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ow!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymSuperNerd6AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Us fire POKéMON\nfans like PONYTA\nand NINETALES!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd6BattleText": [
+      {
+        "op": "text",
+        "text": "I've been to many\nGYMs, but this is\nmy favorite!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd6EndBattleText": [
+      {
+        "op": "text",
+        "text": "Yowza!\nToo hot!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymSuperNerd7AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Water beats fire!\nBut, fire melts\nice POKéMON!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd7BattleText": [
+      {
+        "op": "text",
+        "text": "Fire is weak\nagainst H2O!<DONE>"
+      }
+    ],
+    "_CinnabarGymSuperNerd7EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh!\nSnuffed out!<PROMPT>"
+      }
+    ],
+    "_CinnabarGymText_1": [
+      {
+        "op": "text",
+        "text": "This GYM is also\nknown as the QUIZ\nGYM.\fYou have to take a\nquiz if you want\nto see BLAINE.\fYou don't have to\nfight us if you\nget it right.<DONE>"
+      }
+    ],
+    "_CinnabarGymText_2": [
+      {
+        "op": "text",
+        "text": "Think you can do\nit?<DONE>"
+      }
+    ],
+    "_CinnabarGymText_3": [
+      {
+        "op": "text",
+        "text": "This one's tricky!<DONE>"
+      }
+    ],
+    "_CinnabarGymText_4": [
+      {
+        "op": "text",
+        "text": "POKéMON enjoy\nquizzes too!<DONE>"
+      }
+    ],
+    "_CinnabarGymText_5": [
+      {
+        "op": "text",
+        "text": "I like it here at\nQUIZ GYM.<DONE>"
+      }
+    ],
+    "_CinnabarGymText_6": [
+      {
+        "op": "text",
+        "text": "This is the last\nquestion.<DONE>"
+      }
+    ],
     "_CinnabarIslandDoorIsLockedText": [
       {
         "op": "text",
@@ -16348,6 +17539,42 @@
       {
         "op": "text",
         "text": "POKéMON can still\nlearn techniques\nafter canceling\nevolution.\fEvolution can wait\nuntil new moves\nhave been learned.<DONE>"
+      }
+    ],
+    "_CinnabarQuizQuestionsText1": [
+      {
+        "op": "text",
+        "text": "CATERPIE evolves\ninto BUTTERFREE?<DONE>"
+      }
+    ],
+    "_CinnabarQuizQuestionsText2": [
+      {
+        "op": "text",
+        "text": "There are 9\ncertified POKéMON\nLEAGUE BADGEs?<DONE>"
+      }
+    ],
+    "_CinnabarQuizQuestionsText3": [
+      {
+        "op": "text",
+        "text": "POLIWAG evolves 3\ntimes?<DONE>"
+      }
+    ],
+    "_CinnabarQuizQuestionsText4": [
+      {
+        "op": "text",
+        "text": "Are thunder moves\neffective against\nground element-\ntype POKéMON?<DONE>"
+      }
+    ],
+    "_CinnabarQuizQuestionsText5": [
+      {
+        "op": "text",
+        "text": "POKéMON of the\nsame kind and\nlevel are not\nidentical?<DONE>"
+      }
+    ],
+    "_CinnabarQuizQuestionsText6": [
+      {
+        "op": "text",
+        "text": "TM28 contains\nTOMBSTONER?<DONE>"
       }
     ],
     "_ClearSaveDataText": [
@@ -18108,6 +19335,12 @@
       {
         "op": "text",
         "text": "\nignored orders!<PROMPT>"
+      }
+    ],
+    "_IndigoPlateauHQText": [
+      {
+        "op": "text",
+        "text": "INDIGO PLATEAU\nPOKéMON LEAGUE HQ<DONE>"
       }
     ],
     "_IndigoPlateauStatuesText1": [
@@ -20911,6 +22144,174 @@
       {
         "op": "text",
         "text": "Thank you!\nYour POKéMON are\nfighting fit!<PROMPT>"
+      }
+    ],
+    "_PokemonMansion1FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "A key? I don't\nknow what you're\ntalking about.<DONE>"
+      }
+    ],
+    "_PokemonMansion1FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "Who are you? There\nshouldn't be\nanyone here.<DONE>"
+      }
+    ],
+    "_PokemonMansion1FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "Ouch!<PROMPT>"
+      }
+    ],
+    "_PokemonMansion1FSwitchNotPressedText": [
+      {
+        "op": "text",
+        "text": "Not quite yet!<DONE>"
+      }
+    ],
+    "_PokemonMansion1FSwitchPressedText": [
+      {
+        "op": "text",
+        "text": "Who wouldn't?<PROMPT>"
+      }
+    ],
+    "_PokemonMansion1FSwitchText": [
+      {
+        "op": "text",
+        "text": "A secret switch!\fPress it?<DONE>"
+      }
+    ],
+    "_PokemonMansion2FDiary1Text": [
+      {
+        "op": "text",
+        "text": "Diary: July 5\nGuyana,\nSouth America\fA new POKéMON was\ndiscovered deep\nin the jungle.<DONE>"
+      }
+    ],
+    "_PokemonMansion2FDiary2Text": [
+      {
+        "op": "text",
+        "text": "Diary: July 10\nWe christened the\nnewly discovered\nPOKéMON, MEW.<DONE>"
+      }
+    ],
+    "_PokemonMansion2FSuperNerdAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Switches open and\nclose alternating\nsets of doors!<DONE>"
+      }
+    ],
+    "_PokemonMansion2FSuperNerdBattleText": [
+      {
+        "op": "text",
+        "text": "I can't get out!\nThis old place is\none big puzzle!<DONE>"
+      }
+    ],
+    "_PokemonMansion2FSuperNerdEndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh no!\nMy bag of loot!<PROMPT>"
+      }
+    ],
+    "_PokemonMansion2FSwitchNotPressedText": [
+      {
+        "op": "text",
+        "text": "Not quite yet!<DONE>"
+      }
+    ],
+    "_PokemonMansion2FSwitchPressedText": [
+      {
+        "op": "text",
+        "text": "Who wouldn't?<PROMPT>"
+      }
+    ],
+    "_PokemonMansion2FSwitchText": [
+      {
+        "op": "text",
+        "text": "A secret switch!\fPress it?<DONE>"
+      }
+    ],
+    "_PokemonMansion3FDiaryText": [
+      {
+        "op": "text",
+        "text": "Diary: Feb. 6\nMEW gave birth.\fWe named the\nnewborn MEWTWO.<DONE>"
+      }
+    ],
+    "_PokemonMansion3FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "So, you're stuck?\nTry jumping off\nover there!<DONE>"
+      }
+    ],
+    "_PokemonMansion3FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "My mentor once\nlived here.<DONE>"
+      }
+    ],
+    "_PokemonMansion3FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "Whew!\nOverwhelming!<PROMPT>"
+      }
+    ],
+    "_PokemonMansion3FSuperNerdAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I wonder where\nmy partner went.<DONE>"
+      }
+    ],
+    "_PokemonMansion3FSuperNerdBattleText": [
+      {
+        "op": "text",
+        "text": "This place is\nlike, huge!<DONE>"
+      }
+    ],
+    "_PokemonMansion3FSuperNerdEndBattleText": [
+      {
+        "op": "text",
+        "text": "Ayah!<PROMPT>"
+      }
+    ],
+    "_PokemonMansionB1FBurglarAfterBattleText": [
+      {
+        "op": "text",
+        "text": "You can find stuff\nlying around.<DONE>"
+      }
+    ],
+    "_PokemonMansionB1FBurglarBattleText": [
+      {
+        "op": "text",
+        "text": "Uh-oh. Where am\nI now?<DONE>"
+      }
+    ],
+    "_PokemonMansionB1FBurglarEndBattleText": [
+      {
+        "op": "text",
+        "text": "Awooh!<PROMPT>"
+      }
+    ],
+    "_PokemonMansionB1FDiaryText": [
+      {
+        "op": "text",
+        "text": "Diary; Sept. 1\nMEWTWO is far too\npowerful.\fWe have failed to\ncurb its vicious\ntendencies...<DONE>"
+      }
+    ],
+    "_PokemonMansionB1FScientistAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I like it here!\nIt's conducive to\nmy studies!<DONE>"
+      }
+    ],
+    "_PokemonMansionB1FScientistBattleText": [
+      {
+        "op": "text",
+        "text": "This place is\nideal for a lab.<DONE>"
+      }
+    ],
+    "_PokemonMansionB1FScientistEndBattleText": [
+      {
+        "op": "text",
+        "text": "What\nwas that for?<PROMPT>"
       }
     ],
     "_PokemonSellingGreetingText": [
@@ -24215,6 +25616,24 @@
         "text": "Yow!\nI lost!<PROMPT>"
       }
     ],
+    "_Route22GateGuardGoRightAheadText": [
+      {
+        "op": "text",
+        "text": "Oh! That is the\nBOULDERBADGE!\nGo right ahead!"
+      }
+    ],
+    "_Route22GateGuardICantLetYouPassText": [
+      {
+        "op": "text",
+        "text": "\fThe rules are\nrules. I can't\nlet you pass.<DONE>"
+      }
+    ],
+    "_Route22GateGuardNoBoulderbadgeText": [
+      {
+        "op": "text",
+        "text": "Only truly skilled\ntrainers are\nallowed through.\fYou don't have the\nBOULDERBADGE yet!"
+      }
+    ],
     "_Route22PokemonLeagueSignText": [
       {
         "op": "text",
@@ -24267,6 +25686,62 @@
       {
         "op": "text",
         "text": "<RIVAL>: What?\n<PLAYER>! What a\nsurprise to see\nyou here!\fSo you're going to\nPOKéMON LEAGUE?\fYou collected all\nthe BADGEs too?\nThat's cool!\fThen I'll whip\nyou, <PLAYER>, as\na warmup for\nPOKéMON LEAGUE!\fCome on!<DONE>"
+      }
+    ],
+    "_Route23GoRightAheadText": [
+      {
+        "op": "text",
+        "text": "\fOK then! Please,\ngo right ahead!<DONE>"
+      }
+    ],
+    "_Route23OhThatIsTheBadgeText": [
+      {
+        "op": "text",
+        "text": "You can pass here\nonly if you have\nthe "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!\fOh! That is the\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!"
+      }
+    ],
+    "_Route23VictoryRoadGateSignText": [
+      {
+        "op": "text",
+        "text": "VICTORY ROAD GATE\n- POKéMON LEAGUE<DONE>"
+      }
+    ],
+    "_Route23YouDontHaveTheBadgeYetText": [
+      {
+        "op": "text",
+        "text": "You can pass here\nonly if you have\nthe "
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!\fYou don't have the\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": " yet!\fYou have to have\nit to get to\nPOKéMON LEAGUE!"
       }
     ],
     "_Route24CooltrainerF1AfterBattleText": [
@@ -28527,6 +30002,210 @@
         "text": "My POKéMON was\npoisoned! It\nfainted while we\nwere walking!<DONE>"
       }
     ],
+    "_VictoryRoad1FCooltrainerFAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I never wanted to\nlose to anybody!<DONE>"
+      }
+    ],
+    "_VictoryRoad1FCooltrainerFBattleText": [
+      {
+        "op": "text",
+        "text": "I wonder if you\nare good enough\nfor me!<DONE>"
+      }
+    ],
+    "_VictoryRoad1FCooltrainerFEndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nlost out!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad1FCooltrainerMAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I concede, you're\nbetter than me!<DONE>"
+      }
+    ],
+    "_VictoryRoad1FCooltrainerMBattleText": [
+      {
+        "op": "text",
+        "text": "I can see you're\ngood! Let me see\nexactly how good!<DONE>"
+      }
+    ],
+    "_VictoryRoad1FCooltrainerMEndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nhad a chance...<PROMPT>"
+      }
+    ],
+    "_VictoryRoad2FCooltrainerMAfterBattleText": [
+      {
+        "op": "text",
+        "text": "You earned the\nright to be on\nVICTORY ROAD!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FCooltrainerMBattleText": [
+      {
+        "op": "text",
+        "text": "Come on!\nI'll whip you!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FCooltrainerMEndBattleText": [
+      {
+        "op": "text",
+        "text": "I got\nwhipped!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad2FHikerAfterBattleText": [
+      {
+        "op": "text",
+        "text": "If you get stuck,\ntry moving some\nboulders around!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FHikerBattleText": [
+      {
+        "op": "text",
+        "text": "VICTORY ROAD is\nthe final test\nfor trainers!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FHikerEndBattleText": [
+      {
+        "op": "text",
+        "text": "Aiyah!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad2FMoltresBattleText": [
+      {
+        "op": "text",
+        "text": "Gyaoo!"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "<RIVAL> also came\nthrough here!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd1BattleText": [
+      {
+        "op": "text",
+        "text": "Ah, so you wish\nto challenge the\nELITE FOUR?<DONE>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd1EndBattleText": [
+      {
+        "op": "text",
+        "text": "You\ngot me!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I can beat you\nwhen it comes to\nknowledge about\nPOKéMON!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd2BattleText": [
+      {
+        "op": "text",
+        "text": "If you can get\nthrough here, you\ncan go meet the\nELITE FOUR!<DONE>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd2EndBattleText": [
+      {
+        "op": "text",
+        "text": "No!\nUnbelievable!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Many trainers give\nup the challenge\nhere.<DONE>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd3BattleText": [
+      {
+        "op": "text",
+        "text": "Is VICTORY ROAD\ntoo tough?<DONE>"
+      }
+    ],
+    "_VictoryRoad2FSuperNerd3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Well\ndone!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerF1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You showed me just\nhow good I was!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerF1BattleText": [
+      {
+        "op": "text",
+        "text": "I'll show you just\nhow good you are!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerF1EndBattleText": [
+      {
+        "op": "text",
+        "text": "I'm\nfurious!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerF2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "By fighting tough\nbattles, you get\nstronger!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerF2BattleText": [
+      {
+        "op": "text",
+        "text": "Trainers live to\nseek stronger\nopponents!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerF2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Oh!\nSo strong!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You beat GIOVANNI\nof TEAM ROCKET?<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "I heard rumors of\na child prodigy!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "The\nrumors were true!<PROMPT>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "All trainers here\nare headed to the\nPOKéMON LEAGUE!\nBe careful!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "Only the chosen\ncan pass here!<DONE>"
+      }
+    ],
+    "_VictoryRoad3FCooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\ndon't believe it!<PROMPT>"
+      }
+    ],
     "_ViridianBlackboardBurnText": [
       {
         "op": "text",
@@ -28849,6 +30528,204 @@
       {
         "op": "text",
         "text": "I ran out of POKé\nBALLs to catch\nPOKéMON with!\fYou should carry\nextras!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You need power to\nkeep up with our\nGYM LEADER!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM1BattleText": [
+      {
+        "op": "text",
+        "text": "Heh! You must be\nrunning out of\nsteam by now!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM1EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nran out of gas!<PROMPT>"
+      }
+    ],
+    "_ViridianGymCooltrainerM2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "The LEADER will\nscold me!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM2BattleText": [
+      {
+        "op": "text",
+        "text": "The truly talented\nwin with style!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM2EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nlost my grip!<PROMPT>"
+      }
+    ],
+    "_ViridianGymCooltrainerM3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "You can go on to\nPOKéMON LEAGUE\nonly by defeating\nour GYM LEADER!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM3BattleText": [
+      {
+        "op": "text",
+        "text": "VIRIDIAN GYM was\nclosed for a long\ntime, but now our\nLEADER is back!<DONE>"
+      }
+    ],
+    "_ViridianGymCooltrainerM3EndBattleText": [
+      {
+        "op": "text",
+        "text": "I\nwas beaten?<PROMPT>"
+      }
+    ],
+    "_ViridianGymGiovanniEarthBadgeInfoText": [
+      {
+        "op": "text",
+        "text": "The EARTHBADGE\nmakes POKéMON of\nany level obey!\fIt is evidence of\nyour mastery as a\nPOKéMON trainer!\fWith it, you can\nenter the POKéMON\nLEAGUE!\fIt is my gift for\nyour POKéMON\nLEAGUE challenge!<DONE>"
+      }
+    ],
+    "_ViridianGymGiovanniPostBattleAdviceText": [
+      {
+        "op": "text",
+        "text": "Having lost, I\ncannot face my\nunderlings!\nTEAM ROCKET is\nfinished forever!\fI will dedicate my\nlife to the study\nof POKéMON!\fLet us meet again\nsomeday!\nFarewell!"
+      }
+    ],
+    "_ViridianGymGiovanniPreBattleText": [
+      {
+        "op": "text",
+        "text": "Fwahahaha! This is\nmy hideout!\fI planned to\nresurrect TEAM\nROCKET here!\fBut, you have\ncaught me again!\nSo be it! This\ntime, I'm not\nholding back!\fOnce more, you\nshall face\nGIOVANNI, the\ngreatest trainer!<DONE>"
+      }
+    ],
+    "_ViridianGymGiovanniReceivedEarthBadgeText": [
+      {
+        "op": "text",
+        "text": "Ha!\nThat was a truly\nintense fight!\nYou have won!\nAs proof, here is\nthe EARTHBADGE!"
+      }
+    ],
+    "_ViridianGymGiovanniReceivedTM27Text": [
+      {
+        "op": "text",
+        "text": "<PLAYER> received\nTM27!"
+      }
+    ],
+    "_ViridianGymGiovanniTM27ExplanationText": [
+      {
+        "op": "text",
+        "text": "\fTM27 is FISSURE!\nIt will take out\nPOKéMON with just\none hit!\fI made it when I\nran the GYM here,\ntoo long ago...<DONE>"
+      }
+    ],
+    "_ViridianGymGiovanniTM27NoRoomText": [
+      {
+        "op": "text",
+        "text": "You do not have\nspace for this!<DONE>"
+      }
+    ],
+    "_ViridianGymGuidePostBattleText": [
+      {
+        "op": "text",
+        "text": "Blow me away!\nGIOVANNI was the\nGYM LEADER here?<DONE>"
+      }
+    ],
+    "_ViridianGymGuidePreBattleText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fEven I don't know\nVIRIDIAN LEADER's\nidentity!\fThis will be the\ntoughest of all\nthe GYM LEADERs!\fI heard that the\ntrainers here\nlike ground-type\nPOKéMON!<DONE>"
+      }
+    ],
+    "_ViridianGymHiker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "I'm still not\nworthy!<DONE>"
+      }
+    ],
+    "_ViridianGymHiker1BattleText": [
+      {
+        "op": "text",
+        "text": "Rrrroar! I'm\nworking myself\ninto a rage!<DONE>"
+      }
+    ],
+    "_ViridianGymHiker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "Wargh!<PROMPT>"
+      }
+    ],
+    "_ViridianGymHiker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "If my POKéMON\nwere as good at\nKarate as I...<DONE>"
+      }
+    ],
+    "_ViridianGymHiker2BattleText": [
+      {
+        "op": "text",
+        "text": "Karate is the\nultimate form of\nmartial arts!<DONE>"
+      }
+    ],
+    "_ViridianGymHiker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Atcho!<PROMPT>"
+      }
+    ],
+    "_ViridianGymHiker3AfterBattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON LEAGUE?\nYou? Don't get\ncocky!<DONE>"
+      }
+    ],
+    "_ViridianGymHiker3BattleText": [
+      {
+        "op": "text",
+        "text": "I'm the KARATE\nKING! Your fate\nrests with me!<DONE>"
+      }
+    ],
+    "_ViridianGymHiker3EndBattleText": [
+      {
+        "op": "text",
+        "text": "Ayah!<PROMPT>"
+      }
+    ],
+    "_ViridianGymRocker1AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Do you know the\nidentity of our\nGYM LEADER?<DONE>"
+      }
+    ],
+    "_ViridianGymRocker1BattleText": [
+      {
+        "op": "text",
+        "text": "POKéMON and I, we\nmake wonderful\nmusic together!<DONE>"
+      }
+    ],
+    "_ViridianGymRocker1EndBattleText": [
+      {
+        "op": "text",
+        "text": "You are in\nperfect harmony!<PROMPT>"
+      }
+    ],
+    "_ViridianGymRocker2AfterBattleText": [
+      {
+        "op": "text",
+        "text": "Wait! I was just\ncareless!<DONE>"
+      }
+    ],
+    "_ViridianGymRocker2BattleText": [
+      {
+        "op": "text",
+        "text": "Your POKéMON will\ncower at the\ncrack of my whip!<DONE>"
+      }
+    ],
+    "_ViridianGymRocker2EndBattleText": [
+      {
+        "op": "text",
+        "text": "Yowch!\nWhiplash!<PROMPT>"
       }
     ],
     "_ViridianMartClerkParcelQuestText": [
@@ -30011,6 +31888,53 @@
         "program": "ViridianNicknameHouseSpearySignText"
       }
     ],
+    "ViridianGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "ViridianGymGiovanniEarthBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "ViridianGymGiovanniReceivedTM27Text"
+      },
+      {
+        "call": "text",
+        "program": "ViridianGymGiovanniTM27NoRoomText"
+      }
+    ],
     "ViridianPokecenter_TextPointers": [
       {
         "call": "script",
@@ -30756,6 +32680,144 @@
       {
         "call": "text",
         "program": "SeafoamIslandsB4FDangerSignText"
+      }
+    ],
+    "Route22Gate_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "Route23_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "Route23VictoryRoadGateSignText"
+      }
+    ],
+    "VictoryRoad1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      }
+    ],
+    "VictoryRoad2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      }
+    ],
+    "VictoryRoad3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
+      },
+      {
+        "call": "text",
+        "program": "BoulderText"
       }
     ],
     "CeruleanCity_TextPointers": [
@@ -32744,6 +34806,90 @@
         "call": "handler"
       }
     ],
+    "PokemonMansion1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "PokemonMansion2F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonMansion2FDiary1Text"
+      },
+      {
+        "call": "text",
+        "program": "PokemonMansion2FDiary2Text"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "PokemonMansion3F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonMansion3FDiaryText"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "PokemonMansionB1F_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "PokemonMansionB1FDiaryText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      }
+    ],
     "SaffronCity_TextPointers": [
       {
         "call": "text",
@@ -33708,6 +35854,47 @@
       {
         "call": "script",
         "script": "prizeVendor"
+      }
+    ],
+    "CinnabarGym_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarGymBlaineVolcanoBadgeInfoText"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarGymBlaineReceivedTM38Text"
+      },
+      {
+        "call": "text",
+        "program": "CinnabarGymBlaineTM38NoRoomText"
       }
     ]
   },

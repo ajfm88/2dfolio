@@ -1211,6 +1211,14 @@ describe('Map extraction', () => {
     // H2 checkpoint-01: Cinnabar Island and its two buildings; checkpoint-02: the Lab and its three rooms.
     'CinnabarIsland', 'CinnabarPokecenter', 'CinnabarMart',
     'CinnabarLab', 'CinnabarLabTradeRoom', 'CinnabarLabMetronomeRoom', 'CinnabarLabFossilRoom',
+    // H2 checkpoint-03a: the four Pokemon Mansion floors.
+    'PokemonMansion1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F',
+    // H2 checkpoint-04: Blaine's Gym.
+    'CinnabarGym',
+    // I1 checkpoint-01: Viridian Gym; checkpoint-03: the gate, Route 23 and Indigo Plateau outdoors.
+    'ViridianGym', 'Route22Gate', 'Route23', 'IndigoPlateau',
+    // I1 checkpoint-04a: Victory Road's three floors.
+    'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1249,7 +1257,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 198 maps', () => {
+  it('should extract all 210 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

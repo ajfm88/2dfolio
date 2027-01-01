@@ -55,6 +55,8 @@ describe('the extracted programs (pikachu_movement.asm, today\'s callers)', () =
       pokemonFanClubPikachuRunsToClefairy: [0x00, 0x26, 0x20, 0x20, 0x20, 0x1e, 0x3f],
       pokemonTower2F: [0x00, 0x1d, 0x1f, 0x38, 0x3f],
       gameCornerRocketExit: [0x00, 0x20, 0x1e, 0x35, 0x3f],
+      cinnabarGymRightAndUp: [0x00, 0x20, 0x1e, 0x35, 0x3f],
+      cinnabarGymDownAndLeft: [0x00, 0x1d, 0x1f, 0x38, 0x3f],
     });
     expect(data.sine).toEqual([
       0, 25, 50, 74, 98, 121, 142, 162, 181, 198, 213, 226, 237, 245, 251, 255,

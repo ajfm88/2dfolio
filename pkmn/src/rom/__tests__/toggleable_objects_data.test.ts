@@ -59,8 +59,12 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
     RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133,
     SafariZoneEast: 200, SafariZoneNorth: 204, SafariZoneWest: 206, SafariZoneCenter: 210,
     SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68, WardensHouse: 71,
+    // H2 checkpoint-03a: the Mansion floors' first rows (1F, 2F, 3F and B1F; the ten item rows)
+    PokemonMansion1F: 72, PokemonMansion2F: 192, PokemonMansion3F: 193, PokemonMansionB1F: 195, ViridianGym: 49,
     // H1 checkpoint-02a: the Seafoam floors' first rows ($DF, $E1, $E3, $E5, $E9)
-    SeafoamIslands1F: 223, SeafoamIslandsB1F: 225, SeafoamIslandsB2F: 227, SeafoamIslandsB3F: 229, SeafoamIslandsB4F: 233 });
+    SeafoamIslands1F: 223, SeafoamIslandsB1F: 225, SeafoamIslandsB2F: 227, SeafoamIslandsB3F: 229, SeafoamIslandsB4F: 233,
+    // I1 checkpoint-04a: Victory Road's first rows (1F: TM43's and RARE CANDY's; 2F: MOLTRES's; 3F: MAX REVIVE's).
+    VictoryRoad1F: 220, VictoryRoad2F: 91, VictoryRoad3F: 122 });
   const rows = (name: string) => {
     const first = file.mapFirst[name]!, id = EXTRACTABLE_MAPS[name];
     const out: [number, boolean][] = [];
@@ -100,6 +104,7 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
   expect(rows('SSAnneB1FRooms')).toEqual([[9, true], [10, true], [11, true]]);
   expect(rows('MrFujisHouse')).toEqual([[5, false]]); // Mr Fuji stays hidden until D5 sets the rescued flag.
   expect(rows('FightingDojo')).toEqual([[6, true], [7, true]]);
+  expect(rows('ViridianGym')).toEqual([[1, true], [11, true]]);
   // The three raw `db BLUES_HOUSE` rows at the end are the unused routine's copies (TOGGLE_*_COPY, $EC–$EE).
   expect(file.states.slice(236)).toEqual([{ map: 39, object: 1, on: true }, { map: 39, object: 2, on: false }, { map: 39, object: 3, on: true }]);
 });

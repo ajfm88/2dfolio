@@ -570,6 +570,20 @@
       30,
       53,
       63
+    ],
+    "cinnabarGymRightAndUp": [
+      0,
+      32,
+      30,
+      53,
+      63
+    ],
+    "cinnabarGymDownAndLeft": [
+      0,
+      29,
+      31,
+      56,
+      63
     ]
   }
 }

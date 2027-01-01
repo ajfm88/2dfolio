@@ -18,7 +18,7 @@ it('registers Cinnabar Island and its six in-scope buildings with the two sea co
     CinnabarIsland: 0x08, CinnabarPokecenter: 0xab, CinnabarMart: 0xac,
     CinnabarLab: 0xa7, CinnabarLabTradeRoom: 0xa8, CinnabarLabMetronomeRoom: 0xa9, CinnabarLabFossilRoom: 0xaa,
   });
-  expect(['PokemonMansion1F', 'CinnabarGym'].some(name => name in EXTRACTABLE_MAPS)).toBe(false);
+  expect(EXTRACTABLE_MAPS.CinnabarGym).toBe(0xa6);
   expect(MAP_TEXT_PTRS.CinnabarIsland).toMatchObject({ bank: 7, offset: 0x1c32a, count: 8 });
   expect(MAP_TEXT_PTRS.CinnabarPokecenter).toMatchObject({ bank: 0x1d, offset: 0x756ad, count: 5 });
   expect(MAP_TEXT_PTRS.CinnabarMart).toMatchObject({ bank: 0x1d, offset: 0x75710, count: 3 });
@@ -38,8 +38,8 @@ it('registers Cinnabar Island and its six in-scope buildings with the two sea co
   expect(island).toMatchObject({ width: 10, height: 9, tileset: 'OVERWORLD',
     connections: [{ direction: 'north', mapName: 'Route21', offset: 0 }, { direction: 'east', mapName: 'Route20', offset: 0 }],
     warps: [
-      { x: 6, y: 3, destMap: 'UnknownMap_165', destWarpId: 1 },
-      { x: 18, y: 3, destMap: 'UnknownMap_166', destWarpId: 0 },
+      { x: 6, y: 3, destMap: 'PokemonMansion1F', destWarpId: 1 },
+      { x: 18, y: 3, destMap: 'CinnabarGym', destWarpId: 0 },
       { x: 6, y: 9, destMap: 'CinnabarLab', destWarpId: 0 },
       { x: 11, y: 11, destMap: 'CinnabarPokecenter', destWarpId: 0 },
       { x: 15, y: 11, destMap: 'CinnabarMart', destWarpId: 0 },

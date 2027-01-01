@@ -49,7 +49,7 @@ function receiveTM34(nested: boolean): ScriptCommand[] {
     { type: 'setFlag', flag: 'BADGE_1' }, // wObtainedBadges and wBeatGymFlags are this one flag here
     { type: 'hideObject', toggle: TOGGLE.GYM_GUY },
     { type: 'updateSprites', fontLoaded: false }, // HideObject's UpdateSprites
-    { type: 'hideObject', toggle: TOGGLE.ROUTE_22_RIVAL_1 }, // Route 22's objects are I1
+    { type: 'hideObject', toggle: TOGGLE.ROUTE_22_RIVAL_1 }, // Brock hides the rival before clearing Route 22's trigger flags.
     { type: 'updateSprites', fontLoaded: false },
     { type: 'clearFlag', flag: '1ST_ROUTE22_RIVAL_BATTLE' },
     { type: 'clearFlag', flag: 'ROUTE22_RIVAL_WANTS_BATTLE' },

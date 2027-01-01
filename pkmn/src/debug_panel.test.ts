@@ -1,4 +1,4 @@
-import {beforeAll,expect,it,vi} from 'vitest';
+import {beforeAll,beforeEach,expect,it,vi} from 'vitest';
 const events=vi.hoisted(()=>({key:undefined as undefined|((e:{key:string;preventDefault():void})=>void)}));
 vi.hoisted(()=>Object.assign(globalThis,{window:{addEventListener:(name:string,fn:typeof events.key)=>{if(name==='keydown')events.key=fn;}}}));
 vi.mock('./renderer',()=>({getCtx:vi.fn(),getScale:()=>1,resizeCanvas:vi.fn()}));
@@ -6,7 +6,9 @@ import {updateDebugPanel,isDebugEnabled} from './debug';
 import {A,BattleState,PARTYMON_STRUCT_LENGTH} from './battle/battle_state';
 import {loadBattleData,createPokemon} from './battle/data';
 import {totalExpForLevel} from './battle/experience';
-import {EVENT_IN_SAFARI_ZONE,getNumSafariBalls,getSafariSteps,restoreFlags,setFlag,setNumSafariBalls,setSafariSteps} from './events';
+import {EVENT_IN_SAFARI_ZONE,getMapScript,getNumSafariBalls,getSafariSteps,hasFlag,restoreFlags,restoreMapScripts,setFlag,setNumSafariBalls,setSafariSteps} from './events';
+import {martSpawnsOldMan,viridianCityStep} from './story/viridian_city';
+import {isObjectHidden} from './overworld/toggleable_objects';
 import {safariZoneCheckFrame,safariZoneCheckStep} from './story/safari_zone';
 import {restorePlayerId, setPlayerName} from './core/player_state';
 
@@ -29,6 +31,8 @@ beforeAll(async()=>{
   vi.stubGlobal('document',doc);await loadBattleData();restoreFlags(['GOT_POKEDEX']);
   if(!isDebugEnabled())events.key!({key:'`',preventDefault(){}});
 });
+// Off and on again: the next update builds the panel anew, whatever the test before left in it.
+beforeEach(()=>{for(let press=0;press<2;press++)events.key!({key:'`',preventDefault(){}});});
 const section=(label:string)=>body.all().find(e=>e.style.cssText?.includes('border: 1px solid '+({PLAYER:'#4f4',ENEMY:'#f66','PARTY LEAD':'#4cf'}[label])))!;
 const button=(e:Element,text:string)=>e.all().find(c=>c.tag==='button'&&c.textContent===text)!;
 function state(){
@@ -97,6 +101,19 @@ it('Skip Intro, Add and Replace assign the current player ownership',()=>{
   edit.all().find(e=>e.placeholder==='Species')!.value='PIKACHU';
   button(edit,'OK').onclick!(); expect([party[0]!.otName,party[0]!.otId]).toEqual(['ASH',0x1234]);
   restorePlayerId(); setPlayerName('YELLOW');
+});
+
+it('Skip Intro leaves the story where the played Pokédex scene does (OaksLab.asm:587-633)',()=>{
+  restoreFlags([]);restoreMapScripts({});
+  updateDebugPanel(null,null,undefined,undefined,[]);
+  button(body,'Skip Intro').onclick!();
+  // The Mart has nothing left to ask, its clerk sells, and the old man beside the gap is awake.
+  expect(['GOT_OAKS_PARCEL','OAK_GOT_PARCEL','GOT_POKEDEX'].map(hasFlag)).toEqual([true,true,true]);
+  expect([getMapScript('ViridianCity'),viridianCityStep(getMapScript('ViridianCity'),19,9,hasFlag).trigger,martSpawnsOldMan(hasFlag)])
+    .toEqual([1,'waitingOldMan',false]);
+  expect([hasFlag('1ST_ROUTE22_RIVAL_BATTLE'),hasFlag('2ND_ROUTE22_RIVAL_BATTLE'),hasFlag('ROUTE22_RIVAL_WANTS_BATTLE'),
+    isObjectHidden('Route22',1)]).toEqual([true,false,true,false]);
+  restoreMapScripts({});
 });
 
 it('the Safari step limit switch freezes the counter, even at 0, and leaves the ball limit alone',()=>{

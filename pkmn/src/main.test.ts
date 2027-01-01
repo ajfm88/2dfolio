@@ -1713,6 +1713,7 @@ describe('C3 checkpoint-01 field menu through main', () => {
   async function loadFieldMap(mapName: string): Promise<void> {
     await host.handleWarpLoad(mapName, 0);
     await host.finishFade();
+    host.player.clearMovingDirection(); // set down here, not walked: no press is left from the test before (O-62)
     host.state = 'overworld';
   }
 
@@ -3097,6 +3098,7 @@ describe('F2 checkpoint-05 FLY through the real main loop', () => {
   async function loadFieldMap(mapName: string): Promise<void> {
     await host.handleWarpLoad(mapName, 0);
     await host.finishFade();
+    host.player.clearMovingDirection(); // set down here, not walked: no press is left from the test before (O-62)
     host.state = 'overworld';
   }
 

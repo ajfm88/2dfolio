@@ -45,11 +45,11 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // checkpoint-06a adds three B4F and two elevator warps; D5 checkpoint-02 adds 7F's reciprocal stair.
     // E1 checkpoint-02 adds nine 1F gate warps and the 2F stair; checkpoint-03 adds four Route 12 warps,
     // five 1F gate warps and the 2F stair; checkpoint-04 adds the house's two return doors (421 + 12).
-    expect(sounds.size).toBe(719); // H2 checkpoint-02 adds eleven Lab and room warps.
+    expect(sounds.size).toBe(763); // I1 checkpoint-03 adds ten warps across three maps (749); checkpoint-04a adds fourteen (763).
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.
-    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(84); // H2 checkpoint-01 adds the island's five doors.
+    expect([...sounds.values()].filter(sound => sound === 'go_inside')).toHaveLength(88); // I1 checkpoint-03 adds four gate doors.
     for (const key of ['Route11:0', 'Route11:1', 'Route11:2', 'Route11:3', 'Route11:4',
       'Route11Gate1F:0', 'Route11Gate1F:1', 'Route11Gate1F:2', 'Route11Gate1F:3', 'Route11Gate1F:4', 'Route11Gate2F:0'])
       expect(sounds.get(key), key).toBe('go_outside');

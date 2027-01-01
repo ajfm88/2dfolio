@@ -15,6 +15,151 @@ Newest first.
 
 ## Recent session archive
 
+### 2026-12-30 - I1 checkpoint-01 closed: Viridian Gym (Grok, Claude)
+
+- Grok's review: PASS, nothing a player could see. Three low gaps in the tests (Giovanni's special moves, the full mask during a spin, the D-pad mask during the reward). The port was right in all three; the tests now check them, and Grok's breaks are caught.
+- Giovanni's corner, the trainers and the farewell were drawn through the real game loop and looked at. Fine.
+- ROM 11,709/11,709, no-ROM 10,925 pass / 784 skip, typecheck and build clean.
+- **Next: 02's roles from the user, then its brief.**
+
+### 2026-12-30 - I1 checkpoint-01 built: Viridian Gym (Luna, Claude)
+
+- Luna's second run ended PARTIAL, on the REVIVE. The game was right again: the test stood on (16,10), a spinner square, and was carried off before A was read. A second failure was the test's too: the City's door needs exactly the seven other badges, or the event from an earlier visit.
+- Claude repaired both, counted the last unmeasured presses, and ran what was missing: 23 mutations (all caught), five test orders, every gate. The game code is unchanged since the first check against the ASM.
+- ROM 11,709/11,709, 545 files; no-ROM 10,925 pass / 784 skip; typecheck and build clean. A short muted browser look at the entrance and the first spin: fine.
+- **Next: the user gives Grok note 445.**
+
+### 2026-12-30 - I1 checkpoint-01: Luna BLOCKED, unblocked (Claude)
+
+- Luna stopped at a route step it couldn't take at (15,5). The cause was the test's helper: a trainer's fight used up the key press, and nothing took the step again. The same test failed the same way on Claude's own build, whose game code matches Luna's.
+- Repaired in Luna's tree: six failing tests of its own, and one old test missing the two new toggle rows. One slip in the game code: a toggle constant had a name pret doesn't use (`VIRIDIAN_GYM_ITEM` is right). The brief's farewell tick was off by one (33, not 32).
+- ROM 11,708/11,708, no-ROM 10,924 pass / 784 skip, typecheck clean. **Not done:** the missing tests in note 444, every mutation, the build, Luna's final evidence. **Next: the user gives Luna note 444.**
+
+### 2026-12-30 - I1 checkpoint-01 briefed (Claude)
+
+- The user approved the plan. The brief is note 442 §6. The user named Luna (max) to build and Grok (medium) to review; Luna's prompt is note 443.
+- My own version was built first, in a copy outside the repo, and played through the real `main.ts`: all twelve spinners, the way from Viridian's door to Giovanni, the blocked opening, the win, the full bag, the loss, the farewell with its fade, CONTINUE. On that copy: typecheck and build clean, ROM suite 11,698/11,698 (11,697 plus the new map's), no-ROM 10,914 pass / 784 skip.
+- **Corrected in the plan:** a trainer who faces down sees 3 squares, not 4 (his Y wraps to `$FC`), so trainer 7 ends **in** the opening at (10,3). The routes don't change.
+- **Between 01 and 02** the second rival stands on Route 22 and does nothing. Expected.
+- Nothing in `game/` changed. Docs only.
+
+### 2026-12-30 - I1 planned (Claude)
+
+- Plan: note 442, DECISIONS #232. Seven maps (203 → 210), five checkpoints and the walkthrough. It waits for the user's go-ahead; who builds and who reviews is asked with 01's brief.
+- Read in pret: the scripts, objects, headers and texts of the seven maps and the engine around them. The routes through the Gym, Route 23 and Victory Road came from a search over the ROM's block files; the Gym's and Victory Road's were replayed on the port's own collision data, Victory Road from end to end (336 steps, 65 pushes, no trainer).
+- **Found:** Route 22 plays the wrong song, `routes1` instead of `routes3`, since the upstream copy. Fixed in 02 (`notes/57`).
+- **The trap to remember:** 1F's and 2F's doors open while the boulder is still sliding; 3F's waits for the dust (note 442 §3.3, 14).
+- Docs only, no code changed. Typecheck was clean at the start of the session; the test suite wasn't run.
+
+### 2026-12-30 - H2 walkthrough passed; H2 and Phase H complete (user, Claude)
+
+- The user's walkthrough of Cinnabar passed, with no findings. H2 is complete (note 428 §30, DECISIONS #231): 30 of 36 milestones, 203 maps.
+- One question from it: a wrong answer at an open gate still brings the trainer. The cartridge does that too.
+- The two review copies on the Desktop are deleted, after checking that they held nothing of their own.
+- Docs only, no code changed; the last gates are the ones in the entry below. H2's older entries and its queue rows moved to HISTORY.
+- Next: plan I1, in a new session. Its starting points are skimmed, not studied (note 428 §30.1).
+
+### 2026-12-30 - The morning reviews of H2 03a, 03b and 04 closed (Grok, Sol, Claude)
+
+- Three reviews at the same time: Grok (medium) 03a, Sol (medium) 03b and 04. All PASS, no fault in the game (note 428 §26–§28).
+- Claude checked their findings and the points they left open (§29): the Gym's wording, the ways onto the holes, and another button before A at the switch's YES/NO. All right.
+- Tests only: seven gaps closed, 18 falls and one Pikachu case that can't happen in the game taken out. No game code changed.
+- A copy of the user's save CONTINUEs on all twelve maps, and its party beat Blaine in a real battle.
+- Gates: typecheck clean; ROM 11,697/11,697; no-ROM 10,914 pass / 783 skip; build 405 modules.
+- Next then: the user's walkthrough (§29.1). Still open: the small tooling slice for the 23 test files that load `main` before the rig.
+
+### 2026-12-30 - H2 checkpoints 03a, 03b and 04 built, reviewed and closed, unattended (Claude, with Haiku and Sonnet subagents)
+
+- The user's run (DECISIONS #230): Claude briefed, checked against the ASM and committed. Haiku (max) built 03a and 03b and Sonnet (medium) reviewed them; Sonnet (high) built 04 and Haiku (max) reviewed it. All in note 428, §14–§25. Prompts 433–438.
+- **03a:** the Mansion's four floors (198 → 202 maps): one switch for thirteen doors, six trainers, thirteen items, four diaries, the SECRET KEY. **03b:** the falls through 3F's three holes, also when a battle on a hole is lost: the player wakes where the hole leads, a real Gen 1 bug. **04:** Blaine's Gym (→ 203): the quiz, the gates, a wrong answer's trainer walking up, the VOLCANOBADGE, TM38.
+- Claude's own version of each, written before its brief, ran next to the built one: same frames, same sounds, same presses. The builds needed no change to the game's code, in any of the three; the tests did, each time.
+- The reviews: PASS each time, with no fault in the game. Sonnet found one test gap in 03a and one in 03b, Haiku five in 04; all are fixed, and each new check was broken once. No fix round was needed.
+- Two test files depended on their order: 03a's, and checkpoint-01's `main_cinnabar.test.ts`. Both are fixed. In the second, wild battles could start because it loaded `main` before the test rig. **23 other test files do that too** (note 428 §24, "Left out"): they pass, but it is worth one small tooling slice.
+- To J2, in `notes/57`: Blaine's gates show a few ticks before the box goes; beaten gym leaders and story trainers don't look about.
+- Nobody has looked at any of this in a browser yet.
+- Gates: typecheck clean; ROM 11,712/11,712; no-ROM 10,929 pass / 783 skip; build 405 modules.
+- Next: the three morning reviews (notes 439–441), then the closing walkthrough (checkpoint-05).
+
+### 2026-12-29 - H2 checkpoint-02 closed (Grok, Claude)
+
+- Grok played the whole Lab through the real game and found no fault, and one test gap: nothing checked where the list's arrow is drawn (note 428 §12). Fixed: the test now reads the arrow from the screen.
+- Claude ran the two cases Grok couldn't finish, with a fossil handed over: FLY to Cinnabar, and the Escape Rope from Rock Tunnel. Both are right (§13).
+- Gates: typecheck clean; ROM 11,404/11,404; no-ROM 10,626 pass / 778 skip. The computer is back to its normal speed, and the three tests that had failed on time pass.
+- H1 checkpoint-01's session entries and H1's plan moved to HISTORY.
+- Next: checkpoint-03, Pokémon Mansion. The user plans an unattended run for 03 and 04 tonight, in a fresh session.
+
+### 2026-12-29 - H2 checkpoint-02 built and checked (Luna, Claude)
+
+- Luna built the Lab's four maps (198 maps): the last three in-game trades, TM35, the fossils, and the species saved while the player waits (note 428 §10). The generated files are identical to the ones from Claude's prototype.
+- Claude found one real fault and fixed it (§11): the player had to press A again, with no arrow on the screen, after four texts, and before YES/NO, which should open by itself. The tests expected the same, so they passed, and Luna's evidence didn't mention it. `story/cinnabar_lab.ts` is rewritten and matches the prototype frame by frame.
+- A new test pins every button press of the two scientists' eleven conversations against the ASM's texts. Three smaller test gaps closed.
+- 24 mutations by Claude, all caught. Nobody has looked at it in a browser.
+- Gates: typecheck clean; build 401 modules; ROM 11,401 of 11,404 and no-ROM 10,623 of 10,626 (778 skipped). The same three failed in both, all on time limits, while the machine was running several times slower than usual: two Pay Day tests and one frame-time test, in files this checkpoint doesn't touch. All pass when run alone, the Pay Day ones with a longer limit. **Rerun both full suites when 02 closes.**
+- Next: the review (note 432). The user chooses who does it.
+
+### 2026-12-29 - H2 checkpoint-02 briefed (Claude)
+
+- Wrote the brief for the Lab's four maps (note 428 §9) and Luna's prompt (note 431). Docs only; no game code changed in the repo, and no suite was run on it.
+- Built a prototype in a throwaway copy and measured it through the real `main.ts`: every door, every text, TM35 with a full bag, the fossils in every branch (one, two and three in the list, both cancels, party full, both full, room made), CONTINUE, an old save, the three trades, and what refuses. Both suites pass there with the new counts (ROM 11,391; no-ROM 10,613 / 778 skipped), and the typecheck and build are clean.
+- No engine code needs a change: one new story file, three trade lines, and one byte in the save (the species waiting).
+- Corrected two points in the plan: the item handed over isn't saved, because nothing visible reads it (§1.3); and the size of the list's box (§3).
+- New J2 entry in `notes/57`: a box at the top of the screen covers the heads just below it. It is older than H2 and goes with F-1.
+- Next: Luna builds checkpoint-02 from note 431. Ask the user who reviews it.
+
+### 2026-12-29 - H2 checkpoint-01 closed (Grok, Claude)
+
+- Grok reviewed it: PASS, one low finding, and it was right (note 428 §7–§8). After "The door is locked...", the player stood facing down for one frame that the cartridge never shows. The brief had asked for that turn, so the mistake was Claude's. Viridian's locked Gym and sleeping old man had the same extra frame since V1e; all three are fixed.
+- Grok left some checks undone. Claude ran them in a temporary test (the nurse's NO, selling, Pikachu fainted or absent at the door, SAVE after the push, TELEPORT, FLY out, the BICYCLE on the pier, STRENGTH, CUT, FLASH, a real lost battle): no fault.
+- Gates: typecheck clean; ROM 11,387/11,387; no-ROM 10,613 pass / 774 skip; build 400 modules.
+- Next: checkpoint-02's brief, the Lab.
+
+### 2026-12-29 - H2 checkpoint-01 built and checked (Luna, Claude)
+
+- Luna built Cinnabar Island, its Pokécenter and its Mart (194 maps): the seams with Routes 20 and 21, the Gym's locked door, the two events cleared on every pass (note 428 §5). The generated files hold the same data as Claude's prototype's, and the game code needed no fix; Claude added two comments.
+- Claude closed six gaps in the tests (§6). None hid a fault. Two were things the evidence claimed but no test did: the second mat of each building, and Pikachu and the song at the door. Another could not fail: the blocked seam squares were tried on foot, where the water stops the player anyway.
+- 13 mutations by Claude, all caught, after Luna's 17. Nobody has looked at it in a browser.
+- Gates: typecheck clean; ROM 11,387/11,387; no-ROM 10,613 pass / 774 skip; build 400 modules.
+- DeepSeek's review stopped after five minutes at OpenCode's free daily limit, before its first check. The user chose Grok instead.
+- Next: Grok's review (note 430), then 02's brief.
+
+### 2026-12-29 - H2 checkpoint-01 briefed (Claude)
+
+- Wrote the brief for Cinnabar Island, its Pokécenter and its Mart (note 428 §4) and the implementer's prompt (note 429). Docs only; no game code changed in the repo, and no suite was run on it.
+- Built a prototype in a throwaway copy and measured it through the real `main.ts`: both seams both ways, the locked door from its three sides and on the BICYCLE, the three doors that lead nowhere, healing and a blackout, FLY, the Mart, every text, SURF, the SUPER ROD and CONTINUE. Both suites pass there with the new counts (ROM 11,371; no-ROM 10,597 / 774 skipped), and the typecheck and build are clean.
+- The only engine change is one call in `runMapScript`. The locked door turns the player up as its box opens, which Viridian's doesn't.
+- Corrected two mistakes in the plan: Route 20 also reaches the island's land at rows 4–13, where SURF ends (§1.2 said only rows 14–16); and two of the tests it said would change in 01 don't (§3).
+- Roles for H2 (the user): Luna (max) builds, DeepSeek (high) reviews.
+- Next: Luna builds checkpoint-01 from note 429.
+
+### 2026-12-29 - H2 planned (Claude)
+
+- Wrote H2's plan (note 428, DECISIONS #229): twelve maps (191 → 203) in four build checkpoints, 01 the island and the seams, 02 the Lab, 03 Pokémon Mansion, 04 Blaine's Gym, then the user's walkthrough. Docs only; no game code changed and no suite was run.
+- Read the twelve maps in pret and searched the ROM's block files. In the Mansion nobody can get stuck, and every item, trainer and switch can be reached; the SECRET KEY takes 195 steps and three presses. A second script replayed the note's Mansion and Gym routes on the port's collision data.
+- Corrected note 414 §30.1: the Lab has three trades, not two. New: a wild battle can start on the Mansion's holes, and losing it wakes the player where the hole leads (read from the ASM, not run).
+- MissingNo. needs no work in Yellow; its two entries in `notes/57` are closed. The leftover FLY after a loss on a hole is a new J2 entry.
+- For the walkthrough: the user's HELIX FOSSIL is in the PC, and the bag ends exactly full.
+- Next: the user's go-ahead, then checkpoint-01's brief. Ask who builds and who reviews.
+
+### 2026-12-29 - H1 walkthrough passed; H1 complete (user, Claude)
+
+- The user's walkthrough passed every browser check, with no findings: Routes 19–20, the Summer Beach House, the boulders, the falls, the current, ARTICUNO and both doors. H1 is complete (note 414 §30, DECISIONS #228): 29 of 36 milestones, 191 maps.
+- Updated all the context files. H1's queue rows and G2's session entries moved to HISTORY. Refreshed the user's save backup from Chrome. No game code changed since `8f4386c`; the full gates ran on it.
+- Next: plan H2 (Cinnabar). Note 414 §30.1 has what I skimmed from the ASM and what H1 taught us.
+
+### 2026-12-29 - H1 checkpoints 02a, 02b and 03 built, reviewed and closed, unattended (Claude, with Haiku and Sonnet subagents)
+
+- The user's run (DECISIONS #227): Claude briefed, checked and committed; Haiku 5.5 (max) built; Sonnet 5.6 (medium) reviewed. All in note 414: 02a §9-§13, 02b §14-§18, 03 §19-§23. Prompts 417-422.
+- **02a:** the five Seafoam floors (186 → 191 maps), the eight boulder drops, Route 20's reset. **02b:** the player falls through the eight holes, with the cartridge's animation; the module also serves Pokémon Mansion and Victory Road. **03:** the current on B3F and B4F, `BIT_FORCED_WARP`, and ARTICUNO; `story/standing_pokemon.ts` will also serve MOLTRES, ZAPDOS, MEWTWO and the Power Plant.
+- Sonnet passed all three, with ten low findings and no fault in the code of 02b or 03; 02a's one code finding was a lost battle that could still start a push. All fixed. 03 needed no fix round.
+- Two mistakes were in Claude's briefs: a wild battle can't start on a hole (Haiku found it), and ARTICUNO's battle starts as its box closes, not a pass later (found in Claude's check).
+- To J2, in `notes/57`: a battle lost in the current; START or A on the empty pass after simulated presses.
+- No browser look. Nobody has checked yet whether a player can be shut in on the lower floors; the review prompt (note 423) asks for it.
+- Gates: typecheck clean; ROM 11,368/11,368; no-ROM 10,597 pass / 771 skip; build 399 modules.
+- GPT Sol, instead of Grok, reviewed all three at once: PARTIAL, no findings, no play-through or mutation done (§24). At the user's request, one smaller prompt per checkpoint replaces it (notes 424-426).
+- Those three ran in parallel, 02a and 03 in copies of the repo: all PASS, no fault in the game (§25-§27). DeepSeek's four test gaps in 02b are fixed, each new check broken once; one wrong comment in `main.ts` corrected. A second Sol finished 03's review: the whole crossing with ARTICUNO, and 44 smaller cases (§28).
+- Full gates again at the end: same counts. The user's save (a copy) works on all eight H1 maps. The folders `Desktop/pkmn-review-02a` and `-03` hold nothing that isn't here.
+- Next: the closing walkthrough (checkpoint-04).
+
 ### 2026-12-28 - H1 checkpoint-01 closed (Grok, Claude)
 
 - Grok reviewed 01: PASS, no findings, eight mutations caught (note 414 §7). It confirms that the seam's rows 36–39 are blocked, and it ran DIG on the three maps: refused on each.
@@ -374,6 +519,21 @@ no suite was run. **Next:** Luna's report, then Claude's check (§11, with a "Ga
 - Deferred to the Seafoam checkpoint's brief: `BIT_FORCED_WARP` (only Seafoam B3F sets it), which isn't modelled yet.
 - Gates: typecheck clean; no-ROM 10,084 pass / 728 skip; ROM 10,812/10,812, 501 files; build 375 modules; diff check clean.
 - Prompt 386 for Grok's re-review (appends §13). Then Claude closes out and commits.
+
+### Archived STATUS queue rows: H2 (moved 2026-12-30)
+
+| # | Work | Scope |
+| --- | --- | --- |
+| ✅ | **H2 checkpoint-01: Cinnabar Island** — closed 2026-12-29 (note 428 §4–§8) | The island, the seams with Routes 20 and 21, the Gym's locked door, the Pokécenter, the Mart (191 → 194 maps). Note 428 §2–§3. |
+| ✅ | **H2 checkpoint-02: the Lab** — closed 2026-12-29 (note 428 §9–§13) | Three in-game trades, TM35, the fossils (194 → 198 maps). |
+| ✅ | **H2 checkpoint-03: Pokémon Mansion** — closed 2026-12-30 (note 428 §14–§21) | 03a the switch and its thirteen doors on four floors, the trainers, items and diaries, the SECRET KEY (198 → 202 maps); 03b the falls through 3F's holes, also after a lost battle. |
+| ✅ | **H2 checkpoint-04: Blaine's Gym** — closed 2026-12-30 (note 428 §22–§25) | Six quiz machines and their gates, seven trainers, the VOLCANOBADGE and TM38 (→ 203). |
+| ✅ | **Morning reviews of 03a, 03b and 04** — closed 2026-12-30 (note 428 §26–§29) | Grok 03a, Sol 03b and 04: all PASS. Test gaps fixed; no game code changed. |
+| ✅ | **H2 checkpoint-05: the user's closing walkthrough** — passed 2026-12-30 (note 428 §30) | The whole of Cinnabar, from the user's save: note 428 §29.1. It finishes Phase H. |
+
+### Archived STATUS section: roles through H2 (moved 2026-12-30)
+
+**Roles for H2 (the user, 2026-12-29): Luna (max) builds, DeepSeek (high) reviews.** Before that, as G2 ended and kept for H1 (DECISIONS #226, as #224): Claude plans, briefs, checks and commits; Luna (max effort) implements most checkpoints, with Terra (medium or high) or Sol (medium) for a particularly intricate one (the user, 2026-12-25, after trying Sol on high for 04a: fast, but it uses up the Codex limit); Grok (medium effort) reviews, with Nemotron when Grok's usage is out. For 04b, while Codex's usage was out, Haiku (max) implemented; Luna was back for 05 (the user, 2026-12-26); DeepSeek (max) reviewed 02a and Grok 02b; for G1's 03 and 04 and all of G2, Luna implemented and Grok reviewed, with DeepSeek as backup (the user, 2026-12-27); the user relays and does the closing walkthrough. The user keeps one save backup in the untracked root `pkmn-save.txt`, refreshed 2026-12-28 from Chrome's storage after G2's closing walkthrough (Saffron City (32,4), 8.37 h, ¥147,342, 137 trainers, six badges, TM31 and TM46; SHA-256 `fc1d59f5…`). In this save the Fighting Dojo is still unplayed: no Blackbelt or Karate Master beaten, no gift. Agents test on spare ports such as 5179, never 5173.
 
 ### Archived STATUS queue rows: H1 (moved 2026-12-29)
 

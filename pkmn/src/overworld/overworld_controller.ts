@@ -63,8 +63,12 @@ import '../story/cerulean_gym';
 import '../story/celadon_gym';
 import '../story/fuchsia_gym';
 import '../story/saffron_gym';
+import '../story/cinnabar_gym';
+import '../story/viridian_gym';
 import { VERMILION_GYM, vermilionGymSurgeAfterBattle } from '../story/vermilion_gym';
 import '../story/route24';
+import { ROUTE22_GATE, route22GateScript } from '../story/route22_gate';
+import { ROUTE_23, route23Script, route23VictoryRoadReset } from '../story/route23';
 import '../story/route16_gate';
 import '../story/route16_fly_house';
 import '../story/route18_gate';
@@ -90,6 +94,7 @@ import { CERULEAN_GYM, ceruleanGymMistyPostBattle } from '../story/cerulean_gym'
 import { CELADON_GYM, celadonGymErikaPostBattle } from '../story/celadon_gym';
 import { FUCHSIA_GYM, fuchsiaGymKogaPostBattle } from '../story/fuchsia_gym';
 import { SAFFRON_GYM, saffronGymSabrinaPostBattle } from '../story/saffron_gym';
+import { VIRIDIAN_GYM, viridianGymGiovanniPostBattle } from '../story/viridian_gym';
 import { ROUTE_24, ROUTE24_AFTER_ROCKET, ROUTE24_PLAYER_MOVING, route24RocketText, route24RocketWon } from '../story/route24';
 import { SAFFRON_GATES, SAFFRON_GATE_DEFAULT, SAFFRON_GATE_PLAYER_MOVING, saffronGatePlayerMovingEnd, saffronGateTrigger }
   from '../story/saffron_gate';
@@ -104,6 +109,7 @@ import { rocketHideoutB4FScript } from './rocket_hideout_b4f';
 import { ceruleanCityScript } from './cerulean_city';
 import { vermilionCityScript } from './vermilion_city';
 import { canRunVermilionDockMapScript, vermilionDockMapScript, ssAnne2FScript, ssAnneCaptainRoomMapScript } from './ss_anne';
+import { route22Script } from './route22';
 import { POKEMON_TOWER_2F, pokemonTower2FScript } from './pokemon_tower_2f';
 import { pokemonTower5FScript } from './pokemon_tower_5f';
 import { pokemonTower6FScript } from './pokemon_tower_6f';
@@ -128,9 +134,19 @@ import { ROUTE16_GATE_1F, route16Gate1FScript } from '../story/route16_gate';
 import { ROUTE18_GATE_1F, route18Gate1FScript } from '../story/route18_gate';
 import { route12Script, ROUTE_12 } from '../story/route12';
 import { cardKeyDoorInFront, silphCoGateCallback } from './silph_co_doors';
+import { pokemonMansion3FHoleFall, pokemonMansionDoorCallback } from './pokemon_mansion';
+import type { MansionDoorWrite } from './pokemon_mansion';
+// I1 checkpoint-04a: Victory Road's switch doors and its floor script (victory_road.ts).
+import {
+  VICTORY_ROAD_FLOORS, victoryRoad3FHoleCheck, victoryRoadBattleResult, victoryRoadDoorCallback, victoryRoadSwitchPass,
+  type VictoryRoadDoorWrite,
+} from './victory_road';
 import { silphCo7FScript } from './silph_co_7f';
 import { silphCo11FScript } from './silph_co_11f';
 import { fightingDojoScript } from './fighting_dojo';
+import { cinnabarGymScript } from './cinnabar_gym';
+import { CINNABAR_GYM } from '../story/cinnabar_gym';
+import type { MapBlock } from './map_block_redraw';
 import type { SilphCoDoor } from './silph_co_doors';
 import '../story/route12_gate';
 import '../story/route11_gate';
@@ -172,6 +188,10 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   cardKeyDoor: SilphCoDoor | null;
   /** Locked doors still queued for this floor's sequential loaded-map redraw. */
   silphCoDoorsToClose: SilphCoDoor[];
+  /** Pokémon Mansion blocks still queued for this floor's sequential redraw (pokemon_mansion.ts). */
+  mansionDoorWrites: MansionDoorWrite[];
+  /** Victory Road blocks still queued for this floor's sequential redraw: only the open doors (victory_road.ts). */
+  victoryRoadDoorWrites: VictoryRoadDoorWrite[];
 }
 
 /** Dependencies passed from main.ts each frame. */
@@ -196,6 +216,7 @@ export type OverworldAction =
   | { type: 'repelExpired' }
   | { type: 'vermilionGymDoorRedraw'; open: boolean }
   | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; soundAfter?: string; resume: 'mapScript' }
+  | { type: 'mapBlocksRedraw'; blocks: readonly MapBlock[]; resume: 'mapScript' }
   | { type: 'boulderDust'; boulder: Npc; direction: Direction }
   | { type: 'pikachuEmotion' }
   | { type: 'textbox'; text: string; call?: 'text' | 'printText'; autoBox?: boolean; program?: string }
@@ -217,6 +238,7 @@ const DIR_TO_CONN = {
   right: 'east',
 } as const;
 const ROCKET_HIDEOUT_PLAYER_SPINNING = 3;
+const VIRIDIAN_GYM_PLAYER_SPINNING = 4;
 
 /** Create a fresh OverworldState. */
 export function createOverworldState(): OverworldState {
@@ -241,6 +263,8 @@ export function createOverworldState(): OverworldState {
     interactedNpc: null,
     cardKeyDoor: null,
     silphCoDoorsToClose: [],
+    mansionDoorWrites: [],
+    victoryRoadDoorWrites: [],
     seenByTrainer: false,
     engagedNpc: null,
   };
@@ -477,10 +501,11 @@ function textContext(deps: OverworldDeps, shopItems?: string[], ow?: OverworldSt
     ...(deps.getPlayerCoins ? { playerCoins: deps.getPlayerCoins() } : {}),
     ...(deps.getMoney ? { getMoney: deps.getMoney } : {}),
     ...(deps.setMoney ? { setMoney: deps.setMoney } : {}),
-    ...(ow ? { onMapLoaded2: () => { ow.curMapLoaded2 = true; } } : {}) };
+    ...(ow ? { onMapLoaded1: () => { ow.curMapLoaded1 = true; }, onMapLoaded2: () => { ow.curMapLoaded2 = true; } } : {}) };
 }
 
-function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItems?: string[]): OverworldAction | null {
+/** `ow` for people, as for hidden events: a text may set BIT_CUR_MAP_LOADED_1 (Blaine's second TM38 offer). */
+function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItems?: string[], ow?: OverworldState): OverworldAction | null {
   const alternate = deps.currentMapName === 'OaksLab' ? hasFlag('PALLET_AFTER_GETTING_POKEBALLS_2')
     : deps.currentMapName === 'ViridianMart' && hasFlag('OAK_GOT_PARCEL');
   const call = mapTextCall(deps.currentMapName, textId, undefined, alternate);
@@ -492,7 +517,7 @@ function handlerAction(textId: number | undefined, deps: OverworldDeps, shopItem
   const handler = call?.call === 'handler' || call?.call === 'printText' || hasCodeTail ? getTextHandler(deps.currentMapName, textId)
     : call?.call === 'script' ? getTextScript(call.script) : undefined;
   if (!handler) return null; // unmigrated/excluded callers retain their existing path
-  return { type: 'script', commands: applyMapAutoTextBox(handler(textContext(deps, shopItems, undefined, undefined, textId)), deps.currentMapName) };
+  return { type: 'script', commands: applyMapAutoTextBox(handler(textContext(deps, shopItems, ow, undefined, textId)), deps.currentMapName) };
 }
 
 /** Handle a player interaction (NPC talk, sign read, item pickup, script trigger). */
@@ -532,7 +557,7 @@ function handleInteraction(interaction: Interaction, deps: OverworldDeps, ow: Ov
       return { type: 'talkToTrainer', npc: interaction.npc };
     }
 
-    const handler = handlerAction(npcData.textId, deps, npcData.shopItems);
+    const handler = handlerAction(npcData.textId, deps, npcData.shopItems, ow);
     if (handler) return handler;
     // Table 1's clerk still says the parcel reminder. Table 2 is the mart script.
     if (currentMapName === 'ViridianMart' && npcData.textId === 1 && !hasFlag('OAK_GOT_PARCEL'))
@@ -605,6 +630,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // H1 checkpoint-02a: Route20_Script's reset comes first, before doorExitStep and the trainers; a Seafoam floor's boulder check.
   const seafoamUpdate = () => updateSprites(npcs, deps.gameMap, player, pikachuFollower);
   route20SeafoamReset(currentMapName, npcs, seafoamUpdate);
+  route23VictoryRoadReset(currentMapName, ow, seafoamUpdate);
   // H2 checkpoint-01: CinnabarIsland_Script resets its two events on every pass, the arrival pass on a door included.
   if (currentMapName === CINNABAR_ISLAND) {
     const commands = cinnabarIslandScript({ x: player.mapStepX, y: player.mapStepY }, deps.playerBag);
@@ -657,9 +683,11 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     return { type: 'mapBlockRedraw', x: 12, y: 8, block: entered || defeatedRocket5 ? 0x0e : 0x54,
       ...(defeatedRocket5 && !entered ? { sound: 'go_inside' } : {}), resume: 'mapScript' };
   }
-  if (currentMapName === 'RocketHideoutB2F' || currentMapName === 'RocketHideoutB3F') {
+  if (currentMapName === 'RocketHideoutB2F' || currentMapName === 'RocketHideoutB3F' || currentMapName === 'ViridianGym') {
+    const spinningScript = currentMapName === 'ViridianGym'
+      ? VIRIDIAN_GYM_PLAYER_SPINNING : ROCKET_HIDEOUT_PLAYER_SPINNING;
     const script = getMapScript(currentMapName);
-    if (script === ROCKET_HIDEOUT_PLAYER_SPINNING) {
+    if (script === spinningScript) {
       if (player.spinnerDone) {
         setJoyIgnore('none');
         player.beginSpinnerCompletionPass();
@@ -673,13 +701,19 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
       if (movement) {
         player.startSpinner(movement);
         playSFX('arrow_tiles');
-        setMapScript(currentMapName, ROCKET_HIDEOUT_PLAYER_SPINNING);
+        setMapScript(currentMapName, spinningScript);
         return null;
       }
     }
   }
   const silphDoorAction = silphCoGateCallback(deps, ow, battleLost);
   if (silphDoorAction) return silphDoorAction;
+  // H2 checkpoint-03a: the Mansion's doors come before the staircase's step-out and before the trainers (trap 3).
+  const mansionDoorAction = pokemonMansionDoorCallback(deps, ow, battleLost);
+  if (mansionDoorAction) return mansionDoorAction;
+  // I1 checkpoint-04a: Victory Road's doors come after the Mansion's, before the step-out (scripts/VictoryRoad*F.asm).
+  const victoryRoadDoorAction = victoryRoadDoorCallback(deps, ow, battleLost);
+  if (victoryRoadDoorAction) return victoryRoadDoorAction;
   if (ow.doorExitStep) return null;
   const elevator = elevatorConfig(currentMapName);
   if (elevator) {
@@ -759,6 +793,14 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     }
     return { type: 'script', commands: saffronGymSabrinaPostBattle() };
   }
+  if (currentMapName === VIRIDIAN_GYM && getMapScript(VIRIDIAN_GYM) === TRAINER_SCRIPT.GIOVANNI_POST_BATTLE) {
+    if (battleLost) {
+      setJoyIgnore('none');
+      setMapScript(VIRIDIAN_GYM, TRAINER_SCRIPT.DEFAULT);
+      return null;
+    }
+    return { type: 'script', commands: viridianGymGiovanniPostBattle() };
+  }
 
   // Route5/6/7/8GateDefaultScript and their PLAYER_MOVING scripts (story/saffron_gate.ts). A gate's
   // PLAYER_MOVING can be armed by the other gate's guard (a talk in Route 6's gate arms Route 5's), so its end runs here.
@@ -789,6 +831,15 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     }
   }
 
+  if (currentMapName === ROUTE22_GATE) {
+    const commands = route22GateScript(getMapScript(ROUTE22_GATE), player.mapStepX, player.mapStepY, textContext(deps));
+    return commands ? { type: 'script', commands } : null;
+  }
+  if (currentMapName === ROUTE_23) {
+    const commands = route23Script(getMapScript(ROUTE_23), player.mapStepX, player.mapStepY, textContext(deps), battleLost);
+    return commands ? { type: 'script', commands } : null;
+  }
+
   if (currentMapName === ROUTE_16) return route16Script(player, npcs, ow, battleLost);
 
   if (currentMapName === ROUTE_12) return route12Script(player, npcs, ow, battleLost);
@@ -812,6 +863,7 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   if (currentMapName === 'MtMoonB2F') return mtMoonB2FScript(player, npcs, ow, textContext(deps), battleLost);
   if (currentMapName === 'CeruleanCity') return ceruleanCityScript(player, npcs, textContext(deps), battleLost);
   if (currentMapName === 'SSAnne2F') return ssAnne2FScript(player, npcs, battleLost);
+  if (currentMapName === 'Route22') return route22Script(player, npcs, battleLost);
   if (currentMapName === POKEMON_TOWER_2F) return pokemonTower2FScript(player, npcs, textContext(deps), battleLost);
   if (currentMapName === 'PokemonTower5F') return pokemonTower5FScript(player, npcs, ow, battleLost);
   if (currentMapName === 'PokemonTower6F') return pokemonTower6FScript(player, npcs, ow, battleLost);
@@ -840,6 +892,22 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
     route25ToggleBillsScript(ow.curMapLoaded2);
     ow.curMapLoaded2 = false;
     return trainerAction;
+  }
+  // H2 checkpoint-03b: 3F's holes come after its doors and before its trainers (scripts/PokemonMansion3F.asm:40-82).
+  const mansionHole = pokemonMansion3FHoleFall(currentMapName, getMapScript(currentMapName), player.mapStepX, player.mapStepY);
+  if (mansionHole) return mansionHole;
+  if (currentMapName === CINNABAR_GYM) return cinnabarGymScript(ow, textContext(deps), battleLost);
+  // I1 checkpoint-04a/04b: a Victory Road floor's script 0 checks its switches and, on 3F, its hole before the trainers (the hole's
+  // fall is the pass's action). Script 2 takes the standing battle that just ended (MOLTRES) before EndTrainerBattle; script 1 never does.
+  if (VICTORY_ROAD_FLOORS.includes(currentMapName)) {
+    const victoryRoadScript = getMapScript(currentMapName);
+    if (victoryRoadScript === TRAINER_SCRIPT.DEFAULT) {
+      if (victoryRoadSwitchPass(currentMapName, player, npcs, ow, seafoamUpdate)) return null;
+      const hole = victoryRoad3FHoleCheck(currentMapName, player.mapStepX, player.mapStepY);
+      if (hole !== 'trainers') return hole;
+    } else if (victoryRoadScript === TRAINER_SCRIPT.END_BATTLE) {
+      victoryRoadBattleResult(currentMapName, npcs, seafoamUpdate, battleLost);
+    }
   }
   if (TRAINER_MAPS.has(currentMapName)) return trainerMapScript(currentMapName, player, npcs, ow);
 

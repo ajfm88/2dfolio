@@ -628,7 +628,7 @@ it('uses the pad departure for Escape Rope and DIG, then the ordinary departure 
     if (host.state !== 'escape_rope') controlFrame = frameNow() - start + 1;
   }
   expect([host.state, host.gameMap.mapData?.name, host.player.mapStepX, host.player.mapStepY, host.player.direction])
-    .toEqual(['overworld', 'PalletTown', 5, 6, 'down']);
+    .toEqual(['overworld', 'PalletTown', 5, 6, 'up']); // START straight after the step up onto the pad: that press is still there (O-62)
   expect(host.pikachuFollower.visible).toBe(true);
   expect([host.pikachuFollower.mapStepX, host.pikachuFollower.mapStepY]).toEqual([6, 6]);
   expect(host.bag.getCount('ESCAPE_ROPE')).toBe(0);

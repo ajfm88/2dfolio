@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { labDisplay, labBallDisplay, labChooseSpeech, labSnatchDisplay, labGiftDisplay,
   buildOaksLabIntroScript, buildOaksLabBallScript, buildOaksLabAwaitBallScript,
@@ -202,14 +202,6 @@ describe('Lab talk-time handler branches', () => {
     applyStoryNpcState('OaksLab', deps.npcs);
     expect(rival.hidden).toBe(true);
     expect([rival.x, rival.y, rival.direction]).toEqual([16, 32, 'down']);
-  });
-  it('Route 22 gift flags remain unsettable by current production scripts (I1 tripwire)', () => {
-    function sources(dir: string): string[] {
-      return readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? sources(resolve(dir, entry.name))
-        : entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [readFileSync(resolve(dir, entry.name), 'utf8')] : []);
-    }
-    const pattern = /(?:flag:\s*|setFlag\()['"](?:BEAT_ROUTE22_RIVAL_1ST_BATTLE|GOT_POKEBALLS_FROM_OAK)['"]/;
-    expect(sources(resolve(__dirname, '..')).some(source => pattern.test(source))).toBe(false);
   });
 });
 describe('Lab runtime timing and side effects', () => {

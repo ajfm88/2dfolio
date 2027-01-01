@@ -129,6 +129,7 @@ export const mon=(id=25,level=20)=>{const m=createPokemon(id,level,undefined,{at
 export async function world(map='Route1',x=5,y=5,party=[mon()]){
   host.playerParty.push(...party);await host.handleWarpLoad(map,0,{x,y});await host.finishFade();host.state='overworld';
   host.ow.doorExitStep=false;host.ow.justWarped=false;host.ow.encounterCooldown=0;
+  host.player.clearMovingDirection(); // set down here, not walked: no press is left from the test before (O-62)
   updateSprites(host.overworldDeps().npcs,host.gameMap,host.player,host.pikachuFollower);
 }
 export function until(predicate:()=>boolean,press:()=>GameButton[]=()=>frameNow()%4===0?['a']:[],limit=15000){

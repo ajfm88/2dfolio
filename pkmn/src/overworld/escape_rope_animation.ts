@@ -4,7 +4,9 @@ type Phase = 'prelude' | 'music' | 'exitSpin' | 'rise' | 'extra' | 'fadeOut' | '
   | 'entryDelay' | 'fadeIn' | 'fall' | 'entrySpin' | 'done'
   | 'holeWait' | 'holeHalf' | 'holeEnterWait';
 export type EscapeRopeSound = 'teleport_exit1' | 'teleport_exit2' | 'teleport_enter1' | 'teleport_enter2';
-export type EscapeRopeDeparture = 'ordinary' | 'pad-item' | 'warp-pad' | 'hole';
+/** 'hole-blackout' is a lost battle's fall (H2 checkpoint-03b): the blackout has already faded to black, so the animation
+ *  starts at the load with no departure, and the screen stays black until the fade in. */
+export type EscapeRopeDeparture = 'ordinary' | 'pad-item' | 'warp-pad' | 'hole' | 'hole-blackout';
 export interface EscapeRopeWhiteFade { direction: 'out' | 'in'; elapsed: number }
 
 /** The ordinary-tile, CGB path through _LeaveMapAnim and EnterMapAnim, and the hole path (`'hole'`, H1 checkpoint-02b:
@@ -36,12 +38,19 @@ export class EscapeRopeAnimation {
     if (departure === 'warp-pad') this.phase = 'rise';
     // HandleFlyWarpOrDungeonWarp's DelayFrames(3) (UpdateSprites, Delay3) comes before LeaveMapThroughHoleAnim.
     if (departure === 'hole') { this.phase = 'holeWait'; this.frames = 3; }
+    if (departure === 'hole-blackout') this.phase = 'load';
     if (hideDepartureSprites) this.departureSpritesHidden = 2;
   }
 
   get departureDirection(): Direction { return this.departure; }
   /** A fall through a hole: its own departure and entry, which the other kinds never take. */
-  get isHole(): boolean { return this.departureKind === 'hole'; }
+  get isHole(): boolean { return this.departureKind === 'hole' || this.departureKind === 'hole-blackout'; }
+  /** The screen is black, not white: a lost battle's fall from the blackout's entry until the fade in's first palette (its
+   *  elapsed count is 0 on the tick the phase becomes fadeIn, so the black covers that tick too). */
+  get dark(): boolean {
+    if (this.departureKind !== 'hole-blackout') return false;
+    return this.phase === 'load' || this.phase === 'entryDelay' || (this.phase === 'fadeIn' && this.whiteFadeElapsed === 0);
+  }
   get hideDepartureSprites(): boolean { return this.departureSpritesHidden > 0; }
   get whiteFade(): EscapeRopeWhiteFade | null {
     if (this.whiteFadeDirection === null) return null;
@@ -74,10 +83,11 @@ export class EscapeRopeAnimation {
   loaded(landsOnWarpPad = false): void {
     if (this.phase !== 'load') throw new Error('Escape Rope load out of order');
     this.phase = 'entryDelay';
-    this.frames = this.departureKind === 'warp-pad' ? 12 : 32;
-    // Ordinary special warps spend 20 frames in SpecialEnterMap. Warp pads call EnterMap directly.
+    // Ordinary special warps spend 20 frames in SpecialEnterMap. Warp pads call EnterMap directly. A lost battle's fall
+    // waits 12 after the load, black: the blackout's own 20 come before the load, 20 + 12 = 32 as an ordinary fall (§18.3).
+    this.frames = this.departureKind === 'warp-pad' || this.departureKind === 'hole-blackout' ? 12 : 32;
     this.offsetY = -80; // $ec to $3c in five 16-pixel steps
-    this.white = 1;
+    this.white = this.departureKind === 'hole-blackout' ? 0 : 1;
     this.row = 0;
     this.direction = 'down'; // SpecialEnterMap calls ResetPlayerSpriteData before EnterMapAnim.
     this.facing = 0; // InitFacingDirectionList starts the entry spin at DOWN.
@@ -178,7 +188,13 @@ export class EscapeRopeAnimation {
         this.offsetY += 16;
         this.row++;
         if (this.row === 5) {
-          if (this.isHole) { this.phase = 'done'; break; } // no teleport_enter2 and no spin: the player faces down
+          if (this.isHole) {
+            // No teleport_enter2 and no spin. EnterMap's UpdateSprites (home/overworld.asm:23) turns the player the way
+            // they walked onto the hole: nothing on the way down clears wPlayerMovingDirection (O-61).
+            this.direction = this.departure;
+            this.phase = 'done';
+            break;
+          }
           this.sound = 'teleport_enter2';
           if (this.landingOnWarpPad) {
             this.direction = this.departure;

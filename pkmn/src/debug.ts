@@ -12,9 +12,10 @@ import { createPokemon, getAllSpeciesNames, getAllLoadedMoveIds, getMove } from 
 import { getPlayerId, getPlayerName } from './core/player_state';
 import { totalExpForLevel, expToNextLevel, initExperience } from './battle/experience';
 import { markOwned } from './pokedex_state';
-import { hasFlag, setFlag, clearFlag, isSafariStepsFrozen, setSafariStepsFrozen } from './events';
+import { hasFlag, setFlag, clearFlag, setMapScript, isSafariStepsFrozen, setSafariStepsFrozen } from './events';
 import { TOGGLE, hideObject, showObject } from './overworld/toggleable_objects';
 import { BADGE_FLAGS } from './menus';
+import { VIRIDIAN_CITY, ViridianScript } from './story/viridian_city';
 
 let enabled = false;
 let noEncounters = false;
@@ -46,6 +47,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   // Fly destinations (outdoor — use assembly fly coordinates in step units)
   { label: 'Pallet Town',    map: 'PalletTown',    warpId: 0, stepPos: { x: 5, y: 6 } },
   { label: 'Viridian City',  map: 'ViridianCity',  warpId: 0, stepPos: { x: 23, y: 26 } },
+  { label: 'Viridian Gym', map: 'ViridianGym', warpId: 0 },
   { label: 'Pewter City',    map: 'PewterCity',    warpId: 0, stepPos: { x: 13, y: 26 } },
   { label: 'Cerulean City',  map: 'CeruleanCity',  warpId: 0, stepPos: { x: 19, y: 18 } },
   { label: 'Vermilion City', map: 'VermilionCity', warpId: 0, stepPos: { x: 11, y: 4 } },
@@ -112,6 +114,11 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Cinnabar Lab Trade Room', map: 'CinnabarLabTradeRoom', warpId: 0 },
   { label: 'Cinnabar Lab Metronome Room', map: 'CinnabarLabMetronomeRoom', warpId: 0 },
   { label: 'Cinnabar Lab Fossil Room', map: 'CinnabarLabFossilRoom', warpId: 0 },
+  { label: 'Pokemon Mansion 1F', map: 'PokemonMansion1F', warpId: 1 },
+  { label: 'Pokemon Mansion 2F', map: 'PokemonMansion2F', warpId: 0 },
+  { label: 'Pokemon Mansion 3F', map: 'PokemonMansion3F', warpId: 1 },
+  { label: 'Pokemon Mansion B1F', map: 'PokemonMansionB1F', warpId: 0 },
+  { label: 'Cinnabar Gym', map: 'CinnabarGym', warpId: 0 },
   { label: 'Route 18 Gate 1F', map: 'Route18Gate1F', warpId: 0 },
   { label: 'Route 18 Gate 2F', map: 'Route18Gate2F', warpId: 0 },
   { label: 'Route 16 Gate 1F', map: 'Route16Gate1F', warpId: 0 },
@@ -180,6 +187,12 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Route 24', map: 'Route24', warpId: 0, stepPos: { x: 10, y: 34 } },
   { label: 'Route 25', map: 'Route25', warpId: 0, stepPos: { x: 4, y: 4 } },
   { label: 'Route 22',       map: 'Route22',       warpId: 0, stepPos: { x: 17, y: 4 } },
+  { label: 'Route 22 Gate',  map: 'Route22Gate',   warpId: 0 },
+  { label: 'Route 23',       map: 'Route23',       warpId: 0 },
+  { label: 'Indigo Plateau', map: 'IndigoPlateau', warpId: 0, stepPos: { x: 9, y: 6 } },
+  { label: 'Victory Road 1F', map: 'VictoryRoad1F', warpId: 0 },
+  { label: 'Victory Road 2F', map: 'VictoryRoad2F', warpId: 0 },
+  { label: 'Victory Road 3F', map: 'VictoryRoad3F', warpId: 0 },
   // Indoor (warp 0 = entrance door, auto-steps in)
   { label: "Lab",                  map: 'OaksLab',              warpId: 0 },
   { label: "House 1",             map: 'RedsHouse1F',          warpId: 0 },
@@ -515,10 +528,17 @@ function rebuildPanel(): void {
     setFlag('OAK_ASKED_TO_CHOOSE_MON');
     setFlag('GOT_STARTER');
     setFlag('BATTLED_RIVAL_IN_OAKS_LAB');
+    setFlag('GOT_OAKS_PARCEL');
     setFlag('GOT_POKEDEX');
+    setMapScript(VIRIDIAN_CITY, ViridianScript.AFTER_POKEDEX);
+    setFlag('OAK_GOT_PARCEL');
+    setFlag('1ST_ROUTE22_RIVAL_BATTLE');
+    clearFlag('2ND_ROUTE22_RIVAL_BATTLE');
+    setFlag('ROUTE22_RIVAL_WANTS_BATTLE');
     showObject(TOGGLE.OAKS_LAB_OAK_1);
     for (const toggle of [TOGGLE.STARTER_BALL_1, TOGGLE.OAKS_LAB_RIVAL, TOGGLE.POKEDEX_1, TOGGLE.POKEDEX_2, TOGGLE.LYING_OLD_MAN]) hideObject(toggle);
     showObject(TOGGLE.OLD_MAN_2);
+    showObject(TOGGLE.ROUTE_22_RIVAL_1);
     if (currentParty && currentParty.length < 6) {
       const pikachu = createPokemon(25, 5);
       if (pikachu) {

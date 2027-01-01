@@ -504,6 +504,7 @@ describe('C1 checkpoint-03 Vermilion City: the hidden item, the saves and the do
 
   it('the Gym door enters Vermilion Gym', async () => {
     await world('VermilionCity', 9, 14, []);
+    host.player.direction = 'up';
     await host.handleWarpLoad('VermilionGym', 0);
     expect(host.gameMap.mapData?.name).toBe('VermilionGym');
     expect([host.player.mapStepX, host.player.mapStepY, host.player.direction]).toEqual([4, 17, 'up']);

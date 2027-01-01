@@ -3,6 +3,7 @@
 
 import { overworldRandom, overworldRandomCarry } from '../overworld/overworld_random';
 import type { ScriptCommand, ScriptRunner, MenuBoxLayout, CatchDemoBattleType, PendingTradeAnimation } from './types';
+import type { MapBlock } from '../overworld/map_block_redraw';
 import { setSpriteIndex } from '../overworld/sprite_index';
 import { TILE_SIZE } from '../core';
 import type { GameButton } from '../core';
@@ -102,6 +103,7 @@ export interface ScriptDeps {
 export type ScriptAction =
   | { type: 'scriptEnded'; resumePass?: boolean }
   | { type: 'mapBlockRedraw'; x: number; y: number; block: number; sound?: string; soundAfter?: string }
+  | { type: 'mapBlocksRedraw'; blocks: readonly MapBlock[] }
   | { type: 'slotMachine'; chance: number }
   | { type: 'tradeAnimation'; species: readonly number[]; pending: () => PendingTradeAnimation; saved: FieldScreenSnapshot }
   | { type: 'restoreTradePartyScreen'; saved: FieldScreenSnapshot; finish(): void }
@@ -110,7 +112,7 @@ export type ScriptAction =
   | { type: 'nicknameScreen'; speciesName: string; dex: number; finish(name: string | null): void }
   | { type: 'nameRaterNamingScreen'; speciesName: string; dex: number; saved: FieldScreenSnapshot; finish(name: string | null): void }
   | { type: 'catchDemo'; battleType: CatchDemoBattleType; species: string; level: number }
-  | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string }
+  | { type: 'startBattleTransition'; gymLeaderNo?: number; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string; engaged?: Npc }
   | { type: 'startWildBattle'; species: string | number; level: number }
   | { type: 'warp'; map: string; warpId: number }
   | { type: 'overworldCollisionWarp'; map: string; warpId: number; sourceMap: string; sourceWarpId: number }
@@ -881,7 +883,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
     }
     case 'displayOpen':
       scriptDisplayStarted = true;
-      if (cmd.playerFacing) player.direction = cmd.playerFacing;
+      if (cmd.playerFacing) player.setMovingDirection(cmd.playerFacing);
       textBox.open({ autoBox: cmd.autoBox ?? mapAutoTextBox(deps.gameMap.mapData?.name ?? ''), spriteUpdate: cmd.spriteUpdate, windowUp: cmd.windowUp });
       if (npcCloseFacings.size) {
         const saved = [...npcCloseFacings];
@@ -1260,6 +1262,10 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
       return { type: 'mapBlockRedraw', x: cmd.x, y: cmd.y, block: cmd.block,
         ...(cmd.sound ? { sound: cmd.sound } : {}), ...(cmd.soundAfter ? { soundAfter: cmd.soundAfter } : {}) };
 
+    case 'redrawBlocks':
+      advanceScript(activeScript);
+      return { type: 'mapBlocksRedraw', blocks: cmd.blocks };
+
     case 'pushPlayer':
       player.cancelMovement();
       scriptPush = { dir: cmd.direction, started: false, releaseJoyIgnore: cmd.releaseJoyIgnore ?? false };
@@ -1489,6 +1495,7 @@ function runScript(deps: ScriptDeps, isPass: boolean, displayAdvanced = false): 
         trainerName: cmd.trainerName,
         endBattleText: cmd.endBattleProgram ? legacyBattleProgram(cmd.endBattleProgram) : cmd.endBattleText,
         ...(cmd.gymLeaderNo ? { gymLeaderNo: cmd.gymLeaderNo } : {}),
+        ...(cmd.engaged ? { engaged: cmd.engaged } : {}),
       };
     }
 
@@ -1751,6 +1758,10 @@ function tryPikachuMovement(caller: Extract<ScriptCommand, { type: 'tryPikachuMo
     // GetPikachuFacingDirection compares map position, Y first; this means below the player.
     program = 'gameCornerRocketExit';
     side = 'down';
+  } else if (caller === 'cinnabarGymRightAndUp' || caller === 'cinnabarGymDownAndLeft') {
+    // CinnabarGymScript_ApplyPikachuMovementData: b = SPRITE_FACING_DOWN for the third trainer, else SPRITE_FACING_RIGHT.
+    program = caller;
+    side = caller === 'cinnabarGymRightAndUp' ? 'down' : 'right';
   } else {
     // OaksLabPikachuMovementScript: wYCoord = 3 → MovementData2 (LEFT), else 1 (DOWN)
     const atY3 = player.mapStepY === 3;
@@ -1901,6 +1912,7 @@ export function renderScriptExclamation(
     exScreenX = npc ? npc.x - camX : 0;
     exScreenY = npc ? npc.y - camY : 0;
   }
+  exScreenY -= 4; // sprites are drawn 4 px up, and WriteOAMBlock puts the bubble at the sprite's YPixels
   if (scriptBubbleKind === 'question') drawQuestionBubble(exScreenX, exScreenY);
   else if (scriptBubbleKind === 'happy') drawHappyBubble(exScreenX, exScreenY);
   else drawExclamationBubble(exScreenX, exScreenY);

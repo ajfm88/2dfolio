@@ -68,6 +68,22 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
           expect(event!.program).toBeUndefined();
           continue;
         }
+        if (/^Mansion[1-4]Script_Switches$/.test(label)) {
+          // H2 checkpoint-03a: the switch routines are in scripts/PokemonMansion*.asm and print their own texts, not a predef.
+          const floorSwitch: Record<string, string> = {
+            Mansion1Script_Switches: 'MANSION_1F_SWITCH', Mansion2Script_Switches: 'MANSION_2F_SWITCH',
+            Mansion3Script_Switches: 'MANSION_3F_SWITCH', Mansion4Script_Switches: 'MANSION_B1F_SWITCH',
+          };
+          expect(event!.scriptId, `${map.name} (${x},${y}) ${label}`).toBe(floorSwitch[label]);
+          expect(event!.program).toBeUndefined();
+          continue;
+        }
+        if (label === 'PrintCinnabarQuiz') {
+          // H2 checkpoint-04: the quiz runs a script (story/cinnabar_gym.ts), not one predef.
+          expect(event!.scriptId).toBe('CINNABAR_QUIZ');
+          expect(event!.program).toBeUndefined();
+          continue;
+        }
         const predef = predefOf(label, constant);
         if (label === 'GymStatues') {
           // tx_pre_id branches on the badge: story/pewter_gym.test.ts pins it.
@@ -76,7 +92,9 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
             map.name === 'VermilionGym' ? 'VERMILION_GYM_STATUES' :
               map.name === 'CeladonGym' ? 'CELADON_GYM_STATUES' :
               map.name === 'FuchsiaGym' ? 'FUCHSIA_GYM_STATUES' :
-                map.name === 'SaffronGym' ? 'SAFFRON_GYM_STATUES' : 'PEWTER_GYM_STATUES');
+                map.name === 'SaffronGym' ? 'SAFFRON_GYM_STATUES' :
+                  map.name === 'CinnabarGym' ? 'CINNABAR_GYM_STATUES' :
+                    map.name === 'ViridianGym' ? 'VIRIDIAN_GYM_STATUES' : 'PEWTER_GYM_STATUES');
           continue;
         }
         if (label === 'AerodactylFossil' || label === 'KabutopsFossil') {
@@ -127,7 +145,7 @@ describe('hidden-event predef programs (A5b7g2 CP1)', () => {
         checked++;
       }
     }
-    expect(checked).toBe(31); // H2 checkpoint-01 adds the Cinnabar Pokecenter bench text.
+    expect(checked).toBe(33); // I1 checkpoint-03 adds Indigo Plateau HQ text at two hidden events.
   });
 
   it('every committed hidden-event program and every bookshelf predef target is extracted', () => {

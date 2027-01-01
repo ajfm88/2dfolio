@@ -22,12 +22,17 @@ export const TRAINER_MAPS: ReadonlySet<string> = new Set([
   'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
   'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'SilphCo10F', 'SilphCo11F', 'FightingDojo',
   'SSAnne1FRooms', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SSAnneBow',
+  'ViridianGym',
   'SaffronGym',
+  // H2 checkpoint-03a: the Mansion's six trainers. 3F's holes (03b) are not in yet; its default script is this trio alone.
+  'PokemonMansion1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F',
+  // I1 checkpoint-04a: Victory Road's trainers (3F's holes are 04b; the switches are in victory_road.ts).
+  'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F',
 ]);
 
 /** w<Map>CurScript for the generic trio (gyms add their own phases after these, V3). */
 export const TRAINER_SCRIPT = { DEFAULT: 0, START_BATTLE: 1, END_BATTLE: 2, BROCK_POST_BATTLE: 3, ERIKA_POST_BATTLE: 4,
-  KOGA_POST_BATTLE: 5, SABRINA_POST_BATTLE: 3 } as const;
+  KOGA_POST_BATTLE: 5, SABRINA_POST_BATTLE: 3, GIOVANNI_POST_BATTLE: 3 } as const;
 
 /** BIT_SEEN_BY_TRAINER and wSpriteIndex, kept across passes (OverworldState). */
 export interface TrainerSightState {

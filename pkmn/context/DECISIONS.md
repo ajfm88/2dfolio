@@ -2700,6 +2700,60 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      every battle, so the old man's `wGrassRate` write never reaches the coast. (6) **Roles** (the user, 2026-12-29):
      Luna (max) builds and DeepSeek (high) reviews; the user relays the prompts. **Changed 2026-12-29 (user):** Grok reviews 01, because DeepSeek hit OpenCode's free daily limit.
 
+230. **H2's 03 and 04 run unattended with subagents** (user, 2026-12-29, night; note 428 §14 on), like H1's 02a–03 (#227) but
+     with other roles for 04. (1) **Split:** 03a the Mansion without the falls, 03b the falls. (2) **Roles:** Claude plans, briefs, checks
+     against the ASM and commits locally; Haiku (max) builds 03a and 03b and Sonnet (medium) reviews them; for 04, Sonnet (high)
+     builds and Haiku (max) reviews. (3) **Limits:** 04 starts only if 03 is fully clean, and gets one fix round; if it still fails
+     it stays uncommitted, with notes. (4) **After it:** one review prompt per checkpoint for the morning, 04's for Sol.
+     **Result (2026-12-30):** all three closed and committed, each reviewed PASS, no fix round needed (note 428 §14–§25). The morning prompts are notes 439–441.
+     **The morning reviews (2026-12-30):** Grok (medium) 03a, Sol (medium) 03b and 04, in parallel; all PASS, no fault in the game (§26–§29).
+
+231. **H2 (Cinnabar) is complete, and with it Phase H** (user, 2026-12-30; note 428 §30). 01 the island and the seams and
+     02 the Lab (Luna, Grok); 03a the Mansion, 03b its falls and 04 Blaine's Gym (Haiku and Sonnet, unattended; then Grok
+     and Sol, one checkpoint each, all PASS). 203 runtime-wired maps. The user's walkthrough passed with no findings. Left to
+     J2, in `notes/57`: the FLY after a battle lost on a hole, Blaine's gates showing before the text box goes, beaten
+     leaders who don't look about, F-1.
+
+232. **I1 (Viridian Gym to Victory Road): five checkpoints and the walkthrough** (Claude, 2026-12-30; note 442). Approved by
+     the user the same day. (1) **Scope:** seven maps (203 → 210): Viridian Gym, Route 22 Gate, Route 23,
+     Victory Road 1F–3F, and **Indigo Plateau's outdoors**, whose lobby doors stay shut until I2, as Lavender's did in D1; and Route
+     22's two rival battles. (2) **Bar:** #206, frame-level (#198). (3) **Path:** 01 the Gym; 02 Route 22's rival, the Lab's
+     switch-on and Oak's POKé BALLs; 03 the gate, Route 23 and Indigo Plateau; 04a Victory Road's floors, 04b the hole, the fallen
+     boulder and MOLTRES; 05 the user's walkthrough. (4) **No repair for saves made between the Pokédex and Brock's win,** which
+     `notes/57` asked for: no such save exists. (5) **A battle lost on 3F's hole** wakes the player on 2F, like the Mansion's (#229).
+     (6) **Route 22's music** (`routes1`, wrong since the upstream copy; the ROM has `routes3`) is fixed in 02. (7) **Roles:** the
+     user says who builds and who reviews when 01's brief is ready.
+
+233. **I1's 04a and 04b run unattended with subagents** (user, 2026-12-30, night), like H1's (#227) and H2's (#230) nights, in a fresh
+     Claude Opus 5.6 session at extra high effort. (1) **Roles:** Claude plans, briefs, checks against the ASM and commits locally; Haiku (max)
+     builds both; Sonnet (high, unless the user's opening message says otherwise) reviews both. (2) **Limits:** 04b starts only if 04a is fully clean; one fix round
+     each; what still fails stays uncommitted, with notes. (3) **After it:** one review prompt per checkpoint for **Sol**, who reviews
+     both in the morning. (4) checkpoint-05, the user's walkthrough, isn't part of the night.
+
+234. **The night of 04a and 04b: what Claude decided, and what it showed** (Claude, 2026-12-31; note 442 §21–§29; the user can
+     overrule any of it). (1) **Nothing is built for a battle lost on 3F's hole,** which #232 (5) had planned: it can't happen. The hole's
+     tile is a CAVERN warp tile, so no wild Pokémon appears there, and no trainer is checked on it. (2) **The player never presses a
+     switch:** `CheckBoulderCoords` reads slot 0's square in `wSpriteStateData2`, which is always 0. Haiku had built it the other way; the
+     puzzles of 1F and 2F could be skipped without a boulder. That was 04a's one fix round. (3) **1F's and 2F's doors open while the boulder rolls,** and it
+     stands still for 14 ticks while a door in view is drawn; 3F waits for the dust. As in the ASM, no engine change needed. (4) **MOLTRES
+     shares map script 2 with 2F's trainers;** the port remembers which battle was started (`takeFoughtStandingPokemon`) instead of comparing
+     the class. (5) **`battleReturnProgram`'s `'script'` branch stays** as it is: no battle here ends in it, and a push after a battle starts on the
+     second pass, as it should. (6) **For the next briefs:** a tick count across a map load must wait for the load; with one short `await` per tick
+     it measures the test (04b's table was wrong by 35 ticks, and Haiku reported it). A trace must record what is playing, not the map's song number.
+     A test that says "nothing happens" needs a control in which it does. (7) **The facing after a fall is wrong since H1 and was left alone** (Sonnet's
+     F1, note 442 §28.1): the cartridge turns the player the way they walked onto the hole, the port turns them down. It is in committed, walked code
+     outside 04b, and 04b's fix round was used, so it waits for the user (O-61). One line repairs it; five Seafoam tests expect the old facing.
+
+235. **The facing after a fall is repaired before the walkthrough** (user, 2026-12-31, "yes, pls fix"; O-61, note 442 §28.2). The blackout after
+     a press had the same fault and is in the same slice, as Claude had proposed. What Claude decided: (1) the repair follows `wPlayerMovingDirection`,
+     which the port already keeps, not the picture's facing: a battle met while turning on the spot starts before the picture turns. (2) It sits in
+     the fall's animation, because the line tried in the night missed the falls into water. (3) CONTINUE and the warp moves are not part of it; they wait for the user (O-62).
+
+236. **The facing after CONTINUE, after FLY, DIG, TELEPORT and ESCAPE ROPE, and after three scripted battles is repaired too** (user, 2026-12-31,
+     "yes, pls fix it"; O-62, note 442 §28.3). What Claude decided: (1) the save gets `wPlayerMovingDirection` and `wPlayerLastStopDirection` as two optional
+     fields, as the cartridge saves them, with no version change; an older save makes the player face down. (2) PIKACHU starts on the player's own square
+     after CONTINUE, as in the ASM; his old place came from the saved facing. (3) NEW GAME's own write of that byte is left for J2 (`notes/57`).
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

@@ -12,6 +12,8 @@ import type { BattlePokemon } from '../battle';
 import type { TradeStep, TradeResult } from '../in_game_trades';
 import type { GiveResult } from '../field_give_pokemon';
 import type { PikachuMovementProgramId } from '../rom/extractors/pikachu_movement';
+import type { MapBlock } from '../overworld/map_block_redraw';
+import type { Npc } from '../overworld/npc';
 
 export interface PendingTradeAnimation {
   iterator: Generator<TradeStep, TradeResult>;
@@ -46,6 +48,8 @@ export type ScriptCommand = (
   | { type: 'elevatorShake' }
   /** ReplaceTileBlock followed by the cartridge's visible-view redraw. */
   | { type: 'redrawBlock'; x: number; y: number; block: number; sound?: string; soundAfter?: string }
+  /** Several block writes, then one RedrawMapView (the Cinnabar Gym's gates). */
+  | { type: 'redrawBlocks'; blocks: readonly MapBlock[] }
   | { type: 'pc'; mode: 'direct' | 'generic' }
   | { type: 'fieldPartyChoice'; party: BattlePokemon[]; then: (slot: number | null) => ScriptCommand[]; returnScreen?: 'trade' | 'field' }
   | { type: 'tradeHandoff'; species: readonly number[]; pending: () => PendingTradeAnimation }
@@ -138,7 +142,7 @@ export type ScriptCommand = (
   // picks its program and side by the player's Y (OaksLabPikachuMovementScript).
   // Mt. Moon B2F's helpers (MtMoonB2F_2.asm) run the same guard and call, but do not refresh: the
   // Dome expects RIGHT (mtMoonAvoidDomeFossil), the Helix LEFT (mtMoonAvoidHelixFossil). B1 checkpoint-05c.
-  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' | 'pokemonTower2F' | 'gameCornerRocketExit' }
+  | { type: 'tryPikachuMovement'; caller: 'viridianStepAside' | 'oaksLab' | 'mtMoonDomeFossil' | 'mtMoonHelixFossil' | 'billsHouseWatchPlayer1' | 'billsHouseWatchPlayer2' | 'pokemonTower2F' | 'gameCornerRocketExit' | 'cinnabarGymRightAndUp' | 'cinnabarGymDownAndLeft' }
   | { type: 'addPokemon'; species: string | number; level: number }
   | { type: 'showNpc'; npcId: string; x: number; y: number; sprite: string; direction?: Direction; textId?: number }
   | { type: 'hideNpc'; npcId: string }
@@ -156,7 +160,9 @@ export type ScriptCommand = (
     }
   | { type: 'unhideNpc'; npcId: string }
   | { type: 'awaitInteraction'; npcId: string; guardStepY: number; guardProgram: string }
-  | { type: 'startBattle'; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string; endBattleProgram?: string; gymLeaderNo?: number }
+  | { type: 'startBattle'; endBattleLabels?: {win:string;lose:string}; trainerClass: string; partyIndex: number; trainerName?: string; endBattleText?: string; endBattleProgram?: string; gymLeaderNo?: number;
+      /** The talked-to sprite, for a map script's trainer: it alone looks around after losing. */
+      engaged?: Npc }
   // A scripted, non-random wild battle through main.ts's ordinary wild startBattle path.
   | { type: 'startWildBattle'; species: string | number; level: number }
   // HealParty; `inPass`: the next command runs in the same tick, as the ASM's call returns

@@ -21,14 +21,25 @@ export function isReplaceTileBlockInRedrawRange(
   return addressDelta >= 0 && addressDelta <= 4 * row + 6;
 }
 
-export interface MapBlockRedrawOptions {
+export interface MapBlock {
   x: number;
   y: number;
   block: number;
+}
+
+export interface MapBlockRedrawOptions extends MapBlock {
   /** PlaySound before ReplaceTileBlock; it does not wait for the SFX. */
   sound?: string;
   /** PlaySound after the final RedrawMapView frame, or immediately after an off-view replacement. */
   soundAfter?: string;
+}
+
+/**
+ * Several ReplaceTileBlock-like writes and then one RedrawMapView, in view or not: CinnabarGym_ReplaceTileBlock writes
+ * the six gates without the range test (engine/events/hidden_events/cinnabar_gym_quiz.asm).
+ */
+export interface MapBlocksRedrawOptions {
+  blocks: readonly MapBlock[];
 }
 
 /** An in-range block change copies the map view in nine two-row VBlank updates. */
@@ -40,12 +51,13 @@ export class MapBlockRedraw {
   private readonly previousBgTransfer: boolean;
   private readonly soundAfter: string | undefined;
 
-  constructor(private readonly map: GameMap, player: Player, options: MapBlockRedrawOptions) {
-    this.soundAfter = options.soundAfter;
-    if (options.sound) void playSFX(options.sound);
+  constructor(private readonly map: GameMap, player: Player, options: MapBlockRedrawOptions | MapBlocksRedrawOptions) {
+    const list = 'blocks' in options;
+    this.soundAfter = list ? undefined : options.soundAfter;
+    if (!list && options.sound) void playSFX(options.sound);
     this.previousBgTransfer = textBgTransfer.enabled;
     const cameraX = player.getCameraX(), cameraY = player.getCameraY();
-    if (!isReplaceTileBlockInRedrawRange(player.mapStepX, player.mapStepY, map.width, options.x, options.y)) {
+    if (!list && !isReplaceTileBlockInRedrawRange(player.mapStepX, player.mapStepY, map.width, options.x, options.y)) {
       map.replaceBlock(options.x, options.y, options.block);
       this.completed = true;
       if (this.soundAfter) void playSFX(this.soundAfter);
@@ -53,7 +65,7 @@ export class MapBlockRedraw {
     }
 
     map.beginViewRedraw(cameraX, cameraY);
-    map.replaceBlock(options.x, options.y, options.block);
+    for (const write of list ? options.blocks : [options]) map.replaceBlock(write.x, write.y, write.block);
     this.restoreAnimations = suspendTileAnimations();
     textBgTransfer.enabled = false; // hAutoBGTransferEnabled = 0 in RedrawMapView.
     setActivePalette(getMapPalette(map.mapData!.name));
