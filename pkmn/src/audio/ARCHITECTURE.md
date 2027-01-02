@@ -315,3 +315,22 @@ The poster reads Audio 3 `switch_3` (`$9d`) and then `go_inside_3` (`$ad`); the 
 ## Saffron Gym badge text (G2 checkpoint-02)
 
 `ball_poof_noise` is the second channel of `SFX_Ball_Poof`, bank `$08` header `$94` at `08:$41bc`: one CHAN8 `noise_note 15, 10, 2, 34`, then `sound_ret`. The normal field `get_key_item` remains the first header's jingle. Battle loading includes this bank-sensitive body so Sabrina's `sound_get_key_item` executes the cartridge's wrong-bank sound without an unsupported-state error. `main_saffron_gym.test.ts` checks the loaded bank, exclusive CHAN8 activity, the 16-frame sound and the prompt 17 frames after it starts. The sound starts when `PrintLetterDelay` ends after the last letter: 1, 3 or 5 frames by text speed, or 1 with A or B held (note 409 §11).
+
+## OAK's entrance song (I2 checkpoint-02, notes/456 §11.5)
+
+- `rival_start.ts` `cities1AlternateTempo(data)` is a `MusicStart` transform, not a new song file. It copies every command of every
+  channel and replaces only channel 1's leading `tempo 144` with `tempo 232`, the tempo at which the ASM's alternate entry
+  (`Music_Cities1AlternateTempo`, audio/alternate_tempo.asm) enters the normal cities1 body (audio/music/cities1.asm). Any other
+  opening throws, so a changed stream cannot be played at a guessed tempo. The input is never mutated: the cached `cities1` stream
+  is the ordinary song, and the next plain `playMusic('cities1')` opens at 144.
+- `audio/index.ts` `startMusic` applies it after the cache lookup, for `start === 'cities1AlternateTempo'`. The cache keeps the
+  committed stream; only the object handed to `engine.play` is the copy.
+- The ChampionsRoom script makes the request in this order: `fadeOutAndStopMusic(10)`, a 100-frame wait, then
+  `playMusic('cities1', 'cities1AlternateTempo')` (overworld/champions_room.ts, state 4). Tests pin the order, the fade argument and
+  the decoded result separately (`audio/rival_start.test.ts`, `overworld/champions_room.test.ts`).
+- The victory sets BIT_NO_MAP_MUSIC (wStatusFlags7 bit 1). The ROM sets it in `TrainerBattleVictory` on a RIVAL3 win
+  (`engine/battle/core.asm:942`); the port sets it in the battle (`battle_faint.ts`, the `champion` branch), and `main.ts`
+  copies it into the field when the session ends, before battle return. While `isNoMapMusic()` holds, `loadMapMusic`
+  returns early (`main.ts`), as the ROM's map load skips the default song (`home/overworld.asm:1979`), so the rival's speech
+  and OAK's scene keep their song. The ASM clears the bit only in `OaksLab.asm:125` and `HallOfFame.asm:33`; the port clears
+  it in `story/oaks_lab.ts`. The Pallet escort also sets it (`engine/overworld/auto_movement.asm:87`, `story/pallet_town.ts`).

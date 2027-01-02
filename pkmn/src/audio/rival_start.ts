@@ -2,7 +2,8 @@
 // The committed decoded stream already contains the alternate entry and its main-loop jump.
 import type { MusicCommand, MusicData } from './music_engine';
 
-export type MusicStart = 'rivalAlternate' | 'rivalAlternateTempo' | 'rivalAlternateStartAndTempo';
+/** The rival's alternate starts, and Cities 1's alternate tempo (ChampionsRoom's OAK scene, cities1AlternateTempo below). */
+export type MusicStart = 'rivalAlternate' | 'rivalAlternateTempo' | 'rivalAlternateStartAndTempo' | 'cities1AlternateTempo';
 
 const note = (pitch: number, length: number): MusicCommand => ({ cmd: 'note', pitch, length });
 const rest = (length: number): MusicCommand => ({ cmd: 'rest', length });
@@ -79,5 +80,25 @@ export function rivalAlternateStartAndTempo(data: MusicData): MusicData {
       { cmd: 'sound_loop', count: 0, target: entry + 4 },
       ...shiftedCommands(channel, 3),
     ] };
+  }) };
+}
+
+/**
+ * Music_Cities1AlternateTempo (audio/alternate_tempo.asm): CH1 points at Music_Cities1_Ch1_AlternateTempo, which is
+ * `tempo 232` and then a jump into the normal body (audio/music/cities1.asm). The committed stream opens CH1 with the
+ * normal `tempo 144` and then the same body, so only that leading command changes. Every command is copied: the
+ * cached stream is the ordinary cities1 song, which the next PlayMusic must still play.
+ */
+export function cities1AlternateTempo(data: MusicData): MusicData {
+  return { channels: data.channels.map(channel => {
+    const commands = channel.commands.map(command => ({ ...command }));
+    if (channel.id === 1) {
+      const first = commands[0];
+      if (!first || first.cmd !== 'tempo' || first.value !== 144) {
+        throw new Error('cities1 channel 1 must open with tempo 144');
+      }
+      commands[0] = { ...first, value: 232 };
+    }
+    return { id: channel.id, commands };
   }) };
 }

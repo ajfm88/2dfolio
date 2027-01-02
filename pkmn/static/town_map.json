@@ -414,6 +414,36 @@
       "y": 4,
       "name": "VICTORY ROAD"
     },
+    "IndigoPlateauLobby": {
+      "x": 0,
+      "y": 2,
+      "name": "INDIGO PLATEAU"
+    },
+    "LoreleisRoom": {
+      "x": 0,
+      "y": 2,
+      "name": "POKéMON LEAGUE"
+    },
+    "BrunosRoom": {
+      "x": 0,
+      "y": 2,
+      "name": "POKéMON LEAGUE"
+    },
+    "LancesRoom": {
+      "x": 0,
+      "y": 2,
+      "name": "POKéMON LEAGUE"
+    },
+    "ChampionsRoom": {
+      "x": 0,
+      "y": 2,
+      "name": "POKéMON LEAGUE"
+    },
+    "AgathasRoom": {
+      "x": 0,
+      "y": 2,
+      "name": "POKéMON LEAGUE"
+    },
     "RedsHouse1F": {
       "x": 2,
       "y": 11,

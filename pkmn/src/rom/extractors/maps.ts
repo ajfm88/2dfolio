@@ -24,10 +24,18 @@ const MAP_ID_TO_NAME: Record<number, string> = {
   0x08: 'CinnabarIsland',
   // I1 checkpoint-03: Indigo Plateau outdoors.
   0x09: 'IndigoPlateau',
+  // I2 checkpoint-01: the League lobby and first three rooms.
+  0xAE: 'IndigoPlateauLobby',
   // I1 checkpoint-04a: Victory Road's three floors (scripts/VictoryRoad1F.asm, 2F.asm, 3F.asm).
   0x6C: 'VictoryRoad1F',
   0xC2: 'VictoryRoad2F',
   0xC6: 'VictoryRoad3F',
+  0xF5: 'LoreleisRoom',
+  0xF6: 'BrunosRoom',
+  // I2 checkpoint-02: Lance's room and the Champion's room, between Bruno's and Agatha's in the name table.
+  0x71: 'LancesRoom',
+  0x78: 'ChampionsRoom',
+  0xF7: 'AgathasRoom',
   // H2 checkpoint-02: the Lab and its three rooms.
   0xA7: 'CinnabarLab',
   0xA8: 'CinnabarLabTradeRoom',
@@ -596,6 +604,21 @@ const MAP_METADATA: Record<string, MapMeta> = {
     ],
     npcs: [],
   },
+  // I2 checkpoint-01 (scripts/IndigoPlateauLobby.asm; data/maps/objects/IndigoPlateauLobby.asm).
+  IndigoPlateauLobby: {
+    signTextOffsets: [],
+    hiddenEvents: [{ x: 15, y: 7, scriptId: 'POKECENTER_PC', facing: 'up' }],
+    npcs: [
+      { id: 'nurse', scripted: true }, { id: 'gym_guide' }, { id: 'cooltrainer_f' }, { id: 'clerk' },
+      { id: 'link_receptionist', scripted: true }, { id: 'chansey', scripted: true },
+    ],
+  },
+  LoreleisRoom: { signTextOffsets: [], npcs: [{ id: 'lorelei' }] },
+  BrunosRoom: { signTextOffsets: [], npcs: [{ id: 'bruno' }] },
+  AgathasRoom: { signTextOffsets: [], npcs: [{ id: 'agatha' }] },
+  // I2 checkpoint-02 (scripts/LancesRoom.asm, ChampionsRoom.asm; data/maps/objects/LancesRoom.asm, ChampionsRoom.asm).
+  LancesRoom: { signTextOffsets: [], npcs: [{ id: 'lance' }] },
+  ChampionsRoom: { signTextOffsets: [], npcs: [{ id: 'rival' }, { id: 'oak' }] },
   // I1 checkpoint-04a (scripts/VictoryRoad1F.asm, 2F.asm, 3F.asm; data/maps/objects/VictoryRoad*.asm). MOLTRES is 04b's.
   VictoryRoad1F: {
     signTextOffsets: [],
@@ -2344,6 +2367,14 @@ export const EXTRACTABLE_MAPS: Record<string, number> = {
   VictoryRoad1F: 0x6C,
   VictoryRoad2F: 0xC2,
   VictoryRoad3F: 0xC6,
+  // I2 checkpoint-01 (scripts/IndigoPlateauLobby.asm and the Elite Four rooms).
+  IndigoPlateauLobby: 0xAE,
+  LoreleisRoom: 0xF5,
+  BrunosRoom: 0xF6,
+  // I2 checkpoint-02 (scripts/LancesRoom.asm and ChampionsRoom.asm).
+  LancesRoom: 0x71,
+  ChampionsRoom: 0x78,
+  AgathasRoom: 0xF7,
   RedsHouse1F: 0x25,
   RedsHouse2F: 0x26,
   BluesHouse: 0x27,
@@ -3120,6 +3151,7 @@ export function extractMap(
 export function resolveLastMap(mapName: string): string {
   const parentMap: Record<string, string> = {
     Route22Gate: 'Route22',
+    IndigoPlateauLobby: 'IndigoPlateau',
     VictoryRoad1F: 'Route23', // scripts/VictoryRoad1F.asm: LAST_MAP is Route 23
     VictoryRoad2F: 'Route23', // scripts/VictoryRoad2F.asm: LAST_MAP is Route 23
     RedsHouse1F: 'PalletTown',

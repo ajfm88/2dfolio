@@ -221,9 +221,9 @@ it('1F: a boulder beside the switch, or one elsewhere, leaves the trainers to ru
 });
 
 it('slot 15 is Pikachu: a sixteenth object on the switch square does not count, and neither does a slot past the map\'s objects', () => {
-  for (const slot of [15, 8]) {
+  for (const [slot, count] of [[15, 15], [8, 7]] as const) { // the last of `count` objects is on the switch; 1F has seven
     const ow = state(); setSpriteIndex(slot);
-    expect(victoryRoadSwitchPass('VictoryRoad1F', { mapStepX: 1, mapStepY: 1 }, objects(15, 15, 17, 13), ow), `slot ${slot}`).toBe(false);
+    expect(victoryRoadSwitchPass('VictoryRoad1F', { mapStepX: 1, mapStepY: 1 }, objects(count, count, 17, 13), ow), `slot ${slot}`).toBe(false);
     expect(hasFlag(EVENT_1), `slot ${slot}`).toBe(false);
   }
 });
@@ -363,6 +363,16 @@ it('3F: the one door (3,5) comes on a map load while its switch is set: drawn fr
   setFlag(EVENT_3A);
   expect(doorPass('VictoryRoad3F', 23, 7, state(true, false))).toEqual(['3,5:1d drawn']);
   expect(doorPass('VictoryRoad3F', 27, 15, state(true, false))).toEqual(['3,5:1d']);
+});
+
+// ReplaceTileBlock compares addresses (update_map.asm:25-42): one block left of the view's corner is one below it, and nothing is drawn.
+it.each([
+  ['VictoryRoad2F', EVENT_2A, '3,4:15', [[13, 12], [13, 13]], [[11, 12], [11, 13]]],
+  ['VictoryRoad3F', EVENT_3A, '3,5:1d', [[13, 14]], [[11, 14]]],
+] as const)('%s: the range\'s first block: a door one block before it is written with no redraw asked for, a door on it is drawn', (map, event, write, before, on) => {
+  setFlag(event);
+  for (const [x, y] of before) expect(doorPass(map, x, y, state(true, false)), `${x},${y}`).toEqual([write]);
+  for (const [x, y] of on) expect(doorPass(map, x, y, state(true, false)), `${x},${y}`).toEqual([`${write} drawn`]);
 });
 
 // Trap 7 allows either: the blocks may be written silently or not at all, and nothing may be drawn. ReplaceTileBlock writes before its

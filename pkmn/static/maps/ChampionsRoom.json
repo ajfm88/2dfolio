@@ -1,0 +1,77 @@
+{
+  "name": "ChampionsRoom",
+  "width": 4,
+  "height": 4,
+  "tileset": "GYM",
+  "connections": [],
+  "blocks": [
+    73,
+    49,
+    50,
+    74,
+    75,
+    5,
+    5,
+    76,
+    75,
+    5,
+    5,
+    76,
+    82,
+    49,
+    50,
+    111
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 3,
+      "y": 7,
+      "destMap": "LancesRoom",
+      "destWarpId": 1
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "destMap": "LancesRoom",
+      "destWarpId": 2
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "destMap": "UnknownMap_118",
+      "destWarpId": 0
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "UnknownMap_118",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "rival",
+      "sprite": "blue",
+      "x": 4,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "<RIVAL>: Hey!\fI was looking\nforward to seeing\nyou, <PLAYER>!\fMy rival should\nbe strong to keep\nme sharp!\fWhile working on\nPOKéDEX, I looked\nall over for\npowerful POKéMON!\fNot only that, I\nassembled teams\nthat would beat\nany POKéMON type!\fAnd now!\fI'm the POKéMON\nLEAGUE champion!\f<PLAYER>! Do you\nknow what that\nmeans?\fI'll tell you!\fI am the most\npowerful trainer\nin the world!",
+      "direction": "down"
+    },
+    {
+      "textId": 2,
+      "objectId": 2,
+      "id": "oak",
+      "sprite": "prof",
+      "x": 3,
+      "y": 7,
+      "movement": "stay",
+      "dialogue": "OAK: <PLAYER>!",
+      "direction": "up"
+    }
+  ]
+}

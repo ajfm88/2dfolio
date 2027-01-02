@@ -8,7 +8,7 @@ import type { Direction, GameButton } from './core';
 import { clearFlag, isBoulderDustActive, getAllFlags, getMapScript, hasFlag, restoreMapScripts, resetMiscFlags, restoreStatusFlags1, setFlag, setStrengthActive, isStrengthActive } from './events';
 import { joyIgnore, setJoyIgnore } from './input/joy_ignore';
 import { getWalkBikeSurfState, setWalkBikeSurfState } from './overworld/bicycle';
-import { hideObject, initializeToggleableObjectFlags, isToggledOff, TOGGLE } from './overworld/toggleable_objects';
+import { hideObject, showObject, initializeToggleableObjectFlags, isToggledOff, TOGGLE } from './overworld/toggleable_objects';
 import { landTilePairCollision } from './overworld/tile_pair_collision';
 import type { Npc } from './overworld/npc';
 import { setBagSavedMenuItem, setBattleAndStartSavedMenuItem, setPartyAndBillsSavedMenuItem } from './list_state';
@@ -552,6 +552,8 @@ it('3: the boulder into the hole, tick by tick (S+36 dust, S+68 dust ends with t
 
 // O-61: the player lands facing the way they walked onto the hole, and Pikachu, spawned under them, copies it.
 it.each([['right', 22, 15], ['down', 23, 14], ['up', 23, 16]] as const)('the step %s from (%i,%i) onto the hole lands facing the same way', async (dir, x, y) => {
+  // From the left the way on is free only once the boulder that stands on (22,15) has fallen.
+  if (dir === 'right') { setFlag(SWITCH_3F_HOLE); hideObject(TOGGLE.VICTORY_ROAD_3F_BOULDER); showObject(TOGGLE.VICTORY_ROAD_2F_BOULDER); }
   await world('VictoryRoad3F', x, y, [LEAD()]);
   settleOverworld();
   await fallStep(dir);
@@ -717,8 +719,10 @@ it('8: out to Route 23 and in again: the four events clear, 3F\'s boulder is bac
   await pushToHole();
   await move('right', ['VictoryRoad3F', 22, 15]);
   await fallStep('right');
+  setFlag(SWITCH_2F_SECOND); // test 4 presses it for real
   await world('VictoryRoad2F', 27, 7, [LEAD()]);
   settleOverworld();
+  expect([SWITCH_2F_FIRST, SWITCH_2F_SECOND, SWITCH_3F, SWITCH_3F_HOLE].map(hasFlag), 'the four events are set').toEqual([true, true, true, true]);
   await move('right');
   await move('right', ['Route23', 14, 32]);
   await runUntilMap('Route23');

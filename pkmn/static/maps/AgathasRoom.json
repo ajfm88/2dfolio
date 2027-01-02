@@ -1,0 +1,89 @@
+{
+  "name": "AgathasRoom",
+  "width": 5,
+  "height": 6,
+  "tileset": "CEMETERY",
+  "connections": [],
+  "blocks": [
+    71,
+    71,
+    54,
+    71,
+    71,
+    103,
+    54,
+    54,
+    78,
+    101,
+    82,
+    78,
+    54,
+    101,
+    82,
+    101,
+    103,
+    54,
+    101,
+    101,
+    82,
+    75,
+    54,
+    101,
+    82,
+    103,
+    82,
+    54,
+    104,
+    104
+  ],
+  "borderBlock": 0,
+  "warps": [
+    {
+      "x": 4,
+      "y": 11,
+      "destMap": "BrunosRoom",
+      "destWarpId": 2
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "destMap": "BrunosRoom",
+      "destWarpId": 3
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "LancesRoom",
+      "destWarpId": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "destMap": "LancesRoom",
+      "destWarpId": 0
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "agatha",
+      "sprite": "agatha",
+      "x": 5,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "I am AGATHA of\nthe ELITE FOUR!\fOAK's taken a lot\nof interest in\nyou, child!\fThat old duff was\nonce tough and\nhandsome! That\nwas decades ago!\fNow he just wants\nto fiddle with\nhis POKéDEX! He's\nwrong! POKéMON\nare for fighting!\f<PLAYER>! I'll show\nyou how a real\ntrainer fights!",
+      "direction": "down",
+      "trainerClass": "AGATHA",
+      "trainerParty": 0,
+      "sightRange": 0,
+      "endBattleText": "Woo-hoo!\nYou're something\nspecial, child!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "AgathaEndBattleText",
+        "lose": "AgathaEndBattleText"
+      },
+      "afterBattleText": "You win! I see\nwhat the old duff\nsees in you now!\fI have nothing\nelse to say! Run\nalong now, child!"
+    }
+  ]
+}

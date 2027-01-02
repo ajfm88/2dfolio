@@ -703,7 +703,7 @@ describe('Route 22 rival through main.ts', () => {
     const expected = new Map(rows);
     const mismatches = [...mapMusic].flatMap(([mapName, track]) => expected.get(mapName) === track
       ? [] : [[mapName, expected.get(mapName) ?? null, track]]);
-    expect(mapMusic.size).toBe(210); // I1 checkpoint-04a adds the three Victory Road floors.
+    expect(mapMusic.size).toBe(216); // I2 checkpoint-01 adds four League maps; checkpoint-02 adds Lance's and the Champion's rooms.
     expect(mismatches).toEqual([]);
   });
 });

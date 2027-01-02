@@ -65,7 +65,7 @@ describe('static/ export: asset keys', () => {
   // H1 checkpoint-01 adds maps/Route19, Route20 and SummerBeachHouse (+3).
   it('includes field moves, item attributes, move sounds and slot machine data in the JSON mirror', () => {
     // Opening checkpoint-03: audio/pikachu_cries/pikachu_cry_{1,4,11,37}.json. 214 → 218.
-    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 526 : 525); // I1 checkpoint-04a adds three maps (523 → 526, 522 → 525).
+    expect(Object.keys(extracted.jsonData)).toHaveLength(process.env.ROM_PATH ? 532 : 531); // I2 checkpoint-02 adds LancesRoom and ChampionsRoom (530 → 532, 529 → 531).
     expect(extracted.jsonData).toHaveProperty('gym_trash_cans.json');
     expect(extracted.jsonData).toHaveProperty('maps/Route21.json');
     for (const name of ['Route19', 'Route20', 'SummerBeachHouse'])

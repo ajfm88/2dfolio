@@ -48,8 +48,8 @@ function expectFacing(npc: MapNpc, object: PretObject): void {
   ]);
 }
 
-it('every NPC of all 210 maps is its pret object_event, once, in ROM order', () => {
-  expect(maps).toHaveLength(210); // I1 checkpoint-04a adds the three Victory Road floors' 30 objects.
+it('every NPC of all 216 maps is its pret object_event, once, in ROM order', () => {
+  expect(maps).toHaveLength(216); // I2 checkpoint-01 adds nine objects in the lobby and first three rooms; checkpoint-02 adds Lance and the Champion's two.
   let npcs = 0;
   for (const map of maps) {
     const objects = pretObjects(map.name);
@@ -61,7 +61,7 @@ it('every NPC of all 210 maps is its pret object_event, once, in ROM order', () 
       expectFacing(npc, object);
     });
   }
-  expect(npcs).toBe(899); // I1 checkpoint-04a adds 30 objects: 1F 7, 2F 13, 3F 10 (869 → 899).
+  expect(npcs).toBe(911); // I2 checkpoint-01 adds six lobby people and one trainer in each room (899 → 908); checkpoint-02 adds Lance, the rival and OAK (→ 911).
 });
 
 it('pins Oak\'s Lab, Viridian, Blue\'s House and Route 22, including the four objects that arrived hidden', () => {
@@ -111,7 +111,7 @@ it('each current-map toggle row finds its object by objectId', () => {
     'CeladonMansionRoofHouse:2=eevee', 'Museum1F:5=old_amber',
     'CeruleanCity:1=rival', 'CeruleanCity:2=rocket', 'CeruleanCity:6=guard1',
     'CeruleanCity:10=super_nerd3', 'CeruleanCity:11=guard2',
-    'CeruleanMelaniesHouse:2=bulbasaur', 'FightingDojo:6=hitmonlee_ball', 'FightingDojo:7=hitmonchan_ball',
+    'CeruleanMelaniesHouse:2=bulbasaur', 'ChampionsRoom:2=oak', 'FightingDojo:6=hitmonlee_ball', 'FightingDojo:7=hitmonchan_ball',
     'GameCorner:11=rocket', 'MrFujisHouse:5=mr_fuji',
     'OaksLab:1=rival', 'OaksLab:2=item_ball', 'OaksLab:3=prof', 'OaksLab:4=pokedex1', 'OaksLab:5=pokedex2',
     'MtMoon1F:8=potion1', 'MtMoon1F:9=moon_stone', 'MtMoon1F:10=rare_candy',

@@ -63,7 +63,7 @@ const MAP_CONSTANTS: Record<string, string> = {
   VIRIDIAN_POKECENTER: 'ViridianPokecenter', VIRIDIAN_SCHOOL_HOUSE: 'ViridianSchoolHouse', VIRIDIAN_FOREST: 'ViridianForest',
   MUSEUM_1F: 'Museum1F', PEWTER_GYM: 'PewterGym', CERULEAN_GYM: 'CeruleanGym', PEWTER_POKECENTER: 'PewterPokecenter',
   ROUTE_4: 'Route4', ROUTE_25: 'Route25', BILLS_HOUSE: 'BillsHouse', MT_MOON_POKECENTER: 'MtMoonPokecenter',
-  ROUTE_23: 'Route23', INDIGO_PLATEAU: 'IndigoPlateau',
+  ROUTE_23: 'Route23', INDIGO_PLATEAU: 'IndigoPlateau', INDIGO_PLATEAU_LOBBY: 'IndigoPlateauLobby',
   // I1 checkpoint-04a: 2F's two hidden items (hidden_events.asm:256-259); 1F and 3F have none.
   VICTORY_ROAD_2F: 'VictoryRoad2F',
   // C1 checkpoint-02: the tunnel's two hidden items (hidden_events.asm:188-191), in pret's order.

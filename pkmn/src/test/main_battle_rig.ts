@@ -48,6 +48,7 @@ import type { ScriptCommand } from '../script';
 import type { OptionMenu } from '../menus/option_menu';
 import type { PartyMenu } from '../menus/party_menu';
 import { loadFieldMoveData } from '../menus/field_move_data';
+import { takeTurnCheckClear } from '../input/turn_check';
 import type { NamingScreen } from '../menus/naming_screen';
 import type { Bag } from '../items';
 import type { BagSession } from '../menus/bag';
@@ -130,6 +131,7 @@ export async function world(map='Route1',x=5,y=5,party=[mon()]){
   host.playerParty.push(...party);await host.handleWarpLoad(map,0,{x,y});await host.finishFade();host.state='overworld';
   host.ow.doorExitStep=false;host.ow.justWarped=false;host.ow.encounterCooldown=0;
   host.player.clearMovingDirection(); // set down here, not walked: no press is left from the test before (O-62)
+  takeTurnCheckClear(); // and no menu's key either
   updateSprites(host.overworldDeps().npcs,host.gameMap,host.player,host.pikachuFollower);
 }
 export function until(predicate:()=>boolean,press:()=>GameButton[]=()=>frameNow()%4===0?['a']:[],limit=15000){

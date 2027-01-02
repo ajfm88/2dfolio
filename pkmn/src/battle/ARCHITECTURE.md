@@ -161,6 +161,7 @@ its same-screen ASM continuation, and waits on the session's own audio. The save
 retains both result branches; the lose branch is unreachable through TrainerBattleVictory.
 SaveTrainerName uses the 47-row name-pointer table and copies through @ without clearing its tail;
 the nameBuffer binding decodes up to20 bytes with the full charmap. Menus still throw08d.
+The 14 bytes following `TrainerNames` at `0e:5b06` are kept as `TRAINER_NAME_OVERRUN` and appended to the packed names so the port's 20-byte `GetName` read matches the ROM, including AGATHA and LANCE.
 Main's end-label sources and SetEnemyTrainerToStayAndFaceAnyDirection remain checkpoint-09 carries;
 the adapter retires in11. No live wiring or snapshot changes. The retirement importer manifest
 now includes the session under §11.33's one-row exception. Typecheck/build and both full suites

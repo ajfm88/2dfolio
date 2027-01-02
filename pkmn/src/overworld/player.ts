@@ -7,6 +7,7 @@ import type { Npc } from './npc';
 import { playSFX, isSfxPlaying } from '../audio';
 import { isNoClip } from '../debug';
 import { setJoyIgnore } from '../input/joy_ignore';
+import { takeTurnCheckClear } from '../input/turn_check';
 import { isPikachuFollowingDisabled } from '../pikachu/pikachu_following';
 import { PlayerWalk, HOP_LANDING_FRAMES, FRAMES_PER_PASS, walkFrame } from './walk_pace';
 import type { StepCheck } from './walk_pace';
@@ -368,6 +369,11 @@ export class Player {
     return d;
   }
 
+  /** AddDelay3 from a map script, in addition to the landing delay accumulated by a hop. */
+  addFrameDelay(frames: number): void {
+    this.frameDelay += frames;
+  }
+
   /** Get the tile position the player is facing. */
   getFacingTile(): { tx: number; ty: number } {
     const dx = this.direction === 'left' ? -MOVE_DISTANCE : this.direction === 'right' ? MOVE_DISTANCE : 0;
@@ -635,6 +641,7 @@ export class Player {
     const startX = this.x;
     const startY = this.y;
     const bikeSpeedup = isBikeRiding() && bikeSpeedupAllowed(this.currentMapName, joyHeldAtRead());
+    if (takeTurnCheckClear()) this.walk.clearTurnCheck();
     this.walk.pass(input, simulated, check, updateSprites, bikeSpeedup, npcMovementScript);
     const w = this.walk;
     this.justStartedStep = w.startedStep;

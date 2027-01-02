@@ -4076,6 +4076,33 @@ export const TEXT_PROGRAM_SYMBOLS: readonly (readonly [string, number, number, b
   ["VictoryRoad1FCooltrainerMBattleText", 0x17, 0x59BB, true], ["_VictoryRoad1FCooltrainerMBattleText", 0x27, 0x4DCB, false],
   ["VictoryRoad1FCooltrainerMEndBattleText", 0x17, 0x59C0, true], ["_VictoryRoad1FCooltrainerMEndBattleText", 0x27, 0x4DFF, false],
   ["VictoryRoad1FCooltrainerMAfterBattleText", 0x17, 0x59C5, true], ["_VictoryRoad1FCooltrainerMAfterBattleText", 0x27, 0x4E12, false],
+  // I2 checkpoint-01 (scripts/IndigoPlateauLobby.asm and the three room scripts/text files).
+  ["IndigoPlateauLobbyGymGuideText", 0x06, 0x5d82, true], ["_IndigoPlateauLobbyGymGuideText", 0x2c, 0x62f9, false],
+  ["IndigoPlateauLobbyCooltrainerFText", 0x06, 0x5d87, true], ["_IndigoPlateauLobbyCooltrainerFText", 0x2c, 0x6394, false],
+  ["LoreleisRoomLoreleiBeforeBattleText", 0x1d, 0x5aec, true], ["_LoreleisRoomLoreleiBeforeBattleText", 0x27, 0x56e9, false],
+  ["LoreleisRoomLoreleiEndBattleText", 0x1d, 0x5af1, true], ["_LoreleisRoomLoreleiEndBattleText", 0x27, 0x57be, false],
+  ["LoreleisRoomLoreleiAfterBattleText", 0x1d, 0x5af6, true], ["_LoreleisRoomLoreleiAfterBattleText", 0x27, 0x57cd, false],
+  ["LoreleisRoomLoreleiDontRunAwayText", 0x1d, 0x5afb, true], ["_LoreleisRoomLoreleiDontRunAwayText", 0x27, 0x5823, false],
+  ["BrunoBeforeBattleText", 0x1d, 0x5c43, true], ["_BrunoBeforeBattleText", 0x27, 0x5843, false],
+  ["BrunoEndBattleText", 0x1d, 0x5c48, true], ["_BrunoEndBattleText", 0x27, 0x58ff, false],
+  ["BrunoAfterBattleText", 0x1d, 0x5c4d, true], ["_BrunoAfterBattleText", 0x27, 0x5917, false],
+  ["BrunosRoomBrunoDontRunAwayText", 0x1d, 0x5c52, true], ["_BrunosRoomBrunoDontRunAwayText", 0x27, 0x5945, false],
+  ["AgathaBeforeBattleText", 0x1d, 0x5da0, true], ["_AgathaBeforeBattleText", 0x27, 0x5965, false],
+  ["AgathaEndBattleText", 0x1d, 0x5da5, true], ["_AgathaEndBattleText", 0x27, 0x5a6a, false],
+  ["AgathaAfterBattleText", 0x1d, 0x5daa, true], ["_AgathaAfterBattleText", 0x27, 0x5a94, false],
+  ["AgathasRoomAgathaDontRunAwayText", 0x1d, 0x5daf, true], ["_AgathasRoomAgathaDontRunAwayText", 0x27, 0x5af9, false],
+  // I2 checkpoint-02 (scripts/LancesRoom.asm, scripts/ChampionsRoom.asm and their text files; 11 far texts, 22 programs).
+  ["LancesRoomLanceBeforeBattleText", 0x16, 0x6349, true], ["_LancesRoomLanceBeforeBattleText", 0x27, 0x4e34, false],
+  ["LancesRoomLanceEndBattleText", 0x16, 0x634e, true], ["_LancesRoomLanceEndBattleText", 0x27, 0x4f5d, false],
+  ["LancesRoomLanceAfterBattleText", 0x16, 0x6353, true], ["_LancesRoomLanceAfterBattleText", 0x27, 0x4f97, false],
+  ["ChampionsRoomRivalText.IntroText", 0x1d, 0x5974, true], ["_ChampionsRoomRivalIntroText", 0x27, 0x51db, false],
+  ["RivalDefeatedText", 0x1d, 0x5979, true], ["_RivalDefeatedText", 0x27, 0x5335, false],
+  ["RivalVictoryText", 0x1d, 0x597e, true], ["_RivalVictoryText", 0x27, 0x53ae, false],
+  ["ChampionsRoomRivalAfterBattleText", 0x1d, 0x5983, true], ["_ChampionsRoomRivalAfterBattleText", 0x27, 0x5429, false],
+  ["ChampionsRoomOakText", 0x1d, 0x5988, true], ["_ChampionsRoomOakText", 0x27, 0x54bb, false],
+  ["ChampionsRoomOakCongratulatesPlayerText.Text", 0x1d, 0x59a0, true], ["_ChampionsRoomOakCongratulatesPlayerText", 0x27, 0x54c4, false],
+  ["ChampionsRoomOakDisappointedWithRivalText", 0x1d, 0x59a5, true], ["_ChampionsRoomOakDisappointedWithRivalText", 0x27, 0x555d, false],
+  ["ChampionsRoomOakComeWithMeText", 0x1d, 0x59aa, true], ["_ChampionsRoomOakComeWithMeText", 0x27, 0x5661, false],
 ];
 // Every TextPointers table of the in-scope maps: [label, bank, address, entries], the count
 // read from the ASM (`dw`/`dw_const` lines, `const_def` included). OaksLab and ViridianMart
@@ -4160,6 +4187,14 @@ export const TEXT_POINTER_TABLES: readonly (readonly [string, number, number, nu
   ["VictoryRoad1F_TextPointers", 0x17, 0x5971, 7],
   ["VictoryRoad2F_TextPointers", 0x14, 0x585D, 13],
   ["VictoryRoad3F_TextPointers", 0x11, 0x4AC4, 10],
+  // I2 checkpoint-01: four new map text-pointer tables.
+  ["IndigoPlateauLobby_TextPointers", 0x06, 0x5D75, 6],
+  ["LoreleisRoom_TextPointers", 0x1D, 0x5AD1, 2],
+  ["BrunosRoom_TextPointers", 0x1D, 0x5C28, 2],
+  ["AgathasRoom_TextPointers", 0x1D, 0x5D85, 2],
+  // I2 checkpoint-02: Lance's and the Champion's tables.
+  ["LancesRoom_TextPointers", 0x16, 0x6330, 1],
+  ["ChampionsRoom_TextPointers", 0x1D, 0x5956, 5],
   ["CeruleanCity_TextPointers", 0x06, 0x56CD, 17],
   ["CeruleanPokecenter_TextPointers", 0x17, 0x4507, 5],
   ["CeruleanMart_TextPointers", 0x17, 0x4766, 3],

@@ -45,7 +45,7 @@ describe('PlayMapChangeSound (home/overworld.asm:665–683)', () => {
     // checkpoint-06a adds three B4F and two elevator warps; D5 checkpoint-02 adds 7F's reciprocal stair.
     // E1 checkpoint-02 adds nine 1F gate warps and the 2F stair; checkpoint-03 adds four Route 12 warps,
     // five 1F gate warps and the 2F stair; checkpoint-04 adds the house's two return doors (421 + 12).
-    expect(sounds.size).toBe(763); // I1 checkpoint-03 adds ten warps across three maps (749); checkpoint-04a adds fourteen (763).
+    expect(sounds.size).toBe(785); // I2 checkpoint-01 adds fifteen warps across four League maps (763 → 778); checkpoint-02 adds Lance's three warps and the Champion's four (→ 785).
     // C1 checkpoint-02: Route 6's (10,7) gate door and (17,13) Underground Path entrance are tile $0B (doors); the rest are not.
     // C1 checkpoint-03: Vermilion City's seven $0B doors (the Pokecenter, the Mart and five unextracted buildings) are GO_INSIDE;
     // its two dock warps ($3C) and the Pokecenter and Mart exits ($0C) are not: 33 + 7 = 40. D3 checkpoint-02 adds 11 Celadon City doors.

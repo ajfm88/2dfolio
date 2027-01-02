@@ -10,6 +10,7 @@
 // a value left by a list menu is a J2 menu-input audit question.
 
 import { isHeld, isPassPressed } from '../input';
+import { clearCheckFor180DegreeTurn } from '../input/turn_check';
 import type { GameButton } from '../core';
 
 const KEYS: readonly GameButton[] = ['a', 'b', 'select', 'start', 'right', 'left', 'up', 'down'];
@@ -90,6 +91,7 @@ export class MenuInput {
       pressed = fresh;
     }
     if (pressed.length === 0) return null;
+    clearCheckFor180DegreeTurn(); // .keyPressed, whether the key is watched or not
     let pastEnd = false;
     if (!pressed.includes('a')) {
       if (pressed.includes('up')) {

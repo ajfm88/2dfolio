@@ -59,6 +59,8 @@ it("gives each extracted map its first row, or null for NoToggleData, and pins t
     RocketHideoutB1F: 125, RocketHideoutB2F: 127, RocketHideoutB3F: 131, RocketHideoutB4F: 133,
     SafariZoneEast: 200, SafariZoneNorth: 204, SafariZoneWest: 206, SafariZoneCenter: 210,
     SSAnne1FRooms: 116, SSAnne2F: 115, SSAnne2FRooms: 117, SSAnneB1FRooms: 119, MrFujisHouse: 68, WardensHouse: 71,
+    // I2 checkpoint-02: the Champion's room's only toggle row is OAK ($DE, constants/toggle_constants.asm:378); Lance's room has none.
+    ChampionsRoom: 222,
     // H2 checkpoint-03a: the Mansion floors' first rows (1F, 2F, 3F and B1F; the ten item rows)
     PokemonMansion1F: 72, PokemonMansion2F: 192, PokemonMansion3F: 193, PokemonMansionB1F: 195, ViridianGym: 49,
     // H1 checkpoint-02a: the Seafoam floors' first rows ($DF, $E1, $E3, $E5, $E9)

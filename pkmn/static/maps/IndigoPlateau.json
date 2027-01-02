@@ -107,13 +107,13 @@
     {
       "x": 9,
       "y": 5,
-      "destMap": "UnknownMap_174",
+      "destMap": "IndigoPlateauLobby",
       "destWarpId": 0
     },
     {
       "x": 10,
       "y": 5,
-      "destMap": "UnknownMap_174",
+      "destMap": "IndigoPlateauLobby",
       "destWarpId": 0
     }
   ],

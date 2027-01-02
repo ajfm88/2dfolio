@@ -61,8 +61,8 @@ describe('I1 checkpoint-03 map data', () => {
       { direction: 'south', mapName: 'Route23', offset: 0 },
     ]]);
     expect(plateau.warps).toEqual([
-      { x: 9, y: 5, destMap: 'UnknownMap_174', destWarpId: 0 },
-      { x: 10, y: 5, destMap: 'UnknownMap_174', destWarpId: 0 },
+      { x: 9, y: 5, destMap: 'IndigoPlateauLobby', destWarpId: 0 },
+      { x: 10, y: 5, destMap: 'IndigoPlateauLobby', destWarpId: 0 },
     ]);
     expect(plateau.npcs).toEqual([]);
     expect(plateau.hiddenEvents?.map(({ x, y, program, facing }) => [x, y, program, facing])).toEqual([

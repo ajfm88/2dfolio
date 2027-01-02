@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { rivalAlternateStart, rivalAlternateStartAndTempo, rivalAlternateTempo } from './rival_start';
+import { cities1AlternateTempo, rivalAlternateStart, rivalAlternateStartAndTempo, rivalAlternateTempo } from './rival_start';
 import { musicData, rig } from '../test/audio_rig';
 import type { MusicCommand } from './music_engine';
 import { getRegisterValue } from './frequency_table';
@@ -83,5 +83,35 @@ describe('Music_RivalAlternateStart facade adapter', () => {
     const combined = rig(startAndTempo); combined.update(); expect(combined.music.musicTempo).toBe(100);
     combined.run(4000); expect(combined.music.musicTempo).toBe(100);
     expect(JSON.stringify(normal)).toBe(before);
+  });
+});
+
+// I2 checkpoint-02: OAK's entrance plays cities1 with CH1's opening tempo 232 (audio/music/cities1.asm's alternate entry).
+describe('cities1AlternateTempo (OAK’s entrance, checkpoint-02)', () => {
+  it('changes only channel 1’s leading tempo, from 144 to 232, and keeps every other command and channel', () => {
+    const normal = musicData('cities1');
+    const changed = cities1AlternateTempo(normal);
+    expect(changed.channels.map(channel => channel.id)).toEqual(normal.channels.map(channel => channel.id));
+    expect(changed.channels[0]!.commands[0]).toEqual({ cmd: 'tempo', value: 232 });
+    expect(changed.channels[0]!.commands.slice(1)).toEqual(normal.channels[0]!.commands.slice(1));
+    changed.channels.forEach((channel, index) => {
+      if (index > 0) expect(channel.commands, `channel ${channel.id}`).toEqual(normal.channels[index]!.commands);
+    });
+  });
+
+  it('copies rather than mutates: the input stream is unchanged, so the next ordinary cities1 still opens at 144', () => {
+    const normal = musicData('cities1');
+    const snapshot = structuredClone(normal);
+    const changed = cities1AlternateTempo(normal);
+    expect(normal).toEqual(snapshot);
+    expect(changed.channels[0]!.commands[1]).not.toBe(normal.channels[0]!.commands[1]);
+    expect(normal.channels[0]!.commands[0]).toEqual({ cmd: 'tempo', value: 144 });
+  });
+
+  it('refuses a channel 1 that does not open with tempo 144, instead of guessing the tempo', () => {
+    const normal = musicData('cities1');
+    const broken = { channels: normal.channels.map((channel, index) => index === 0
+      ? { ...channel, commands: [{ cmd: 'tempo', value: 100 }, ...channel.commands.slice(1)] } : channel) } as typeof normal;
+    expect(() => cities1AlternateTempo(broken)).toThrow('cities1 channel 1 must open with tempo 144');
   });
 });

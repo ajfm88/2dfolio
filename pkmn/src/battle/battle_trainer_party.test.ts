@@ -11,7 +11,7 @@ import { calcExperience } from './battle_calc_experience';
 import { calcStat, calcStats } from './battle_calc_stats';
 import { loadBattleMoveData } from './battle_move_data';
 import {
-  addTrainerPrizeMoney, getTrainerInformation, getTrainerName, installTrainerSpecies, readTrainer,
+  addTrainerPrizeMoney, getTrainerInformation, getTrainerName, installTrainerSpecies, readTrainer, TRAINER_NAME_OVERRUN,
   speciesInternalId, trainerPicName, W_RIVAL_NAME, W_TRAINER_NO,
 } from './battle_trainer_party';
 
@@ -24,6 +24,7 @@ const TRAINERS = JSON.parse(readFileSync(resolve(DATA, 'trainers.json'), 'utf8')
 const MOVES = JSON.parse(readFileSync(resolve(DATA, 'moves.json'), 'utf8')) as Record<string, { id: number; pp: number }>;
 const PP_OF = new Map(Object.values(MOVES).map(move => [move.id, move.pp]));
 const PLAYER = encodeText('ASH@1234567');
+const ROM_PATH = process.env.ROM_PATH;
 
 beforeAll(async () => { await loadBattleMoveData(); });
 
@@ -105,6 +106,22 @@ function partyBytes(s: BattleState, index: number): number[] {
 }
 
 describe('Forest, Brock, the rival and Rocket', () => {
+  it.each(['LORELEI', 'AGATHA', 'LANCE'] as const)('%s reads its full GetName window through the trainer table tail', trainerClass => {
+    const s = fresh();
+    s.mem[D.wTrainerClass] = TRAINERS[trainerClass].id;
+    expect(() => getTrainerName(s)).not.toThrow();
+    const buffer = [...s.mem.subarray(A.wNameBuffer, A.wNameBuffer + 20)];
+    const source = Object.values(TRAINERS).sort((a, b) => a.id - b.id).flatMap(row => encodeText(`${row.displayName}@`));
+    let start = 0;
+    for (let index = 1; index < TRAINERS[trainerClass].id; index++) start = source.indexOf(0x50, start) + 1;
+    expect(buffer).toEqual([...source.slice(start, start + 20), ...TRAINER_NAME_OVERRUN].slice(0, 20));
+  });
+
+  it.skipIf(!ROM_PATH)('keeps the 14 bytes after TrainerNames identical to ROM 0e:5b06', () => {
+    const rom = readFileSync(ROM_PATH!);
+    expect([...TRAINER_NAME_OVERRUN]).toEqual([...rom.subarray(0x0e * 0x4000 + 0x1b06, 0x0e * 0x4000 + 0x1b14)]);
+  });
+
   // Mutations 1, 2, 6 and 7: the party index, the DV order, one level (not a sum), byte 0 stays 0.
   it.each([
     ['BUG_CATCHER', 1, ['CATERPIE', 'CATERPIE'], [7, 7]],

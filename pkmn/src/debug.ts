@@ -190,6 +190,7 @@ const WARP_DESTINATIONS: { label: string; map: string; warpId: number; stepPos?:
   { label: 'Route 22 Gate',  map: 'Route22Gate',   warpId: 0 },
   { label: 'Route 23',       map: 'Route23',       warpId: 0 },
   { label: 'Indigo Plateau', map: 'IndigoPlateau', warpId: 0, stepPos: { x: 9, y: 6 } },
+  { label: 'Indigo Plateau Lobby', map: 'IndigoPlateauLobby', warpId: 0 },
   { label: 'Victory Road 1F', map: 'VictoryRoad1F', warpId: 0 },
   { label: 'Victory Road 2F', map: 'VictoryRoad2F', warpId: 0 },
   { label: 'Victory Road 3F', map: 'VictoryRoad3F', warpId: 0 },

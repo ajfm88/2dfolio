@@ -28,6 +28,10 @@ export const TRAINER_MAPS: ReadonlySet<string> = new Set([
   'PokemonMansion1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F',
   // I1 checkpoint-04a: Victory Road's trainers (3F's holes are 04b; the switches are in victory_road.ts).
   'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F',
+  // I2 checkpoint-01: their map script runs entrance logic before CheckFightingMapTrainers.
+  'LoreleisRoom', 'BrunosRoom', 'AgathasRoom',
+  // I2 checkpoint-02: Lance's room alone. ChampionsRoom has no trainer header (its script runs the rival battle itself).
+  'LancesRoom',
 ]);
 
 /** w<Map>CurScript for the generic trio (gyms add their own phases after these, V3). */

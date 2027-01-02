@@ -16,7 +16,7 @@ import { setForcedWarp } from './bicycle';
 import { setJoyIgnore } from '../input/joy_ignore';
 import { discardButtonPresses } from '../input';
 import { shouldPikachuFollow } from '../pikachu';
-import { ARTICUNO, standingBattleWon } from '../story/standing_pokemon';
+import { ARTICUNO, standingBattleWon, takeFoughtStandingPokemon } from '../story/standing_pokemon';
 
 type Hole = readonly [x: number, y: number];
 /** One hole's drop: its event, the switch that hides this floor's boulder, and the switch that shows the one below. */
@@ -224,7 +224,7 @@ export function seafoamB4FTable(deps: CurrentDeps): void {
   const script = getMapScript(B4F);
   if (battleLost) {
     // SeafoamIslandsB4FResetScript: the LOST_BATTLE branch of script 4 (wJoyIgnore 0, script 0). Nothing else runs here.
-    if (script === 4) { setJoyIgnore('none'); setMapScript(B4F, 0); }
+    if (script === 4) { takeFoughtStandingPokemon(B4F); setJoyIgnore('none'); setMapScript(B4F, 0); }
     return;
   }
   if (script === 0) {
@@ -265,6 +265,7 @@ export function seafoamB4FTable(deps: CurrentDeps): void {
   if (script === 4) {
     // EndTrainerBattle, not lost (home/trainers.asm:179-211): the event, the sprite hidden with its UpdateSprites, then
     // ResetButtonPressedAndMapScript (BIT_UNKNOWN_5_4 is never set, so the reset always runs).
+    takeFoughtStandingPokemon(B4F); // the battle is over: nothing is left for another result (note 442 §31, F2)
     standingBattleWon(ARTICUNO, npcs, updateSprites);
     setJoyIgnore('none');
     discardButtonPresses();

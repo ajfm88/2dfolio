@@ -31,6 +31,8 @@ const TWISTEDSPOON_GSC = 0x60;
 const TRAINER_NAME = 7;
 const TRAINER_NAME_LENGTH = 13;
 const TRAINER_NAMES_BANK = 0x0e;
+/** Bytes immediately after TrainerNames (0e:5b06); GetName's 20-byte copy reads into FormatMovesString. */
+export const TRAINER_NAME_OVERRUN = [0x21, 0xdb, 0xd0, 0x11, 0xe0, 0xd0, 0x06, 0x00, 0x2a, 0xa7, 0x28, 0x2e, 0xe5, 0xea] as const;
 const RIVAL1 = 0x19;
 const RIVAL2 = 0x2a;
 const RIVAL3 = 0x2b;
@@ -50,6 +52,7 @@ function load(): void {
   const { trainers, pokemon, moves } = getTrainerSpeciesData();
   rows = new Map(Object.values(trainers).map(row => [row.id, row]));
   packed = [...rows.values()].sort((a, b) => a.id - b.id).flatMap(row => encodeText(`${row.displayName}@`));
+  packed.push(...TRAINER_NAME_OVERRUN);
   moveByName = new Map(Object.entries(moves));
   speciesByKey = new Map();
   headers = new Map();

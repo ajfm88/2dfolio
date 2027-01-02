@@ -626,6 +626,14 @@ export const MAP_TEXT_PTRS: Record<string, { offset: number; bank: number; count
   VictoryRoad1F: { offset: symToOffset(0x17, 0x5971), bank: 0x17, count: 7 },
   VictoryRoad2F: { offset: symToOffset(0x14, 0x585d), bank: 0x14, count: 13 },
   VictoryRoad3F: { offset: symToOffset(0x11, 0x4ac4), bank: 0x11, count: 10 },
+  // I2 checkpoint-01 (scripts/IndigoPlateauLobby.asm and the Elite Four rooms).
+  IndigoPlateauLobby: { offset: symToOffset(0x06, 0x5d75), bank: 0x06, count: 6 },
+  LoreleisRoom: { offset: symToOffset(0x1d, 0x5ad1), bank: 0x1d, count: 2 },
+  BrunosRoom: { offset: symToOffset(0x1d, 0x5c28), bank: 0x1d, count: 2 },
+  AgathasRoom: { offset: symToOffset(0x1d, 0x5d85), bank: 0x1d, count: 2 },
+  // I2 checkpoint-02 (scripts/LancesRoom.asm, scripts/ChampionsRoom.asm).
+  LancesRoom: { offset: symToOffset(0x16, 0x6330), bank: 0x16, count: 1 },
+  ChampionsRoom: { offset: symToOffset(0x1d, 0x5956), bank: 0x1d, count: 5 },
   Route25: { offset: symToOffset(0x14, 0x5663), bank: 0x14, count: 11 },
   BillsHouse: { offset: symToOffset(0x07, 0x6247), bank: 0x07, count: 4 },
   MtMoon1F: { offset: symToOffset(0x12, 0x5978), bank: 0x12, count: 14 },

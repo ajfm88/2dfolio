@@ -213,7 +213,7 @@ import type { ScriptCommand, ScriptGbFade } from "./script";
 import {
   initScript, updateScript as runScript, getActiveScript,
   cancelRemainingPushPlayerCommandsAfterWarp,
-  isScriptBattlePending, clearScriptBattlePending, advanceActiveScript, setLastBattleWon, setLastBattleResult,
+  isScriptBattlePending, clearScriptBattlePending, abandonActiveScript, advanceActiveScript, setLastBattleWon, setLastBattleResult,
   getScriptNpcs, getScriptFadeAlpha, getScriptGbFade, isScriptGbFadeWhiteHeld, isScriptGbFadeBlackHeld, lookupNpc,
   isScriptMenuFullScreen,
   renderHealingMachine, renderScriptExclamation, renderScriptYesNo, renderScriptMenu, renderScriptMenuOverText, renderMenuSession,
@@ -1642,6 +1642,14 @@ const MAP_MUSIC: Record<string, string> = {
   Route22Gate: 'dungeon2',
   Route23: 'indigoplateau',
   IndigoPlateau: 'indigoplateau',
+  // I2 checkpoint-01 (data/maps/songs.asm).
+  IndigoPlateauLobby: 'indigoplateau',
+  LoreleisRoom: 'gym',
+  BrunosRoom: 'dungeon1',
+  AgathasRoom: 'pokemontower',
+  // I2 checkpoint-02 (data/maps/songs.asm:116,123): both rooms play the Indigo Plateau song.
+  LancesRoom: 'indigoplateau',
+  ChampionsRoom: 'indigoplateau',
   // I1 checkpoint-04a: the three Victory Road floors (data/maps/songs.asm, dungeon3).
   VictoryRoad1F: 'dungeon3',
   VictoryRoad2F: 'dungeon3',
@@ -2661,6 +2669,9 @@ function followerCanDraw(): boolean {
 function overworldDeps(): OverworldDeps {
   return {
     player, gameMap, npcs, pikachuFollower, playerParty, playerBag, currentMapName, findNpc,
+    defeatedTrainers,
+    // ChampionsRoom's SetBattleAnimation: the live options with animations ON (packOptions reads them at the next battle).
+    setBattleAnimationOn: () => optionMenu.restore({ ...optionMenu.getOptions(), animation: 'ON' }),
     getPlayerCoins: () => playerCoins,
     getMoney: () => playerMoney,
     setMoney: amount => { playerMoney = amount; },
@@ -3721,6 +3732,11 @@ function gameTick(): void {
           engagedTrainer.stayAndFaceAnyDirection(getMapName());
         }
         engagedTrainer = null;
+        // The champion's RIVAL3 win sets wStatusFlags7's BIT_NO_MAP_MUSIC in the battle (battle_faint.ts, TrainerBattleVictory):
+        // propagate it to the field before battle return requests music. Only ever set here; a zero clears nothing.
+        // Some battle doubles have no WRAM state; a missing state reads as no bit, the same as a zero byte.
+        const battleFlags7 = currentSession?.state?.mem[D.wStatusFlags7] ?? 0;
+        if (battleFlags7 & 2) setNoMapMusic(true);
 
         currentSession = null;
         battleInput = null;
@@ -3733,6 +3749,8 @@ function gameTick(): void {
           // .battleOccurred sets BIT_CUR_MAP_LOADED_2 before AllPokemonFainted runs the map script (there is no EnterMap on
           // this path), so VermilionGym_Script swaps the door block once more, without a redraw.
           if (currentMapName === 'VermilionGym' || currentMapName === 'Route23') ow.curMapLoaded2 = true;
+          // A scripted battle's loss never returns to its script (the blackout loads a map), so the scene ends first.
+          if (isScriptBattlePending()) abandonActiveScript();
           // AllPokemonFainted invokes the current map script, which may be the trainer
           // sight check after a wild battle, rather than always EndTrainerBattle.
           const action = runMapScript(overworldDeps(), ow, true, true);

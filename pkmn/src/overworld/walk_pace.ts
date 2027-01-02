@@ -179,7 +179,7 @@ export type StepCheck = 'walk' | 'hop' | 'blocked' | 'surf-copy';
  *   - mid-step: .moveAhead → UpdateSprites → AdvancePlayerSprite;
  *   - no direction pressed: .noDirectionButtonsPressed → UpdateSprites;
  *   - a direction other than the last stop direction while wCheckFor180DegreeTurn is set
- *     (a pass with nothing pressed sets it, only a turn clears it): the turning pass,
+ *     (a pass with nothing pressed sets it, a turn or a key read by a menu clears it): the turning pass,
  *     which skips UpdateSprites;
  *   - otherwise .noDirectionChange → UpdateSprites → collision → the step starts and its
  *     first 2 px go in the same pass.
@@ -227,7 +227,7 @@ export class PlayerWalk {
   private movingDir: Direction | null = null;
   /** wPlayerLastStopDirection (none at a new game) */
   private lastStopDir: Direction | null = null;
-  /** wCheckFor180DegreeTurn: set on a pass with nothing pressed */
+  /** wCheckFor180DegreeTurn: set on a pass with nothing pressed, cleared by a turn and by HandleMenuInput */
   private checkFor180 = true;
   private hopArmed = false;
 
@@ -557,6 +557,9 @@ export class PlayerWalk {
     this.lastStopDir = lastStop;
     this.checkFor180 = false;
   }
+
+  /** wCheckFor180DegreeTurn = 0: a menu has read a key since the last pass (input/turn_check.ts). */
+  clearTurnCheck(): void { this.checkFor180 = false; }
 
   /** PrintCardKeyText clears wPlayerMovingDirection, leaving LastStopDirection untouched. */
   clearMovingDirection(): void { this.movingDir = null; }

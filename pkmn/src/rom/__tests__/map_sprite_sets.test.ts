@@ -18,7 +18,7 @@ const STORY_DIR = resolve(__dirname, '../../story');
 const describeRom = _describe.skipIf(!ROM_PATH);
 
 const CURRENT_MAPS = [
-  'PalletTown', 'ViridianCity', 'Route1', 'Route22', 'Route22Gate', 'Route23', 'IndigoPlateau', 'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'RedsHouse1F', 'RedsHouse2F',
+  'PalletTown', 'ViridianCity', 'Route1', 'Route22', 'Route22Gate', 'Route23', 'IndigoPlateau', 'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'IndigoPlateauLobby', 'LoreleisRoom', 'BrunosRoom', 'LancesRoom', 'ChampionsRoom', 'AgathasRoom', 'RedsHouse1F', 'RedsHouse2F',
   'BluesHouse', 'OaksLab', 'ViridianPokecenter', 'ViridianMart', 'ViridianSchoolHouse',
   'ViridianNicknameHouse', 'ViridianGym', 'Route2', 'DiglettsCaveRoute2', 'ViridianForestNorthGate',
   'Route2TradeHouse', 'Route2Gate', 'ViridianForestSouthGate', 'ViridianForest',
@@ -107,6 +107,9 @@ const INDOOR_OBJECTS: Record<string, readonly string[]> = {
     'poke_ball', 'poke_ball', 'poke_ball', 'poke_ball', 'boulder', 'boulder', 'boulder'],
   VictoryRoad3F: ['cooltrainer_m', 'cooltrainer_f', 'cooltrainer_m', 'cooltrainer_f', 'poke_ball', 'poke_ball',
     'boulder', 'boulder', 'boulder', 'boulder'],
+  // I2 checkpoint-01: the lobby's six object pictures and one trainer in each room.
+  IndigoPlateauLobby: ['nurse', 'cooltrainer_f', 'brunette_girl', 'clerk', 'link_receptionist', 'chansey'],
+  LoreleisRoom: ['lorelei'], BrunosRoom: ['bruno'], LancesRoom: ['lance'], ChampionsRoom: ['blue', 'prof'], AgathasRoom: ['agatha'],
   // H1 checkpoint-01.
   SummerBeachHouse: ['fishing_guru', 'pikachu'],
   // H1 checkpoint-02a: the floors' boulders are still pictures (73); B4F's ARTICUNO is SPRITE_BIRD (9), a walking picture.
@@ -349,6 +352,8 @@ const EXPECTED_W: Record<(typeof CURRENT_MAPS)[number], number> = {
   Route22Gate: 2, Route23: 9, IndigoPlateau: 9,
   // I1 checkpoint-04a: the three Victory Road floors' walking copies (Pikachu and the distinct walking pictures; boulders and items are still).
   VictoryRoad1F: 3, VictoryRoad2F: 5, VictoryRoad3F: 3,
+  // I2 checkpoint-01: six lobby walkers plus Pikachu; each room has its trainer plus Pikachu.
+  IndigoPlateauLobby: 7, LoreleisRoom: 2, BrunosRoom: 2, LancesRoom: 2, ChampionsRoom: 3, AgathasRoom: 2,
   SafariZoneGate: 2, SafariZoneEast: 1, SafariZoneNorth: 1, SafariZoneWest: 1, SafariZoneCenter: 1,
   SafariZoneCenterRestHouse: 3, SafariZoneSecretHouse: 2, SafariZoneWestRestHouse: 4,
   SafariZoneEastRestHouse: 4, SafariZoneNorthRestHouse: 4,

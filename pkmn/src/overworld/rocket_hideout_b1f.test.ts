@@ -207,6 +207,7 @@ describe('D4 checkpoint-04 Rocket Hideout B1F', () => {
 
     soundIds.length = 0;
     await world('RocketHideoutB1F', 25, 18, [mon(6, 100)]);
+    for (const npc of host.overworldDeps().npcs) if (npc.data.trainerClass) npc.data.defeated = true;
     host.ow.curMapLoaded1 = true;
     runFloorCallback();
     expect(host.gameMap.getBlock(12, 8)).toBe(0x0e);

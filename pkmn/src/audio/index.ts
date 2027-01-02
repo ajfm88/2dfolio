@@ -20,7 +20,7 @@ import { PlaySound } from './play_sound';
 import { isNoAudioFadeOut } from './audio_flags';
 import { engineHost } from './request_host';
 import { SFX_IDS, musicIdentity, musicNameForSound, sfxNameForSound, textSoundId } from './sound_ids';
-import { rivalAlternateStart, rivalAlternateTempo, rivalAlternateStartAndTempo } from './rival_start';
+import { cities1AlternateTempo, rivalAlternateStart, rivalAlternateTempo, rivalAlternateStartAndTempo } from './rival_start';
 import type { MusicStart } from './rival_start';
 import { AudioFade } from './fade_audio';
 import { battleMusicFor } from './battle_music';
@@ -180,7 +180,8 @@ async function startMusic(name: string, start?: MusicStart): Promise<void> {
   }
   const started = start === 'rivalAlternate' ? rivalAlternateStart(data)
     : start === 'rivalAlternateTempo' ? rivalAlternateTempo(data)
-      : start === 'rivalAlternateStartAndTempo' ? rivalAlternateStartAndTempo(data) : data;
+      : start === 'rivalAlternateStartAndTempo' ? rivalAlternateStartAndTempo(data)
+        : start === 'cities1AlternateTempo' ? cities1AlternateTempo(data) : data;
   engine.play(started);
 }
 

@@ -530,6 +530,13 @@ async function meetWild(floor: Floor, from: [number, number], dir: Direction, pa
   unpinOverworldRandom(); debugSwitches.noEncounters = true;
   expect(host.state, 'a wild Pokémon appears').toBe('battle');
 }
+/** The next key towards RUN in the battle's menu, and A for everything else. */
+function towardsRun(): GameButton {
+  const session = host.session;
+  if (!session || session.video.textBox.active || !session.screen.cells.slice(14 * 20, 15 * 20).join('').includes('FIGHT')) return 'a';
+  if (session.screen.at(15, 16) === '▶') return 'a';
+  return session.screen.at(15, 14) === '▶' ? 'down' : 'right';
+}
 /** Ticks until the named map is loaded and the overworld is back (a warp's load is async). */
 async function runUntilMap(name: string, limit = 3000): Promise<void> {
   for (let frame = 0; frame < limit && (host.gameMap.mapData?.name !== name || host.state !== 'overworld' || host.fade !== 0); frame++) { tick(); await Promise.resolve(); }
@@ -771,13 +778,15 @@ for (const [label, floor, from, dir, square, switches, drawn] of [
   ['2F (1,10), the first switch only', 'VictoryRoad2F', [1, 11], 'up', [1, 10], [SWITCH_2F_FIRST], ['3,4', '3,4']],
   ['3F (10,7)', 'VictoryRoad3F', [10, 8], 'up', [10, 7], [SWITCH_3F], ['3,5']],
 ] as const) {
-  it(`a wild battle at ${label}: the doors after it, as the table says`, async () => {
+  for (const end of ['won', 'fled'] as const) it(`a wild battle ${end} at ${label}: the doors after it, as the table says`, async () => {
     for (const event of switches) setFlag(event);
     if (floor === 'VictoryRoad2F') hideObject(TOGGLE.VICTORY_ROAD_2F_BOULDER);
     await meetWild(floor, from as [number, number], dir as Direction, [mon(150, 100)]);
     expect(at()).toEqual([floor, ...square]);
     const watch = watchWrites();
-    for (let frame = 0; frame < 20000 && host.state === 'battle'; frame++) tick(frameNow() % 8 < 2 ? ['a'] : []);
+    const session = host.session!;
+    for (let frame = 0; frame < 20000 && host.state === 'battle'; frame++) tick(frameNow() % 8 >= 2 ? [] : end === 'won' ? ['a'] : [towardsRun()]);
+    expect(session.textLog.some(entry => entry.label === 'GotAwayText'), 'the battle ended by running').toBe(end === 'fled');
     settleOverworld();
     expect(watch.redraws(), 'the doors drawn after the battle').toEqual(drawn);
   });
@@ -871,7 +880,10 @@ for (const B of BALLS_VR) {
     await arrive(B.floor);
     expect(isObjectHidden(B.floor, B.objectId), 'hidden after a reload').toBe(true);
     expect(host.overworldDeps().npcs.find(npc => npc.data.objectId === B.objectId)?.hidden, 'not drawn after a reload').toBe(true);
-    expect(host.bag.getCount(B.item), 'not bagged twice').toBe(count + 1);
+    await approach(B.floor, B.x, B.y);
+    print.mockClear();
+    pressTrigger(); settleOverworld();
+    expect([printedPrograms(print), host.bag.getCount(B.item)], 'A where it lay: no text, not bagged twice').toEqual([[], count + 1]);
     print.mockRestore();
   });
 }

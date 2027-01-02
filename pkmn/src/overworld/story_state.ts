@@ -14,12 +14,7 @@ export function applyDefeatedTrainers(
   defeatedTrainers: Set<string>
 ): void {
   for (const npc of npcs) {
-    if (
-      npc.data.trainerClass &&
-      defeatedTrainers.has(`${mapName}:${npc.data.id}`)
-    ) {
-      npc.data.defeated = true;
-    }
+    if (npc.data.trainerClass) npc.data.defeated = defeatedTrainers.has(`${mapName}:${npc.data.id}`);
   }
 }
 

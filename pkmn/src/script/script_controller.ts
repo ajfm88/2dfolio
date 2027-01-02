@@ -235,6 +235,13 @@ export function clearScriptBattlePending(): void {
   scriptBattlePending = false;
 }
 
+/** A lost scripted battle never resumes its script: the blackout loads another map, so the scene ends where it stopped. */
+export function abandonActiveScript(): void {
+  clearScriptBattlePending();
+  initScript([]);
+  activeScript = null;
+}
+
 /** Record the outcome of the battle that just ended (main.ts). */
 export function setLastBattleWon(won: boolean): void {
   lastBattleWon = won;

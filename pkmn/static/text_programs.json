@@ -67,6 +67,30 @@
         "program": "_AfterTrade3Text"
       }
     ],
+    "AgathaAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_AgathaAfterBattleText"
+      }
+    ],
+    "AgathaBeforeBattleText": [
+      {
+        "op": "far",
+        "program": "_AgathaBeforeBattleText"
+      }
+    ],
+    "AgathaEndBattleText": [
+      {
+        "op": "far",
+        "program": "_AgathaEndBattleText"
+      }
+    ],
+    "AgathasRoomAgathaDontRunAwayText": [
+      {
+        "op": "far",
+        "program": "_AgathasRoomAgathaDontRunAwayText"
+      }
+    ],
     "AlreadyAsleepText": [
       {
         "op": "far",
@@ -374,6 +398,30 @@
       {
         "op": "far",
         "program": "_BoxIsFullText"
+      }
+    ],
+    "BrunoAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_BrunoAfterBattleText"
+      }
+    ],
+    "BrunoBeforeBattleText": [
+      {
+        "op": "far",
+        "program": "_BrunoBeforeBattleText"
+      }
+    ],
+    "BrunoEndBattleText": [
+      {
+        "op": "far",
+        "program": "_BrunoEndBattleText"
+      }
+    ],
+    "BrunosRoomBrunoDontRunAwayText": [
+      {
+        "op": "far",
+        "program": "_BrunosRoomBrunoDontRunAwayText"
       }
     ],
     "BuildingRageText": [
@@ -1728,6 +1776,42 @@
       {
         "op": "far",
         "program": "_CeruleanTrashedHouseWallHoleText"
+      }
+    ],
+    "ChampionsRoomOakComeWithMeText": [
+      {
+        "op": "far",
+        "program": "_ChampionsRoomOakComeWithMeText"
+      }
+    ],
+    "ChampionsRoomOakCongratulatesPlayerText.Text": [
+      {
+        "op": "far",
+        "program": "_ChampionsRoomOakCongratulatesPlayerText"
+      }
+    ],
+    "ChampionsRoomOakDisappointedWithRivalText": [
+      {
+        "op": "far",
+        "program": "_ChampionsRoomOakDisappointedWithRivalText"
+      }
+    ],
+    "ChampionsRoomOakText": [
+      {
+        "op": "far",
+        "program": "_ChampionsRoomOakText"
+      }
+    ],
+    "ChampionsRoomRivalAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_ChampionsRoomRivalAfterBattleText"
+      }
+    ],
+    "ChampionsRoomRivalText.IntroText": [
+      {
+        "op": "far",
+        "program": "_ChampionsRoomRivalIntroText"
       }
     ],
     "ChargeMoveEffectText": [
@@ -3737,6 +3821,18 @@
         "program": "_IndigoPlateauHQText"
       }
     ],
+    "IndigoPlateauLobbyCooltrainerFText": [
+      {
+        "op": "far",
+        "program": "_IndigoPlateauLobbyCooltrainerFText"
+      }
+    ],
+    "IndigoPlateauLobbyGymGuideText": [
+      {
+        "op": "far",
+        "program": "_IndigoPlateauLobbyGymGuideText"
+      }
+    ],
     "IndigoPlateauStatuesText1": [
       {
         "op": "far",
@@ -3951,6 +4047,27 @@
         "program": "_KeptGoingAndCrashedText"
       }
     ],
+    "LancesRoomLanceAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_LancesRoomLanceAfterBattleText"
+      },
+      {
+        "op": "asm"
+      }
+    ],
+    "LancesRoomLanceBeforeBattleText": [
+      {
+        "op": "far",
+        "program": "_LancesRoomLanceBeforeBattleText"
+      }
+    ],
+    "LancesRoomLanceEndBattleText": [
+      {
+        "op": "far",
+        "program": "_LancesRoomLanceEndBattleText"
+      }
+    ],
     "LavenderCityPokecenterBenchGuyText": [
       {
         "op": "far",
@@ -4122,6 +4239,30 @@
       {
         "op": "far",
         "program": "_LooksContentText"
+      }
+    ],
+    "LoreleisRoomLoreleiAfterBattleText": [
+      {
+        "op": "far",
+        "program": "_LoreleisRoomLoreleiAfterBattleText"
+      }
+    ],
+    "LoreleisRoomLoreleiBeforeBattleText": [
+      {
+        "op": "far",
+        "program": "_LoreleisRoomLoreleiBeforeBattleText"
+      }
+    ],
+    "LoreleisRoomLoreleiDontRunAwayText": [
+      {
+        "op": "far",
+        "program": "_LoreleisRoomLoreleiDontRunAwayText"
+      }
+    ],
+    "LoreleisRoomLoreleiEndBattleText": [
+      {
+        "op": "far",
+        "program": "_LoreleisRoomLoreleiEndBattleText"
       }
     ],
     "LoweredItsHeadText": [
@@ -6871,6 +7012,18 @@
       {
         "op": "far",
         "program": "_Rival1WinText"
+      }
+    ],
+    "RivalDefeatedText": [
+      {
+        "op": "far",
+        "program": "_RivalDefeatedText"
+      }
+    ],
+    "RivalVictoryText": [
+      {
+        "op": "far",
+        "program": "_RivalVictoryText"
       }
     ],
     "RockTunnel1FCooltrainerF1AfterBattleText": [
@@ -15375,6 +15528,30 @@
         "text": " is\ndoing great!<DONE>"
       }
     ],
+    "_AgathaAfterBattleText": [
+      {
+        "op": "text",
+        "text": "You win! I see\nwhat the old duff\nsees in you now!\fI have nothing\nelse to say! Run\nalong now, child!<DONE>"
+      }
+    ],
+    "_AgathaBeforeBattleText": [
+      {
+        "op": "text",
+        "text": "I am AGATHA of\nthe ELITE FOUR!\fOAK's taken a lot\nof interest in\nyou, child!\fThat old duff was\nonce tough and\nhandsome! That\nwas decades ago!\fNow he just wants\nto fiddle with\nhis POKéDEX! He's\nwrong! POKéMON\nare for fighting!\f<PLAYER>! I'll show\nyou how a real\ntrainer fights!<DONE>"
+      }
+    ],
+    "_AgathaEndBattleText": [
+      {
+        "op": "text",
+        "text": "Woo-hoo!\nYou're something\nspecial, child!<PROMPT>"
+      }
+    ],
+    "_AgathasRoomAgathaDontRunAwayText": [
+      {
+        "op": "text",
+        "text": "Someone's voice:\nDon't run away!<DONE>"
+      }
+    ],
     "_AlreadyAsleepText": [
       {
         "op": "text",
@@ -15683,6 +15860,30 @@
       {
         "op": "text",
         "text": "There's no more\nroom for POKéMON!\fThe POKéMON BOX\nis full and can't\naccept any more!\fChange the BOX at\na POKéMON CENTER!<DONE>"
+      }
+    ],
+    "_BrunoAfterBattleText": [
+      {
+        "op": "text",
+        "text": "My job is done!\nGo face your next\nchallenge!<DONE>"
+      }
+    ],
+    "_BrunoBeforeBattleText": [
+      {
+        "op": "text",
+        "text": "I am BRUNO of\nthe ELITE FOUR!\fThrough rigorous\ntraining, people\nand POKéMON can\nbecome stronger!\fI've weight\ntrained with\nmy POKéMON!\f<PLAYER>!\fWe will grind you\ndown with our\nsuperior power!\fHoo hah!<DONE>"
+      }
+    ],
+    "_BrunoEndBattleText": [
+      {
+        "op": "text",
+        "text": "Why?\nHow could I lose?<PROMPT>"
+      }
+    ],
+    "_BrunosRoomBrunoDontRunAwayText": [
+      {
+        "op": "text",
+        "text": "Someone's voice:\nDon't run away!<DONE>"
       }
     ],
     "_BuildingRageText": [
@@ -17047,6 +17248,50 @@
       {
         "op": "text",
         "text": "TEAM ROCKET left\na way out!<DONE>"
+      }
+    ],
+    "_ChampionsRoomOakComeWithMeText": [
+      {
+        "op": "text",
+        "text": "OAK: <PLAYER>!\fYou understand\nthat your victory\nwas not just your\nown doing!\fThe bond you share\nwith your POKéMON\nis marvelous!\f<PLAYER>!\nCome with me!<DONE>"
+      }
+    ],
+    "_ChampionsRoomOakCongratulatesPlayerText": [
+      {
+        "op": "text",
+        "text": "OAK: So, you won!\nCongratulations!\nYou're the new\nPOKéMON LEAGUE\nchampion!\fYou've grown up so\nmuch since you\nfirst left with\n"
+      },
+      {
+        "op": "ram",
+        "binding": "nameBuffer"
+      },
+      {
+        "op": "text",
+        "text": "!\f<PLAYER>, you have\ncome of age!<DONE>"
+      }
+    ],
+    "_ChampionsRoomOakDisappointedWithRivalText": [
+      {
+        "op": "text",
+        "text": "OAK: <RIVAL>! I'm\ndisappointed!\fI came when I\nheard you beat\nthe ELITE FOUR!\fBut, when I got\nhere, you had\nalready lost!\f<RIVAL>! Do you\nunderstand why\nyou lost?\fYou have forgotten\nto treat your\nPOKéMON with\ntrust and love!\fWithout them, you\nwill never become\na champ again!<DONE>"
+      }
+    ],
+    "_ChampionsRoomOakText": [
+      {
+        "op": "text",
+        "text": "OAK: <PLAYER>!<DONE>"
+      }
+    ],
+    "_ChampionsRoomRivalAfterBattleText": [
+      {
+        "op": "text",
+        "text": "Why?\nWhy did I lose?\fI never made any\nmistakes raising\nmy POKéMON...\fDarn it! You're\nthe new POKéMON\nLEAGUE champion!\fAlthough I don't\nlike to admit it.<DONE>"
+      }
+    ],
+    "_ChampionsRoomRivalIntroText": [
+      {
+        "op": "text",
+        "text": "<RIVAL>: Hey!\fI was looking\nforward to seeing\nyou, <PLAYER>!\fMy rival should\nbe strong to keep\nme sharp!\fWhile working on\nPOKéDEX, I looked\nall over for\npowerful POKéMON!\fNot only that, I\nassembled teams\nthat would beat\nany POKéMON type!\fAnd now!\fI'm the POKéMON\nLEAGUE champion!\f<PLAYER>! Do you\nknow what that\nmeans?\fI'll tell you!\fI am the most\npowerful trainer\nin the world!<DONE>"
       }
     ],
     "_ChargeMoveEffectText": [
@@ -19343,6 +19588,18 @@
         "text": "INDIGO PLATEAU\nPOKéMON LEAGUE HQ<DONE>"
       }
     ],
+    "_IndigoPlateauLobbyCooltrainerFText": [
+      {
+        "op": "text",
+        "text": "From here on, you\nface the ELITE\nFOUR one by one!\fIf you win, a\ndoor opens to the\nnext trainer!\nGood luck!<DONE>"
+      }
+    ],
+    "_IndigoPlateauLobbyGymGuideText": [
+      {
+        "op": "text",
+        "text": "Yo! Champ in\nmaking!\fAt POKéMON LEAGUE,\nyou have to face\nthe ELITE FOUR in\nsuccession.\fIf you lose, you\nhave to start all\nover again! This\nis it! Go for it!<DONE>"
+      }
+    ],
     "_IndigoPlateauStatuesText1": [
       {
         "op": "text",
@@ -19598,6 +19855,24 @@
         "text": "<USER>\nkept going and\ncrashed!<PROMPT>"
       }
     ],
+    "_LancesRoomLanceAfterBattleText": [
+      {
+        "op": "text",
+        "text": "I still can't\nbelieve my\ndragons lost to\nyou, <PLAYER>!\fYou are now the\nPOKéMON LEAGUE\nchampion!\f...Or, you would\nhave been, but\nyou have one more\nchallenge ahead.\fYou have to face\nanother trainer!\nHis name is...\f<RIVAL>!\nHe beat the ELITE\nFOUR before you!\fHe is the real\nPOKéMON LEAGUE\nchampion!"
+      }
+    ],
+    "_LancesRoomLanceBeforeBattleText": [
+      {
+        "op": "text",
+        "text": "Ah! I heard about\nyou, <PLAYER>!\fI lead the ELITE\nFOUR! You can\ncall me LANCE the\ndragon trainer!\fYou know that\ndragons are\nmythical POKéMON!\fThey're hard to\ncatch and raise,\nbut their powers\nare superior!\fThey're virtually\nindestructible!\fWell, are you\nready to lose?\fYour LEAGUE\nchallenge ends\nwith me, <PLAYER>!<DONE>"
+      }
+    ],
+    "_LancesRoomLanceEndBattleText": [
+      {
+        "op": "text",
+        "text": "That's it!\fI hate to admit\nit, but you are a\nPOKéMON master!<PROMPT>"
+      }
+    ],
     "_LavenderCuboneHouseBrunetteGirlGhostIsGoneText": [
       {
         "op": "text",
@@ -19788,6 +20063,30 @@
       {
         "op": "text",
         "text": "It looks very\ncontent asleep.<DONE>"
+      }
+    ],
+    "_LoreleisRoomLoreleiAfterBattleText": [
+      {
+        "op": "text",
+        "text": "You're better\nthan I thought!\nGo on ahead!\fYou only got a\ntaste of POKéMON\nLEAGUE power!<DONE>"
+      }
+    ],
+    "_LoreleisRoomLoreleiBeforeBattleText": [
+      {
+        "op": "text",
+        "text": "Welcome to\nPOKéMON LEAGUE!\fI am LORELEI of\nthe ELITE FOUR!\fNo one can best\nme when it comes\nto icy POKéMON!\fFreezing moves\nare powerful!\fYour POKéMON will\nbe at my mercy\nwhen they are\nfrozen solid!\fHahaha!\nAre you ready?<DONE>"
+      }
+    ],
+    "_LoreleisRoomLoreleiDontRunAwayText": [
+      {
+        "op": "text",
+        "text": "Someone's voice:\nDon't run away!<DONE>"
+      }
+    ],
+    "_LoreleisRoomLoreleiEndBattleText": [
+      {
+        "op": "text",
+        "text": "How\ndare you!<PROMPT>"
       }
     ],
     "_LoweredItsHeadText": [
@@ -22826,6 +23125,18 @@
       {
         "op": "text",
         "text": "<RIVAL>: Yeah! Am\nI great or what?<PROMPT>"
+      }
+    ],
+    "_RivalDefeatedText": [
+      {
+        "op": "text",
+        "text": "NO!\nThat can't be!\nYou beat my best!\fAfter all that\nwork to become\nLEAGUE champ?\fMy reign is over\nalready?\nIt's not fair!<PROMPT>"
+      }
+    ],
+    "_RivalVictoryText": [
+      {
+        "op": "text",
+        "text": "Hahaha!\nI won, I won!\fI'm too good for\nyou, <PLAYER>!\fYou did well to\neven reach me,\n<RIVAL>, the\nPOKéMON genius!\fNice try, loser!\nHahaha!<PROMPT>"
       }
     ],
     "_RockTunnel1FCooltrainerF1AfterBattleText": [
@@ -32818,6 +33129,83 @@
       {
         "call": "text",
         "program": "BoulderText"
+      }
+    ],
+    "IndigoPlateauLobby_TextPointers": [
+      {
+        "call": "script",
+        "script": "pokecenterNurse"
+      },
+      {
+        "call": "text",
+        "program": "IndigoPlateauLobbyGymGuideText"
+      },
+      {
+        "call": "text",
+        "program": "IndigoPlateauLobbyCooltrainerFText"
+      },
+      {
+        "call": "script",
+        "script": "mart"
+      },
+      {
+        "call": "script",
+        "script": "cableClubReceptionist"
+      },
+      {
+        "call": "handler"
+      }
+    ],
+    "LoreleisRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "LoreleisRoomLoreleiDontRunAwayText"
+      }
+    ],
+    "BrunosRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "BrunosRoomBrunoDontRunAwayText"
+      }
+    ],
+    "AgathasRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "AgathasRoomAgathaDontRunAwayText"
+      }
+    ],
+    "LancesRoom_TextPointers": [
+      {
+        "call": "handler"
+      }
+    ],
+    "ChampionsRoom_TextPointers": [
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "ChampionsRoomOakText"
+      },
+      {
+        "call": "handler"
+      },
+      {
+        "call": "text",
+        "program": "ChampionsRoomOakDisappointedWithRivalText"
+      },
+      {
+        "call": "text",
+        "program": "ChampionsRoomOakComeWithMeText"
       }
     ],
     "CeruleanCity_TextPointers": [

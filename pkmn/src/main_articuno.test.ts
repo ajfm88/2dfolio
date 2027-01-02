@@ -11,7 +11,7 @@ import { speciesInternalId } from './battle/battle_trainer_party';
 import { POKEDEX_ORDER } from './battle/battle_state';
 import { WILD_BATTLE } from './battle/battle_state';
 import { debugSwitches, frameNow, host, loadMainBattleRig, mon, resetMainBattleRig, row, tick, until, world } from './test/main_battle_rig';
-import { ARTICUNO } from './story/standing_pokemon';
+import { ARTICUNO, takeFoughtStandingPokemon } from './story/standing_pokemon';
 
 const live = host as typeof host & { lastBlackoutWarp?: { destMap: string; destWarpId: number }; escapeRopePending: Promise<void> | null; warpTransition: { pending: Promise<void> | null } | null };
 
@@ -163,6 +163,7 @@ it('won: the event is set, ARTICUNO is hidden, and it is still gone after a map 
   await waitFor(() => host.state === 'battle', () => [], 600);
   await waitFor(() => host.state === 'overworld' && !host.textBox.active && getActiveScript() === null && getMapScript('SeafoamIslandsB4F') === 0, battlePress(false, 'won'));
   expect([hasFlag('EVENT_BEAT_ARTICUNO'), articunoNpc()?.hidden, getMapScript('SeafoamIslandsB4F')]).toEqual([true, true, 0]);
+  expect(takeFoughtStandingPokemon('SeafoamIslandsB4F'), 'its battle is not remembered').toBeUndefined();
   await world('PalletTown', 5, 6, []);
   await world('SeafoamIslandsB4F', 6, 2, [mon(25, 45)]);
   expect(articunoNpc()?.hidden, 'gone after leaving and coming back').toBe(true);
@@ -211,6 +212,7 @@ it('lost: ARTICUNO is still there, the event is not set, and the B4F script is 0
   await waitFor(() => host.state === 'transition' && getMapScript('SeafoamIslandsB4F') === 0, () => [], 4000);
   expect([hasFlag('EVENT_BEAT_ARTICUNO'), getMapScript('SeafoamIslandsB4F'), joyIgnore(), articunoNpc()?.hidden],
     'the lost result: no event, script 0, input back, still shown').toEqual([false, 0, 'none', false]);
+  expect(takeFoughtStandingPokemon('SeafoamIslandsB4F'), 'its battle is not remembered').toBeUndefined();
   host.reset();
   await world('SeafoamIslandsB4F', 6, 2, [mon(25, 45)]);
   expect(articunoNpc()?.hidden, 'still there when the map loads again').toBe(false);

@@ -104,6 +104,8 @@ export const TOGGLE = {
   MOLTRES: 0x5b,
   VICTORY_ROAD_2F_BOULDER: 0x60,
   VICTORY_ROAD_3F_BOULDER: 0x7c,
+  // I2 checkpoint-02: OAK in ChampionsRoom, hidden until the scene shows him (constants/toggle_constants.asm:378).
+  CHAMPIONS_ROOM_OAK: 0xde,
 } as const;
 
 /** wToggleableObjectFlags: `flag_array $100` (ram/wram.asm), one bit per global toggle index. */

@@ -141,6 +141,10 @@ import {
   VICTORY_ROAD_FLOORS, victoryRoad3FHoleCheck, victoryRoadBattleResult, victoryRoadDoorCallback, victoryRoadSwitchPass,
   type VictoryRoadDoorWrite,
 } from './victory_road';
+import { ELITE_FOUR_ROOMS, eliteFourDoorCallback, eliteFourScript, indigoPlateauLobbyReset } from './elite_four';
+import { LANCES_ROOM, lancesRoomBlockCallback, lancesRoomScript } from './lances_room';
+import type { LancesRoomBlockWrite } from './lances_room';
+import { CHAMPIONS_ROOM, championsRoomScript } from './champions_room';
 import { silphCo7FScript } from './silph_co_7f';
 import { silphCo11FScript } from './silph_co_11f';
 import { fightingDojoScript } from './fighting_dojo';
@@ -192,6 +196,8 @@ export interface OverworldState extends StepCounters, TrainerSightState {
   mansionDoorWrites: MansionDoorWrite[];
   /** Victory Road blocks still queued for this floor's sequential redraw: only the open doors (victory_road.ts). */
   victoryRoadDoorWrites: VictoryRoadDoorWrite[];
+  /** Lance's entrance blocks still queued for LancesRoom's sequential redraw, (2,6) then (3,6) (lances_room.ts). */
+  lancesRoomBlockWrites: LancesRoomBlockWrite[];
 }
 
 /** Dependencies passed from main.ts each frame. */
@@ -205,6 +211,9 @@ export interface OverworldDeps {
   getPlayerCoins?: () => number;
   getMoney?: () => number;
   setMoney?: (amount: number) => void;
+  defeatedTrainers?: Set<string>;
+  /** The ChampionsRoom's SetBattleAnimation: wOptions' BIT_BATTLE_ANIMATION cleared, so animations are ON (main.ts's options). */
+  setBattleAnimationOn?: () => void;
   currentMapName: string;
   findNpc: (id: string) => Npc | undefined;
   onPokecenterHeal?: () => void;
@@ -265,6 +274,7 @@ export function createOverworldState(): OverworldState {
     silphCoDoorsToClose: [],
     mansionDoorWrites: [],
     victoryRoadDoorWrites: [],
+    lancesRoomBlockWrites: [],
     seenByTrainer: false,
     engagedNpc: null,
   };
@@ -714,7 +724,23 @@ export function runMapScript(deps: OverworldDeps, ow: OverworldState, force = fa
   // I1 checkpoint-04a: Victory Road's doors come after the Mansion's, before the step-out (scripts/VictoryRoad*F.asm).
   const victoryRoadDoorAction = victoryRoadDoorCallback(deps, ow, battleLost);
   if (victoryRoadDoorAction) return victoryRoadDoorAction;
+  if (currentMapName === 'IndigoPlateauLobby') indigoPlateauLobbyReset(ow, deps.defeatedTrainers);
+  const eliteFourDoorAction = eliteFourDoorCallback(deps, ow, battleLost);
+  if (eliteFourDoorAction) return eliteFourDoorAction;
+  // I2 checkpoint-02: LancesRoom_Script's entrance call runs before its script table, and before the door step's return.
+  if (currentMapName === LANCES_ROOM) {
+    const lanceBlocksAction = lancesRoomBlockCallback(deps, ow, battleLost);
+    if (lanceBlocksAction) return lanceBlocksAction;
+  }
   if (ow.doorExitStep) return null;
+  // Lance's script returns even when null, so the generic trainer check further down cannot run a second time on this pass.
+  if (currentMapName === LANCES_ROOM) return lancesRoomScript(deps, ow, battleLost);
+  // ChampionsRoom's script runs after the door step, and on a lost battle's pass too (scripts/ChampionsRoom.asm).
+  if (currentMapName === CHAMPIONS_ROOM) return championsRoomScript(deps, battleLost);
+  if (ELITE_FOUR_ROOMS.some(room => room.map === currentMapName)) {
+    const eliteFourAction = eliteFourScript(deps, ow, battleLost);
+    if (eliteFourAction) return eliteFourAction;
+  }
   const elevator = elevatorConfig(currentMapName);
   if (elevator) {
     if (ow.curMapLoaded1) {

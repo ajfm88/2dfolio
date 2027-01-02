@@ -333,8 +333,8 @@ the state machines; `Player`, `Npc` and `PikachuFollower` run them.
   (no gap), so step triggers run before a held direction carries the player on. That
   fixed the held-key trigger bugs, and Viridian's `cancelMovement` workaround is gone.
   - **Turning** costs one pass, only when `wCheckFor180DegreeTurn` is set (a pass with
-    nothing pressed sets it, only a turn clears it) and the direction isn't the last stop
-    direction. The turning pass skips `UpdateSprites`, and the sprite shows the new
+    nothing pressed sets it; a turn clears it, and so does any key a menu reads,
+    `input/turn_check.ts`) and the direction isn't the last stop direction. The turning pass skips `UpdateSprites`, and the sprite shows the new
     facing at the next one.
   - **Bumps** walk in place and replay `collision` only when it isn't already playing.
   - **A ledge hop:** a collision pass, then 16 passes over 32 px with
@@ -492,8 +492,8 @@ original bytes, and talking to the beaten trainer only prints its after text.
   (16 frames a step), NPCs 1 px after a start pass (34), Yellow's fast NPC codes 18.
   New movement code goes through `PlayerWalk` / `NpcWalk`, never a per-frame speed.
 - **Turning** takes one pass, only while `wCheckFor180DegreeTurn` is set (a pass with
-  nothing pressed sets it, only a turn clears it) and toward a direction other than the
-  last stop direction. The turning pass skips `UpdateSprites`.
+  nothing pressed sets it; a turn or a key read by a menu clears it) and toward a direction
+  other than the last stop direction. The turning pass skips `UpdateSprites`.
 - **Wall bump**: walk-in-place animation every pass; `collision` replays only when it
   isn't already playing (`isSfxPlaying('collision')`).
 - **Land tile pairs** (V5d checkpoint-01): `tile_pair_collision.ts` holds all eleven `TilePairCollisionsLand` rows; `Player.checkStep` checks them symmetrically after the sprite gates and before passability. The cartridge's pointer slip scans as far as 00:0b84, but the ROM test proves the symmetric table yields the same answers. No FOREST row fires in Viridian Forest. The water table and boulder check stay with F2; noclip still returns first.
@@ -1197,3 +1197,43 @@ A step onto one of the eight Seafoam holes (1F, B1F, B2F, B3F) starts a dungeon 
 - A lost battle writes the door queue silently and returns no action, so nothing is drawn on the blackout's pass.
 - The player (slot 0) never presses a switch, though every land step leaves `hSpriteIndex` at 0: only `ResetPlayerSpriteData` writes the player's MAPY and MAPX in `wSpriteStateData2`, with zeroes, so `CheckBoulderCoords` compares (-4,-4). Pikachu's slot 15 is excluded by the scripts.
 - **3F's hole (I1 checkpoint-04b, notes/442 §25).** Script 0 on 3F, in the ASM's order: a pushed boulder on (3,5) as in 04a; a pushed boulder on (23,15) with `EVENT_VICTORY_ROAD_3_BOULDER_ON_SWITCH2` clear sets it, hides `$7c` and shows `$60` (`victoryRoadSwitchPass`, `setSwitch`), and the pass ends with no player check; with the event set the boulder just stays. The player on (23,15) gets `{ type: 'dungeonWarp', destMap: 'VictoryRoad2F', which: 2 }` (`victoryRoad3FHoleCheck`, `playerOnDungeonWarp([[3, 5], [23, 15]])`), held after a failed load until stepped off; on (3,5) nothing; elsewhere the trainers. The check runs in script 0 only. No wild battle starts on the hole: its tile is CAVERN `$22`, a warp tile for `TryDoWildEncounter`.
+
+## Indigo Plateau lobby and the first three Elite Four rooms (I2 checkpoint-01)
+
+`maps.ts` extracts `IndigoPlateauLobby` (`$AE`) and `LoreleisRoom`–`AgathasRoom` (`$F5`–`$F7`). The plateau's two north doors enter the lobby at its paired south warps; the lobby uses `IndigoPlateau` for LAST_MAP and has its PC, nurse, guide, girl, clerk, receptionist and Chansey. Lorelei, Bruno and Agatha are ordinary trainer-map headers in `TRAINER_MAPS`, so script 0 handles the room entrance first and hands off to the shared trainer code elsewhere.
+
+`elite_four.ts` holds one row per room. On `curMapLoaded1`, the room callback writes block `(2,0)` from that row's beaten event; only Lorelei sets `STARTED_ELITE_4`. Script 0 runs the first six-UP entrance walk once, then the entrance voice and one-UP walk on later visits. Script 1 and 2 delegate the battle to `map_trainers.ts`; a win sets the room event and displays its after text, while Agatha also sets `ChampionsRoom` script 1. Script 3 uses `Player.addFrameDelay(3)` for the post-walk `Delay3`. The voice is a plain `text_far` entry, printed with `box: 'keep'` (no `Delay3`); the after text is `text_asm` → `TalkToTrainer` → `PrintText`, so it has the new box and its `Delay3`. Both scripts end with `overworldLoop` + `resumeInput`, because `JoypadOverworld` runs the map script before it reads the joypad: the voice's simulated UP starts in the pass the box closes in.
+
+On lobby `curMapLoaded2`, the script always clears Victory Road 1F's switch and resets the three-room challenge only when `STARTED_ELITE_4` is set. That reset clears each beaten and walked event and its `<Map>:<npc id>` key. `applyDefeatedTrainers` also assigns each cached trainer's defeated state from that key set, allowing NEW GAME to clear a stale cached trainer without a save-schema field. Escape Rope and DIG remain refused in all four maps; Agatha's CEMETERY tileset is excluded by map name.
+
+**Tests.** `overworld/elite_four.test.ts` pins the room table, and `src/main_elite_four.test.ts` drives the maps, walks, dialogue, battles, blackout, CONTINUE, NEW GAME, lobby interactions and escape-item refusals through `main.ts`.
+
+## Lance's room and the Champion's room (I2 checkpoint-02, notes/456 §11)
+
+`maps.ts` extracts `LancesRoom` ($71, 13×13 blocks) and `ChampionsRoom` ($78, 4×4), so the runtime map count is 216. The files: `lances_room.ts` (the entrance block callback, the default script, Lance's walk, lock and battle end), `champions_room.ts` (the Champion's script, states 1–10), `story/champions_room.ts` (`EVENT_BEAT_CHAMPION_RIVAL`, the rival's text handler), `audio/rival_start.ts` (`cities1AlternateTempo`) and `script/script_controller.ts` (`abandonActiveScript`).
+
+**Dispatch.** `runMapScript` runs `lancesRoomBlockCallback` on every pass, first. Unless `ow.doorExitStep` is set, it then runs `lancesRoomScript(deps, ow, battleLost)`. ChampionsRoom runs `championsRoomScript(deps, battleLost)`.
+
+**Lance's room.** Steps, not blocks. (5,1) and (6,2) are TalkToTrainer: Lance's before text and his battle, with no A press, bubble or turn. (5,11) and (6,11) close the door once: `go_inside` plays once, `EVENT_LANCES_ROOM_LOCK_DOOR` is set, and the locked pair is queued. (24,16) is the warp square of the walk: input and the pad are ignored, and the player walks 38 steps to (6,10) in the ROM's order (`LancesRoomDefaultScript`, WalkToLance), then input returns after Delay3. The entrance blocks (2,6) and (3,6) are 0x31/0x32 open and 0x72/0x73 locked. Each write goes through the redraw queue: one per pass when the block is in view, at once otherwise. A load or a battle return rewrites the entrance from the lock flag; a lost battle writes straight through, as `victory_road.ts` does.
+
+Lance's battle end (`LancesRoomLanceEndBattleScript`): EndTrainerBattle runs first. A loss sets nothing. A win sets `EVENT_BEAT_LANCES_ROOM_TRAINER_0`, then shows `LancesRoomLanceAfterBattleText` with `EVENT_BEAT_LANCE` set inside the box, after the text and before the close. Once beaten, the default script does nothing, and A at Lance shows the rematch text.
+
+**The Champion's room.** The states, in the ASM's order (`scripts/ChampionsRoom.asm`):
+- 1 PLAYER_ENTERS walks UP 1, RIGHT 1, UP 3 to (4,3). Agatha's win arms it.
+- 2 RIVAL_READY waits for the walk, then Delay3, input off, the rival's intro, and the RIVAL3 battle. The trainer number is the rival's starter position (1–3, the party index from `rivalStarterPartyIndex` plus one), and 2 with no starter. The ROM's `res BIT_BATTLE_ANIMATION` (`ChampionsRoom.asm:58`) turns the battle animations ON: the port does it through `setBattleAnimationOn`.
+- 3 RIVAL_DEFEATED sets `EVENT_BEAT_CHAMPION_RIVAL`, shows the after text with A allowed, and moves the rival out of the way. A loss resets to script 0 with input back and sets no event.
+- 4 OAK_ARRIVES fades out at 10, waits 100, plays `cities1` on the alternate tempo (the music bridge, below), shows text 2, then walks OAK five UPs while hidden and shows him. `ChampionsRoomOakArrivesScript` runs `MoveSprite` before `ShowObject`.
+- 5 to 7 OAK_CONGRATULATES, OAK_DISAPPOINTED and OAK_COME_WITH_ME: each turn is `faceNpc` with the default write plus a six-frame wait, as `SetSpriteFacingDirectionAndDelay` does (`home/map_objects.asm:130–133`). Text 3 names PIKACHU whatever the lead is (`speciesDisplayName({ id: 25 })`). State 7 walks OAK two UPs.
+- 8 OAK_EXITS hides OAK. 9 PLAYER_FOLLOWS_OAK walks UP 4, LEFT 1 with the pad ignored. 10 CLEANUP returns input to the player at script 0.
+
+The turn fix: `turn()` previously wrote the image only, so the walk facing stayed stale. SetSpriteFacingDirection writes the facing byte, which the default `faceNpc` write does.
+
+**The music bridge.** The ROM's `Music_Cities1AlternateTempo` (`audio/alternate_tempo.asm:39–52`) fades with counter 10 and stop-after-fade, waits 100, plays cities1, then overwrites CH1 with its tempo-232 stream. Our state 4 calls `fadeOutAndStopMusic(10)`, waits 100, and `playMusic('cities1', 'cities1AlternateTempo')`. `rival_start.ts` builds that stream from a copy: channel 1's leading `tempo 144` becomes 232, and every other command is copied. The cached ordinary song is not changed, so the next ordinary cities1 still opens at 144 (the copy test pins it). The victory sets the session's `BIT_NO_MAP_MUSIC` (`wStatusFlags7` bit 1, value 2) before the fade; `main.ts` copies it to `setNoMapMusic(true)` at the session's end. A loss sets neither.
+
+**OAK's toggle.** `TOGGLE.CHAMPIONS_ROOM_OAK` is 0xde. Its key, `ChampionsRoom:oak`, is not added to the legacy table. `toggleable_objects.test.ts` pins its owner and his hidden start.
+
+**The unknown exit.** The two north mats, (3,0) and (4,0), are warps to `UnknownMap_118` 0 (map $76, the Hall of Fame, which belongs to checkpoint 03). The warp fades, then its load returns at once (`main.ts` near the `UnknownMap_*` comment): no lock, entry script or music request. The player stays on (3,0) with input back at script 0, and a step south to (3,1) works.
+
+**Scripted battles and blackout.** On a blackout the suspended script used to remain at its battle command after the map changed. The blackout branch in `main.ts` now calls `abandonActiveScript()` to clear the pending battle and release the script before running the losing map's script. A loss that continues without a blackout, such as the first rival battle in Oak's Lab, still resumes its scene.
+
+**Tests.** `overworld/lances_room.test.ts` (the block callback, triggers, the walk, the lock and the battle end, with fake objects), `overworld/champions_room.test.ts` (each state, the turns and facing waits, the OAK order, the starter-to-trainer map), `audio/rival_start.test.ts` (the copy and the tempo) and `main_lances_room.test.ts` (the real game loop: the walk-in, the door, the triggers, Lance's loss and the replay, the Champion's win and loss, and the starter variants).

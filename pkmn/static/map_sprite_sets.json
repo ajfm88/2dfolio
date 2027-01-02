@@ -13,6 +13,12 @@
     "VictoryRoad1F": 108,
     "VictoryRoad2F": 194,
     "VictoryRoad3F": 198,
+    "IndigoPlateauLobby": 174,
+    "LoreleisRoom": 245,
+    "BrunosRoom": 246,
+    "LancesRoom": 113,
+    "ChampionsRoom": 120,
+    "AgathasRoom": 247,
     "RedsHouse1F": 37,
     "RedsHouse2F": 38,
     "BluesHouse": 39,
@@ -286,6 +292,30 @@
       73,
       73,
       73
+    ],
+    "IndigoPlateauLobby": [
+      41,
+      36,
+      6,
+      38,
+      42,
+      68
+    ],
+    "LoreleisRoom": [
+      59
+    ],
+    "BrunosRoom": [
+      58
+    ],
+    "LancesRoom": [
+      30
+    ],
+    "ChampionsRoom": [
+      2,
+      3
+    ],
+    "AgathasRoom": [
+      57
     ],
     "RedsHouse1F": [
       51

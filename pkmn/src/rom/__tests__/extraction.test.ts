@@ -1217,8 +1217,10 @@ describe('Map extraction', () => {
     'CinnabarGym',
     // I1 checkpoint-01: Viridian Gym; checkpoint-03: the gate, Route 23 and Indigo Plateau outdoors.
     'ViridianGym', 'Route22Gate', 'Route23', 'IndigoPlateau',
-    // I1 checkpoint-04a: Victory Road's three floors.
-    'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F',
+    // I1 checkpoint-04a: Victory Road's three floors; I2 checkpoint-01: the lobby and first three Elite Four rooms.
+    'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'IndigoPlateauLobby', 'LoreleisRoom', 'BrunosRoom', 'AgathasRoom',
+    // I2 checkpoint-02: Lance's room and the Champion's room.
+    'LancesRoom', 'ChampionsRoom',
   ];
 
   it('D2 checkpoint-01 reads the five Lavender buildings, their pointer tables and Mr Fuji toggle from ROM', () => {
@@ -1257,7 +1259,7 @@ describe('Map extraction', () => {
     expect(toggles.states[68]).toEqual({ map: 0x95, object: 5, on: false });
   });
 
-  it('should extract all 210 maps', () => {
+  it('should extract all 214 maps', () => {
     const all = extractAllMaps(rom, itemNames, trainerClassNames);
     expect(Object.keys(all).sort()).toEqual([...ALL_MAP_NAMES].sort());
   });

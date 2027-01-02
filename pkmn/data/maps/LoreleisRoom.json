@@ -1,0 +1,89 @@
+{
+  "name": "LoreleisRoom",
+  "width": 5,
+  "height": 6,
+  "tileset": "GYM",
+  "connections": [],
+  "blocks": [
+    33,
+    33,
+    36,
+    33,
+    33,
+    2,
+    24,
+    24,
+    24,
+    2,
+    2,
+    24,
+    24,
+    24,
+    2,
+    2,
+    32,
+    5,
+    32,
+    2,
+    2,
+    26,
+    5,
+    2,
+    2,
+    2,
+    68,
+    5,
+    68,
+    2
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 4,
+      "y": 11,
+      "destMap": "IndigoPlateauLobby",
+      "destWarpId": 2
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "destMap": "IndigoPlateauLobby",
+      "destWarpId": 2
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "BrunosRoom",
+      "destWarpId": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "destMap": "BrunosRoom",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "lorelei",
+      "sprite": "lorelei",
+      "x": 5,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "Welcome to\nPOKéMON LEAGUE!\fI am LORELEI of\nthe ELITE FOUR!\fNo one can best\nme when it comes\nto icy POKéMON!\fFreezing moves\nare powerful!\fYour POKéMON will\nbe at my mercy\nwhen they are\nfrozen solid!\fHahaha!\nAre you ready?",
+      "direction": "down",
+      "trainerClass": "LORELEI",
+      "trainerParty": 0,
+      "sightRange": 0,
+      "endBattleText": "How\ndare you!<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "LoreleisRoomLoreleiEndBattleText",
+        "lose": "LoreleisRoomLoreleiEndBattleText"
+      },
+      "afterBattleText": "You're better\nthan I thought!\nGo on ahead!\fYou only got a\ntaste of POKéMON\nLEAGUE power!"
+    }
+  ]
+}

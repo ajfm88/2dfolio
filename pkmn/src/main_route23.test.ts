@@ -525,7 +525,7 @@ describe('Route 22 Gate and Route 23 through main.ts', () => {
     assertFree();
   });
 
-  it('walks the northern 44-step connection, keeps the plateau song, and leaves the lobby door shut', async () => {
+  it('walks Route 23 into the lobby and keeps the plateau song', async () => {
     restoreTownVisitedFlags(0); await world('Route23', 14, 32, [mon()]);
     const path: [Direction, number][] = [['right', 4], ['up', 12], ['left', 4], ['up', 10], ['left', 1], ['up', 4], ['left', 3], ['up', 6]];
     let steps = 0;
@@ -535,9 +535,9 @@ describe('Route 22 Gate and Route 23 through main.ts', () => {
     await move('up', ['IndigoPlateau', 10, 17]);
     expect([audio.getBattleAudioEngines().banks.lastMusicSoundId === song, getMapMusic('IndigoPlateau'),
       getActivePalette(), hasTownBeenVisited(9)]).toEqual([true, 'indigoplateau', 'INDIGO', true]);
-    for (let i = 0; i < 12; i++) await step('up');
-    expect(at()).toEqual(['IndigoPlateau', 10, 5]);
-    await step('up', ['IndigoPlateau', 10, 5]); expect(host.gameMap.mapData?.name).toBe('IndigoPlateau');
+    for (let i = 0; i < 11; i++) await step('up');
+    expect(at()).toEqual(['IndigoPlateau', 10, 6]);
+    await step('up', ['IndigoPlateauLobby', 7, 11]); expect(host.gameMap.mapData?.name).toBe('IndigoPlateauLobby');
     assertFree();
   });
 

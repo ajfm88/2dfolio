@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { momText, tvText, daisyText, mrFujiPokeFluteText, gamblerText, caterpillarText, girlText, pewterSuperNerdText, lavenderTownLittleGirlText } from './small_text_handlers';
 import { getTextHandler, getTextScript } from './text_handlers';
 import './route12_gate';
+import './champions_room'; // I2 checkpoint-02: registers ChampionsRoom:1, the rival's text, for the census below.
 import type { TextHandlerContext } from './text_handlers';
 import { buildViridianMartParcelScript } from './viridian_mart';
 import { buildSleepingOldManScript, buildGymLockedScript, buildOldMan1Script, buildOldMan2Script } from './viridian_city';
@@ -235,6 +236,7 @@ describe('small handlers from the cartridge branches', () => {
       'FuchsiaPokecenter:4': 'Cable club script is not registered in the shared port',
       // G1 checkpoint-01 follows the same exclusion for Saffron's cable receptionist.
       'SaffronPokecenter:4': 'Cable club script is not registered in the shared port',
+      'IndigoPlateauLobby:5': 'I2 checkpoint-01 cable club receptionist script stays deferred',
       'Route4:3': 'A5b4 pickup',
       'Route4:2': 'A5b4 trainer',
       ...Object.fromEntries(Array.from({ length: 6 }, (_, n) => [`Route24:${n + 2}`, 'A5b4 trainer'])),
@@ -359,6 +361,10 @@ describe('small handlers from the cartridge branches', () => {
       for (const textId of trainers) excluded[`${mapName}:${textId}`] = 'I1 checkpoint-04a trainer header is handled by TRAINER_MAPS';
       for (const textId of items) excluded[`${mapName}:${textId}`] = 'I1 checkpoint-04a item uses the shared pickup path';
     }
+    for (const mapName of ['LoreleisRoom', 'BrunosRoom', 'AgathasRoom'])
+      excluded[`${mapName}:1`] = 'I2 checkpoint-01 trainer header is handled by TRAINER_MAPS';
+    // I2 checkpoint-02: Lance's room is a TRAINER_MAPS header (lances_room.ts). The Champion's text 1 is registered, not excluded.
+    excluded['LancesRoom:1'] = 'I2 checkpoint-02 trainer header is handled by TRAINER_MAPS';
     const seen: string[] = [];
     for (const file of readdirSync(resolve(dataDir, 'maps'))) {
       const m = map(file.replace(/\.json$/, '')); const calls = getTextProgramData().textPointers[`${m.name}_TextPointers`];
@@ -392,7 +398,7 @@ describe('small handlers from the cartridge branches', () => {
     // F1 checkpoint-05 adds Koga, six trainer headers and the guide (421 -> 429).
     // D5 checkpoint-02 adds Tower Fuji's registered text_asm handler; Jessie and James's pointers are bare text_end.
     // E1 checkpoint-02 adds Route16Gate1F guard text and both Gate2F binocular handlers; checkpoint-03 adds the Route12Gate2F gift and two binocular handlers.
-    expect(seen).toHaveLength(632); // I1 checkpoint-04a adds the eleven trainers, eight items and MOLTRES of Victory Road's floors (612 → 632).
+    expect(seen).toHaveLength(641); // I2 checkpoint-01 adds the lobby nurse plus its guide/girl and three trainer header rows (632 → 639); checkpoint-02 adds LancesRoom:1 (trainer) and ChampionsRoom:1 (the rival's registered text).
     expect(seen.filter(key => key.startsWith('SilphCo')).sort()).toEqual([
       ...Array.from({ length: 5 }, (_, index) => `SilphCo2F:${index + 1}`),
       ...Array.from({ length: 4 }, (_, index) => `SilphCo3F:${index + 1}`),

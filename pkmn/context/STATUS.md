@@ -12,13 +12,18 @@
 **Project:** pkmn — Pokemon Yellow playable in the browser, zero ROM dependency.
 **Working dir for all commands:** `game/`
 
-> **⚠ Now: the unattended night run is finished; I1 checkpoints 04a and 04b are closed and committed** (`a3e5e2e`, `f0257ca`; DECISIONS #233, #234). **O-61, the facing after a fall and a blackout, is repaired** (note 442 §28.2, DECISIONS #235), **and so is O-62, the facing after CONTINUE, a warp move and three scripted battles** (§28.3, #236). In this order: (1) **Sol (medium) reviews both,** one prompt each: `notes/454-i1-checkpoint-04a-morning-review-prompt.md` and `notes/455-i1-checkpoint-04b-morning-review-prompt.md`; at the same time: 04a in this folder, 04b in the copy `Desktop/pkmn-review-04b` (made 2026-12-31; its §31 has to be brought back into note 442 here). (2) **checkpoint-05, the user's walkthrough** (note 442 §29.1), not started. **The user's save should stay before Giovanni until then:** the walkthrough starts with a refusal at Route 23's last guard. Next free note number: 456. Next decision number: 237.
+> **⚠ Next up is the I2 checkpoint-03 brief** for the Hall of Fame, save, restart and CONTINUE (216 → 217 maps).
+> Start with note 456 §§1.6, 1.10, 2, 3.3 traps 17–22 and §14. Append §15. Next free note 461, next decision 240.
+> Replace the Champion's unknown-exit checks with a real warp, script 10 left behind and OAK's music continuing.
+> Test both the first and second challenge in the same page. Credits and League PC belong to 04.
 >
-> **Roles are named per checkpoint;** 01, 02 and 03 are Luna (max) building and Grok (medium) reviewing (03: user, 2026-12-30). 04a and 04b: Haiku (max) builds, Sonnet (high) reviews, and Sol reviews both in the morning (#233). What has worked: Luna (max) builds and Grok (medium) reviews, with DeepSeek (high) or Sol (medium) as other reviewers, and the user relays the prompts (H1 01, H2 01–02); or an unattended night run with Haiku and Sonnet subagents (DECISIONS #227, #230). **Spawn subagents only if the user's own opening message asks for it.**
+> Haiku (max) built 02, Gemini Carbon reviewed and Sol closed. Roles from 03 on are open. The user's Claude effort guidance
+> for 03 is extra high for the brief and medium for the check, fresh sessions. Use medium for 04. Spawn subagents only
+> if the user's opening message asks for it.
 >
-> **For every brief:** say which texts wait for a button (note 428 §13), and check the build against the ASM, not the brief. **For every review prompt:** one checkpoint each, play-throughs first; reviews at the same time need a copy of the repo each. Browser looks use `tools/browser-driver.mjs`, muted, with a 30-minute cap. Before handing over a prompt, remind the user to stop their 5173 dev server. If tests fail on time limits, check the machine's speed first (note 428 §11).
+> **For every brief: build the checkpoint in a throwaway copy first and play it there,** at any effort level, and measure from that. It is how Agatha's crash was found, which reading had missed. Save that build outside the repo for the check. Also say which texts wait for a button (note 428 §13), and check the build against the ASM, not the brief. **For every review prompt:** one checkpoint each, play-throughs first; reviews at the same time need a copy of the repo each. Browser looks use `tools/browser-driver.mjs`, muted, with a 30-minute cap. Before handing over a prompt, remind the user to stop their 5173 dev server. If tests fail on time limits, check the machine's speed first (note 428 §11).
 
-**Last updated:** 2026-12-31 (local) · **Phase:** **Phase H is complete.** H2 (Cinnabar; note 428 §30, DECISIONS #231) closed with the user's walkthrough; Phase I (Victory Road and the Champion) is next; I1 is planned (note 442). 30 of 36 milestones done. 210 runtime-wired maps, 210 extracted. I1 checkpoints 01 (Viridian Gym), 02 (Route 22's rival), 03 (Route 22 Gate, Route 23, Indigo Plateau outdoors), 04a (Victory Road's floors) and 04b (its hole and MOLTRES) are closed.
+**Last updated:** 2027-01-01 (local) · **Phase:** **I1 (Viridian Gym to Victory Road) is complete** (note 442 §32, DECISIONS #238), closed with the user's walkthrough. Phase I continues with I2: planned and approved (note 456, DECISIONS #239), checkpoints 01 and 02 are closed (§10, §14). 31 of 36 milestones done. 216 runtime-wired maps, 216 extracted. The tree is clean and committed; no work is half done.
 **Opening timing work parked until the end of the game (DECISIONS #171).** The live opening is unchanged; 12b2c2's reviewed timing code stays committed and unused.
 
 ---
@@ -46,19 +51,19 @@ co-author line. **Never push** — there is no remote and there must never be on
 
 ## Current phase
 
-**H2 (Cinnabar) is complete, and with it Phase H.** Phases R, V, A, B, C, D, E, F, G and H are done: 30 of 36 milestones (`PROJECT.md` → *State*). I1 (Victory Road) is next, planned in note 442.
+**I1 (Viridian Gym to Victory Road) is complete.** Phases R, V, A, B, C, D, E, F, G and H are done, and the first half of Phase I: 31 of 36 milestones (`PROJECT.md` → *State*). I2 (the Elite Four, the Champion and the credits) is planned in note 456 and approved; checkpoints 01 and 02 are closed.
 The opening's timing work (12b2c2 remainder, units 3–4) is parked to J2 (#171); the simple opening comes after the
 main game (#172, #174).
 
 
-## 📍 Where things stand — updated 2026-12-30 (H2 complete)
+## 📍 Where things stand — updated 2027-01-01 (I2 through the Champion)
 
 ### Setup — done
 
 | Item | State |
 | --- | --- |
 | Git | Root repo, branch `master`, **no remote**. **Re-initialised 2026-11-23** (the old `.git` was found missing): baseline `16b9ae4` snapshots the tree as of the Boot handoff; every older hash in `context/` and `notes/` refers to the lost history. `.gitattributes`: text LF, `*.png`/`*.tilemap`/`*.gbc` binary. `game/.gitattributes` (the user's, tracked since 2026-10-14, DECISIONS #53) repeats those rules for `game/` and adds linguist hints |
-| Committed generated files | `game/data/` (526 JSON) + `game/static/` (563 PNG, 9 tilemaps, 526 JSON), 1,624 generated files total as of 2026-12-31 (I1 04a); the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
+| Committed generated files | `game/data/` (532 JSON) + `game/static/` (563 PNG, 9 tilemaps, 532 JSON), 1,636 generated files total as of 2027-01-01 (I2 02); the older history follows (move animations 01b added `move_sounds.json` and 43 battle SFX; B2 checkpoints 01–06 added eleven maps: Cerulean City and its six buildings, Cerulean Gym, Routes 24–25, Bill's house; 07a added four Pikachu faces, clips 9/19/26 and `switch`; 07b the question emote) (07a1 added `vitamin_stats.json`, 08a `item_attributes.json`). B1 checkpoints 01, 03 and 04 added Route4, MtMoonPokecenter and the three Mt. Moon floors. A4 checkpoints 05a–b added trade-movie graphics, tilemaps, sound, text and animation rows. Regenerate, never hand-edit |
 | Ignored | `*.gbc`/`*.gb` (the ROM), `refs/`, `pkmn-sprites/`, `node_modules/`, `dist/` |
 | `game/LICENSE` | **Removed by the user (2026-09-22): "i want it gone".** Deletion committed with R1c. Don't restore it (DECISIONS #28) |
 | ROM | `game/pokeyellow.gbc`, SHA1 `cc7d0326…4a38e1` (DECISIONS #14) — re-verified 2026-09-22 |
@@ -66,7 +71,7 @@ main game (#172, #174).
 | `game/` | `gididaf/pokemon-yellow-typescript` `main` @ `05faa114` (2026-03-27), no `.git/`. Upstream `game/CLAUDE.md` folded into root `CLAUDE.md` → _Engine reference_, then deleted; moved on to `context/ARCHITECTURE.md` and the subsystem docs 2026-10-06 (DECISIONS #42) |
 | `npm run setup` | JSON → `data/`, then `static/` (PNGs, tilemaps, the JSON mirror); counts in the row above. A generated-data checkpoint ships a hash manifest and `check-generated.py` (notes 121, 142, 143, 144) |
 | Typecheck | Clean |
-| Tests | **H2 closed (2026-12-30).** ROM 11,697/11,697, 543 files; no-ROM 10,914 pass / 783 skip. **O-62 repaired (2026-12-31): 11,987/11,987, 553 files; 11,197 / 790.** O-61: 11,940, 552 files; 11,150 / 790. I1 04b closed: 11,923, 551 files; 11,133 / 790. 04a closed: 11,887, 550 files; 11,097 / 790. 03 closed: 11,742, 548 files; 10,955 / 787. 02 closed: 11,725 and 10,941 / 784. 01 closed: 11,709 and 10,925 / 784. 04 closed at 11,712 and 10,929 / 783 (falls that can't happen were taken out since). 03b closed at 11,666 and 10,884 / 782; 02 at 11,404 and 10,626 / 778. Four shards at once with `--maxWorkers=3`, one suite after the other: about four minutes for all the gates. Typecheck and build clean. |
+| Tests | **I2 02 closed (2027-01-01).** ROM 12,081/12,081 in 559 files. No-ROM 11,284 pass / 797 skip. I1 closed: ROM 12,002/12,002, 554 files; no-ROM 11,212 pass / 790 skip. H2 closed at 11,697, 543 files; 10,914 / 783. O-62: 11,987, 553 files; 11,197 / 790. O-61: 11,940, 552 files; 11,150 / 790. I1 04b closed: 11,923, 551 files; 11,133 / 790. 04a closed: 11,887, 550 files; 11,097 / 790. 03 closed: 11,742, 548 files; 10,955 / 787. 02 closed: 11,725 and 10,941 / 784. 01 closed: 11,709 and 10,925 / 784. 04 closed at 11,712 and 10,929 / 783 (falls that can't happen were taken out since). 03b closed at 11,666 and 10,884 / 782; 02 at 11,404 and 10,626 / 778. Four shards at once with `--maxWorkers=3`, one suite after the other: about four minutes for all the gates. Typecheck and build clean. |
 
 ### What the game has today (compacted 2026-12-22)
 
@@ -75,12 +80,12 @@ The detailed per-area table (as of C2, 2026-12-10) moved verbatim to `HISTORY.md
 | Area | State |
 | --- | --- |
 | Runtime | ✅ No ROM (R1b): `static/` only, plain `fetch()`/`<img>`. Vite `publicDir: 'static'`, `appType: 'mpa'`. Runs unfocused (worker ticker, #27). Game Boy rate 59.7275 Hz (#33); `-`/`+` change sim FPS, not the music |
-| Maps | **210 runtime-wired**, Pallet → Pewter → Mt. Moon → Cerulean → Vermilion and the S.S. Anne → Rock Tunnel → Lavender and the Tower → Celadon and the Rocket Hideout → Routes 12 and 16, Route 5's Daycare (E2), Routes 11, 13–15, 17 and 18 to Fuchsia, both paths, and Koga's Gym (F1), the whole Safari Zone, the Warden's House and Route 16's Fly House (F2), Saffron City with its Pokécenter, Mart and two houses (G1 01), Silph Co 1F–5F with the CARD KEY doors (G1 02a), Silph Co 6F–10F and the elevator (G1 03), Silph Co 11F (G1 04), Copycat's House and the Fighting Dojo (G2 01), Sabrina's Gym (G2 02), Routes 19–20 and the Summer Beach House (H1 01), the five Seafoam Islands floors (H1 02a), Cinnabar Island with its Pokécenter and Mart (H2 01), the Lab's four maps (H2 02), Pokémon Mansion's four floors (H2 03), Blaine's Gym (H2 04), Viridian Gym (I1 01), Route 22 Gate, Route 23 and Indigo Plateau outdoors (I1 03), Victory Road's three floors (I1 04a, 04b). Unextracted doors fail safely |
+| Maps | **216 runtime-wired**, Pallet → Pewter → Mt. Moon → Cerulean → Vermilion and the S.S. Anne → Rock Tunnel → Lavender and the Tower → Celadon and the Rocket Hideout → Routes 12 and 16, Route 5's Daycare (E2), Routes 11, 13–15, 17 and 18 to Fuchsia, both paths, and Koga's Gym (F1), the whole Safari Zone, the Warden's House and Route 16's Fly House (F2), Saffron City with its Pokécenter, Mart and two houses (G1 01), Silph Co 1F–5F with the CARD KEY doors (G1 02a), Silph Co 6F–10F and the elevator (G1 03), Silph Co 11F (G1 04), Copycat's House and the Fighting Dojo (G2 01), Sabrina's Gym (G2 02), Routes 19–20 and the Summer Beach House (H1 01), the five Seafoam Islands floors (H1 02a), Cinnabar Island with its Pokécenter and Mart (H2 01), the Lab's four maps (H2 02), Pokémon Mansion's four floors (H2 03), Blaine's Gym (H2 04), Viridian Gym (I1 01), Route 22 Gate, Route 23 and Indigo Plateau outdoors (I1 03), Victory Road's three floors (I1 04a, 04b), the Indigo Plateau lobby and Lorelei's, Bruno's and Agatha's rooms (I2 01), Lance and the Champion (I2 02). Unextracted doors fail safely |
 | Overworld | ✅ The ASM's 2-frame pass (A6), NPC movement and collisions, Pikachu's follow buffer and scripted moves, trainer sight, ledges, warps with the fade to black, CUT/FLASH/DIG/TELEPORT/STRENGTH/SURF/FLY, the bicycle, spinners, tile animation. Cut trees regrow after every battle (Gen 1) |
 | Battles | ✅ ASM-ported engine (A5c), audited through checkpoint-11 (note 141); move animations all 202 (#191); the cartridge's `Random`/`BattleRandom` everywhere (note 74) |
 | Text, menus, audio | ✅ Cartridge text programs and timing (A5a/A5b); Mart, bag, PCs, START, SAVE, StatusScreen, Pokédex; 46 music tracks, bank-aware SFX, cries (note 140) |
 | Items | ✅ Hidden items and balls, TMs/HMs, medicine, vitamins, Ethers/Elixers, stones, Rare Candy, Repel, Escape Rope, POKé FLUTE, COIN CASE. OLD/GOOD/SUPER ROD (E2 01, the GOOD ROD gift F1), field PP UP (E2 04), ITEMFINDER, EXP.ALL (F1) |
-| Story systems | ✅ In-game trades (A4), gifts via `givePokemon`, whiteout, walking poison, gym badges through Blaine, Game Corner and slots, both Snorlax, the Safari game, the Warden (F2) |
+| Story systems | ✅ In-game trades (A4), gifts via `givePokemon`, whiteout, walking poison, all eight gym badges, Game Corner and slots, both Snorlax, the Safari game, the Warden (F2) |
 | Evolution | ✅ Every caller (battle, stone, Rare Candy, trade) runs the ROM's `TryEvolvingMon` / `EvolutionAfterBattle` / `EvolveMon`, frame by frame (E2 02a–02b); upstream's stand-in is deleted |
 | Save | `localStorage` key `p151-s` on `http://127.0.0.1:5173/`; optional fields added without version bumps |
 
@@ -112,38 +117,24 @@ The detailed per-area table (as of C2, 2026-12-10) moved verbatim to `HISTORY.md
 
 ## Completed
 
-30 of 36 milestones are done: R1, V1–V5, A1–A6, B1–B2, C1–C3, D1–D5, E1–E2, F1–F2, G1–G2, H1–H2 (`PROJECT.md` → *State*). The one-line-per-slice table moved
+31 of 36 milestones are done: R1, V1–V5, A1–A6, B1–B2, C1–C3, D1–D5, E1–E2, F1–F2, G1–G2, H1–H2, I1 (`PROJECT.md` → *State*). The one-line-per-slice table moved
 to `HISTORY.md` → *Archived STATUS sections (moved 2026-11-23)* to keep this file under 40 KB; the full per-slice
 table (results, commits, counts) is further down in HISTORY. Plans and reviews are in `notes/`.
 The per-checkpoint lines for the battle audit (10b, 11), A2 and A3 moved to `HISTORY.md` → *Archived STATUS section: Completed detail (moved 2026-11-30)*.
 
 ## In progress
 
-**I1 checkpoint-04a (unattended night run, started 2026-12-30 evening).** Setup as in #230: Claude plans, briefs, checks and commits; Haiku (max) builds, Sonnet (high) reviews, one subagent at a time. Step log:
-1. *Claude's own version in a throwaway copy:* done. All three floors played through the real `main.ts`: the whole way up, every switch, door, trainer and item measured.
-2. *Brief and prompt:* note 442 §21 and note 450.
-3. *Haiku's build:* done, uncommitted in the working tree (evidence §22).
-4. *Claude's check (§23):* one real fault, repaired: the player standing on a switch opened its door. After the repair the build is identical to Claude's version, tick by tick. This was 04a's one fix round. All gates green (ROM 11,885/11,885; no-ROM 11,095 / 790 skipped; 550 files).
-5. *Sonnet's review (note 451, §24):* PASS, two low findings about tests, both fixed. Claude finished its "not checked" list and looked at the three floors in the muted browser (§24.7).
-6. **04a is closed and committed.** ROM 11,887/11,887; no-ROM 11,097 / 790 skipped; 550 files. 207 → 210 maps.
+I2 checkpoint-02 is closed (note 456 §14). The checkpoint-03 brief is next.
 
-**I1 checkpoint-04b (same night, same setup).** Step log:
-1. *Claude's own version in a throwaway copy:* done, played and measured.
-2. *Brief and prompt:* note 442 §25 and note 452.
-3. *Haiku's build:* done, uncommitted in the working tree (evidence §26). It reported PARTIAL: three tests failed on the brief's numbers for the fall.
-4. *Claude's check (§27):* **the brief's table was wrong, the build is right.** Tests and notes repaired (04b's one round), no game code changed. The same as Claude's version tick by tick, sounds included; looked at in the browser. All gates green (ROM 11,921/11,921; no-ROM 11,131 / 790 skipped; 551 files).
-5. *Sonnet's review (note 453, results in §28):* PASS, two low findings about tests, both closed. One medium finding in H1's shared fall code (F1: the facing after a fall), confirmed and **not repaired**: see *Open questions*. Claude finished its "not checked" list (§28.1).
-6. **04b is closed and committed.** ROM 11,923/11,923; no-ROM 11,133 / 790 skipped; 551 files. Sol's two prompts (notes 454, 455) and the walkthrough (§29.1) are ready.
-
-I1 is planned and approved (note 442, DECISIONS #232); checkpoints 01, 02 and 03 are closed (§10, §15, §20). H2 is complete (note 428 §30, DECISIONS #231). Finished milestones' detail is in their plan notes and in `HISTORY.md` (*Archived STATUS In-progress paragraphs*, *Archived STATUS queue rows*).
+I1 is complete (note 442 §32, DECISIONS #238), H2 too (note 428 §30, DECISIONS #231). Finished milestones' detail is in their plan notes and in `HISTORY.md` (*Archived STATUS In-progress paragraphs*, *Archived STATUS queue rows*, *Archived STATUS step logs*).
 
 Known gaps carried forward from B1 (in `notes/57-findings-backlog.md`):
 - in the field LearnMove, the forget box's bottom border sits under the text box (shared with TMs);
 - Safari Ball's field USE. No script gives one as an item, so it can't be reached in play.
 
-**Roles:** per checkpoint; see the top of this file. Claude plans, briefs, checks and commits; the user relays the prompts and does the closing walkthrough. The roles of earlier milestones are in `HISTORY.md` → *Archived STATUS section: roles through H2*.
+**Roles:** per checkpoint; see the top of this file. Usually Claude plans, briefs, checks and commits; for I2 checkpoint-02 Sol planned, Haiku (max) built, Gemini Carbon reviewed and Sol checked and closed. The user relays the prompts and does the closing walkthrough. The roles of earlier milestones are in `HISTORY.md` → *Archived STATUS section: roles through H2*.
 
-**The user's save backup** is the untracked root `pkmn-save.txt`: never commit it, and let no test depend on it. Refreshed 2026-12-30 from Chrome's storage after H2's walkthrough: Cinnabar's Pokécenter (3,5), 9.03 h, ¥171,898, 146 trainers, seven badges, 14 kinds of item in the bag; SHA-256 `2e939697…`. Agents test on spare ports such as 5179, never 5173.
+**The user's save backup** is the untracked root `pkmn-save.txt`: never commit it, and let no test depend on it. Refreshed 2026-12-31 from Chrome's storage after I1's walkthrough: Indigo Plateau (10,7), 9.72 h, ¥189,518, 158 trainers, eight badges, MOLTRES caught, the bag full with 20 kinds of item; SHA-256 `aba24133…`. Agents test on spare ports such as 5179, never 5173.
 
 ## Next up — queue
 
@@ -163,15 +154,10 @@ Claim one planned checkpoint at a time. The roadmap is in `PLAN.md`.
 | — | *Finished G2 rows* | Moved to `HISTORY.md` → *Archived STATUS queue rows: G2 (moved 2026-12-28)*. G2 complete 2026-12-28 (DECISIONS #225). |
 | — | *Finished H1 rows* | Moved to `HISTORY.md` → *Archived STATUS queue rows: H1 (moved 2026-12-29)*. H1 complete 2026-12-29 (DECISIONS #228). |
 | — | *Finished H2 rows* | Moved to `HISTORY.md` → *Archived STATUS queue rows: H2 (moved 2026-12-30)*. H2 complete 2026-12-30 (DECISIONS #231). |
-| — | ~~I1 checkpoint-01: Viridian Gym~~ | Done 2026-12-30 (Luna, Grok, Claude; note 442 §6–§10). 203 → 204. |
-| — | ~~I1 checkpoint-02: Route 22's rival~~ | Done 2026-12-30 (Luna, Grok, Claude; note 442 §11–§15). Both battles, the Lab's switch-on, Oak's POKé BALLs, his music, Route 22's own song. |
-| — | ~~I1 checkpoint-03: Route 22 Gate, Route 23, Indigo Plateau outdoors~~ | Done 2026-12-30 (Luna, Grok, Claude; note 442 §16–§20). 204 → 207. Eight badge checks, the reset of Victory Road, the north seam. |
-| — | ~~I1 checkpoint-04a: Victory Road's floors~~ | Done 2026-12-31 (Haiku, Claude, Sonnet; note 442 §21–§24). 207 → 210. Eleven trainers, items, the switches on 1F, 2F and 3F. Sol reviews it in the morning. |
-| — | ~~I1 checkpoint-04b: the hole and MOLTRES~~ | Done 2026-12-31 (Haiku, Claude, Sonnet; note 442 §25–§28). 3F's hole, the fallen boulder, 2F's second switch, MOLTRES. Sol reviews it in the morning. |
-| 1 | **Sol's two reviews, then Claude closes them** | Notes 454 (results in note 442 §30) and 455 (§31). Finish what Sol lists as not checked. |
-| — | ~~The facing after a fall and a blackout (O-61)~~ | Done 2026-12-31 (Claude; note 442 §28.2). Sol looks at it with 04b (note 455). |
-| 2 | **I1 checkpoint-05: the user's walkthrough** | Ready in note 442 §29.1; the first rival battle needs a new game on port 5179. |
-| — | ~~The facing after CONTINUE, a warp move and three scripted battles (O-62)~~ | Done 2026-12-31 (Claude; note 442 §28.3). Sol looks at it with 04b (note 455). |
+| — | *Finished I1 rows* | Moved to `HISTORY.md` → *Archived STATUS queue rows: I1 (moved 2026-12-31)*. I1 complete 2026-12-31 (DECISIONS #238). |
+| — | ~~I2 checkpoint-01: the lobby, Lorelei, Bruno and Agatha~~ | Closed 2026-12-31 (note 456 §10). |
+| — | ~~I2 checkpoint-02, Lance and the Champion~~ | Closed 2027-01-01 (note 456 §14). |
+| 1 | **I2 checkpoints 03–05** | 03 the Hall of Fame, the save and the restart; 04 the credits and the League PC; 05 the user's walkthrough (note 456 §2). |
 | — | **Small tooling slice, any time** | 23 test files load `main` before the test rig. They pass, but a wild battle can start in them (note 428 §24, "Left out"). And `main_title.test.ts` depends on its order: shuffled, three older tests fail with some seeds (note 442 §28.1). `main_seafoam_fall.test.ts` too, two tests (§28.2). |
 | — | ~~The user's phone check~~ | Passed, reported 2026-12-17: touch buttons and picture loading (note 273 §3). |
 | — | **After the main game** | Simple opening (#172, #174). Live boot still uses the default path. |
@@ -261,6 +247,76 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 
 ## Session log
 
+### 2027-01-01 - I2 checkpoint-02 reviewed and closed (Haiku, Gemini Carbon, Sol)
+
+- Haiku built both rooms and the music handoff. Gemini Carbon played the proof gaps and reviewed PASS (§13).
+- Sol addressed all four low findings (§14). The live tests now catch the missing fourth UP, OAK shown early and stale pending battle state. Restored scratch sources matched the working tree.
+- ROM 12,081/12,081. No-ROM 11,284 passed / 797 skipped. Typecheck and build passed. Next is the checkpoint-03 brief.
+
+### 2027-01-01 - I2 checkpoint-02 review handoff (Sol)
+
+- Note 460 directs Nemotron to play the gaps from §12, test the shared blackout change, and independently mutate the actual music bridge and final walk. Haiku’s build and §12 remain uncommitted. No gates rerun for this handoff.
+
+### 2026-12-31 - I2 checkpoint-02 brief and builder prompt (Sol)
+
+- Note 456 §11 and note 459 are ready. No game changes here. Scratch build retained at `%TEMP%\sol-i202-559e35\game` for Sol's check (src/probe.test.ts, out4 and out5). The sibling refs and game/node_modules are junctions to the working tree.
+- Drove Lance and the Champion through main.ts with three rival teams and both losses. Confirmed the fourth UP requests the warp. In 02 the unresolved destination returns control in ChampionsRoom. The prototype sets Lance's last event too late, corrected in the brief. Focused results and limits in §11.7.
+- User assigned Haiku max to build, Nemotron to review and Sol to check and close.
+
+### 2026-12-31 - I2 checkpoint-01 reviewed and closed (Nemotron, Claude)
+
+- **Nemotron: PASS,** no defect. The review was light, so Claude played the open points: a direction held as the text after a win closes, losses to Lorelei and Agatha, every button during the walk in. All right.
+- One new test (the held direction), six more mutations, all caught. No game code changed.
+- Gates: ROM 12,023/12,023; no-ROM 11,228 / 795 skipped; 556 files; typecheck and build clean.
+- Claude's trial build `Desktop/pkmn-i2-01-reference` is deleted, as planned.
+- The user's test for 02: Sol plans, Claude as Haiku (max) implements. The test counts in CLAUDE, PROJECT, ARCHITECTURE and CONVENTIONS are brought up to date.
+- **Next: Sol writes 02's brief (note 456 §11) and the builder's prompt (note 459).**
+
+### 2026-12-31 - I2 checkpoint-01 checked: the lobby, Lorelei, Bruno and Agatha (Luna, Claude)
+
+- Luna's build is right in all its logic, and its generated data is identical to Claude's trial build. 214 maps.
+- **Two timing faults repaired,** 3 and 2 ticks: the text after a win lacked `PrintText`'s `Delay3`, and the step after the voice started one pass late.
+- **The brief was wrong once:** the voice has no `Delay3` (67 ticks, not 70). Luna had followed the ASM.
+- Luna's press counts were too high because the tests tapped while the box wasn't reading buttons yet. Corrected, they are the brief's.
+- Gates: ROM 12,022/12,022; no-ROM 11,227 / 795 skipped; 556 files; typecheck and build clean. 22 mutations caught, one harmless one not. No browser look.
+- **Next: the user relays note 458 to the reviewer.**
+
+### 2026-12-31 - I2 approved, checkpoint-01 briefed (user, Claude)
+
+- The user approved note 456 and named Luna as 01's builder (DECISIONS #239). The brief is note 456 §6, Luna's prompt note 457. No game code changed in the repo.
+- Claude built 01 in a throwaway copy first and played it there: the way in, the voice, all three battles, the doors, a loss to Bruno, the reset and a second challenge, CONTINUE in every room, the lobby's people.
+- **Found that way: Agatha's battle crashes in the port today.** The ROM copies 20 bytes for every trainer name and reads past the end of its table; the port throws there. Lance's would too. The brief has the repair.
+- **A beaten trainer stays beaten on the cached map** even when the key is gone. The brief makes `applyDefeatedTrainers` set and clear; one older test leaned on the leftover.
+- Two points of the plan were wrong and are corrected: the rooms do belong in `TRAINER_MAPS`, and the challenge flag needs no save field.
+- The copy's gates with no new tests: ROM 12,006/12,006, no-ROM 11,212 pass / 794 skip.
+- The user's plan to save usage: a fresh session for the check, on medium, then the same for the rest of I2 (top of this file). Claude's trial build is saved in `Desktop/pkmn-i2-01-reference`.
+- **Next: Luna finishes, then Claude's check and the review prompt.**
+
+### 2026-12-31 - I2 planned: the Elite Four, the Champion, the Hall of Fame, the credits (Claude)
+
+- **`notes/456-i2-plan.md`,** asked for by the user: seven maps, 210 → 217, four checkpoints and a walkthrough, 28 traps. It waits for approval.
+- Read in the ASM: all seven scripts, the Hall of Fame, the credits, the League PC, CONTINUE. The forced walks were replayed on the ROM's blocks. Nothing was run in the game, no frame was measured, no code changed.
+- **Found on the way:** in Yellow, Lance's forced walk ends one square past the line that shuts his door, so it stays open until the player steps back. On a Game Boy Color the Hall of Fame's back picture moves 8 pixels a frame, although pret's comment says slower.
+- **Two gaps in the port that 02 and 03 must close:** the battle's "no map music" never reaches the overworld, and a reset of the challenge must also clear the beaten trainers' keys.
+- The old test counts in PROJECT and ARCHITECTURE (10,104) are brought up to date.
+- **Next: the user's yes, and who builds and who reviews.**
+
+### 2026-12-31 - I1 complete: the user's walkthrough passed (user, Claude)
+
+- "All passes with flying colors": Giovanni, the rival, Route 23, Victory Road, MOLTRES and Indigo Plateau. 31 of 36 milestones, 210 maps (note 442 §32, DECISIONS #238). Docs only since the last gates.
+- Two questions, both the cartridge's way or planned: the rival's "!" over an empty square, and Indigo Plateau's shut door (I2).
+- The save backup is refreshed: Indigo Plateau (10,7), eight badges, MOLTRES caught. The review copy `Desktop/pkmn-review-04b` was deleted earlier the same day (user's yes).
+- I1's queue rows, the roles and the session entries of 2026-12-30 moved to HISTORY; the finished I1 entries in `notes/57` are marked.
+- **Next: plan I2 from note 442 §32.1,** and ask the user who builds and who reviews.
+
+### 2026-12-31 - I1 checkpoint-04a and 04b reviewed and closed (Sol, Claude)
+
+- **04a (Sol, medium): PASS,** three test gaps, all closed. **04b (Sol, high): FAIL** over one fault in shared code, plus two small ones; all repaired.
+- **The fault:** a direction held while a menu or a battle closes walks at once on the cartridge; the port turned on the spot first, two frames, and with one step of REPEL left its text came too early. Sol saw it after ESCAPE ROPE, DIG, TELEPORT and FLY; it followed every menu. New `main_menu_turn.test.ts` (10); no older test had to change.
+- Finished from Sol's open points: a wild battle fled on each floor with the switch on. PIKACHU can't stand on a door as it opens.
+- Gates: ROM 12,002/12,002; no-ROM 11,212 / 790 skipped; 554 files; typecheck and build clean; eight mutations caught. Not compared with a cartridge; the repair is reviewed by nobody else.
+- **Next: the user's walkthrough (note 442 §29.1).**
+
 ### 2026-12-31 - O-62 repaired: the facing after CONTINUE, a warp move and three scripted battles (Claude)
 
 - The user said yes. After CONTINUE the player faces down, or the walked way if START was pressed during a step; the same after FLY, DIG, TELEPORT and ESCAPE ROPE. After a lost battle with Route 22's second rival, the S.S. Anne's rival or Giovanni on 11F, the town finds the player facing as the script left them.
@@ -288,57 +344,3 @@ entries point at V5 or J2; a few at A5c–A5f, V3, V4, I1 and E1. New findings g
 - Gates: ROM 11,923/11,923; no-ROM 11,133 / 790 skipped; 551 files; typecheck and build clean.
 - Session entries up to checkpoint-01's closing moved to HISTORY.
 - **Next: Sol reviews 04a and 04b (notes 454 and 455), then the user's walkthrough (note 442 §29.1).**
-
-### 2026-12-30 - I1 checkpoint-03 closed: Route 22 Gate, Route 23, Indigo Plateau (Grok, Claude)
-
-- Grok played the gate, all seven guards, the whole route with SURF from the menu, the north seam, Victory Road's reset and the bicycle: no defect (note 442 §19). It stopped before the rest because its weekly quota was nearly used up.
-- Claude played the rest: FLY, TELEPORT, DIG, ESCAPE ROPE, the visit after a blackout, the rods, the statues, the town map, the hidden items with a full bag and with ITEMFINDER. All right (§20). No code changed since `497fb07`.
-- §20 also lists what 04a and 04b should know. H2's last three session entries moved to HISTORY.
-- **Next: 04a and 04b, unattended, in a fresh session (DECISIONS #233). Then Sol's reviews, then the user's walkthrough (05).**
-
-### 2026-12-30 - I1 checkpoint-03 built: Route 22 Gate, Route 23, Indigo Plateau (Luna, Claude)
-
-- Luna built all of it from the brief and read the ASM right this time. Evidence: note 442 §17; Claude's check: §18.
-- Claude compared it with an own version, tick by tick, in 44 scenes. One difference, now fixed: after a guard on Route 23 lets the player pass, control came back 4 ticks late with a direction held.
-- Tests repaired: the push on Route 23 was measured one tick late to match the brief's numbers; the seven rows are now also passed by stepping; the way in from Route 22; a garbled `▶`; a random number pinned. Two debug warps added.
-- First look at the new maps in a muted browser: pictures, palettes, texts and shut doors are right.
-- Gates: typecheck and build clean; ROM 11,742/11,742; no-ROM 10,955 / 787; 548 files; shuffled runs green.
-- **Next: Grok reviews (note 449). Not checked so far: SURF from the menu, the bicycle and fishing there, DIG and ESCAPE ROPE, ITEMFINDER, the town map.**
-
-### 2026-12-30 - I1 checkpoint-03 briefed (Claude)
-
-- The user named Luna (max) and Grok (medium) again. The brief is note 442 §16, Luna's prompt note 448. No game code changed in the repo.
-- Claude built all three maps in a throwaway copy first and played them there: the gate, all seven badge checks by step and by talking, the 136-step walk to Victory Road's door, the north half, FLY, CONTINUE, both kinds of lost and won battle, the hidden items. Both suites green there: ROM 11,728/11,728, no-ROM 10,941 / 787.
-- Found on the way: an existing test wants Indigo Plateau's two unreachable hidden texts in the data; a lost battle must also trigger Victory Road's reset, which `main.ts` does only for Vermilion Gym today.
-- The prompt asks Luna to check twice before calling the brief wrong, with the jumps written out: that is what went wrong in 02.
-- To J2, in `notes/57`: the player's picture for two frames after a refused talk; a battle lost on Route 23's grass row.
-- Both suites can run at the same time here, as eight shards with `--maxWorkers=3`: under two minutes for both.
-- **Next: Luna builds. Then Claude's check, the commit, and Grok's prompt (note 449).**
-
-### 2026-12-30 - I1 checkpoint-02 closed: Route 22's rival (Grok, Claude)
-
-- Grok's review: PASS, two low findings, both right. Grok worked the squares out of the ASM alone and got the same ones as Claude, so Luna's reading is settled as wrong.
-- **Every sprite that turns in place was drawn turned one update too early.** Mostly invisible, but after a battle the rival faced a random way through the whole fade. The cartridge draws first and turns second; `Npc.update` does too now (note 442 §15).
-- The debug panel's Skip Intro now also delivers the parcel and wakes Viridian's old man. Saves made with it before are unchanged; the user's has the flags already.
-- What Grok couldn't play was played: on foot from Viridian to both rivals, the rematch after a loss and a wild battle. Both battles were watched in a browser, muted.
-- Gates: ROM 11,725/11,725, no-ROM 10,941 / 784, build and typecheck clean, four shuffles, 39 of 40 mutations caught (the last one was dead code, removed).
-- To J2, in `notes/57`: a map script goes on one frame late after a battle that ended its scene.
-- **Next: 03's roles from the user, then its brief.**
-
-### 2026-12-30 - I1 checkpoint-02 built: Route 22's rival (Luna, Claude)
-
-- Luna's result was PASS, with a list of "ASM corrections" to the brief. **They were misreadings, and the build was wrong:** `jr z, .skip_first_right` jumps over `inc de`, so index 1 gets all four steps; and the second exit's list runs on into the next one. From (29,5) the rival stood on the player's own square. The tests agreed with the code, so every gate was green.
-- Claude found it by running the same probes on both versions, and repaired the squares, the exits, two facings, the height of the "?" and smile bubbles, and Oak's gift. One timing of Luna's was more exact than Claude's and stayed (note 442 §13).
-- The parked script after a loss does no harm: the refight works, also with a wild battle in between.
-- Gates: ROM 11,721/11,721, no-ROM 10,937 / 784, 546 files, build and typecheck clean, four shuffles, 33 mutations caught. A short browser look at the first meeting.
-- `tools/browser-driver.mjs` now finds the warp "Route 22".
-- **For the next brief:** when an implementer says the brief is wrong, check the claim in the ASM and in the running game before reading on. Where a label or a pret comment misleads, the brief should say so itself; §11.1 only warned of the comment.
-
-### 2026-12-30 - I1 checkpoint-02 briefed (Claude)
-
-- The user named Luna (max) to build and Grok (medium) to review. The brief is note 442 §11, Luna's prompt note 446.
-- My own version was built first, in a copy outside the repo, and played through the real `main.ts`: both battles from both squares, a loss of each, the second rival reached from the west, the three second parties, the Lab's switch-on, Oak's gift with room and with a full bag. On that copy: typecheck and build clean, ROM 11,708/11,708, no-ROM 10,924 pass / 784 skip (one fewer than now: the I1 tripwire goes).
-- **Found:** a script's "!" is drawn 4 px too low in every scene; the trainers' is right. One line, part of 02.
-- **Expected, not a bug:** the rival isn't drawn while his "!" shows. The ASM's update order does it (`home/overworld.asm:236`, `:244`).
-- All 204 maps' songs were compared with the ROM's table: only Route 22's is wrong.
-- Nothing in `game/` changed. Docs only.

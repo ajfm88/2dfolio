@@ -44,7 +44,8 @@ it('keeps every inclusive dungeon boundary, and the cartridge missing-maps bug',
   for (let id = 0; id < 256; id++) expect(isDungeonMap(id, file), `map ${id}`).toBe(independentDungeonIds.has(id));
   expect(Object.keys(file.mapIds).filter(name => isDungeonMap(file.mapIds[name], file)))
     // I1 checkpoint-04a: VictoryRoad1F ($6C, in 95–118) joins at its map-list position; 2F ($C2) and 3F ($C6) are not in any range.
-    .toEqual(['VictoryRoad1F', 'ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F', 'SeafoamIslands1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F',
+    // I2 checkpoint-02: LancesRoom ($71) lies in DungeonMaps2's SS_ANNE_1F..HALL_OF_FAME pair (dungeon_maps.asm:21); CHAMPIONS_ROOM ($78) does not.
+    .toEqual(['VictoryRoad1F', 'LancesRoom', 'ViridianForest', 'RockTunnel1F', 'RockTunnelB1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F', 'SeafoamIslands1F', 'MtMoon1F', 'MtMoonB1F', 'MtMoonB2F',
       'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F', 'SilphCo6F', 'SilphCo7F', 'SilphCo8F',
       'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest', 'SafariZoneCenter', 'SafariZoneCenterRestHouse',
       'SafariZoneSecretHouse', 'SafariZoneWestRestHouse', 'SafariZoneEastRestHouse', 'SafariZoneNorthRestHouse', 'SSAnne1F', 'SSAnne2F', 'SSAnne3F',

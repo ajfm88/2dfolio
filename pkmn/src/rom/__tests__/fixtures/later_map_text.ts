@@ -37,6 +37,20 @@ export const LATER_MAP_PROGRAMS: readonly string[] = [
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:Route22Gate|Route23|IndigoPlateauHQ)/.test(label)).map(([label]) => label),
   // I1 checkpoint-04a: Victory Road's 34 trainer texts, each root and far child (the items use PickUpItemText, the boulders BoulderText).
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?VictoryRoad[123]F.*BattleText$/.test(label)).map(([label]) => label),
+  // I2 checkpoint-01: lobby and Elite Four map text; roots and far children are taken from the symbol table.
+  ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?(?:IndigoPlateauLobby|LoreleisRoom|BrunosRoom|AgathasRoom|Bruno|Agatha)/.test(label)).map(([label]) => label),
+  // I2 checkpoint-02: Lance's room and the Champion's room (their texts, the two rival texts they share, and each root and far child).
+  'ChampionsRoomOakComeWithMeText', '_ChampionsRoomOakComeWithMeText',
+  'ChampionsRoomOakCongratulatesPlayerText.Text', '_ChampionsRoomOakCongratulatesPlayerText',
+  'ChampionsRoomOakDisappointedWithRivalText', '_ChampionsRoomOakDisappointedWithRivalText',
+  'ChampionsRoomOakText', '_ChampionsRoomOakText',
+  'ChampionsRoomRivalAfterBattleText', '_ChampionsRoomRivalAfterBattleText',
+  'ChampionsRoomRivalText.IntroText', '_ChampionsRoomRivalIntroText',
+  'LancesRoomLanceAfterBattleText', '_LancesRoomLanceAfterBattleText',
+  'LancesRoomLanceBeforeBattleText', '_LancesRoomLanceBeforeBattleText',
+  'LancesRoomLanceEndBattleText', '_LancesRoomLanceEndBattleText',
+  'RivalDefeatedText', '_RivalDefeatedText',
+  'RivalVictoryText', '_RivalVictoryText',
   // H1 checkpoint-02a: B4F's ARTICUNO battle text and its two signs, each root and far child. The floors' boulder texts are BOULDER_TEXT_PROGRAMS.
   ...TEXT_PROGRAM_SYMBOLS.filter(([label]) => /^_?SeafoamIslandsB4F/.test(label)).map(([label]) => label),
   // C1 checkpoint-03: Vermilion City's Beauty, Gamblers, Sailors and Machop texts (text_far roots and their children), the
@@ -791,8 +805,11 @@ export const LATER_MAP_TABLES: readonly string[] = ['DiglettsCave_TextPointers',
   'SeafoamIslands1F_TextPointers', 'SeafoamIslandsB1F_TextPointers', 'SeafoamIslandsB2F_TextPointers',
   'SeafoamIslandsB3F_TextPointers', 'SeafoamIslandsB4F_TextPointers',
   'Route22Gate_TextPointers', 'Route23_TextPointers',
-  // I1 checkpoint-04a: Victory Road's three floors.
-  'VictoryRoad1F_TextPointers', 'VictoryRoad2F_TextPointers', 'VictoryRoad3F_TextPointers'];
+  // I1 checkpoint-04a: Victory Road's three floors; I2 checkpoint-01: the lobby and first three Elite Four rooms.
+  'VictoryRoad1F_TextPointers', 'VictoryRoad2F_TextPointers', 'VictoryRoad3F_TextPointers',
+  'IndigoPlateauLobby_TextPointers', 'LoreleisRoom_TextPointers', 'BrunosRoom_TextPointers', 'AgathasRoom_TextPointers',
+  // I2 checkpoint-02: Lance's room and the Champion's room.
+  'LancesRoom_TextPointers', 'ChampionsRoom_TextPointers'];
 
 /** A copy of `record` without the keys in `keys`. */
 export function without<T>(record: Record<string, T>, keys: readonly string[]): Record<string, T> {

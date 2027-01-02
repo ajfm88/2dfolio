@@ -3,6 +3,7 @@
 
 import { TILE_SIZE } from '../core';
 import { isPressed, isPassPressed } from '../input';
+import { clearCheckFor180DegreeTurn } from '../input/turn_check';
 import { drawText, drawBox } from './menu_render';
 import { playSFX } from '../audio';
 import { setNoTextDelay } from '../text/text_flags';
@@ -12,6 +13,7 @@ const MENU_X = 14 * TILE_SIZE; // 112px
 const MENU_Y = 7 * TILE_SIZE;  // 56px
 const MENU_W = 6 * TILE_SIZE;  // 48px
 const MENU_H = 5 * TILE_SIZE;  // 40px (border + YES + gap + NO + border)
+const KEYS = ['a', 'b', 'up', 'down', 'left', 'right', 'start', 'select'] as const;
 
 export class YesNoMenu {
   private cursor = 0; // 0 = YES, 1 = NO
@@ -47,6 +49,7 @@ export class YesNoMenu {
       }
       if (this.readDelay > 0 && --this.readDelay > 0) return null;
       readJoypad?.();
+      if (KEYS.some(key => isPassPressed(key))) clearCheckFor180DegreeTurn(); // HandleMenuInput .keyPressed
       if (isPassPressed('a') || isPassPressed('b')) {
         if (!this.silent) playSFX('press_ab');
         // .choseSecondMenuItem selects NO on B without redrawing the cursor.
@@ -60,6 +63,7 @@ export class YesNoMenu {
       return null;
     }
     const pressed = isPressed;
+    if (KEYS.some(key => pressed(key))) clearCheckFor180DegreeTurn();
     if (pressed('up')) {
       this.cursor = 0;
     } else if (pressed('down')) {

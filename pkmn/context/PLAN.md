@@ -221,8 +221,8 @@ A3, A4 and B1 against the queue in `STATUS.md`; A4 must precede B1.
 
 | ID | Slice | Verify |
 |---|---|---|
-| I1 ⬜ | **Victory Road** (planned 2026-12-30: note 442, DECISIONS #232; 01 Viridian Gym, 02 Route 22's rival, 03 the gate, Route 23 and Indigo Plateau outdoors, 04a Victory Road's floors, 04b the hole and MOLTRES, 05 the walkthrough) — Viridian Gym (Giovanni, Earth Badge + TM27), Route 22 (real Rival battle) + Route22Gate, Route 23 (8 badge gates), Victory Road 1F-3F + Moltres | beat Giovanni → 8th badge; pass gates; catch Moltres |
-| I2 ⬜ | **Elite Four + Champion** — Lorelei, Bruno, Agatha, Lance (continuous gauntlet, no Pokecenter); Champion Rival; Hall of Fame + credits | beat all four + Champion → credits → THE END |
+| I1 ✅ | **Victory Road** (done 2026-12-31, DECISIONS #238; plan: note 442, DECISIONS #232; 01 Viridian Gym, 02 Route 22's rival, 03 the gate, Route 23 and Indigo Plateau outdoors, 04a Victory Road's floors, 04b the hole and MOLTRES, 05 the walkthrough) — Viridian Gym (Giovanni, Earth Badge + TM27), Route 22 (real Rival battle) + Route22Gate, Route 23 (8 badge gates), Victory Road 1F-3F + Moltres | beat Giovanni → 8th badge; pass gates; catch Moltres |
+| I2 ⬜ | **Elite Four + Champion** (plan: note 456, DECISIONS #239; 01 the lobby and three rooms (closed 2026-12-31), 02 Lance and the Champion (closed 2027-01-01), 03 the Hall of Fame, the save and the restart, 04 the credits and the League PC, 05 the walkthrough) — Lorelei, Bruno, Agatha, Lance (continuous gauntlet, no Pokecenter); Champion Rival; Hall of Fame + credits | beat all four + Champion → credits → THE END |
 
 ## Phase J — Postgame + Polish (2 slices)
 

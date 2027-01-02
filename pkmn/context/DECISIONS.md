@@ -2754,6 +2754,25 @@ in checkpoint 11, not at the switch. (4) Grok implements; Claude checks each che
      fields, as the cartridge saves them, with no version change; an older save makes the player face down. (2) PIKACHU starts on the player's own square
      after CONTINUE, as in the ASM; his old place came from the saved facing. (3) NEW GAME's own write of that byte is left for J2 (`notes/57`).
 
+237. **Sol's reviews of 04a and 04b are closed; the turn after a menu is repaired at its root** (Claude, 2026-12-31; note 442 §30.1, §31.1). Sol
+     found it after the four warp moves; the ASM clears the flag in every menu's key reader, so the port now does it there and not in the four
+     warps. That changes the first two frames after any menu or battle everywhere in the game, in code the user has already walked; no older test
+     expected the old way. Nobody else has reviewed it.
+
+238. **I1 (Viridian Gym to Victory Road) is complete** (user, 2026-12-31; note 442 §32). 01 Viridian Gym, 02 Route 22's rival and
+     03 Route 22 Gate, Route 23 and Indigo Plateau outdoors (Luna, Grok); 04a Victory Road's floors and 04b the hole and MOLTRES
+     (Haiku and Sonnet, unattended; then Sol, one checkpoint each). 210 runtime-wired maps. The user's walkthrough passed with no
+     findings. Left to J2, in `notes/57`: the one frame after a battle that ends a scene, the pictures after a refused talk, a battle
+     lost on Route 23's grass row 56, F-1.
+
+239. **I2 (the Elite Four, the Champion, the Hall of Fame and the credits): four checkpoints and the walkthrough** (Claude, 2026-12-31;
+     note 456). Approved by the user the same day. (1) **Scope:** seven maps (210 → 217), the credits, THE END, the League PC, the save and
+     the restart. (2) **Bar:** #206, frame-level (#198). (3) **Path:** 01 the lobby, Lorelei, Bruno and Agatha; 02 Lance and the
+     Champion; 03 the Hall of Fame, the records, the save, the restart and CONTINUE; 04 the credits and the League PC; 05 the user's
+     walkthrough. (4) **The six choices in note 456 §1.10 stand,** among them: the Hall of Fame before the credits, one reset for the
+     lobby and the Hall of Fame, optional save fields. (5) **"Challenge started" is an ordinary event flag,** not a save field: 01's brief
+     found that none is needed (§6.1). (6) **Roles:** Luna builds 01 (the user); the reviewer isn't named yet.
+
 ## Open — not decided, needs the user
 
 **O-2. Does the randomizer pool include Crystal's animated GIFs?** (2026-09-05) The user said "one of the 6 (or 7?) sprites". The 6 are settled (#23). A 7th would be `pokemonGen2/Gen2/crystal/animated/` — 252 GIFs, dex 0001–0251. It is a real option but a different feature: frame playback, not a static swap, and #6's scope freeze rejected it on the grounds that "Yellow never had that". Not blocking — X1 is dead last. Decide when X1 starts.

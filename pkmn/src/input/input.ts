@@ -113,6 +113,11 @@ export function discardButtonPresses(): void {
   for (const k of Object.keys(readPressed) as GameButton[]) readPressed[k] = false;
 }
 
+/** `xor a` / `ldh [hJoyHeld], a` alone, as the trainer and trigger squares run it: hJoyPressed stays. */
+export function clearHeldButtons(): void {
+  heldAtRead = 0;
+}
+
 /** Pressed at the overworld's last joypad read (use in the pass logic). */
 export function isPassPressed(button: GameButton): boolean {
   return readPressed[button];

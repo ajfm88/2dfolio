@@ -308,6 +308,14 @@ const MAP_PALETTE: Record<string, string> = {
   Route22Gate: 'ROUTE',
   Route23: 'ROUTE',
   IndigoPlateau: 'INDIGO',
+  // I2 checkpoint-01 (data/maps/headers/*.asm).
+  IndigoPlateauLobby: 'INDIGO',
+  LoreleisRoom: 'PALLET',
+  BrunosRoom: 'CAVE',
+  AgathasRoom: 'GRAYMON',
+  // I2 checkpoint-02 (data/maps/headers/LancesRoom.asm, ChampionsRoom.asm): both indoor rooms use INDIGO via Indigo Plateau.
+  LancesRoom: 'INDIGO',
+  ChampionsRoom: 'INDIGO',
   // I1 checkpoint-04a: the three Victory Road floors (CAVERN, data/maps/headers/VictoryRoad*.asm).
   VictoryRoad1F: 'CAVE',
   VictoryRoad2F: 'CAVE',

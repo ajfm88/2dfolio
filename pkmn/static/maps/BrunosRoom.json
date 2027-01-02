@@ -1,0 +1,89 @@
+{
+  "name": "BrunosRoom",
+  "width": 5,
+  "height": 6,
+  "tileset": "GYM",
+  "connections": [],
+  "blocks": [
+    1,
+    1,
+    5,
+    1,
+    1,
+    8,
+    5,
+    5,
+    5,
+    10,
+    12,
+    18,
+    5,
+    19,
+    13,
+    12,
+    10,
+    5,
+    11,
+    12,
+    8,
+    7,
+    5,
+    12,
+    8,
+    13,
+    17,
+    5,
+    10,
+    13
+  ],
+  "borderBlock": 3,
+  "warps": [
+    {
+      "x": 4,
+      "y": 11,
+      "destMap": "LoreleisRoom",
+      "destWarpId": 2
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "destMap": "LoreleisRoom",
+      "destWarpId": 3
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "destMap": "AgathasRoom",
+      "destWarpId": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "destMap": "AgathasRoom",
+      "destWarpId": 1
+    }
+  ],
+  "signs": [],
+  "npcs": [
+    {
+      "textId": 1,
+      "objectId": 1,
+      "id": "bruno",
+      "sprite": "bruno",
+      "x": 5,
+      "y": 2,
+      "movement": "stay",
+      "dialogue": "I am BRUNO of\nthe ELITE FOUR!\fThrough rigorous\ntraining, people\nand POKéMON can\nbecome stronger!\fI've weight\ntrained with\nmy POKéMON!\f<PLAYER>!\fWe will grind you\ndown with our\nsuperior power!\fHoo hah!",
+      "direction": "down",
+      "trainerClass": "BRUNO",
+      "trainerParty": 0,
+      "sightRange": 0,
+      "endBattleText": "Why?\nHow could I lose?<PROMPT>",
+      "endBattleTextLabels": {
+        "win": "BrunoEndBattleText",
+        "lose": "BrunoEndBattleText"
+      },
+      "afterBattleText": "My job is done!\nGo face your next\nchallenge!"
+    }
+  ]
+}

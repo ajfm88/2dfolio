@@ -35,6 +35,7 @@ describe('TOGGLE constants', () => {
     for (const [name, index] of Object.entries(TOGGLE)) expect([name, index]).toEqual([name, pret[name]]);
     // data/maps/toggleable_objects.asm: each constant's (map, object_event place)
     const rows: Record<keyof typeof TOGGLE, [string, number]> = {
+      CHAMPIONS_ROOM_OAK: ['ChampionsRoom', 2], // I2 checkpoint-02: the second object (scripts/ChampionsRoom.asm's oak at (3,7))
       VICTORY_ROAD_2F_BOULDER: ['VictoryRoad2F', 13], VICTORY_ROAD_3F_BOULDER: ['VictoryRoad3F', 10], // I1 checkpoint-04a
       MOLTRES: ['VictoryRoad2F', 6], // I1 checkpoint-04b: MOLTRES is object 6 of 2F (data/maps/objects/VictoryRoad2F.asm:35)
       PALLET_TOWN_OAK: ['PalletTown', 1], LYING_OLD_MAN: ['ViridianCity', 5], OLD_MAN_1: ['ViridianCity', 7],
@@ -198,13 +199,13 @@ describe('wToggleableObjectList and IsObjectHidden', () => {
       { object: 6, index: TOGGLE.FIGHTING_DOJO_GIFT_1 }, { object: 7, index: TOGGLE.FIGHTING_DOJO_GIFT_2 },
     ]);
     const owners = Object.keys(file.mapFirst).filter(map => map !== 'PokemonTower7F' && toggleableObjectList(map).length > 0).sort();
-    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'FightingDojo', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
+    expect(owners).toEqual(['BillsHouse', 'BluesHouse', 'CeladonMansionRoofHouse', 'CeruleanCity', 'CeruleanMelaniesHouse', 'ChampionsRoom', 'FightingDojo', 'GameCorner', 'MrFujisHouse', 'MtMoon1F', 'MtMoonB2F', 'Museum1F', 'OaksLab', 'PalletTown',
       'PewterCity', 'PokemonMansion1F', 'PokemonMansion2F', 'PokemonMansion3F', 'PokemonMansionB1F', 'PokemonTower2F', 'PokemonTower3F', 'PokemonTower4F', 'PokemonTower5F', 'PokemonTower6F', 'RocketHideoutB1F', 'RocketHideoutB2F', 'RocketHideoutB3F', 'RocketHideoutB4F', 'Route12', 'Route15', 'Route16', 'Route2', 'Route22', 'Route24', 'Route25', 'Route4', 'Route9', 'SSAnne1FRooms', 'SSAnne2F', 'SSAnne2FRooms', 'SSAnneB1FRooms', 'SafariZoneCenter', 'SafariZoneEast', 'SafariZoneNorth', 'SafariZoneWest',
       'SaffronCity', 'SeafoamIslands1F', 'SeafoamIslandsB1F', 'SeafoamIslandsB2F', 'SeafoamIslandsB3F', 'SeafoamIslandsB4F',
       'SilphCo10F', 'SilphCo11F', 'SilphCo1F', 'SilphCo2F', 'SilphCo3F', 'SilphCo4F', 'SilphCo5F',
       'SilphCo6F', 'SilphCo7F', 'SilphCo8F', 'SilphCo9F', 'VictoryRoad1F', 'VictoryRoad2F', 'VictoryRoad3F', 'ViridianCity', 'ViridianForest', 'ViridianGym', 'WardensHouse']);
     expect(owners.reduce((total, map) => total + toggleableObjectList(map).length, 0)
-      + toggleableObjectList('PokemonTower7F').length).toBe(207); // I1 includes Viridian Gym's two existing cartridge rows; checkpoint-04a adds Victory Road's eleven (196 → 207).
+      + toggleableObjectList('PokemonTower7F').length).toBe(208); // I1 includes Viridian Gym's two existing cartridge rows; checkpoint-04a adds Victory Road's eleven (196 → 207); checkpoint-02 adds the Champion's OAK row (→ 208).
     expect(toggleableObjectList('CeladonMansionRoofHouse')).toEqual([{ object: 2, index: TOGGLE.CELADON_MANSION_EEVEE_GIFT }]);
     expect(toggleableObjectList('Route9')).toEqual([{ object: 10, index: 0x1d }]);
     expect(toggleableObjectList('Route12')).toEqual([
@@ -302,6 +303,8 @@ describe('older saves (migration)', () => {
     if (map === 'PokemonTower7F' && ['jessie', 'james'].includes(id)) return true;
     // Saffron's civilians begin OFF in the cartridge toggle table; older saves use those ROM defaults.
     if (map === 'SaffronCity' && ['scientist', 'silph_worker_m', 'silph_worker_f', 'gentleman', 'pidgeot', 'rocker'].includes(id)) return true;
+    // I2 checkpoint-02: the Champion's room was absent from legacy saves; OAK's toggle row starts OFF (hidden) in ROM.
+    if (map === 'ChampionsRoom' && id === 'oak') return true;
     // Checkpoint-03's 2F rival did not exist in older saves and starts hidden in ROM.
     if (map === 'SSAnne2F' && id === 'rival') return true;
     // Checkpoint-04's four objects did not exist in a pre-03b save. The cartridge starts them OFF,
@@ -426,6 +429,7 @@ describe('older saves (migration)', () => {
       'VictoryRoad2F:moltres', 'VictoryRoad2F:tm_submission', 'VictoryRoad2F:full_heal', 'VictoryRoad2F:tm_mega_kick',
       'VictoryRoad2F:guard_spec', 'VictoryRoad2F:boulder3', 'VictoryRoad3F:max_revive', 'VictoryRoad3F:tm_explosion',
       'VictoryRoad3F:boulder4');
+    arrived.push('ChampionsRoom:oak'); // I2 checkpoint-02: the Champion's room had no legacy hiddenObjects key.
     for (const key of arrived) expect(LEGACY_HIDDEN_OBJECT_TOGGLES[key], key).toBeUndefined();
     const legacy = { ...expected };
     arrived.push('Route9:tm_teleport'); // Route 9 did not exist in old hiddenObjects saves.

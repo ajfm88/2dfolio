@@ -256,7 +256,7 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 ## Verification (before you call a slice done)
 
 1. `npm run typecheck` — must be clean.
-2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 11,697/11,697** as of 2026-12-30 (H2 closed). No-ROM **10,914 pass / 783 skip**, 543 files. Run both full suites with `--maxWorkers=8` (measured 2026-12-13 on this PC, no-ROM: 2 workers 109 s, 4 64 s, 8 42 s, 16 30 s), once each on the final code; use focused tests before that; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
+2. `ROM_PATH=pokeyellow.gbc npm test` - **last full green baseline 12,081/12,081** as of 2027-01-01 (I2 02 closed). No-ROM **11,284 pass / 797 skip**, 559 files. Run both full suites with `--maxWorkers=8` (measured 2026-12-13 on this PC, no-ROM: 2 workers 109 s, 4 64 s, 8 42 s, 16 30 s), once each on the final code; use focused tests before that; typecheck and build passed. `STATUS.md` holds the live count. Anything less is a regression; new tests raise the
    baseline — record the new number in `STATUS.md`. If the *whole* suite dies at
    once, `data/` is missing: run `npm run setup pokeyellow.gbc`.
 3. For anything visible: `npx vite --host 127.0.0.1 --port 5173 --strictPort` at **`http://127.0.0.1:5173/`** (the save
@@ -272,6 +272,10 @@ Two things learned planning V1 (`notes/02-v1-plan.md`):
 7. Committed locally; `git status` clean apart from ignored files; nothing pushed.
 
 ## The test suite
+
+I2 checkpoint-02 adds `main_lances_room.test.ts` for the live League battles, blackout, replay and OAK scene.
+`overworld/lances_room.test.ts` and `overworld/champions_room.test.ts` check the room scripts. The alternate
+Cities 1 tempo and cache isolation are covered by `audio/rival_start.test.ts`.
 
 **A4 current gate (notes 144–149, checkpoint-05d).** `rom/__tests__/trade_dialogue_assets.test.ts` pins the trade text roots and children; `rom/__tests__/trades.test.ts` checks all ten rows and seven Yellow caller indices. `core/player_id.test.ts`, `main_player_id.test.ts`, `in_game_trades.test.ts` and `main_save_records.test.ts` cover ID creation, save/Continue, flags, transaction, OT bytes and evolution. `story/small_text_handlers.test.ts` checks Route 2 dispatch and refusal/cancel/wrong/repeat branches. `main_trade.test.ts` drives the live movie/return host, MILES and forced RICKY, the retained window through every redraw frame, and save/Continue. `battle/trade_movie_surface.test.ts` pins all three incoming BG transfer phases. ROM 8,184/8,184; no-ROM 7,778 pass / 406 skip across 332 files, two workers; typecheck/build clean. The user verified the Route 2 trade in the browser 2026-11-28.
 
